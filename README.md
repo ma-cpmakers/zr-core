@@ -90,7 +90,9 @@ del Toast (`var(--surface)`) invece di `var(--focus)`, che sul fondo scuro del T
 Il settimo (richiesta 299, dalla `v5.0.1`; regola di zr-pm-74 del 18/11): fuori dalla lavagna nessuna colonna segnata, nemmeno
 durante il trascinamento. La `DealPipeline` toglie il segno alla colonna solo al rilascio: quando il puntatore (il mouse, o il dito
 col pezzo del tocco) esce dalla lavagna, il pezzo del tocco dà alla `.zr-lanes` l'attributo `data-zr-fuori`, e lì la colonna
-segnata torna come le altre; rientrato il puntatore, o finito il trascinamento, l'attributo si toglie.
+segnata torna come le altre; rientrato il puntatore, o finito il trascinamento, l'attributo si toglie. Dalla `v5.14.0` lo fa il
+design system (lotto 0536, voce #4164): la `DealPipeline` spegne la colonna quando il puntatore ne esce, come la `KanbanBoard`, e
+il rimedio è uscito, con `data-zr-fuori` e le sue regole di `rimedi.css`.
 
 L'ottavo (richiesta 259, dalla `v5.1.0` alla `v5.11.0`; sì di zr-pm-74 del 18/11, per la #3930 di zr-crm): la `DealCard` di
 un'opportunità senza importo, a cui il modulo dà `amountText="—"`: il trattino si vedeva e non si leggeva. Dalla `v5.12.0` lo fa la
@@ -114,7 +116,8 @@ mouse l'ordinamento e le azioni non cambiano.
 in sette modi (tocco, mouse, testo al 200%, colori forzati). In `rimedi.css` restavano il quinto (283), il settimo (299) e quelli
 del dito (293 e 294); l'ottavo (259), il sedicesimo e il diciassettesimo (363)
 sono del pezzo dei rimedi. **Dalla `v5.8.0` esce anche il quinto** (#4095, lotto 0530,
-`ds-1795297647-ba18`): in `rimedi.css` restano il settimo (299) e quelli del dito (293 e 294). Con la 292 il padding sopra dell'area che scorre è la variabile
+`ds-1795297647-ba18`): in `rimedi.css` restavano il settimo (299) e quelli del dito (293 e 294). **Dalla `v5.14.0` escono anche
+il settimo e quelli del dito** (#4164, lotto 0536, `ds-1795347339-27a7`): `rimedi.css` resta senza rimedi, e il pezzo del tocco non c'è più. Con la 292 il padding sopra dell'area che scorre è la variabile
 `--zr-main-body-pt`: un modulo con un elemento sticky dentro l'area che scorre scrive `top: calc(-1 * var(--zr-main-body-pt))`
 e toglie la sua copia dei valori. Un modulo che aveva scritto una di queste regole nel suo CSS la può togliere.
 Il design system fa anche ciò che le richieste chiedevano oltre il rimedio: la variabile vale anche senza percorso, dove l'area
@@ -151,6 +154,10 @@ padding, il dito lì conta come sulla colonna accanto (zr-crm, dalla prova dal v
 R4-R8 della revisione della `v4.35.2`): il pezzo lo chiede solo una lavagna con carte che si trascinano (una board in sola
 lettura no), la penna (Apple Pencil) prende la carta come il dito, una lavagna o una colonna più grandi dello schermo scorrono
 col dito al bordo dello schermo, e il clic fermato dopo il rilascio non ferma quello che viene dopo una nuova pressione.
+Dalla `v5.14.0` (voce #4164, lotto 0536 del design system, richieste 293, 294 e 299) lo fanno da sé la `DealPipeline` e la
+`KanbanBoard`, con lo stesso comportamento: il pezzo del tocco è uscito, con le sue regole di `rimedi.css`, e la copia che segue il
+dito ha la classe del design system, `zr-card-ghost`. Fuori dalla lavagna nessuna colonna resta segnata, col dito come col mouse.
+Un modulo non ha niente da fare.
 
 **Il colore delle carte** (dalla `v4.36.2`, richiesta 297 del design system, lotto 0528; richiesta di Luciano): una carta delle
 opportunità ha un colore da una tavolozza fissa di 12 colori chiari più «Nessuno». I nomi sono il contratto con il backoffice, che
@@ -356,9 +363,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 58,9 KB | 20,4 KB | 73,2 KB | 16,9 KB |
-| la cornice e due componenti per nome | 68,6 KB | 23,4 KB | 73,2 KB | 16,9 KB |
-| la stessa cornice, dall'ingresso di sempre | 242,9 KB | 77,4 KB | 72,7 KB | 16,7 KB |
+| solo la cornice, dall'ingresso per le app | 58,9 KB | 20,4 KB | 70,4 KB | 15,5 KB |
+| la cornice e due componenti per nome | 68,6 KB | 23,4 KB | 70,4 KB | 15,5 KB |
+| la stessa cornice, dall'ingresso di sempre | 246,8 KB | 79,2 KB | 69,9 KB | 15,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -386,7 +393,8 @@ il pezzo dei rimedi, che la cornice chiede quando si monta, si perde come prima:
 con cui Vite carica i pezzi a richiesta (circa 0,7 KB con gzip): un'app che ha già pagine a richiesta lo porta comunque.
 Il nono, dalla `v4.35.2`, è il pezzo del tocco (circa 1,2 KB con gzip): le carte della `DealPipeline` trascinate col dito (vedi
 «Le carte della DealPipeline col dito», sotto), che il pezzo dei rimedi chiede solo quando in pagina entra una lavagna. Dalla
-`v4.36.0` anche le schede della `KanbanBoard` (vedi «Le schede della KanbanBoard col dito»).
+`v4.36.0` anche le schede della `KanbanBoard` (vedi «Le schede della KanbanBoard col dito»). Dalla `v5.14.0` non c'è più: le
+carte e le schede col dito le porta il design system (lotto 0536, voce #4164).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
 tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 20.874 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
@@ -468,11 +476,12 @@ chiede a pannello aperto (222 in meno; zr-pm-a0, 21/11). Dalla `v5.8.0` sale di 
 0530 porta nel cassetto le azioni del modulo che a 320 px col testo al 200% non stanno nella barra, e rende il fuoco ad «Apri il
 menu» (#4095, richiesta 283; sì di zr-pm-a0, 21/11).
 Hanno
-un tetto anche i sei pezzi di JS a richiesta, ognuno alla sua misura: 2.949 byte la campanella (2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.060 i rimedi (2.337 fino alla `v5.11.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.13.0`, col pezzo del tocco), ognuno alla sua misura: 2.949 byte la campanella (2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 1.894 i rimedi (2.060 fino alla `v5.13.0`, 2.337 fino alla `v5.11.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
-del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11), e 1.500 nella stessa, col padding della lavagna a fine corsa (la misura più 20), e 1.541 nella stessa, coi rilievi R5 e R6 della revisione della `v4.35.2` (la misura più 20), e 1.583 dalla `v4.36.1`, con `dragenter` e `dragleave` (R2 della revisione della `v4.36.0`, la misura più 20), e 1.678 dalla `v5.0.1`, col segno della lavagna quando il puntatore ne esce (richiesta 299, regola di zr-pm-74 del 18/11; la misura più 20). I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
+del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11), e 1.500 nella stessa, col padding della lavagna a fine corsa (la misura più 20), e 1.541 nella stessa, coi rilievi R5 e R6 della revisione della `v4.35.2` (la misura più 20), e 1.583 dalla `v4.36.1`, con `dragenter` e `dragleave` (R2 della revisione della `v4.36.0`, la misura più 20), e 1.678 dalla `v5.0.1`, col segno della lavagna quando il puntatore ne esce (richiesta 299, regola di zr-pm-74 del 18/11; la misura più 20). Dalla `v5.14.0` il pezzo del tocco non c'è più: lo fa il
+design system (lotto 0536, voce #4164), e i rimedi, senza ciò che lo chiedeva e gli passava il dito, scendono a 1.894, la misura più 20. I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
 della `DealCard` senza importo (richiesta 259, rimedio provvisorio, sì di zr-pm-74 del 18/11), e a 2.337 nella `v5.6.0`, la misura
 più 20: il `Dialog` descritto dalla sua `description` e il resto della pagina inerte a dialogo aperto (richiesta 363, sì di
 zr-pm-a0 del 25/11). Quello dei rimedi era di
@@ -729,6 +738,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.11.0` | i componenti a 320 px col testo al 200% e l'ordine del Tab nelle schede, dal design system `ds-1795311043-5a7a` (lotto 0533, #4111, richieste 274, 275, 276, 277, 280 e 285), con due cambi d'aspetto accettati da zr-pm (Decisione 27214): un'etichetta del menu laterale più larga di circa 185 px va su due righe invece di finire in «…», e oltre le due righe «…», col testo intero nel nome della voce (276); sotto i 720 px l'azione dell'`Alert` va sempre a capo, sotto il testo e allineata a lui, e la ✕ resta in alto a destra (274), e nelle schede della `DataTable` la casella di riga sta a sinistra del nome, così il Tab segue l'ordine di lettura (285). Senza cambi d'aspetto: l'overline del `PageHeader` va a capo e non allarga la pagina (275); nelle schede della `DataTable` le celle vanno a capo e ciò che non sta si scorre (277); il `Dialog` non è mai più largo della finestra (280). Solo CSS: `bundle.js` e `index.d.ts` non cambiano | un `Alert` con più azioni le mette in un contenitore solo; un modulo che accorciava a mano le etichette del menu per non vederle tagliate può tornare al nome intero | un caso che misura l'altezza di una voce del menu con un'etichetta lunga la trova alta due righe; un caso che cerca l'azione dell'`Alert` accanto al testo sotto i 720 px la trova sotto | a 320 px col testo al 200% un `Alert` con azione e ✕, una `DataTable` a schede con la casella e una voce del menu con un nome lungo |
 | `v5.12.0` | tastiera, lettore di schermo e testi nei componenti, dal design system `ds-1795313750-49a0` (lotto 0534, #4112, richieste 258, 259, 266, 269, 289 e 295), con un cambio d'aspetto: il colore scelto di `ColorPicker` e `CardColorPicker` ha la spunta dentro (266). La riga della `DataTable` con `onRowClick` è una fermata del Tab e si apre con Invio (258): un modulo che ha già un link o un pulsante della riga lo toglie, o il Tab passa due volte (il clic col mouse resta com'era); la `DealCard` senza importo dice «valore non indicato» da sé, e il rimedio della 259 è tolto coi suoi testi; prop nuove: `ToastRegion` e `actionAriaLabel`, `actionRef`, `actionBusy` del `Toast` (269), `disabled` della `ReorderList` e `onChange` che risponde `false` (289), `amountMissingLabel` della `DealCard`. La cornice passa all'`AppShell` le fonti della ricerca del workspace (`searchSources`): a zero risultati il pannello dice anche che cosa si può cercare, nella lingua della persona (295). Niente da cambiare nei moduli per aggiornare |
 | `v5.13.0` | il `LineChart` coi valori sotto zero e i dati che mancano, dal design system `ds-1795342641-98dd` (lotto 0535, #4150, richiesta 335, per il saldo mese per mese di Finanze): con un valore negativo l'asse parte da un valore tondo sotto il minimo, con lo 0 fra le tacche e la linea dello zero marcata; un `null` interrompe la linea e l'area, il tooltip dice «—» e un valore solo accanto a un dato che manca è un punto. `Series.data` accetta `null` (nel `BarChart` niente barra) e i negativi si arrotondano come i positivi («-1,7k»). Senza negativi e senza dati che mancano i grafici sono identici a prima. Niente da fare per chi aggiorna |
+| `v5.14.0` | le carte della `DealPipeline` e le schede della `KanbanBoard` col dito dal design system `ds-1795347339-27a7` (lotto 0536, #4164, richieste 293, 294 e 299): una pressione ferma di 250 ms prende la carta, una copia segue il dito (`.zr-card-ghost`), al rilascio la carta si sposta con gli stessi `onMove` e `onChange` del mouse, e fuori dalla lavagna nessuna colonna resta segnata. Il rimedio provvisorio di zr-core è uscito: il pezzo del tocco (`resources/js/tocco.ts`), ciò che lo chiedeva nel pezzo dei rimedi (che scende a 1.487 byte) e le regole di `rimedi.css`, che resta senza rimedi. Col mouse niente cambia. Un modulo non ha niente da fare |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa). Dice una riga per controllo: axe a

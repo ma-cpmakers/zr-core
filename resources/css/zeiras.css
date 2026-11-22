@@ -172,6 +172,9 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-add-list:hover { background: var(--surface-raised); color: var(--ink); }
 
 .zr-card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-card); cursor: grab; overflow: hidden; transition: border-color .15s, box-shadow .15s, opacity .15s; }
+/* il trascinamento col dito (richieste 293 e 294): sulla scheda il dito fa scorrere la pagina e lo zoom come sempre, ma la pressione lunga non seleziona il testo né apre il menu del browser; la copia che segue il dito sta sopra tutto e non prende i tocchi */
+.zr-lanes .zr-card[draggable="true"] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.zr-card.zr-card-ghost { position: fixed; top: 0; left: 0; z-index: var(--z-toast); margin: 0; pointer-events: none; box-shadow: var(--shadow-lift); }
 .zr-card:hover { border-color: var(--line-strong); }
 .zr-card:active { cursor: grabbing; }
 .zr-card.is-dragging { opacity: .45; box-shadow: var(--shadow-lift); }

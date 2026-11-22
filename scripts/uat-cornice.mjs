@@ -2254,8 +2254,8 @@ async function carteColDito() {
             destra: destra ? { x: destra.right - 6, y: destra.top + 120 } : null,
             // Il pezzo della seconda colonna che si vede, fuori dalla striscia del bordo dove la lavagna scorre da sola.
             seconda: seconda ? { x: seconda.x + 12, y: seconda.top + 140 } : null,
-            ombra: !!document.querySelector('.zr-tocco-ombra'),
-            dovOmbra: (() => { const ombra = document.querySelector('.zr-tocco-ombra'); const posto = ombra?.getBoundingClientRect(); return posto && getComputedStyle(ombra).position === 'fixed' ? { x: posto.x, y: posto.y, w: posto.width, h: posto.height } : null; })(),
+            ombra: !!document.querySelector('.zr-card-ghost'),
+            dovOmbra: (() => { const ombra = document.querySelector('.zr-card-ghost'); const posto = ombra?.getBoundingClientRect(); return posto && getComputedStyle(ombra).position === 'fixed' ? { x: posto.x, y: posto.y, w: posto.width, h: posto.height } : null; })(),
             presa: !!document.querySelector('.zr-lanes .is-dragging'),
             azione: [...new Set([...document.querySelectorAll('.zr-lanes [data-deal-id]')].map((carta) => getComputedStyle(carta).touchAction))].join(', '),
             spostata: document.querySelector('[data-uat="spostata"]')?.textContent ?? '',
@@ -2527,7 +2527,7 @@ async function schedeColDito() {
         // Il pezzo che si vede di ogni lista, fuori dalla striscia del bordo dove la board scorre da sola (un quinto della board),
         // all'altezza della sua testata: sopra nessuna scheda, e anche una lista vuota è alta fin lì.
         const pezzi = liste.map((lista) => { const posto = lista.getBoundingClientRect(); return { x: posto.x + 12, y: posto.top + 24, visibile: posto.x + 12 < innerWidth * 0.8 - 8 }; });
-        const ombra = document.querySelector('.zr-tocco-ombra');
+        const ombra = document.querySelector('.zr-card-ghost');
         return {
             schede,
             pezzi,

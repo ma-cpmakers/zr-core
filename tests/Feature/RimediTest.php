@@ -132,10 +132,22 @@ it('il README dice che dalla v5.8.0 esce anche il quinto rimedio, col tag, e qua
 
     expect(File::get("$radice/README.md"))
         ->toContain('**Dalla `v5.8.0` esce anche il quinto** (#4095, lotto 0530,')
-        ->toContain('`ds-1795297647-ba18`): in `rimedi.css` restano il settimo (299) e quelli del dito (293 e 294).')
+        ->toContain('`ds-1795297647-ba18`): in `rimedi.css` restavano il settimo (299) e quelli del dito (293 e 294).')
         ->not->toContain('In `rimedi.css` restano il quinto (283)')
         ->and(File::get("$radice/resources/css/rimedi.css"))
-        ->toContain('Richiesta 293')
-        ->toContain('Richiesta 299')
         ->not->toContain('Richiesta 283');
+});
+
+// Voce #4164 (lotto 0536 del design system; Decisione di zr-pm-a0 del 21/11, nota 27056): dalla v5.14.0 escono anche il settimo
+// rimedio (299) e quelli del dito (293 e 294), col pezzo del tocco: rimedi.css resta senza regole.
+it('il README dice che dalla v5.14.0 escono anche il settimo e quelli del dito, col tag, e rimedi.css resta senza regole (voce 4164)', function () {
+    $radice = dirname(__DIR__, 2);
+    $regole = trim((string) preg_replace('/\/\*.*?\*\//s', '', File::get("$radice/resources/css/rimedi.css")));
+
+    expect(File::get("$radice/README.md"))
+        ->toContain('**Dalla `v5.14.0` escono anche')
+        ->toContain('il settimo e quelli del dito** (#4164, lotto 0536, `ds-')
+        ->not->toContain('DS_TAG')
+        ->and($regole)->toBe('')
+        ->and(File::exists("$radice/resources/js/tocco.ts"))->toBeFalse();
 });

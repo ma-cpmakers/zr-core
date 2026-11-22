@@ -12,6 +12,7 @@ import { AvatarStack } from './AvatarStack';
 import { useId } from './AppShell';
 import { kanbanTexts, textOf } from './interni/kanbanTexts';
 import { KanbanCard } from './KanbanCard';
+import { useTouchDrag } from './interni/TOUCH_WAIT';
 import { KanbanColumn } from './KanbanColumn';
 import { AddList } from './AddList';
 import { useEffect } from './interni/useEffect';
@@ -86,6 +87,7 @@ import { Menu } from './Menu';
     var pd = useState({}), busy = pd[0], setBusy = pd[1], pend = useRef({});
     var ld = useState(null), lift = ld[0], setLift = ld[1], liftRef = useRef(null); /* la lista presa: { i, to, dx, rows, pid | kb } */
     var lanes = useRef(null), edge = useRef(null), refocus = useRef(null), lastJ = useRef(null), live = useRef(true), seq = useRef(100);
+    useTouchDrag(lanes, 'id', false); /* le schede anche col dito (richiesta 294): di lato la lavagna la scorre la board, dal dragover, come col mouse */
     var pl = useState(null), busyList = pl[0], pendList = useRef(null); /* la lista spostata che aspetta il modulo: { id, to } */
     var dragRef = useRef(null), held = useRef(false), moved = useRef(false), lost = useRef(false); /* la scheda trascinata resta dov'è finché il trascinamento non finisce, anche se il modulo la sposta */
     var keysId = useId('zr-listkeys');
