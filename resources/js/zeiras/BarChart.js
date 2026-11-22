@@ -14,7 +14,7 @@ import { barPath } from './interni/barPath';
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data); }, [1])));
+    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, [1])));
     var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
     var band = iw / labels.length, gw = Math.min(band * 0.7, series.length * 28), bw = (gw - (series.length - 1) * 2) / series.length;
     var xAt = function (i) { return PAD.l + band * i + band / 2; };
@@ -23,13 +23,13 @@ import { barPath } from './interni/barPath';
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, max: max, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }, fmt: fmt, labels: labels, xAt: xAt, every: every }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
-              onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: fmt(s.data[i]) }; }) }); } },
+              onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) }); } },
               h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih, fill: 'transparent' }),
-              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1) }); }));
+              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1) }); }));
           })),
         h(ChartTooltip, { data: tip })));
   }

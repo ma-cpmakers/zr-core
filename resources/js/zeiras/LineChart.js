@@ -5,7 +5,8 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
-import { Axes, ChartTooltip, Legend, PAD, niceMax, useWidth } from './interni/niceMax';
+import { Axes, ChartTooltip, Legend, PAD, useWidth } from './interni/niceMax';
+import { yScale } from './interni/niceStep';
 import { compact } from './interni/compact';
 
   function LineChart(p) {
@@ -13,30 +14,37 @@ import { compact } from './interni/compact';
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data); }, [1])));
     var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+    var sc = yScale(series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []), Math.max(2, Math.min(6, Math.floor(ih / 28)))); /* al più 6 intervalli, e almeno 28 px fra due tacche */
     var xAt = function (i) { return PAD.l + (labels.length > 1 ? iw * i / (labels.length - 1) : iw / 2); };
-    var yAt = function (v) { return PAD.t + ih * (1 - v / max); };
+    var yAt = function (v) { return PAD.t + ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+    var base = yAt(Math.max(sc.lo, 0)); /* l'area si chiude sullo zero, o sul fondo se l'asse parte da zero */
     var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 64)));
     function move(e) {
       var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
       var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - PAD.l) / iw * (labels.length - 1))));
-      setTip({ i: i, x: Math.min(xAt(i) + 12, W - 170), y: 8, title: labels[i], rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: fmt(s.data[i]) }; }) });
+      setTip({ i: i, x: Math.min(xAt(i) + 12, W - 170), y: 8, title: labels[i], rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) });
     }
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, max: max, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, every: every }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: PAD.t, y2: PAD.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;
             var step = s.step !== undefined ? s.step : p.step; /* a gradino: orizzontale fino al punto dopo, poi il salto */
-            var d = s.data.map(function (v, i) { return !i ? 'M' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1) : step ? 'H' + xAt(i).toFixed(1) + ' V' + yAt(v).toFixed(1) : 'L' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1); }).join(' ');
+            /* un valore null (o che manca) interrompe la linea: il tratto dopo riparte con M, non scende a zero (richiesta 335) */
+            var tratti = [], cur = null;
+            s.data.forEach(function (v, i) { if (v == null) { cur = null; return; } if (!cur) tratti.push(cur = []); cur.push(i); });
+            var dOf = function (t) { return t.map(function (i, j) { var v = s.data[i]; return !j ? 'M' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1) : step ? 'H' + xAt(i).toFixed(1) + ' V' + yAt(v).toFixed(1) : 'L' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1); }).join(' '); };
+            var d = tratti.map(dOf).join(' ');
+            var tv = tip ? s.data[tip.i] : null;
             return h('g', { key: s.name },
-              p.area && k === 0 ? h('path', { d: d + ' L' + xAt(s.data.length - 1) + ' ' + (PAD.t + ih) + ' L' + xAt(0) + ' ' + (PAD.t + ih) + 'Z', className: 'zr-area zr-fill-chart-' + c }) : null,
+              p.area && k === 0 && tratti.length ? h('path', { d: tratti.map(function (t) { return dOf(t) + ' L' + xAt(t[t.length - 1]) + ' ' + base + ' L' + xAt(t[0]) + ' ' + base + 'Z'; }).join(' '), className: 'zr-area zr-fill-chart-' + c }) : null,
               h('path', { d: d, className: cx('zr-line', 'zr-stroke-chart-' + c, s.dashed && 'is-dashed') }),
-              tip ? h('circle', { cx: xAt(tip.i), cy: yAt(s.data[tip.i]), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
+              tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
+              tip && tv != null ? h('circle', { cx: xAt(tip.i), cy: yAt(tv), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
           })),
         h(ChartTooltip, { data: tip })));
   }

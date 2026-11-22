@@ -278,8 +278,10 @@ export declare function ReorderList<T extends ReorderItem>(props: { items: T[]; 
 export declare function FilterBar(props: { /** sotto 720 px i filtri in una riga sola che scorre */ compact?: boolean; query?: string; onQuery?: (q: string) => void; searchPlaceholder?: string; search?: boolean; actions?: React.ReactNode; children?: React.ReactNode;
   /** Nome del campo di ricerca per il lettore di schermo, nella lingua del modulo (default «Cerca») */ searchLabel?: string;
   /** Frase d'aiuto sotto il campo, legata con aria-describedby (cosa si può cercare) */ searchHint?: React.ReactNode }): React.ReactElement;
-export interface Series { name: string; data: number[]; color?: 1 | 2 | 3 | 4 | 5 | 'other'; dashed?: boolean;
+export interface Series { name: string;
+  /** Un valore per etichetta; `null` = il dato manca: LineChart interrompe la linea lì (non la porta a zero), BarChart non disegna la barra, il tooltip dice «—» (richiesta 335) */ data: (number | null)[]; color?: 1 | 2 | 3 | 4 | 5 | 'other'; dashed?: boolean;
   /** A gradino: orizzontale fino al punto dopo, poi il salto in verticale (vince su LineChart.step) */ step?: boolean }
+/** Con un valore sotto zero l'asse Y parte da un valore tondo sotto il minimo, con lo 0 fra le tacche e la linea dello zero marcata (richiesta 335) */
 export declare function LineChart(props: { labels: string[]; series: Series[]; height?: number; format?: (v: number) => string; area?: boolean; ariaLabel?: string;
   /** Tutte le serie a gradino (una serie può dire il contrario con Series.step) */ step?: boolean }): React.ReactElement;
 export declare function BarChart(props: { labels: string[]; series: Series[]; height?: number; format?: (v: number) => string; ariaLabel?: string }): React.ReactElement;

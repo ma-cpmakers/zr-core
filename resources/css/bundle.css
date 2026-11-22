@@ -840,6 +840,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-area { opacity: .12; }
 .zr-dot { stroke: var(--surface-raised); stroke-width: 2; }
 .zr-crosshair { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.zr-zero { stroke: var(--ink-muted); stroke-width: 1.5; } /* la linea dello zero quando l'asse scende sotto zero: più marcata della griglia (richiesta 335) */
 .zr-bar-group path { stroke: var(--surface-raised); stroke-width: 0; transition: opacity .15s; }
 .zr-bar-group.is-dim path, .zr-donut path.is-dim { opacity: .35; }
 .zr-donut { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
