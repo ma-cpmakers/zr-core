@@ -4,6 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { useState } from './interni/useState';
+import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
@@ -13,10 +14,11 @@ import { Field } from './Field';
 import { Checkbox } from './Checkbox';
 import { useCompLabels } from './interni/useCompLabels';
 import { EmptyState } from './EmptyState';
-import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
+import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
 
   function DataTable(p) {
     var cols = p.columns || [], rows = p.rows || [], tid = useId('tbl');
+    var pressoDaControllo = useRef(false); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     var L = useCompLabels(DATATABLE_TEXTS, p.labels);
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
@@ -69,9 +71,10 @@ import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
           h('tbody', null, shown.length ? shown.map(function (r, i) {
             var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
-            /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic su un controllo dentro la riga sale alla riga come prima del lotto (chi non deve aprirla ferma il suo clic: un pulsante senza onClick suo che apriva la riga la apre ancora, revisione del lotto 0534, N1); la riga col fuoco dice che Invio la apre (R3) */
+            /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */
             return h('tr', { key: id, className: cx(on && 'is-selected', p.onRowClick && 'is-clickable'), tabIndex: p.onRowClick ? 0 : undefined, 'aria-describedby': p.onRowClick ? tid + '-o' : undefined,
-              onClick: p.onRowClick ? function () { p.onRowClick(r); } : undefined,
+              onMouseDown: p.onRowClick ? function (e) { pressoDaControllo.current = fuoriDallaRiga(e); } : undefined,
+              onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first') }, c.render ? c.render(r) : r[c.key]); }));
