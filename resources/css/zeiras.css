@@ -639,6 +639,41 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-datefield-pair > .zr-field { flex: 1 1 10rem; }
 .zr-datefield-range > .zr-field-msg { margin-top: var(--space-1-5); }
 .zr-datefield-range.is-error .zr-input input { border-color: var(--danger); } /* l'errore del gruppo colora i due campi, come Field */
+/* RichTextField: un testo lungo che si scrive vedendo la forma, con la barra piccola sopra il testo (richiesta 347) */
+.zr-rte-box { min-width: 0; background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.zr-rte-box.is-focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); } /* il fuoco nel testo si vede sul bordo, come in Field */
+.zr-field.is-error .zr-rte-box { border-color: var(--danger); }
+.zr-rte.is-disabled .zr-rte-box { background: var(--surface-sunken); }
+.zr-rte.is-disabled .zr-rte-text { color: var(--ink-muted); cursor: not-allowed; }
+.zr-rte-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border-bottom: 1px solid var(--line); }
+.zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
+.zr-rte-btn.is-text { font-size: 13px; font-weight: 600; }
+.zr-rte-btn:hover:not(:disabled) { background: var(--surface-sunken); }
+.zr-rte-btn.is-on { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
+.zr-rte-btn[aria-expanded="true"] { color: var(--pine); }
+.zr-rte-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.zr-rte-btn:disabled, .zr-rte-btn[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
+.zr-rte-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zr-rte-glyph { font-size: 16px; line-height: 1; }
+.zr-rte-sep { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-1); background: var(--line); }
+@media (pointer: coarse) { .zr-rte-btn { min-width: 44px; height: 44px; } } /* al tocco ogni pulsante della barra è largo e alto un dito */
+@media (forced-colors: active) { .zr-rte-btn { border-color: Canvas; } .zr-rte-btn.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } .zr-rte-box.is-focus { outline-color: Highlight; } } /* coi colori forzati il bordo trasparente si vedrebbe su tutti: il pulsante acceso ha il contorno, come .zr-toggle.is-on (richiesta 288) */
+.zr-rte-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); border-bottom: 1px solid var(--line); }
+.zr-rte-link > .zr-input { flex: 1 1 12rem; min-width: 0; }
+.zr-field.is-error .zr-rte-link .zr-input input { border-color: var(--line-strong); } /* l'errore del campo non è dell'indirizzo */
+.zr-field .zr-rte-link.is-error .zr-input input { border-color: var(--danger); }
+.zr-rte-link > .zr-field-msg { flex: 1 0 100%; margin: 0; }
+.zr-rte-text { position: relative; box-sizing: border-box; min-height: calc(var(--zr-rte-rows, 4) * 20px + 2 * var(--space-2)); padding: var(--space-2) var(--space-3); color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; outline: none; }
+@media (pointer: coarse) { .zr-rte-text { font-size: 16px; } } /* come i campi: sotto i 16 px il browser dell'iPhone ingrandisce la pagina al fuoco */
+.zr-rte-text.is-empty::before { content: attr(data-placeholder); content: attr(data-placeholder) / ""; position: absolute; color: var(--ink-muted); pointer-events: none; }
+.zr-rte-text > :first-child { margin-top: 0; }
+.zr-rte-text > :last-child { margin-bottom: 0; }
+.zr-rte-text p { margin: 0 0 var(--space-2); }
+.zr-rte-text h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: var(--text-heading-2--font-weight); } /* più grande del testo anche al tocco, dove il testo è a 16 px */
+.zr-rte-text ul, .zr-rte-text ol { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
+.zr-rte-text li + li { margin-top: var(--space-1); }
+.zr-rte-text a { color: var(--pine); text-decoration: underline; }
+.zr-rte.is-readonly .zr-rte-text { min-height: 0; padding: 0; }
 @media (max-width: 720px) {
   .zr-cal.is-month .zr-cal-cell { height: 56px; }
   .zr-cal.is-month .zr-cal-evs { flex-direction: row; flex-wrap: wrap; gap: 2px; }
