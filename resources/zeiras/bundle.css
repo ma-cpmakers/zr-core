@@ -504,8 +504,13 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-seg.is-underline { background: none; padding: 0; gap: var(--space-4); border-radius: 0; }
 .zr-seg.is-underline .zr-seg-item { height: 40px; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; }
 .zr-seg.is-underline .zr-seg-item.is-active { background: none; box-shadow: none; border-bottom-color: var(--pine); }
-/* sotto i 720 px le linguette sottolineate stanno in una riga che scorre di lato nel suo riquadro, e la scelta resta in vista (richiesta 204); il segno del fuoco sta dentro la linguetta, che il riquadro non lo tagli */
-@media (max-width: 720px) { .zr-seg.is-underline { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; } .zr-seg.is-underline .zr-seg-item { flex: none; outline-offset: -2px; } }
+.zr-tabs-fit { position: relative; display: flex; flex: 1 1 auto; min-width: 0; max-width: 100%; } /* le schede non scorrono di lato: si misura lo spazio che hanno, e se non entrano diventano un menu (richiesta 344, sostituisce lo scorrimento della 204) */
+.zr-tabs-fit > .zr-seg { position: relative; flex: none; flex-wrap: nowrap; }
+.zr-tabs-fit.is-menu { overflow: hidden; overflow: clip; overflow-clip-margin: var(--space-1); padding: var(--space-1); margin: calc(-1 * var(--space-1)); } /* la fila nascosta non allarga la pagina; i 4 px intorno tengono l'anello del fuoco */
+.zr-tabs-fit > .zr-seg.is-measure { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+.zr-seg-menu { max-width: 100%; } .zr-seg-menu .zr-seg-count { white-space: nowrap; } .zr-seg-chev { flex: none; color: var(--ink-muted); }
+.zr-seg.is-underline .zr-seg-menu { padding: 0 2px; }
+.zr-seg-menu[aria-expanded="true"] .zr-seg-chev { transform: rotate(180deg); }
 @media (pointer: coarse) { .zr-seg-item { min-height: 44px; min-width: 44px; justify-content: center; } } /* al tocco ogni voce di Tabs è alta un dito e larga almeno quanto, anche con size="sm" e sottolineata: il segmentato cresce a 52 px, 44 più il margine interno (richiesta 232) */
 /* Checkbox con aiuto ed errore (144) */
 .zr-check-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -958,8 +963,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-filter-search, .zr-filter-search-wrap { width: 100%; }
   /* compact: i filtri in una riga sola che scorre (richiesta 51) */
   .zr-filterbar.is-compact { gap: var(--space-2); }
-  .zr-filterbar.is-compact .zr-filter-items { display: flex; flex-wrap: nowrap; gap: var(--space-2); box-sizing: border-box; width: 100%; margin: calc(-1 * var(--space-1)) 0; padding: var(--space-1); overflow-x: auto; overscroll-behavior-x: contain; } /* 4 px intorno per il contorno di fuoco, che la riga che scorre taglierebbe: sopra e sotto si riprendono col margine, di lato restano dentro la barra (la pagina non scorre) */
-  .zr-filterbar.is-compact .zr-filter-items > * { flex: none; }
+  .zr-filterbar.is-compact .zr-filter-items { display: flex; flex-wrap: wrap; gap: var(--space-2); width: 100%; } /* i filtri vanno a capo, la riga non scorre di lato (richiesta 344, prima: la riga che scorre della 51) */
+  .zr-filterbar.is-compact .zr-filter-items > * { flex: none; max-width: 100%; }
 }
 
 /* Footer: dati societari */

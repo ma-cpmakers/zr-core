@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -80,6 +80,9 @@ const colTemaScuro = argomenti.includes('--scuro') && argomenti.splice(argomenti
 // --campo-file (dalla v5.1.0, #3813): la pagina è quella del campo file con la zona di rilascio, senza la cornice: girano axe e le
 // righe CF, la CSP ed E.1. Prima del tag zr-core la lancia su `campo-file.html`, in italiano, spagnolo e inglese (`?lingua=`).
 const colCampoFile = argomenti.includes('--campo-file') && argomenti.splice(argomenti.indexOf('--campo-file'), 1).length > 0;
+// --schede (dalla voce 4258, richiesta 344): la pagina è quella delle schede, dei comandi della testata e dei filtri del design
+// system, senza la cornice: girano axe e le righe SC, la CSP ed E.1. Prima del tag zr-core la lancia su `schede.html`.
+const colSchede = argomenti.includes('--schede') && argomenti.splice(argomenti.indexOf('--schede'), 1).length > 0;
 // --ripiego (dalla v5.2.0, #3847): la pagina è quella senza i dati della cornice, con sopra la barra di ripiego (`barra.tsx`):
 // girano axe e le righe RP, la CSP ed E.1. Prima del tag zr-core la lancia su `layout.html?pagina=senza-dati`, in italiano,
 // spagnolo e inglese (`&lingua=`).
@@ -1749,6 +1752,109 @@ async function paginaPubblica(page, apri) {
 }
 
 /**
+ * SC (dalla voce 4258, richiesta 344): nessuna fila scorre di lato, sulla pagina di prova `schede.html`. SC.1 a 320, 390 e 720 px
+ * nessun elemento delle file scorre, la pagina non è più larga della finestra e nessun comando esce dal suo riquadro; SC.2 a 320 e
+ * 390 px le schede che non entrano sono un pulsante con la scelta e il contatore, due schede corte restano schede, a 720 e a
+ * 1280 px le viste sono schede; SC.3 la tastiera sul pulsante (↓ apre l'elenco con la scelta segnata, Invio sceglie e il fuoco
+ * torna al pulsante, Esc chiude); SC.4 coi colori forzati la scelta ha un contorno, e al tocco il pulsante è alto almeno 44 px.
+ */
+async function schede(page, apri) {
+    const scelte = [];
+    page.on('console', (m) => m.text().startsWith('UAT scheda') && scelte.push(m.text()));
+    await apri(indirizzo);
+    await page.waitForSelector('[data-caso="filtri"] .zr-filterbar', { timeout: 15000 });
+    await page.evaluate(() => document.fonts.ready);
+    await pausa(300);
+    const misura = () =>
+        page.evaluate(() => {
+            const scorrono = [...document.querySelectorAll('[data-caso] *')]
+                .filter((e) => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX) && e.getClientRects().length)
+                .map((e) => `${e.closest('[data-caso]').dataset.caso} ${e.scrollWidth}/${e.clientWidth}`);
+            const fuori = [];
+            const forma = {};
+            for (const caso of document.querySelectorAll('[data-caso]')) {
+                const r = caso.getBoundingClientRect();
+                for (const b of caso.querySelectorAll('button')) {
+                    const q = b.getBoundingClientRect();
+                    if (getComputedStyle(b).visibility !== 'hidden' && q.width && (q.right > r.right + 1 || q.left < r.left - 1)) fuori.push(`${caso.dataset.caso} «${b.textContent}»`);
+                }
+                const lista = caso.querySelector('[role="tablist"]');
+                const menu = caso.querySelector('[aria-haspopup="menu"]');
+                if (lista) {
+                    // la forma segue la misura: menu se e solo se la fila delle schede è più larga dello spazio che ha
+                    const largaQuanto = lista.scrollWidth > lista.parentElement.clientWidth + 0.5;
+                    forma[caso.dataset.caso] = (menu ? `menu «${menu.textContent}»` : getComputedStyle(lista).visibility === 'hidden' ? 'nascoste' : 'schede') + (largaQuanto === !!menu ? '' : ' (non segue la misura)');
+                }
+            }
+            return { scorrono, fuori, forma, pagina: document.documentElement.scrollWidth - innerWidth };
+        });
+    const forme = {};
+    for (const larghezza of [320, 390, 720, 1280]) {
+        await page.setViewportSize({ width: larghezza, height: 800 });
+        await pausa(250);
+        const m = await misura();
+        forme[larghezza] = m.forma;
+        if (larghezza < 1280) {
+            scrivi(m.scorrono.length || m.fuori.length || m.pagina > 0 ? '❌' : '✅', 'SC.1', `a ${larghezza} px nessuna fila scorre di lato e nessun comando esce dal suo riquadro`, `scorrono ${m.scorrono.join(', ') || 'nessuna'}, fuori ${m.fuori.join(', ') || 'nessuno'}, pagina +${m.pagina}`);
+        }
+        if (larghezza <= 390) await page.screenshot({ path: join(cartella, `schede-${larghezza}.png`), fullPage: true });
+    }
+    const comeMenu = (f) => /^menu «(UAT Viste: )?UAT Tutti/.test(f.sottolineate ?? '') && /^menu «(UAT Periodo: )?UAT 7 giorni/.test(f.segmentate ?? '') && f.poche === 'schede';
+    scrivi(
+        comeMenu(forme[320]) && comeMenu(forme[390]) && forme[1280].sottolineate === 'schede' && forme[1280].segmentate === 'schede' && !JSON.stringify(forme).includes('non segue') ? '✅' : '❌',
+        'SC.2',
+        'a 320 e 390 px le schede che non entrano sono un pulsante con la scelta e il contatore, due corte restano schede; a 1280 px sono schede; a ogni larghezza il menu c\'è se e solo se le schede non entrano',
+        JSON.stringify(forme),
+    );
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await pausa(250);
+    const pulsante = '[data-caso="sottolineate"] [aria-haspopup="menu"]';
+    await page.focus(pulsante);
+    await page.keyboard.press('ArrowDown');
+    await pausa(200);
+    const aperto = await page.evaluate((sel) => {
+        const menu = document.querySelector('.zr-menu');
+        return menu
+            ? { voci: [...menu.querySelectorAll('[role="menuitemradio"]')].map((v) => v.textContent + (v.getAttribute('aria-checked') === 'true' ? ' ✓' : '')), espanso: document.querySelector(sel).getAttribute('aria-expanded'), fuoco: menu.contains(document.activeElement) }
+            : null;
+    }, pulsante);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await pausa(200);
+    const scelto = await page.evaluate((sel) => ({ menu: !!document.querySelector('.zr-menu'), fuoco: document.activeElement === document.querySelector(sel), testo: document.querySelector(sel)?.textContent }), pulsante);
+    await page.keyboard.press('Enter');
+    await pausa(200);
+    await page.keyboard.press('Escape');
+    await pausa(200);
+    const chiuso = await page.evaluate((sel) => ({ menu: !!document.querySelector('.zr-menu'), fuoco: document.activeElement === document.querySelector(sel) }), pulsante);
+    scrivi(
+        aperto && aperto.voci.length === 6 && aperto.voci[0].endsWith(' ✓') && aperto.espanso === 'true' && aperto.fuoco && !scelto.menu && scelto.fuoco && /UAT Assegnati a me/.test(scelto.testo ?? '') && scelte.includes('UAT scheda viste miei') && !chiuso.menu && chiuso.fuoco ? '✅' : '❌',
+        'SC.3',
+        'la tastiera sul pulsante: ↓ apre l\'elenco con la scelta segnata, Invio sceglie e il fuoco torna al pulsante, Esc chiude',
+        `voci ${aperto ? aperto.voci.join(' | ') : 'menu non aperto'}; dopo Invio «${scelto.testo}», fuoco sul pulsante ${scelto.fuoco}; console ${scelte.join(', ') || 'niente'}; dopo Esc menu ${chiuso.menu}`,
+    );
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    await pausa(150);
+    const contorno = await page.evaluate((sel) => { const s = getComputedStyle(document.querySelector(sel)); return `${s.outlineStyle} ${s.outlineWidth}`; }, pulsante);
+    await page.emulateMedia({ forcedColors: 'none' });
+    let dito = '➖ (nessun contesto col tocco)';
+    let altezza = 44;
+    if (telefonoNuovo) {
+        const telefono = await telefonoNuovo();
+        await telefono.goto(page.url());
+        await telefono.waitForSelector(pulsante, { timeout: 15000 });
+        altezza = await telefono.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().height, pulsante);
+        dito = `${Math.round(altezza)} px`;
+        await telefono.context().close();
+    }
+    scrivi(!/none/.test(contorno) && altezza >= 44 ? '✅' : '❌', 'SC.4', 'coi colori forzati la scelta ha un contorno, e al tocco il pulsante è alto almeno 44 px', `contorno ${contorno}, al tocco ${dito}`);
+    await controllaAxe(page, 'A.3', 'schede a 390 px');
+}
+
+/**
  * RP (dalla v5.2.0, voce #3847): la barra di ripiego, quella della pagina senza i dati della cornice, a 1280 e 390 px e a 320 px
  * col testo al 200% (WCAG 1.4.10 e 1.4.4). RP.1 niente scorrimento di lato: né la pagina, né la barra, né la sua nav, e ogni voce
  * sta dentro la barra; RP.2 nessuna voce coperta: al centro e in quattro punti interni di ogni pulsante della barra il pulsante è
@@ -2096,6 +2202,12 @@ async function uat(page, apri) {
     }
     if (colPubblica) {
         await paginaPubblica(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colSchede) {
+        await schede(page, apri);
         cspSenzaBlocchi(csp.politica, csp.blocchi);
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
