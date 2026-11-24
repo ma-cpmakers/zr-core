@@ -99,6 +99,14 @@ describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () =
         }
     });
 
+    it('`aspetto_pubblico` null (il workspace non ha scelto: contratto di #4211) vale l\'aspetto di partenza, il tema chiaro senza colori', () => {
+        const partenza = aspettoPubblico({ tema: 'chiaro', sfondo: null, principale: null });
+
+        expect(aspettoPubblico(null)).toEqual(partenza);
+        expect(partenza.dataTheme).toBe('light');
+        expect(partenza.leggibile).toBe(true);
+    });
+
     it('uno sfondo o un principale che non è #rrggbb vale come non scelto, senza errore: la pagina si disegna, e non è leggibile', () => {
         for (const colore of casi.non_validi) {
             const conSfondo = aspettoPubblico({ tema: 'chiaro', sfondo: colore, principale: null });
@@ -116,6 +124,15 @@ describe('PaginaPubblica: data-theme e le variabili sul contenitore soltanto (A4
         act(() => radice?.unmount());
         radice = null;
         document.body.innerHTML = '';
+    });
+
+    it('con `aspetto_pubblico` null si disegna col tema chiaro, senza errore', () => {
+        document.body.innerHTML = '<main id="pagina"></main>';
+        radice = createRoot(document.getElementById('pagina') as HTMLElement);
+        act(() => radice?.render(<PaginaPubblica aspetto={null}><p>dentro</p></PaginaPubblica>));
+
+        expect(document.querySelector('[data-theme]')?.getAttribute('data-theme')).toBe('light');
+        expect(document.body.textContent).toContain('dentro');
     });
 
     it('dentro lo sfondo e il principale del workspace; fuori, su :root e su body, niente; nessun foglio di stile in più', () => {

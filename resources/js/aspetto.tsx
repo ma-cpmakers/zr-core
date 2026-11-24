@@ -111,10 +111,11 @@ const colore = (valore: string | null) => (valore !== null && ESADECIMALE.test(v
  * `--pine-hover` il principale spostato del 15% verso `--ink` (se il testo sopra resta a 4,5:1, se no il principale). Un colore
  * che non è `#rrggbb` vale come non scelto, e la pagina non è leggibile.
  */
-export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto {
-    const sfondo = colore(aspetto.sfondo);
-    const principale = colore(aspetto.principale);
-    const scelto: Tema = aspetto.tema === 'scuro' ? 'dark' : 'light';
+export function aspettoPubblico(aspetto: AspettoPubblico | null): VariabiliDellAspetto {
+    // null: il workspace non ha scelto (contratto di #4211), vale l'aspetto di partenza, il tema chiaro senza colori
+    const sfondo = colore(aspetto?.sfondo ?? null);
+    const principale = colore(aspetto?.principale ?? null);
+    const scelto: Tema = aspetto?.tema === 'scuro' ? 'dark' : 'light';
     const daTema = (tema: Tema) => (nome: string) => risolto(temi[tema], nome);
     const [chiaro, scuro] = [daTema('light'), daTema('dark')];
     const dataTheme: Tema = sfondo === null ? scelto : rapportoSicuro(chiaro('ink'), sfondo) >= rapportoSicuro(scuro('ink'), sfondo) ? 'light' : 'dark';
@@ -150,7 +151,7 @@ export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto 
         ['on-pine', 'pine-hover'],
     ];
     const sotto = [
-        ...(['sfondo', 'principale'] as const).filter((nome) => aspetto[nome] !== null && colore(aspetto[nome]) === null),
+        ...(['sfondo', 'principale'] as const).filter((nome) => (aspetto?.[nome] ?? null) !== null && colore(aspetto?.[nome] ?? null) === null),
         ...coppie
             .filter(([testo, fondo]) => rapportoSicuro(risolto(variabili, testo), risolto(variabili, fondo)) < TESTO)
             .map(([testo, fondo]) => `--${testo} su --${fondo}`),
@@ -165,7 +166,7 @@ export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto 
  * `style`: le variabili le scrive un effetto, una per una, sull'elemento (una CSP senza `'unsafe-inline'` lo lascia fare; un
  * attributo `style` di un disegno sul server, Inertia SSR, la CSP lo fermerebbe).
  */
-export function PaginaPubblica({ aspetto, children }: { aspetto: AspettoPubblico; children?: ReactNode }) {
+export function PaginaPubblica({ aspetto, children }: { aspetto: AspettoPubblico | null; children?: ReactNode }) {
     const { dataTheme, variabili } = aspettoPubblico(aspetto);
     const elemento = useRef<HTMLDivElement>(null);
     const chiave = JSON.stringify(variabili);

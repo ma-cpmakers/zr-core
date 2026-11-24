@@ -3255,7 +3255,8 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
 
 Dalla `v5.16.0` (#4225) le pagine che un workspace pubblica (le prenotazioni di Bookings, per primo) prendono il suo aspetto: il
 tema, lo sfondo e il colore principale che il workspace sceglie (`aspetto_pubblico` del backoffice: `tema` `chiaro` o `scuro`,
-`sfondo` e `principale` `#rrggbb` o `null`). Sono colori liberi, fuori dai token, e il design system li ammette **solo lì**:
+`sfondo` e `principale` `#rrggbb` o `null`; tutto `null` quando il workspace non ha scelto, e allora vale l'aspetto di partenza, il
+tema chiaro senza colori). Sono colori liberi, fuori dai token, e il design system li ammette **solo lì**:
 l'eccezione di Luciano del 23/11 (richiesta 342) vale per le pagine pubbliche, non per le pagine di un modulo né per la cornice. I
 componenti del design system li prendono da soli, perché diventano le variabili dei token sul contenitore della pagina. Stanno in
 un ingresso loro, come le frasi delle notifiche: i due ingressi della cornice non li portano, e un'app che non li usa non li ha
