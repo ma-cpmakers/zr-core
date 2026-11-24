@@ -1425,9 +1425,9 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 /* RecordHeader: i contatti sotto il nome senza spazio in più. Lo stato va sotto il nome e un contatto lungo va a capo invece di uscire (320 px col testo al 200%) */
 .zr-record { gap: var(--space-3); }
 .zr-record-meta { margin-top: 0; }
-.zr-record-title { flex-wrap: wrap; }
+.zr-record-title { display: block; } .zr-record-title h1 { display: inline; } .zr-record-title h1::after { content: " "; word-spacing: 2px; } .zr-record-title > .zr-label { vertical-align: .36em; } /* lo stato segue l'ultima parola del nome come testo, dopo uno spazio (non un margine: a capo non rientra): va sotto solo se accanto non ci sta, e la testata non si alza */
 .zr-record-meta, .zr-record-meta :is(li, a) { min-width: 0; overflow-wrap: anywhere; }
-.zr-record-meta li { align-items: baseline; } .zr-record-meta li > svg { align-self: center; }
+.zr-record-meta li { align-items: baseline; } .zr-record-meta li > svg { align-self: flex-start; margin-top: 4px; margin-top: calc(.5lh - 7px); } /* l'icona accanto alla prima riga del contatto, anche quando va a capo */
 @media (pointer: fine) {
   .zr-crumbbar { padding-top: var(--space-1); }
   .zr-main.has-crumbs:not(.is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-1); }
