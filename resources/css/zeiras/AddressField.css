@@ -5,6 +5,7 @@
 .zr-address-box { position: relative; }
 .zr-address-box input { padding-right: 36px; }
 .zr-address-box .zr-mention-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+@media (pointer: coarse) { .zr-address-box input { padding-right: 48px; } .zr-address-box .zr-mention-x { right: 9px; } } /* al tocco l'area da 44 px della × non entra nel testo del campo (richiesta 354) */
 .zr-address-list { max-height: 300px; }
 .zr-address-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); flex: none; }
 .zr-address-attr { padding: var(--space-1-5) var(--space-2) 2px; text-align: right; font-size: 11px; line-height: 16px; color: var(--ink-muted); border-top: 1px solid var(--line); margin-top: var(--space-1); }

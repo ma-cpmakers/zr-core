@@ -614,6 +614,7 @@ select.zr-inline-edit-field { appearance: none; padding-right: calc(var(--space-
 .zr-inline-edit-status:empty { display: none; }
 .zr-inline-edit-status.is-saved { color: var(--success); }
 @media (pointer: coarse) { .zr-inline-edit-view { min-height: 44px; } }
+@media (pointer: coarse) { .zr-inline-edit-view { margin-block: 0; min-width: 44px; } .zr-inline-edit { min-width: min(44px, 100%); } } /* al tocco il valore si prende su 44×44: niente margini negativi sopra e sotto (con un campo subito sotto restava 36) e largo almeno 44 anche corto, senza coprire quello accanto (richiesta 353) */
 /* Calendar (140) */
 .zr-cal { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; color: var(--ink); }
 .zr-cal.is-picker { width: max-content; max-width: 100%; }
@@ -769,6 +770,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-alert-warning { background: var(--warning-soft); } .zr-alert-warning > .zr-icon { color: var(--warning); }
 .zr-alert-danger { background: var(--danger-soft); } .zr-alert-danger > .zr-icon { color: var(--danger); }
 .zr-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 280px; max-width: 420px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-overlay); font-size: 14px; line-height: 20px; }
+.zr-toast { flex-wrap: wrap; min-width: min(280px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); } .zr-toast-close { margin-left: auto; } /* stretto o col testo grande azione e × vanno sotto il testo, senza scorrere di lato (richiesta 351) */
 .zr-toast-text { flex: 1; }
 .zr-toast-action { border: 0; background: none; font: inherit; font-weight: 700; color: var(--surface); text-decoration: underline; cursor: pointer; }
 .zr-toast-action[aria-disabled="true"] { opacity: .7; cursor: progress; } /* l'azione in corso (actionBusy) non si riattiva (richiesta 269) */
@@ -851,6 +853,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-th-sort .zr-icon { opacity: .5; }
 .zr-th-sort.is-active { color: var(--ink); } .zr-th-sort.is-active .zr-icon { opacity: 1; }
 .zr-bulk { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--pine-soft); color: var(--ink); font-size: 14px; }
+.zr-bulk { flex-wrap: wrap; row-gap: var(--space-1); } @media (pointer: coarse) { .zr-bulk { row-gap: var(--space-3); } } /* stretta o col testo grande la barra della selezione va a capo invece di uscire dalla tabella (richiesta 352) */
 .zr-bulk strong { margin-right: var(--space-2); }
 .zr-pager { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-muted); }
 .zr-pager > div { display: flex; gap: var(--space-1); }
@@ -1400,15 +1403,18 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 @media (pointer: coarse) { .zr-mention-box input { font-size: 16px; } } /* al tocco 16 px, come Field (richiesta 247) */
 .zr-mention-box input::placeholder { color: var(--ink-muted); }
 .zr-mention-chip { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 30px; padding: 0 2px 0 3px; border-radius: var(--radius-pill); background: var(--sky-soft); color: var(--ink); font-size: 13px; font-weight: 600; max-width: 100%; }
+@media (pointer: coarse) { .zr-mention-chip { box-sizing: border-box; } } /* al tocco max-width: 100% comprende il padding: l'area della × non esce dal riquadro (richiesta 354) */
 .zr-mention-chip .zr-avatar { box-shadow: none; }
 .zr-mention-chip-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zr-mention-x { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; }
 .zr-mention-x:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-mention-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .zr-mention-chip .zr-mention-x { position: relative; } .zr-mention-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-mention-box { gap: var(--space-4) var(--space-3); } } /* al tocco la × di una persona si prende su 44 px, e le persone si allontanano perché le aree non si coprano (richiesta 354) */
 .zr-mention-list { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: var(--space-1); list-style: none; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); max-height: 360px; overflow: auto; }
 .zr-mention-opt { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-1-5) var(--space-2); border-radius: var(--radius-md); cursor: pointer; }
 .zr-mention-opt.is-active { background: var(--surface-sunken); }
 .zr-mention-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.zr-mention-opt { flex-wrap: wrap; } .zr-mention-opt-text { flex-basis: 5em; } .zr-mention-opt > .zr-label { max-width: 100%; white-space: normal; height: auto; min-height: 22px; box-sizing: border-box; } /* stretto o col testo grande la riga va a capo: l'etichetta va su una riga sua, sotto avatar e nome, e va a capo anche lei, invece di coprire il nome (richiesta 350) */
 .zr-mention-opt-text strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
 .zr-mention-opt-text span { font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zr-mention-opt.is-create { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); }
@@ -1419,6 +1425,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-address-box { position: relative; }
 .zr-address-box input { padding-right: 36px; }
 .zr-address-box .zr-mention-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+@media (pointer: coarse) { .zr-address-box input { padding-right: 48px; } .zr-address-box .zr-mention-x { right: 9px; } } /* al tocco l'area da 44 px della × non entra nel testo del campo (richiesta 354) */
 .zr-address-list { max-height: 300px; }
 .zr-address-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); flex: none; }
 .zr-address-attr { padding: var(--space-1-5) var(--space-2) 2px; text-align: right; font-size: 11px; line-height: 16px; color: var(--ink-muted); border-top: 1px solid var(--line); margin-top: var(--space-1); }

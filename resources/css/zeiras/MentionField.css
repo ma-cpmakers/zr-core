@@ -10,15 +10,18 @@
 @media (pointer: coarse) { .zr-mention-box input { font-size: 16px; } } /* al tocco 16 px, come Field (richiesta 247) */
 .zr-mention-box input::placeholder { color: var(--ink-muted); }
 .zr-mention-chip { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 30px; padding: 0 2px 0 3px; border-radius: var(--radius-pill); background: var(--sky-soft); color: var(--ink); font-size: 13px; font-weight: 600; max-width: 100%; }
+@media (pointer: coarse) { .zr-mention-chip { box-sizing: border-box; } } /* al tocco max-width: 100% comprende il padding: l'area della × non esce dal riquadro (richiesta 354) */
 .zr-mention-chip .zr-avatar { box-shadow: none; }
 .zr-mention-chip-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zr-mention-x { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; }
 .zr-mention-x:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-mention-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .zr-mention-chip .zr-mention-x { position: relative; } .zr-mention-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-mention-box { gap: var(--space-4) var(--space-3); } } /* al tocco la × di una persona si prende su 44 px, e le persone si allontanano perché le aree non si coprano (richiesta 354) */
 .zr-mention-list { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: var(--space-1); list-style: none; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); max-height: 360px; overflow: auto; }
 .zr-mention-opt { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-1-5) var(--space-2); border-radius: var(--radius-md); cursor: pointer; }
 .zr-mention-opt.is-active { background: var(--surface-sunken); }
 .zr-mention-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.zr-mention-opt { flex-wrap: wrap; } .zr-mention-opt-text { flex-basis: 5em; } .zr-mention-opt > .zr-label { max-width: 100%; white-space: normal; height: auto; min-height: 22px; box-sizing: border-box; } /* stretto o col testo grande la riga va a capo: l'etichetta va su una riga sua, sotto avatar e nome, e va a capo anche lei, invece di coprire il nome (richiesta 350) */
 .zr-mention-opt-text strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
 .zr-mention-opt-text span { font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zr-mention-opt.is-create { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); }
