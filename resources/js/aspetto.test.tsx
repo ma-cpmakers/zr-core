@@ -99,7 +99,7 @@ describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () =
         }
     });
 
-    it('`aspetto_pubblico` null (il workspace non ha scelto: contratto di #4211) vale l\'aspetto di partenza, il tema chiaro senza colori', () => {
+    it('`aspetto_pubblico` null (il workspace non ha scelto: contratto della voce 4211) vale l\'aspetto di partenza, il tema chiaro senza colori', () => {
         const partenza = aspettoPubblico({ tema: 'chiaro', sfondo: null, principale: null });
 
         expect(aspettoPubblico(null)).toEqual(partenza);
