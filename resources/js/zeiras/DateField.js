@@ -63,11 +63,14 @@ import { useCompLabels } from './interni/useCompLabels';
     React.useLayoutEffect(function () {
       var m = ref.current, a = p.anchor; if (!m || !a || !document.contains(a)) return;
       var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth || 1024, vh = window.innerHeight || 768;
+      var top0 = 0, bot0 = vh;
+      for (var c = a.parentElement; c && c !== document.body; c = c.parentElement) { var cs = getComputedStyle(c); if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible') { var cr = c.getBoundingClientRect(); top0 = Math.max(top0, cr.top); bot0 = Math.min(bot0, cr.bottom); } }
+      if (r.bottom < top0 || r.top > bot0) { p.onClose(false); return; } /* il campo è uscito dalla finestra o dal contenitore che scorre: il riquadro non resta sopra la pagina */
       m.style.maxHeight = ''; m.style.overflowY = '';
       var hgt = m.getBoundingClientRect().height, lo = r.bottom + 6, hi = r.top - 6, below = vh - 8 - lo, above = hi - 8, top;
       if (hgt <= below) top = lo;
       else if (hgt <= above) top = hi - hgt;
-      else { var dn = below >= above; m.style.maxHeight = Math.max(dn ? below : above, 160) + 'px'; m.style.overflowY = 'auto'; top = dn ? lo : 8; }
+      else { var dn = below >= above; m.style.maxHeight = Math.max(dn ? below : above, 0) + 'px'; m.style.overflowY = 'auto'; top = dn ? lo : 8; }
       m.style.top = Math.max(8, top) + 'px';
       m.style.left = Math.max(8, Math.min(r.left, vw - m.getBoundingClientRect().width - 8)) + 'px';
     });
@@ -82,7 +85,7 @@ import { useCompLabels } from './interni/useCompLabels';
       onBlur: function (e) { var n = e.relatedTarget; if (n && ref.current && !ref.current.contains(n) && !(p.anchor && p.anchor.contains(n))) p.onClose(false); } }, /* il Tab che esce chiude */
       h(Calendar, { value: day, today: today, defaultMonth: month, weekStartsOn: 1, locale: L.locale, min: p.min, max: p.max, isDisabled: p.isDisabled, labels: { prevMonth: L.prevMonth, nextMonth: L.nextMonth },
         onChange: function (d) { ds[1](d); if (!timed) pick(d); } }),
-      timed ? h(Field, { className: 'zr-datefield-time', label: L.time, value: time, placeholder: L.timePlaceholder, inputMode: 'numeric', autoComplete: 'off', error: terr || undefined,
+      timed ? h(Field, { className: 'zr-datefield-time', label: L.time, value: time, placeholder: L.timePlaceholder, autoComplete: 'off', error: terr || undefined,
         onChange: function (e) { ts[1](e.target.value); if (terr) es[1](''); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); if (day) pick(day, time); } } }) : null,
       h('div', { className: 'zr-datefield-actions' },
         h(Button, { variant: 'ghost', size: 'sm', disabled: p.off(today), onClick: function () { ds[1](today); pick(today, time); } }, L.today),
@@ -98,10 +101,10 @@ import { useCompLabels } from './interni/useCompLabels';
     var es = useState(''), err = es[0];
     var os = useState(false), open = os[0];
     var boxRef = useRef(null), inRef = useRef(null);
-    useEffect(function () { ts[1](dfShow(val, timed)); es[1](''); }, [val]);
+    React.useLayoutEffect(function () { ts[1](dfShow(val, timed)); es[1](''); }, [val]);
     var today = p.today || localTodayIso();
     function off(iso) { return !!((p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled && p.isDisabled(iso))); }
-    function commit(v) { if (!ctrl) is[1](v); ts[1](dfShow(v, timed)); es[1](''); if (p.onChange && v !== val) p.onChange(v); }
+    function commit(v) { if (!ctrl) is[1](v); ts[1](dfShow(ctrl ? val : v, timed)); /* controllato: il testo segue value, che cambia solo se chi usa il campo lo accetta */ es[1](''); if (p.onChange && v !== val) p.onChange(v); }
     /* il testo scritto: la data (e l'ora) che dice, o l'errore da mostrare sotto il campo */
     function check(s) {
       var t = String(s).trim();
@@ -113,6 +116,9 @@ import { useCompLabels } from './interni/useCompLabels';
       if (off(d)) return { err: p.offMessage ? p.offMessage(d) : L.unavailable };
       return { v: timed ? d + 'T' + tm : d };
     }
+    React.useLayoutEffect(function () { var i = inRef.current; if (i && i.setCustomValidity) i.setCustomValidity(text !== dfShow(val, timed) && check(text).err || ''); }); /* il form non parte con la data di prima mentre il campo ne mostra un'altra; un valore dei dati non blocca */
+    var said = useRef('');
+    useEffect(function () { if (said.current !== err) { said.current = err; if (p.onInvalid) p.onInvalid(err); } }, [err]); /* chi salva da un clic sa che il campo ha un errore ('' quando sparisce) */
     function confirm() { var r = check(text); if (r.err) { es[1](r.err); return false; } commit(r.v); return true; }
     function close(back) { os[1](false); if (back) setTimeout(function () { if (inRef.current) inRef.current.focus(); }, 0); }
     function openPop() { if (p.disabled) return; confirm(); os[1](true); }
@@ -120,9 +126,10 @@ import { useCompLabels } from './interni/useCompLabels';
     return h('div', { className: cx('zr-field', 'zr-datefield', shown && 'is-error', p.className) },
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { ref: boxRef, className: 'zr-input zr-datefield-box' },
-        h('input', { ref: inRef, id: id, type: 'text', inputMode: 'numeric', autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
-          disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': desc, 'aria-invalid': !!shown || undefined,
+        h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
+          disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined,
           onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
+          onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
           onBlur: function () { if (!open) confirm(); }, /* anche verso il pulsante del calendario: la data scritta si controlla appena si esce */
           onKeyDown: function (e) {
             if (e.key === 'Enter') { e.preventDefault(); if (confirm() && open) close(false); } /* Invio non manda il form con la data di prima */
@@ -130,12 +137,13 @@ import { useCompLabels } from './interni/useCompLabels';
             else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } }),
         h('button', { type: 'button', className: 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
           'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined,
+          onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } }, /* come nel campo: chiude il riquadro, non il Dialog */
           onClick: function () { if (open) close(true); else openPop(); } }, h(Icon, { name: 'calendar', size: 18 }))),
       p.name ? h('input', { type: 'hidden', name: p.name, value: val }) : null, /* in un form che si manda, il valore dei dati */
       shown ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), shown)
         : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null,
       open ? h(DateFieldPop, { id: popId, anchor: boxRef.current, L: L, timed: timed, value: val, label: p.label || p['aria-label'], today: today, min: p.min, max: p.max, isDisabled: p.isDisabled,
-        off: off, clearable: !p.required && !!val, onPick: function (v) { commit(v); close(true); }, onClose: close }) : null);
+        off: off, clearable: !p.required && !!val, onPick: function (v) { commit(v); close(true); }, onClose: function (back) { confirm(); close(back); } }) : null);
   }
   /* l'intervallo: «Dal» e «Al» legati, l'«Al» non viene prima del «Dal»; il valore è { from, to } */
   function DateFieldRange(p) {
@@ -143,12 +151,15 @@ import { useCompLabels } from './interni/useCompLabels';
     function norm(o) { o = o || {}; return { from: dfNorm(o.from, false), to: dfNorm(o.to, false) }; }
     var is = useState(function () { return norm(p.defaultValue); }), v = ctrl ? norm(p.value) : is[0];
     var cur = useRef(v); cur.current = v;
+    var errs = useRef({ from: '', to: '', said: '' });
+    function invalid(k, m) { var e = errs.current; e[k] = m; var g = e.from || e.to; if (g !== e.said) { e.said = g; if (p.onInvalid) p.onInvalid(g); } } /* onInvalid parla del gruppo: '' quando nessuno dei due ha un errore */
     function set(k, x) { var n = Object.assign({}, cur.current); n[k] = x; cur.current = n; if (!ctrl) is[1](n); if (p.onChange) p.onChange(n); }
     var fromMax = v.to && (!p.max || v.to < p.max) ? v.to : p.max, toMin = v.from && (!p.min || v.from > p.min) ? v.from : p.min;
     var desc = p.error || p.hint ? gid + '-d' : undefined;
     function part(k, label, min, max, msg) {
       return h(DateFieldOne, { L: L, mode: 'date', label: label, value: v[k], required: p.required, disabled: p.disabled, min: min, max: max, isDisabled: p.isDisabled, today: p.today, name: p.name && p.name[k],
-        offMessage: msg, onChange: function (x) { set(k, x); } });
+        offMessage: msg, onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
+        error: k === 'to' && v.from && v.to && v.to < v.from ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } }); /* l'errore del gruppo arriva ai due campi; i dati rovesciati si segnalano sotto l'«Al» */
     }
     return h('fieldset', { id: p.id, className: cx('zr-datefield-range', p.error && 'is-error', p.className), 'aria-describedby': desc },
       p.label || p['aria-label'] ? h('legend', { className: cx('zr-field-label', !p.label && 'zr-visually-hidden') }, p.label || p['aria-label'], p.required && p.label ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
