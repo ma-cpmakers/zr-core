@@ -194,7 +194,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col { flex: none; width: var(--column-width); max-height: 100%; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); background: var(--surface-sunken); border: 1px solid transparent; border-radius: var(--radius-lg); box-sizing: border-box; transition: background-color .15s, border-color .15s; }
 .zr-col.is-over { background: var(--pine-soft); border-color: var(--pine); }
 .zr-col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
-.zr-col-head h3, .zr-col-head .zr-col-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; } /* h2, h3 o h4: lo stesso titolo (richiesta 348) */
+.zr-col-head h3, .zr-col-head .zr-col-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; font-family: inherit; font-style: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; overflow-wrap: inherit; } /* h2, h3 o h4: lo stesso titolo, anche con gli stili di pagina sugli elementi (richiesta 348) */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
