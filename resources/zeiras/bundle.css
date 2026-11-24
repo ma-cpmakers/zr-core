@@ -654,6 +654,24 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-cal-day.is-selected .zr-cal-wd { color: var(--on-pine); }
 .zr-cal-week .zr-cal-dot { bottom: 4px; }
 @media (pointer: coarse) { .zr-cal.is-picker .zr-cal-day { width: 44px; height: 44px; } }
+/* DateField: il campo di una data col pulsante del calendario dentro il bordo, il riquadro ancorato, l'intervallo «Dal»–«Al» (richiesta 346) */
+.zr-input.zr-datefield-box input { padding-right: calc(var(--space-2) + 32px); }
+.zr-datefield-open { position: absolute; top: 4px; bottom: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.zr-datefield-open:hover:not(:disabled) { background: var(--surface-sunken); color: var(--ink); }
+.zr-datefield-open[aria-expanded="true"] { color: var(--pine); }
+.zr-datefield-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.zr-datefield-open:disabled { cursor: not-allowed; opacity: .5; }
+@media (pointer: coarse) { .zr-datefield-open { top: 0; bottom: 0; right: 0; width: 44px; } .zr-input.zr-datefield-box input { padding-right: 48px; } } /* al tocco il pulsante è alto e largo un dito, come il campo */
+.zr-datefield-pop { position: fixed; top: 0; left: 0; z-index: var(--z-dropdown); box-sizing: border-box; max-width: calc(100vw - 16px); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); }
+@media (max-width: 363.98px) { .zr-datefield-pop { width: calc(100vw - 16px); padding: var(--space-2); } .zr-datefield-pop .zr-cal.is-picker, .zr-datefield-pop .zr-cal-grid { width: 100%; } .zr-datefield-pop .zr-cal-day { width: 100%; } } /* sotto i 364 px sette giorni da 44 non entrano: il riquadro prende la larghezza e i giorni la dividono (40 px a 320, alti 44 al tocco) */
+.zr-datefield-time { max-width: 160px; }
+.zr-datefield-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.zr-datefield-actions .zr-datefield-done { margin-left: auto; }
+.zr-datefield-range { min-width: 0; margin: 0; padding: 0; border: 0; }
+.zr-datefield-range > legend { padding: 0; margin-bottom: var(--space-1-5); }
+.zr-datefield-pair { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.zr-datefield-pair > .zr-field { flex: 1 1 10rem; }
+.zr-datefield-range > .zr-field-msg { margin-top: var(--space-1-5); }
 @media (max-width: 720px) {
   .zr-cal.is-month .zr-cal-cell { height: 56px; }
   .zr-cal.is-month .zr-cal-evs { flex-direction: row; flex-wrap: wrap; gap: 2px; }

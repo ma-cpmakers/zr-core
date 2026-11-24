@@ -62,6 +62,8 @@ export { INLINE_EDIT_LABELS } from './INLINE_EDIT_LABELS';
 export { InlineEdit } from './InlineEdit';
 export { CALENDAR_LABELS } from './CALENDAR_LABELS';
 export { Calendar } from './Calendar';
+export { DATE_FIELD_LABELS } from './DATE_FIELD_LABELS';
+export { DateField } from './DateField';
 export { AGENDA_LABELS } from './AGENDA_LABELS';
 export { AgendaGrid } from './AgendaGrid';
 export { COMMON_LABELS } from './COMMON_LABELS';
