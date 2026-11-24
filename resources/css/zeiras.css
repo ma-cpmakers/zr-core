@@ -1243,13 +1243,14 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-filterbar.is-one-row > .zr-filter-views { flex: 1 1 0; }
 .zr-filterbar.is-one-row > .zr-filter-tools { flex: 0 1 auto; flex-wrap: nowrap; }
 /* su una riga ricerca, filtri e azioni tengono la loro larghezza: la riga c'è solo se schede e strumenti ci stanno interi (lo misura FilterBar), altrimenti due righe */
-.zr-filterbar.is-one-row > .zr-filter-tools > *, .zr-filterbar.is-one-row .zr-filter-items > * { flex-shrink: 0; }
+.zr-filterbar.is-one-row > .zr-filter-tools > *, .zr-filterbar.is-one-row .zr-filter-items > *, .zr-filterbar.is-one-row > .zr-filter-views > :not(.zr-tabs-fit) { flex-shrink: 0; }
 .zr-filterbar.is-one-row .zr-filter-actions { flex-wrap: nowrap; }
 /* StatCard su una riga: etichetta a sinistra, numero a destra; la variazione sotto. Il numero che non ci sta va a capo invece di stringere l'etichetta */
 .zr-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
 .zr-stat-top { flex: 1 1 auto; justify-content: flex-start; gap: var(--space-2); min-width: 0; }
 .zr-stat-row { flex: 0 1 auto; min-width: 0; margin-left: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-2); } /* numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
 .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
+.zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
 .zr-stat-foot { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta (al 200% usciva già prima del lotto) */
 /* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
 .zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
