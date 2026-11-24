@@ -94,21 +94,34 @@ export const A_RIPOSO = () => {
     document.activeElement?.blur?.();
     const COMANDI = 'a[href], button, input, select, textarea, summary, iframe, video[controls], audio[controls], [contenteditable], [tabindex]';
     const riposo = new WeakMap();
+    // Un comando che ha avuto il fuoco non si rilegge più: da lì in poi il suo stile è quello del giro, non del riposo.
+    const toccati = new WeakSet();
     const leggi = (el) => {
-        if (riposo.has(el) || el === document.activeElement) return;
+        if (toccati.has(el) || el === document.activeElement || !el.matches(COMANDI)) return;
         const s = getComputedStyle(el);
         riposo.set(el, { contorno: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`, ombre: s.boxShadow });
     };
     document.querySelectorAll(COMANDI).forEach(leggi);
     // Un comando montato dopo (il pezzo degli avvisi che arriva tardi, un'azione che passa dal cassetto alla barra) si legge
-    // quando entra, prima che abbia il fuoco: così non è ❌ «a riposo non letto» per una pagina lenta (N4).
+    // quando entra, e si rilegge quando cambiano le sue classi, il suo stile o ciò che lo mette nel giro del Tab, finché non
+    // ha il fuoco: così non è ❌ «a riposo non letto» per una pagina lenta (N4), né letto con lo stile di prima di un effetto
+    // (M1), e un elemento che prende `tabindex` dopo (il pannello della ricerca che scorre) si legge anche lui (M2).
     window.zrAnelliOsservatore?.disconnect();
-    window.zrAnelliOsservatore = new MutationObserver((cambi) => cambi.forEach((cambio) => cambio.addedNodes.forEach((nodo) => {
-        if (!(nodo instanceof Element)) return;
-        if (nodo.matches(COMANDI)) leggi(nodo);
-        nodo.querySelectorAll(COMANDI).forEach(leggi);
-    })));
-    window.zrAnelliOsservatore.observe(document.body, { childList: true, subtree: true });
+    if (window.zrAnelliAlFuoco) document.removeEventListener('focusin', window.zrAnelliAlFuoco, true);
+    window.zrAnelliAlFuoco = (evento) => toccati.add(evento.target);
+    document.addEventListener('focusin', window.zrAnelliAlFuoco, true);
+    window.zrAnelliOsservatore = new MutationObserver((cambi) => cambi.forEach((cambio) => {
+        if (cambio.type === 'attributes') {
+            leggi(cambio.target);
+            return;
+        }
+        cambio.addedNodes.forEach((nodo) => {
+            if (!(nodo instanceof Element)) return;
+            leggi(nodo);
+            nodo.querySelectorAll(COMANDI).forEach(leggi);
+        });
+    }));
+    window.zrAnelliOsservatore.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'tabindex', 'href', 'contenteditable', 'controls'] });
     window.zrAnelliARiposo = riposo;
 };
 
@@ -143,7 +156,7 @@ export const ANELLO = () => {
     };
     const ombre = (testo) => (!testo || testo === 'none' ? [] : testo.split(/,(?![^(]*\))/).map((o) => o.trim()).flatMap((o) => {
         const m = o.match(/^(.*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px\s+(-?[\d.]+)px(\s+inset)?$/);
-        return m ? [{ testo: o, colore: m[1], sfocatura: Number(m[4]), allargo: Number(m[5]), inset: !!m[6] }] : [];
+        return m ? [{ testo: o, colore: m[1], spostamento: Math.max(Math.abs(Number(m[2])), Math.abs(Number(m[3]))), sfocatura: Number(m[4]), allargo: Number(m[5]), inset: !!m[6] }] : [];
     }));
     const sopra = (c, sotto) => [0, 1, 2].map((i) => c[i] * c[3] + sotto[i] * (1 - c[3])).concat(1);
     const luce = (c) => { const l = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
@@ -167,11 +180,13 @@ export const ANELLO = () => {
     if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 && rgba(s.outlineColor)[3] > 0 && `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}` !== riposo?.contorno) {
         candidati.push({ anello: `outline ${s.outlineWidth}`, rapporto: misura(s.outlineColor, parseFloat(s.outlineOffset) < 0) });
     }
-    // Delle ombre conta quella comparsa al fuoco che allarga il comando di almeno 1 px, sfocata non più di quanto allarga: un
-    // rilievo (`0 10px 28px 4px`) non è un anello (R4).
+    // Delle ombre conta quella comparsa al fuoco che allarga il comando di almeno 1 px, sfocata non più di quanto allarga, o una
+    // linea netta spostata di almeno 1 px (`inset 0 -2px 0`, il segno sotto una linguetta: M3); un rilievo (`0 10px 28px 4px`)
+    // non è un anello (R4).
     const prima = new Set(ombre(riposo?.ombre ?? 'none').map((o) => o.testo));
     for (const o of ombre(s.boxShadow)) {
-        if (prima.has(o.testo) || o.allargo < 1 || o.sfocatura > o.allargo || rgba(o.colore)[3] === 0) continue;
+        const segno = (o.allargo >= 1 && o.sfocatura <= o.allargo) || (o.sfocatura === 0 && o.spostamento >= 1);
+        if (prima.has(o.testo) || !segno || rgba(o.colore)[3] === 0) continue;
         candidati.push({ anello: `box-shadow${o.inset ? ' inset' : ''} ${o.allargo}px`, rapporto: misura(o.colore, o.inset) });
     }
     const piuNetto = candidati.reduce((x, y) => (y.rapporto > x.rapporto ? y : x), { anello: 'nessuno', rapporto: 0 });

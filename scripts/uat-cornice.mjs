@@ -2079,7 +2079,9 @@ const MISURE_DELLA_CORNICE = () => {
  */
 async function accessibilitaDellaCornice(page, apri) {
     // Le misure da `uat-misure.mjs`, solo per questo giro: chi lancia lo script senza `--accessibilita` può avere il file solo (#4203).
-    const { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, RICHIESTE_NOTE, dettaglioDelCampo } = await import('./uat-misure.mjs');
+    const { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, RICHIESTE_NOTE, dettaglioDelCampo } = await import('./uat-misure.mjs').catch((errore) => {
+        throw new Error(`--accessibilita vuole uat-misure.mjs accanto a uat-cornice.mjs, dalla stessa cartella scripts/ del tag (${errore.message})`);
+    });
     const conLaRichiesta = (righe) => righe.map((riga) => { const nota = RICHIESTE_NOTE.find(([chi]) => chi.test(riga)); return nota ? `${riga} [richiesta ${nota[1]}]` : riga; });
     const pannelli = [
         ['chiusa', null],

@@ -3,8 +3,8 @@ import { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, dettaglioDelCampo } from '..
 
 // Voce #4203 (R2 e R3 della revisione della v5.3.0): le misure del giro `--accessibilita` di uat-cornice. Il DOM finto non calcola
 // gli stili: ogni elemento ha il suo a riposo e quello col fuoco, e `getComputedStyle` dà l'uno o l'altro.
-type Stile = Partial<Record<'backgroundColor' | 'outlineStyle' | 'outlineWidth' | 'outlineColor' | 'boxShadow' | 'borderTopWidth' | 'borderTopColor', string>>;
-const BASE: Stile = { backgroundColor: 'rgba(0, 0, 0, 0)', outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none', borderTopWidth: '0px', borderTopColor: 'rgb(0, 0, 0)' };
+type Stile = Partial<Record<'backgroundColor' | 'outlineStyle' | 'outlineWidth' | 'outlineColor' | 'outlineOffset' | 'boxShadow' | 'borderTopWidth' | 'borderTopColor', string>>;
+const BASE: Stile = { backgroundColor: 'rgba(0, 0, 0, 0)', outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', outlineOffset: '0px', boxShadow: 'none', borderTopWidth: '0px', borderTopColor: 'rgb(0, 0, 0)' };
 const aRiposo = new Map<Element, Stile>();
 const colFuoco = new Map<Element, Stile>();
 
@@ -91,6 +91,20 @@ describe('l\'anello di fuoco è ciò che compare al fuoco, col colore composto s
         expect(anelloDi(pulsante)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
     });
 
+    it('la linea netta sotto una linguetta che compare al fuoco è un anello (M3)', () => {
+        const pulsante = comando({}, { boxShadow: 'rgb(20, 80, 60) 0px -2px 0px 0px inset' });
+        A_RIPOSO();
+
+        expect(anelloDi(pulsante)).toMatchObject({ anello: 'box-shadow inset 0px', rapporto: 9.36 });
+    });
+
+    it('un contorno con outline-offset negativo si misura sul fondo del comando (R9)', () => {
+        const pulsante = comando({ backgroundColor: 'rgb(20, 80, 60)' }, { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(255, 255, 255)', outlineOffset: '-3px' });
+        A_RIPOSO();
+
+        expect(anelloDi(pulsante)).toMatchObject({ anello: 'outline 2px', rapporto: 9.36 });
+    });
+
     it('un anello disegnato dentro il comando si misura sul fondo del comando, non su quello dietro (R9)', () => {
         const pulsante = comando({ backgroundColor: 'rgb(20, 80, 60)' }, { boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 2px inset' });
         A_RIPOSO();
@@ -116,6 +130,46 @@ describe('l\'anello di fuoco è ciò che compare al fuoco, col colore composto s
         await Promise.resolve();
 
         expect(anelloDi(dopo)).toStrictEqual({ nome: 'button «Comando»', anello: 'nessuno', rapporto: 0 });
+    });
+
+    // Terza lettura, M1: lo stile a riposo che arriva dopo l'inserimento (una classe data in un effetto) si rilegge.
+    it('un comando che cambia classe dopo essere entrato si rilegge: il suo bordo a riposo non diventa un anello', async () => {
+        A_RIPOSO();
+        const dopo = comando({}, {});
+        await Promise.resolve();
+        const bordo = 'rgb(51, 51, 51) 0px 0px 0px 1px inset';
+        aRiposo.set(dopo, { boxShadow: bordo });
+        colFuoco.set(dopo, { boxShadow: bordo });
+        dopo.className = 'con-il-bordo';
+        await Promise.resolve();
+
+        expect(anelloDi(dopo)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+        expect(anelloDi(dopo)).not.toHaveProperty('nonLetto');
+    });
+
+    // M2: un elemento che c'era già e prende `tabindex` dopo (il pannello della ricerca che scorre) si legge quando lo prende.
+    it('un elemento che prende tabindex dopo A_RIPOSO si legge allora', async () => {
+        const pannello = document.createElement('div');
+        document.body.append(pannello);
+        A_RIPOSO();
+        aRiposo.set(pannello, {});
+        colFuoco.set(pannello, { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(20, 80, 60)' });
+        pannello.tabIndex = 0;
+        await Promise.resolve();
+
+        expect(anelloDi(pannello)).toStrictEqual({ nome: 'div', anello: 'outline 2px', rapporto: 9.36 });
+    });
+
+    it('un comando che ha avuto il fuoco non si rilegge più', async () => {
+        const pulsante = comando({}, { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(20, 80, 60)' });
+        A_RIPOSO();
+        pulsante.focus();
+        pulsante.blur();
+        aRiposo.set(pulsante, { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(20, 80, 60)' });
+        pulsante.className = 'cambiato';
+        await Promise.resolve();
+
+        expect(anelloDi(pulsante)).toMatchObject({ anello: 'outline 2px', rapporto: 9.36 });
     });
 
     it('un comando che A_RIPOSO non ha letto esce col segno: la sua misura non vale', () => {
