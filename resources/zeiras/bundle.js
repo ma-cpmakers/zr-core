@@ -2693,6 +2693,7 @@
         var tl = c.classList.contains('zr-tabs-fit') ? c.querySelector('[role="tablist"]') : null;
         t += (tl || c).getBoundingClientRect().width; n++; if (list) list.push(tl || c);
       } })(box);
+      if (list) list.push(box); /* anche la fila: un pezzo nuovo che un filtro aggiunge da sé allarga gli strumenti e stringe le schede */
       return t + (parseFloat(getComputedStyle(box).columnGap) || 0) * Math.max(0, n - 1);
     }
     function decide(list) {
@@ -2705,7 +2706,7 @@
     function fit() {
       var f = decide(); if (f == null || f === cur.current || ++flips.current > 4) return; /* niente va e vieni: al più quattro cambi in un fotogramma */
       if (flips.current === 1) requestAnimationFrame(function () { flips.current = 0; });
-      cur.current = f; setOneRow(f);
+      cur.current = f; bar.current.classList.toggle('is-one-row', f); setOneRow(f); /* anche qui la classe sul DOM: l'observer può averla cambiata prima che React lo sappia */
     }
     React.useLayoutEffect(function () { if (hasViews) fit(); }); /* a ogni disegno: filtri, azioni o schede cambiate */
     var ros = useRef(null);
