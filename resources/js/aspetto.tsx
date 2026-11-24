@@ -3,7 +3,7 @@
 // della pagina, e i componenti del design system li prendono da lì senza uno stile scritto nel modulo. I colori liberi valgono
 // solo sulle pagine pubbliche (eccezione di Luciano del 23/11, richiesta 342): fuori dal contenitore restano i token di sempre.
 // È un ingresso a parte, `resources/js/aspetto`, come `resources/js/frasi`: i due ingressi della cornice non lo portano.
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import temi from '../aspetto/temi.json';
 
 /** Il tema di un token: chiaro o scuro, coi nomi di `tokens.json`. */
@@ -24,8 +24,10 @@ export interface VariabiliDellAspetto {
     dataTheme: Tema;
     /** Le variabili dei token, `--nome` → valore, da mettere sullo stile del contenitore. */
     variabili: Record<string, string>;
-    /** Falso quando un testo col colore principale (un link, l'orario scelto) o sopra di lui non arriva a 4,5:1. */
+    /** Falso quando un testo non arriva a 4,5:1 (o un colore non è `#rrggbb`): quali, li dice `sotto`. */
     leggibile: boolean;
+    /** Ciò che non arriva alla soglia, `testo su fondo` coi nomi dei token (`--danger su --surface`); `sfondo` o `principale` se non è `#rrggbb`. */
+    sotto: string[];
 }
 
 /** Il testo normale: WCAG 2.x, criterio 1.4.3. */
@@ -34,6 +36,10 @@ const TESTO = 4.5;
 const SEGNO = 3;
 /** Quanto del colore principale c'è nella sua tinta tenue (`--pine-soft`), sopra lo sfondo. */
 const TINTA = 0.12;
+/** Quanto si sposta il principale verso il testo della pagina al passaggio del puntatore (`--pine-hover`). */
+const PASSAGGIO = 0.15;
+/** I colori dei token che si scrivono come testo sullo sfondo: i testi, gli accenti e, coi loro rimandi, gli stati (`--danger` è `--coral`). */
+const TESTI = ['ink', 'ink-muted', 'coral', 'sky', 'citrus-ink', 'tang-text', 'plum', 'indigo', 'rose'];
 
 const ESADECIMALE = /^#[0-9a-f]{6}$/i;
 
@@ -71,19 +77,6 @@ function mescola(a: string, b: string, quanto: number): string {
     return `#${x.map((canale, i) => Math.round(canale * quanto + (y[i] ?? 0) * (1 - quanto)).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/**
- * Il valore di un colore dei token in un tema, da resources/aspetto/temi.json (`npm run token`, da tokens.json): un rimando a un
- * altro token è già `var(--pine)`, come in zeiras-token.css.
- */
-function delTema(nome: string, tema: Tema): string {
-    const valore = (temi[tema] as Record<string, string>)[`--${nome}`];
-    if (valore === undefined) {
-        throw new Error(`Il token ${nome} non c'è in tokens.json.`);
-    }
-
-    return valore;
-}
-
 /** Fra i candidati, il primo che sta almeno a `soglia` sul fondo; se nessuno ci arriva, quello col rapporto più alto. */
 function sopra(fondo: string, candidati: string[], soglia: number): string {
     return candidati.find((colore) => rapportoDiContrasto(colore, fondo) >= soglia) ?? ilPiuLeggibile(fondo, candidati);
@@ -94,66 +87,88 @@ function ilPiuLeggibile(fondo: string, candidati: string[]): string {
     return [...candidati].sort((x, y) => rapportoDiContrasto(y, fondo) - rapportoDiContrasto(x, fondo))[0] ?? fondo;
 }
 
+/** Il colore se è `#rrggbb`, altrimenti `null`: un valore del backoffice in un'altra forma vale come non scelto. */
+const colore = (valore: string | null) => (valore !== null && ESADECIMALE.test(valore) ? valore : null);
+
 /**
- * Le variabili dei token per il contenitore di una pagina pubblica. Tutti i colori e le ombre del tema scelto (così un token che
- * rimanda a un altro, `--success: var(--pine)`, prende il valore del contenitore e non quello della pagina), e sopra: `--surface`
- * lo sfondo, `--pine` il principale, `--ink` e `--on-pine` il loro chiaro o il loro scuro, quello col rapporto più alto,
- * `--ink-muted` il suo se arriva a 4,5:1 (se no `--ink`), `--focus` e `--line-strong` (il bordo dei campi) il loro che sta a 3:1
- * sullo sfondo (se no `--ink`), `--pine-hover` il principale, `--pine-soft` il principale al 12% sullo sfondo. Le superfici
- * rialzate prendono lo sfondo quando il testo scelto non vi si legge.
+ * Le variabili dei token per il contenitore di una pagina pubblica. La famiglia dei token è quella del tema scelto o, con uno
+ * sfondo, quella il cui `--ink` si legge meglio su di lui (uno sfondo scuro prende i token scuri anche col tema chiaro: con
+ * quelli chiari nessun testo si leggerebbe); `dataTheme` la dice. Tutti i colori e le ombre della famiglia (così un rimando,
+ * `--danger: var(--coral)`, si risolve sul contenitore), e sopra: `--surface` lo sfondo, `--pine` il principale, `--on-pine` il
+ * suo chiaro o il suo scuro, quello col rapporto più alto, `--ink-muted` il suo se arriva a 4,5:1 (se no `--ink`), `--focus` e
+ * `--line-strong` il loro che sta a 3:1 sullo sfondo (se no `--ink`), `--pine-soft` il principale al 12% sullo sfondo,
+ * `--pine-hover` il principale spostato del 15% verso `--ink` (se il testo sopra resta a 4,5:1, se no il principale). Un colore
+ * che non è `#rrggbb` vale come non scelto, e la pagina non è leggibile.
  */
-export function aspettoPubblico({ tema, sfondo, principale }: AspettoPubblico): VariabiliDellAspetto {
-    const dataTheme: Tema = tema === 'scuro' ? 'dark' : 'light';
-    const altro: Tema = dataTheme === 'dark' ? 'light' : 'dark';
+export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto {
+    const sfondo = colore(aspetto.sfondo);
+    const principale = colore(aspetto.principale);
+    const scelto: Tema = aspetto.tema === 'scuro' ? 'dark' : 'light';
+    const daTema = (tema: Tema) => (nome: string) => temi[tema][`--${nome}` as keyof (typeof temi)[Tema]] ?? '';
+    const [chiaro, scuro] = [daTema('light'), daTema('dark')];
+    const dataTheme: Tema = sfondo === null ? scelto : rapportoDiContrasto(chiaro('ink'), sfondo) >= rapportoDiContrasto(scuro('ink'), sfondo) ? 'light' : 'dark';
+    const [delTema, dellAltro] = dataTheme === 'light' ? [chiaro, scuro] : [scuro, chiaro];
     const variabili: Record<string, string> = { ...temi[dataTheme] };
-    const superficie = sfondo ?? delTema('surface', dataTheme);
-    const pine = principale ?? delTema('pine', dataTheme);
-    const ink = ilPiuLeggibile(superficie, [delTema('ink', dataTheme), delTema('ink', altro)]);
-    const muted = sopra(superficie, [delTema('ink-muted', dataTheme), delTema('ink-muted', altro)], TESTO);
-    const onPine = ilPiuLeggibile(pine, [delTema('on-pine', dataTheme), delTema('on-pine', altro)]);
-    const tinta = principale === null ? delTema('pine-soft', dataTheme) : mescola(pine, superficie, TINTA);
+    const superficie = sfondo ?? delTema('surface');
+    const pine = principale ?? delTema('pine');
+    const ink = delTema('ink');
+    const onPine = ilPiuLeggibile(pine, [delTema('on-pine'), dellAltro('on-pine')]);
+    const tinta = principale === null ? delTema('pine-soft') : mescola(pine, superficie, TINTA);
+    const passaggio = principale === null ? delTema('pine-hover') : mescola(ink, pine, PASSAGGIO);
+    const muted = delTema('ink-muted');
 
     Object.assign(variabili, {
         '--surface': superficie,
         '--pine': pine,
-        '--pine-hover': principale ?? delTema('pine-hover', dataTheme),
+        '--pine-hover': rapportoDiContrasto(onPine, passaggio) >= TESTO ? passaggio : pine,
         '--pine-soft': tinta,
         '--on-pine': onPine,
-        '--ink': ink,
         '--ink-muted': rapportoDiContrasto(muted, superficie) >= TESTO ? muted : ink,
-        '--focus': sopra(superficie, [delTema('focus', dataTheme), delTema('focus', altro), ink], SEGNO),
-        '--line-strong': sopra(superficie, [delTema('line-strong', dataTheme), delTema('line-strong', altro), ink], SEGNO),
+        '--focus': sopra(superficie, [delTema('focus'), dellAltro('focus'), ink], SEGNO),
+        '--line-strong': sopra(superficie, [delTema('line-strong'), dellAltro('line-strong'), ink], SEGNO),
     });
-    for (const rialzata of ['surface-raised', 'surface-sunken']) {
-        if (rapportoDiContrasto(ink, delTema(rialzata, dataTheme)) < TESTO) {
-            variabili[`--${rialzata}`] = superficie;
-        }
-    }
 
-    return {
-        dataTheme,
-        variabili,
-        leggibile: [
-            rapportoDiContrasto(pine, superficie),
-            rapportoDiContrasto(pine, tinta),
-            rapportoDiContrasto(onPine, pine),
-            rapportoDiContrasto(ink, superficie),
-        ]
-            .every((rapporto) => rapporto >= TESTO),
-    };
+    const coppie: [string, string][] = [
+        ...TESTI.map((testo): [string, string] => [testo, 'surface']),
+        ['pine', 'surface'],
+        ['pine', 'pine-soft'],
+        ['ink', 'pine-soft'],
+        ['on-pine', 'pine'],
+        ['on-pine', 'pine-hover'],
+    ];
+    const sotto = [
+        ...(['sfondo', 'principale'] as const).filter((nome) => aspetto[nome] !== null && colore(aspetto[nome]) === null),
+        ...coppie
+            .filter(([testo, fondo]) => rapportoDiContrasto(variabili[`--${testo}`] ?? '', variabili[`--${fondo}`] ?? '') < TESTO)
+            .map(([testo, fondo]) => `--${testo} su --${fondo}`),
+    ];
+
+    return { dataTheme, variabili, leggibile: sotto.length === 0, sotto };
 }
 
 /**
  * Il contenitore di una pagina pubblica: `data-theme` e le variabili dell'aspetto sul suo elemento soltanto, con lo sfondo e il
- * colore del testo. Fuori, nella stessa pagina, i token restano quelli di sempre. Nessun foglio di stile: le variabili stanno
- * nello stile dell'elemento, che React scrive una per una (una CSP senza `'unsafe-inline'` lo lascia fare).
+ * colore del testo. Fuori, nella stessa pagina, i token restano quelli di sempre. Nessun foglio di stile e nessun attributo
+ * `style`: le variabili le scrive un effetto, una per una, sull'elemento (una CSP senza `'unsafe-inline'` lo lascia fare; un
+ * attributo `style` di un disegno sul server, Inertia SSR, la CSP lo fermerebbe).
  */
 export function PaginaPubblica({ aspetto, children }: { aspetto: AspettoPubblico; children?: ReactNode }) {
     const { dataTheme, variabili } = aspettoPubblico(aspetto);
-    const stile = { ...variabili, colorScheme: dataTheme, background: 'var(--surface)', color: 'var(--ink)' } as CSSProperties;
+    const elemento = useRef<HTMLDivElement>(null);
+    const chiave = JSON.stringify(variabili);
+
+    useLayoutEffect(() => {
+        const stile = elemento.current?.style;
+        const tutte: Record<string, string> = { ...(JSON.parse(chiave) as Record<string, string>), 'color-scheme': dataTheme, background: 'var(--surface)', color: 'var(--ink)' };
+        for (const [nome, valore] of Object.entries(tutte)) {
+            stile?.setProperty(nome, valore);
+        }
+
+        return () => Object.keys(tutte).forEach((nome) => stile?.removeProperty(nome));
+    }, [chiave, dataTheme]);
 
     return (
-        <div data-theme={dataTheme} style={stile}>
+        <div ref={elemento} data-theme={dataTheme}>
             {children}
         </div>
     );

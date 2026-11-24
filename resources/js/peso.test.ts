@@ -1062,13 +1062,13 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
 
 // Voce #4225 (richiesta 342, A6): l'aspetto delle pagine pubbliche è un ingresso a parte, `resources/js/aspetto`, come le frasi:
 // i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto di sempre.
-// Il suo tetto, con gzip, è la misura più 20: 2.198 byte, coi colori e le ombre dei due temi (resources/aspetto/temi.json).
+// Il suo tetto, con gzip, è la misura più 20: 2.519 byte, coi colori e le ombre dei due temi (resources/aspetto/temi.json).
 const PER_L_ASPETTO = ['PaginaPubblica', 'aspettoPubblico', 'rapportoDiContrasto'];
 /** Ciò che nel codice costruito c'è solo nel pezzo dell'aspetto: l'errore di un colore che non è nella forma giusta. */
 const DELL_ASPETTO = 'si scrive #rrggbb';
-const TETTO_DELL_ASPETTO = 2_218;
+const TETTO_DELL_ASPETTO = 2_539;
 
-describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/aspetto` (voce #4225, A6)', () => {
+describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/aspetto` (voce 4225, A6)', () => {
     it.each([
         ['l\'ingresso per le app', () => ingressoPerLeApp],
         ['l\'ingresso di sempre', () => ingressoDiSempre],

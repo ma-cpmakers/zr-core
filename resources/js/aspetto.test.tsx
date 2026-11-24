@@ -10,7 +10,6 @@ import { aspettoPubblico, PaginaPubblica, rapportoDiContrasto, type AspettoPubbl
 
 const aspetti = casi.aspetti as AspettoPubblico[];
 const delTema = (nome: string, tema: 'light' | 'dark') => color.tokens.find((token) => token.name === nome)?.value[tema] ?? '';
-const daVariabile = (variabili: Record<string, string>, nome: string) => variabili[`--${nome}`] ?? '';
 
 describe('rapportoDiContrasto: il calcolo di WCAG 2.x sui colori #rrggbb (A1)', () => {
     it.each(casi.rapporti)('$a su $b → $rapporto, nei due versi', ({ a, b, rapporto }) => {
@@ -24,39 +23,51 @@ describe('rapportoDiContrasto: il calcolo di WCAG 2.x sui colori #rrggbb (A1)', 
 });
 
 describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () => {
-    it.each(aspetti)('$tema, sfondo $sfondo, principale $principale: i testi a 4,5:1, il fuoco e il bordo dei campi a 3:1', (aspetto) => {
-        const { variabili, leggibile } = aspettoPubblico(aspetto);
-        const fondo = daVariabile(variabili, 'surface');
-        const pine = daVariabile(variabili, 'pine');
+    /** Il valore di una variabile, coi rimandi (`var(--coral)`) seguiti fino al colore. */
+    const risolto = (variabili: Record<string, string>, nome: string): string => {
+        const valore = variabili[`--${nome}`] ?? '';
+        const rimando = /^var\(--([a-z0-9-]+)\)$/.exec(valore);
 
-        expect(fondo).toBe(aspetto.sfondo ?? delTema('surface', aspetto.tema === 'scuro' ? 'dark' : 'light'));
-        expect(pine).toBe(aspetto.principale ?? delTema('pine', aspetto.tema === 'scuro' ? 'dark' : 'light'));
-        const testi = ['ink', 'ink-muted'].flatMap((testo) => ['surface', 'surface-raised', 'surface-sunken']
-            .map((fondoDelTesto) => rapportoDiContrasto(daVariabile(variabili, testo), daVariabile(variabili, fondoDelTesto))));
-        const colPrincipale = [
-            rapportoDiContrasto(pine, fondo),
-            rapportoDiContrasto(pine, daVariabile(variabili, 'pine-soft')),
-            rapportoDiContrasto(daVariabile(variabili, 'on-pine'), pine),
-        ];
+        return rimando ? risolto(variabili, rimando[1] ?? '') : valore;
+    };
+    /** Ogni testo che i componenti scrivono sullo sfondo, gli stati compresi, e quelli sopra il principale e la sua tinta. */
+    const testi = (variabili: Record<string, string>) => [
+        ...['ink', 'ink-muted', 'danger', 'warning', 'info', 'success', 'coral', 'sky', 'citrus-ink', 'tang-text', 'plum', 'indigo', 'rose', 'pine']
+            .map((testo) => [testo, 'surface']),
+        ...['surface-raised', 'surface-sunken', 'pine-soft'].map((fondo) => ['ink', fondo]),
+        ['pine', 'pine-soft'],
+        ['on-pine', 'pine'],
+        ['on-pine', 'pine-hover'],
+    ].map(([testo, fondo]) => rapportoDiContrasto(risolto(variabili, testo ?? ''), risolto(variabili, fondo ?? '')));
 
-        // Leggibile vuol dire: ogni testo a 4,5:1, sullo sfondo, sulle superfici rialzate, sul principale e col principale.
-        expect(leggibile).toBe([...testi, ...colPrincipale].every((rapporto) => rapporto >= 4.5));
+    it.each(aspetti)('$tema, sfondo $sfondo, principale $principale: leggibile solo coi testi a 4,5:1; il fuoco e il bordo dei campi sempre a 3:1', (aspetto) => {
+        const { variabili, leggibile, sotto, dataTheme } = aspettoPubblico(aspetto);
+        const fondo = risolto(variabili, 'surface');
+        const pine = risolto(variabili, 'pine');
+
+        expect(fondo).toBe(aspetto.sfondo ?? delTema('surface', dataTheme));
+        expect(pine).toBe(aspetto.principale ?? delTema('pine', dataTheme));
+        expect(leggibile).toBe(testi(variabili).every((rapporto) => rapporto >= 4.5));
+        expect(leggibile).toBe(sotto.length === 0);
         for (const segno of ['focus', 'line-strong']) {
-            expect(rapportoDiContrasto(daVariabile(variabili, segno), fondo)).toBeGreaterThanOrEqual(3);
+            expect(rapportoDiContrasto(risolto(variabili, segno), fondo)).toBeGreaterThanOrEqual(3);
         }
-        // Il chiaro e lo scuro sono valori dei token, non colori nuovi, e fra i due c'è quello col rapporto più alto.
-        for (const [nome, sopraA] of [['ink', fondo], ['on-pine', pine]] as const) {
-            const iDue = [delTema(nome, 'light'), delTema(nome, 'dark')];
-            expect(iDue).toContain(daVariabile(variabili, nome));
-            expect(rapportoDiContrasto(daVariabile(variabili, nome), sopraA)).toBe(Math.max(...iDue.map((uno) => rapportoDiContrasto(uno, sopraA))));
-        }
+        // La famiglia dei token è quella il cui testo si legge meglio sullo sfondo; senza sfondo, quella del tema.
+        const famiglie = (['light', 'dark'] as const).map((tema) => rapportoDiContrasto(delTema('ink', tema), fondo));
+        expect(dataTheme).toBe(aspetto.sfondo === null ? (aspetto.tema === 'scuro' ? 'dark' : 'light') : (famiglie[0] ?? 0) >= (famiglie[1] ?? 0) ? 'light' : 'dark');
+        expect(risolto(variabili, 'ink')).toBe(delTema('ink', dataTheme));
+        // Il testo sul principale è uno dei due dei token, quello col rapporto più alto.
+        const iDue = [delTema('on-pine', 'light'), delTema('on-pine', 'dark')];
+        expect(iDue).toContain(risolto(variabili, 'on-pine'));
+        expect(rapportoDiContrasto(risolto(variabili, 'on-pine'), pine)).toBe(Math.max(...iDue.map((uno) => rapportoDiContrasto(uno, pine))));
     });
 
-    it('il principale sotto 4,5:1 sullo sfondo dà leggibile falso; gli altri casi con un principale scelto lo danno vero', () => {
+    it('il principale sotto 4,5:1 sullo sfondo dà leggibile falso, e `sotto` dice perché; gli aspetti leggibili della tabella lo sono', () => {
         const illeggibile = casi.illeggibile as AspettoPubblico;
         expect(rapportoDiContrasto(illeggibile.principale ?? '', illeggibile.sfondo ?? '')).toBeLessThan(4.5);
         expect(aspettoPubblico(illeggibile).leggibile).toBe(false);
-        expect(aspetti.filter((aspetto) => aspettoPubblico(aspetto).leggibile).length).toBeGreaterThanOrEqual(6);
+        expect(aspettoPubblico(illeggibile).sotto).toContain('--pine su --surface');
+        expect((casi.leggibili as AspettoPubblico[]).filter((aspetto) => !aspettoPubblico(aspetto).leggibile)).toStrictEqual([]);
     });
 
     it.each([['chiaro', 'light'], ['scuro', 'dark']] as const)('senza sfondo né principale, %s: i token del tema, come zeiras-token.css', (tema, deiToken) => {
@@ -69,10 +80,12 @@ describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () =
         }
     });
 
-    it('uno sfondo o un principale che non è #rrggbb è un errore detto', () => {
+    it('uno sfondo o un principale che non è #rrggbb vale come non scelto, senza errore: la pagina si disegna, e non è leggibile', () => {
         for (const colore of casi.non_validi) {
-            expect(() => aspettoPubblico({ tema: 'chiaro', sfondo: colore, principale: null })).toThrow(RangeError);
-            expect(() => aspettoPubblico({ tema: 'chiaro', sfondo: null, principale: colore })).toThrow(RangeError);
+            const conSfondo = aspettoPubblico({ tema: 'chiaro', sfondo: colore, principale: null });
+            const conPrincipale = aspettoPubblico({ tema: 'scuro', sfondo: null, principale: colore });
+            expect([conSfondo.leggibile, conSfondo.sotto, conSfondo.variabili['--surface']]).toStrictEqual([false, ['sfondo'], delTema('surface', 'light')]);
+            expect([conPrincipale.leggibile, conPrincipale.sotto, conPrincipale.variabili['--pine']]).toStrictEqual([false, ['principale'], delTema('pine', 'dark')]);
         }
     });
 });

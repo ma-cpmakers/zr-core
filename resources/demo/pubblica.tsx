@@ -1,11 +1,12 @@
 // pubblica.html: l'aspetto delle pagine pubbliche (dalla `v5.16.0`, voce #4225, richiesta 342), preso dal suo ingresso,
 // `resources/js/aspetto`, come lo usa zr-bookings per le pagine che il workspace pubblica. Il tema e i due colori vengono
-// dall'indirizzo, senza il cancelletto: `?tema=scuro&sfondo=1a1a2e&principale=e94560` (senza un colore, quello del tema). Dentro
-// il contenitore un pulsante primario, un link, un orario scelto e una casella spuntata; fuori, una riga coi token di sempre. La
+// dall'indirizzo, senza il cancelletto: `?tema=scuro&sfondo=1a1a2e&principale=ff8fa3` (senza un colore, quello del tema). Dentro
+// il contenitore un pulsante primario, un link, un orario scelto, un servizio scelto fra più, un campo con l'errore e una
+// casella spuntata; fuori, una riga coi token di sempre. La
 // UAT (righe PB di uat-cornice, `--pubblica`) ne misura i contrasti in Chromium.
 import { createRoot } from 'react-dom/client';
 import { aspettoPubblico, PaginaPubblica, type AspettoPubblico } from '../js/aspetto';
-import { Button, Checkbox, PageHeader, ToggleGroup } from '../js/zeiras/componenti';
+import { Button, Checkbox, Field, PageHeader, ToggleGroup } from '../js/zeiras/componenti';
 import '../css/zeiras.css';
 import '../css/zeiras-token.css';
 
@@ -32,6 +33,10 @@ function Pagina() {
                     <PageHeader title="UAT Prenota una visita" />
                     <p style={{ color: 'var(--ink-muted)' }}>UAT Scegli un orario e conferma.</p>
                     <ToggleGroup aria-label="UAT Orario" options={['09:00', '10:30', '12:00']} defaultValue="10:30" />
+                    <div data-uat-servizi="">
+                        <ToggleGroup aria-label="UAT Servizi" multiple options={['UAT Visita', 'UAT Controllo']} defaultValue={['UAT Visita']} />
+                    </div>
+                    <Field label="UAT Email" type="email" defaultValue="uat" error="UAT Scrivi un indirizzo email valido" />
                     <p>
                         <a data-uat-link="" href="#condizioni" style={{ color: 'var(--pine)' }}>UAT Condizioni della prenotazione</a>
                     </p>

@@ -1657,10 +1657,12 @@ async function campoFile(page, apri) {
 
 /**
  * PB (dalla v5.16.0, voce #4225, richiesta 342): l'aspetto delle pagine pubbliche, sulla pagina di prova `pubblica.html` col
- * tema e i colori del workspace nell'indirizzo (`?tema=scuro&sfondo=1a1a2e&principale=e94560`). A 1280 e a 390 px: PB.1 il
+ * tema e i colori del workspace nell'indirizzo (`?tema=scuro&sfondo=1a1a2e&principale=ff8fa3`). A 1280 e a 390 px: PB.1 il
  * pulsante primario, PB.2 il link, PB.3 l'orario scelto e la casella spuntata, PB.4 il fuoco da tastiera, PB.5 i testi, coi
  * rapporti misurati sui colori calcolati da Chromium (4,5:1 i testi, 3:1 i segni e il fuoco); PB.6 le variabili solo sul
- * contenitore, fuori i token di sempre; PB.7 niente scorrimento di lato; PB.0 la pagina dice «leggibile» solo quando lo è; axe.
+ * contenitore, fuori i token di sempre; PB.7 niente scorrimento di lato; PB.0 quando la pagina dice «leggibile» ogni testo
+ * misurato lo è (un aspetto illeggibile salta PB.1-PB.5, non il resto); PB.3 anche il servizio scelto fra più (il testo sulla
+ * tinta) e PB.5 l'errore di un campo; axe.
  */
 async function paginaPubblica(page, apri) {
     for (const [larghezza, altezza] of [[1280, 800], [390, 844]]) {
@@ -1697,6 +1699,8 @@ async function paginaPubblica(page, apri) {
             const primario = document.querySelector('[data-uat-primario]');
             const link = document.querySelector('[data-uat-link]');
             const scelto = pagina.querySelector('.zr-toggle.is-on');
+            const servizio = pagina.querySelector('[data-uat-servizi] .zr-toggle.is-on');
+            const errore = pagina.querySelector('.zr-field-msg.is-error');
             const casella = pagina.querySelector('.zr-check input:checked + .zr-check-box');
             const titolo = pagina.querySelector('h1');
             const tenue = pagina.querySelector('p[style]');
@@ -1709,6 +1713,8 @@ async function paginaPubblica(page, apri) {
                 link: rapporto(rgb(stile(link).color), fondo),
                 scelto: scelto ? rapporto(rgb(stile(scelto).color), rgb(stile(scelto).backgroundColor)) : 0,
                 sceltoSulFondo: scelto ? rapporto(rgb(stile(scelto).backgroundColor), fondo) : 0,
+                servizio: servizio ? rapporto(rgb(stile(servizio).color), rgb(stile(servizio).backgroundColor)) : 0,
+                errore: errore ? rapporto(rgb(stile(errore).color), fondo) : 0,
                 casella: casella ? rapporto(rgb(stile(casella).backgroundColor), fondo) : 0,
                 spunta: casella ? rapporto(rgb(stile(casella).color), rgb(stile(casella).backgroundColor)) : 0,
                 anello: anello ? rapporto(anello, fondo) : 0,
@@ -1723,17 +1729,17 @@ async function paginaPubblica(page, apri) {
         });
         const sfondo = new URL(page.url()).searchParams.get('sfondo');
         const vista = `${larghezza} px, ${misura.tema}`;
-        const testi = [misura.primario, misura.link, misura.scelto, misura.titolo, misura.tenue];
-        scrivi(misura.leggibile === testi.every((uno) => uno >= 4.5) ? '✅' : '❌', 'PB.0', `a ${vista} la pagina dice ${misura.leggibile ? '«leggibile»' : '«illeggibile»'}, e i testi misurati lo confermano`, testi.join(' · '));
-        if (!misura.leggibile) {
-            scrivi('➖', 'PB.1', `a ${vista} aspetto illeggibile: i rapporti non si chiedono`, testi.join(' · '));
-            continue;
+        const testi = [misura.primario, misura.link, misura.scelto, misura.servizio, misura.titolo, misura.tenue, misura.errore];
+        if (misura.leggibile) {
+            scrivi(testi.every((uno) => uno >= 4.5) ? '✅' : '❌', 'PB.0', `a ${vista} la pagina dice «leggibile», e ogni testo misurato lo è`, testi.join(' · '));
+            scrivi(misura.primario >= 4.5 ? '✅' : '❌', 'PB.1', `a ${vista} il testo del pulsante primario sul suo colore a 4,5:1`, `${misura.primario}:1`);
+            scrivi(misura.link >= 4.5 ? '✅' : '❌', 'PB.2', `a ${vista} il link sullo sfondo a 4,5:1`, `${misura.link}:1`);
+            scrivi(misura.scelto >= 4.5 && misura.servizio >= 4.5 && misura.sceltoSulFondo >= 3 && misura.casella >= 3 && misura.spunta >= 3 ? '✅' : '❌', 'PB.3', `a ${vista} l'orario scelto e il servizio scelto (testo a 4,5:1, segno a 3:1) e la casella spuntata (3:1)`, `orario ${misura.scelto}:1, servizio ${misura.servizio}:1, segno ${misura.sceltoSulFondo}:1, casella ${misura.casella}:1, spunta ${misura.spunta}:1`);
+            scrivi(misura.anello >= 3 ? '✅' : '❌', 'PB.4', `a ${vista} l'anello del fuoco da tastiera sullo sfondo a 3:1`, `${misura.anello}:1`);
+            scrivi(misura.titolo >= 4.5 && misura.tenue >= 4.5 && misura.errore >= 4.5 ? '✅' : '❌', 'PB.5', `a ${vista} il titolo, il testo tenue e l'errore del campo sullo sfondo a 4,5:1`, `${misura.titolo}:1 · ${misura.tenue}:1 · ${misura.errore}:1`);
+        } else {
+            scrivi('➖', 'PB.0', `a ${vista} la pagina dice «illeggibile»: PB.1-PB.5 non si chiedono`, testi.join(' · '));
         }
-        scrivi(misura.primario >= 4.5 ? '✅' : '❌', 'PB.1', `a ${vista} il testo del pulsante primario sul suo colore a 4,5:1`, `${misura.primario}:1`);
-        scrivi(misura.link >= 4.5 ? '✅' : '❌', 'PB.2', `a ${vista} il link sullo sfondo a 4,5:1`, `${misura.link}:1`);
-        scrivi(misura.scelto >= 4.5 && misura.sceltoSulFondo >= 3 && misura.casella >= 3 && misura.spunta >= 3 ? '✅' : '❌', 'PB.3', `a ${vista} l'orario scelto (testo a 4,5:1, segno a 3:1) e la casella spuntata (3:1)`, `testo ${misura.scelto}:1, segno ${misura.sceltoSulFondo}:1, casella ${misura.casella}:1, spunta ${misura.spunta}:1`);
-        scrivi(misura.anello >= 3 ? '✅' : '❌', 'PB.4', `a ${vista} l'anello del fuoco da tastiera sullo sfondo a 3:1`, `${misura.anello}:1`);
-        scrivi(misura.titolo >= 4.5 && misura.tenue >= 4.5 ? '✅' : '❌', 'PB.5', `a ${vista} il titolo e il testo tenue sullo sfondo a 4,5:1`, `${misura.titolo}:1 · ${misura.tenue}:1`);
         const soloDentro = misura.fuori[0] === misura.fuori[1] && misura.fuori[0] !== '' && misura.radice.every((valore) => valore === null) && (!sfondo || misura.dentro === `#${sfondo}`);
         scrivi(soloDentro ? '✅' : '❌', 'PB.6', `a ${vista} le variabili e data-theme solo sul contenitore: fuori i token di sempre`, `dentro ${misura.dentro} (${misura.fondo}), fuori ${misura.fuori.join(' / ')}, :root e body ${JSON.stringify(misura.radice)}`);
         scrivi(misura.largo <= larghezza ? '✅' : '❌', 'PB.7', `a ${vista} niente scorrimento di lato`, `scrollWidth ${misura.largo}`);
