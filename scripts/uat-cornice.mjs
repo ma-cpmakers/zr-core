@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -84,6 +84,9 @@ const colCampoFile = argomenti.includes('--campo-file') && argomenti.splice(argo
 // girano axe e le righe RP, la CSP ed E.1. Prima del tag zr-core la lancia su `layout.html?pagina=senza-dati`, in italiano,
 // spagnolo e inglese (`&lingua=`).
 const colRipiego = argomenti.includes('--ripiego') && argomenti.splice(argomenti.indexOf('--ripiego'), 1).length > 0;
+// --pubblica (dalla v5.16.0, #4225): la pagina è quella dell'aspetto pubblico, senza la cornice: girano le righe PB (axe compreso),
+// la CSP ed E.1. Prima del tag zr-core la lancia su `pubblica.html` in chiaro e in scuro, coi colori del workspace nell'indirizzo.
+const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomenti.indexOf('--pubblica'), 1).length > 0;
 // --accessibilita (#3862): solo le righe AC, la cornice a 320 px col testo al 200% coi pannelli aperti, a 1280 px col testo al
 // 200%, e il contrasto non testuale dei campi e dell'anello di fuoco. Si lancia su `layout.html`, `staff.html` e `cliente.html`
 // (con `--cliente`), in italiano, spagnolo e inglese; un ❌ già chiesto al design system porta il numero della richiesta.
@@ -1653,6 +1656,93 @@ async function campoFile(page, apri) {
 }
 
 /**
+ * PB (dalla v5.16.0, voce #4225, richiesta 342): l'aspetto delle pagine pubbliche, sulla pagina di prova `pubblica.html` col
+ * tema e i colori del workspace nell'indirizzo (`?tema=scuro&sfondo=1a1a2e&principale=e94560`). A 1280 e a 390 px: PB.1 il
+ * pulsante primario, PB.2 il link, PB.3 l'orario scelto e la casella spuntata, PB.4 il fuoco da tastiera, PB.5 i testi, coi
+ * rapporti misurati sui colori calcolati da Chromium (4,5:1 i testi, 3:1 i segni e il fuoco); PB.6 le variabili solo sul
+ * contenitore, fuori i token di sempre; PB.7 niente scorrimento di lato; PB.0 la pagina dice «leggibile» solo quando lo è; axe.
+ */
+async function paginaPubblica(page, apri) {
+    for (const [larghezza, altezza] of [[1280, 800], [390, 844]]) {
+        await page.setViewportSize({ width: larghezza, height: altezza });
+        await apri(indirizzo);
+        await page.waitForSelector('[data-uat-pagina] .zr-btn', { timeout: 15000 });
+        await pausa(300);
+        // Il fuoco sul pulsante primario dalla tastiera, perché l'anello è quello di :focus-visible.
+        for (let volta = 0; volta < 12; volta += 1) {
+            await page.keyboard.press('Tab');
+            if (await page.evaluate(() => document.activeElement?.hasAttribute('data-uat-primario'))) break;
+        }
+        const misura = await page.evaluate(() => {
+            const rgb = (testo) => {
+                const numeri = (testo.match(/[\d.]+/g) ?? []).map(Number);
+                return numeri.length >= 3 ? numeri.slice(0, 3) : null;
+            };
+            const luce = (colore) => {
+                const [r, g, b] = colore.map((canale) => {
+                    const c = canale / 255;
+                    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const rapporto = (a, b) => {
+                if (!a || !b) return 0;
+                const [x, y] = [luce(a), luce(b)].sort((p, q) => p - q);
+                return Math.round(((y + 0.05) / (x + 0.05)) * 100) / 100;
+            };
+            const stile = (elemento) => getComputedStyle(elemento);
+            const pagina = document.querySelector('[data-uat-pagina]');
+            const contenitore = pagina.closest('[data-theme]');
+            const fondo = rgb(stile(contenitore).backgroundColor);
+            const primario = document.querySelector('[data-uat-primario]');
+            const link = document.querySelector('[data-uat-link]');
+            const scelto = pagina.querySelector('.zr-toggle.is-on');
+            const casella = pagina.querySelector('.zr-check input:checked + .zr-check-box');
+            const titolo = pagina.querySelector('h1');
+            const tenue = pagina.querySelector('p[style]');
+            const fuori = document.querySelector('[data-uat-fuori]');
+            const anello = document.activeElement === primario ? rgb(stile(primario).outlineColor) : null;
+            return {
+                leggibile: pagina.getAttribute('data-uat-leggibile') === 'sì',
+                tema: contenitore.getAttribute('data-theme'),
+                primario: rapporto(rgb(stile(primario).color), rgb(stile(primario).backgroundColor)),
+                link: rapporto(rgb(stile(link).color), fondo),
+                scelto: scelto ? rapporto(rgb(stile(scelto).color), rgb(stile(scelto).backgroundColor)) : 0,
+                sceltoSulFondo: scelto ? rapporto(rgb(stile(scelto).backgroundColor), fondo) : 0,
+                casella: casella ? rapporto(rgb(stile(casella).backgroundColor), fondo) : 0,
+                spunta: casella ? rapporto(rgb(stile(casella).color), rgb(stile(casella).backgroundColor)) : 0,
+                anello: anello ? rapporto(anello, fondo) : 0,
+                titolo: rapporto(rgb(stile(titolo).color), fondo),
+                tenue: rapporto(rgb(stile(tenue).color), fondo),
+                dentro: stile(pagina).getPropertyValue('--surface').trim(),
+                fondo: stile(contenitore).backgroundColor,
+                fuori: [stile(fuori).getPropertyValue('--surface').trim(), stile(document.documentElement).getPropertyValue('--surface').trim(), stile(fuori).backgroundColor],
+                radice: [document.documentElement.getAttribute('style'), document.documentElement.getAttribute('data-theme'), document.body.getAttribute('style')],
+                largo: document.documentElement.scrollWidth,
+            };
+        });
+        const sfondo = new URL(page.url()).searchParams.get('sfondo');
+        const vista = `${larghezza} px, ${misura.tema}`;
+        const testi = [misura.primario, misura.link, misura.scelto, misura.titolo, misura.tenue];
+        scrivi(misura.leggibile === testi.every((uno) => uno >= 4.5) ? '✅' : '❌', 'PB.0', `a ${vista} la pagina dice ${misura.leggibile ? '«leggibile»' : '«illeggibile»'}, e i testi misurati lo confermano`, testi.join(' · '));
+        if (!misura.leggibile) {
+            scrivi('➖', 'PB.1', `a ${vista} aspetto illeggibile: i rapporti non si chiedono`, testi.join(' · '));
+            continue;
+        }
+        scrivi(misura.primario >= 4.5 ? '✅' : '❌', 'PB.1', `a ${vista} il testo del pulsante primario sul suo colore a 4,5:1`, `${misura.primario}:1`);
+        scrivi(misura.link >= 4.5 ? '✅' : '❌', 'PB.2', `a ${vista} il link sullo sfondo a 4,5:1`, `${misura.link}:1`);
+        scrivi(misura.scelto >= 4.5 && misura.sceltoSulFondo >= 3 && misura.casella >= 3 && misura.spunta >= 3 ? '✅' : '❌', 'PB.3', `a ${vista} l'orario scelto (testo a 4,5:1, segno a 3:1) e la casella spuntata (3:1)`, `testo ${misura.scelto}:1, segno ${misura.sceltoSulFondo}:1, casella ${misura.casella}:1, spunta ${misura.spunta}:1`);
+        scrivi(misura.anello >= 3 ? '✅' : '❌', 'PB.4', `a ${vista} l'anello del fuoco da tastiera sullo sfondo a 3:1`, `${misura.anello}:1`);
+        scrivi(misura.titolo >= 4.5 && misura.tenue >= 4.5 ? '✅' : '❌', 'PB.5', `a ${vista} il titolo e il testo tenue sullo sfondo a 4,5:1`, `${misura.titolo}:1 · ${misura.tenue}:1`);
+        const soloDentro = misura.fuori[0] === misura.fuori[1] && misura.fuori[0] !== '' && misura.radice.every((valore) => valore === null) && (!sfondo || misura.dentro === `#${sfondo}`);
+        scrivi(soloDentro ? '✅' : '❌', 'PB.6', `a ${vista} le variabili e data-theme solo sul contenitore: fuori i token di sempre`, `dentro ${misura.dentro} (${misura.fondo}), fuori ${misura.fuori.join(' / ')}, :root e body ${JSON.stringify(misura.radice)}`);
+        scrivi(misura.largo <= larghezza ? '✅' : '❌', 'PB.7', `a ${vista} niente scorrimento di lato`, `scrollWidth ${misura.largo}`);
+        await controllaAxe(page, 'PB.A', `a ${vista} sulla pagina pubblica`);
+        await page.screenshot({ path: join(cartella, `pubblica-${misura.tema}-${larghezza}.png`), fullPage: true });
+    }
+}
+
+/**
  * RP (dalla v5.2.0, voce #3847): la barra di ripiego, quella della pagina senza i dati della cornice, a 1280 e 390 px e a 320 px
  * col testo al 200% (WCAG 1.4.10 e 1.4.4). RP.1 niente scorrimento di lato: né la pagina, né la barra, né la sua nav, e ogni voce
  * sta dentro la barra; RP.2 nessuna voce coperta: al centro e in quattro punti interni di ogni pulsante della barra il pulsante è
@@ -1995,6 +2085,12 @@ async function uat(page, apri) {
     }
     if (colAccessibilita) {
         await accessibilitaDellaCornice(page, apri);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colPubblica) {
+        await paginaPubblica(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
     }

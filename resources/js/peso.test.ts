@@ -367,6 +367,7 @@ let diSempre: Costruito;
 let ingressoPerLeApp: Costruito;
 let ingressoDiSempre: Costruito;
 let ingressoDelleFrasi: Costruito;
+let ingressoDellAspetto: Costruito;
 let dalBundle: Costruito;
 let dalModulo: Costruito;
 let conIDatiDiEsempio: Costruito;
@@ -426,6 +427,7 @@ beforeAll(async () => {
     ingressoPerLeApp = await ingresso('resources/js/app.ts');
     ingressoDiSempre = await ingresso('resources/js/index.ts');
     ingressoDelleFrasi = await ingresso('resources/js/frasi.ts');
+    ingressoDellAspetto = await ingresso('resources/js/aspetto.tsx');
     dalBundle = await appCheImporta(DAL_BUNDLE);
     dalModulo = await appCheImporta(DAL_MODULO);
     // Sprint 71 · T1.1 (voce #2433): la cornice nell'ingresso e una pagina a richiesta con MentionField, preso dal suo modulo o
@@ -1055,6 +1057,33 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // non da `servizi.ts`, che porterebbe qui il pezzo della ricerca: l'ingresso delle frasi non ha pezzi a richiesta.
         expect(ingressoDelleFrasi.pezzi).toStrictEqual([]);
         expect(Object.values(FRASI).filter((frase) => !ingressoDelleFrasi.js.includes(frase))).toStrictEqual([]);
+    });
+});
+
+// Voce #4225 (richiesta 342, A6): l'aspetto delle pagine pubbliche è un ingresso a parte, `resources/js/aspetto`, come le frasi:
+// i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto di sempre.
+// Il suo tetto, con gzip, è la misura più 20: 2.198 byte, coi colori e le ombre dei due temi (resources/aspetto/temi.json).
+const PER_L_ASPETTO = ['PaginaPubblica', 'aspettoPubblico', 'rapportoDiContrasto'];
+/** Ciò che nel codice costruito c'è solo nel pezzo dell'aspetto: l'errore di un colore che non è nella forma giusta. */
+const DELL_ASPETTO = 'si scrive #rrggbb';
+const TETTO_DELL_ASPETTO = 2_218;
+
+describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/aspetto` (voce #4225, A6)', () => {
+    it.each([
+        ['l\'ingresso per le app', () => ingressoPerLeApp],
+        ['l\'ingresso di sempre', () => ingressoDiSempre],
+        ['l\'app che prende solo la cornice', () => soloCornice],
+        ['l\'app dall\'ingresso di sempre', () => diSempre],
+    ])('%s non lo esporta e non lo porta', (_nome, costruito) => {
+        expect(PER_L_ASPETTO.filter((nome) => costruito().esporta.includes(nome))).toStrictEqual([]);
+        expect([costruito().js, ...costruito().aRichiesta].filter((testo) => testo.includes(DELL_ASPETTO))).toStrictEqual([]);
+    });
+
+    it(`esporta le tre funzioni e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DELL_ASPETTO} byte`, () => {
+        expect(ingressoDellAspetto.esporta).toStrictEqual(PER_L_ASPETTO);
+        expect(ingressoDellAspetto.pezzi).toStrictEqual([]);
+        expect(ingressoDellAspetto.js).toContain(DELL_ASPETTO);
+        expect(gzip(ingressoDellAspetto.js)).toBeLessThanOrEqual(TETTO_DELL_ASPETTO);
     });
 });
 

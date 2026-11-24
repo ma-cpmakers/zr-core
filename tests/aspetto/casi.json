@@ -1,0 +1,27 @@
+{
+    "rapporti": [
+        { "a": "#ffffff", "b": "#000000", "rapporto": 21 },
+        { "a": "#000000", "b": "#FFFFFF", "rapporto": 21 },
+        { "a": "#0e5e4e", "b": "#0e5e4e", "rapporto": 1 },
+        { "a": "#767676", "b": "#ffffff", "rapporto": 4.54 },
+        { "a": "#ffffff", "b": "#777777", "rapporto": 4.48 },
+        { "a": "#808080", "b": "#000000", "rapporto": 5.32 },
+        { "a": "#ff0000", "b": "#ffffff", "rapporto": 4 },
+        { "a": "#3366cc", "b": "#ffcc00", "rapporto": 3.55 },
+        { "a": "#0e5e4e", "b": "#f7f6f2", "rapporto": 7.11 }
+    ],
+    "non_validi": ["#fff", "white", "767676", "#7676767", "#gggggg", "", " #767676", "#767676\n"],
+    "aspetti": [
+        { "tema": "chiaro", "sfondo": null, "principale": null },
+        { "tema": "scuro", "sfondo": null, "principale": null },
+        { "tema": "chiaro", "sfondo": "#ffffff", "principale": "#6a1b9a" },
+        { "tema": "chiaro", "sfondo": "#fdf6e3", "principale": "#b58900" },
+        { "tema": "scuro", "sfondo": "#1a1a2e", "principale": "#e94560" },
+        { "tema": "chiaro", "sfondo": "#1a1a2e", "principale": "#ffd166" },
+        { "tema": "chiaro", "sfondo": "#808080", "principale": "#000000" },
+        { "tema": "scuro", "sfondo": "#f0f0f0", "principale": "#004d40" },
+        { "tema": "scuro", "sfondo": null, "principale": "#777777" },
+        { "tema": "chiaro", "sfondo": "#ffeeee", "principale": null }
+    ],
+    "illeggibile": { "tema": "chiaro", "sfondo": "#fdf6e3", "principale": "#b58900" }
+}

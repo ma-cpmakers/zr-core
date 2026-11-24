@@ -25,7 +25,9 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
   system intero, e lo scrive in `window.Zeiras`, con `window.React`; quello per le app (`resources/js/app`, dalla `v1.15.0`)
   dà la cornice senza `Zeiras`, e nella build del frontend entra solo ciò che usa. Dalla `v2.0.0` le tre funzioni per le
   pagine che mostrano le notifiche hanno un ingresso loro, `resources/js/frasi`, e dalla `v3.0.0` anche la quarta,
-  `destinazioneDellaNotifica`. I font, dalla `v3.15.0`,
+  `destinazioneDellaNotifica`. Dalla `v5.16.0` (#4225) l'aspetto delle pagine pubbliche ha il suo, `resources/js/aspetto`
+  (`PaginaPubblica`, `aspettoPubblico`, `rapportoDiContrasto`; in PHP `Zeiras\Core\Aspetto\Contrasto`), tetto 2.218 B con gzip in
+  `peso.test.ts` (la misura + 20). I font, dalla `v3.15.0`,
   arrivano dal pacchetto e non da Google Fonts (#2945): i woff2 e le licenze OFL in `resources/fonts/`, le `@font-face` in
   `resources/css/font.css`, che `resources/css/bundle.css` e `zeiras.css` importano al posto dell'`@import` di Google; la CSP di
   tutti ha `font-src 'self'`. Dalla `v4.0.0` Google è fuori dalla CSP di tutti (#2946, maggiore: stringe). Dalla `v4.32.0` (#3534) i due importano, sotto i
@@ -89,7 +91,7 @@ serve uno è un segnale di progetto sbagliato. Il resto dipende da te.
   (`extra.laravel.providers`), Testbench 11, Pest 4, Larastan livello 5, Pint; React 19, TypeScript 7, Vite 8, vitest 5.
 - CI (`.github/workflows/ci.yml`): `composer validate`, nessun segreto, lo zip del pacchetto, sintassi PHP, Pint, PHPStan,
   `npm ci` + `tsc --noEmit` (due volte: col `tsconfig.json` e con `tsconfig.stretto.json`, le nove opzioni più strette sui sorgenti
-  che si installano e sulle pagine di prova) + vitest + build + pagine di prova, la favicon rigenerata e confrontata (`npm run favicon -- --controlla`), il modulo dei componenti rigenerato e confrontato (`npm run componenti -- --controlla`), le variabili dei token rigenerate e confrontate (`npm run token -- --controlla`, dalla `v3.13.0`; dalla `v5.0.0` anche il tema di Tailwind 4, `resources/css/zeiras-tailwind.css`, #3536, provato in vitest con una build vera di `tailwindcss`), Pest. Nessun `composer.lock` nel repo (è una libreria).
+  che si installano e sulle pagine di prova) + vitest + build + pagine di prova, la favicon rigenerata e confrontata (`npm run favicon -- --controlla`), il modulo dei componenti rigenerato e confrontato (`npm run componenti -- --controlla`), le variabili dei token rigenerate e confrontate (`npm run token -- --controlla`, dalla `v3.13.0`; dalla `v5.0.0` anche il tema di Tailwind 4, `resources/css/zeiras-tailwind.css`, #3536, provato in vitest con una build vera di `tailwindcss`; dalla `v5.16.0` anche i due temi delle pagine pubbliche, `resources/aspetto/temi.json`, #4225), Pest. Nessun `composer.lock` nel repo (è una libreria).
   Rossa = non si tagga.
 - `zeiras/zr-auth` `^0.12.141`: la CI fa due giri per ogni versione minore accettata, uno con l'ultima patch e uno con la più
   bassa che il vincolo accetta (la legge da `composer.json`), e il verde è di tutti i giri (dalla `v1.4.0` la minore è una:
@@ -138,7 +140,7 @@ serve uno è un segnale di progetto sbagliato. Il resto dipende da te.
 Un tag `vX.Y.Z` su `main` con la CI verde, e prima del tag `scripts/uat-cornice.mjs` in un Chromium vero sulle pagine di
 prova costruite dal commit (`npm run demo`, `dist/demo` servito in locale con la CSP di tutti da `node scripts/servi-demo.mjs`, e dalla `v4.0.0` anche R.C ✅, e dalla `v4.4.0` R.L ✅ su `layout.html` e `staff.html`, in italiano e con `?lingua=es`, e dalla `v4.5.1` anche con `?lingua=en`; dalla `v4.13.0` anche
 `cliente.html` con `--cliente`, e dalla `v4.25.0` `layout.html?spazio=1` con `--spazio` in italiano, spagnolo e inglese, e dalla `v4.33.0` `layout.html?barra=1` con `--barra`, e dalla `v5.1.0` `campo-file.html` con `--campo-file` in italiano, spagnolo e inglese, e dalla `v5.2.0`
-`layout.html?pagina=senza-dati` con `--ripiego`, la barra di ripiego a 320 px col testo al 200%, nelle tre lingue), con R.0 ✅ — il campo della ricerca tiene tutti i
+`layout.html?pagina=senza-dati` con `--ripiego`, la barra di ripiego a 320 px col testo al 200%, nelle tre lingue, e dalla `v5.16.0` `pubblica.html` con `--pubblica`, in chiaro e in scuro coi colori del workspace), con R.0 ✅ — il campo della ricerca tiene tutti i
 caratteri scritti: un difetto che vitest non vede (sprint 74, #2062; zr-pm 26/10); e, da solo, `node scripts/tipi-del-contratto.mjs`
 con esito 0: un tipo di evento nuovo del contratto ha un titolo o sta nell'elenco dei tipi che non arrivano alla campanella
 (dalla `v3.11.0`, #2820). Un frontend installa zr-core da questo repo pubblico (repository `vcs` nel suo

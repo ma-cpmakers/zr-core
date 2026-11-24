@@ -740,6 +740,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.13.0` | il `LineChart` coi valori sotto zero e i dati che mancano, dal design system `ds-1795342641-98dd` (lotto 0535, #4150, richiesta 335, per il saldo mese per mese di Finanze): con un valore negativo l'asse parte da un valore tondo sotto il minimo, con lo 0 fra le tacche e la linea dello zero marcata; un `null` interrompe la linea e l'area, il tooltip dice «—» e un valore solo accanto a un dato che manca è un punto. `Series.data` accetta `null` (nel `BarChart` niente barra) e i negativi si arrotondano come i positivi («-1,7k»). Senza negativi e senza dati che mancano i grafici sono identici a prima. Niente da fare per chi aggiorna |
 | `v5.14.0` | le carte della `DealPipeline` e le schede della `KanbanBoard` col dito dal design system `ds-1795347339-27a7` (lotto 0536, #4164, richieste 293, 294 e 299): una pressione ferma di 250 ms prende la carta, una copia segue il dito (`.zr-card-ghost`), al rilascio la carta si sposta con gli stessi `onMove` e `onChange` del mouse, e fuori dalla lavagna nessuna colonna resta segnata. Il rimedio provvisorio di zr-core è uscito: il pezzo del tocco (`resources/js/tocco.ts`), ciò che lo chiedeva nel pezzo dei rimedi (che scende a 1.487 byte) e le regole di `rimedi.css`, che resta senza rimedi. Col mouse niente cambia. Un modulo non ha niente da fare |
 | `v5.15.0` | la riga della `DataTable` con `onRowClick` non si apre più dai controlli che contiene, dal design system `ds-1795395335-8370` (lotto 0537, #4200, richiesta 341): il clic su un pulsante, un link, un campo, un'etichetta, una voce di menu, o dentro un `Menu` o un `Dialog` che una cella apre, fa solo la sua azione; il clic sul resto della riga e Invio sulla riga la aprono come prima. L'aspetto non cambia. **zr-bookings** (Inviti, `resources/js/pages/inviti.tsx`: il nome è un pulsante senza `onClick` suo, che apriva i destinatari col clic che sale alla riga) gli dà `onClick={() => apri(invio.id)}` nella stessa PR in cui aggiorna. Lo `stopPropagation` che gli altri moduli mettono sui comandi delle righe non serve più e resta innocuo: si toglie quando si aggiorna (zr-superadmin `SenzaClicDiRiga` e `VoceDiRiga`) |
+| `v5.16.0` | l'aspetto delle pagine pubbliche (#4225, richiesta 342): un ingresso nuovo, `resources/js/aspetto`, con `PaginaPubblica`, `aspettoPubblico` e `rapportoDiContrasto`, e in PHP `Zeiras\Core\Aspetto\Contrasto::rapporto()`: il tema, lo sfondo e il colore principale del workspace (`aspetto_pubblico` del backoffice, #4211) diventano le variabili dei token sul contenitore della pagina, coi testi a 4,5:1 e il fuoco a 3:1, e `leggibile` falso quando un testo non ci arriva (README, «L'aspetto delle pagine pubbliche»). I due ingressi della cornice non cambiano. **zr-bookings** mette le sue pagine pubbliche dentro `PaginaPubblica` e usa `leggibile` (o `Contrasto::rapporto()` sul server) per non salvare un aspetto illeggibile; per gli altri moduli niente da fare. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa). Dice una riga per controllo: axe a
@@ -3249,6 +3250,43 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
   almeno 44 px.
 - La pagina di prova è `campo-file.html` (`?lingua=es`, `?lingua=en`), e `scripts/uat-cornice.mjs --campo-file` la misura
   (righe CF.1-CF.5): la scelta, il trascinamento con l'anello, gli errori, «Togli» col fuoco, la larghezza di 390 px.
+
+## L'aspetto delle pagine pubbliche
+
+Dalla `v5.16.0` (#4225) le pagine che un workspace pubblica (le prenotazioni di Bookings, per primo) prendono il suo aspetto: il
+tema, lo sfondo e il colore principale che il workspace sceglie (`aspetto_pubblico` del backoffice: `tema` `chiaro` o `scuro`,
+`sfondo` e `principale` `#rrggbb` o `null`). Sono colori liberi, fuori dai token, e il design system li ammette **solo lì**:
+l'eccezione di Luciano del 23/11 (richiesta 342) vale per le pagine pubbliche, non per le pagine di un modulo né per la cornice. I
+componenti del design system li prendono da soli, perché diventano le variabili dei token sul contenitore della pagina. Stanno in
+un ingresso loro, come le frasi delle notifiche: i due ingressi della cornice non li portano, e un'app che non li usa non li ha
+nella build.
+
+```tsx
+import { PaginaPubblica, aspettoPubblico } from '../../vendor/zeiras/zr-core/resources/js/aspetto';
+
+<PaginaPubblica aspetto={workspace.aspetto_pubblico}>{/* la pagina */}</PaginaPubblica>
+```
+
+- **`PaginaPubblica`** mette `data-theme` (`light` o `dark`) e le variabili sul suo elemento soltanto, con lo sfondo e il
+  colore del testo: fuori, nella stessa pagina, i token restano quelli di sempre, e `:root` e `body` non si toccano. Nessun foglio
+  di stile: le variabili stanno nello stile dell'elemento, e una CSP senza `'unsafe-inline'` le lascia passare. L'altezza la dà
+  il modulo.
+- **`aspettoPubblico({ tema, sfondo, principale })`** dà `{ dataTheme, variabili, leggibile }`. Le variabili sono tutti i colori
+  e le ombre del tema scelto (resources/aspetto/temi.json, che `npm run token` scrive da `tokens.json`), e sopra: `--surface` lo
+  sfondo, `--pine` il principale, `--ink` e `--on-pine` il loro chiaro o il loro scuro, quello col rapporto più alto, `--ink-muted`
+  il suo se arriva a 4,5:1 (se no `--ink`), `--focus` e `--line-strong` il loro che sta a 3:1 sullo sfondo (se no `--ink`),
+  `--pine-hover` il principale, `--pine-soft` il principale al 12% sullo sfondo; le superfici rialzate prendono lo sfondo quando
+  il testo non vi si legge. Con `sfondo` o `principale` `null` valgono quelli del tema.
+- **`leggibile`** è falso quando un testo non arriva a 4,5:1: il principale sullo sfondo e sulla sua tinta (un link, l'orario
+  scelto), il testo sopra il principale, il testo sullo sfondo. Il modulo lo usa per non salvare un aspetto illeggibile; la
+  pagina pubblica lo mostra comunque.
+- **`rapportoDiContrasto(a, b)`** è il calcolo di WCAG 2.x, da 1 a 21, su due colori `#rrggbb` (un'altra forma è un errore detto,
+  `RangeError`). In PHP è `Zeiras\Core\Aspetto\Contrasto::rapporto()`, con gli stessi casi (`InvalidArgumentException`): la
+  parte server del modulo rifiuta un aspetto illeggibile con la stessa regola che il browser mostra.
+- **Il selettore del colore** lo fa il modulo, finché il design system non ha il suo (richiesta 343).
+- La pagina di prova è `pubblica.html` (`?tema=scuro&sfondo=1a1a2e&principale=e94560`, i colori senza il cancelletto), e
+  `scripts/uat-cornice.mjs --pubblica` la misura a 1280 e 390 px (righe PB.0-PB.7): il pulsante primario, il link, l'orario
+  scelto, la casella spuntata, il fuoco, i testi, le variabili solo sul contenitore.
 
 ## Il logo
 
