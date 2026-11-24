@@ -185,7 +185,7 @@ function tipiDiNotificaDelContratto(): array
  */
 function tipiDiNotificaConUnTitolo(): array
 {
-    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze())];
+    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti())];
 }
 
 /**
@@ -462,6 +462,20 @@ function titoliDegliAvvisiDiFinanze(): array
     return [
         'flow.avviso.saldo_non_basta' => ['it' => 'Nei prossimi 30 giorni i soldi non bastano', 'en' => "Money won't last the next 30 days", 'es' => 'El dinero no alcanza para los próximos 30 días'],
         'flow.avviso.addebito_non_arrivato' => ['it' => 'Un addebito atteso non è ancora arrivato', 'en' => "An expected charge hasn't arrived yet", 'es' => 'Un cargo esperado todavía no ha llegado'],
+    ];
+}
+
+/**
+ * Il titolo della notifica dei crediti degli assistenti finiti (voce #4325; zr-backoffice #4310, Decisione 28599 di zr-pm-a0, 24/11).
+ * Non è un evento: la scrive il backoffice per gli amministratori dell'azienda, senza chi e coi `dati` vuoti, e il `tipo` arriva
+ * senza `com.zeiras.` davanti. Scritto qui, non letto dai file delle lingue.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function titoloDeiCreditiDegliAssistentiFiniti(): array
+{
+    return [
+        'assistenti.crediti.finiti' => ['it' => "I crediti degli assistenti sono finiti: si fermano finché l'azienda non li ricarica", 'en' => 'Assistant credits have run out: assistants are paused until the company tops up', 'es' => 'Se han agotado los créditos de los asistentes: se detienen hasta que la empresa recargue'],
     ];
 }
 
@@ -1065,14 +1079,14 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
         ->toBe(["«search» è l'id di un prodotto e un testo dell'AppShell"]);
 });
 
-it('ogni lingua ha il titolo di ognuno dei 65 tipi di notifica, 40 tipi di evento del contratto (gli altri, che non generano notifiche, non hanno un titolo) più i venticinque che non sono eventi — i cinque «assegnata», quattro del CRM e uno di Project Management, la menzione in un commento, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo, le schede senza assegnatario, le tre di Bookings, il promemoria di una To-do, le due scadenze di una scheda, l\'invito accettato, il Gate deciso, le quattro da cliente di Bookings e i due avvisi di Finanze —, né uno in più né uno in meno (sprint 12 · T3.3; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v2.25.4; v3.2.2; v3.5.0; v3.6.0; sprint 79 · T1.1; v4.12.0; sprint 116 · T2.1)', function (string $codice) {
+it('ogni lingua ha il titolo di ognuno dei 66 tipi di notifica, 40 tipi di evento del contratto (gli altri, che non generano notifiche, non hanno un titolo) più i ventisei che non sono eventi — i cinque «assegnata», quattro del CRM e uno di Project Management, la menzione in un commento, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo, le schede senza assegnatario, le tre di Bookings, il promemoria di una To-do, le due scadenze di una scheda, l\'invito accettato, il Gate deciso, le quattro da cliente di Bookings, i due avvisi di Finanze e i crediti degli assistenti finiti —, né uno in più né uno in meno (sprint 12 · T3.3; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v2.25.4; v3.2.2; v3.5.0; v3.6.0; sprint 79 · T1.1; v4.12.0; sprint 116 · T2.1)', function (string $codice) {
     $titoli = array_values(array_filter(
         array_keys(lingueDellaCornice()[$codice] ?? []),
         fn (string $chiave) => str_starts_with($chiave, 'notificationTitle.'),
     ));
 
     expect(array_unique(tipiDiNotificaDelContratto()))->toHaveCount(40)
-        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(65)
+        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(66)
         ->and($titoli)->toEqualCanonicalizing(chiaviDeiTitoliDelleNotifiche());
 })->with(['it', 'es', 'en']);
 
@@ -1484,6 +1498,20 @@ it('i due avvisi di Finanze hanno il titolo della tabella nella lingua, non scam
     }
     expect(array_key_exists('notificationTitle.flow.avviso.spesa_fuori_dal_solito', $testi))->toBe(false)
         ->and(array_key_exists('notificationTitle.flow.avviso.estratto_fermo', $testi))->toBe(false);
+})->with(['it', 'en', 'es']);
+
+// Voce #4325 (zr-backoffice #4310, Decisione 28599 di zr-pm-a0): i crediti degli assistenti finiti hanno il loro titolo, senza chi;
+// il tipo col prefisso `com.zeiras.` non ha un titolo, e non è un tipo di evento del contratto.
+it('i crediti degli assistenti finiti hanno il titolo della tabella nella lingua, senza chi; il tipo col prefisso `com.zeiras.` resta senza titolo, e non è un tipo di evento del contratto (voce #4325 · T1.1)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+    $tabella = titoloDeiCreditiDegliAssistentiFiniti();
+
+    expect($testi['notificationTitle.assistenti.crediti.finiti'] ?? null)->toBe($tabella['assistenti.crediti.finiti'][$codice])
+        ->and($tabella['assistenti.crediti.finiti'][$codice])->not->toBe($testi['notificationTitle'] ?? null)
+        ->and(array_key_exists('notificationTitle.com.zeiras.assistenti.crediti.finiti', $testi))->toBe(false)
+        ->and(array_key_exists('notificationTitleWho.assistenti.crediti.finiti', $testi))->toBe(false)
+        ->and(tipiDiNotificaDelContratto())->not->toContain('assistenti.crediti.finiti')
+        ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.assistenti.crediti.finiti');
 })->with(['it', 'en', 'es']);
 
 it('ogni lingua ha due file con lo stesso nome, i testi e le frasi delle notifiche: le frasi stanno solo nel secondo, il titolo di ripiego resta nel primo, e insieme sono i testi della cornice (sprint 30 · T1.9)', function () {
@@ -2089,7 +2117,7 @@ it('ogni tipo di notifica che ha un titolo ha in ogni lingua la frase con solo c
     // quelle con la data, senza chi (frasiDelleNotificheSenzaChiConLaData(), frasiDelleNotificheConLaSolaData()).
     // v3.6.0: nemmeno il promemoria di una To-do e le due scadenze di una scheda, che il backoffice manda da sé, senza chi.
     // v4.12.0: nemmeno il Gate deciso, che ha un titolo solo. Voce #3569: né i due avvisi di Finanze, senza chi.
-    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
+    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
     sort($conLeFrasi);
     sort($conUnTitolo);
 

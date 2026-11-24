@@ -67,6 +67,7 @@
     "notificationTitle.io.invito.accettato": "Tu invitación fue aceptada",
     "notificationTitle.flow.avviso.saldo_non_basta": "El dinero no alcanza para los próximos 30 días",
     "notificationTitle.flow.avviso.addebito_non_arrivato": "Un cargo esperado todavía no ha llegado",
+    "notificationTitle.assistenti.crediti.finiti": "Se han agotado los créditos de los asistentes: se detienen hasta que la empresa recargue",
     "notificationTitleWhoWhat.com.zeiras.board.cartella.creata": "{who} ha creado el área «{what}»",
     "notificationTitleWhoWhat.com.zeiras.board.cartella.modificata": "{who} ha modificado el área «{what}»",
     "notificationTitleWhoWhat.com.zeiras.board.board.creata": "{who} ha creado el tablero «{what}»",

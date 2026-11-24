@@ -191,6 +191,10 @@ describe('la destinazione di una notifica', () => {
         ['con un\'app che non è un testo', { app: 7, tipo: 'com.zeiras.crm.persona.creata', ids: { id: 'uat-persona-1' } }],
         ['del CRM, senza tipo', { app: 'crm', ids: { id: 'uat-persona-1' } }],
         ['del CRM, con un tipo che non è un testo', { app: 'crm', tipo: ['com.zeiras.crm.persona.creata'], ids: { id: 'uat-persona-1' } }],
+        // Voce 4325 · T1.2: i crediti degli assistenti finiti non hanno ancora una pagina (la aggiunge la voce 4326), con qualunque app.
+        ['dei crediti degli assistenti finiti, senza app', { app: null, tipo: 'assistenti.crediti.finiti', ids: {} }],
+        ['dei crediti degli assistenti finiti, con l\'app della Dashboard', { app: 'home', tipo: 'assistenti.crediti.finiti', ids: {} }],
+        ['dei crediti degli assistenti finiti, con l\'app di Finanze', { app: 'flow', tipo: 'assistenti.crediti.finiti', ids: { id: 'uat-workspace-1' } }],
     ])('una notifica %s non ha una destinazione nel registro: niente, e il pannello apre la pagina delle notifiche (sprint 21 · T3.2)', (_quale, notifica) => {
         expect(apre(notifica)).toBeUndefined();
     });
