@@ -1924,7 +1924,8 @@
       function fit() {
         var b = l.children, cs = getComputedStyle(l); if (!b.length) return;
         /* la larghezza delle voci, non quella della fila: dove il contenitore allarga i figli la fila è più larga di quanto le serve */
-        var t = b[b.length - 1].getBoundingClientRect().right - b[0].getBoundingClientRect().left + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+        var r0 = b[0].getBoundingClientRect(), r1 = b[b.length - 1].getBoundingClientRect();
+        var t = Math.max(r0.right, r1.right) - Math.min(r0.left, r1.left) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
         var f = t <= w.getBoundingClientRect().width + 0.5;
         setWide(t);
         setFits(function (was) { if (was !== f && w.contains(document.activeElement)) back.current = true; return f; }); /* il fuoco che era dentro passa al nuovo comando */
@@ -1962,19 +1963,20 @@
       }));
     var root = { className: cx('zr-tabs-fit', !fits && 'is-menu', p.className), ref: box, style: !fits && wide != null ? { width: wide } : undefined };
     if (fits) return h('div', root, list);
-    var cur = items[vals.indexOf(val)], one = cur === undefined ? { label: p['aria-label'] || (items[0] && (items[0].label || items[0])) } : typeof cur === 'string' ? { value: cur, label: cur } : cur;
-    var lby = p['aria-labelledby'], ext = lby && typeof document !== 'undefined' && document.getElementById(lby);
+    var lby = p['aria-labelledby'], ext = lby && typeof document !== 'undefined' ? lby.split(/\s+/).map(function (i) { var e = document.getElementById(i); return e ? e.textContent : ''; }).join(' ').trim() : '';
+    var cur = items[vals.indexOf(val)], none = cur === undefined;
+    var one = none ? { label: p['aria-label'] || ext || '' } : typeof cur === 'string' ? { value: cur, label: cur } : cur;
     /* il nome del pulsante: «<elenco>: <scheda>, <contatore>»; quello che si vede è «<scheda> · <contatore> ▾»; senza scelta, il nome dell'elenco e nessuna voce segnata, come le linguette */
     return h('div', root, list,
       h('div', { className: cx(seg, 'zr-seg-menubox') },
-        h('button', { ref: btn, id: bid, type: 'button', className: 'zr-seg-item is-active zr-seg-menu', 'aria-haspopup': 'menu', 'aria-labelledby': lby ? lby + ' ' + bid : undefined, 'aria-expanded': open, 'aria-controls': open ? undefined : one.panelId,
+        h('button', { ref: btn, id: bid, type: 'button', className: cx('zr-seg-item', !none && 'is-active', 'zr-seg-menu'), 'aria-haspopup': 'menu', 'aria-labelledby': lby ? lby + ' ' + bid : undefined, 'aria-expanded': open, 'aria-controls': open ? undefined : one.panelId,
           onClick: function () { from.current = 'first'; setOpen(!open); },
           onKeyDown: function (e) { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); from.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); } } },
-          p['aria-label'] ? h('span', { className: 'zr-visually-hidden' }, p['aria-label'] + ': ') : null,
+          p['aria-label'] && !none ? h('span', { className: 'zr-visually-hidden' }, p['aria-label'] + ': ') : null,
           one.icon ? h(Icon, { name: one.icon, size: 16 }) : null, h('span', { className: 'zr-seg-menu-label' }, one.label),
           one.count != null ? [h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (one.countLabel || one.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, '· ' + one.count)] : null,
           h(Icon, { name: 'chevronDown', size: 16, className: 'zr-seg-chev' }))),
-      open ? h(Menu, { anchor: btn.current, label: p['aria-label'] || (ext ? ext.textContent : undefined), onClose: function () { setOpen(false); },
+      open ? h(Menu, { anchor: btn.current, label: p['aria-label'] || ext || undefined, onClose: function () { setOpen(false); },
         items: items.map(function (it) {
           var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
           return { label: it.count != null ? [l, h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (it.countLabel || it.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, ' · ' + it.count)] : l, checked: v === val, onClick: function () { if (v !== val) pick(v); } };
