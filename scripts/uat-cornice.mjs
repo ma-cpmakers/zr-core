@@ -27,7 +27,8 @@
  * axe compreso, e le righe TS guardano i quattro casi del tema (#3757).
  * Con `--accessibilita` (#3862) girano solo le righe AC: non è un controllo prima del tag ma il giro che trova i difetti della
  * cornice prima dei moduli (320 px e 1280 px col testo al 200%, contrasto dei campi e dell'anello); un ❌ già chiesto al design
- * system porta il numero della richiesta.
+ * system porta il numero della richiesta. Dalla v5.19.0 le sue misure stanno in `uat-misure.mjs`, accanto a questo file, e si
+ * caricano solo con `--accessibilita` (#4203): senza quel giro basta questo file.
  * Dalla v4.35.0 le righe PV guardano l'informativa privacy nel menu del profilo, nel layout e nella cornice del cliente (#3753),
  * e dalla v4.35.1 anche nella cornice dello staff.
  * Dalla v4.35.2 con `--tocco` le righe TC trascinano col dito le carte della `DealPipeline`, in un telefono emulato (richiesta 293),
@@ -44,7 +45,6 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, RICHIESTE_NOTE, dettaglioDelCampo } from './uat-misure.mjs';
 
 const argomenti = process.argv.slice(2);
 const opzione = (nome, altrimenti) => {
@@ -2073,13 +2073,14 @@ const MISURE_DELLA_CORNICE = () => {
     };
 };
 
-const conLaRichiesta = (righe) => righe.map((riga) => { const nota = RICHIESTE_NOTE.find(([chi]) => chi.test(riga)); return nota ? `${riga} [richiesta ${nota[1]}]` : riga; });
-
 /**
  * --accessibilita (#3862): la cornice a 320 px col testo al 200% (WCAG 1.4.10 e 1.4.4) a pannelli chiusi e aperti, a 1280 px col
  * testo al 200% (i testi tagliati), e a 1280 px il contrasto non testuale (1.4.11) dei campi e dell'anello di fuoco.
  */
 async function accessibilitaDellaCornice(page, apri) {
+    // Le misure da `uat-misure.mjs`, solo per questo giro: chi lancia lo script senza `--accessibilita` può avere il file solo (#4203).
+    const { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, RICHIESTE_NOTE, dettaglioDelCampo } = await import('./uat-misure.mjs');
+    const conLaRichiesta = (righe) => righe.map((riga) => { const nota = RICHIESTE_NOTE.find(([chi]) => chi.test(riga)); return nota ? `${riga} [richiesta ${nota[1]}]` : riga; });
     const pannelli = [
         ['chiusa', null],
         ['cassetto', '.zr-shell .zr-top-menu'],
@@ -2129,8 +2130,10 @@ async function accessibilitaDellaCornice(page, apri) {
     }
     if (!campi.length) scrivi('➖', 'AC.3', 'a 1280 px i campi della cornice', 'nessun campo visibile');
     await page.locator('body').focus();
-    // Il puntatore fuori dalla cornice, perché nessun comando sia letto «a riposo» con lo stile del passaggio del mouse (R8).
-    await page.mouse.move(0, 0);
+    // Il puntatore in mezzo al contenuto, fuori dalla cornice, perché nessun suo comando sia letto «a riposo» con lo stile del
+    // passaggio del mouse (R8); senza un `main` in pagina, nell'angolo in basso a destra.
+    const contenuto = await page.locator('main.zr-main').first().boundingBox().catch(() => null);
+    await page.mouse.move(contenuto ? contenuto.x + contenuto.width / 2 : 1279, contenuto ? contenuto.y + contenuto.height / 2 : 799);
     await page.evaluate(A_RIPOSO);
     const visti = new Map();
     for (let i = 0; i < 60; i++) {

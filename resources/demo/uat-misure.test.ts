@@ -67,11 +67,35 @@ describe('l\'anello di fuoco è ciò che compare al fuoco, col colore composto s
         expect(anelloDi(pulsante)).toMatchObject({ anello: 'box-shadow 3px', rapporto: 9.36 });
     });
 
-    it('un rilievo sfocato che compare al fuoco non è un anello (R4)', () => {
-        const pulsante = comando({}, { boxShadow: 'rgb(0, 0, 0) 0px 2px 8px 0px' });
+    it.each(['rgb(0, 0, 0) 0px 2px 8px 0px', 'rgb(0, 0, 0) 0px 10px 28px 4px'])('un rilievo che compare al fuoco non è un anello: %s (R4)', (ombra) => {
+        const pulsante = comando({}, { boxShadow: ombra });
         A_RIPOSO();
 
         expect(anelloDi(pulsante)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    // Seconda lettura, N1: il filtro dell'allargamento non basta a provarlo, l'ombra a riposo qui è netta e allarga di 1 px.
+    it('un bordo disegnato con l\'ombra, uguale a riposo e al fuoco, non è un anello', () => {
+        const bordo = 'rgb(51, 51, 51) 0px 0px 0px 1px inset';
+        const pulsante = comando({ boxShadow: bordo }, { boxShadow: bordo });
+        A_RIPOSO();
+
+        expect(anelloDi(pulsante)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    it('un contorno uguale a riposo e al fuoco non è un anello', () => {
+        const contorno = { outlineStyle: 'solid', outlineWidth: '1px', outlineColor: 'rgb(51, 51, 51)' };
+        const pulsante = comando(contorno, contorno);
+        A_RIPOSO();
+
+        expect(anelloDi(pulsante)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    it('un anello disegnato dentro il comando si misura sul fondo del comando, non su quello dietro (R9)', () => {
+        const pulsante = comando({ backgroundColor: 'rgb(20, 80, 60)' }, { boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 2px inset' });
+        A_RIPOSO();
+
+        expect(anelloDi(pulsante)).toMatchObject({ anello: 'box-shadow inset 2px', rapporto: 9.36 });
     });
 
     it('il fondo dietro compone gli strati trasparenti fino al primo opaco: 3,62:1 sul velo, non 9,36:1 sul bianco (R9)', () => {
@@ -83,6 +107,15 @@ describe('l\'anello di fuoco è ciò che compare al fuoco, col colore composto s
         A_RIPOSO();
 
         expect(anelloDi(pulsante)).toMatchObject({ rapporto: 3.62 });
+    });
+
+    it('un comando montato dopo A_RIPOSO si legge quando entra, prima del fuoco (N4)', async () => {
+        A_RIPOSO();
+        const bordo = 'rgb(51, 51, 51) 0px 0px 0px 1px inset';
+        const dopo = comando({ boxShadow: bordo }, { boxShadow: bordo });
+        await Promise.resolve();
+
+        expect(anelloDi(dopo)).toStrictEqual({ nome: 'button «Comando»', anello: 'nessuno', rapporto: 0 });
     });
 
     it('un comando che A_RIPOSO non ha letto esce col segno: la sua misura non vale', () => {
@@ -106,9 +139,19 @@ describe('il campo della ricerca si riconosce dal contenitore e il suo ❌ porta
         return campo;
     }
 
+    const visibile = Object.getOwnPropertyDescriptor(Element.prototype, 'checkVisibility');
+
     beforeEach(() => {
         vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ width: 200, height: 40 } as DOMRect);
         Object.defineProperty(Element.prototype, 'checkVisibility', { value: () => true, configurable: true });
+    });
+
+    afterEach(() => {
+        if (visibile) {
+            Object.defineProperty(Element.prototype, 'checkVisibility', visibile);
+        } else {
+            Reflect.deleteProperty(Element.prototype, 'checkVisibility');
+        }
     });
 
     it.each([['', 'input in .zr-search'], ['zr-search-input', 'input.zr-search-input in .zr-search']])('con la classe «%s» il campo è «%s» e il ❌ dice la 279, anche se il confine migliore è il suo fondo', (classe, nome) => {

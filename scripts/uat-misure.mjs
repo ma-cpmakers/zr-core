@@ -6,14 +6,19 @@
 /** Il contrasto non testuale (WCAG 1.4.11) dei campi della cornice: il confine migliore di ognuno contro il fondo dietro. */
 export const CONTRASTI_DELLA_CORNICE = () => {
     // Un colore in [r, g, b, a] (canali da 0 a 255, alfa da 0 a 1). rgb() e rgba() si leggono dai numeri; le altre forme che il
-    // browser lascia come sono (oklch, oklab, color(srgb …) di color-mix) le converte lui, disegnandole su una tela di un pixel.
+    // browser lascia come sono (oklch, oklab, color(srgb …) di color-mix) le converte lui, disegnandole su una tela di un pixel; un
+    // colore che la tela non accetta vale trasparente, mai il nero di partenza.
     let tela;
     try { tela = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); } catch { tela = null; }
     const rgba = (testo) => {
         if (!testo || testo === 'transparent') return [0, 0, 0, 0];
         if (!/^rgba?\(/.test(testo) && tela) {
             tela.clearRect(0, 0, 1, 1);
+            tela.fillStyle = 'rgba(0, 0, 0, 0)';
+            const vuoto = tela.fillStyle;
             tela.fillStyle = testo;
+            // Un colore che la tela non legge lascia il colore di prima: trasparente, cioè nessun confine e nessun anello (N3).
+            if (tela.fillStyle === vuoto) return [0, 0, 0, 0];
             tela.fillRect(0, 0, 1, 1);
             const [r, g, b, a] = tela.getImageData(0, 0, 1, 1).data;
             return [r, g, b, a / 255];
@@ -87,18 +92,31 @@ export const CONTRASTI_DELLA_CORNICE = () => {
  */
 export const A_RIPOSO = () => {
     document.activeElement?.blur?.();
+    const COMANDI = 'a[href], button, input, select, textarea, summary, iframe, video[controls], audio[controls], [contenteditable], [tabindex]';
     const riposo = new WeakMap();
-    document.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, video[controls], audio[controls], [contenteditable], [tabindex]').forEach((el) => {
+    const leggi = (el) => {
+        if (riposo.has(el) || el === document.activeElement) return;
         const s = getComputedStyle(el);
         riposo.set(el, { contorno: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`, ombre: s.boxShadow });
-    });
+    };
+    document.querySelectorAll(COMANDI).forEach(leggi);
+    // Un comando montato dopo (il pezzo degli avvisi che arriva tardi, un'azione che passa dal cassetto alla barra) si legge
+    // quando entra, prima che abbia il fuoco: così non è ❌ «a riposo non letto» per una pagina lenta (N4).
+    window.zrAnelliOsservatore?.disconnect();
+    window.zrAnelliOsservatore = new MutationObserver((cambi) => cambi.forEach((cambio) => cambio.addedNodes.forEach((nodo) => {
+        if (!(nodo instanceof Element)) return;
+        if (nodo.matches(COMANDI)) leggi(nodo);
+        nodo.querySelectorAll(COMANDI).forEach(leggi);
+    })));
+    window.zrAnelliOsservatore.observe(document.body, { childList: true, subtree: true });
     window.zrAnelliARiposo = riposo;
 };
 
 /**
  * L'anello di fuoco del comando che ha il fuoco: ciò che a riposo non c'era (`A_RIPOSO`), cioè un contorno visibile o un'ombra
- * che allarga il comando di almeno 1 px, col colore composto sul fondo dietro il comando, alfa compresa; fra più candidati, il
- * più netto. Un comando di cui `A_RIPOSO` non ha letto lo stato (montato dopo) esce con `nonLetto`: la sua misura non vale.
+ * che allarga il comando di almeno 1 px, col colore composto sul fondo dietro il comando (sul fondo del comando se l'anello sta
+ * dentro), alfa compresa; fra più candidati, il più netto. Un comando di cui `A_RIPOSO` non ha letto lo stato esce con
+ * `nonLetto`: la sua misura non vale.
  */
 export const ANELLO = () => {
     const a = document.activeElement;
@@ -111,7 +129,11 @@ export const ANELLO = () => {
         if (!testo || testo === 'transparent') return [0, 0, 0, 0];
         if (!/^rgba?\(/.test(testo) && tela) {
             tela.clearRect(0, 0, 1, 1);
+            tela.fillStyle = 'rgba(0, 0, 0, 0)';
+            const vuoto = tela.fillStyle;
             tela.fillStyle = testo;
+            // Un colore che la tela non legge lascia il colore di prima: trasparente, cioè nessun confine e nessun anello (N3).
+            if (tela.fillStyle === vuoto) return [0, 0, 0, 0];
             tela.fillRect(0, 0, 1, 1);
             const [r, g, b, al] = tela.getImageData(0, 0, 1, 1).data;
             return [r, g, b, al / 255];
@@ -121,7 +143,7 @@ export const ANELLO = () => {
     };
     const ombre = (testo) => (!testo || testo === 'none' ? [] : testo.split(/,(?![^(]*\))/).map((o) => o.trim()).flatMap((o) => {
         const m = o.match(/^(.*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px\s+(-?[\d.]+)px(\s+inset)?$/);
-        return m ? [{ testo: o, colore: m[1], allargo: Number(m[5]), inset: !!m[6] }] : [];
+        return m ? [{ testo: o, colore: m[1], sfocatura: Number(m[4]), allargo: Number(m[5]), inset: !!m[6] }] : [];
     }));
     const sopra = (c, sotto) => [0, 1, 2].map((i) => c[i] * c[3] + sotto[i] * (1 - c[3])).concat(1);
     const luce = (c) => { const l = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
@@ -133,21 +155,24 @@ export const ANELLO = () => {
         if (c[3] > 0) { strati.push(c); if (c[3] >= 1) break; }
     }
     const dietro = strati.reverse().reduce((sotto, c) => sopra(c, sotto), [255, 255, 255, 1]);
-    const misura = (colore) => Math.round(rapporto(sopra(rgba(colore), dietro), dietro) * 100) / 100;
     const s = getComputedStyle(a);
+    // Un anello disegnato dentro il comando (un'ombra inset, un contorno con `outline-offset` negativo) sta sul fondo del comando.
+    const sulComando = sopra(rgba(s.backgroundColor), dietro);
+    const misura = (colore, dentro = false) => { const sotto = dentro ? sulComando : dietro; return Math.round(rapporto(sopra(rgba(colore), sotto), sotto) * 100) / 100; };
     const riposo = window.zrAnelliARiposo?.get(a);
     const detto = a.getAttribute('aria-label') || a.textContent?.trim().replace(/\s+/g, ' ') || '';
     const nome = `${a.tagName.toLowerCase()}${typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\s+/).join('.') : ''}${detto ? ` «${detto.slice(0, 30)}»` : ''}`;
     const candidati = [];
     // Il contorno conta se si vede (un contorno trasparente è quello per i colori forzati, R1) e a riposo non c'era così.
     if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 && rgba(s.outlineColor)[3] > 0 && `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}` !== riposo?.contorno) {
-        candidati.push({ anello: `outline ${s.outlineWidth}`, rapporto: misura(s.outlineColor) });
+        candidati.push({ anello: `outline ${s.outlineWidth}`, rapporto: misura(s.outlineColor, parseFloat(s.outlineOffset) < 0) });
     }
-    // Delle ombre conta quella comparsa al fuoco che allarga il comando di almeno 1 px: un rilievo sfocato non è un anello (R4).
+    // Delle ombre conta quella comparsa al fuoco che allarga il comando di almeno 1 px, sfocata non più di quanto allarga: un
+    // rilievo (`0 10px 28px 4px`) non è un anello (R4).
     const prima = new Set(ombre(riposo?.ombre ?? 'none').map((o) => o.testo));
     for (const o of ombre(s.boxShadow)) {
-        if (prima.has(o.testo) || o.allargo < 1 || rgba(o.colore)[3] === 0) continue;
-        candidati.push({ anello: `box-shadow${o.inset ? ' inset' : ''} ${o.allargo}px`, rapporto: misura(o.colore) });
+        if (prima.has(o.testo) || o.allargo < 1 || o.sfocatura > o.allargo || rgba(o.colore)[3] === 0) continue;
+        candidati.push({ anello: `box-shadow${o.inset ? ' inset' : ''} ${o.allargo}px`, rapporto: misura(o.colore, o.inset) });
     }
     const piuNetto = candidati.reduce((x, y) => (y.rapporto > x.rapporto ? y : x), { anello: 'nessuno', rapporto: 0 });
     return { nome, ...piuNetto, ...(riposo ? {} : { nonLetto: true }) };
