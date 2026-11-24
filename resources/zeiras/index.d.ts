@@ -196,7 +196,7 @@ export declare function Switch(props: Omit<React.ButtonHTMLAttributes<HTMLButton
   /** Spento ma raggiungibile col Tab: non cambia e non chiama onChange, stesso stile di disabled */ 'aria-disabled'?: boolean | 'true' | 'false';
   /** Il testo d'aiuto o d'errore sotto, per id (richiesta 179) */ 'aria-describedby'?: string; 'aria-invalid'?: boolean | 'true' | 'false' }): React.ReactElement;
 export interface TabItem { value: string; label: string; icon?: IconName; count?: number; /** la frase intera col numero, «2 da leggere»: si sente al posto del numero */ countLabel?: string; /** l'id del pannello che la linguetta mostra (aria-controls) */ panelId?: string }
-export declare function Tabs(props: { items: (string | TabItem)[]; value?: string; defaultValue?: string; onChange?: (v: string) => void; variant?: 'segmented' | 'underline'; size?: 'sm'; 'aria-label'?: string }): React.ReactElement;
+export declare function Tabs(props: { items: (string | TabItem)[]; value?: string; defaultValue?: string; onChange?: (v: string) => void; variant?: 'segmented' | 'underline'; size?: 'sm'; 'aria-label'?: string; 'aria-labelledby'?: string; className?: string }): React.ReactElement;
 export interface ChoiceOption { value: string; label: React.ReactNode; hint?: React.ReactNode; disabled?: boolean }
 /** Una scelta fra poche opzioni, tutte in vista: radio nativi in un fieldset (richiesta 89) */
 export declare function RadioGroup(props: { options: (string | ChoiceOption)[]; value?: string | null; defaultValue?: string | null; onChange?: (v: string) => void; label?: React.ReactNode; hint?: React.ReactNode; error?: React.ReactNode; required?: boolean; orientation?: 'vertical' | 'horizontal'; name?: string; disabled?: boolean; 'aria-label'?: string; id?: string; className?: string;
@@ -275,7 +275,7 @@ export interface ReorderLabels { up?: string; down?: string; moved?: string }
 export declare const REORDER_LABELS: Required<ReorderLabels>;
 /** un elenco che si riordina trascinando la maniglia, o con «Sposta su» e «Sposta giù» (richiesta 25); onChange dà l'elenco nel nuovo ordine */
 export declare function ReorderList<T extends ReorderItem>(props: { items: T[]; /** risponde `false` se scarta lo spostamento: allora niente annuncio e il fuoco resta (richiesta 289); conta solo `false` reso subito, una Promise no */ onChange: (items: T[]) => unknown; /** la lista non si muove: maniglia e frecce ignorano i gesti, le frecce con aria-disabled (richiesta 289) */ disabled?: boolean; render?: (item: T) => React.ReactNode; labels?: ReorderLabels; 'aria-label'?: string; className?: string }): React.ReactElement;
-export declare function FilterBar(props: { /** sotto 720 px i filtri in una riga sola che scorre */ compact?: boolean; query?: string; onQuery?: (q: string) => void; searchPlaceholder?: string; search?: boolean; actions?: React.ReactNode; children?: React.ReactNode;
+export declare function FilterBar(props: { /** sotto 720 px i filtri sotto la ricerca, uno accanto all'altro, che vanno a capo (mai una riga che scorre: richiesta 344) */ compact?: boolean; query?: string; onQuery?: (q: string) => void; searchPlaceholder?: string; search?: boolean; actions?: React.ReactNode; children?: React.ReactNode;
   /** Nome del campo di ricerca per il lettore di schermo, nella lingua del modulo (default «Cerca») */ searchLabel?: string;
   /** Frase d'aiuto sotto il campo, legata con aria-describedby (cosa si può cercare) */ searchHint?: React.ReactNode }): React.ReactElement;
 export interface Series { name: string;

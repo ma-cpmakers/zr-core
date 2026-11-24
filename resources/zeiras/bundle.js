@@ -1904,7 +1904,8 @@
   }
 
   /* le schede non scorrono mai di lato (richiesta 344, Luciano 23/11: sostituisce lo scorrimento della 204): se entrano nella larghezza che hanno restano schede;
-     se no la fila diventa un pulsante con la scheda scelta e il suo contatore, che apre l'elenco delle altre come un Menu. Si misura lo spazio vero a ogni cambio di larghezza e di voci */
+     se no la fila diventa un pulsante con la scheda scelta e il suo contatore, che apre l'elenco delle altre come un Menu. Il blocco è largo quanto la fila
+     (al più quanto il contenitore, e si stringe in una riga flessibile) e si misura a ogni cambio di larghezza, di voci e di nomi */
   function Tabs(p) {
     var items = p.items || [];
     var ctrl = p.value !== undefined;
@@ -1912,19 +1913,38 @@
     var vals = items.map(function (it) { return typeof it === 'string' ? it : it.value; });
     var stop = vals.indexOf(val) >= 0 ? val : vals[0]; /* una fermata sola del Tab: la linguetta scelta (richieste 151 e 69) */
     function pick(v) { if (!ctrl) st[1](v); if (p.onChange) p.onChange(v); }
-    var ref = useRef(null), box = useRef(null), btn = useRef(null);
+    var ref = useRef(null), box = useRef(null), btn = useRef(null), back = useRef(false), from = useRef('first');
+    var ws = useState(null), wide = ws[0], setWide = ws[1]; /* la larghezza delle voci, in px con le frazioni: col menu il blocco la chiede, così torna schede appena c'è spazio */
+    var bid = useId('tabs');
     var fs = useState(true), fits = fs[0], setFits = fs[1];
     var ms = useState(false), open = ms[0], setOpen = ms[1];
     var sig = vals.join('\u0001') + '\u0002' + items.map(function (it) { return typeof it === 'string' ? '' : String(it.label) + (it.count != null ? it.count : ''); }).join('\u0001');
     React.useLayoutEffect(function () {
       var l = ref.current, w = box.current; if (!l || !w) return;
-      function fit() { var f = l.scrollWidth <= w.clientWidth + 0.5; setFits(f); if (f) setOpen(false); }
+      function fit() {
+        var b = l.children, cs = getComputedStyle(l); if (!b.length) return;
+        /* la larghezza delle voci, non quella della fila: dove il contenitore allarga i figli la fila è più larga di quanto le serve */
+        var t = b[b.length - 1].getBoundingClientRect().right - b[0].getBoundingClientRect().left + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+        var f = t <= w.getBoundingClientRect().width + 0.5;
+        setWide(t);
+        setFits(function (was) { if (was !== f && w.contains(document.activeElement)) back.current = true; return f; }); /* il fuoco che era dentro passa al nuovo comando */
+        if (f) setOpen(false);
+      }
       fit();
       var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
       if (ro) { ro.observe(w); ro.observe(l); }
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ref.current) fit(); });
       return function () { if (ro) ro.disconnect(); };
     }, [sig]);
+    React.useEffect(function () {
+      if (!back.current) return; back.current = false;
+      var t = fits ? ref.current && ref.current.querySelector('[role="tab"][tabindex="0"]') : btn.current; if (t) t.focus();
+    }, [fits]);
+    React.useEffect(function () { /* il menu apre sulla scheda scelta (o sull'ultima, con ↑), non sulla prima */
+      if (!open || !box.current) return;
+      var all = box.current.querySelectorAll('.zr-menu [role="menuitemradio"]'), t = from.current === 'last' ? all[all.length - 1] : box.current.querySelector('.zr-menu [aria-checked="true"]');
+      if (t) t.focus();
+    }, [open]);
     function keys(e) {
       var i = vals.indexOf(e.target.getAttribute('data-value')); if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return; /* Alt+← resta «indietro» del browser */
       var n = e.key === 'ArrowRight' ? (i + 1) % vals.length : e.key === 'ArrowLeft' ? (i + vals.length - 1) % vals.length : e.key === 'Home' ? 0 : e.key === 'End' ? vals.length - 1 : -1;
@@ -1932,27 +1952,29 @@
       e.preventDefault(); if (vals[n] !== val) pick(vals[n]);
       var b = e.currentTarget.querySelectorAll('[role="tab"]')[n]; if (b) b.focus();
     }
-    var seg = cx('zr-seg', p.variant === 'underline' && 'is-underline', p.size === 'sm' && 'is-sm', p.className);
+    var seg = cx('zr-seg', p.variant === 'underline' && 'is-underline', p.size === 'sm' && 'is-sm');
     /* la fila delle schede c'è sempre: col menu resta nascosta e serve a misurare, e i pannelli tengono il nome dalla loro scheda (aria-labelledby) */
-    var list = h('div', { className: cx(seg, !fits && 'is-measure'), ref: ref, role: 'tablist', 'aria-label': p['aria-label'], 'aria-hidden': fits ? undefined : 'true', onKeyDown: keys },
+    var list = h('div', { className: cx(seg, !fits && 'is-measure'), ref: ref, role: 'tablist', 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], 'aria-hidden': fits ? undefined : 'true', onKeyDown: keys },
       items.map(function (it) {
         var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
         return h('button', { key: v, type: 'button', role: 'tab', 'data-value': v, 'aria-selected': v === val, 'aria-controls': it.panelId, id: it.panelId ? it.panelId + '-tab' : undefined, tabIndex: fits && v === stop ? 0 : -1, className: cx('zr-seg-item', v === val && 'is-active'),
           onClick: function () { pick(v); } }, it.icon ? h(Icon, { name: it.icon, size: 16 }) : null, l, it.count != null ? countParts(it.count, 'zr-seg-count', it.countLabel) : null);
       }));
-    if (fits) return h('div', { className: 'zr-tabs-fit', ref: box }, list);
-    var cur = items[vals.indexOf(stop)], one = typeof cur === 'string' ? { label: cur } : cur || {};
-    /* il nome del pulsante: «<elenco>: <scheda>, <contatore>»; quello che si vede è «<scheda> · <contatore> ▾» */
-    return h('div', { className: 'zr-tabs-fit is-menu', ref: box }, list,
-      h('div', { className: seg },
-        h('button', { ref: btn, type: 'button', className: 'zr-seg-item is-active zr-seg-menu', 'aria-haspopup': 'menu', 'aria-expanded': open,
-          onClick: function () { setOpen(!open); },
-          onKeyDown: function (e) { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); setOpen(true); } } },
+    var root = { className: cx('zr-tabs-fit', !fits && 'is-menu', p.className), ref: box, style: !fits && wide != null ? { width: wide } : undefined };
+    if (fits) return h('div', root, list);
+    var cur = items[vals.indexOf(val)], one = cur === undefined ? { label: p['aria-label'] || (items[0] && (items[0].label || items[0])) } : typeof cur === 'string' ? { value: cur, label: cur } : cur;
+    var lby = p['aria-labelledby'], ext = lby && typeof document !== 'undefined' && document.getElementById(lby);
+    /* il nome del pulsante: «<elenco>: <scheda>, <contatore>»; quello che si vede è «<scheda> · <contatore> ▾»; senza scelta, il nome dell'elenco e nessuna voce segnata, come le linguette */
+    return h('div', root, list,
+      h('div', { className: cx(seg, 'zr-seg-menubox') },
+        h('button', { ref: btn, id: bid, type: 'button', className: 'zr-seg-item is-active zr-seg-menu', 'aria-haspopup': 'menu', 'aria-labelledby': lby ? lby + ' ' + bid : undefined, 'aria-expanded': open, 'aria-controls': open ? undefined : one.panelId,
+          onClick: function () { from.current = 'first'; setOpen(!open); },
+          onKeyDown: function (e) { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); from.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); } } },
           p['aria-label'] ? h('span', { className: 'zr-visually-hidden' }, p['aria-label'] + ': ') : null,
-          one.icon ? h(Icon, { name: one.icon, size: 16 }) : null, one.label,
+          one.icon ? h(Icon, { name: one.icon, size: 16 }) : null, h('span', { className: 'zr-seg-menu-label' }, one.label),
           one.count != null ? [h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (one.countLabel || one.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, '· ' + one.count)] : null,
           h(Icon, { name: 'chevronDown', size: 16, className: 'zr-seg-chev' }))),
-      open ? h(Menu, { anchor: btn.current, label: p['aria-label'], onClose: function () { setOpen(false); },
+      open ? h(Menu, { anchor: btn.current, label: p['aria-label'] || (ext ? ext.textContent : undefined), onClose: function () { setOpen(false); },
         items: items.map(function (it) {
           var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
           return { label: it.count != null ? [l, h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (it.countLabel || it.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, ' · ' + it.count)] : l, checked: v === val, onClick: function () { if (v !== val) pick(v); } };
@@ -2657,7 +2679,7 @@
     /* il nome del campo e la frase d'aiuto legata li dà il modulo, nella sua lingua (richieste 173 e 19) */
     var search = p.search !== false ? h('label', { className: 'zr-input has-icon zr-filter-search' }, h(Icon, { name: 'search', size: 16 }),
       h('input', { type: 'search', placeholder: p.searchPlaceholder || 'Cerca…', 'aria-label': p.searchLabel || 'Cerca', 'aria-describedby': p.searchHint ? id + '-h' : undefined, value: p.query, onChange: p.onQuery ? function (e) { p.onQuery(e.target.value); } : undefined })) : null;
-    /* compact: al telefono i filtri stanno in una riga che scorre e lasciano spazio alle liste (richiesta 51) */
+    /* compact: al telefono i filtri stanno sotto la ricerca, uno accanto all'altro, e vanno a capo (richiesta 51; la riga che scorreva l'ha tolta la 344) */
     return h('div', { className: cx('zr-filterbar', p.compact && 'is-compact') },
       search && p.searchHint ? h('div', { className: 'zr-filter-search-wrap' }, search, h('p', { id: id + '-h', className: 'zr-filter-hint' }, p.searchHint)) : search,
       p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
