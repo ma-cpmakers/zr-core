@@ -21,7 +21,7 @@ import { Menu } from './Menu';
     var count = p.count != null ? p.count : React.Children.count(p.children);
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
     var T = kanbanTexts(p.texts);
-    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards']);
+    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
@@ -50,7 +50,7 @@ import { Menu } from './Menu';
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
       h('header', { className: 'zr-col-head' },
         p.handle || null,
-        p.editing && p.onRename ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, required: true, maxLength: 60, autoFocus: true }) : h('h3', null, p.title),
+        p.editing && p.onRename ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, required: true, maxLength: 60, autoFocus: true }) : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
         counter,
         over ? h('span', { className: 'zr-col-warn' }, T.overLimit) : full ? h('span', { className: 'zr-col-warn' }, T.full) : null,
         acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
