@@ -1422,13 +1422,16 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
 .zr-section-card:not(.is-standalone) .zr-section-card-title { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); }
 .zr-section-card:not(.is-standalone) .zr-section-card-foot { padding-top: var(--space-3); }
-/* RecordHeader: i contatti sotto il nome senza spazio in più */
+/* RecordHeader: nome e stato, sottotitolo e contatti su una riga quando ci stanno, come titolo e comandi di PageHeader; quando non ci stanno vanno a capo uno sotto l'altro */
 .zr-record { gap: var(--space-3); }
+.zr-record-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-4); }
 .zr-record-meta { margin-top: 0; }
 @media (pointer: fine) {
   .zr-crumbbar { padding-top: var(--space-1); }
   .zr-main.has-crumbs:not(.is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-1); }
   .zr-page-head { padding-bottom: var(--space-1); }
+  /* RecordHeader alto come PageHeader: 4 px sotto, e sopra i 720 px l'avatar da 32 (regola sotto). A 1920 una riga da 36: con le sottoviste il contenuto parte a 198 come con PageHeader */
+  .zr-record { padding-bottom: var(--space-1); }
   /* i pulsanti medi dell'intestazione e della barra dei filtri sono alti come i piccoli (32 px): la riga non si alza */
   /* non dentro un dialogo, un pannello o un menu che il modulo mette fra le azioni o i filtri: lì i pulsanti restano quelli di sempre */
   :is(.zr-page-actions, .zr-filterbar) .zr-btn-md:not(.zr-btn-icon):not([role="dialog"] *, .zr-menu *) { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: 13px; line-height: 18px; border-radius: var(--radius-sm); }
@@ -1443,6 +1446,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 }
 /* la tabella: sotto i 720 px le righe sono schede e restano come sono */
 @media (pointer: fine) and (min-width: 721px) {
+  .zr-record > .zr-avatar-lg { width: 32px; height: 32px; font-size: 12px; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
   .zr-table th { height: 32px; }
   .zr-table td { height: 36px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* 1 sotto più il bordo: con la riga secondaria (36 di contenuto) la riga è alta 40 */
 }
