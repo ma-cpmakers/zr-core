@@ -44,6 +44,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, RICHIESTE_NOTE, dettaglioDelCampo } from './uat-misure.mjs';
 
 const argomenti = process.argv.slice(2);
 const opzione = (nome, altrimenti) => {
@@ -2072,110 +2073,6 @@ const MISURE_DELLA_CORNICE = () => {
     };
 };
 
-/** Il contrasto non testuale (WCAG 1.4.11) dei campi della cornice e dell'anello di fuoco dei suoi comandi. */
-const CONTRASTI_DELLA_CORNICE = () => {
-    const rgba = (testo) => { const n = testo.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return [n[0], n[1], n[2], n[3] ?? 1]; };
-    const sopra = (c, sotto) => [0, 1, 2].map((i) => c[i] * c[3] + sotto[i] * (1 - c[3])).concat(1);
-    const fondo = (el) => {
-        const strati = [];
-        for (let su = el; su; su = su.parentElement) {
-            const c = rgba(getComputedStyle(su).backgroundColor);
-            if (c[3] > 0) { strati.push(c); if (c[3] >= 1) break; }
-        }
-        return strati.reverse().reduce((sotto, c) => sopra(c, sotto), [255, 255, 255, 1]);
-    };
-    const luce = (c) => { const l = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-    const rapporto = (a, b) => { const [x, y] = [luce(a), luce(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const dellaPagina = (el) => { const main = el.closest('main.zr-main'); return !!main && el !== main && !el.closest('.zr-crumbbar'); };
-    const nome = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`;
-    // Il confine di un campo: il suo bordo, o il suo fondo sul fondo dietro, sul campo o sui due contenitori che lo avvolgono.
-    const campi = [...document.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')]
-        .filter((el) => !dellaPagina(el) && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 0)
-        .map((el) => {
-            let migliore = 0;
-            let dove = '';
-            for (let su = el, passi = 0; su && passi < 3; su = su.parentElement, passi++) {
-                const s = getComputedStyle(su);
-                const dietro = fondo(su.parentElement ?? su);
-                const bordo = rgba(s.borderTopColor);
-                if (parseFloat(s.borderTopWidth) > 0 && bordo[3] > 0) {
-                    const r = rapporto(sopra(bordo, dietro), dietro);
-                    if (r > migliore) { migliore = r; dove = `bordo di ${nome(su)}`; }
-                }
-                const proprio = rgba(s.backgroundColor);
-                if (proprio[3] > 0) {
-                    const r = rapporto(sopra(proprio, dietro), dietro);
-                    if (r > migliore) { migliore = r; dove = `fondo di ${nome(su)}`; }
-                }
-                // Un'ombra interna netta (sfocatura 0, almeno 1 px) disegna il bordo come lo fa `border`: il campo Cerca chiuso sopra
-                // i 720 px dalla v4.36.0 (#3889, richiesta 279), `inset 0 0 0 1px var(--line-strong)`.
-                for (const [, colore, sfocatura, allargo] of s.boxShadow.matchAll(/(rgba?\([^)]*\))\s+-?[\d.]+px\s+-?[\d.]+px\s+([\d.]+)px\s+([\d.]+)px\s+inset/g)) {
-                    const linea = rgba(colore);
-                    if (parseFloat(sfocatura) > 0 || parseFloat(allargo) < 1 || linea[3] === 0) continue;
-                    const r = rapporto(sopra(linea, dietro), dietro);
-                    if (r > migliore) { migliore = r; dove = `ombra interna di ${nome(su)}`; }
-                }
-            }
-            // Il campo della ricerca si riconosce dal contenitore, non dalle sue classi (l'input non ne ha): il suo ❌ porta la
-            // richiesta 279 qualunque sia il confine migliore (R3 della revisione della v5.3.0, voce #4203).
-            const ricerca = !!el.closest('.zr-search') && !nome(el).includes('zr-search');
-            return { campo: `${nome(el)}${ricerca ? ' in .zr-search' : ''}`, rapporto: Math.round(migliore * 100) / 100, dove: dove || 'né bordo né fondo' };
-        });
-    return { campi };
-};
-
-/**
- * Prima del giro del Tab, senza fuoco: il contorno e le ombre di ogni comando a riposo. L'anello è solo ciò che compare al fuoco:
- * un'ombra che il comando ha già a riposo (`0 1px 2px rgba(…, .06)`) non lo è (R2 della revisione della v5.3.0, voce #4203).
- */
-const A_RIPOSO = () => {
-    document.activeElement?.blur?.();
-    const riposo = new WeakMap();
-    document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').forEach((el) => {
-        const s = getComputedStyle(el);
-        riposo.set(el, { contorno: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`, ombre: s.boxShadow });
-    });
-    window.zrAnelliARiposo = riposo;
-};
-
-/**
- * L'anello di fuoco del comando che ha il fuoco: ciò che a riposo non c'era (`A_RIPOSO`), col suo colore composto sul fondo dietro
- * il comando, alfa compresa; fra più ombre comparse, la più netta.
- */
-const ANELLO = () => {
-    const a = document.activeElement;
-    if (!a || a === document.body) return null;
-    const main = a.closest('main.zr-main');
-    if (main && a !== main && !a.closest('.zr-crumbbar')) return { dellaPagina: true };
-    const s = getComputedStyle(a);
-    const rgba = (testo) => { const n = testo.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return [n[0], n[1], n[2], n[3] ?? 1]; };
-    const luce = (c) => { const l = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-    const rapporto = (x, y) => { const [p, q] = [luce(x), luce(y)].sort((m, n) => n - m); return (p + 0.05) / (q + 0.05); };
-    const sopra = (c, sotto) => [0, 1, 2].map((i) => c[i] * c[3] + sotto[i] * (1 - c[3]));
-    let dietro = [255, 255, 255];
-    for (let su = a.parentElement; su; su = su.parentElement) { const c = rgba(getComputedStyle(su).backgroundColor); if (c[3] >= 1) { dietro = c; break; } }
-    const misura = (colore) => Math.round(rapporto(sopra(rgba(colore), dietro), dietro) * 100) / 100;
-    const riposo = window.zrAnelliARiposo?.get(a);
-    const detto = a.getAttribute('aria-label') || a.textContent?.trim().replace(/\s+/g, ' ') || '';
-    const nome = `${a.tagName.toLowerCase()}${typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\s+/).join('.') : ''}${detto ? ` «${detto.slice(0, 30)}»` : ''}`;
-    if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 && `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}` !== riposo?.contorno) {
-        return { nome, anello: `outline ${s.outlineWidth}`, rapporto: misura(s.outlineColor) };
-    }
-    const strati = (ombre) => (ombre === 'none' ? [] : ombre.split(/,(?![^(]*\))/).map((o) => o.trim()));
-    const prima = new Set(strati(riposo?.ombre ?? 'none'));
-    const nuove = strati(s.boxShadow).filter((o) => !prima.has(o)).map((o) => o.match(/rgba?\([^)]*\)/)?.[0]).filter(Boolean);
-    if (nuove.length) return { nome, anello: 'box-shadow', rapporto: Math.max(...nuove.map(misura)) };
-    return { nome, anello: riposo ? 'nessuno' : 'nessuno (a riposo non letto)', rapporto: 0 };
-};
-
-/** Le richieste al design system già aperte per un difetto: il numero accanto al ❌, perché chi legge non ne apra un doppione. */
-const RICHIESTE_NOTE = [[/zr-search(?![\w-])/, 279], [/zr-nav-label/, 276], [/zr-dialog/, 280], [/zr-alert/, 274], [/zr-bell|zr-avatar-btn|zr-top-actions|zr-menu-item/, 283]];
-/** Il dettaglio della riga AC.3: col ❌, la richiesta già aperta per quel campo, letta dal campo o dal suo confine migliore. */
-const dettaglioDelCampo = (campo) => {
-    const misura = `${campo.rapporto}:1, ${campo.dove}`;
-    const nota = campo.rapporto < 3 && RICHIESTE_NOTE.find(([chi]) => chi.test(campo.campo) || chi.test(campo.dove));
-    return nota ? `${misura} [richiesta ${nota[1]}]` : misura;
-};
 const conLaRichiesta = (righe) => righe.map((riga) => { const nota = RICHIESTE_NOTE.find(([chi]) => chi.test(riga)); return nota ? `${riga} [richiesta ${nota[1]}]` : riga; });
 
 /**
@@ -2232,6 +2129,8 @@ async function accessibilitaDellaCornice(page, apri) {
     }
     if (!campi.length) scrivi('➖', 'AC.3', 'a 1280 px i campi della cornice', 'nessun campo visibile');
     await page.locator('body').focus();
+    // Il puntatore fuori dalla cornice, perché nessun comando sia letto «a riposo» con lo stile del passaggio del mouse (R8).
+    await page.mouse.move(0, 0);
     await page.evaluate(A_RIPOSO);
     const visti = new Map();
     for (let i = 0; i < 60; i++) {
@@ -2242,7 +2141,8 @@ async function accessibilitaDellaCornice(page, apri) {
         if (visti.has(anello.nome)) break;
         visti.set(anello.nome, anello);
     }
-    const deboli = [...visti.values()].filter((a) => a.rapporto < 3);
+    // Un comando che `A_RIPOSO` non ha letto (montato dopo) non ha una misura che valga: è ❌ col suo segno, non un ✅ (R2).
+    const deboli = [...visti.values()].filter((a) => a.rapporto < 3 || a.nonLetto).map((a) => (a.nonLetto ? { ...a, anello: `${a.anello}, a riposo non letto` } : a));
     scrivi(visti.size && !deboli.length ? '✅' : '❌', 'AC.4', 'a 1280 px ogni fermata del Tab nella cornice ha l\'anello di fuoco almeno a 3:1 sul fondo', deboli.length ? deboli.slice(0, 8).map((a) => `${a.nome}: ${a.anello} ${a.rapporto}:1`).join('; ') : `${visti.size} fermate`);
 }
 

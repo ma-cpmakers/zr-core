@@ -10835,6 +10835,8 @@ describe('il pulsante del menu riprende il suo nome quando il modulo sparisce (v
         await act(async () => {
             await vi.dynamicImportSettled();
         });
+        // Prima del passaggio il pulsante mostra il modulo, senza `aria-label`: se non lo mostrasse il caso non proverebbe niente.
+        expect([uno('.zr-top .zr-top-menu')?.getAttribute('aria-label'), uno('.zr-top .zr-top-product')?.textContent]).toStrictEqual([null, 'CRM']);
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto}><p>La Dashboard</p></Cornice>);
         await act(async () => {
             await vi.dynamicImportSettled();
