@@ -27,7 +27,7 @@
  * axe compreso, e le righe TS guardano i quattro casi del tema (#3757).
  * Con `--accessibilita` (#3862) girano solo le righe AC: non è un controllo prima del tag ma il giro che trova i difetti della
  * cornice prima dei moduli (320 px e 1280 px col testo al 200%, contrasto dei campi e dell'anello); un ❌ già chiesto al design
- * system porta il numero della richiesta. Dalla v5.19.0 le sue misure stanno in `uat-misure.mjs`, accanto a questo file, e si
+ * system porta il numero della richiesta. Dalla v5.22.0 le sue misure stanno in `uat-misure.mjs`, accanto a questo file, e si
  * caricano solo con `--accessibilita` (#4203): senza quel giro basta questo file.
  * Dalla v4.35.0 le righe PV guardano l'informativa privacy nel menu del profilo, nel layout e nella cornice del cliente (#3753),
  * e dalla v4.35.1 anche nella cornice dello staff.
