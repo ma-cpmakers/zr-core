@@ -1757,6 +1757,8 @@ async function paginaPubblica(page, apri) {
  * 390 px le schede che non entrano sono un pulsante con la scelta e il contatore, due schede corte restano schede, a 720 e a
  * 1280 px le viste sono schede; SC.3 la tastiera sul pulsante (↓ apre l'elenco con la scelta segnata, Invio sceglie e il fuoco
  * torna al pulsante, Esc chiude); SC.4 coi colori forzati la scelta ha un contorno, e al tocco il pulsante è alto almeno 44 px.
+ * DN (dalla voce 4259, richiesta 345): DN.2-DN.5 le schede nella `FilterBar` (`views`) su una riga solo quando ci stanno intere,
+ * sulla stessa pagina; DN.1 il percorso della cornice alto 22 px col mouse, su `layout.html?pagina=percorso`.
  */
 async function schede(page, apri) {
     const scelte = [];
@@ -1851,7 +1853,60 @@ async function schede(page, apri) {
         await telefono.context().close();
     }
     scrivi(!/none/.test(contorno) && altezza >= 44 ? '✅' : '❌', 'SC.4', 'coi colori forzati la scelta ha un contorno, e al tocco il pulsante è alto almeno 44 px', `contorno ${contorno}, al tocco ${dito}`);
+
+    // DN (voce 4259, richiesta 345): le schede nella barra dei filtri stanno sulla stessa riga solo quando ci stanno intere
+    const barra = (caso) => page.evaluate((c) => {
+        const f = document.querySelector(`[data-caso="${c}"] .zr-filterbar`), t = f.querySelector('.zr-filter-tools').getBoundingClientRect();
+        const comandi = [...f.querySelectorAll('button, select, input, [role="tab"]')].filter((e) => e.getClientRects().length && !e.closest('.is-measure'));
+        return {
+            riga: f.classList.contains('is-one-row'), menu: !!f.querySelector('.zr-tabs-fit.is-menu'), alta: Math.round(f.getBoundingClientRect().height), larga: f.clientWidth,
+            stretti: comandi.filter((e) => e.getBoundingClientRect().width < 24).length,
+            fuori: [...f.querySelectorAll('.zr-filter-tools select, .zr-filter-tools button, .zr-filter-tools input')].filter((e) => e.getBoundingClientRect().right > t.right + 1).length,
+            md: [...document.querySelectorAll('[data-caso="testata"] .zr-page-actions .zr-btn-md')].map((e) => Math.round(e.getBoundingClientRect().height)),
+        };
+    }, caso);
+    const misure = {};
+    for (const larghezza of [1920, 1600, 1200]) {
+        await page.setViewportSize({ width: larghezza, height: 900 });
+        await pausa(300);
+        misure[larghezza] = { elenco: await barra('elenco'), lunghi: await barra('lunghi') };
+    }
+    const e = misure[1920].elenco;
+    scrivi(e.riga && e.alta <= 40 && !e.menu && e.md.length && e.md.every((h) => h === 32) ? '✅' : '❌', 'DN.2',
+        'a 1920 px, col mouse, schede, ricerca, filtri e azioni su una riga da 40 px, le schede come linguette; i pulsanti md della testata alti 32',
+        JSON.stringify({ ...e, md: e.md.join('/') }));
+    const sotto = misure[1200].elenco;
+    scrivi(!sotto.riga && !sotto.menu && sotto.larga < 1192 ? '✅' : '❌', 'DN.3', 'con la barra sotto i 1192 px le schede stanno sopra e il resto sotto, e restano linguette', JSON.stringify(sotto));
+    const l16 = misure[1600].lunghi, l19 = misure[1920].lunghi;
+    scrivi(!l16.riga && l19.riga && [l16, l19].every((m) => !m.menu && !m.stretti && !m.fuori) ? '✅' : '❌', 'DN.4',
+        'coi filtri dalle etichette lunghe la riga unica c\'è solo dove tutto ci sta intero (a 1600 px due righe, a 1920 una): le schede restano linguette, nessun comando sotto i 24 px, niente esce',
+        JSON.stringify({ 1600: l16, 1920: l19 }));
+    let toccoDN = '➖ (nessun contesto col tocco)', toccoOk = true;
+    if (telefonoNuovo) {
+        const telefono = await telefonoNuovo();
+        await telefono.goto(page.url());
+        await telefono.waitForSelector('[data-caso="elenco"] .zr-filterbar', { timeout: 15000 });
+        const t = await telefono.evaluate(() => {
+            const f = document.querySelector('[data-caso="elenco"] .zr-filterbar');
+            // un pulsante si prende sull'area del suo ::after (44 px al tocco), anche dove è alto 40
+            const alti = [...f.querySelectorAll('input, button, [role="tab"]')].filter((e) => e.getClientRects().length && !e.closest('.is-measure')).map((e) => Math.round(Math.max(e.getBoundingClientRect().height, parseFloat(getComputedStyle(e, '::after').height) || 0)));
+            return { minimo: Math.min(...alti), quanti: alti.length };
+        });
+        toccoOk = t.minimo >= 44;
+        toccoDN = `${t.quanti} comandi, il più basso ${t.minimo} px`;
+        await telefono.context().close();
+    }
+    scrivi(toccoOk ? '✅' : '❌', 'DN.5', 'al tocco ricerca, schede e pulsanti della barra restano alti almeno 44 px', toccoDN);
     await controllaAxe(page, 'A.3', 'schede a 390 px');
+
+    // DN.1 (voce 4259, richiesta 345): col mouse il percorso della cornice è una riga alta 22 px e il corpo parte 4 px sotto
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(new URL('layout.html?pagina=percorso', page.url()).href);
+    const riga = await page.waitForSelector('.zr-shell > main > .zr-crumbbar', { timeout: 15000 }).then(() => page.evaluate(() => {
+        const barra = document.querySelector('.zr-shell > main > .zr-crumbbar'), corpo = document.querySelector('.zr-shell > main.has-crumbs:not(.is-flush) > .zr-main-body');
+        return { alta: Math.round(barra.getBoundingClientRect().height), sopra: corpo ? getComputedStyle(corpo).paddingTop : 'nessun corpo' };
+    })).catch(() => null);
+    scrivi(riga && riga.alta === 22 && riga.sopra === '4px' ? '✅' : '❌', 'DN.1', 'col mouse il percorso della cornice è alto 22 px e il corpo parte 4 px sotto (layout.html?pagina=percorso)', riga ? `percorso ${riga.alta} px, corpo ${riga.sopra} sotto` : 'la pagina non ha il percorso');
 }
 
 /**

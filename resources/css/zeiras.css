@@ -1233,6 +1233,53 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-appt-day { font-size: 20px; line-height: 24px; }
 }
 
+/* ---------- Densità (richiesta 345, Luciano 23/11: «ridurre tutto quello che sta sopra le liste in tutte le schermate»). Col mouse la parte sopra il contenuto è bassa e uguale dappertutto: percorso 22 px, titolo e comandi 40, schede 36, barra dei filtri 40 (con le schede su una riga dai 1240 px della barra), intestazione della tabella 32 e righe da 36 (40 con la riga secondaria). Al tocco restano le misure da 44 px: le regole stanno sotto (pointer: fine) ---------- */
+/* FilterBar con le schede (views): sopra le schede, sotto ricerca, filtri e azioni; da oneRowFrom px tutto su una riga */
+.zr-filterbar.has-views { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; }
+.zr-filter-views { display: flex; align-items: center; min-width: 0; }
+.zr-filter-tools { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
+.zr-filter-tools:has(> .zr-filter-search-wrap) { align-items: flex-start; }
+.zr-filterbar.has-views.is-one-row { flex-direction: row; align-items: center; gap: var(--space-4); }
+.zr-filterbar.is-one-row > .zr-filter-views { flex: 1 1 0; }
+.zr-filterbar.is-one-row > .zr-filter-tools { flex: 0 1 auto; flex-wrap: nowrap; }
+/* su una riga ricerca, filtri e azioni tengono la loro larghezza: la riga c'è solo se schede e strumenti ci stanno interi (lo misura FilterBar), altrimenti due righe */
+.zr-filterbar.is-one-row > .zr-filter-tools > *, .zr-filterbar.is-one-row .zr-filter-items > * { flex-shrink: 0; }
+.zr-filterbar.is-one-row .zr-filter-actions { flex-wrap: nowrap; }
+/* StatCard su una riga: etichetta a sinistra, numero a destra; la variazione sotto. Il numero che non ci sta va a capo invece di stringere l'etichetta */
+.zr-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
+.zr-stat-top { flex: 1 1 auto; justify-content: flex-start; gap: var(--space-2); min-width: 0; }
+.zr-stat-row { flex: 0 1 auto; min-width: 0; margin-left: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-2); } /* numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
+.zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
+.zr-stat-foot { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta (al 200% usciva già prima del lotto) */
+/* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
+.zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
+.zr-section-card:not(.is-standalone) .zr-section-card-title { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); }
+.zr-section-card:not(.is-standalone) .zr-section-card-foot { padding-top: var(--space-3); }
+/* RecordHeader: i contatti sotto il nome senza spazio in più */
+.zr-record { gap: var(--space-3); }
+.zr-record-meta { margin-top: 0; }
+@media (pointer: fine) {
+  .zr-crumbbar { padding-top: var(--space-1); }
+  .zr-main.has-crumbs:not(.is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-1); }
+  .zr-page-head { padding-bottom: var(--space-1); }
+  /* i pulsanti medi dell'intestazione e della barra dei filtri sono alti come i piccoli (32 px): la riga non si alza */
+  /* non dentro un dialogo, un pannello o un menu che il modulo mette fra le azioni o i filtri: lì i pulsanti restano quelli di sempre */
+  :is(.zr-page-actions, .zr-filterbar) .zr-btn-md:not(.zr-btn-icon):not([role="dialog"] *, .zr-menu *) { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: 13px; line-height: 18px; border-radius: var(--radius-sm); }
+  :is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; }
+  .zr-filterbar { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
+  /* il campo cresce col testo (al 200% non si taglia): 32 px col testo normale */
+  .zr-filterbar :is(.zr-input input, .zr-select select):not([role="dialog"] *) { height: auto; min-height: 32px; padding-top: var(--space-1); padding-bottom: var(--space-1); }
+  .zr-filterbar.has-views { padding-block: 0; }
+  .zr-filter-tools { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
+  .zr-seg.is-underline .zr-seg-item { height: auto; min-height: 36px; }
+  .zr-filterbar.is-one-row .zr-seg.is-underline .zr-seg-item { min-height: 40px; }
+}
+/* la tabella: sotto i 720 px le righe sono schede e restano come sono */
+@media (pointer: fine) and (min-width: 721px) {
+  .zr-table th { height: 32px; }
+  .zr-table td { height: 36px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* 1 sotto più il bordo: con la riga secondaria (36 di contenuto) la riga è alta 40 */
+}
 /* Al tocco i gruppi di pulsanti che vanno a capo hanno 12 px fra le righe, come la paginazione (richiesta 233): con 8 l'area da 44 di un pulsante sm (32 px) è coperta da quella della riga sotto. In fondo al file perché vale su tutti i gap di prima; un gruppo che il modulo fa da sé usa lo stesso row-gap (richiesta 273) */
 @media (pointer: coarse) { .zr-page-actions, .zr-side-actions, .zr-section-card-actions, .zr-section-card-foot, .zr-detail-foot, .zr-dialog-foot, .zr-variant-actions, .zr-appt-actions, .zr-tl-actions { row-gap: var(--space-3); } .zr-tl-actions { column-gap: var(--space-3); } }
 }
