@@ -22,14 +22,15 @@ describe('rapportoDiContrasto: il calcolo di WCAG 2.x sui colori #rrggbb (A1)', 
     });
 });
 
-describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () => {
-    /** Il valore di una variabile, coi rimandi (`var(--coral)`) seguiti fino al colore. */
-    const risolto = (variabili: Record<string, string>, nome: string): string => {
-        const valore = variabili[`--${nome}`] ?? '';
-        const rimando = /^var\(--([a-z0-9-]+)\)$/.exec(valore);
+/** Il valore di una variabile, coi rimandi (`var(--coral)`) seguiti fino al colore. */
+const risolto = (variabili: Record<string, string>, nome: string): string => {
+    const valore = variabili[`--${nome}`] ?? '';
+    const rimando = /^var\(--([a-z0-9-]+)\)$/.exec(valore);
 
-        return rimando ? risolto(variabili, rimando[1] ?? '') : valore;
-    };
+    return rimando ? risolto(variabili, rimando[1] ?? '') : valore;
+};
+
+describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () => {
     /** Ogni testo che i componenti scrivono sullo sfondo, gli stati compresi, e quelli sopra il principale e la sua tinta. */
     const testi = (variabili: Record<string, string>) => [
         ...['ink', 'ink-muted', 'danger', 'warning', 'info', 'success', 'coral', 'sky', 'citrus-ink', 'tang-text', 'plum', 'indigo', 'rose', 'pine']
@@ -68,6 +69,24 @@ describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () =
         expect(aspettoPubblico(illeggibile).leggibile).toBe(false);
         expect(aspettoPubblico(illeggibile).sotto).toContain('--pine su --surface');
         expect((casi.leggibili as AspettoPubblico[]).filter((aspetto) => !aspettoPubblico(aspetto).leggibile)).toStrictEqual([]);
+    });
+
+    it('`sotto` nomina gli stati coi loro nomi: un errore che non si legge è «--danger su --surface»', () => {
+        const rosa = casi.aspetti.find((aspetto) => aspetto.principale !== null && aspetto.sfondo !== null && !aspettoPubblico(aspetto as AspettoPubblico).sotto.every((coppia) => !coppia.startsWith('--danger ')));
+        expect(rosa).toBeDefined();
+        expect(aspettoPubblico(rosa as AspettoPubblico).sotto).toContain('--danger su --surface');
+    });
+
+    // Revisione (N2): ogni token che aspettoPubblico confronta arriva a un colore #rrggbb in tutti e due i temi, coi rimandi seguiti.
+    // Un riallineamento del design system che ne fa un'altra forma fa rosso qui, e non sulle pagine pubbliche.
+    it.each(['light', 'dark'] as const)('i token che si confrontano sono colori #rrggbb nel tema %s', (tema) => {
+        const variabili = aspettoPubblico({ tema: tema === 'dark' ? 'scuro' : 'chiaro', sfondo: null, principale: null }).variabili;
+        const confrontati = ['surface', 'surface-raised', 'surface-sunken', 'pine', 'pine-soft', 'pine-hover', 'on-pine', 'focus', 'line-strong',
+            'ink', 'ink-muted', 'danger', 'warning', 'info', 'success', 'coral', 'sky', 'citrus-ink', 'tang-text', 'plum', 'indigo', 'rose'];
+        const deiToken = (nome: string) => delTema(nome, tema);
+
+        expect(confrontati.filter((nome) => !/^#[0-9a-f]{6}$/i.test(risolto(variabili, nome)))).toStrictEqual([]);
+        expect(confrontati.filter((nome) => deiToken(nome) === '')).toStrictEqual([]);
     });
 
     it.each([['chiaro', 'light'], ['scuro', 'dark']] as const)('senza sfondo né principale, %s: i token del tema, come zeiras-token.css', (tema, deiToken) => {

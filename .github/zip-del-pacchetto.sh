@@ -20,7 +20,7 @@ if [ -z "$file" ]; then
 fi
 
 # Ciò che serve a chi installa, e niente altro; e mai un test, nemmeno in una cartella ammessa.
-regola_degli_ammessi='^(README\.md|MODULO-NUOVO\.md|composer\.json|package\.json|(src|config|routes|resources/(css|favicon|fonts|js|lingue|registro|views|zeiras))/.+)$'
+regola_degli_ammessi='^(README\.md|MODULO-NUOVO\.md|composer\.json|package\.json|(src|config|routes|resources/(aspetto|css|favicon|fonts|js|lingue|registro|views|zeiras))/.+)$'
 regola_dei_test='\.test\.tsx?$'
 ditroppo=$(grep -v -E "$regola_degli_ammessi" <<<"$file")
 ditest=$(grep -E "$regola_dei_test" <<<"$file")

@@ -38,8 +38,19 @@ const SEGNO = 3;
 const TINTA = 0.12;
 /** Quanto si sposta il principale verso il testo della pagina al passaggio del puntatore (`--pine-hover`). */
 const PASSAGGIO = 0.15;
-/** I colori dei token che si scrivono come testo sullo sfondo: i testi, gli accenti e, coi loro rimandi, gli stati (`--danger` è `--coral`). */
-const TESTI = ['ink', 'ink-muted', 'coral', 'sky', 'citrus-ink', 'tang-text', 'plum', 'indigo', 'rose'];
+/** I colori dei token che si scrivono come testo sullo sfondo: i testi, gli stati e gli accenti (un rimando, `--danger` → `--coral`, si segue). */
+const TESTI_SULLO_SFONDO = ['ink', 'ink-muted', 'danger', 'warning', 'info', 'success', 'coral', 'sky', 'citrus-ink', 'tang-text', 'plum', 'indigo', 'rose'];
+
+/** Il valore di una variabile, coi rimandi (`var(--coral)`) seguiti fino al colore; `''` se non arriva a un colore. */
+function risolto(variabili: Record<string, string>, nome: string, passi = 0): string {
+    const valore = variabili[`--${nome}`] ?? '';
+    const rimando = /^var\(--([a-z0-9-]+)\)$/.exec(valore);
+
+    return rimando && passi < 8 ? risolto(variabili, rimando[1] ?? '', passi + 1) : valore;
+}
+
+/** Il rapporto, o 0 quando uno dei due non è `#rrggbb` (un token che il design system ha cambiato forma): non arriva a nessuna soglia. */
+const rapportoSicuro = (a: string, b: string) => (ESADECIMALE.test(a) && ESADECIMALE.test(b) ? rapportoDiContrasto(a, b) : 0);
 
 const ESADECIMALE = /^#[0-9a-f]{6}$/i;
 
@@ -79,12 +90,12 @@ function mescola(a: string, b: string, quanto: number): string {
 
 /** Fra i candidati, il primo che sta almeno a `soglia` sul fondo; se nessuno ci arriva, quello col rapporto più alto. */
 function sopra(fondo: string, candidati: string[], soglia: number): string {
-    return candidati.find((colore) => rapportoDiContrasto(colore, fondo) >= soglia) ?? ilPiuLeggibile(fondo, candidati);
+    return candidati.find((colore) => rapportoSicuro(colore, fondo) >= soglia) ?? ilPiuLeggibile(fondo, candidati);
 }
 
 /** Il candidato col rapporto più alto sul fondo. */
 function ilPiuLeggibile(fondo: string, candidati: string[]): string {
-    return [...candidati].sort((x, y) => rapportoDiContrasto(y, fondo) - rapportoDiContrasto(x, fondo))[0] ?? fondo;
+    return [...candidati].sort((x, y) => rapportoSicuro(y, fondo) - rapportoSicuro(x, fondo))[0] ?? fondo;
 }
 
 /** Il colore se è `#rrggbb`, altrimenti `null`: un valore del backoffice in un'altra forma vale come non scelto. */
@@ -104,9 +115,9 @@ export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto 
     const sfondo = colore(aspetto.sfondo);
     const principale = colore(aspetto.principale);
     const scelto: Tema = aspetto.tema === 'scuro' ? 'dark' : 'light';
-    const daTema = (tema: Tema) => (nome: string) => temi[tema][`--${nome}` as keyof (typeof temi)[Tema]] ?? '';
+    const daTema = (tema: Tema) => (nome: string) => risolto(temi[tema], nome);
     const [chiaro, scuro] = [daTema('light'), daTema('dark')];
-    const dataTheme: Tema = sfondo === null ? scelto : rapportoDiContrasto(chiaro('ink'), sfondo) >= rapportoDiContrasto(scuro('ink'), sfondo) ? 'light' : 'dark';
+    const dataTheme: Tema = sfondo === null ? scelto : rapportoSicuro(chiaro('ink'), sfondo) >= rapportoSicuro(scuro('ink'), sfondo) ? 'light' : 'dark';
     const [delTema, dellAltro] = dataTheme === 'light' ? [chiaro, scuro] : [scuro, chiaro];
     const variabili: Record<string, string> = { ...temi[dataTheme] };
     const superficie = sfondo ?? delTema('surface');
@@ -114,22 +125,24 @@ export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto 
     const ink = delTema('ink');
     const onPine = ilPiuLeggibile(pine, [delTema('on-pine'), dellAltro('on-pine')]);
     const tinta = principale === null ? delTema('pine-soft') : mescola(pine, superficie, TINTA);
-    const passaggio = principale === null ? delTema('pine-hover') : mescola(ink, pine, PASSAGGIO);
+    const passaggio = principale === null ? delTema('pine-hover') : ESADECIMALE.test(ink) ? mescola(ink, pine, PASSAGGIO) : pine;
     const muted = delTema('ink-muted');
 
     Object.assign(variabili, {
         '--surface': superficie,
         '--pine': pine,
-        '--pine-hover': rapportoDiContrasto(onPine, passaggio) >= TESTO ? passaggio : pine,
+        '--pine-hover': rapportoSicuro(onPine, passaggio) >= TESTO ? passaggio : pine,
         '--pine-soft': tinta,
         '--on-pine': onPine,
-        '--ink-muted': rapportoDiContrasto(muted, superficie) >= TESTO ? muted : ink,
+        '--ink-muted': rapportoSicuro(muted, superficie) >= TESTO ? muted : ink,
         '--focus': sopra(superficie, [delTema('focus'), dellAltro('focus'), ink], SEGNO),
         '--line-strong': sopra(superficie, [delTema('line-strong'), dellAltro('line-strong'), ink], SEGNO),
     });
 
     const coppie: [string, string][] = [
-        ...TESTI.map((testo): [string, string] => [testo, 'surface']),
+        ...TESTI_SULLO_SFONDO.map((testo): [string, string] => [testo, 'surface']),
+        ['ink', 'surface-raised'],
+        ['ink', 'surface-sunken'],
         ['pine', 'surface'],
         ['pine', 'pine-soft'],
         ['ink', 'pine-soft'],
@@ -139,7 +152,7 @@ export function aspettoPubblico(aspetto: AspettoPubblico): VariabiliDellAspetto 
     const sotto = [
         ...(['sfondo', 'principale'] as const).filter((nome) => aspetto[nome] !== null && colore(aspetto[nome]) === null),
         ...coppie
-            .filter(([testo, fondo]) => rapportoDiContrasto(variabili[`--${testo}`] ?? '', variabili[`--${fondo}`] ?? '') < TESTO)
+            .filter(([testo, fondo]) => rapportoSicuro(risolto(variabili, testo), risolto(variabili, fondo)) < TESTO)
             .map(([testo, fondo]) => `--${testo} su --${fondo}`),
     ];
 

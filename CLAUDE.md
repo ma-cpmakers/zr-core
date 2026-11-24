@@ -26,7 +26,7 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
   dà la cornice senza `Zeiras`, e nella build del frontend entra solo ciò che usa. Dalla `v2.0.0` le tre funzioni per le
   pagine che mostrano le notifiche hanno un ingresso loro, `resources/js/frasi`, e dalla `v3.0.0` anche la quarta,
   `destinazioneDellaNotifica`. Dalla `v5.16.0` (#4225) l'aspetto delle pagine pubbliche ha il suo, `resources/js/aspetto`
-  (`PaginaPubblica`, `aspettoPubblico`, `rapportoDiContrasto`; in PHP `Zeiras\Core\Aspetto\Contrasto`), tetto 2.539 B con gzip in
+  (`PaginaPubblica`, `aspettoPubblico`, `rapportoDiContrasto`; in PHP `Zeiras\Core\Aspetto\Contrasto`), tetto 2.667 B con gzip in
   `peso.test.ts` (la misura + 20). I font, dalla `v3.15.0`,
   arrivano dal pacchetto e non da Google Fonts (#2945): i woff2 e le licenze OFL in `resources/fonts/`, le `@font-face` in
   `resources/css/font.css`, che `resources/css/bundle.css` e `zeiras.css` importano al posto dell'`@import` di Google; la CSP di
