@@ -80,6 +80,7 @@
   var ICON_NAMES = Object.keys(PATHS);
   /* il numero accanto a un nome: si vede da solo, il lettore di schermo lo sente staccato e col suo nome (richieste 12, 70, 35) */
   function countParts(n, cls, label) { return [h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (label || n)), h('span', { key: 'cn', className: cls, 'aria-hidden': true }, n)]; }
+  function capCount(n) { return n != null && n !== '' && Number(n) > 99 ? '99+' : n; } /* nella barra e nella testata un numero oltre 99 si vede «99+», come la campanella; il lettore di schermo sente il numero vero (richiesta 257) */
 
   function Icon(p) {
     var size = p.size || 20;
@@ -366,7 +367,7 @@
     return function () { mo.disconnect(); el.removeEventListener('blur', fix); if (ro) ro.disconnect(); if (mine) el.removeAttribute('tabindex'); };
   }
   function AppShell(p) {
-    var L = Object.assign({}, APPSHELL_LABELS, p.labels), lang = useLabels().lang || 'it';
+    var L = Object.assign({}, APPSHELL_LABELS, p.labels), C = useLabels(), lang = C.lang || 'it';
     var nav = p.nav || DEFAULT_NAV;
     var active = p.active === null ? null : (p.active || 'home'); /* null: nessuna voce attiva (richiesta 29) */
     var user = p.user || L.userFallback;
@@ -438,18 +439,21 @@
 
     /* con navigate un clic semplice su una voce con href di questa origine non ricarica la pagina (richieste 27 e 98); Ctrl, Cmd, Maiusc, Alt, il tasto centrale e un'altra origine restano del browser */
     function spa(e) { var a = e && e.currentTarget; return !!(p.navigate && a && a.href && !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && a.protocol === location.protocol && a.host === location.host); }
-    function go(it, e) { if (it.soon || it.inactive) { if (e) e.preventDefault(); return; } /* «Presto» e «Non attivo» non portano da nessuna parte, nemmeno con un href (richiesta 239) */ var to = it.href && spa(e) ? e.currentTarget.href : null; if ((!it.href || to) && e) e.preventDefault(); setOpen(false); setDrawer(false); setPop(null); if (p.onNavigate) p.onNavigate(it.id); if (to) p.navigate(to); }
+    function blank(it) { return !!(it.href && (it.target === '_blank' || it.external) && !it.soon && !it.inactive); } /* target: '_blank' o external: la voce si apre in una scheda nuova, anche con la stessa origine, e il clic resta del browser (richiesta 287) */
+    function go(it, e) { if (it.soon || it.inactive) { if (e) e.preventDefault(); return; } /* «Presto» e «Non attivo» non portano da nessuna parte, nemmeno con un href (richiesta 239) */ var to = it.href && !blank(it) && spa(e) ? e.currentTarget.href : null; if ((!it.href || to) && e) e.preventDefault(); setOpen(false); setDrawer(false); setPop(null); if (p.onNavigate) p.onNavigate(it.id); if (to) p.navigate(to); }
     function item(it) {
       var isActive = it.id === active;
       return h('a', {
         key: it.id, href: it.soon || it.inactive ? '#' : it.href || '#', className: cx('zr-nav-item', isActive && 'is-active', (it.soon || it.inactive) && 'is-soon', it.inactive && 'is-inactive', it.off && 'is-off'), /* inactive: si comporta come «Presto», col suo testo (richiesta 239) */
         'aria-current': isActive ? 'page' : undefined, 'aria-disabled': it.soon || it.inactive ? 'true' : undefined, tabIndex: it.soon || it.inactive ? -1 : undefined,
+        target: blank(it) ? '_blank' : undefined, rel: blank(it) ? 'noopener noreferrer' : undefined,
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
         h('span', { className: 'zr-nav-label' }, it.label),
+        blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
         it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : null,
-        it.count ? countParts(it.count, 'zr-count', it.countLabel) : null);
+        it.count ? countParts(capCount(it.count), 'zr-count', it.countLabel || it.count) : null);
     }
 
     /* ---- Assistenti (richiesta 306): la sezione (AssistantNav) e il fumetto (AssistantBubble) li porta chi usa la cornice; un loro clic chiude il cassetto ---- */
@@ -526,10 +530,12 @@
         return h('a', {
           key: it.id, href: it.soon || it.inactive ? '#' : it.href || '#', className: cx('zr-nav-item', isCur && 'is-active', (it.soon || it.inactive) && 'is-soon', it.inactive && 'is-inactive', it.off && 'is-off'),
           'aria-current': isCur ? 'true' : undefined, 'aria-disabled': it.soon || it.inactive ? 'true' : undefined, tabIndex: it.soon || it.inactive ? -1 : undefined,
+          target: blank(it) ? '_blank' : undefined, rel: blank(it) ? 'noopener noreferrer' : undefined, /* anche nel menu Moduli una voce con target o external si apre in una scheda nuova (richiesta 287) */
           onClick: function (e) { if (!it.href || it.soon || it.inactive) e.preventDefault(); if (isCur) { setOpen(false); return; } go(it, e); }
         },
           h(Icon, { name: it.icon, size: 18 }),
           h('span', { className: 'zr-nav-label' }, it.label),
+          blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
           it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : isCur ? h(Icon, { name: 'check', size: 16 }) : null);
       }).reduce(function (acc, el, i) { acc.push(el); var it = prodGroup.items[i]; if (it.home && i < prodGroup.items.length - 1) acc.push(h('div', { key: 'sep', className: 'zr-product-sep', role: 'separator' })); return acc; }, [])) : null) : null;
     var groups = nav.filter(function (g) { return !(prodGroup && g === prodGroup); });
@@ -3023,9 +3029,9 @@
      LabelsProvider, altrimenti <html lang> (letto a ogni disegno); una lingua che non c'è prende quella di sopra, poi <html lang>, poi l'inglese (senza nessuna lingua, l'italiano). La prop del
      componente (closeLabel, backLabel, submitLabel…) vince sempre */
   var COMMON_LABELS = {
-    it: { lang: 'it', close: 'Chiudi', cancel: 'Annulla', back: 'Indietro', add: 'Aggiungi', remove: 'Togli', unread: 'non letta' },
-    en: { lang: 'en', close: 'Close', cancel: 'Cancel', back: 'Back', add: 'Add', remove: 'Remove', unread: 'unread' },
-    es: { lang: 'es', close: 'Cerrar', cancel: 'Cancelar', back: 'Atrás', add: 'Añadir', remove: 'Quitar', unread: 'no leída' }
+    it: { lang: 'it', close: 'Chiudi', cancel: 'Annulla', back: 'Indietro', add: 'Aggiungi', remove: 'Togli', unread: 'non letta', newTab: '(si apre in una nuova scheda)' },
+    en: { lang: 'en', close: 'Close', cancel: 'Cancel', back: 'Back', add: 'Add', remove: 'Remove', unread: 'unread', newTab: '(opens in a new tab)' },
+    es: { lang: 'es', close: 'Cerrar', cancel: 'Cancelar', back: 'Atrás', add: 'Añadir', remove: 'Quitar', unread: 'no leída', newTab: '(se abre en una pestaña nueva)' }
   };
   var labelsCtx = null; /* creato al primo uso: nessuna chiamata a React mentre il bundle si carica */
   function labelsContext() { return labelsCtx || (labelsCtx = React.createContext(null)); }
@@ -3042,7 +3048,7 @@
       var o = Object.assign({}, base);
       Object.keys(l).forEach(function (k) { if (l[k] != null) o[k] = l[k]; });
       return o;
-    }, [base, l.close, l.cancel, l.back, l.add, l.remove, l.unread]);
+    }, [base, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
     return h(labelsContext().Provider, { value: value }, p.children);
   }
 
@@ -3101,6 +3107,40 @@
         if (back && back !== document.body && document.contains(back) && back.focus && (!a || a === document.body || box.contains(a) || !document.contains(a))) try { back.focus({ preventScroll: true }); } catch (e) {}
       };
     }, [p.open, inline]);
+    /* dopo un invio rifiutato il fuoco va al primo campo in errore (richiesta 252): un <form> del dialogo manda submit, e il primo elemento
+       con aria-invalid="true" che c'è subito dopo, o che compare dopo (la risposta del server), prende il fuoco; lo scrivere in un campo
+       chiude l'attesa, e un campo che diventa invalido mentre si scrive non sposta niente. L'anteprima (inline) non lo tocca */
+    useEffect(function () {
+      if (!p.open || inline || !ref.current || typeof MutationObserver === 'undefined') return;
+      var box = ref.current, wait = false, form = null, t = 0, end = 0;
+      function mine(el) { return el.closest('.zr-dialog') === box && el.getClientRects().length > 0; } /* del dialogo più interno, e che si vede: un campo in una scheda nascosta non ferma la ricerca (revisione del lotto 0545, R4 e R5) */
+      function first(root) { return root ? Array.prototype.find.call(root.querySelectorAll('[aria-invalid="true"]'), mine) : null; }
+      function go() {
+        if (!wait) return;
+        var el = (form && box.contains(form) && first(form)) || first(box); if (!el) return; /* prima nel modulo inviato, poi nel resto del dialogo */
+        wait = false;
+        var f = el.matches(FOCUSABLE) ? el : el.querySelector('input[type="radio"]:checked') || el.querySelector(FOCUSABLE); /* di un gruppo di radio, la scelta */
+        if (f && f !== document.activeElement) try { f.focus(); } catch (e) {}
+      }
+      function stop() { wait = false; }
+      function sent(e) {
+        if (!e.target || !e.target.closest || e.target.closest('.zr-dialog') !== box) return; /* il submit di un dialogo dentro questo è suo */
+        wait = true; form = e.target; clearTimeout(t); clearTimeout(end); t = setTimeout(go, 0);
+        end = setTimeout(stop, 10000); /* un invio riuscito, o rifiutato senza campi in errore: dopo dieci secondi l'attesa si chiude (R3) */
+      }
+      var mo = new MutationObserver(go);
+      mo.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-invalid'] });
+      box.addEventListener('submit', sent); box.addEventListener('input', stop); box.addEventListener('focusin', stop); /* il fuoco che si sposta dopo l'invio (il Tab, un clic) chiude l'attesa: il clic sul pulsante d'invio lo sposta prima del submit (R3) */
+      return function () { clearTimeout(t); clearTimeout(end); mo.disconnect(); box.removeEventListener('submit', sent); box.removeEventListener('input', stop); box.removeEventListener('focusin', stop); };
+    }, [p.open, inline]);
+    /* chiuso il Toast col fuoco dentro (la «×», l'azione), il fuoco non resta sul body, da dove il Tab uscirebbe dal modale: torna all'ultimo
+       elemento del piede, o al dialogo (revisione del lotto 0545, R1). Il fuoco che è altrove, dentro o fuori, non si tocca */
+    useEffect(function () {
+      if (!p.open || inline || !ref.current) return;
+      var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
+      var box = ref.current, foot = box.querySelector('.zr-dialog-foot'), els = foot ? Array.prototype.filter.call(foot.querySelectorAll(FOCUSABLE), function (el) { return el.getClientRects().length > 0; }) : [];
+      try { (els.length ? els[els.length - 1] : box).focus({ preventScroll: true }); } catch (e) {}
+    }, [p.toast]);
     /* il Tab resta dentro: dall'ultimo elemento torna al primo, e da Maiusc+Tab sul primo all'ultimo (richiesta 4) */
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;
@@ -3119,7 +3159,10 @@
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { className: 'zr-dialog-body' }, p.children),
-        p.footer ? h('footer', { className: 'zr-dialog-foot' }, p.footer) : null));
+        p.footer ? h('footer', { className: 'zr-dialog-foot' }, p.footer) : null,
+        /* i Toast del dialogo aperto (prop toast) stanno qui: dentro il modale, che il lettore di schermo legge, e nel giro del Tab dopo il piede;
+           la regione aria-live c'è sempre, anche vuota, perché un Toast che ci entra si annunci (richieste 356 e 269) */
+        h(ToastRegion, { className: 'zr-dialog-toasts' }, p.toast || null)));
   }
 
   function EmptyState(p) {
@@ -3152,7 +3195,7 @@
     return h('div', { className: 'zr-page-head' },
       h('div', { className: 'zr-page-head-text' },
         p.overline ? h('span', { className: 'zr-overline' }, p.overline) : null,
-        h('h1', null, p.title, p.count != null ? countParts(fmtNum(p.count), 'zr-count zr-page-count', p.countLabel) : null),
+        h('h1', null, p.title, p.count != null ? countParts(p.count > 99 ? '99+' : fmtNum(p.count), 'zr-count zr-page-count', p.countLabel || fmtNum(p.count)) : null),
         p.subtitle ? h('p', null, p.subtitle) : null),
       p.actions ? h('div', { className: 'zr-page-actions' }, p.actions) : null);
   }
@@ -3643,6 +3686,7 @@
     });
   }
   function dealStageOf(list, id) { var r = null; list.forEach(function (s) { s.deals.forEach(function (d, i) { if (d.id === id) r = { stage: s.id, index: i, deal: d }; }); }); return r; }
+  var DEAL_EMPTY_TEXTS = { it: 'Nessuna trattativa', en: 'No deals', es: 'Ninguna oportunidad' }; /* il testo della colonna senza carte nella lingua dell'app; labels.empty vince, anche con {stage} (richiesta 358) */
   function DealPipeline(p) {
     var st = useState(function () { return JSON.parse(JSON.stringify(p.stages || SAMPLE_STAGES)); }), stages = st[0], setStages = st[1];
     var cur = useRef(stages); cur.current = stages;
@@ -3654,7 +3698,7 @@
     var root = useRef(null), refocus = useRef(null), lastStages = useRef(null), live = useRef(true), lanes = useRef(null);
     useTouchDrag(lanes, 'data-deal-id', true); /* le carte anche col dito (richiesta 293) */
     var adj = useRef({ open: 0, weighted: 0 }), lastTotals = useRef(undefined);
-    var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline' }, p.labels || {});
+    var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline', empty: DEAL_EMPTY_TEXTS[useLabels().lang] || DEAL_EMPTY_TEXTS.it }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
     function kindOf(s) { return s.kind || (s.id === 'won' ? 'won' : s.id === 'lost' ? 'lost' : 'open'); }
     function set(n) { cur.current = n; setStages(n); }
@@ -3763,7 +3807,8 @@
             return h(DealCard, Object.assign({ key: d.id, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount }, d, { 'data-deal-id': d.id, busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
               draggable: true, dragging: drag === d.id, onDragStart: function (e) { setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { setDrag(null); setOver(null); },
               onClick: p.onOpen ? function () { p.onOpen(d); } : undefined,
-              onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.onOpen(d); } } : undefined })); }).concat(more ? [more] : []));
+              onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.onOpen(d); } } : undefined })); }).concat(more ? [more] : [],
+            !s.deals.length && !s.hasMore && !(s.count > 0) && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
       })));
   }
 

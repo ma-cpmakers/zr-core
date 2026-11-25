@@ -10,7 +10,7 @@ import { fmtNum } from './interni/fmtNum';
     return h('div', { className: 'zr-page-head' },
       h('div', { className: 'zr-page-head-text' },
         p.overline ? h('span', { className: 'zr-overline' }, p.overline) : null,
-        h('h1', null, p.title, p.count != null ? countParts(fmtNum(p.count), 'zr-count zr-page-count', p.countLabel) : null),
+        h('h1', null, p.title, p.count != null ? countParts(p.count > 99 ? '99+' : fmtNum(p.count), 'zr-count zr-page-count', p.countLabel || fmtNum(p.count)) : null),
         p.subtitle ? h('p', null, p.subtitle) : null),
       p.actions ? h('div', { className: 'zr-page-actions' }, p.actions) : null);
   }

@@ -15,7 +15,7 @@ import { labelsContext, labelsLang, pageLabels } from './interni/labelsCtx';
       var o = Object.assign({}, base);
       Object.keys(l).forEach(function (k) { if (l[k] != null) o[k] = l[k]; });
       return o;
-    }, [base, l.close, l.cancel, l.back, l.add, l.remove, l.unread]);
+    }, [base, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
     return h(labelsContext().Provider, { value: value }, p.children);
   }
 

@@ -164,6 +164,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
+.zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-add[aria-disabled="true"] { opacity: .5; cursor: not-allowed; } .zr-col-add[aria-disabled="true"]:hover { background: transparent; color: var(--ink-muted); } /* la lista piena col limite che blocca (richiesta 227) */
@@ -356,6 +357,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-lang ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .zr-lang a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-muted); text-decoration: none; }
 .zr-lang a:hover { color: var(--ink); text-decoration: underline; }
+@media (pointer: coarse) { .zr-link { position: relative; } .zr-link::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } } /* un collegamento nel testo o in una riga si prende su 44×44 al tocco senza cambiare l'aspetto né l'altezza della riga: l'area è un ::after, come la 150 dei pulsanti; col mouse niente (richiesta 248) */
 .zr-lang a.is-current { color: var(--ink); font-weight: 600; }
 .zr-lang a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .zr-lang.is-compact { gap: var(--space-1); margin-right: var(--space-2); }
@@ -465,7 +467,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-seg-item { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
 .zr-seg.is-sm .zr-seg-item { height: 26px; font-size: 13px; padding: 0 var(--space-2-5); }
 .zr-seg-item:hover { color: var(--ink); }
-.zr-seg-item.is-active { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-card); }
+.zr-seg-item.is-active { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-card); } /* il segmento scelto ha un filo --line-strong: 4,04:1 sul suo fondo e 3,42:1 sulla fila in chiaro, 3,33:1 e 3,82:1 in scuro, contro 1,18:1 e 1,15:1 del solo fondo (richiesta 355, WCAG 1.4.11); coi colori forzati il contorno della 288 */
 .zr-seg-count { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
 .zr-seg.is-underline { background: none; padding: 0; gap: var(--space-4); border-radius: 0; }
 .zr-seg.is-underline .zr-seg-item { height: 40px; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; }
@@ -748,6 +750,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-dialog { width: min(var(--dialog-width), 100%); max-height: calc(100% - 32px); display: flex; flex-direction: column; background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); overflow: hidden; }
 .zr-dialog.is-lg { width: min(760px, 100%); }
 .zr-dialog:focus { outline: none; } /* il dialogo prende il fuoco su di sé solo quando non ha niente da premere (richiesta 4) */
+.zr-dialog-toasts { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); background: var(--surface); } .zr-dialog-toasts:not(:empty) { padding: var(--space-3) var(--space-4); } /* i Toast del dialogo aperto stanno nel dialogo (nel giro del Tab e nel modale), in fondo, sotto il piede e al centro: non coprono i pulsanti, il dialogo cresce della loro altezza (richiesta 356; revisione del lotto 0545, R2) */
 .zr-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; }
 .zr-dialog-head h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-dialog-desc { margin: var(--space-1) var(--space-5) 0; color: var(--ink-muted); font-size: 14px; }
@@ -1094,6 +1097,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-scrim.is-compact { padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); place-items: center; }
   .zr-dialog.is-sm { height: auto; max-height: 100%; border-radius: var(--radius-lg); padding-top: 0; }
   .zr-dialog.is-sm .zr-dialog-foot { padding-bottom: var(--space-4); }
+  .zr-dialog:has(> .zr-dialog-toasts:not(:empty)) .zr-dialog-foot { padding-bottom: var(--space-4); } .zr-dialog:not(.is-sm) > .zr-dialog-toasts:not(:empty) { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); } /* con un Toast il margine di sicurezza in fondo va sotto il Toast (R2) */
   .zr-menu { max-height: calc(100dvh - 24px); overflow-y: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .zr-side { transition: none; } }
@@ -1111,6 +1115,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-table.is-sticky-first .zr-td-first, .zr-table.is-sticky-first .zr-td-check { position: static; background: none; }
   .zr-table.is-sticky-first .zr-td-check { min-width: 0; } /* nelle schede lo stesso rientro con e senza stickyFirst */
 }
+@media (pointer: coarse) and (max-width: 720px) { .zr-table td.zr-td-check .zr-check::after { left: auto; right: calc(1px - var(--space-3)); transform: translateY(-50%); } .zr-table tr.is-clickable > td:not(.zr-td-check):active { -webkit-tap-highlight-color: transparent; } } /* nelle schede la cella della casella è larga quanto la casella (18 px): l'area da 44×44 della 272 non si centra, finisce 1 px prima del nome (nel margine) e va a sinistra nel padding della riga, e le celle di una riga che si apre hanno una regola :active (senza effetto visibile), che per Chromium le fa bersagli del tocco: senza, il browser sposta sulla casella un tocco fino a 10 px dalla sua area (touch adjustment), e il tocco sul nome spunta la riga invece di aprirla (richiesta 357) */
 
 /* ---------- AppShell: workspace, ricerca, notifiche, profilo, percorso ---------- */
 .zr-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

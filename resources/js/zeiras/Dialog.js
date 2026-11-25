@@ -10,6 +10,7 @@ import { Button } from './Button';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { useLabels } from './useLabels';
+import { ToastRegion } from './ToastRegion';
 import { FOCUSABLE } from './interni/FOCUSABLE';
 
   function Dialog(p) {
@@ -39,6 +40,40 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
         if (back && back !== document.body && document.contains(back) && back.focus && (!a || a === document.body || box.contains(a) || !document.contains(a))) try { back.focus({ preventScroll: true }); } catch (e) {}
       };
     }, [p.open, inline]);
+    /* dopo un invio rifiutato il fuoco va al primo campo in errore (richiesta 252): un <form> del dialogo manda submit, e il primo elemento
+       con aria-invalid="true" che c'è subito dopo, o che compare dopo (la risposta del server), prende il fuoco; lo scrivere in un campo
+       chiude l'attesa, e un campo che diventa invalido mentre si scrive non sposta niente. L'anteprima (inline) non lo tocca */
+    useEffect(function () {
+      if (!p.open || inline || !ref.current || typeof MutationObserver === 'undefined') return;
+      var box = ref.current, wait = false, form = null, t = 0, end = 0;
+      function mine(el) { return el.closest('.zr-dialog') === box && el.getClientRects().length > 0; } /* del dialogo più interno, e che si vede: un campo in una scheda nascosta non ferma la ricerca (revisione del lotto 0545, R4 e R5) */
+      function first(root) { return root ? Array.prototype.find.call(root.querySelectorAll('[aria-invalid="true"]'), mine) : null; }
+      function go() {
+        if (!wait) return;
+        var el = (form && box.contains(form) && first(form)) || first(box); if (!el) return; /* prima nel modulo inviato, poi nel resto del dialogo */
+        wait = false;
+        var f = el.matches(FOCUSABLE) ? el : el.querySelector('input[type="radio"]:checked') || el.querySelector(FOCUSABLE); /* di un gruppo di radio, la scelta */
+        if (f && f !== document.activeElement) try { f.focus(); } catch (e) {}
+      }
+      function stop() { wait = false; }
+      function sent(e) {
+        if (!e.target || !e.target.closest || e.target.closest('.zr-dialog') !== box) return; /* il submit di un dialogo dentro questo è suo */
+        wait = true; form = e.target; clearTimeout(t); clearTimeout(end); t = setTimeout(go, 0);
+        end = setTimeout(stop, 10000); /* un invio riuscito, o rifiutato senza campi in errore: dopo dieci secondi l'attesa si chiude (R3) */
+      }
+      var mo = new MutationObserver(go);
+      mo.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-invalid'] });
+      box.addEventListener('submit', sent); box.addEventListener('input', stop); box.addEventListener('focusin', stop); /* il fuoco che si sposta dopo l'invio (il Tab, un clic) chiude l'attesa: il clic sul pulsante d'invio lo sposta prima del submit (R3) */
+      return function () { clearTimeout(t); clearTimeout(end); mo.disconnect(); box.removeEventListener('submit', sent); box.removeEventListener('input', stop); box.removeEventListener('focusin', stop); };
+    }, [p.open, inline]);
+    /* chiuso il Toast col fuoco dentro (la «×», l'azione), il fuoco non resta sul body, da dove il Tab uscirebbe dal modale: torna all'ultimo
+       elemento del piede, o al dialogo (revisione del lotto 0545, R1). Il fuoco che è altrove, dentro o fuori, non si tocca */
+    useEffect(function () {
+      if (!p.open || inline || !ref.current) return;
+      var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
+      var box = ref.current, foot = box.querySelector('.zr-dialog-foot'), els = foot ? Array.prototype.filter.call(foot.querySelectorAll(FOCUSABLE), function (el) { return el.getClientRects().length > 0; }) : [];
+      try { (els.length ? els[els.length - 1] : box).focus({ preventScroll: true }); } catch (e) {}
+    }, [p.toast]);
     /* il Tab resta dentro: dall'ultimo elemento torna al primo, e da Maiusc+Tab sul primo all'ultimo (richiesta 4) */
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;
@@ -57,7 +92,10 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { className: 'zr-dialog-body' }, p.children),
-        p.footer ? h('footer', { className: 'zr-dialog-foot' }, p.footer) : null));
+        p.footer ? h('footer', { className: 'zr-dialog-foot' }, p.footer) : null,
+        /* i Toast del dialogo aperto (prop toast) stanno qui: dentro il modale, che il lettore di schermo legge, e nel giro del Tab dopo il piede;
+           la regione aria-live c'è sempre, anche vuota, perché un Toast che ci entra si annunci (richieste 356 e 269) */
+        h(ToastRegion, { className: 'zr-dialog-toasts' }, p.toast || null)));
   }
 
 export { Dialog };
