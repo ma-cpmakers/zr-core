@@ -804,6 +804,7 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         ['tipo' => 'com.zeiras.board.uat.board', 'percorso' => '/b/{id}/impostazioni'],
         // Il percorso.
         ['tipo' => 'com.zeiras.board.uat.senza-barra', 'percorso' => 'b/{id}'],
+        // Dalla v5.25.0 (#4331) il percorso vuoto è ammesso: il workspace del prodotto. Qui non dà problemi.
         ['tipo' => 'com.zeiras.board.uat.vuoto', 'percorso' => ''],
         ['tipo' => 'com.zeiras.board.uat.senza-percorso'],
         ['tipo' => 'com.zeiras.board.uat.nome', 'percorso' => '/b/{nome}'],
@@ -836,7 +837,6 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         'pm, notifica ?: il tipo è vuoto',
         'pm, notifica com.zeiras.board.uat.board: il tipo è già di pm',
         $sbagliato('senza-barra', 'b/{id}'),
-        $sbagliato('vuoto', ''),
         $sbagliato('senza-percorso', ''),
         $sbagliato('nome', '/b/{nome}'),
         $sbagliato('maiuscola', '/b/{Board_id}'),
