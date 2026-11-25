@@ -790,7 +790,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-dialog { width: min(var(--dialog-width), 100%); max-height: calc(100% - 32px); display: flex; flex-direction: column; background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); overflow: hidden; }
 .zr-dialog.is-lg { width: min(760px, 100%); }
 .zr-dialog:focus { outline: none; } /* il dialogo prende il fuoco su di sé solo quando non ha niente da premere (richiesta 4) */
-.zr-dialog-toasts { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); background: var(--surface); } .zr-dialog-toasts:not(:empty) { padding: var(--space-3) var(--space-4); } /* i Toast del dialogo aperto stanno nel dialogo (nel giro del Tab e nel modale), in fondo, sotto il piede e al centro: non coprono i pulsanti, il dialogo cresce della loro altezza (richiesta 356; revisione del lotto 0545, R2) */
+.zr-dialog-toasts { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); background: var(--surface); } .zr-dialog-toasts:not(:empty) { padding: var(--space-3) var(--space-4); } .zr-dialog-toasts .zr-toast { box-sizing: border-box; min-width: min(308px, 100%); max-width: min(448px, 100%); } .zr-dialog-body + .zr-dialog-toasts:not(:empty) { border-top: 1px solid var(--line); } /* nel dialogo il Toast non esce dalla sua fascia (size sm a 320 px); senza piede la fascia ha il filo del piede (N6) */ /* i Toast del dialogo aperto stanno nel dialogo (nel giro del Tab e nel modale), in fondo, sotto il piede e al centro: non coprono i pulsanti, il dialogo cresce della loro altezza (richiesta 356; revisione del lotto 0545, R2) */
 .zr-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; }
 .zr-dialog-head h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-dialog-desc { margin: var(--space-1) var(--space-5) 0; color: var(--ink-muted); font-size: 14px; }
@@ -1235,7 +1235,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-scrim.is-compact { padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); place-items: center; }
   .zr-dialog.is-sm { height: auto; max-height: 100%; border-radius: var(--radius-lg); padding-top: 0; }
   .zr-dialog.is-sm .zr-dialog-foot { padding-bottom: var(--space-4); }
-  .zr-dialog:has(> .zr-dialog-toasts:not(:empty)) .zr-dialog-foot { padding-bottom: var(--space-4); } .zr-dialog:not(.is-sm) > .zr-dialog-toasts:not(:empty) { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); } /* con un Toast il margine di sicurezza in fondo va sotto il Toast (R2) */
+  .zr-dialog:has(> .zr-dialog-toasts:not(:empty)) > .zr-dialog-foot { padding-bottom: var(--space-4); } .zr-dialog:not(.is-sm) > .zr-dialog-toasts:not(:empty) { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); } /* con un Toast il margine di sicurezza in fondo va sotto il Toast (R2) */
   .zr-menu { max-height: calc(100dvh - 24px); overflow-y: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .zr-side { transition: none; } }

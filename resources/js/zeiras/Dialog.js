@@ -41,39 +41,46 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       };
     }, [p.open, inline]);
     /* dopo un invio rifiutato il fuoco va al primo campo in errore (richiesta 252): un <form> del dialogo manda submit, e il primo elemento
-       con aria-invalid="true" che c'è subito dopo, o che compare dopo (la risposta del server), prende il fuoco; lo scrivere in un campo
-       chiude l'attesa, e un campo che diventa invalido mentre si scrive non sposta niente. L'anteprima (inline) non lo tocca */
+       con aria-invalid="true" che c'è subito dopo, o che compare dopo (la risposta del server, anche lenta), prende il fuoco; lo scrivere in un
+       campo o il fuoco che va a un altro elemento chiudono l'attesa, e un campo che diventa invalido mentre si scrive non sposta niente.
+       L'anteprima (inline) non lo tocca */
     useEffect(function () {
       if (!p.open || inline || !ref.current || typeof MutationObserver === 'undefined') return;
-      var box = ref.current, wait = false, form = null, t = 0, end = 0;
+      var box = ref.current, wait = false, form = null, t = 0;
       function mine(el) { return el.closest('.zr-dialog') === box && el.getClientRects().length > 0; } /* del dialogo più interno, e che si vede: un campo in una scheda nascosta non ferma la ricerca (revisione del lotto 0545, R4 e R5) */
       function first(root) { return root ? Array.prototype.find.call(root.querySelectorAll('[aria-invalid="true"]'), mine) : null; }
       function go() {
         if (!wait) return;
-        var el = (form && box.contains(form) && first(form)) || first(box); if (!el) return; /* prima nel modulo inviato, poi nel resto del dialogo */
+        var el = (form && box.contains(form) && first(form)) || (form && Array.prototype.find.call(box.querySelectorAll('[aria-invalid="true"]'), function (x) { return x.form === form && mine(x); })); if (!el) return; /* nel modulo inviato, o un suo campo fuori dal <form> col suo attributo form=: un errore vecchio di un altro modulo del dialogo non conta (R5) */
         wait = false;
-        var f = el.matches(FOCUSABLE) ? el : el.querySelector('input[type="radio"]:checked') || el.querySelector(FOCUSABLE); /* di un gruppo di radio, la scelta */
+        var f = el.type === 'radio' && el.name ? (el.form || box).querySelector('input[type="radio"][name="' + (window.CSS && CSS.escape ? CSS.escape(el.name) : el.name) + '"]:checked') || el
+          : el.matches(FOCUSABLE) ? el : el.querySelector('input[type="radio"]:checked') || el.querySelector(FOCUSABLE); /* di un gruppo di radio, la scelta (N5) */
         if (f && f !== document.activeElement) try { f.focus(); } catch (e) {}
       }
-      function stop() { wait = false; }
+      function stop(e) { if (!e || e.target !== box) wait = false; } /* il fuoco che torna al dialogo stesso (un tocco sul testo, il Toast chiuso) non chiude l'attesa */
       function sent(e) {
         if (!e.target || !e.target.closest || e.target.closest('.zr-dialog') !== box) return; /* il submit di un dialogo dentro questo è suo */
-        wait = true; form = e.target; clearTimeout(t); clearTimeout(end); t = setTimeout(go, 0);
-        end = setTimeout(stop, 10000); /* un invio riuscito, o rifiutato senza campi in errore: dopo dieci secondi l'attesa si chiude (R3) */
+        wait = true; form = e.target; clearTimeout(t); t = setTimeout(go, 0);
       }
       var mo = new MutationObserver(go);
       mo.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-invalid'] });
       box.addEventListener('submit', sent); box.addEventListener('input', stop); box.addEventListener('focusin', stop); /* il fuoco che si sposta dopo l'invio (il Tab, un clic) chiude l'attesa: il clic sul pulsante d'invio lo sposta prima del submit (R3) */
-      return function () { clearTimeout(t); clearTimeout(end); mo.disconnect(); box.removeEventListener('submit', sent); box.removeEventListener('input', stop); box.removeEventListener('focusin', stop); };
+      return function () { clearTimeout(t); mo.disconnect(); box.removeEventListener('submit', sent); box.removeEventListener('input', stop); box.removeEventListener('focusin', stop); };
     }, [p.open, inline]);
-    /* chiuso il Toast col fuoco dentro (la «×», l'azione), il fuoco non resta sul body, da dove il Tab uscirebbe dal modale: torna all'ultimo
-       elemento del piede, o al dialogo (revisione del lotto 0545, R1). Il fuoco che è altrove, dentro o fuori, non si tocca */
+    /* tolto il Toast col fuoco dentro (la «×», l'azione, o un Toast che si toglie da sé), il fuoco non resta sul body, da dove il Tab uscirebbe
+       dal modale: torna al dialogo, che il lettore di schermo annuncia col titolo, e da lì Tab va al primo elemento e Maiusc+Tab all'ultimo
+       (revisione del lotto 0545, R1, N2, N3). Il fuoco che è altrove, dentro o fuori, non si tocca */
     useEffect(function () {
-      if (!p.open || inline || !ref.current) return;
-      var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
-      var box = ref.current, foot = box.querySelector('.zr-dialog-foot'), els = foot ? Array.prototype.filter.call(foot.querySelectorAll(FOCUSABLE), function (el) { return el.getClientRects().length > 0; }) : [];
-      try { (els.length ? els[els.length - 1] : box).focus({ preventScroll: true }); } catch (e) {}
-    }, [p.toast]);
+      if (!p.open || inline || !ref.current || typeof MutationObserver === 'undefined') return;
+      var box = ref.current, region = Array.prototype.find.call(box.children, function (c) { return c.classList.contains('zr-dialog-toasts'); });
+      if (!region) return;
+      var mo = new MutationObserver(function () {
+        var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
+        try { box.focus({ preventScroll: true }); } catch (e) {}
+      });
+      mo.observe(region, { childList: true, subtree: true });
+      return function () { mo.disconnect(); };
+    }, [p.open, inline]);
     /* il Tab resta dentro: dall'ultimo elemento torna al primo, e da Maiusc+Tab sul primo all'ultimo (richiesta 4) */
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;
