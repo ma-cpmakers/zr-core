@@ -3080,6 +3080,13 @@
       p.onClose ? h('button', { type: 'button', className: 'zr-toast-close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }, h(Icon, { name: 'close', size: 16 })) : null);
   }
 
+  /* la scelta del gruppo di radio di el: coi campi collegati con form= (RadioNodeList del modulo), o senza <form> le radio con lo stesso nome nel
+     dialogo, fuori dai dialoghi annidati; niente selettori col name, che senza CSS.escape (jsdom) potrebbero lanciare (revisione del lotto 0545, M5) */
+  function radioChosen(el, box) {
+    var g = el.form ? el.form.elements.namedItem(el.name) : Array.prototype.filter.call(box.querySelectorAll('input[type="radio"]'), function (o) { return o.name === el.name && o.closest('.zr-dialog') === box; });
+    return g ? Array.prototype.find.call(g.nodeType ? [g] : g, function (o) { return o.type === 'radio' && o.checked; }) || null : null;
+  }
+
   function Dialog(p) {
     var id = useId('dlg'), C = useLabels(), ref = useRef(null), last = useRef(p); last.current = p;
     useEffect(function () {
@@ -3113,26 +3120,28 @@
        L'anteprima (inline) non lo tocca */
     useEffect(function () {
       if (!p.open || inline || !ref.current || typeof MutationObserver === 'undefined') return;
-      var box = ref.current, wait = false, form = null, t = 0;
+      var box = ref.current, wait = false, form = null, others = [], t = 0;
       function mine(el) { return el.closest('.zr-dialog') === box && el.getClientRects().length > 0; } /* del dialogo più interno, e che si vede: un campo in una scheda nascosta non ferma la ricerca (revisione del lotto 0545, R4 e R5) */
       function first(root) { return root ? Array.prototype.find.call(root.querySelectorAll('[aria-invalid="true"]'), mine) : null; }
       function go() {
         if (!wait) return;
-        var el = (form && box.contains(form) && first(form)) || (form && Array.prototype.find.call(box.querySelectorAll('[aria-invalid="true"]'), function (x) { return x.form === form && mine(x); })); if (!el) return; /* nel modulo inviato, o un suo campo fuori dal <form> col suo attributo form=: un errore vecchio di un altro modulo del dialogo non conta (R5) */
+        var all = box.querySelectorAll('[aria-invalid="true"]'), el = !form ? null : box.contains(form) ? first(form) || Array.prototype.find.call(all, function (x) { return x.form === form && mine(x); })
+          : Array.prototype.find.call(all, function (x) { return others.indexOf(x.form || x.closest('form')) < 0 && mine(x); }); if (!el) return; /* nel modulo inviato, o un suo campo fuori dal <form> col suo attributo form=: un errore vecchio di un altro modulo del dialogo non conta (R5); il <form> inviato che il modulo ha sostituito (rimontato, o con un'altra key) non è più nel dialogo, e allora conta ogni campo che non è degli altri moduli che c'erano all'invio (M1) */
         wait = false;
-        var f = el.type === 'radio' && el.name ? (el.form || box).querySelector('input[type="radio"][name="' + (window.CSS && CSS.escape ? CSS.escape(el.name) : el.name) + '"]:checked') || el
+        var f = el.type === 'radio' && el.name ? radioChosen(el, box) || el
           : el.matches(FOCUSABLE) ? el : el.querySelector('input[type="radio"]:checked') || el.querySelector(FOCUSABLE); /* di un gruppo di radio, la scelta (N5) */
         if (f && f !== document.activeElement) try { f.focus(); } catch (e) {}
       }
       function stop(e) { if (!e || e.target !== box) wait = false; } /* il fuoco che torna al dialogo stesso (un tocco sul testo, il Toast chiuso) non chiude l'attesa */
+      function press(e) { var c = e.target && e.target.closest && e.target.closest(FOCUSABLE + ', label'); if (c && c !== box) wait = false; } /* il clic su un controllo chiude l'attesa anche dove non sposta il fuoco (Safari); il tocco su un testo no (M3) */
       function sent(e) {
         if (!e.target || !e.target.closest || e.target.closest('.zr-dialog') !== box) return; /* il submit di un dialogo dentro questo è suo */
-        wait = true; form = e.target; clearTimeout(t); t = setTimeout(go, 0);
+        wait = true; form = e.target; others = Array.prototype.filter.call(box.querySelectorAll('form'), function (f) { return f !== form; }); clearTimeout(t); t = setTimeout(go, 0);
       }
       var mo = new MutationObserver(go);
       mo.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-invalid'] });
-      box.addEventListener('submit', sent); box.addEventListener('input', stop); box.addEventListener('focusin', stop); /* il fuoco che si sposta dopo l'invio (il Tab, un clic) chiude l'attesa: il clic sul pulsante d'invio lo sposta prima del submit (R3) */
-      return function () { clearTimeout(t); mo.disconnect(); box.removeEventListener('submit', sent); box.removeEventListener('input', stop); box.removeEventListener('focusin', stop); };
+      box.addEventListener('submit', sent); box.addEventListener('input', stop); box.addEventListener('focusin', stop); box.addEventListener('pointerdown', press); /* il fuoco che si sposta dopo l'invio (il Tab, un clic) chiude l'attesa: il clic sul pulsante d'invio lo sposta prima del submit (R3) */
+      return function () { clearTimeout(t); mo.disconnect(); box.removeEventListener('submit', sent); box.removeEventListener('input', stop); box.removeEventListener('focusin', stop); box.removeEventListener('pointerdown', press); };
     }, [p.open, inline]);
     /* tolto il Toast col fuoco dentro (la «×», l'azione, o un Toast che si toglie da sé), il fuoco non resta sul body, da dove il Tab uscirebbe
        dal modale: torna al dialogo, che il lettore di schermo annuncia col titolo, e da lì Tab va al primo elemento e Maiusc+Tab all'ultimo
@@ -3143,6 +3152,7 @@
       if (!region) return;
       var mo = new MutationObserver(function () {
         var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
+        if (Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop() !== box.parentNode) return; /* sopra c'è un altro dialogo aperto (annidato in questo, o accanto): il fuoco non torna sotto la sua velatura (M4) */
         try { box.focus({ preventScroll: true }); } catch (e) {}
       });
       mo.observe(region, { childList: true, subtree: true });
@@ -3152,7 +3162,7 @@
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;
       var box = ref.current, els = Array.prototype.filter.call(box.querySelectorAll(FOCUSABLE), function (el) {
-        if (el.type === 'radio' && el.name && !el.checked && Array.prototype.some.call(box.querySelectorAll('input[type="radio"]'), function (o) { return o.name === el.name && o.checked; })) return false; /* di un gruppo di radio con una scelta il Tab si ferma solo sulla scelta */
+        if (el.type === 'radio' && el.name && !el.checked && radioChosen(el, box)) return false; /* di un gruppo di radio con una scelta il Tab si ferma solo sulla scelta */
         return el.getClientRects().length > 0; });
       if (!els.length) { e.preventDefault(); box.focus(); return; }
       var first = els[0], lastEl = els[els.length - 1], a = document.activeElement, inLast = a === lastEl || (lastEl.type === 'radio' && a.type === 'radio' && a.name === lastEl.name), inFirst = a === first || (first.type === 'radio' && a.type === 'radio' && a.name === first.name);
