@@ -2764,8 +2764,8 @@ describe('il pannello delle notifiche', () => {
         // Sprint 70 · T2: 25 righe, più le due delle Scadenze; dalla v3.2.2 anche quella della richiesta sul preventivo.
         // Sprint 74 · T1.3: e le tre di Bookings. v3.6.1: le due scadenze di una scheda, il promemoria di una To-do e l'invito
         // accettato, che si apre nella Dashboard. v4.12.0: il Gate deciso. Sprint 116 · T2.2: le quattro da cliente. Voce 3569: i due
-        // avvisi di Finanze.
-        expect(righe).toHaveLength(42);
+        // avvisi di Finanze. v5.25.0 (#4331): le schede senza assegnatario, che aprono la Board del workspace.
+        expect(righe).toHaveLength(43);
         // Finanze si apre dove il workspace la ha.
         expect(await apertiDalPannello({ ...dati, prodotti: { ...dati.prodotti, flow: 'attivo' } }, 'crm', elenco)).toStrictEqual(righe.map(({ app, tipo, percorso }) => (tipo.startsWith('bookings.cliente.') ? paginaDelleNotifiche :
             `${registro.find(({ id }) => id === app)?.indirizzo ?? ''}/w/${dati.workspace.slug}${percorso.replace(/\{([a-z_]+)\}/g, (_tutto, chiave: string) => `uat-${chiave.replace('_', '-')}`)}`)));

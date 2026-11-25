@@ -14,7 +14,8 @@
         { "tipo": "board.scheda.scade_domani", "percorso": "/c/{id}" },
         { "tipo": "board.scheda.scade_oggi", "percorso": "/c/{id}" },
         { "tipo": "board.gate.deciso", "percorso": "/c/{id}" },
-        { "tipo": "board.todo.promemoria", "percorso": "/todo?todo={id}" }
+        { "tipo": "board.todo.promemoria", "percorso": "/todo?todo={id}" },
+        { "tipo": "board.schede.senza_assegnatario", "percorso": "" }
     ],
     "crm": [
         { "tipo": "com.zeiras.crm.persona.creata", "percorso": "/contatti/{id}" },

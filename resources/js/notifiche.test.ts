@@ -62,6 +62,8 @@ describe('la destinazione di una notifica', () => {
             // v4.12.0 (#2791): il Gate deciso apre il Gate, che è una scheda.
             { tipo: 'board.gate.deciso', percorso: '/c/{id}' },
             { tipo: 'board.todo.promemoria', percorso: '/todo?todo={id}' },
+            // v5.25.0 (#4331): le schede senza assegnatario aprono la Board del workspace, finché Board non ha la loro pagina (#4330).
+            { tipo: 'board.schede.senza_assegnatario', percorso: '' },
         ]);
         expect(righe.crm).toStrictEqual([
             { tipo: 'com.zeiras.crm.persona.creata', percorso: '/contatti/{id}' },
@@ -372,6 +374,20 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...gate, app: 'pm', ids: { id: 'uat/gate' } })).toBeUndefined();
         expect(apre({ ...gate, app: 'crm' })).toBeUndefined();
         expect(apre({ ...gate, app: null })).toBeUndefined();
+    });
+
+    // v5.25.0 (#4331, zr-home-9c 24/11): Board non ha ancora una pagina delle schede senza assegnatario (zr-board #4330), e il
+    // ripiego deciso è la Board del workspace: il percorso vuoto, l'indirizzo del workspace senza niente dopo.
+    it('una notifica delle schede senza assegnatario apre la Board del workspace, `https://board.zeiras.com/w/<slug>`; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (v5.25.0)', () => {
+        const schede = { app: 'pm', tipo: 'board.schede.senza_assegnatario' };
+        expect(apre({ ...schede, ids: {} })).toBe(BOARD);
+        expect(apre({ ...schede })).toBe(BOARD);
+        expect(apre({ ...schede, ids: { id: 'uat-scheda-1' } })).toBe(BOARD);
+        expect(destinazioneDellaNotifica({ ...schede, ids: {} }, '', prodotti)).toBeUndefined();
+        expect(destinazioneDellaNotifica({ ...schede, ids: {} }, 'acme/marketing', prodotti)).toBeUndefined();
+        expect(apre({ ...schede, app: 'crm' })).toBeUndefined();
+        expect(apre({ ...schede, app: null })).toBeUndefined();
+        expect(apre({ ...schede }, { pm: 'in_arrivo' })).toBeUndefined();
     });
 
     it('una notifica del promemoria di una To-do apre la To-do, `/todo?todo=<id>`; senza `id`, con un id fuori forma o con l\'app di un altro prodotto il pannello apre la pagina delle notifiche (v3.6.1)', () => {

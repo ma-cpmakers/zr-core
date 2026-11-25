@@ -4658,6 +4658,17 @@ it('il README dice, dalla v3.5.0, il titolo e il tipo della notifica delle sched
     'i dati e dove si apre' => ['Nei `dati` porta solo il numero delle schede, nessun id: un clic apre la pagina delle notifiche'],
 ]);
 
+// Voce #4331 (zr-home-9c, 24/11): dalla v5.25.0 il clic sulle schede senza assegnatario apre la Board del workspace, col percorso
+// vuoto nel registro, finché Board non ha la loro pagina (#4330 di zr-board).
+it('il README dice, dalla v5.25.0, che le schede senza assegnatario aprono la Board del workspace col percorso vuoto, e fino a quando (#4331)', function (string $frase) {
+    $readme = (string) preg_replace('/\s+/u', ' ', (string) file_get_contents(__DIR__.'/../../README.md'));
+
+    expect(str_contains($readme, $frase))->toBe(true);
+})->with([
+    'nel punto delle notifiche' => ['un clic apre la pagina delle notifiche fino alla `v5.24.0`, e dalla `v5.25.0` la Board del workspace (#4331)'],
+    'nel registro' => ['Dalla `v5.25.0` (#4331) anche le schede senza assegnatario (`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`, finché Board non ha una pagina delle schede senza assegnatario'],
+]);
+
 // Sprint 74 (zr-backoffice-55, 26/10). Il promemoria di una To-do, le due scadenze di una scheda e l'invito accettato hanno un
 // titolo: il README lo dice nel punto «Le notifiche», coi titoli che ora sono 56.
 it('il README dice, dalla v3.6.0, i titoli e i tipi del promemoria di una To-do, delle due scadenze di una scheda e dell\'invito accettato, chi l\'ha fatto, che con loro i titoli sono 56 e che un clic apre la pagina delle notifiche', function (string $frase) {

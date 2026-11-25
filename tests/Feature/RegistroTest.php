@@ -76,7 +76,7 @@ function mappaDegliIndirizzi(): array
  * «contenitore» che non è un sì o un no, un nome, un «contesto» che non è un elenco di chiavi minuscole e diverse, una chiave
  * che una risorsa non ha (sprint 25 · T4), dei «codici» che non danno a chiavi del suo «contesto» un elenco di codici minuscoli
  * e diversi (sprint 27 · T1); in una notifica (sprint 21 · T3), un tipo vuoto o già scritto, un tipo di
- * un'altra app, o di un'app che il controllo non conosce, un percorso che non comincia con / o che ha un carattere o un
+ * un'altra app, o di un'app che il controllo non conosce, un percorso che non è vuoto e non comincia con / o che ha un carattere o un
  * segnaposto non ammesso, una chiave che non è `tipo`, `percorso` né `altrimenti`, e in `altrimenti` un percorso scritto due
  * volte o che non si aprirebbe mai.
  *
@@ -219,7 +219,8 @@ function problemiDelRegistro(array $voci): array
 
                 return $segnaposto[1];
             };
-            if (! is_string($percorso) || preg_match($formaDiUnPercorso, $percorso) !== 1) {
+            // Dalla v5.25.0 (#4331) anche il percorso vuoto: il workspace del prodotto, `https://board.zeiras.com/w/<slug>`.
+            if (! is_string($percorso) || ($percorso !== '' && preg_match($formaDiUnPercorso, $percorso) !== 1)) {
                 $problemi[] = "$nome: il percorso «".(is_string($percorso) ? $percorso : '').'» non comincia con /, o ha un carattere o un segnaposto che non è ammesso';
             }
             if (array_key_exists('altrimenti', $notifica)) {
@@ -534,8 +535,8 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
         ->and(array_keys($righe))->toBe(['home', 'pm', 'crm', 'bookings', 'flow'])
         ->and(array_map(fn (array $voce) => $voce['notifiche'] ?? null, Registro::voci()))->toBe(array_map(fn (array $voce) => $righe[$voce['id']] ?? null, $file))
         // Dalla v3.2.2 ventotto: in più la richiesta sul preventivo; dalla v3.6.1 trentuno: le due scadenze di una scheda e il
-        // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso.
-        ->and(count($righe['pm']) + count($righe['crm']))->toBe(32)
+        // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso; dalla v5.25.0 trentatré: le schede senza assegnatario.
+        ->and(count($righe['pm']) + count($righe['crm']))->toBe(33)
         // Sprint 116 · T2.2: con l'invito accettato le quattro da cliente di Bookings, che aprono «Il mio spazio».
         ->and(count($righe['home']))->toBe(5)
         // Sprint 74 · T1.3: e le tre di Bookings.
@@ -694,6 +695,8 @@ it('nel registro le notifiche di Project Management che aprono la loro risorsa s
             // v4.12.0 (#2791, zr-board-6b): il Gate deciso apre il Gate, che è una scheda.
             ['tipo' => 'board.gate.deciso', 'percorso' => '/c/{id}'],
             ['tipo' => 'board.todo.promemoria', 'percorso' => '/todo?todo={id}'],
+            // v5.25.0 (#4331, zr-home-9c): le schede senza assegnatario aprono la Board del workspace, col percorso vuoto.
+            ['tipo' => 'board.schede.senza_assegnatario', 'percorso' => ''],
         ])
         ->and($voci[0]['notifiche'][0] ?? null)->toBe(['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'])
         ->and($voci[1]['indirizzo'])->toBe('https://board.zeiras.com')
