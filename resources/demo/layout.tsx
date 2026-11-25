@@ -165,6 +165,7 @@ function Lunga({ visita }: Props) {
             {scelti.get('dialogo') === '1' && <DialogoDelDesignSystem />}
             {(scelti.get('lavagna') === '1' || scelti.get('lavagna') === 'margine') && <LavagnaDelDesignSystem margine={scelti.get('lavagna') === 'margine'} />}
             {scelti.get('lavagna') === 'board' && <BoardDelDesignSystem />}
+            {scelti.get('tocco') === '1' && <ComandiAlTocco />}
             {Array.from({ length: 60 }, (_, riga) => <p key={riga}>UAT riga {riga + 1}</p>)}
             <Collegamenti />
         </>
@@ -239,6 +240,43 @@ function BoardDelDesignSystem() {
                 }}
             />
             <p>UAT spostata: <output data-uat="spostata">{spostata}</output> · UAT aperta: <output data-uat="aperta">{aperta}</output> · UAT rifiutata: <output data-uat="rifiutata">{rifiutata}</output></p>
+        </section>
+    );
+}
+
+/**
+ * Con `?tocco=1` (dalla `v5.28.0`, voce 4385), i comandi del design system che al tocco si prendono su 44 px o stanno a 12 px fra
+ * loro, per le righe AT della UAT (`--al-tocco`): una `DataTable` con le caselle e l'ordinamento (richieste 272 e 304), uno `Switch`
+ * (242), una `SectionCard` e una `ActivityTimeline` con le azioni che vanno a capo (273), e un `DetailPanel` in pagina col contesto
+ * lungo e due azioni accanto alla ✕ (302 e 305). «UAT scelte» dice l'ultimo `onSelect`.
+ */
+function ComandiAlTocco() {
+    const [scelte, setScelte] = useState('');
+    const righe = ['Anna', 'Bruno', 'Carla', 'Dario'].map((nome, riga) => ({ id: riga + 1, nome: `UAT ${nome}`, stato: riga % 2 ? 'UAT attivo' : 'UAT in pausa' }));
+    const azioni = ['Esporta', 'Duplica', 'Archivia', 'Condividi', 'Rinomina', 'Sposta'].map((nome) => <Zeiras.Button key={nome} size="sm" variant="secondary">{`UAT ${nome}`}</Zeiras.Button>);
+
+    return (
+        <section data-uat="al-tocco">
+            <Zeiras.DataTable
+                columns={[{ key: 'nome', label: 'UAT Nome', sortable: true }, { key: 'stato', label: 'UAT Stato', sortable: true }]}
+                rows={righe}
+                selectable
+                rowName={(riga) => riga.nome}
+                onSelect={(ids) => setScelte(ids.join(' '))}
+            />
+            <p>UAT scelte: <output data-uat="scelte">{scelte}</output></p>
+            <Zeiras.Switch label="UAT avvisi" data-uat="interruttore" />
+            <Zeiras.SectionCard title="UAT Azioni" actions={<>{azioni}</>}><p>UAT corpo</p></Zeiras.SectionCard>
+            <Zeiras.ActivityTimeline items={[{ id: 1, type: 'note', title: 'UAT Nota', time: 'UAT oggi', actions: ['Modifica', 'Duplica', 'Archivia', 'Condividi', 'Elimina'].map((label) => ({ label: `UAT ${label}` })) }]} />
+            <Zeiras.DetailPanel
+                inline
+                label="UAT pannello"
+                head="UAT Marketing › UAT Campagne d'autunno › UAT Lancio del corso di primavera per i clienti di lunga data"
+                actions={<><Zeiras.Button size="sm" variant="ghost" icon="edit" aria-label="UAT modifica" /><Zeiras.Button size="sm" variant="ghost" icon="more" aria-label="UAT altre azioni" /></>}
+                onClose={() => undefined}
+            >
+                <p>UAT dettaglio</p>
+            </Zeiras.DetailPanel>
         </section>
     );
 }

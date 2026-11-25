@@ -8,7 +8,8 @@
  * richieste 242, 272, 273, 278, 279, 288, 290, 291, 292, 298, 302, 304 e 305. Dalla v5.8.0 (voce #4095, lotto 0530) anche quello della
  * richiesta 283: le azioni del modulo che non stanno nella barra vanno nel cassetto. Dalla v5.14.0 (voce #4164, lotto 0536) anche
  * quelli delle richieste 293, 294 e 299: il trascinamento col dito di DealPipeline e KanbanBoard. Resta quello della
- * richiesta 247 (v5.12.0).
+ * richiesta 247 (v5.12.0), e dalla v5.31.0 (voce #4385, la revisione della v5.5.0 e le righe AT di uat-cornice) quattro nuovi,
+ * finché il design system non porta la richiesta 364.
  */
 
 /*
@@ -17,3 +18,18 @@
  * system (lotto 0532): qui restano gli altri finché il design system non porta la richiesta 370.
  */
 @media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }
+
+/* R4: dalla richiesta 302 il contesto del DetailPanel va a capo a ogni larghezza; sopra i 720 px col testo al 100% torna su una riga
+ * coi puntini, come prima. La larghezza è in em: col testo del browser al 200% la soglia raddoppia, e il contesto va a capo anche a 1280. */
+@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }
+
+/* Riga AT.9: sotto i 720 px, accanto a «Indietro» e alle azioni, il contesto restava largo pochi pixel (3 a 320 px col testo al 200%).
+ * La testa va a capo quando il contesto non ha almeno 12em, e le azioni su una riga loro stanno a destra, sotto il contesto. */
+@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }
+
+/* R5: al tocco l'intestazione della DataTable è alta 46 px: l'area da 44 dell'ordinamento (richiesta 304) ne lascia 1 sopra e 1 sotto,
+ * e un tocco sul bordo alto della prima riga non ordina. */
+@media (pointer: coarse) { .zr-table thead th { height: 46px; } }
+
+/* R6: al tocco anche la testa del pannello delle notifiche, quando va a capo, ha 12 px fra le righe, come le file della richiesta 273. */
+@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }

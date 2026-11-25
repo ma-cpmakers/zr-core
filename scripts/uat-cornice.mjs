@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -36,6 +36,8 @@
  * Dalla v4.33.0 con `--barra` le righe AV guardano la barra d'avanzamento di Inertia durante una visita lenta (#3535).
  * Dalla v4.32.0 le righe MV guardano, a 390 px, che con `prefers-reduced-motion: reduce` non ci siano transizioni (#3534).
  * Dalla v5.8.0 le righe AZ guardano le azioni del modulo nel cassetto a 320 px col testo al 200% (#4095, richiesta 283).
+ * Dalla v5.28.0 con `--al-tocco` girano solo le righe AT: col dito vero, i comandi del design system che al tocco si prendono su
+ * 44 px o stanno a 12 px fra loro (richieste 242, 272, 273, 298, 302, 304 e 305), su `layout.html?tocco=1` (#4385).
  *
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
  */
@@ -94,6 +96,11 @@ const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomen
 // --accessibilita (#3862): solo le righe AC, la cornice a 320 px col testo al 200% coi pannelli aperti, a 1280 px col testo al
 // 200%, e il contrasto non testuale dei campi e dell'anello di fuoco. Si lancia su `layout.html`, `staff.html` e `cliente.html`
 // (con `--cliente`), in italiano, spagnolo e inglese; un ❌ già chiesto al design system porta il numero della richiesta.
+// --al-tocco (dalla v5.28.0, voce 4385, R1 della revisione della v5.5.0): solo le righe AT, in un tablet e in un telefono emulati
+// (`hasTouch` e `isMobile`, in contesti loro; con UAT_PAGE sono ➖), su `layout.html?tocco=1`. Prima del tag zr-core la lancia lì.
+const colAlTocco = argomenti.includes('--al-tocco') && argomenti.splice(argomenti.indexOf('--al-tocco'), 1).length > 0;
+/** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
+let dispositivoNuovo;
 const colAccessibilita = argomenti.includes('--accessibilita') && argomenti.splice(argomenti.indexOf('--accessibilita'), 1).length > 0;
 const cartella = opzione('--cartella', undefined) ?? mkdtempSync(join(tmpdir(), 'uat-cornice-'));
 const [indirizzo] = argomenti;
@@ -2197,6 +2204,11 @@ async function uat(page, apri) {
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
     }
+    if (colAlTocco) {
+        await alTocco(page, apri);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
     if (colSchede) {
         await schede(page, apri);
         cspSenzaBlocchi(csp.politica, csp.blocchi);
@@ -3171,6 +3183,150 @@ async function azioniNelCassetto(page, apri) {
     scrivi(a390.dove === 'barra' ? '✅' : '❌', 'AZ.3', 'a 390 px col testo al 100% l\'azione del modulo sta nella barra, come prima (#4095)', `azione: ${a390.dove}`);
 }
 
+/**
+ * AT (dalla v5.28.0, voce 4385, R1 della revisione della v5.5.0): al tocco i comandi del design system si prendono su 44 px e stanno
+ * a 12 px fra loro, col dito vero (`touchscreen.tap`), su `layout.html?tocco=1` con `--al-tocco`, in un tablet (1024 × 768) e in un
+ * telefono (390 × 844, e 320 × 700 col testo al 200%) emulati. Il dito tocca fuori da ciò che si vede del comando e dentro i suoi
+ * 44 px; prima del tocco, il punto si prova con `elementFromPoint`, perché Chromium sposta un tocco vicino sul comando più prossimo
+ * (provato il 25/11: lo Switch senza i suoi 44 px si accendeva lo stesso), così una regola che manca rende la riga ❌. AT.1 la casella di riga della DataTable (272);
+ * AT.2 l'ordinamento (304); AT.3 fra l'area dell'ordinamento e la prima riga almeno 1 px, e un tocco sul bordo alto della riga non
+ * ordina (R5); AT.4 lo Switch (242); AT.5 il campo della ricerca (298); AT.6 12 px fra le righe delle azioni che vanno a capo, nella
+ * SectionCard e nell'ActivityTimeline (273); AT.7 anche nella testa del pannello delle notifiche, a 320 px col testo al 200% (R6);
+ * AT.8 12 px fra le azioni del DetailPanel e la ✕ (305); AT.9 a 320 px col testo al 200% il contesto del DetailPanel va a capo e si
+ * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4).
+ */
+async function alTocco(page, apri) {
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9'];
+    if (!dispositivoNuovo) {
+        for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
+    } else {
+        const dentro = '[data-uat="al-tocco"]';
+        /** Il riquadro di un elemento portato al centro della vista, e l'altezza del suo ::after (l'area da 44 px al tocco). */
+        const riquadro = (pagina, selettore) => pagina.evaluate((s) => {
+            const e = document.querySelector(s);
+            e.scrollIntoView({ block: 'center' });
+            const r = e.getBoundingClientRect();
+
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2, alto: r.top, basso: r.bottom, area: parseFloat(getComputedStyle(e, '::after').height) || 0 };
+        }, selettore);
+        /** La distanza più corta fra due righe di figli di un gruppo che va a capo; null se il gruppo sta su una riga. */
+        const fraLeRighe = (pagina, selettore) => pagina.evaluate((s) => {
+            const figli = [...document.querySelector(s).children].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+            const cime = [...new Set(figli.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+            const distanze = cime.slice(1).map((cima, i) => Math.min(...figli.filter((r) => Math.round(r.top) === cima).map((r) => r.top))
+                - Math.max(...figli.filter((r) => Math.round(r.top) === cime[i]).map((r) => r.bottom)));
+
+            return distanze.length ? Math.round(Math.min(...distanze) * 10) / 10 : null;
+        }, selettore);
+        const dodici = (distanza) => distanza !== null && distanza >= 12;
+        /** Il punto cade sul comando (o sulla sua area ::after), non su ciò che gli sta intorno. */
+        const colpito = (pagina, selettore, x, y) => pagina.evaluate(([s, x, y]) => document.elementFromPoint(x, y)?.closest(s) === document.querySelector(s), [selettore, x, y]);
+
+        const tablet = await dispositivoNuovo(1024, 768);
+        await tablet.goto(indirizzo, { waitUntil: 'networkidle' });
+        await tablet.waitForSelector(`${dentro} table`, { timeout: 15000 });
+
+        // AT.1: la casella della seconda riga, a 18 px a destra del centro (si vede larga 18).
+        const laCasella = `${dentro} tbody tr:nth-child(2) .zr-td-check .zr-check`;
+        const casella = await riquadro(tablet, laCasella);
+        const presaLaCasella = await colpito(tablet, laCasella, casella.x + 18, casella.y);
+        await tablet.touchscreen.tap(casella.x + 18, casella.y);
+        await pausa(300);
+        const scelte = (await tablet.textContent(`${dentro} [data-uat="scelte"]`))?.trim();
+        scrivi(presaLaCasella && scelte === '2' ? '✅' : '❌', 'AT.1', 'al tocco la casella di riga della DataTable si prende a 18 px dal centro, dentro i suoi 44 px (richiesta 272)', `il punto sulla casella: ${presaLaCasella}, scelte: «${scelte}»`);
+
+        // AT.2: l'ordinamento della prima colonna, a 18 px sotto il centro (si vede alto 20).
+        const ordina = `${dentro} thead th .zr-th-sort`;
+        const ordine = () => tablet.evaluate((s) => document.querySelector(s).closest('th').getAttribute('aria-sort') ?? 'none', ordina);
+        const primaDelTocco = await ordine();
+        const pulsante = await riquadro(tablet, ordina);
+        const presoLOrdine = await colpito(tablet, ordina, pulsante.x, pulsante.y + 18);
+        await tablet.touchscreen.tap(pulsante.x, pulsante.y + 18);
+        await pausa(300);
+        const ordinata = await ordine();
+        scrivi(presoLOrdine && primaDelTocco !== ordinata ? '✅' : '❌', 'AT.2', 'al tocco l\'ordinamento della DataTable si prende a 18 px dal centro, dentro i suoi 44 px (richiesta 304)', `il punto sull'ordinamento: ${presoLOrdine}, aria-sort: ${primaDelTocco} → ${ordinata}`);
+
+        // AT.3: fra il fondo dell'area dell'ordinamento e la cima della prima riga almeno 1 px; il dito sul bordo alto della riga.
+        const dopo = await riquadro(tablet, ordina);
+        const riga = await tablet.evaluate((s) => document.querySelector(s).getBoundingClientRect().top, `${dentro} tbody tr:first-child`);
+        const margine = Math.round((riga - (dopo.y + dopo.area / 2)) * 10) / 10;
+        await tablet.touchscreen.tap(dopo.x, riga + 0.5);
+        await pausa(300);
+        const sulBordo = await ordine();
+        scrivi(margine >= 1 && sulBordo === ordinata ? '✅' : '❌', 'AT.3', 'al tocco fra l\'area dell\'ordinamento e la prima riga c\'è almeno 1 px, e un tocco sul bordo alto della riga non ordina (R5 della v5.5.0)',
+            `margine ${margine} px, aria-sort dopo il tocco sul bordo: ${sulBordo}`);
+
+        // AT.4: lo Switch, a 18 px sotto il centro (la levetta si vede alta 20).
+        const interruttore = `${dentro} [role="switch"]`;
+        const acceso = () => tablet.evaluate((s) => document.querySelector(s).getAttribute('aria-checked'), interruttore);
+        const primaDello = await acceso();
+        const levetta = await riquadro(tablet, interruttore);
+        const presaLaLevetta = await colpito(tablet, interruttore, levetta.x, levetta.y + 18);
+        await tablet.touchscreen.tap(levetta.x, levetta.y + 18);
+        await pausa(300);
+        const dopoLo = await acceso();
+        scrivi(presaLaLevetta && primaDello !== dopoLo ? '✅' : '❌', 'AT.4', 'al tocco lo Switch si prende a 18 px dal centro, dentro i suoi 44 px (richiesta 242)', `il punto sullo Switch: ${presaLaLevetta}, aria-checked: ${primaDello} → ${dopoLo}`);
+
+        // AT.5: il campo della ricerca, a 21 px sotto il centro (il campo si vede alto 24, e senza la richiesta è alto 40).
+        const campo = await riquadro(tablet, '.zr-top .zr-search');
+        const presoIlCampo = await colpito(tablet, '.zr-top .zr-search', campo.x, campo.y + 21);
+        await tablet.touchscreen.tap(campo.x, campo.y + 21);
+        await pausa(300);
+        const nelCampo = await tablet.evaluate(() => document.activeElement?.matches('.zr-top .zr-search input') ?? false);
+        scrivi(presoIlCampo && nelCampo ? '✅' : '❌', 'AT.5', 'al tocco il campo della ricerca si prende a 21 px dal centro, dentro i suoi 44 px (richiesta 298)', `il punto sul campo: ${presoIlCampo}, fuoco nel campo: ${nelCampo}`);
+
+        // AT.8: le azioni del pannello e la ✕, una accanto all'altra.
+        const azioni = await tablet.evaluate((s) => {
+            const pulsanti = [...document.querySelectorAll(`${s} .zr-detail-actions > *, ${s} .zr-detail-close`)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+
+            return pulsanti.slice(1).map((r, i) => Math.round((r.left - pulsanti[i].right) * 10) / 10);
+        }, dentro);
+        scrivi(azioni.length >= 2 && azioni.every((distanza) => distanza >= 12) ? '✅' : '❌', 'AT.8', 'al tocco le azioni del DetailPanel e la ✕ stanno a 12 px l\'una dall\'altra (richiesta 305)', `distanze: ${azioni.join(', ')} px`);
+        await tablet.context().close();
+
+        // AT.6: a 390 px le azioni vanno a capo.
+        const telefono = await dispositivoNuovo(390, 844);
+        await telefono.goto(indirizzo, { waitUntil: 'networkidle' });
+        await telefono.waitForSelector(`${dentro} .zr-tl-actions`, { timeout: 15000 });
+        const scheda = await fraLeRighe(telefono, `${dentro} .zr-section-card-actions`);
+        const storia = await fraLeRighe(telefono, `${dentro} .zr-tl-actions`);
+        scrivi(dodici(scheda) && dodici(storia) ? '✅' : '❌', 'AT.6', 'al tocco le azioni che vanno a capo hanno 12 px fra le righe, nella SectionCard e nell\'ActivityTimeline (richiesta 273)',
+            `SectionCard ${scheda ?? 'su una riga'} px, ActivityTimeline ${storia ?? 'su una riga'} px`);
+        await telefono.context().close();
+
+        // AT.7 e AT.9: a 320 px col testo al 200%.
+        const stretto = await dispositivoNuovo(320, 700);
+        await stretto.goto(indirizzo, { waitUntil: 'networkidle' });
+        await stretto.waitForSelector(`${dentro} .zr-detail-ctx`, { timeout: 15000 });
+        await testoAlDoppio(stretto);
+        const contesto = await stretto.evaluate((s) => {
+            const e = document.querySelector(`${s} .zr-detail-ctx`);
+            e.scrollIntoView({ block: 'center' });
+
+            return { righe: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)), intero: e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1 };
+        }, dentro);
+        scrivi(contesto.righe >= 2 && contesto.intero ? '✅' : '❌', 'AT.9', 'a 320 px col testo al 200% il contesto del DetailPanel va a capo e si legge intero (richiesta 302)', JSON.stringify(contesto));
+        await stretto.tap('.zr-shell .zr-bell');
+        const testa = await stretto.waitForSelector('.zr-pop-head button', { timeout: 8000 }).then(() => fraLeRighe(stretto, '.zr-pop-head'), () => null);
+        writeFileSync(join(cartella, 'al-tocco-notifiche-320.png'), await stretto.screenshot());
+        scrivi(dodici(testa) ? '✅' : '❌', 'AT.7', 'a 320 px col testo al 200% la testa del pannello delle notifiche va a capo con 12 px fra le righe, come le altre file di azioni (R6 della v5.5.0)',
+            `${testa ?? 'su una riga, o senza «Segna tutte come lette»'} px`);
+        await stretto.context().close();
+    }
+
+    // AT.10: col mouse, a 1280 px e il testo al 100%.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await apri(indirizzo);
+    await page.waitForSelector('[data-uat="al-tocco"] .zr-detail-ctx', { timeout: 15000 });
+    const largo = await page.evaluate(() => {
+        const e = document.querySelector('[data-uat="al-tocco"] .zr-detail-ctx');
+
+        return { righe: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)), coarse: matchMedia('(pointer: coarse)').matches };
+    });
+    await page.screenshot({ path: join(cartella, 'al-tocco-1280.png'), fullPage: true });
+    scrivi(largo.righe === 1 && !largo.coarse ? '✅' : '❌', 'AT.10', 'a 1280 px col mouse e il testo al 100% un contesto lungo del DetailPanel resta su una riga, come nel design system (R4 della v5.5.0)', JSON.stringify(largo));
+}
+
 async function a390(page, apri, diGoogle, errori, csp) {
     await page.setViewportSize({ width: 390, height: 844 });
     await apri(indirizzo);
@@ -3221,6 +3377,7 @@ if (process.env.UAT_PAGE) {
     const browser = await chromium.launch();
     const page = await (await browser.newContext()).newPage();
     telefonoNuovo = async () => (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 })).newPage();
+    dispositivoNuovo = async (width, height) => (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage();
     try {
         await uat(page, (dove) => page.goto(dove, { waitUntil: 'networkidle' }));
     } finally {
