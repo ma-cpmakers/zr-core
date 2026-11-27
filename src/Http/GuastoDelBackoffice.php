@@ -48,11 +48,16 @@ final class GuastoDelBackoffice
         return $errore instanceof BackofficeNonRisponde || $errore->stato >= 500;
     }
 
-    /** La riga del log per un guasto: la rotta e il tipo dell'errore. Un log che non scrive non cambia la risposta. */
-    public static function avvisa(string $rotta, Throwable $errore): void
+    /**
+     * La riga del log per un guasto: la rotta, il tipo dell'errore e, per un ErroreApi, lo stato del backoffice (un 500 non è un 503
+     * di manutenzione). Un log che non scrive non cambia la risposta.
+     */
+    public static function avvisa(string $rotta, BackofficeNonRisponde|ErroreApi $errore): void
     {
+        $tipo = get_debug_type($errore).($errore instanceof ErroreApi ? " {$errore->stato}" : '');
+
         try {
-            Log::warning(sprintf('zr-core, %s: il backoffice non ha dato una risposta da usare (%s): 503 %s', $rotta, get_debug_type($errore), self::CODICE));
+            Log::warning(sprintf('zr-core, %s: il backoffice non ha dato una risposta da usare (%s): 503 %s', $rotta, $tipo, self::CODICE));
         } catch (Throwable) {
             // La riga non lancia.
         }

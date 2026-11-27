@@ -51,8 +51,8 @@ final class FotoDellaCornice
     public function mostra(Request $richiesta): Response
     {
         // Come una richiesta del JS: StartSession non la ricorda come pagina di prima (`_previous.url`), e un `back()` non
-        // porta alla foto (SEC4). Per questo un errore che da qui passa all'handler del frontend (un 5xx, il gettone rifiutato)
-        // esce come a una richiesta JSON. Senza sessione la guardia risponde prima, e lì il ritorno lo ricorda zr-auth.
+        // porta alla foto (SEC4). Per questo un errore che da qui passa all'handler del frontend (il gettone rifiutato; un 5xx
+        // fino alla `v5.28.0`) esce come a una richiesta JSON. Senza sessione la guardia risponde prima, e lì il ritorno lo ricorda zr-auth.
         $richiesta->headers->set('X-Requested-With', 'XMLHttpRequest');
 
         $id = Sessione::utente()['id'] ?? null;

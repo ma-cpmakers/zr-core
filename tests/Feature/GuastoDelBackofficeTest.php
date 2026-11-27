@@ -57,11 +57,16 @@ function backofficeCheNonRisponde(): array
     ];
 }
 
-/** Che il log abbia una riga `warning` sola, con la rotta e senza indirizzi, e nessuna riga `error`. */
+/**
+ * Che il log abbia una riga `warning` sola, con la rotta e il tipo dell'errore, e nessuna riga `error`. Del messaggio
+ * dell'eccezione niente: quelli di zr-auth cominciano con «Il backoffice», e quello della connessione porta l'indirizzo.
+ */
 function unAvvisoPer(string $rotta): void
 {
     Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $riga): bool => str_starts_with($riga, "zr-core, {$rotta}: ")
-        && str_contains($riga, '503 backoffice_non_risponde') && ! str_contains($riga, 'http') && ! str_contains($riga, 'cURL'));
+        && str_contains($riga, '503 backoffice_non_risponde')
+        && (str_contains($riga, '(Zeiras\\Auth\\Errori\\BackofficeNonRisponde)') || preg_match('/\(Zeiras\\\\Auth\\\\Errori\\\\ErroreApi 5\d\d\)/', $riga) === 1)
+        && ! str_contains($riga, 'Il backoffice') && ! str_contains($riga, 'http') && ! str_contains($riga, 'cURL'));
     Log::shouldNotHaveReceived('error');
 }
 
@@ -95,6 +100,8 @@ it('una risposta 200 che la rotta non sa leggere è lo stesso 503 `backoffice_no
     'una notifica dell\'elenco senza la sua forma' => ['GET /cornice/notifiche', true, ['data' => [['id' => 'uat-n1']], 'successivo' => null]],
     'la lettura è di un\'altra notifica' => ['PATCH /cornice/notifiche/{notifica}/lettura', true, ['data' => ['id' => 'uat-n9', 'tipo' => 'com.zeiras.board.cartella.creata', 'app' => 'pm', 'letta_il' => '2026-10-07T09:05:00.456Z', 'creata_il' => '2026-10-07T09:01:00.123Z']]],
     '`altre` non è un booleano' => ['POST /cornice/notifiche/letture', true, ['data' => ['fino_a' => '2026-10-08T10:00:00.000Z', 'segnate' => 3, 'altre' => 'no']]],
+    'la lettura del cliente è di un\'altra notifica' => ['PATCH /cornice/cliente/notifiche/{notifica}/lettura', false, ['data' => ['id' => 'uat-n9', 'tipo' => 'bookings.cliente.prenotazione.confermata', 'app' => 'bookings', 'letta_il' => '2026-10-07T09:05:00.456Z', 'creata_il' => '2026-10-07T09:01:00.123Z']]],
+    'le letture del cliente senza `fino_a`' => ['POST /cornice/cliente/notifiche/letture', false, ['data' => ['segnate' => 3, 'altre' => false]]],
     'un risultato della ricerca senza titolo' => ['POST /cornice/ricerca', true, ['data' => [['tipo' => 'board.board', 'id' => 'uat-b1']], 'successivo' => null]],
 ]);
 
@@ -111,12 +118,13 @@ it('un errore 4xx del backoffice che la rotta non conosce resta un errore del ge
     Log::shouldNotHaveReceived('warning');
 })->with(rotteColBackoffice());
 
-it('un log che non scrive non cambia il 503 (#4456 · T1.4)', function () {
+it('un log che non scrive non cambia il 503, delle rotte JSON e della foto (#4456 · T1.4)', function () {
     Exceptions::fake();
-    Log::shouldReceive('warning')->once()->andThrow(new RuntimeException('uat: il log non scrive'));
+    Log::shouldReceive('warning')->twice()->andThrow(new RuntimeException('uat: il log non scrive'));
     Http::fake(['*' => Http::failedConnection()]);
 
     chiediColGuasto('GET /cornice/notifiche', true)->assertStatus(503)->assertExactJson(['errore' => GuastoDelBackoffice::CODICE]);
+    expect(chiediLaFoto()->assertStatus(503)->getContent())->toBe('');
     Exceptions::assertNothingReported();
 });
 
@@ -139,6 +147,7 @@ it('GET /cornice/foto col backoffice che non risponde risponde 503 senza corpo, 
     'la connessione cade' => [fn () => Http::failedConnection()],
     'un 500 senza un problema' => [fn () => Http::response('', 500)],
     'un 503 con un problema di /v1' => [fn () => problemaDelBackoffice(503, 'uat_altro_codice')],
+    'un 200 che non è un\'immagine' => [fn () => Http::response('uat: non è una foto', 200, ['Content-Type' => 'text/html'])],
 ]);
 
 it('il README dice il 503 `backoffice_non_risponde` delle rotte e della foto, da quale versione, e non dice più che un 5xx della foto passa all\'handler del frontend (#4456 · T1.6)', function () {
