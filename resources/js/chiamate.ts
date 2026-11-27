@@ -111,9 +111,14 @@ export async function chiama(indirizzo: string, { email, impronta }: Persona, me
     // Per `fetch` un `method` o un `body` che è `undefined` è come se mancasse: la `GET` parte senza corpo.
     const risposta = await fetch(indirizzo, { method, ...altro, headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Zr-Persona': impronta!, Persona: encodeURIComponent(email), ...gettoneCsrf() }, body: dati && JSON.stringify(dati) } as RequestInit);
     const corpo = (await risposta.json().catch(() => null)) as { errore?: unknown; codice?: unknown; persona?: unknown } | null;
-    const chi = corpo?.persona;
+    // Dalla `v5.30.0` (voce 4475) la sessione scaduta — il 401 della guardia di zr-auth, il 419 del gettone CSRF scaduto con lei — ricarica
+    // la pagina come un'altra persona (`chi` vuoto: nessuna email è la sua), e il guardiano del modulo la porta all'ingresso; senza
+    // l'evento, perché non è un'altra persona. Non una richiesta `keepalive` (la lettura del clic che apre una notifica): la
+    // pagina se ne sta già andando, e la navigazione porta all'ingresso col ritorno alla risorsa.
+    const scaduta = [401, 419].includes(risposta.status) && !altro?.keepalive;
+    const chi = scaduta ? '' : corpo?.persona;
     if (email && typeof chi === 'string' && chi !== email) {
-        return new Promise<never>((_, no) => aSchermo && chi !== aSchermo && (setTimeout(no, 5e3), setTimeout(() => chi !== aSchermo && (dispatchEvent(new Event('zr-core:altra-persona')), location.reload()), 3e4 - performance.now())));
+        return new Promise<never>((_, no) => aSchermo && chi !== aSchermo && (setTimeout(no, 5e3), setTimeout(() => chi !== aSchermo && (scaduta || dispatchEvent(new Event('zr-core:altra-persona')), location.reload()), 3e4 - performance.now())));
     }
     if (!risposta.ok) {
         const esito = `${method ?? 'GET'} ${indirizzo}: ${risposta.status}`;
