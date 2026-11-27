@@ -352,10 +352,12 @@ describe('LayoutDellaCornice', () => {
 
     it.each<[null | undefined]>([[null], [undefined]])('senza dati (cornice %s) la pagina si vede con sopra la barra minima, senza barra laterale né topbar; quando la pagina dopo porta i dati la cornice compare, e senza dati la barra torna (sprint 9 · T1.3; sprint 68 · T1.1)', async (senzaDati) => {
         await visita(senzaDati, <PaginaA key="1" />);
-        // La barra e la pagina, una dopo l'altra: nessun elemento del layout intorno alla pagina.
+        // La barra e la pagina, una dopo l'altra: intorno alla pagina solo il suo `main` (dalla `v5.29.0`, #4464 · T1.1), e uno solo.
         expect(contenitore.childElementCount).toBe(2);
         expect(contenitore.firstElementChild).toBe(uno('header'));
-        expect(contenitore.lastElementChild).toBe(uno('#uat-pagina-a'));
+        expect(contenitore.lastElementChild).toBe(uno('main:has(> #uat-pagina-a:only-child)'));
+        expect(tutti('main')).toHaveLength(1);
+        expect(tutti('header main, header #uat-pagina-a')).toHaveLength(0);
         expect(uno('#uat-pagina-a')?.textContent).toBe('UAT pagina A');
         expect(tutti('.zr-shell, .zr-side, .zr-top')).toHaveLength(0);
 
@@ -364,10 +366,12 @@ describe('LayoutDellaCornice', () => {
         expect(uno('header.zr-top .zr-bell-count')?.textContent).toBe('7');
         expect(uno('main.zr-main > #uat-pagina-b')?.textContent).toBe('UAT pagina B');
         expect(tutti('header')).toHaveLength(1);
+        // Con la cornice intera un `main` solo, il suo (#4464 · T1.2).
+        expect(tutti('main')).toHaveLength(1);
 
         await visita(senzaDati, <PaginaA key="3" />);
         expect(contenitore.childElementCount).toBe(2);
-        expect(contenitore.lastElementChild).toBe(uno('#uat-pagina-a'));
+        expect(contenitore.lastElementChild).toBe(uno('main:has(> #uat-pagina-a:only-child)'));
         expect(tutti('.zr-shell, .zr-side, .zr-top')).toHaveLength(0);
     });
 
@@ -449,8 +453,9 @@ describe('LayoutDellaCornice', () => {
             });
             vi.doUnmock('./barra');
 
+            // Il `main` c'è anche senza la barra (#4464 · T1.1).
             expect(contenitore.childElementCount).toBe(1);
-            expect(contenitore.firstElementChild).toBe(uno('#uat-pagina-a'));
+            expect(contenitore.firstElementChild).toBe(uno('main:has(> #uat-pagina-a:only-child)'));
             expect(tutti('header')).toHaveLength(0);
         });
 
@@ -633,7 +638,7 @@ describe('useCornice', () => {
         await visita(null, <PaginaCheDa key="1" cose={cose} />);
         // La barra minima e la pagina (sprint 68 · T1): la pagina non dà niente alla barra.
         expect(contenitore.childElementCount).toBe(2);
-        expect(contenitore.lastElementChild).toBe(uno('#uat-pagina-che-da'));
+        expect(contenitore.lastElementChild).toBe(uno('main:has(> #uat-pagina-che-da:only-child)'));
         expect(uno('#uat-pagina-che-da')?.textContent).toBe('UAT pagina che dà');
         expect(tutti('.zr-shell, .zr-create')).toHaveLength(0);
 
