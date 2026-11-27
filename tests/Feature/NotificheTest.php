@@ -859,9 +859,10 @@ it('se un richiamo fallisce la rotta risponde con un errore, come quando fallisc
 
     $risposta = senzaGettone($this->postJson('cornice/notifiche/letture', lettureFinoA('2026-10-08T10:00:00.123Z')));
 
-    // Un errore della parte server (5xx), come quando fallisce la prima chiamata: mai un 4xx con un `errore` per il browser.
+    // Un errore della parte server (5xx), come quando fallisce la prima chiamata: mai un 4xx con un `errore` per il browser; dalla
+    // `v5.29.0` (#4456) il backoffice che non risponde è il 503 backoffice_non_risponde.
     expect($risposta->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600)
-        ->and($risposta->json('errore'))->toBeNull()
+        ->and($risposta->json('errore'))->toBe(erroreDellaRottaPer($stato))
         ->and($risposta->json('data'))->toBeNull()
         ->and(substr_count((string) $risposta->getContent(), 'segnate_il'))->toBe(0);
     Http::assertSentCount(2);
@@ -2519,7 +2520,7 @@ it('ogni altra risposta del backoffice resta l\'errore che era: un 403 con un al
     $risposta = rottaDelleNotifiche($rotta);
 
     expect($risposta->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600)
-        ->and($risposta->json('errore'))->toBeNull();
+        ->and($risposta->json('errore'))->toBe(erroreDellaRottaPer($stato));
     Http::assertSentCount(1);
 })->with(quasiAccettazioneRichiesta())->with([
     'GET /cornice/notifiche' => ['elenco'],

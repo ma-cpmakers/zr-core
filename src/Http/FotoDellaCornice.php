@@ -5,6 +5,7 @@ namespace Zeiras\Core\Http;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Zeiras\Auth\Api;
+use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Sessione;
 
@@ -20,8 +21,9 @@ use Zeiras\Auth\Sessione;
  * persona della sessione, con la sua foto. Senza sessione risponde la guardia di zr-auth, prima della rotta, come a ogni GET
  * del gruppo `web`. `Cross-Origin-Resource-Policy: same-origin` la tiene fuori dalle pagine di altri siti. Di un errore dice
  * solo lo stato, senza corpo e senza cache: senza foto il 404 `foto_assente` del backoffice è un 404, e un altro 4xx (il 403
- * `accettazione_richiesta`, il 429 col suo `Retry-After`) è lo stesso stato. Un 5xx, o un backoffice che non risponde, passano all'handler del frontend come a una richiesta JSON (la
- * richiesta è segnata come del JS, sotto).
+ * `accettazione_richiesta`, il 429 col suo `Retry-After`) è lo stesso stato. Un 5xx, o un backoffice che non risponde, dalla `v5.29.0` sono un 503 allo stesso modo, con la riga di
+ * GuastoDelBackoffice nel log, e non arrivano all'handler del frontend; ciò che ci arriva (il gettone rifiutato) esce come a una
+ * richiesta JSON (la richiesta è segnata come del JS, sotto).
  */
 final class FotoDellaCornice
 {
@@ -66,12 +68,14 @@ final class FotoDellaCornice
 
         try {
             $foto = Api::persona()->immagine(self::FILE, $versione);
-        } catch (ErroreApi $errore) {
-            if ($errore->stato >= 500) {
-                throw $errore;
+        } catch (BackofficeNonRisponde|ErroreApi $errore) {
+            if ($errore instanceof ErroreApi && ! GuastoDelBackoffice::guasto($errore)) {
+                return self::senza($errore->stato, $errore->stato === 429 ? $errore->riprovaFra : null);
             }
 
-            return self::senza($errore->stato, $errore->stato === 429 ? $errore->riprovaFra : null);
+            GuastoDelBackoffice::avvisa('GET /cornice/foto', $errore);
+
+            return self::senza(Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
         $intestazioni = [
