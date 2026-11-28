@@ -377,9 +377,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 58,9 KB | 20,4 KB | 69,2 KB | 15,1 KB |
-| la cornice e due componenti per nome | 69,3 KB | 23,4 KB | 69,2 KB | 15,1 KB |
-| la stessa cornice, dall'ingresso di sempre | 247,8 KB | 79,2 KB | 68,7 KB | 14,9 KB |
+| solo la cornice, dall'ingresso per le app | 58,9 KB | 20,4 KB | 71,4 KB | 15,8 KB |
+| la cornice e due componenti per nome | 69,3 KB | 23,7 KB | 71,4 KB | 15,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 247,8 KB | 79,6 KB | 70,9 KB | 15,6 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -490,13 +490,13 @@ chiede a pannello aperto (222 in meno; zr-pm-a0, 21/11). Dalla `v5.12.0` sale di
 0530 porta nel cassetto le azioni del modulo che a 320 px col testo al 200% non stanno nella barra, e rende il fuoco ad «Apri il
 menu» (#4095, richiesta 283; sì di zr-pm-a0, 21/11).
 Hanno
-un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 2.949 byte la campanella (2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), @@TETTO@@ i rimedi (2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 2.949 byte la campanella (2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.234 i rimedi (2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
 del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11), e 1.500 nella stessa, col padding della lavagna a fine corsa (la misura più 20), e 1.541 nella stessa, coi rilievi R5 e R6 della revisione della `v4.35.2` (la misura più 20), e 1.583 dalla `v4.36.1`, con `dragenter` e `dragleave` (R2 della revisione della `v4.36.0`, la misura più 20), e 1.678 dalla `v5.0.1`, col segno della lavagna quando il puntatore ne esce (richiesta 299, regola di zr-pm-74 del 18/11; la misura più 20). Dalla `v5.16.0` il pezzo del tocco non c'è più: lo fa il
 design system (lotto 0536, voce #4164), e i rimedi, senza ciò che lo chiedeva e gli passava il dito, scendono, e con Spazio sulla riga della `DataTable` (richiesta 382) e il comando con
-`aria-live` inerte (363) sono a @@TETTO@@, la misura più 20. I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
+`aria-live` inerte (363) sono a 2.234, la misura più 20. I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
 della `DealCard` senza importo (richiesta 259, rimedio provvisorio, sì di zr-pm-74 del 18/11), e a 2.337 nella `v5.6.0`, la misura
 più 20: il `Dialog` descritto dalla sua `description` e il resto della pagina inerte a dialogo aperto (richiesta 363, sì di
 zr-pm-a0 del 25/11). Quello dei rimedi era di

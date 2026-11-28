@@ -963,7 +963,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(gzip(campanella)).toBeLessThanOrEqual(2_949);
     });
 
-    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più @@TETTO@@ byte, il tetto della v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable (2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382)', () => {
+    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.234 byte, il tetto della v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable (2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382)', () => {
         const [rimedi = ''] = soloCornice.aRichiesta.filter((pezzo) => pezzo.includes(DEI_RIMEDI));
 
         expect(rimedi).not.toBe('');
@@ -1005,8 +1005,8 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // è inerte anche un comando con `aria-live` (zr-superadmin, 27/11): 2.065 misurati, tetto alla misura più 20. v5.16.0 (voce
         // 4164, lotto 0536): le carte e le schede col dito le porta il design system, e ciò che chiedeva il pezzo del tocco e gli
         // passava il dito è tolto; e la riga della DataTable si apre anche con Spazio, col suo testo nelle tre lingue (richiesta
-        // 382, Decisione 30366): @@MISURA@@ misurati, tetto alla misura più 20.
-        expect(gzip(rimedi)).toBeLessThanOrEqual(@@TETTO_TS@@);
+        // 382, Decisione 30366): 2.214 misurati, tetto alla misura più 20.
+        expect(gzip(rimedi)).toBeLessThanOrEqual(2_234);
     });
 
     it('il pezzo dei rimedi della sola tastiera pesa, con gzip, al più 1.576 byte, la misura della v4.18.0 più 20; prima 2.000 byte: la misura della v3.10.0 più 20, con Esc nella ricerca e nel cassetto, il cassetto che trattiene il fuoco, i menu della barra che si chiudono quando il fuoco esce Home e Fine nei menu della barra le linguette del pannello delle notifiche con le frecce e l\'opzione attiva della ricerca in vista, e i rilievi della revisione (1.967 prima, 1.201 nella v3.8.0, 1.321 con la sola riga 6, 1.438 nella v3.8.1; 2.000 dalla v3.14.1 con Ctrl+K fermo sotto un dialogo o un pannello a tutta pagina)', () => {
