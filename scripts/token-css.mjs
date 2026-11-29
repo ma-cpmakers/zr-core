@@ -10,16 +10,18 @@
 // c'è, `--text-heading-1--letter-spacing`; dalla v4.2.0 anche gli spessori di bordo (`--border-strong`, richiesta 139). È un
 // file statico, non uno stile iniettato da JS: con una CSP senza 'unsafe-inline' lo stile iniettato è bloccato. Dalla v5.0.0
 // (voce #3536) scrive anche resources/css/zeiras-tailwind.css, il tema di Tailwind 4 coi nomi dei token; le funzioni che danno
-// i due testi stanno in scripts/token-genera.mjs. Si lancia con `npm run token` a ogni riallineamento; `npm run token --
+// i due testi stanno in scripts/token-genera.mjs. Dalla v5.16.0 (voce #4225) anche resources/aspetto/temi.json, i colori e le
+// ombre dei due temi per il contenitore delle pagine pubbliche. Si lancia con `npm run token` a ogni riallineamento; `npm run token --
 // --controlla` non scrive: rigenera in memoria, confronta coi file ed esce con 1 se uno è diverso.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { cssDeiToken, cssPerTailwind, scureDeiToken, temaDeiToken, variabiliDeiToken } from './token-genera.mjs';
+import { cssDeiToken, cssPerTailwind, scureDeiToken, temaDeiToken, temiDeiToken, variabiliDeiToken } from './token-genera.mjs';
 
 const token = JSON.parse(readFileSync(new URL('../resources/zeiras/tokens.json', import.meta.url), 'utf8'));
 
 const file = [
     ['resources/css/zeiras-token.css', cssDeiToken(token), `${variabiliDeiToken(token).length} variabili, ${scureDeiToken(token).length} nel tema scuro`],
     ['resources/css/zeiras-tailwind.css', cssPerTailwind(token), `${temaDeiToken(token).length} variabili del tema`],
+    ['resources/aspetto/temi.json', temiDeiToken(token), 'i colori e le ombre dei due temi, per le pagine pubbliche'],
 ];
 
 if (process.argv.includes('--controlla')) {

@@ -1,7 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { premi, trattieni } from './tocco';
 import { DealPipeline } from './zeiras/componenti';
 
 // v4.35.2 (richiesta 293, zr-pm-74 16/11): le carte della DealPipeline col dito. Il DOM finto non ha la geometria: dove sta il
@@ -45,14 +44,17 @@ const dito = (tipo: string, dove: Element, x: number, y: number, pointerType = '
 
     return evento;
 };
-/** Il dito si posa sulla carta: come il pezzo dei rimedi, `premi` riceve il `pointerdown`. */
-const posa = (id: string, x = 20, y = 20) => premi(dito('pointerdown', carta(id), x, y));
+/** Il dito si posa sulla carta: la lavagna della DealPipeline ascolta il `pointerdown` (dalla v5.14.0 nel design system, lotto 0536). */
+const posa = (id: string, x = 20, y = 20) => dito('pointerdown', carta(id), x, y);
+const lavagna = () => document.querySelector<HTMLElement>('.zr-lanes')!;
+/** Un `touchmove` sulla lavagna, che la lavagna ascolta senza `passive` dal suo primo disegno. */
+const trattieni = (mosso: Event) => lavagna().dispatchEvent(mosso);
 
 it('una pressione di 250 ms prende la carta: segue il dito in una copia, e al rilascio su un\'altra colonna la DealPipeline la sposta con onMove (TC.1)', async () => {
     posa('d1');
     await act(() => aspetta(300));
 
-    const ombra = document.querySelector('.zr-tocco-ombra');
+    const ombra = document.querySelector('.zr-card-ghost');
     expect(ombra).not.toBeNull();
     expect(ombra?.getAttribute('aria-hidden')).toBe('true');
     expect(carta('d1').classList.contains('is-dragging')).toBe(true);
@@ -64,7 +66,7 @@ it('una pressione di 250 ms prende la carta: segue il dito in una copia, e al ri
     expect(onMove).toHaveBeenCalledTimes(1);
     expect(onMove.mock.calls[0]?.slice(1)).toStrictEqual(['prop', 'new']);
     expect(colonna('prop').contains(carta('d1'))).toBe(true);
-    expect(document.querySelector('.zr-tocco-ombra')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost')).toBeNull();
     expect(document.querySelector('.is-dragging')).toBeNull();
     // Deve fallire se: il clic che il browser manda dopo il dito alzato apre la carta appena lasciata.
     await act(async () => void carta('d1').click());
@@ -79,7 +81,7 @@ it('rilasciata fuori da ogni colonna, la carta resta dov\'era e non si chiama on
 
     expect(onMove).not.toHaveBeenCalled();
     expect(colonna('new').contains(carta('d1'))).toBe(true);
-    expect(document.querySelector('.zr-tocco-ombra, .is-dragging')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
 });
 
 it('un dito che si muove prima dei 250 ms è uno scorrimento: niente presa, e lo scorrimento della pagina non si ferma (TC.3)', async () => {
@@ -90,7 +92,7 @@ it('un dito che si muove prima dei 250 ms è uno scorrimento: niente presa, e lo
     await act(() => aspetta(300));
 
     expect(scorrimento.defaultPrevented).toBe(false);
-    expect(document.querySelector('.zr-tocco-ombra, .is-dragging')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
     expect(onMove).not.toHaveBeenCalled();
 });
 
@@ -106,7 +108,7 @@ it('presa la carta, il dito non fa più scorrere la pagina (TC.3)', async () => 
     expect(scorrimento.defaultPrevented).toBe(true);
     // Deve fallire se: lasciata la carta, la lavagna resta ferma sotto il dito.
     expect(dopo.defaultPrevented).toBe(false);
-    expect(document.querySelector('.zr-tocco-ombra, .is-dragging')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
 });
 
 it('un tocco breve resta un clic: apre la trattativa, senza presa (TC.4)', async () => {
@@ -116,14 +118,14 @@ it('un tocco breve resta un clic: apre la trattativa, senza presa (TC.4)', async
     await act(() => aspetta(300));
 
     expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('.zr-tocco-ombra, .is-dragging')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
 });
 
 it('il «⋯» della carta resta un comando: tenerlo premuto non prende la carta (TC.5)', async () => {
-    premi(dito('pointerdown', carta('d1').querySelector('.zr-card-actions')!, 20, 20));
+    dito('pointerdown', carta('d1').querySelector('.zr-card-actions')!, 20, 20);
     await act(() => aspetta(300));
 
-    expect(document.querySelector('.zr-tocco-ombra, .is-dragging')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
 });
 
 it('vicino al bordo destro della lavagna, con la carta presa, la lavagna scorre da sola (TC.6)', async () => {
@@ -197,7 +199,7 @@ it('dalla pressione la carta non ha il drag del browser (`-webkit-user-drag: non
 // toccata esce dal documento: il dito non fa scorrere la pagina, e alla fine la carta nuova non resta presa né la colonna accesa.
 it('se la lavagna si aggiorna mentre il dito tiene la carta, il dito non fa scorrere la pagina e alla fine niente resta preso (R2)', async () => {
     const toccata = carta('d1');
-    premi(dito('pointerdown', toccata, 20, 20));
+    dito('pointerdown', toccata, 20, 20);
     await act(() => aspetta(300));
     sottoIlDito = colonna('prop');
     await act(async () => void dito('pointermove', document.body, 200, 40));
@@ -215,7 +217,7 @@ it('se la lavagna si aggiorna mentre il dito tiene la carta, il dito non fa scor
 
     // Deve fallire se: il touchmove della carta uscita non arriva a nessuno, o il dragend va solo a lei.
     expect(scorrimento.defaultPrevented).toBe(true);
-    expect(document.querySelector('.is-dragging, .is-over, .zr-tocco-ombra')).toBeNull();
+    expect(document.querySelector('.is-dragging, .is-over, .zr-card-ghost')).toBeNull();
 });
 
 // v4.35.4 (zr-crm e zr-pm-74, 16/11): sul CRM la lavagna sta dentro il margine della pagina (32 px per lato) e la seconda fase,
@@ -268,50 +270,84 @@ it('sopra o sotto la lavagna, fuori dalla sua altezza, la carta lasciata torna d
     expect(colonna('new').contains(carta('d1'))).toBe(true);
 });
 
-// Richiesta 299 (zr-crm-35 su crm.zeiras.com, regola di zr-pm-74 del 18/11): la DealPipeline azzera la colonna segnata solo al
-// `drop` o al `dragend`, e fuori dalla lavagna l'ultima colonna resta `is-over` per tutta la tenuta. Il rimedio segna la lavagna
-// con `data-zr-fuori` quando il puntatore ne esce, e `rimedi.css` spegne lì `.zr-col.is-over`.
-const lavagna = () => document.querySelector<HTMLElement>('.zr-lanes')!;
-
-it('col dito fuori dalla lavagna, durante la tenuta, la lavagna è segnata e la colonna di prima non si vede segnata; rientrato, sì (richiesta 299)', async () => {
+// Richiesta 299 (zr-crm-35 su crm.zeiras.com, regola di zr-pm-74 del 18/11): fuori dalla lavagna nessuna colonna segnata. Dalla
+// v5.14.0 (lotto 0536) la DealPipeline spegne da sé la colonna quando il puntatore ne esce (`onDragLeave`, come la KanbanBoard).
+it('col dito fuori dalla lavagna, durante la tenuta, nessuna colonna è segnata; rientrato, sì; lasciata fuori, niente resta segnato (richiesta 299)', async () => {
     posa('d1');
     await act(() => aspetta(300));
     sottoIlDito = colonna('prop');
     await act(async () => void dito('pointermove', document.body, 200, 40));
     expect(colonna('prop').classList.contains('is-over')).toBe(true);
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(false);
 
-    // Deve fallire se: col dito fuori la lavagna non è segnata, e la colonna d'origine resta evidenziata fino al rilascio.
+    // Deve fallire se: col dito fuori la colonna d'origine resta evidenziata fino al rilascio.
     sottoIlDito = document.body;
     await act(async () => void dito('pointermove', document.body, 200, 900));
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(true);
+    expect(document.querySelector('.zr-lanes .is-over')).toBeNull();
 
     sottoIlDito = colonna('prop');
     await act(async () => void dito('pointermove', document.body, 200, 40));
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(false);
+    expect(colonna('prop').classList.contains('is-over')).toBe(true);
 
     sottoIlDito = document.body;
     await act(async () => void dito('pointermove', document.body, 200, 900));
     await act(async () => void dito('pointerup', document.body, 200, 900));
-    // Deve fallire se: il segno resta sulla lavagna dopo il rilascio, e il prossimo trascinamento parte senza evidenza.
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(false);
+    expect(document.querySelector('.zr-lanes .is-over, .zr-lanes .is-dragging')).toBeNull();
+    expect(onMove).not.toHaveBeenCalled();
 });
 
-it('col mouse, il drag del browser che esce dalla lavagna la segna, il dragover dentro la libera, il dragend la libera (richiesta 299)', async () => {
+it('col mouse, il drag del browser che esce dalla colonna la spegne, anche fuori dalla lavagna; da una colonna all\'altra si segna quella nuova (richiesta 299)', async () => {
     const drag = (tipo: string, dove: EventTarget, legato: EventTarget | null = null) =>
         act(async () => void dove.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, relatedTarget: legato })));
 
     await drag('dragstart', carta('d1'));
     await drag('dragover', colonna('prop'));
-    // Deve fallire se: un dragleave da una colonna all'altra, dentro la lavagna, la segna.
-    await drag('dragleave', colonna('prop'), colonna('new'));
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(false);
+    expect(colonna('prop').classList.contains('is-over')).toBe(true);
+    // Deve fallire se: un dragleave verso un elemento dentro la colonna la spegne.
+    await drag('dragleave', colonna('prop'), colonna('prop').querySelector('h3, header, div'));
+    expect(colonna('prop').classList.contains('is-over')).toBe(true);
+    // Deve fallire se: uscito il puntatore dalla lavagna, la colonna resta segnata.
     await drag('dragleave', colonna('prop'), document.body);
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(true);
+    expect(document.querySelector('.zr-lanes .is-over')).toBeNull();
     await drag('dragover', colonna('new'));
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(false);
+    expect(colonna('new').classList.contains('is-over')).toBe(true);
     await drag('dragleave', colonna('new'), null);
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(true);
+    expect(document.querySelector('.zr-lanes .is-over')).toBeNull();
     await drag('dragend', carta('d1'));
-    expect(lavagna().hasAttribute('data-zr-fuori')).toBe(false);
+    expect(document.querySelector('.zr-lanes .is-over, .zr-lanes .is-dragging')).toBeNull();
+});
+
+// Revisione del lotto 0536 (R1): la penna prende la carta come il dito (R7 della revisione della v4.35.2), il mouse no: il mouse
+// tenuto fermo resta del drag del browser.
+it('la penna ferma 250 ms prende la carta; il mouse fermo no (revisione del lotto 0536, R1)', async () => {
+    dito('pointerdown', carta('d1'), 20, 20, 'pen');
+    await act(() => aspetta(300));
+    // Deve fallire se: il design system ascolta solo il dito.
+    expect(document.querySelector('.zr-card-ghost')).not.toBeNull();
+    await act(async () => void dito('pointercancel', document.body, 20, 20, 'pen'));
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
+
+    dito('pointerdown', carta('d1'), 20, 20, 'mouse');
+    await act(() => aspetta(300));
+    // Deve fallire se: il mouse tenuto fermo crea la copia e ferma il drag del browser.
+    expect(document.querySelector('.zr-card-ghost, .is-dragging')).toBeNull();
+    await act(async () => void dito('pointerup', document.body, 20, 20, 'mouse'));
+});
+
+// Revisione del lotto 0536 (R3): la lavagna smontata mentre il dito tiene la carta (una navigazione) chiude la presa: la copia
+// sparisce e un tocco nuovo su un'altra lavagna si prende di nuovo.
+it('smontata la lavagna con la carta presa, la copia sparisce e la presa finisce (revisione del lotto 0536, R3)', async () => {
+    posa('d1');
+    await act(() => aspetta(300));
+    expect(document.querySelector('.zr-card-ghost')).not.toBeNull();
+
+    await act(async () => radice.unmount());
+    // Deve fallire se: la copia resta a schermo fino al dito alzato.
+    expect(document.querySelector('.zr-card-ghost')).toBeNull();
+
+    radice = createRoot(contenitore);
+    await act(async () => radice.render(<DealPipeline stages={FASI} onMove={onMove} onOpen={onOpen} />));
+    posa('d1');
+    await act(() => aspetta(300));
+    expect(document.querySelector('.zr-card-ghost')).not.toBeNull();
+    await act(async () => void dito('pointercancel', document.body, 20, 20));
 });

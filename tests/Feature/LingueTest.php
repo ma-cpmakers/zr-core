@@ -1637,8 +1637,21 @@ it('i testi del campo file stanno in resources/lingue/campo-file, un file per og
 });
 
 it('i testi del rimedio della 259 non ci sono più: dalla v5.12.0 «valore non indicato» lo dice la DealCard del design system, nella lingua dell\'app (#4112, lotto 0534)', function () {
-    expect(File::exists(__DIR__.'/../../resources/lingue/rimedi'))->toBeFalse()
-        ->and(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('noAmount', $delCodice), fileDelleLingue(''))))->toBe([]);
+    expect(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('noAmount', $delCodice), [...array_values(fileDelleLingue('')), ...array_values(fileDelleLingue('rimedi/'))])))->toBe([]);
+});
+
+it('il testo della riga della DataTable che si apre anche con Spazio sta in resources/lingue/rimedi, un file per ogni lingua dei testi, con quello di partenza del design system accanto (v5.16.0, richiesta 382, Decisione 30366)', function () {
+    $rimedi = fileDelleLingue('rimedi/');
+
+    expect(array_keys($rimedi))->toEqualCanonicalizing(array_keys(fileDelleLingue('')))
+        ->and(array_map(fn (array $delCodice): array => array_keys($delCodice), $rimedi))->toBe(array_fill_keys(array_keys($rimedi), ['openRow', 'openRowPrima']))
+        ->and(['it' => $rimedi['it']['openRow'] ?? null, 'es' => $rimedi['es']['openRow'] ?? null, 'en' => $rimedi['en']['openRow'] ?? null])->toBe(['it' => 'Invio o Spazio per aprire', 'es' => 'Pulsa Intro o Espacio para abrir', 'en' => 'Press Enter or Space to open']);
+
+    $bundle = File::get(__DIR__.'/../../resources/zeiras/bundle.js');
+    // Quando il design system porta la 382 il suo testo di partenza cambia: questo caso diventa rosso, e il rimedio si toglie.
+    foreach ($rimedi as $delCodice) {
+        expect($bundle)->toContain("openRow: '{$delCodice['openRowPrima']}'");
+    }
 });
 
 it('il controllo dei due file trova una lingua con un file solo, una frase rimasta fra i testi e un testo finito fra le frasi (sprint 30 · T1.9)', function () {
@@ -1777,8 +1790,8 @@ it('nessun testo dell\'interfaccia è scritto nel codice TS/TSX di zr-core (T5.4
     // Revisione dello sprint 74 (R4): anche i testi della ricerca, che stanno in resources/lingue/ricerca. Revisione dello sprint 93
     // (R1): e quelli della cornice dello staff, in resources/lingue/staff. Sprint 110 · T2.5: e quelli della cornice del cliente.
     // Voce #3537 · AC 4: e «Annulla» del Toast di turno, in resources/lingue/toast. Voce #3813 · T5.4: e i testi del campo file, in
-    // resources/lingue/campo-file.
-    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map('array_values', [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/'))])))), idDeiProdotti()));
+    // resources/lingue/campo-file. Richiesta 382 (v5.16.0): e il testo della riga della DataTable, in resources/lingue/rimedi.
+    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map('array_values', [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/'))])))), idDeiProdotti()));
 
     $scritti = [];
     foreach (fileDelCodice() as $file) {
@@ -1787,7 +1800,7 @@ it('nessun testo dell\'interfaccia è scritto nel codice TS/TSX di zr-core (T5.4
         }
     }
 
-    expect($testi)->toContain('Moduli', 'Dashboard', 'Esci', 'calendars', 'prenotazioni', 'Calendari di prenotazione', 'Confermata', 'No-show', 'Esci dal backoffice', 'Log out of the back office', 'Annulla', 'Deshacer', 'Undo', 'Scegli un file', 'Elige un archivo', 'Choose a file')
+    expect($testi)->toContain('Moduli', 'Dashboard', 'Esci', 'calendars', 'prenotazioni', 'Calendari di prenotazione', 'Confermata', 'No-show', 'Esci dal backoffice', 'Log out of the back office', 'Annulla', 'Deshacer', 'Undo', 'Scegli un file', 'Elige un archivo', 'Choose a file', 'Invio o Spazio per aprire', 'Press Enter or Space to open')
         ->not->toContain('bookings')
         ->and(array_map(fn (SplFileInfo $file) => $file->getFilename(), fileDelCodice()))->toContain('lingue.ts', 'registro.ts')
         ->and($scritti)->toBe([]);

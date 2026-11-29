@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bundleIntero, coiCssDelPacchetto, coiFontDelPacchetto, dividiIlCss, leggi, moduli, ORDINE_DEGLI_STRATI, STILI_A_PARTE } from '../../../scripts/componenti-genera.mjs';
@@ -293,14 +293,8 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta i rimedi delle richieste aperte, uno per riga, e nient\'altro (richieste 293, 294 e 299; dalla v5.7.0, voce 4089, tredici li porta il design system, e dalla v5.8.0, voce 4095, anche la 283; dalla v5.12.0 la 247, i campi a 16 px col dito che il design system non porta)', () => {
-        expect(regole).toBe([
-            '.zr-lanes .zr-card[draggable="true"] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }',
-            '.zr-card.zr-tocco-ombra { position: fixed; top: 0; left: 0; z-index: var(--z-toast); margin: 0; pointer-events: none; box-shadow: var(--shadow-lift); }',
-            '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
-            '.zr-lanes[data-zr-fuori] .zr-col.is-over { background: var(--surface-sunken); border-color: transparent; }',
-            '.zr-lanes[data-zr-fuori] .zr-col.is-won.is-over { background: var(--success-soft); }',
-        ].join(' '));
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299', () => {
+        expect(regole).toBe('@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }');
     });
 
     // Voce 4089 (lotto 0529 del design system, Decisione di zr-pm-a0 del 21/11): le tredici richieste dei rimedi stanno nel bundle.
@@ -366,28 +360,23 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(bundleCss).toContain('.zr-main.is-flush .zr-main-body { --zr-main-body-pt: 0px;');
     });
 
-    // v4.35.2 (richiesta 293, zr-pm-74 16/11): le carte della DealPipeline col dito (resources/js/tocco.ts). Sulla carta il dito
-    // scorre e ingrandisce come sempre (`manipulation`, non `none`: lo zoom resta), la pressione lunga non seleziona il testo; la
-    // copia che segue il dito sta sopra tutto coi token del design system.
-    it('le carte della DealPipeline lasciano scorrere il dito, e la copia che lo segue usa i token (v4.35.2, richiesta 293)', () => {
+    // Richieste 293 e 294 (v4.35.2 e v4.36.0, rimedio provvisorio di zr-core): dalla v5.14.0 (voce 4164, lotto 0536) le carte della
+    // DealPipeline e le schede della KanbanBoard si trascinano col dito dal design system, e resources/js/tocco.ts è uscito. Sulla
+    // carta il dito scorre e ingrandisce come sempre (`manipulation`, non `none`: lo zoom resta); la copia che segue il dito sta
+    // sopra tutto coi token. Il comportamento lo provano tocco.test.tsx e tocco-kanban.test.tsx, e in Chromium le righe TC e TK
+    // di uat-cornice (--tocco).
+    it('le carte e le schede si trascinano col dito dal design system: la lavagna ascolta il dito, il dito scorre come sempre, la copia usa i token (richieste 293 e 294, voce 4164)', () => {
         const token = readFileSync(delRepo('resources/css/zeiras-token.css'), 'utf8');
 
         expect(token).toContain('--z-toast:');
         expect(token).toContain('--shadow-lift:');
-        expect(regole).not.toMatch(/touch-action: none/);
-        // Il design system di oggi trascina le carte solo col drag HTML5: quando la 293 arriva, questo caso diventa rosso e il
-        // rimedio si toglie, con resources/js/tocco.ts.
-        expect(readFileSync(delRepo('resources/js/zeiras/DealPipeline.js'), 'utf8')).not.toMatch(/pointerdown|onPointerDown|touchstart/i);
-    });
-
-    // v4.36.0 (richiesta 294, voce 3913; zr-pm-74 16/11): lo stesso per le schede della KanbanBoard (K.6). La regola prende ogni
-    // `.zr-card` che si trascina dentro una lavagna, quindi anche le schede della board, che non hanno la classe della DealPipeline.
-    it('anche le schede della KanbanBoard lasciano scorrere il dito: la regola è su .zr-card (v4.36.0, richiesta 294 · K.6)', () => {
-        expect(regole).toContain('.zr-lanes .zr-card[draggable="true"] { touch-action: manipulation;');
-        expect(regole).not.toContain('.zr-deal[draggable');
-        // Il design system di oggi trascina le schede della board solo col drag HTML5: quando la 294 arriva, questo caso diventa
-        // rosso e il rimedio si toglie (le maniglie delle liste usano già il puntatore, e restano fuori: sono della board).
-        expect(readFileSync(delRepo('resources/js/zeiras/KanbanCard.js'), 'utf8')).not.toMatch(/pointerdown|onPointerDown|touchstart/i);
+        expect(bundleCss).toContain('.zr-lanes .zr-card[draggable="true"] { touch-action: manipulation;');
+        expect(bundleCss).toMatch(/\.zr-card\.zr-card-ghost \{ position: fixed;[^}]*z-index: var\(--z-toast\);[^}]*box-shadow: var\(--shadow-lift\); \}/);
+        for (const nome of ['DealPipeline', 'KanbanBoard']) {
+            expect(readFileSync(delRepo(`resources/js/zeiras/${nome}.js`), 'utf8')).toMatch(/useTouchDrag\(lanes, /);
+        }
+        expect(existsSync(delRepo('resources/js/tocco.ts'))).toBe(false);
+        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8')).not.toMatch(/zr-tocco-ombra|touch-action/);
     });
 
     // Voce #3890 (richiesta 283; zr-pm-74 15/11) e, dalla v5.8.0, voce #4095 (lotto 0530 del design system, Decisione di zr-pm-a0
@@ -426,18 +415,13 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     });
 });
 
-// Richiesta 299 (zr-crm-35, regola di zr-pm-74 del 18/11; v5.0.1). La DealPipeline azzera la colonna segnata solo al rilascio:
-// fuori dalla lavagna resources/js/tocco.ts la segna con data-zr-fuori, e rimedi.css rimette alla colonna lo sfondo e il bordo
-// di .zr-col (e della fase vinta). I casi del segno sono in tocco.test.tsx; in Chromium, TC.10 di uat-cornice (--tocco).
-describe('fuori dalla lavagna nessuna colonna segnata (v5.0.1, richiesta 299)', () => {
-    it('rimedi.css rimette alla colonna segnata, sulla lavagna con data-zr-fuori, i valori di .zr-col del bundle: i token, nessun valore a mano', () => {
-        expect(bundleCss).toMatch(/\.zr-col \{[^}]*background: var\(--surface-sunken\);[^}]*border: 1px solid transparent;/);
-        expect(bundleCss).toContain('.zr-col.is-over { background: var(--pine-soft); border-color: var(--pine); }');
-        expect(bundleCss).toContain('.zr-col.is-won { background: var(--success-soft); }');
-    });
-
-    it('la DealPipeline di oggi non ascolta dragleave: quando la 299 arriva, questo caso diventa rosso e il rimedio si toglie', () => {
-        expect(readFileSync(delRepo('resources/js/zeiras/DealPipeline.js'), 'utf8')).not.toMatch(/onDragLeave/);
+// Richiesta 299 (zr-crm-35, regola di zr-pm-74 del 18/11; rimedio provvisorio dalla v5.0.1). Dalla v5.14.0 (voce 4164, lotto 0536)
+// la DealPipeline spegne da sé la colonna segnata quando il puntatore ne esce, con `onDragLeave` come la KanbanBoard, e il segno
+// `data-zr-fuori` con le sue regole è uscito. I casi sono in tocco.test.tsx; in Chromium, TC.10 di uat-cornice (--tocco).
+describe('fuori dalla lavagna nessuna colonna segnata (richiesta 299)', () => {
+    it('la DealPipeline ascolta dragleave dal design system, e rimedi.css non ha più il segno della lavagna', () => {
+        expect(readFileSync(delRepo('resources/js/zeiras/DealPipeline.js'), 'utf8')).toMatch(/onDragLeave: function \(e\) \{ if \(!e\.currentTarget\.contains\(e\.relatedTarget\)\)/);
+        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8')).not.toContain('data-zr-fuori');
     });
 });
 

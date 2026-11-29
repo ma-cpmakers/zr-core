@@ -6,6 +6,9 @@
  * si toglie quando il componente porta il suo.
  */
 
+/** I testi dei rimedi, per lingua: un file loro (`resources/lingue/rimedi/`), dalla `v5.16.0` col testo della riga (richiesta 382). */
+const testi = import.meta.glob<{ openRow: string; openRowPrima: string }>('../lingue/rimedi/*.json', { eager: true, import: 'default' });
+
 
 /**
  * Nel pannello delle notifiche l'avatar di chi ha fatto è un `role="img"` col nome, dentro il pulsante della notifica: quando il
@@ -127,25 +130,35 @@ function sceltoUnRisultato(evento: Event): void {
     }
 }
 
-/** Il pezzo del tocco, quando è arrivato (richiesta 293). */
-let tocco: typeof import('./tocco') | undefined;
-/** Le lavagne che hanno già chi ascolta il dito. */
-const lavagne = new WeakSet<Element>();
+/**
+ * Richiesta 382 (Decisione 30366 di zr-pm, v5.16.0): la riga della `DataTable` con `onRowClick` si apre con Invio, e anche con
+ * Spazio, come un pulsante; il design system non lo fa ancora. Solo quando il fuoco sta sulla riga, senza modificatori, una volta
+ * per pressione e se il modulo non ha già fermato il tasto: Spazio su un controllo dentro la riga resta del controllo. La pagina
+ * non scorre. Il clic arriva alla riga come quello del mouse, e l'apre col suo `onRowClick`.
+ */
+function spazioSullaRiga(tasto: KeyboardEvent): void {
+    const riga = tasto.target;
+
+    if (tasto.key === ' ' && !tasto.defaultPrevented && !tasto.repeat && !(tasto.ctrlKey || tasto.altKey || tasto.metaKey || tasto.shiftKey) && riga instanceof HTMLTableRowElement && riga.matches('.is-clickable[tabindex]')) {
+        tasto.preventDefault();
+        riga.click();
+    }
+}
 
 /**
- * Quando entra una lavagna (`.zr-lanes`) si chiede il pezzo del tocco, perché ci sia già al primo dito: la pressione che arriva
- * prima di lui resta del browser. E su ogni lavagna un ascolto dei `touchmove` senza `passive`, prima del primo tocco: Chromium
- * decide quando il dito si posa se i suoi `touchmove` si possono fermare, e il pezzo del tocco deve poterli fermare quando la
- * carta è presa. Solo sulla lavagna: altrove lo scorrimento non aspetta nessuno.
+ * Richiesta 382: la riga col fuoco fa leggere un testo nascosto, «Invio per aprire» nella lingua della tabella; ora apre anche
+ * Spazio, e il testo di partenza del design system lo dice («Invio o Spazio per aprire»). Quello che il modulo passa in
+ * `labels.openRow` è suo, e resta. Si guarda ogni lingua dei rimedi, non quella della pagina: la tabella può averne un'altra.
  */
-function lavagneColDito(): void {
-    document.querySelectorAll('.zr-lanes').forEach((lavagna) => {
-        // Solo una lavagna con carte che si trascinano (v4.36.0, R4): una board in sola lettura non scarica il pezzo.
-        if (!lavagne.has(lavagna) && lavagna.querySelector('[draggable="true"]')) {
-            void import('./tocco').then((arrivato) => (tocco = arrivato), () => undefined);
-            lavagne.add(lavagna);
-            lavagna.addEventListener('touchmove', (mosso) => tocco?.trattieni(mosso), { passive: false });
-        }
+function testoDellaRiga(): void {
+    document.querySelectorAll('tr.is-clickable[aria-describedby]').forEach((riga) => {
+        const testo = document.getElementById(riga.getAttribute('aria-describedby')!);
+
+        Object.values(testi).forEach(({ openRow, openRowPrima }) => {
+            if (testo?.textContent === openRowPrima) {
+                testo.textContent = openRow;
+            }
+        });
     });
 }
 
@@ -185,14 +198,6 @@ function primoTasto(tasto: KeyboardEvent): void {
 }
 
 addEventListener('keydown', primoTasto);
-// Richiesta 293 (v4.35.2, zr-pm-74 16/11): le carte della `DealPipeline` col dito. Un tocco su una carta che si trascina passa
-// la pressione al pezzo del tocco (`tocco.ts`), chiesto quando la lavagna è entrata; la penna come il dito (v4.36.0, R7); il mouse
-// resta del browser.
-document.addEventListener('pointerdown', (giu) => {
-    if (/touch|pen/.test(giu.pointerType) && giu.target instanceof Element && giu.target.closest('.zr-lanes [draggable="true"]')) {
-        tocco?.premi(giu);
-    }
-}, true);
 document.addEventListener('click', apertoIlCassetto);
 document.addEventListener('click', sceltoUnRisultato, true);
 document.addEventListener('keydown', sceltoUnRisultato, true);
@@ -200,6 +205,7 @@ document.addEventListener('keydown', sceltoUnRisultato, true);
 // All'uscita il fuoco non è ancora arrivato dove va: si guarda al giro dopo.
 document.addEventListener('focusout', () => setTimeout(azioniSottoLaRicerca));
 document.addEventListener('keydown', azioniSottoLaRicerca, true);
+document.addEventListener('keydown', spazioSullaRiga);
 self.matchMedia?.('(max-width: 1023px)').addEventListener('change', cassetto);
 
 /**
@@ -338,16 +344,18 @@ new MutationObserver((cambi) => {
     cassetto();
     nomiDaiTesti();
     dialogoDescrittoEInCima();
+    testoDellaRiga();
     tastiera?.aOgniCambio();
-    lavagneColDito();
-}).observe(document, { childList: true, subtree: true, attributeFilter: ['aria-label', 'draggable'] });
+}).observe(document, { childList: true, subtree: true, attributeFilter: ['aria-label'] });
+// Richiesta 382: a un cambio di lingua React riscrive solo il testo che c'è (`nodeValue`), e l'ascolto di sopra non lo vede.
+new MutationObserver((cambi) => cambi.some((cambio) => cambio.target.parentElement?.matches('[hidden][id$="-o"]')) && conLaCornice() && testoDellaRiga()).observe(document, { characterData: true, subtree: true });
 
 // Un dialogo già aperto quando il modulo arriva.
 if (conLaCornice()) {
     dialogoSopraIlPannello(document.body);
     dialogoDescrittoEInCima();
     nomiDaiTesti();
-    lavagneColDito();
+    testoDellaRiga();
 }
 
 // Un modulo, anche senza niente da dare: la cornice lo chiede con `import()`.

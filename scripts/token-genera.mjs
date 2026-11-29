@@ -39,6 +39,19 @@ export function scureDeiToken(token) {
         .map(({ name, value }) => [`--${name}`, valore(value.dark)]);
 }
 
+/**
+ * resources/aspetto/temi.json (voce #4225, richiesta 342): i colori e le ombre dei due temi, `{"light": {"--nome": valore}, "dark":
+ * {…}}`, per il contenitore delle pagine pubbliche (`aspettoPubblico` di resources/js/aspetto), che le mette sul suo elemento: così
+ * il pezzo non porta tokens.json intero, con le descrizioni. Un valore che rimanda a un altro token resta `var(--pine)`.
+ */
+export function temiDeiToken(token) {
+    const tema = (quale) => Object.fromEntries(
+        [token.color, token.shadow].flatMap((gruppo) => gruppo.tokens).map(({ name, value }) => [`--${name}`, valore(value[quale] ?? value.light)]),
+    );
+
+    return `${JSON.stringify({ light: tema('light'), dark: tema('dark') }, null, 4)}\n`;
+}
+
 const blocco = (rientro, righe) => righe.map(([nome, testo]) => `${rientro}${nome}: ${testo};`).join('\n');
 
 /**

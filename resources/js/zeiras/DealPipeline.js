@@ -10,6 +10,7 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { textOf } from './interni/kanbanTexts';
+import { useTouchDrag } from './interni/TOUCH_WAIT';
 import { KanbanColumn } from './KanbanColumn';
 import { fmtMoney } from './interni/MONEY';
 import { PageHeader } from './PageHeader';
@@ -46,7 +47,8 @@ import { Menu } from './Menu';
     var pd = useState({}), busy = pd[0], setBusy = pd[1], pend = useRef({});
     var lv = useState(''), said = lv[0], setSaid = lv[1];
     var pm = useState(false), plMenu = pm[0], plBtn = useRef(null);
-    var root = useRef(null), refocus = useRef(null), lastStages = useRef(null), live = useRef(true);
+    var root = useRef(null), refocus = useRef(null), lastStages = useRef(null), live = useRef(true), lanes = useRef(null);
+    useTouchDrag(lanes, 'data-deal-id', true); /* le carte anche col dito (richiesta 293) */
     var adj = useRef({ open: 0, weighted: 0 }), lastTotals = useRef(undefined);
     var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline' }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
@@ -138,11 +140,12 @@ import { Menu } from './Menu';
       plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
-      h('div', { className: 'zr-lanes' }, stages.map(function (s) {
+      h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
         var k = kindOf(s), sum = sumOf(s), wsum = weightOf(s);
         var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
         return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, count: s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
           onDragOver: function (e) { e.preventDefault(); if (over !== s.id) setOver(s.id); },
+          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
           onDrop: function (e) { e.preventDefault(); if (drag) move(drag, s.id); setDrag(null); setOver(null); },
           composer: h('div', { className: 'zr-col-sums' },
             sum != null ? h('div', { className: 'zr-col-sum' }, h('span', null, L.total), h('strong', null, money(sum))) : null,

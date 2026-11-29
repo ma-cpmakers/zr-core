@@ -1,7 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { premi } from './tocco';
 import { KanbanBoard } from './zeiras/componenti';
 
 // v4.36.0 (richiesta 294, voce 3913; zr-pm-74 16/11): le schede della KanbanBoard col dito, come le carte della DealPipeline
@@ -64,8 +63,8 @@ const dito = (tipo: string, dove: Element, x: number, y: number) => {
 
     return evento;
 };
-/** Il dito si posa sulla scheda: come il pezzo dei rimedi, `premi` riceve il `pointerdown`. */
-const posa = (id: string, x = 20, y = 20) => premi(dito('pointerdown', scheda(id), x, y));
+/** Il dito si posa sulla scheda: la lavagna della KanbanBoard ascolta il `pointerdown` (dalla v5.14.0 nel design system, lotto 0536). */
+const posa = (id: string, x = 20, y = 20) => dito('pointerdown', scheda(id), x, y);
 const lascia = async (dove: Element, x = 200, y = 40) => {
     sottoIlDito = dove;
     await act(async () => void dito('pointermove', document.body, x, y));
@@ -77,7 +76,7 @@ it('una pressione di 250 ms prende la scheda della board: una copia segue il dit
     posa('k1');
     await act(() => aspetta(300));
 
-    const ombra = document.querySelector('.zr-tocco-ombra');
+    const ombra = document.querySelector('.zr-card-ghost');
     expect(ombra).not.toBeNull();
     expect(ombra?.getAttribute('aria-hidden')).toBe('true');
     expect(ombra?.hasAttribute('id')).toBe(false);
@@ -88,7 +87,7 @@ it('una pressione di 250 ms prende la scheda della board: una copia segue il dit
     expect(onMove).toHaveBeenCalledTimes(1);
     expect(onMove.mock.calls[0]?.[0]).toMatchObject({ id: 'k1' });
     expect(onMove.mock.calls[0]?.slice(1)).toStrictEqual(['doing', 'todo', null]);
-    expect(document.querySelector('.zr-tocco-ombra')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost')).toBeNull();
     expect(document.querySelector('.zr-card.is-dragging')).toBeNull();
     // Il clic che il browser manda dopo il dito alzato non apre la scheda appena lasciata.
     await act(async () => void scheda('k1').click());
@@ -124,7 +123,7 @@ it('un dito che si muove prima dei 250 ms non prende la scheda, e un tocco breve
     posa('k1');
     await act(async () => void dito('pointermove', document.body, 20, 80));
     await act(() => aspetta(300));
-    expect(document.querySelector('.zr-tocco-ombra')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost')).toBeNull();
     expect(document.querySelector('.zr-card.is-dragging')).toBeNull();
 
     posa('k2');
@@ -132,7 +131,7 @@ it('un dito che si muove prima dei 250 ms non prende la scheda, e un tocco breve
     await act(() => aspetta(300));
     await act(async () => void scheda('k2').click());
 
-    expect(document.querySelector('.zr-tocco-ombra')).toBeNull();
+    expect(document.querySelector('.zr-card-ghost')).toBeNull();
     expect(onMove).not.toHaveBeenCalled();
     expect(onOpenCard).toHaveBeenCalledTimes(1);
     expect(onOpenCard.mock.calls[0]?.[0]).toMatchObject({ id: 'k2' });
@@ -169,4 +168,22 @@ it('una lista che rifiuta la scheda non la riceve col dito, e onRefuse arriva co
     expect(onRefuse.mock.calls[0]?.[0]).toMatchObject({ id: 'k1' });
     expect(onRefuse.mock.calls[0]?.slice(1)).toStrictEqual([expect.objectContaining({ id: 'chiusa' }), 'Prima va approvata']);
     expect(lista('todo').contains(scheda('k1'))).toBe(true);
+});
+
+// Revisione del lotto 0536 (R2, come R4 della revisione della v4.35.2 per il rimedio): una board senza schede che si trascinano
+// non ascolta i `touchmove` senza `passive`, e il dito la scorre senza aspettare la pagina; quando arriva una scheda, sì.
+it('una board senza schede che si trascinano non ascolta i touchmove; quando ne arriva una, sì (revisione del lotto 0536, R2)', async () => {
+    await act(async () => radice.unmount());
+    const ascolti = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+    const touchmove = () => ascolti.mock.calls.filter(([tipo]) => tipo === 'touchmove').length;
+    const vuote = LISTE.map((lista) => ({ ...lista, cards: [] }));
+
+    radice = createRoot(contenitore);
+    await act(async () => radice.render(<KanbanBoard lists={vuote} onMove={onMove} />));
+    // Deve fallire se: ogni lavagna ascolta i touchmove dal primo disegno, anche senza niente da trascinare.
+    expect(touchmove()).toBe(0);
+
+    await act(async () => radice.render(<KanbanBoard lists={LISTE} onMove={onMove} />));
+    expect(touchmove()).toBe(1);
+    ascolti.mockRestore();
 });

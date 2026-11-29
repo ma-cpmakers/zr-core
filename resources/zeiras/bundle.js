@@ -829,6 +829,130 @@
     for (var k = cols.indexOf(col) + dir; k >= 0 && k < cols.length; k += dir) { var cs = colCards(cols[k].querySelector('.zr-col-body')); if (cs.length) return cs[Math.min(i, cs.length - 1)]; }
     return null;
   }
+  /* il trascinamento col dito di DealPipeline e KanbanBoard (richieste 293 e 294): il drag HTML5 col tocco non parte. Una pressione ferma di 250 ms prende la scheda, e una copia segue il dito; sotto il dito la lavagna riceve gli stessi eventi del drag che il mouse le manda (dragstart sulla scheda, dragenter, dragover e dragleave dove passa il dito, drop dove l'ultimo dragover è stato fermato, dragend), così lo spostamento passa dagli stessi onMove e onChange del mouse. Vicino ai bordi la lavagna scorre da sola. Un dito che si muove prima dei 250 ms fa scorrere la pagina come sempre, e un tocco breve resta un clic. La penna come il dito; il mouse, la tastiera e «Sposta in…» come prima */
+  var TOUCH_WAIT = 250, TOUCH_SLOP = 8, TOUCH_EDGE = 48, TOUCH_STEP = 16;
+  var touchBusy = false, touchHeld = false, touchNow = null; /* una pressione alla volta (touchNow: la sua lavagna e come finirla); presa la scheda, il dito non fa più scorrere la pagina */
+  function touchHold(e) { if (touchHeld) e.preventDefault(); }
+  /* un evento del drag come lo manda il browser; false se chi lo riceve l'ha fermato */
+  function touchSend(el, type, x, y, rel) {
+    var ev;
+    try { ev = new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, relatedTarget: rel || null, dataTransfer: new DataTransfer() }); }
+    catch (err) { ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, relatedTarget: rel || null }); }
+    return el.dispatchEvent(ev);
+  }
+  /* di quanto scorre chi va da a a b col dito in d: 0 lontano dai bordi, al più TOUCH_STEP px a fotogramma, più veloce più il dito è vicino al bordo */
+  function touchSpeed(d, a, b) { var pre = a + TOUCH_EDGE - d, post = d - b + TOUCH_EDGE; return pre > 0 ? -Math.min(TOUCH_STEP, TOUCH_STEP * pre / TOUCH_EDGE) : post > 0 ? Math.min(TOUCH_STEP, TOUCH_STEP * post / TOUCH_EDGE) : 0; }
+  /* il primo contenitore che scorre in verticale da el in su; la pagina se nessuno */
+  function touchScroller(el) {
+    for (var u = el; u && u !== document.documentElement; u = u.parentElement) if (u.scrollHeight > u.clientHeight && /auto|scroll/.test(getComputedStyle(u).overflowY)) return u;
+    return document.scrollingElement || document.documentElement;
+  }
+  /* la pressione `down` (pointerdown col dito o con la penna) su una scheda della lavagna `lanes`; key: l'attributo che dice quale scheda (data-deal-id, id); side: la lavagna la scorre di lato questo pezzo (la DealPipeline) e non il componente (la KanbanBoard lo fa da sé col dragover) */
+  function touchPress(down, lanes, key, side) {
+    var hit = down.target instanceof Element ? down.target : null, card = hit && hit.closest('.zr-card[draggable="true"]');
+    /* un comando dentro la scheda (il «⋯», il voto: draggable="false") resta un comando */
+    if (touchBusy || !card || !lanes.contains(card) || hit.closest('[draggable]') !== card) return;
+    touchBusy = true;
+    /* il drag del browser no: Safari su iOS e Chrome su Android, col dito fermo più di mezzo secondo, avviano il loro su una scheda draggable e si prendono il dito (pointercancel) */
+    card.style.setProperty('-webkit-user-drag', 'none');
+    var pid = down.pointerId, id = card.getAttribute(key) || '', x = down.clientX, y = down.clientY;
+    var taken = false, ghost = null, dx = 0, dy = 0, raf = 0, lastLeft = lanes.scrollLeft, here = null;
+    /* la scheda com'è adesso: se la lavagna si aggiorna mentre il dito la tiene (il modulo rinnova le fasi), quella toccata può essere uscita dal documento, e la sua al suo posto ha la stessa chiave */
+    function alive() { if (card.isConnected) return card; var all = lanes.querySelectorAll('[' + key + ']'); for (var i = 0; i < all.length; i++) if (all[i].getAttribute(key) === id) return all[i]; return card; }
+    /* chi sta sotto il dito; nel margine accanto alla lavagna, alla sua altezza, il dito conta come sul bordo, e sul padding della lavagna come sulla colonna accanto */
+    function under() {
+      var b = lanes.getBoundingClientRect(), cs = getComputedStyle(lanes), inside = y >= b.top && y <= b.bottom;
+      var q = document.elementFromPoint(inside ? Math.min(Math.max(x, b.left + 1), b.right - 1) : x, y);
+      return inside && q === lanes ? document.elementFromPoint(Math.min(Math.max(x, b.left + parseFloat(cs.paddingLeft) + 1), b.right - parseFloat(cs.paddingRight) - 1), y) : q;
+    }
+    /* il dragover a chi sta sotto il dito nella lavagna, true se l'ha fermato (lì la scheda si lascia); chi arriva riceve dragenter e chi c'era dragleave, anche quando il dito esce dalla lavagna */
+    function over() {
+      var q = under(), inLanes = q && lanes.contains(q) ? q : null;
+      if (inLanes !== here) { if (inLanes) touchSend(inLanes, 'dragenter', x, y, here); if (here) touchSend(here, 'dragleave', x, y, q); here = inLanes; }
+      return !!inLanes && !touchSend(inLanes, 'dragover', x, y);
+    }
+    function follow() { if (ghost) ghost.style.transform = 'translate(' + (x - dx) + 'px, ' + (y - dy) + 'px)'; }
+    /* i bordi che contano sono quelli che si vedono: una colonna o una lavagna che esce dallo schermo scorre quando il dito arriva al bordo dello schermo */
+    function scroll() {
+      var b = lanes.getBoundingClientRect(), col = touchScroller(under()), page = col === document.scrollingElement || col === document.documentElement;
+      var r = page ? { top: 0, bottom: innerHeight } : col.getBoundingClientRect();
+      var vx = side ? touchSpeed(x, Math.max(b.left, 0), Math.min(b.right, innerWidth)) : 0, vy = touchSpeed(y, Math.max(r.top, 0), Math.min(r.bottom, innerHeight));
+      var moved = lanes.scrollLeft !== lastLeft; /* anche quando a scorrere, dal fotogramma di prima, è stata la board: sotto il dito fermo è arrivata un'altra lista */
+      if (vx) lanes.scrollLeft += vx;
+      col.scrollTop += vy;
+      lastLeft = lanes.scrollLeft;
+      if (vx || vy || moved) over();
+      raf = requestAnimationFrame(scroll);
+    }
+    function take() {
+      if (!card.isConnected) { end(); return; }
+      var r = card.getBoundingClientRect();
+      ghost = card.cloneNode(true);
+      ghost.removeAttribute(key); ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
+      ghost.classList.add('zr-card-ghost'); ghost.style.width = r.width + 'px';
+      dx = x - r.left; dy = y - r.top; follow();
+      document.body.appendChild(ghost);
+      taken = touchHeld = true;
+      /* i touchmove vanno alla scheda toccata anche quando è uscita dal documento, e da lì non arrivano più alla lavagna: li ascolta anche lei */
+      card.addEventListener('touchmove', touchHold, { passive: false });
+      touchSend(card, 'dragstart', x, y);
+      raf = requestAnimationFrame(scroll);
+    }
+    function move(e) {
+      if (e.pointerId !== pid) return;
+      if (!taken && Math.hypot(e.clientX - x, e.clientY - y) > TOUCH_SLOP) { end(); return; }
+      if (taken) { x = e.clientX; y = e.clientY; follow(); over(); }
+    }
+    function up(e) {
+      if (e.pointerId !== pid) return;
+      if (taken) {
+        x = e.clientX; y = e.clientY;
+        if (over() && here) touchSend(here, 'drop', x, y); /* come il browser: drop solo dove l'ultimo dragover è stato fermato */
+        touchSend(alive(), 'dragend', x, y);
+        /* il clic che il browser manda dopo il dito alzato non apre la scheda appena lasciata; se non lo manda, il clic dopo una nuova pressione resta un clic */
+        addEventListener('click', stopClick, true);
+        addEventListener('pointerdown', unstop, { capture: true, once: true });
+        setTimeout(unstop, 400);
+      }
+      end();
+    }
+    function cancel(e) { if (e.pointerId !== pid) return; if (taken) touchSend(alive(), 'dragend', x, y); end(); }
+    /* presa la scheda, il dito non apre il menu del browser né seleziona il testo; il drag vero del browser non parte */
+    function block(e) { if (e.type === 'dragstart' ? e.isTrusted : taken) e.preventDefault(); }
+    function unstop() { removeEventListener('click', stopClick, true); }
+    function stopClick(e) { e.preventDefault(); e.stopPropagation(); unstop(); }
+    var timer = setTimeout(take, TOUCH_WAIT);
+    touchNow = { lanes: lanes, end: end };
+    var listen = [['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['contextmenu', block], ['dragstart', block], ['selectstart', block]];
+    function end() {
+      touchHeld = false;
+      card.style.removeProperty('-webkit-user-drag');
+      card.removeEventListener('touchmove', touchHold);
+      clearTimeout(timer); cancelAnimationFrame(raf);
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      listen.forEach(function (l) { removeEventListener(l[0], l[1], true); });
+      touchBusy = false; touchNow = null;
+    }
+    listen.forEach(function (l) { addEventListener(l[0], l[1], { capture: true, passive: false }); });
+  }
+  /* la lavagna ascolta il dito dal suo primo disegno: Chromium decide quando il dito si posa se i suoi touchmove si possono fermare, e lo sono solo se chi sta sotto ha già chi li ascolta senza passive */
+  function useTouchDrag(ref, key, side) {
+    var held = useRef(null);
+    /* il touchmove senza passive solo da quando la lavagna ha schede che si trascinano: una board in sola lettura lascia scorrere il dito senza aspettare la pagina (revisione del lotto 0536, R2) */
+    useEffect(function () {
+      var el = ref.current; if (!el || held.current === el || !el.querySelector('.zr-card[draggable="true"]')) return;
+      held.current = el; el.addEventListener('touchmove', touchHold, { passive: false });
+    });
+    useEffect(function () {
+      var el = ref.current; if (!el) return;
+      function down(e) { if (/touch|pen/.test(e.pointerType)) touchPress(e, el, key, side); }
+      el.addEventListener('pointerdown', down, true);
+      return function () {
+        el.removeEventListener('pointerdown', down, true); el.removeEventListener('touchmove', touchHold, { passive: false }); held.current = null;
+        if (touchNow && touchNow.lanes === el) touchNow.end(); /* smontata mentre il dito tiene una scheda (una navigazione): la copia, gli ascolti e lo scorrimento finiscono con lei (R3) */
+      };
+    }, []);
+  }
   function KanbanColumn(p) {
     var count = p.count != null ? p.count : React.Children.count(p.children);
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
@@ -954,6 +1078,7 @@
     var pd = useState({}), busy = pd[0], setBusy = pd[1], pend = useRef({});
     var ld = useState(null), lift = ld[0], setLift = ld[1], liftRef = useRef(null); /* la lista presa: { i, to, dx, rows, pid | kb } */
     var lanes = useRef(null), edge = useRef(null), refocus = useRef(null), lastJ = useRef(null), live = useRef(true), seq = useRef(100);
+    useTouchDrag(lanes, 'id', false); /* le schede anche col dito (richiesta 294): di lato la lavagna la scorre la board, dal dragover, come col mouse */
     var pl = useState(null), busyList = pl[0], pendList = useRef(null); /* la lista spostata che aspetta il modulo: { id, to } */
     var dragRef = useRef(null), held = useRef(false), moved = useRef(false), lost = useRef(false); /* la scheda trascinata resta dov'è finché il trascinamento non finisce, anche se il modulo la sposta */
     var keysId = useId('zr-listkeys');
@@ -2422,8 +2547,13 @@
   var DATATABLE_TEXTS = { it: DATATABLE_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina (richiesta 205) */
     en: { selected: '{n} selected', selectedOne: '{n} selected', deselect: 'Deselect', selectAll: 'Select all', selectRow: 'Select row', selectRowName: 'Select {name}', range: '{from}–{to} of {total}', prev: 'Previous page', next: 'Next page', emptyTitle: 'No results', emptyText: 'Try changing the filters.', sortBy: 'Sort by', sortNone: 'Original order', ascending: '{col}, ascending', descending: '{col}, descending', more: 'Show more', openRow: 'Press Enter to open' },
     es: { selected: '{n} seleccionados', selectedOne: '{n} seleccionado', deselect: 'Deseleccionar', selectAll: 'Seleccionar todos', selectRow: 'Seleccionar fila', selectRowName: 'Seleccionar {name}', range: '{from}–{to} de {total}', prev: 'Página anterior', next: 'Página siguiente', emptyTitle: 'Sin resultados', emptyText: 'Prueba a cambiar los filtros.', sortBy: 'Ordenar por', sortNone: 'Orden inicial', ascending: '{col}, ascendente', descending: '{col}, descendente', more: 'Mostrar más', openRow: 'Pulsa Intro para abrir' } };
+  /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
+  var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
+  /* vero quando l'evento nasce da un controllo dentro la riga, o da fuori dalla riga nella pagina (un portale) */
+  function fuoriDallaRiga(e) { var t = e.target, tr = e.currentTarget, c = t && t.closest ? t.closest(ROW_CONTROLS) : null; return !t || !tr.contains(t) || !!(c && c !== tr && tr.contains(c)); }
   function DataTable(p) {
     var cols = p.columns || [], rows = p.rows || [], tid = useId('tbl');
+    var pressoDaControllo = useRef(false); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     var L = useCompLabels(DATATABLE_TEXTS, p.labels);
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
@@ -2476,9 +2606,10 @@
           h('tbody', null, shown.length ? shown.map(function (r, i) {
             var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
-            /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic su un controllo dentro la riga sale alla riga come prima del lotto (chi non deve aprirla ferma il suo clic: un pulsante senza onClick suo che apriva la riga la apre ancora, revisione del lotto 0534, N1); la riga col fuoco dice che Invio la apre (R3) */
+            /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */
             return h('tr', { key: id, className: cx(on && 'is-selected', p.onRowClick && 'is-clickable'), tabIndex: p.onRowClick ? 0 : undefined, 'aria-describedby': p.onRowClick ? tid + '-o' : undefined,
-              onClick: p.onRowClick ? function () { p.onRowClick(r); } : undefined,
+              onMouseDown: p.onRowClick ? function (e) { pressoDaControllo.current = fuoriDallaRiga(e); } : undefined,
+              onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first') }, c.render ? c.render(r) : r[c.key]); }));
@@ -2576,7 +2707,21 @@
 
   /* ---------- Charts ---------- */
   function niceMax(v) { if (v <= 0) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i]) return st[i] * e; return 10 * e; }
-  function compact(v) { return Math.abs(v) >= 1000 ? NF.format(Math.round(v / 100) / 10) + 'k' : NF.format(v); }
+  /* il passo delle tacche quando l'asse scende sotto zero (richiesta 335): 1, 2, 2,5, 5 per una potenza di 10 */
+  function niceStep(v) { if (!(v > 0)) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 2, 2.5, 5, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i] + 1e-9) return st[i] * e; return 10 * e; }
+  /* le tacche dell'asse Y: da 0 al massimo in quarti, come sempre; con un valore sotto zero (richiesta 335) da un valore tondo
+     sotto il minimo a uno sopra il massimo, a passo tondo, con lo 0 fra le tacche */
+  function yScale(vals, m) {
+    var hi = Math.max.apply(null, vals.concat([1])), lo = Math.min.apply(null, vals.concat([0]));
+    if (lo >= 0) { var max = niceMax(hi); return { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }; }
+    var top = Math.max.apply(null, vals.concat([0])), span = top - lo;
+    var giri = function (st) { return Math.ceil(top / st - 1e-9) - Math.floor(lo / st + 1e-9); };
+    m = m || 6; var step = niceStep(span / m); while (giri(step) > m) step = niceStep(step * 1.01); /* il passo tondo più fitto che sta in m intervalli: un millesimo sotto zero non prende un terzo del grafico */
+    var a = Math.floor(lo / step + 1e-9), b = Math.max(Math.ceil(top / step - 1e-9), a + 1), ticks = [];
+    for (var i = a; i <= b; i++) ticks.push(+(i * step).toPrecision(12) || 0);
+    return { lo: ticks[0], hi: ticks[ticks.length - 1], ticks: ticks };
+  }
+  function compact(v) { return Math.abs(v) >= 1000 ? NF.format(Math.sign(v) * Math.round(Math.abs(v) / 100) / 10) + 'k' : NF.format(v); } /* −1.650 come 1.650: «−1,7k», non «−1,6k» (richiesta 335) */
   function useWidth() {
     var ref = useRef(null), st = useState(560);
     useEffect(function () {
@@ -2600,9 +2745,10 @@
 
   var PAD = { l: 44, r: 12, t: 12, b: 28 };
   function Axes(p) {
-    var ticks = [0, .25, .5, .75, 1];
+    var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     return h('g', null,
-      ticks.map(function (t) { var y = PAD.t + p.ih * (1 - t); return h('g', { key: t }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(p.max * t))); }),
+      sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); }),
+      sc.lo < 0 ? h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
       p.labels.map(function (l, i) { return (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis' }, l); }));
   }
 
@@ -2611,30 +2757,37 @@
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data); }, [1])));
     var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+    var sc = yScale(series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []), Math.max(2, Math.min(6, Math.floor(ih / 28)))); /* al più 6 intervalli, e almeno 28 px fra due tacche */
     var xAt = function (i) { return PAD.l + (labels.length > 1 ? iw * i / (labels.length - 1) : iw / 2); };
-    var yAt = function (v) { return PAD.t + ih * (1 - v / max); };
+    var yAt = function (v) { return PAD.t + ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+    var base = yAt(Math.max(sc.lo, 0)); /* l'area si chiude sullo zero, o sul fondo se l'asse parte da zero */
     var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 64)));
     function move(e) {
       var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
       var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - PAD.l) / iw * (labels.length - 1))));
-      setTip({ i: i, x: Math.min(xAt(i) + 12, W - 170), y: 8, title: labels[i], rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: fmt(s.data[i]) }; }) });
+      setTip({ i: i, x: Math.min(xAt(i) + 12, W - 170), y: 8, title: labels[i], rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) });
     }
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, max: max, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, every: every }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: PAD.t, y2: PAD.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;
             var step = s.step !== undefined ? s.step : p.step; /* a gradino: orizzontale fino al punto dopo, poi il salto */
-            var d = s.data.map(function (v, i) { return !i ? 'M' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1) : step ? 'H' + xAt(i).toFixed(1) + ' V' + yAt(v).toFixed(1) : 'L' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1); }).join(' ');
+            /* un valore null (o che manca) interrompe la linea: il tratto dopo riparte con M, non scende a zero (richiesta 335) */
+            var tratti = [], cur = null;
+            s.data.forEach(function (v, i) { if (v == null) { cur = null; return; } if (!cur) tratti.push(cur = []); cur.push(i); });
+            var dOf = function (t) { return t.map(function (i, j) { var v = s.data[i]; return !j ? 'M' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1) : step ? 'H' + xAt(i).toFixed(1) + ' V' + yAt(v).toFixed(1) : 'L' + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1); }).join(' '); };
+            var d = tratti.map(dOf).join(' ');
+            var tv = tip ? s.data[tip.i] : null;
             return h('g', { key: s.name },
-              p.area && k === 0 ? h('path', { d: d + ' L' + xAt(s.data.length - 1) + ' ' + (PAD.t + ih) + ' L' + xAt(0) + ' ' + (PAD.t + ih) + 'Z', className: 'zr-area zr-fill-chart-' + c }) : null,
+              p.area && k === 0 && tratti.length ? h('path', { d: tratti.map(function (t) { return dOf(t) + ' L' + xAt(t[t.length - 1]) + ' ' + base + ' L' + xAt(t[0]) + ' ' + base + 'Z'; }).join(' '), className: 'zr-area zr-fill-chart-' + c }) : null,
               h('path', { d: d, className: cx('zr-line', 'zr-stroke-chart-' + c, s.dashed && 'is-dashed') }),
-              tip ? h('circle', { cx: xAt(tip.i), cy: yAt(s.data[tip.i]), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
+              tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
+              tip && tv != null ? h('circle', { cx: xAt(tip.i), cy: yAt(tv), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
           })),
         h(ChartTooltip, { data: tip })));
   }
@@ -2646,7 +2799,7 @@
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data); }, [1])));
+    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, [1])));
     var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
     var band = iw / labels.length, gw = Math.min(band * 0.7, series.length * 28), bw = (gw - (series.length - 1) * 2) / series.length;
     var xAt = function (i) { return PAD.l + band * i + band / 2; };
@@ -2655,13 +2808,13 @@
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, max: max, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }, fmt: fmt, labels: labels, xAt: xAt, every: every }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
-              onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: fmt(s.data[i]) }; }) }); } },
+              onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) }); } },
               h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih, fill: 'transparent' }),
-              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1) }); }));
+              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1) }); }));
           })),
         h(ChartTooltip, { data: tip })));
   }
@@ -2833,7 +2986,8 @@
     var pd = useState({}), busy = pd[0], setBusy = pd[1], pend = useRef({});
     var lv = useState(''), said = lv[0], setSaid = lv[1];
     var pm = useState(false), plMenu = pm[0], plBtn = useRef(null);
-    var root = useRef(null), refocus = useRef(null), lastStages = useRef(null), live = useRef(true);
+    var root = useRef(null), refocus = useRef(null), lastStages = useRef(null), live = useRef(true), lanes = useRef(null);
+    useTouchDrag(lanes, 'data-deal-id', true); /* le carte anche col dito (richiesta 293) */
     var adj = useRef({ open: 0, weighted: 0 }), lastTotals = useRef(undefined);
     var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline' }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
@@ -2925,11 +3079,12 @@
       plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
-      h('div', { className: 'zr-lanes' }, stages.map(function (s) {
+      h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
         var k = kindOf(s), sum = sumOf(s), wsum = weightOf(s);
         var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
         return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, count: s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
           onDragOver: function (e) { e.preventDefault(); if (over !== s.id) setOver(s.id); },
+          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
           onDrop: function (e) { e.preventDefault(); if (drag) move(drag, s.id); setDrag(null); setOver(null); },
           composer: h('div', { className: 'zr-col-sums' },
             sum != null ? h('div', { className: 'zr-col-sum' }, h('span', null, L.total), h('strong', null, money(sum))) : null,

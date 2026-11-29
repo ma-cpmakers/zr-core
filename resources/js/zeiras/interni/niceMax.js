@@ -31,9 +31,10 @@ import { useEffect } from './useEffect';
   }
   var PAD = { l: 44, r: 12, t: 12, b: 28 };
   function Axes(p) {
-    var ticks = [0, .25, .5, .75, 1];
+    var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     return h('g', null,
-      ticks.map(function (t) { var y = PAD.t + p.ih * (1 - t); return h('g', { key: t }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(p.max * t))); }),
+      sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); }),
+      sc.lo < 0 ? h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
       p.labels.map(function (l, i) { return (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis' }, l); }));
   }
 

@@ -236,7 +236,7 @@ const DEGLI_AVVISI = 'Zeiras is not responding';
 const DEI_RIMEDI = 'calc(var(--z-dialog) + 2)';
 /** Ciò che nel codice costruito c'è solo nei rimedi della sola tastiera (dalla `v3.8.0`): l'ordine di due fermate del Tab. */
 const DELLA_TASTIERA = 'compareDocumentPosition';
-/** Il pezzo del trascinamento col dito (dalla v4.35.2, richiesta 293): la classe della copia della carta che segue il dito. */
+/** Il pezzo del trascinamento col dito (dalla v4.35.2 alla v5.13.0, richiesta 293): la classe della copia della carta che segue il dito. */
 const DEL_TOCCO = 'zr-tocco-ombra';
 /** Ciò che nel codice costruito c'è solo nella barra minima di chi non ha i dati della cornice (sprint 68 · T1). */
 const DELLA_BARRA = 'var(--topbar-height)';
@@ -367,6 +367,7 @@ let diSempre: Costruito;
 let ingressoPerLeApp: Costruito;
 let ingressoDiSempre: Costruito;
 let ingressoDelleFrasi: Costruito;
+let ingressoDellAspetto: Costruito;
 let dalBundle: Costruito;
 let dalModulo: Costruito;
 let conIDatiDiEsempio: Costruito;
@@ -426,6 +427,7 @@ beforeAll(async () => {
     ingressoPerLeApp = await ingresso('resources/js/app.ts');
     ingressoDiSempre = await ingresso('resources/js/index.ts');
     ingressoDelleFrasi = await ingresso('resources/js/frasi.ts');
+    ingressoDellAspetto = await ingresso('resources/js/aspetto.tsx');
     dalBundle = await appCheImporta(DAL_BUNDLE);
     dalModulo = await appCheImporta(DAL_MODULO);
     // Sprint 71 · T1.1 (voce #2433): la cornice nell'ingresso e una pagina a richiesta con MentionField, preso dal suo modulo o
@@ -705,18 +707,18 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(costruita().fileDelleFrasi.map((nome) => nome.replace(/-[\w-]{8,}\.json$/, '-<impronta>.json'))).toStrictEqual(['assets/en-<impronta>.json', 'assets/es-<impronta>.json', 'assets/it-<impronta>.json']);
     });
 
-    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri sei sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0) e il trascinamento col dito (dalla v4.35.2)', (_nome, costruita) => {
+    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri cinque sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0) e i rimedi della sola tastiera (dalla v3.8.0); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
         const lingueDeiPezzi = costruita().aRichiesta.map((pezzo) => Object.entries(FRASI).flatMap(([lingua, frase]) => (pezzo.includes(frase) ? [lingua] : [])));
 
-        expect(lingueDeiPezzi.sort()).toStrictEqual([[], [], [], [], [], [], ['en'], ['es'], ['it']]);
-        expect(costruita().pezzi).toHaveLength(6);
+        expect(lingueDeiPezzi.sort()).toStrictEqual([[], [], [], [], [], ['en'], ['es'], ['it']]);
+        expect(costruita().pezzi).toHaveLength(5);
     });
 
     // Sprint 33 · T1.2 (voce #1915). Che il pezzo si chieda all'apertura della campanella, e non al montaggio, lo provano i casi
     // della cornice (`cornice.test.tsx`).
     it.each(app)('«%s»: ciò che compone la riga di una notifica non sta nel JS d\'ingresso ma in un pezzo a richiesta solo, che non è quello dei rimedi (sprint 33 · T1.2)', (_nome, costruita) => {
         expect(volte(costruita().js, DELLA_CAMPANELLA)).toBe(0);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, true], [true, false]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, true], [true, false]]);
     });
 
     // Sprint 42 · T2.1 (voce #2054). Che il pezzo si chieda al primo fuoco nel campo, o alla prima parola, e non al montaggio, lo
@@ -749,7 +751,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     // Sprint 33 · T2.4 (voce #1890): il taglio del nome di chi ha fatto (`Intl.Segmenter`) sta nel pezzo della campanella.
     it.each(app)('«%s»: il taglio del nome di chi ha fatto non sta nel JS d\'ingresso ma nel pezzo della campanella (sprint 33 · T2.4)', (_nome, costruita) => {
         expect(volte(costruita().js, 'Segmenter')).toBe(0);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [true, true]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [true, true]]);
     });
 
     // Sprint 74 · T1.6 (voce 2548): il giorno e l'ora di una notifica (`weekday` è un'opzione che solo quel formattatore usa) li
@@ -961,7 +963,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(gzip(campanella)).toBeLessThanOrEqual(2_949);
     });
 
-    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.085 byte, il tetto della v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte (2.060 senza; 2.337 dalla v5.6.0, 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363)', () => {
+    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.234 byte, il tetto della v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable (2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382)', () => {
         const [rimedi = ''] = soloCornice.aRichiesta.filter((pezzo) => pezzo.includes(DEI_RIMEDI));
 
         expect(rimedi).not.toBe('');
@@ -1000,8 +1002,11 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // 363, sì di zr-pm-a0 del 25/11, da zr-superadmin): il `Dialog` descritto dalla sua `description` e il resto della pagina
         // `inert` finché è aperto: 2.317 misurati, tetto alla misura più 20; si toglie con la 363. v5.12.0 (voce 4112, lotto
         // 0534): la `DealCard` lo fa da sé e il rimedio è tolto, coi suoi testi: 1.637 misurati senza la 363, 2.040 con; e a dialogo aperto
-        // è inerte anche un comando con `aria-live` (zr-superadmin, 27/11): 2.065 misurati, tetto alla misura più 20.
-        expect(gzip(rimedi)).toBeLessThanOrEqual(2_085);
+        // è inerte anche un comando con `aria-live` (zr-superadmin, 27/11): 2.065 misurati, tetto alla misura più 20. v5.16.0 (voce
+        // 4164, lotto 0536): le carte e le schede col dito le porta il design system, e ciò che chiedeva il pezzo del tocco e gli
+        // passava il dito è tolto; e la riga della DataTable si apre anche con Spazio, col suo testo nelle tre lingue (richiesta
+        // 382, Decisione 30366): 2.214 misurati, tetto alla misura più 20.
+        expect(gzip(rimedi)).toBeLessThanOrEqual(2_234);
     });
 
     it('il pezzo dei rimedi della sola tastiera pesa, con gzip, al più 1.576 byte, la misura della v4.18.0 più 20; prima 2.000 byte: la misura della v3.10.0 più 20, con Esc nella ricerca e nel cassetto, il cassetto che trattiene il fuoco, i menu della barra che si chiudono quando il fuoco esce Home e Fine nei menu della barra le linguette del pannello delle notifiche con le frecce e l\'opzione attiva della ricerca in vista, e i rilievi della revisione (1.967 prima, 1.201 nella v3.8.0, 1.321 con la sola riga 6, 1.438 nella v3.8.1; 2.000 dalla v3.14.1 con Ctrl+K fermo sotto un dialogo o un pannello a tutta pagina)', () => {
@@ -1027,12 +1032,11 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     // v4.36.1 (R2 della revisione della v4.36.0, sì di zr-pm-74 del 17/11): `dragenter` e `dragleave` quando il dito passa altrove,
     // 1.563 misurati, più 20; v5.0.1 (richiesta 299, regola di zr-pm-74 del 18/11): il segno della lavagna quando il puntatore ne
     // esce, 1.658 misurati, più 20.
-    it('il pezzo del trascinamento col dito pesa, con gzip, al più 1.678 byte, la misura della v5.0.1 più 20, e non sta nel JS d\'ingresso né nel pezzo dei rimedi (richiesta 293)', () => {
-        const delTocco = soloCornice.pezzi.filter((pezzo) => pezzo.includes(DEL_TOCCO));
-
+    // v5.14.0 (voce 4164, lotto 0536): le carte e le schede col dito le porta il design system (richieste 293, 294 e 299), e il pezzo
+    // del tocco è uscito: nessun pezzo lo porta, e la cornice non lo chiede più.
+    it('il pezzo del trascinamento col dito non c\'è più: lo fa il design system dalla v5.14.0 (richieste 293, 294 e 299, voce 4164)', () => {
         expect(volte(soloCornice.js, DEL_TOCCO)).toBe(0);
-        expect(delTocco.map((pezzo) => pezzo.includes(DEI_RIMEDI))).toStrictEqual([false]);
-        expect(gzip(delTocco[0] ?? '')).toBeLessThanOrEqual(1_678);
+        expect(soloCornice.pezzi.filter((pezzo) => pezzo.includes(DEL_TOCCO))).toStrictEqual([]);
     });
 
     // Sprint 33 · T1.1 (voce #1915). Chi mostra le notifiche in una pagina sua ha titoli e righe subito, senza aspettare niente:
@@ -1054,6 +1058,33 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // non da `servizi.ts`, che porterebbe qui il pezzo della ricerca: l'ingresso delle frasi non ha pezzi a richiesta.
         expect(ingressoDelleFrasi.pezzi).toStrictEqual([]);
         expect(Object.values(FRASI).filter((frase) => !ingressoDelleFrasi.js.includes(frase))).toStrictEqual([]);
+    });
+});
+
+// Voce #4225 (richiesta 342, A6): l'aspetto delle pagine pubbliche è un ingresso a parte, `resources/js/aspetto`, come le frasi:
+// i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto di sempre.
+// Il suo tetto, con gzip, è la misura più 20: 2.647 byte, coi colori e le ombre dei due temi (resources/aspetto/temi.json).
+const PER_L_ASPETTO = ['PaginaPubblica', 'aspettoPubblico', 'rapportoDiContrasto'];
+/** Ciò che nel codice costruito c'è solo nel pezzo dell'aspetto: l'errore di un colore che non è nella forma giusta. */
+const DELL_ASPETTO = 'si scrive #rrggbb';
+const TETTO_DELL_ASPETTO = 2_667;
+
+describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/aspetto` (voce 4225, A6)', () => {
+    it.each([
+        ['l\'ingresso per le app', () => ingressoPerLeApp],
+        ['l\'ingresso di sempre', () => ingressoDiSempre],
+        ['l\'app che prende solo la cornice', () => soloCornice],
+        ['l\'app dall\'ingresso di sempre', () => diSempre],
+    ])('%s non lo esporta e non lo porta', (_nome, costruito) => {
+        expect(PER_L_ASPETTO.filter((nome) => costruito().esporta.includes(nome))).toStrictEqual([]);
+        expect([costruito().js, ...costruito().aRichiesta].filter((testo) => testo.includes(DELL_ASPETTO))).toStrictEqual([]);
+    });
+
+    it(`esporta le tre funzioni e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DELL_ASPETTO} byte`, () => {
+        expect(ingressoDellAspetto.esporta).toStrictEqual(PER_L_ASPETTO);
+        expect(ingressoDellAspetto.pezzi).toStrictEqual([]);
+        expect(ingressoDellAspetto.js).toContain(DELL_ASPETTO);
+        expect(gzip(ingressoDellAspetto.js)).toBeLessThanOrEqual(TETTO_DELL_ASPETTO);
     });
 });
 
