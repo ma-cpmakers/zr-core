@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it } from 'vitest';
@@ -77,10 +77,13 @@ it('anche sulle carte della DealPipeline, che le disegna da sé (richiesta 259)'
 });
 
 // La sentinella rovesciata: dalla v5.12.0 (voce 4112, lotto 0534, ds-1795313750-49a0) la DealCard lo fa da sé, e il rimedio è tolto:
-// in rimedi.ts nessun ascolto sugli importi, e i suoi testi (resources/lingue/rimedi) non ci sono più. Deve fallire se il rimedio
+// in rimedi.ts nessun ascolto sugli importi, e il suo testo non c'è più fra quelli dei rimedi (resources/lingue/rimedi, che dalla v5.16.0
+// porta il testo della riga della DataTable, richiesta 382). Deve fallire se il rimedio
 // torna accanto al design system che lo fa già (il trattino e il testo nascosto due volte). I file si leggono dalla radice del repo.
 it('il rimedio della 259 è tolto: rimedi.ts non tocca gli importi e i suoi testi non ci sono più, perché la DealCard lo fa da sé (v5.12.0, voce 4112)', () => {
     expect(readFileSync('resources/js/rimedi.ts', 'utf8')).not.toContain('zr-deal-amount');
-    expect(existsSync('resources/lingue/rimedi')).toBe(false);
+    for (const lingua of ['it', 'en', 'es']) {
+        expect(readFileSync(`resources/lingue/rimedi/${lingua}.json`, 'utf8')).not.toContain('noAmount');
+    }
     expect(readFileSync('resources/zeiras/bundle.js', 'utf8')).toContain('amountMissingLabel');
 });
