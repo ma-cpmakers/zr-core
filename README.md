@@ -786,7 +786,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.32.3` | Project non è più in arrivo per chi non ha una sessione (#4692, zr-pm-a6 il 4/12): project.zeiras.com è aperto a tutti dal 4/12/2026, e nel registro Project ha `in_arrivo: false`, come il CRM dalla `v1.16.0` e Finanze dalla `v4.29.0`. Cambia solo ciò che vede chi non ha una sessione (Registrati di zr-home): Project non è più «In arrivo». La cornice non cambia, perché `in_arrivo` non lo legge e Project non era «Presto» già dalla `v5.32.0`. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.32.4` | i campi spenti si vedono spenti (#4693, decisione 674136c8 di zr-pm-a6, da zr-board sulla scheda portata in Project). Un input, una select o una textarea del design system con `disabled`, o dentro un `fieldset` con `disabled` (l'assistenza in sola lettura, #3397), ha opacità .5 e il cursore not-allowed, come pulsanti, caselle e interruttori spenti; l'icona del campo anche. Un rimedio in `rimedi.css`, finché il design system non porta la richiesta 392; righe CS di `uat-cornice`. Un modulo che spegneva i campi a mano con una regola sua la può togliere. I tre eventi degli stati del CRM che il contratto ha dalla versione `9824c544` del backoffice (`com.zeiras.crm.stato.creato`, `.modificato` ed `.eliminato`) sono per le app e non arrivano alla campanella: la copia dei tipi di evento ne ha 217, 177 nell'elenco di quelli che non arrivano. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.32.5` | i chip spenti e gli input del modulo in un `fieldset` spento si vedono spenti (#4703, zr-pm-a6, casi di zr-board): un chip del `ToggleGroup` spento e non scelto ha lo sfondo `--surface-sunken` dei campi spenti (opacità e cursore li dava già il design system), uno scelto tiene `--pine` o `--pine-soft`; un input di testo senza `.zr-input` dentro un `fieldset` con `disabled` ha opacità .5 e cursore not-allowed, come i campi della `v5.32.4`. Caselle, radio, colori e il campo della ricerca non cambiano; una classe di utilità del modulo, fuori da `@layer zeiras`, vince comunque. Rimedi R8 e R9 in `rimedi.css`, righe CS.4-CS.6 di `uat-cornice`. **zr-board** può togliere la sua regola `.zr-toggle:disabled:not(.is-on)` da `resources/css/app.css`. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
-| `v5.33.0` | `InlineEdit` con l'etichetta che si vede e il valore in sola lettura, dal design system `ds-1796037354-fbcf` (lotto 0549, voce #4601, richiesta 388, da zr-project): con `showLabel` il `label` sta sopra il valore, come in `Field` (in modifica è la `label` del campo, in vista un clic sull'etichetta apre il campo); con `readOnly` il valore è testo e non un pulsante, allineato ai valori che si modificano accanto anche al tocco, con `format`, `view` e `actions`, e vuoto mostra `placeholder` o «—», che il lettore di schermo legge «valore non indicato» (testo `none`, in tre lingue); `readOnly` che arriva col campo aperto lo chiude senza salvare. Senza le due prop `InlineEdit` è come prima. **zr-project** mette `showLabel` e `readOnly` nella Scheda di progetto e nella Governance al posto delle classi interne `zr-field`, `zr-field-label`, `zr-field-msg`; per gli altri niente. Il JS d'ingresso della sola cornice non cambia. |
+| `v5.33.0` | `InlineEdit` con l'etichetta che si vede e il valore in sola lettura, dal design system `ds-1796037354-fbcf` (lotto 0549, voce #4601, richiesta 388, da zr-project): con `showLabel` il `label` sta sopra il valore, come in `Field` (in modifica è la `label` del campo, in vista un clic sull'etichetta apre il campo); con `readOnly` il valore è testo e non un pulsante, allineato ai valori che si modificano accanto anche al tocco, con `format`, `view` e `actions`, e vuoto mostra `placeholder` o «—», che il lettore di schermo legge «valore non indicato» (testo `none`, in tre lingue); `readOnly` che arriva col campo aperto lo chiude senza salvare. Senza le due prop `InlineEdit` è come prima. **zr-project** mette `showLabel` e `readOnly` nella Scheda di progetto e nella Governance al posto delle classi interne `zr-field`, `zr-field-label`, `zr-field-msg`; per gli altri niente. Con la stessa versione (voce #4554) `ingressoAmmesso(url)`, la regola di `Ingresso::ammesso` di zr-auth (v0.12.171) per il browser: vero solo per una pagina di zr-home; un modulo che a un 401 JSON segue il campo `ingresso` lo controlla prima con questa funzione (README, «La pagina d'ingresso ammessa»). Il JS d'ingresso della sola cornice non cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3326,6 +3326,28 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
   almeno 44 px.
 - La pagina di prova è `campo-file.html` (`?lingua=es`, `?lingua=en`), e `scripts/uat-cornice.mjs --campo-file` la misura
   (righe CF.1-CF.5): la scelta, il trascinamento con l'anello, gli errori, «Togli» col fuoco, la larghezza di 390 px.
+
+## La pagina d'ingresso ammessa
+
+A una richiesta JSON senza sessione la guardia di zr-auth risponde 401 con il campo `ingresso`, la pagina di zr-home dove la persona
+entra. Dalla v0.12.171 zr-auth lo manda solo se è una pagina di zr-home (`Ingresso::ammesso`), e dalla `v5.33.0` (#4554) il
+pacchetto ha la stessa regola per il browser, `ingressoAmmesso(url)`: vero solo per un testo che comincia con l'indirizzo della
+voce `home` del registro (https, il nome senza distinzione fra maiuscole) seguito da una barra. Un altro sito, `http://`, un
+indirizzo relativo o che comincia con `//`, `javascript:`, l'indirizzo senza la barra o un valore che non è un testo danno
+`false`, e la funzione non lancia mai. Si prende dai due ingressi, e un'app che non la usa non la porta nella build:
+
+```ts
+import { ingressoAmmesso } from '../../vendor/zeiras/zr-core/resources/js/app';
+
+if (risposta.status === 401 && ingressoAmmesso(corpo.ingresso)) window.location.assign(corpo.ingresso);
+else window.location.reload();
+```
+
+- **La cornice non segue `ingresso`**: a un 401 ricarica la pagina (dalla `v5.30.0`), e la guardia del modulo decide dove
+  portarla col suo 302. Un modulo che segue da sé il campo lo controlla prima con `ingressoAmmesso`, e se non è ammesso
+  ricarica la pagina: un indirizzo di un altro sito non si segue mai.
+- **Il confronto è sul testo**, come in zr-auth, e non sulle parti di un URL: dove due lettori di un indirizzo non sono
+  d'accordo (un utente prima della `@`, una barra rovesciata) non passa.
 
 ## L'aspetto delle pagine pubbliche
 
