@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bundleIntero, coiCssDelPacchetto, coiFontDelPacchetto, dividiIlCss, leggi, moduli, ORDINE_DEGLI_STRATI, STILI_A_PARTE } from '../../../scripts/componenti-genera.mjs';
@@ -31,7 +31,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -57,6 +57,15 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             AssistantNav: expect.arrayContaining(['zr-asst', 'zr-asst-dot', 'zr-asst-bubble']),
             AssistantPanel: expect.arrayContaining(['zr-amsg', 'zr-typing']),
             AssistantSession: expect.arrayContaining(['zr-ases']),
+            // Dalla `v5.34.0` (voce #4562).
+            DateField: expect.arrayContaining(['zr-datefield-box', 'zr-datefield-pop']),
+            RichTextField: expect.arrayContaining(['zr-rte', 'zr-rte-bar']),
+            Calendar: expect.arrayContaining(['zr-cal', 'zr-cal-grid']),
+            AgendaGrid: expect.arrayContaining(['zr-agenda', 'zr-agenda-grid']),
+            ReorderList: expect.arrayContaining(['zr-reorder', 'zr-reorder-item']),
+            AppointmentItem: expect.arrayContaining(['zr-appt', 'zr-appt-date']),
+            ColorPicker: expect.arrayContaining(['zr-color-picker', 'zr-card-color-picker']),
+            InlineEdit: expect.arrayContaining(['zr-inline-edit-view', 'zr-inline-edit-row']),
         });
         expect(divisi.proprie.AddressField).not.toContain('zr-mention-x');
         expect(divisi.proprie.MentionField).not.toContain('zr-avatar');
@@ -89,7 +98,12 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dalla `v4.30.0` (voce #3511) ogni modulo: solo quei due importano un CSS. Dalla `v5.6.0` (voce 4088) anche gli assistenti, ognuno
         // coi blocchi di cui usa le classi; l'AppShell nessuno: riconosce la riga di una voce da `data-asst`, non dalla classe.
         const conIlCss = Object.entries(moduli(letto, divisi)).filter(([, testo]) => /^import '.*\.css';$/m.test(testo)).map(([nome]) => nome);
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AiLabel.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'MentionField.js', 'interni/assistantName.js']);
+        // Dalla `v5.34.0` (voce #4562) gli otto componenti a parte e CardColorPicker (le classi di ColorPicker); DateField sta in
+        // `interni/DATE_FIELD_TEXTS.js`, che importa anche gli stili del Calendar che apre. La FilterBar no: le sue regole stavano
+        // sotto il commento di ReorderList, e restano in zeiras.css.
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'InlineEdit.js', 'MentionField.js', 'ReorderList.js', 'RichTextField.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js']);
+        expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
+        expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
         // Senza le classi di MentionField nel suo codice, AddressField non importa i suoi stili.
         const senzaMention = moduli(leggi(bundleJs.replaceAll('zr-mention-', 'zr-nessuno-')), divisi)['AddressField.js'];
@@ -695,5 +709,57 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         // La barra resta sopra il cassetto: il suo strato è più alto di quello del cassetto (`--z-dialog` + 2).
         expect(blocco('.zr-assist-bar')).toContain('z-index: calc(var(--z-dialog) + 3);');
         expect(delDesignSystem).toContain('z-index: calc(var(--z-dialog) + 2); width: min(320px, 86vw);');
+    });
+});
+
+// Voce #4562 (v5.34.0, Decisione 30799 di zr-pm-a6): otto componenti che un modulo usa solo in alcune pagine escono dal CSS del
+// primo carico. Sotto i loro commenti il bundle ha anche regole d'altri: restano in zeiras.css, o vanno nel CSS del componente
+// di cui sono; e una regola che zeiras.css scavalca più avanti resta in zeiras.css, perché l'ordine del bundle non cambi.
+describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)', () => {
+    const OTTO = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit'] as const;
+    const divisi = dividiIlCss(bundleCss);
+    const zeiras = corpo(divisi.zeiras);
+    const usa = (testo: string, classe: string) => new RegExp(`(?<![\\w-])${classe}(?![\\w-])`).test(testo);
+
+    it('T1.1 in zeiras.css nessuna classe propria degli otto, e ognuno ha il suo CSS', () => {
+        for (const nome of OTTO) {
+            expect(divisi.proprie[nome]!.filter((classe) => usa(zeiras, `\\.${classe}`)), nome).toStrictEqual([]);
+            expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8')).toBe(divisi.stili[nome]);
+        }
+    });
+
+    it('T1.1 ogni modulo che usa una classe propria di un componente a parte ne importa il CSS', () => {
+        const mancano = [];
+        for (const percorso of ['resources/js/zeiras', 'resources/js/zeiras/interni'].flatMap((cartella) => readdirSync(delRepo(cartella)).filter((file) => file.endsWith('.js')).map((file) => `${cartella}/${file}`))) {
+            const testo = readFileSync(delRepo(percorso), 'utf8');
+            const codice = testo.split('\n').filter((riga) => !riga.startsWith('import ') && !riga.startsWith('//')).join('\n');
+            for (const nome of NOMI) {
+                if (divisi.proprie[nome]!.some((classe) => usa(codice, classe)) && !testo.includes(`/css/zeiras/${nome}.css';`)) mancano.push(`${percorso} → ${nome}`);
+            }
+        }
+
+        expect(mancano).toStrictEqual([]);
+    });
+
+    it('le regole d\'altri sotto i commenti degli otto restano in zeiras.css, o vanno nel CSS del loro componente', () => {
+        // Sotto ReorderList: la DataTable e la FilterBar. Sotto AgendaGrid: il RadioGroup per chi chiede meno movimento.
+        for (const regola of ['.zr-table-sortbar, .zr-table-selectall { display: none; }', '.zr-cell-person {', '.zr-filterbar {', '.zr-filter-items {', '@media (prefers-reduced-motion: reduce) { .zr-radio-dot::after']) {
+            expect(zeiras, regola).toContain(regola);
+        }
+        // Sotto RichTextField: il Calendar a 720 px, che va nel CSS del Calendar, dopo le sue regole.
+        const calendar = corpo(divisi.stili.Calendar!);
+        expect(calendar).toContain('  .zr-cal.is-month .zr-cal-cell { height: 56px; }');
+        expect(calendar.indexOf('.zr-cal.is-month .zr-cal-cell { height: 56px; }')).toBeGreaterThan(calendar.indexOf('.zr-cal {'));
+        expect(corpo(divisi.stili.RichTextField!)).not.toMatch(/\.zr-cal\b/);
+        expect(corpo(divisi.stili.ReorderList!)).not.toMatch(/\.zr-(?:filter|cell|table)/);
+        expect(corpo(divisi.stili.AgendaGrid!)).not.toMatch(/\.zr-radio/);
+    });
+
+    it('una regola che zeiras.css scavalca più avanti resta in zeiras.css, prima di chi la scavalca: le azioni di AppointmentItem', () => {
+        const azioni = zeiras.indexOf('.zr-appt-actions { display: flex;');
+        const alTocco = zeiras.indexOf('.zr-variant-actions, .zr-appt-actions, ');
+
+        expect([azioni > -1, alTocco > azioni]).toStrictEqual([true, true]);
+        expect(corpo(divisi.stili.AppointmentItem!)).not.toContain('.zr-appt-actions {');
     });
 });

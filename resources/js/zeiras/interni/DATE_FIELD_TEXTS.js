@@ -16,6 +16,8 @@ import { pad2 } from './pad2';
 import { localTodayIso } from './tOfIso';
 import { Calendar } from '../Calendar';
 import { DATE_FIELD_LABELS } from '../DATE_FIELD_LABELS';
+import '../../../css/zeiras/DateField.css';
+import '../../../css/zeiras/Calendar.css';
 
   var DATE_FIELD_TEXTS = { it: DATE_FIELD_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
     en: { open: 'Open the calendar', choose: 'Choose the date', today: 'Today', clear: 'Remove the date', done: 'Done', time: 'Time', from: 'From', to: 'To',

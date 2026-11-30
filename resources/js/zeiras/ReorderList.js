@@ -11,6 +11,7 @@ import { Button } from './Button';
 import { useEffect } from './interni/useEffect';
 import { useCompLabels } from './interni/useCompLabels';
 import { REORDER_LABELS } from './REORDER_LABELS';
+import '../../css/zeiras/ReorderList.css';
 
   var REORDER_TEXTS = { it: REORDER_LABELS,
     en: { up: 'Move up', down: 'Move down', moved: '{item}: position {n} of {total}' },

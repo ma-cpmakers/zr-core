@@ -13,6 +13,7 @@ import { useEffect } from './interni/useEffect';
 import { CALENDAR_LABELS } from './CALENDAR_LABELS';
 import { DAY_MS, addMonths, isoOfT } from './interni/DAY_MS';
 import { localTodayIso, tOfIso } from './interni/tOfIso';
+import '../../css/zeiras/Calendar.css';
 
   function Calendar(p) {
     var id = useId('cal');

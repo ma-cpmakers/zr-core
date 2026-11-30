@@ -646,6 +646,14 @@ describe('con zeiras.css gli stili di MentionField e AddressField arrivano col l
         expect(gzip(iDueConIlBundle.css) - gzip(iDueConZeirasCss.css)).toBeGreaterThanOrEqual(450);
     });
 
+    // Voce #4562 · T1.2 (v5.34.0): con gli stili di otto componenti a pagina fuori da zeiras.css il CSS d'ingresso scende ancora.
+    // Prima la differenza con bundle.css era di 2.984 byte (gli assistenti e i due campi), dopo è di 6.613: 3.629 in meno,
+    // misurati con le due build (24.768 → 21.139). Deve fallire se un blocco degli otto resta nel CSS d'ingresso.
+    it('il CSS d\'ingresso con zeiras.css pesa, con gzip -9, almeno 6.000 byte meno che con bundle.css (voce 4562 · T1.2)', () => {
+        expect(gzip(iDueConIlBundle.css) - gzip(iDueConZeirasCss.css)).toBeGreaterThanOrEqual(6_000);
+        expect(iDueConZeirasCss.css).not.toMatch(/\.zr-(?:datefield|rte|cal|agenda|reorder|color-picker|inline-edit-view)\b/);
+    });
+
     it.each([
         ['la cornice e i due campi a richiesta, con `bundle.css`', () => iDueConIlBundle],
         ['la cornice e i due campi a richiesta, con `zeiras.css`', () => iDueConZeirasCss],

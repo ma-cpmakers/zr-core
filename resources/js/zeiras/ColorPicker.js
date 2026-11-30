@@ -10,6 +10,7 @@ import { TONES } from './interni/TONES';
 import { useId } from './AppShell';
 import { COLOR_TEXTS } from './interni/COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/ColorPicker.css';
 
   function ColorPicker(p) {
     var id = useId('clr');

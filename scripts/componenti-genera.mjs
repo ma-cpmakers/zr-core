@@ -147,7 +147,12 @@ export function leggi(bundle) {
 // I componenti coi loro stili in resources/css/zeiras/<Nome>.css (dalla `v3.3.0`, sprint 75, voce 2570): il modulo che usa le loro
 // classi li importa, e un'app che li prende solo in una pagina a richiesta non li porta nel CSS del primo carico. Gli stili degli
 // altri restano in resources/css/zeiras.css (quelli dell'Alert anche: servono al Toast della cornice, #3055).
-export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession'];
+// Dalla `v5.34.0` (voce #4562, Decisione 30799 di zr-pm-a6) anche otto componenti che un modulo usa solo in alcune pagine: il CSS
+// del primo carico scende di circa 5 KB con gzip. I loro blocchi si dividono regola per regola (`REGOLA_PER_REGOLA`): sotto i loro
+// commenti il bundle ha anche regole d'altri. Quelli di prima restano interi, com'erano: i blocchi degli assistenti nominano più
+// componenti, e le loro regole stanno insieme.
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit'];
+export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
 
@@ -228,7 +233,9 @@ export function bundleIntero(css) {
 export function dividiIlCss(css) {
     const righe = coiCssDelPacchetto(css).split('\n');
     const tolte = new Set();
-    const blocchi = {};
+    // Le righe di ogni componente, per indice: quelle sotto il suo commento e quelle che vi stanno sotto un altro (voce #4562).
+    const indici = Object.fromEntries(STILI_A_PARTE.map((nome) => [nome, []]));
+    const regioni = {};
     for (const nome of STILI_A_PARTE) {
         const inizi = righe.flatMap((riga, indice) => (INIZIO_DEGLI_STILI(nome).test(riga) ? [indice] : []));
         vuole(inizi.length === 1, `il commento «/* ${nome} …», che segna gli stili di ${nome} in bundle.css, c'è ${inizi.length} volte`);
@@ -236,12 +243,70 @@ export function dividiIlCss(css) {
         const seguente = righe.findIndex((riga, indice) => indice > inizio && riga.startsWith('/* '));
         let fine = seguente === -1 ? righe.length : seguente;
         while (fine > inizio + 1 && righe[fine - 1].trim() === '') fine -= 1;
-        for (let indice = inizio; indice < fine; indice += 1) tolte.add(indice);
+        regioni[nome] = [inizio, fine];
+    }
+    // Voce #4562: sotto il commento di un componente il bundle mette a volte le regole d'altri (sotto ReorderList quelle della
+    // FilterBar e della DataTable, sotto RichTextField il Calendar a 720 px, sotto AgendaGrid il RadioGroup per chi chiede meno
+    // movimento). Una regola — una riga, o un `@media` su più righe — è del componente del commento se nomina una classe coi suoi
+    // prefissi (quelli della prima regola sotto il commento: `zr-reorder`, `zr-input` e `zr-datefield`…); se no è di un altro
+    // componente a parte di cui nomina i prefissi, e va nel suo CSS; se no, se tutti i suoi prefissi li usano anche regole fuori
+    // dai componenti a parte, resta in zeiras.css, al suo posto; se no resta nel componente del commento, come prima. Una regola
+    // senza classi (`@keyframes`) resta nel componente del commento.
+    const prefissiDi = (testo) => new Set(classiIn([testo]).map((classe) => /^zr-[a-z]+/.exec(classe)?.[0]).filter(Boolean));
+    const prefissi = Object.fromEntries(STILI_A_PARTE.map((nome) => {
+        const [inizio, fine] = regioni[nome];
+        const prima = righe.slice(inizio + 1, fine).find((riga) => classiIn([riga]).length > 0);
+
+        return [nome, prefissiDi(prima ?? '')];
+    }));
+    // I prefissi delle righe che non stanno sotto il commento di nessun componente a parte: una regola fatta solo di quelli è d'altri.
+    const dentro = new Set(STILI_A_PARTE.flatMap((nome) => Array.from({ length: regioni[nome][1] - regioni[nome][0] }, (_vuoto, passo) => regioni[nome][0] + passo)));
+    const diFuori = prefissiDi(righe.filter((_riga, indice) => !dentro.has(indice)).join('\n'));
+    const fuori = righe.flatMap((riga, indice) => (dentro.has(indice) ? [] : [[indice, new Set(classiIn([riga]))]]));
+    for (const nome of STILI_A_PARTE) {
+        const [inizio, fine] = regioni[nome];
+        indici[nome].push(inizio);
+        if (!REGOLA_PER_REGOLA.includes(nome)) {
+            for (let indice = inizio + 1; indice < fine; indice += 1) indici[nome].push(indice);
+            continue;
+        }
+        for (let indice = inizio + 1; indice < fine;) {
+            let ultima = indice;
+            let profondita = (righe[indice].match(/\{/g) ?? []).length - (righe[indice].match(/\}/g) ?? []).length;
+            while (profondita > 0 && ultima + 1 < fine) {
+                ultima += 1;
+                profondita += (righe[ultima].match(/\{/g) ?? []).length - (righe[ultima].match(/\}/g) ?? []).length;
+            }
+            const regola = righe.slice(indice, ultima + 1);
+            const suoi = prefissiDi(regola.join('\n'));
+            // Una classe della regola che una regola di zeiras.css nomina più avanti, e mai prima del commento (le azioni di
+            // AppointmentItem nel `row-gap` al tocco della densità): nel CSS a parte, che arriva dopo, la regola vincerebbe su
+            // quella che nel bundle la segue. Resta in zeiras.css, al suo posto.
+            const scavalca = classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
+                && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
+            if (scavalca) {
+                indice = ultima + 1;
+                continue;
+            }
+            const di = suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
+                ? nome
+                : STILI_A_PARTE.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
+                    ?? ([...suoi].every((prefisso) => diFuori.has(prefisso)) ? undefined : nome);
+            if (di !== undefined) for (let questa = indice; questa <= ultima; questa += 1) indici[di].push(questa);
+            indice = ultima + 1;
+        }
+    }
+    const blocchi = {};
+    for (const nome of STILI_A_PARTE) {
+        const [inizio] = regioni[nome];
+        const suoi = [...new Set(indici[nome])].sort((a, b) => a - b);
+        for (const indice of suoi) tolte.add(indice);
         // La riga vuota che separa gli stili da ciò che sta sopra va via con loro.
         if (inizio > 0 && righe[inizio - 1].trim() === '') tolte.add(inizio - 1);
-        blocchi[nome] = righe.slice(inizio, fine);
+        blocchi[nome] = suoi.map((indice) => righe[indice]);
     }
     const resto = righe.filter((_riga, indice) => !tolte.has(indice));
+    const restoFuori = righe.filter((_riga, indice) => !tolte.has(indice) && !dentro.has(indice));
     // Il prefisso delle classi di un blocco (`zr-mention` da `.zr-mention-anchor`) fuori dal blocco vuol dire un blocco spezzato:
     // un commento in mezzo agli stili del componente, e il resto dei suoi stili lasciato in zeiras.css.
     // Il prefisso viene dalla prima classe del blocco che il resto non ha (revisione della PR #134, seconda lettura).
@@ -250,7 +315,13 @@ export function dividiIlCss(css) {
         const sua = classiIn(blocchi[nome]).find((classe) => !delResto.has(classe) && /^zr-[a-z]+/.test(classe));
         vuole(sua !== undefined, `gli stili di ${nome} in bundle.css non hanno una classe loro`);
         const [prefisso] = /^zr-[a-z]+/.exec(sua);
-        const fuori = resto.filter((riga) => new RegExp(`\\.${prefisso}(?![a-z])`).test(riga));
+        // Voce #4562: una regola che nomina insieme le classi di più componenti (le azioni al tocco di AppointmentItem accanto a
+        // quelle del `PageHeader`, nel blocco della densità) non è un blocco spezzato: ha una classe che il resto usa anche in
+        // altre righe, e resta in zeiras.css, che arriva sempre prima del CSS a parte.
+        const delPrefisso = new RegExp(`\\.${prefisso}(?![a-z])`);
+        const altrove = new Set(classiIn(resto.filter((riga) => !delPrefisso.test(riga))));
+        // Le righe lasciate apposta in zeiras.css da sotto il commento di un componente (voce #4562) non sono un blocco spezzato.
+        const fuori = restoFuori.filter((riga) => delPrefisso.test(riga) && !classiIn([riga]).some((classe) => !classe.startsWith(prefisso) && altrove.has(classe)));
         vuole(fuori.length === 0, `in bundle.css ${fuori.length} righe con le classi .${prefisso} stanno fuori dagli stili di ${nome}, dopo un commento: «${fuori[0]?.slice(0, 60)}»`);
     }
     const prese = new Set(classiIn(resto));

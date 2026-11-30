@@ -12,6 +12,7 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { INLINE_EDIT_TEXTS } from './interni/INLINE_EDIT_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/InlineEdit.css';
 
   function InlineEdit(p) {
     var id = useId('ied');
