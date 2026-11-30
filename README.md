@@ -2464,8 +2464,8 @@ di un prodotto: lì un prodotto in arrivo si mostra «In arrivo», non «Disponi
 nessuno, salvo i workspace che il backoffice ammette in anteprima. Dentro la sessione lo stato di un prodotto lo dà il
 backoffice, workspace per workspace, e la cornice `in_arrivo` non lo legge: nel workspace di un'anteprima il prodotto si
 apre, se il registro non lo dà «Presto». Ogni prodotto «Presto» è anche in arrivo; quali prodotti lo sono lo dice il
-registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`: Bookings è in
-arrivo e non è «Presto». Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
+registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`: Bookings e Project sono in
+arrivo e non sono «Presto». Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
 dà `disponibile` a ogni workspace. Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà
 `disponibile` a ogni workspace e la accende in quelli nuovi; in arrivo restano Bookings, Project e i tre «Presto». Fino alla `v1.15.0` il
 registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
