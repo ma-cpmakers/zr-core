@@ -8,7 +8,7 @@ import { h } from './interni/h';
     var d = p.data || [], W = p.width || 96, H = p.height || 32;
     var mn = Math.min.apply(null, d), mx = Math.max.apply(null, d), rg = mx - mn || 1;
     var pts = d.map(function (v, i) { return (i * W / (d.length - 1)).toFixed(1) + ',' + (H - 3 - (v - mn) / rg * (H - 6)).toFixed(1); }).join(' ');
-    return h('svg', { width: W, height: H, className: 'zr-spark', 'aria-hidden': true }, h('polyline', { points: pts, className: 'zr-line zr-stroke-chart-' + (p.color || 1) }));
+    return h('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', className: 'zr-spark', 'aria-hidden': true }, h('polyline', { points: pts, className: 'zr-line zr-stroke-chart-' + (p.color || 1) }));
   }
 
 export { Sparkline };

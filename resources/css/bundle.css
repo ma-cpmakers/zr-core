@@ -200,7 +200,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col { flex: none; width: var(--column-width); max-height: 100%; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); background: var(--surface-sunken); border: 1px solid transparent; border-radius: var(--radius-lg); box-sizing: border-box; transition: background-color .15s, border-color .15s; }
 .zr-col.is-over { background: var(--pine-soft); border-color: var(--pine); }
 .zr-col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
-.zr-col-head h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.zr-col-head h3, .zr-col-head .zr-col-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; font-family: inherit; font-style: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; overflow-wrap: inherit; } /* h2, h3 o h4: lo stesso titolo, anche con gli stili di pagina sugli elementi (richiesta 348) */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
@@ -510,8 +510,13 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-seg.is-underline { background: none; padding: 0; gap: var(--space-4); border-radius: 0; }
 .zr-seg.is-underline .zr-seg-item { height: 40px; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; }
 .zr-seg.is-underline .zr-seg-item.is-active { background: none; box-shadow: none; border-bottom-color: var(--pine); }
-/* sotto i 720 px le linguette sottolineate stanno in una riga che scorre di lato nel suo riquadro, e la scelta resta in vista (richiesta 204); il segno del fuoco sta dentro la linguetta, che il riquadro non lo tagli */
-@media (max-width: 720px) { .zr-seg.is-underline { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; } .zr-seg.is-underline .zr-seg-item { flex: none; outline-offset: -2px; } }
+.zr-tabs-fit { position: relative; display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: 100%; } /* le schede non scorrono di lato (richiesta 344, sostituisce lo scorrimento della 204): il blocco è largo quanto la fila (lo scrive Tabs), al più quanto il contenitore, e si stringe in una riga flessibile; se la fila non ci sta diventa un menu */
+.zr-tabs-fit > .zr-seg { position: relative; flex: 1 0 auto; flex-wrap: nowrap; } /* dove il contenitore allarga i figli (colonne, griglie, .zr-field) la fila lo riempie come prima */
+.zr-tabs-fit > .zr-seg.is-measure { position: absolute; top: 0; inset-inline-end: 0; width: max-content; visibility: hidden; pointer-events: none; } /* nascosta, misura la fila: sporge dal lato d'inizio, che non allarga la pagina */
+.zr-tabs-fit > .zr-seg-menubox { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.zr-seg-menu { min-width: 0; max-width: 100%; } .zr-seg-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zr-seg-menu .zr-seg-count, .zr-seg-chev { flex: none; white-space: nowrap; } .zr-seg-chev { color: var(--ink-muted); } /* una voce lunga si accorcia coi puntini; contatore e freccia restano */
+.zr-seg.is-underline .zr-seg-menu { padding: 0 2px; }
+.zr-seg-menu[aria-expanded="true"] .zr-seg-chev { transform: rotate(180deg); }
 @media (pointer: coarse) { .zr-seg-item { min-height: 44px; min-width: 44px; justify-content: center; } } /* al tocco ogni voce di Tabs è alta un dito e larga almeno quanto, anche con size="sm" e sottolineata: il segmentato cresce a 52 px, 44 più il margine interno (richiesta 232) */
 /* Checkbox con aiuto ed errore (144) */
 .zr-check-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -655,6 +660,60 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-cal-day.is-selected .zr-cal-wd { color: var(--on-pine); }
 .zr-cal-week .zr-cal-dot { bottom: 4px; }
 @media (pointer: coarse) { .zr-cal.is-picker .zr-cal-day { width: 44px; height: 44px; } }
+/* DateField: il campo di una data col pulsante del calendario dentro il bordo, il riquadro ancorato, l'intervallo «Dal»–«Al» (richiesta 346) */
+.zr-input.zr-datefield-box input { padding-right: calc(var(--space-2) + 32px); }
+.zr-datefield-open { position: absolute; top: 4px; bottom: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.zr-datefield-open:hover:not(:disabled) { background: var(--surface-sunken); color: var(--ink); }
+.zr-datefield-open[aria-expanded="true"] { color: var(--pine); }
+.zr-datefield-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.zr-datefield-open:disabled { cursor: not-allowed; opacity: .5; }
+@media (pointer: coarse) { .zr-datefield-open { top: 0; bottom: 0; right: 0; width: 44px; } .zr-input.zr-datefield-box input { padding-right: 48px; } } /* al tocco il pulsante è alto e largo un dito, come il campo */
+.zr-datefield-pop { position: fixed; top: 0; left: 0; z-index: var(--z-dropdown); box-sizing: border-box; max-width: calc(100vw - 16px); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); }
+@media (max-width: 363.98px) { .zr-datefield-pop { width: calc(100vw - 16px); padding: var(--space-2); } .zr-datefield-pop .zr-cal.is-picker, .zr-datefield-pop .zr-cal-grid { width: 100%; } .zr-datefield-pop .zr-cal-day, .zr-datefield-pop .zr-cal.is-picker .zr-cal-day { width: 100%; } } /* sotto i 364 px sette giorni da 44 non entrano: il riquadro prende la larghezza e i giorni la dividono (circa 40 px a 320 senza uscire dalla cella, alti 44 al tocco) */
+.zr-datefield-time { max-width: 160px; }
+.zr-datefield-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.zr-datefield-actions .zr-datefield-done { margin-left: auto; }
+.zr-datefield-range { min-width: 0; margin: 0; padding: 0; border: 0; }
+.zr-datefield-range > legend { padding: 0; margin-bottom: var(--space-1-5); }
+.zr-datefield-pair { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.zr-datefield-pair > .zr-field { flex: 1 1 10rem; }
+.zr-datefield-range > .zr-field-msg { margin-top: var(--space-1-5); }
+.zr-datefield-range.is-error .zr-input input { border-color: var(--danger); } /* l'errore del gruppo colora i due campi, come Field */
+/* RichTextField: un testo lungo che si scrive vedendo la forma, con la barra piccola sopra il testo (richiesta 347) */
+.zr-rte-box { min-width: 0; background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.zr-rte-box.is-focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); } /* il fuoco nel testo si vede sul bordo, come in Field */
+.zr-field.is-error .zr-rte-box { border-color: var(--danger); }
+.zr-rte.is-disabled .zr-rte-box { background: var(--surface-sunken); }
+.zr-rte.is-disabled .zr-rte-text { color: var(--ink-muted); cursor: not-allowed; }
+.zr-rte-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border-bottom: 1px solid var(--line); }
+.zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
+.zr-rte-btn.is-text { font-size: 13px; font-weight: 600; }
+.zr-rte-btn:hover:not(:disabled) { background: var(--surface-sunken); }
+.zr-rte-btn.is-on { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
+.zr-rte-btn[aria-expanded="true"] { color: var(--pine); }
+.zr-rte-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.zr-rte-btn:disabled, .zr-rte-btn[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
+.zr-rte-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zr-rte-glyph { font-size: 16px; line-height: 1; }
+.zr-rte-sep { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-1); background: var(--line); }
+@media (pointer: coarse) { .zr-rte-btn { min-width: 44px; height: 44px; } } /* al tocco ogni pulsante della barra è largo e alto un dito */
+@media (forced-colors: active) { .zr-rte-btn { border-color: Canvas; } .zr-rte-btn.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } .zr-rte-box.is-focus { outline-color: Highlight; } } /* coi colori forzati il bordo trasparente si vedrebbe su tutti: il pulsante acceso ha il contorno, come .zr-toggle.is-on (richiesta 288) */
+.zr-rte-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); border-bottom: 1px solid var(--line); }
+.zr-rte-link > .zr-input { flex: 1 1 12rem; min-width: 0; }
+.zr-field.is-error .zr-rte-link .zr-input input { border-color: var(--line-strong); } /* l'errore del campo non è dell'indirizzo */
+.zr-field .zr-rte-link.is-error .zr-input input { border-color: var(--danger); }
+.zr-rte-link > .zr-field-msg { flex: 1 0 100%; margin: 0; }
+.zr-rte-text { position: relative; box-sizing: border-box; min-height: calc(var(--zr-rte-rows, 4) * 20px + 2 * var(--space-2)); padding: var(--space-2) var(--space-3); color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; outline: none; }
+@media (pointer: coarse) { .zr-rte-text { font-size: 16px; } } /* come i campi: sotto i 16 px il browser dell'iPhone ingrandisce la pagina al fuoco */
+.zr-rte-text.is-empty::before { content: attr(data-placeholder); content: attr(data-placeholder) / ""; position: absolute; color: var(--ink-muted); pointer-events: none; }
+.zr-rte-text > :first-child { margin-top: 0; }
+.zr-rte-text > :last-child { margin-bottom: 0; }
+.zr-rte-text p { margin: 0 0 var(--space-2); }
+.zr-rte-text h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: var(--text-heading-2--font-weight); } /* più grande del testo anche al tocco, dove il testo è a 16 px */
+.zr-rte-text ul, .zr-rte-text ol { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
+.zr-rte-text li + li { margin-top: var(--space-1); }
+.zr-rte-text a { color: var(--pine); text-decoration: underline; }
+.zr-rte.is-readonly .zr-rte-text { min-height: 0; padding: 0; }
 @media (max-width: 720px) {
   .zr-cal.is-month .zr-cal-cell { height: 56px; }
   .zr-cal.is-month .zr-cal-evs { flex-direction: row; flex-wrap: wrap; gap: 2px; }
@@ -829,7 +888,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-filter-search-wrap { display: flex; flex-direction: column; gap: var(--space-1); }
 .zr-filterbar:has(> .zr-filter-search-wrap) { align-items: flex-start; } /* con la frase d'aiuto i filtri si allineano al campo, non al blocco */
 .zr-filter-hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
-.zr-filter-actions { margin-left: auto; display: flex; gap: var(--space-2); }
+.zr-filter-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 100%; } /* più azioni a 320 px vanno a capo, non escono dalla barra (revisione del lotto 0538, R11) */
 .zr-filter-items { display: contents; } /* compact: sopra 720 px i filtri stanno nella barra come senza */
 
 /* Charts */
@@ -962,10 +1021,10 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-grid-4 { grid-template-columns: 1fr; }
   .zr-main { --zr-main-body-pt: var(--space-4); padding: var(--space-4); }
   .zr-filter-search, .zr-filter-search-wrap { width: 100%; }
-  /* compact: i filtri in una riga sola che scorre (richiesta 51) */
+  /* compact: i filtri sotto la ricerca, che vanno a capo (richiesta 51; la riga che scorreva l'ha tolta la 344) */
   .zr-filterbar.is-compact { gap: var(--space-2); }
-  .zr-filterbar.is-compact .zr-filter-items { display: flex; flex-wrap: nowrap; gap: var(--space-2); box-sizing: border-box; width: 100%; margin: calc(-1 * var(--space-1)) 0; padding: var(--space-1); overflow-x: auto; overscroll-behavior-x: contain; } /* 4 px intorno per il contorno di fuoco, che la riga che scorre taglierebbe: sopra e sotto si riprendono col margine, di lato restano dentro la barra (la pagina non scorre) */
-  .zr-filterbar.is-compact .zr-filter-items > * { flex: none; }
+  .zr-filterbar.is-compact .zr-filter-items { display: flex; flex-wrap: wrap; gap: var(--space-2); width: 100%; } /* i filtri vanno a capo, la riga non scorre di lato (richiesta 344, prima: la riga che scorre della 51) */
+  .zr-filterbar.is-compact .zr-filter-items > * { flex: none; max-width: 100%; }
 }
 
 /* Footer: dati societari */
@@ -1063,7 +1122,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-acomp-input { flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 15px; }
 .zr-acomp-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-acomp-send { flex: none; width: 40px; height: 40px; }
-.zr-asugg { display: flex; gap: var(--space-1-5); overflow-x: auto; padding-bottom: 2px; }
+.zr-asugg { display: flex; flex-wrap: wrap; gap: var(--space-1-5); padding-bottom: 2px; }
 .zr-asugg-item { flex: none; max-width: 250px; border-radius: var(--radius-pill); }
 .zr-apanel { position: fixed; z-index: calc(var(--z-dropdown) - 1); top: var(--topbar-height); right: 0; bottom: 0; width: min(400px, 100%); box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface-raised); border-left: 1px solid var(--line); box-shadow: var(--shadow-overlay); }
 .zr-apanel[aria-modal="true"] { z-index: var(--z-dialog); }
@@ -1399,6 +1458,61 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-appt-day { font-size: 20px; line-height: 24px; }
 }
 
+/* ---------- Densità (richiesta 345, Luciano 23/11: «ridurre tutto quello che sta sopra le liste in tutte le schermate»). Col mouse la parte sopra il contenuto è bassa e uguale dappertutto: percorso 22 px, titolo e comandi 40, schede 36, barra dei filtri 40 (con le schede su una riga dai 1240 px della barra), intestazione della tabella 32 e righe da 36 (40 con la riga secondaria). Al tocco restano le misure da 44 px: le regole stanno sotto (pointer: fine) ---------- */
+/* FilterBar con le schede (views): sopra le schede, sotto ricerca, filtri e azioni; da oneRowFrom px tutto su una riga */
+.zr-filterbar.has-views { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; }
+.zr-filter-views { display: flex; align-items: center; min-width: 0; }
+.zr-filter-tools { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
+.zr-filter-tools:has(> .zr-filter-search-wrap) { align-items: flex-start; }
+.zr-filterbar.has-views.is-one-row { flex-direction: row; align-items: center; gap: var(--space-4); }
+.zr-filterbar.is-one-row > .zr-filter-views { flex: 1 1 0; }
+.zr-filterbar.is-one-row > .zr-filter-tools { flex: 0 1 auto; flex-wrap: nowrap; }
+/* su una riga ricerca, filtri e azioni tengono la loro larghezza: la riga c'è solo se schede e strumenti ci stanno interi (lo misura FilterBar), altrimenti due righe */
+.zr-filterbar.is-one-row > .zr-filter-tools > *, .zr-filterbar.is-one-row .zr-filter-items > *, .zr-filterbar.is-one-row > .zr-filter-views > :not(.zr-tabs-fit) { flex-shrink: 0; }
+.zr-filterbar.is-one-row .zr-filter-actions { flex-wrap: nowrap; }
+/* StatCard su una riga: etichetta a sinistra, numero a destra; la variazione sotto. Il numero che non ci sta va a capo invece di stringere l'etichetta */
+.zr-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
+.zr-stat-top { flex: 1 1 auto; justify-content: flex-start; gap: var(--space-2); min-width: 0; }
+.zr-stat-row { flex: 0 1 auto; min-width: 0; margin-left: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-2); } /* numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
+.zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
+.zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
+.zr-stat-foot { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta (al 200% usciva già prima del lotto) */
+/* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
+.zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
+.zr-section-card:not(.is-standalone) .zr-section-card-title { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); }
+.zr-section-card:not(.is-standalone) .zr-section-card-foot { padding-top: var(--space-3); }
+/* RecordHeader: i contatti sotto il nome senza spazio in più. Lo stato va sotto il nome e un contatto lungo va a capo invece di uscire (320 px col testo al 200%) */
+.zr-record { gap: var(--space-3); }
+.zr-record-meta { margin-top: 0; }
+.zr-record-title { display: block; } .zr-record-title h1 { display: inline; } .zr-record-title h1::after { content: " "; word-spacing: 2px; } .zr-record-title > .zr-label { vertical-align: .36em; } /* lo stato segue l'ultima parola del nome come testo, dopo uno spazio (non un margine: a capo non rientra): va sotto solo se accanto non ci sta, e la testata non si alza */
+.zr-record-meta, .zr-record-meta :is(li, a) { min-width: 0; overflow-wrap: anywhere; }
+.zr-record-meta li { align-items: baseline; } .zr-record-meta li > svg { align-self: flex-start; margin-top: 4px; margin-top: calc(.5lh - 7px); } /* l'icona accanto alla prima riga del contatto, anche quando va a capo */
+@media (pointer: fine) {
+  .zr-crumbbar { padding-top: var(--space-1); }
+  .zr-main.has-crumbs:not(.is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-1); }
+  .zr-page-head { padding-bottom: var(--space-1); }
+  /* RecordHeader alto come PageHeader (36: 32 e 4 sotto): nome e stato, sottotitolo e contatti su una riga quando ci stanno, e ciò che non ci sta va alla riga sotto; sopra i 720 px l'avatar da 32 (regola sotto). Con le sottoviste il contenuto parte a 198 come con PageHeader */
+  .zr-record { padding-bottom: var(--space-1); }
+  .zr-record-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-4); }
+  /* i pulsanti medi dell'intestazione e della barra dei filtri sono alti come i piccoli (32 px): la riga non si alza */
+  /* non dentro un dialogo, un pannello o un menu che il modulo mette fra le azioni o i filtri: lì i pulsanti restano quelli di sempre */
+  :is(.zr-page-actions, .zr-filterbar) .zr-btn-md:not(.zr-btn-icon):not([role="dialog"] *, .zr-menu *) { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: 13px; line-height: 18px; border-radius: var(--radius-sm); }
+  :is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; }
+  .zr-filterbar { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
+  /* il campo cresce col testo (al 200% non si taglia): 32 px col testo normale */
+  .zr-filterbar :is(.zr-input input, .zr-select select):not([role="dialog"] *) { height: auto; min-height: 32px; padding-top: var(--space-1); padding-bottom: var(--space-1); }
+  .zr-filterbar.has-views { padding-block: 0; }
+  .zr-filter-tools { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
+  .zr-seg.is-underline .zr-seg-item { height: auto; min-height: 36px; }
+  .zr-filterbar.is-one-row .zr-seg.is-underline .zr-seg-item { min-height: 40px; }
+}
+/* la tabella: sotto i 720 px le righe sono schede e restano come sono */
+@media (pointer: fine) and (min-width: 721px) {
+  .zr-record > .zr-avatar-lg { width: 32px; height: 32px; font-size: 12px; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
+  .zr-table th { height: 32px; }
+  .zr-table td { height: 36px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* 1 sotto più il bordo: con la riga secondaria (36 di contenuto) la riga è alta 40 */
+}
 /* Al tocco i gruppi di pulsanti che vanno a capo hanno 12 px fra le righe, come la paginazione (richiesta 233): con 8 l'area da 44 di un pulsante sm (32 px) è coperta da quella della riga sotto. In fondo al file perché vale su tutti i gap di prima; un gruppo che il modulo fa da sé usa lo stesso row-gap (richiesta 273) */
 @media (pointer: coarse) { .zr-page-actions, .zr-side-actions, .zr-section-card-actions, .zr-section-card-foot, .zr-detail-foot, .zr-dialog-foot, .zr-variant-actions, .zr-appt-actions, .zr-tl-actions { row-gap: var(--space-3); } .zr-tl-actions { column-gap: var(--space-3); } }
 }

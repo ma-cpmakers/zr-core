@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -957,7 +957,7 @@
     var count = p.count != null ? p.count : React.Children.count(p.children);
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
     var T = kanbanTexts(p.texts);
-    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards']);
+    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
@@ -986,7 +986,7 @@
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
       h('header', { className: 'zr-col-head' },
         p.handle || null,
-        p.editing && p.onRename ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, required: true, maxLength: 60, autoFocus: true }) : h('h3', null, p.title),
+        p.editing && p.onRename ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, required: true, maxLength: 60, autoFocus: true }) : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
         counter,
         over ? h('span', { className: 'zr-col-warn' }, T.overLimit) : full ? h('span', { className: 'zr-col-warn' }, T.full) : null,
         acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
@@ -1336,7 +1336,7 @@
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: p.texts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: p.texts, 'aria-busy': wait || undefined,
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,
             handle: handle, actions: acts,
@@ -1903,6 +1903,9 @@
       p.label ? h('span', { className: 'zr-switch-label' }, p.label) : null);
   }
 
+  /* le schede non scorrono mai di lato (richiesta 344, Luciano 23/11: sostituisce lo scorrimento della 204): se entrano nella larghezza che hanno restano schede;
+     se no la fila diventa un pulsante con la scheda scelta e il suo contatore, che apre l'elenco delle altre come un Menu. Il blocco è largo quanto la fila
+     (al più quanto il contenitore, e si stringe in una riga flessibile) e si misura a ogni cambio di larghezza, di voci e di nomi */
   function Tabs(p) {
     var items = p.items || [];
     var ctrl = p.value !== undefined;
@@ -1910,12 +1913,39 @@
     var vals = items.map(function (it) { return typeof it === 'string' ? it : it.value; });
     var stop = vals.indexOf(val) >= 0 ? val : vals[0]; /* una fermata sola del Tab: la linguetta scelta (richieste 151 e 69) */
     function pick(v) { if (!ctrl) st[1](v); if (p.onChange) p.onChange(v); }
-    var ref = useRef(null);
-    useEffect(function () { /* la riga che scorre di lato (underline sotto i 720 px) porta in vista la linguetta scelta, senza muovere la pagina (richiesta 204) */
-      var l = ref.current, b = l && l.querySelector('.is-active'); if (!b || l.scrollWidth <= l.clientWidth) return;
-      var r = b.getBoundingClientRect(), lr = l.getBoundingClientRect();
-      if (r.left < lr.left) l.scrollLeft -= lr.left - r.left + 16; else if (r.right > lr.right) l.scrollLeft += r.right - lr.right + 16;
-    }, [val]);
+    var ref = useRef(null), box = useRef(null), btn = useRef(null), back = useRef(false), from = useRef('first');
+    var ws = useState(null), wide = ws[0], setWide = ws[1]; /* la larghezza delle voci, in px con le frazioni: col menu il blocco la chiede, così torna schede appena c'è spazio */
+    var bid = useId('tabs');
+    var fs = useState(true), fits = fs[0], setFits = fs[1];
+    var ms = useState(false), open = ms[0], setOpen = ms[1];
+    var sig = vals.join('\u0001') + '\u0002' + items.map(function (it) { return typeof it === 'string' ? '' : String(it.label) + (it.count != null ? it.count : ''); }).join('\u0001');
+    React.useLayoutEffect(function () {
+      var l = ref.current, w = box.current; if (!l || !w) return;
+      function fit() {
+        var b = l.children, cs = getComputedStyle(l); if (!b.length) return;
+        /* la larghezza delle voci, non quella della fila: dove il contenitore allarga i figli la fila è più larga di quanto le serve */
+        var r0 = b[0].getBoundingClientRect(), r1 = b[b.length - 1].getBoundingClientRect();
+        var t = Math.max(r0.right, r1.right) - Math.min(r0.left, r1.left) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+        var f = t <= w.getBoundingClientRect().width + 0.5;
+        setWide(t);
+        setFits(function (was) { if (was !== f && w.contains(document.activeElement)) back.current = true; return f; }); /* il fuoco che era dentro passa al nuovo comando */
+        if (f) setOpen(false);
+      }
+      fit();
+      var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+      if (ro) { ro.observe(w); ro.observe(l); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ref.current) fit(); });
+      return function () { if (ro) ro.disconnect(); };
+    }, [sig]);
+    React.useEffect(function () {
+      if (!back.current) return; back.current = false;
+      var t = fits ? ref.current && ref.current.querySelector('[role="tab"][tabindex="0"]') : btn.current; if (t) t.focus();
+    }, [fits]);
+    React.useEffect(function () { /* il menu apre sulla scheda scelta (o sull'ultima, con ↑), non sulla prima */
+      if (!open || !box.current) return;
+      var all = box.current.querySelectorAll('.zr-menu [role="menuitemradio"]'), t = from.current === 'last' ? all[all.length - 1] : box.current.querySelector('.zr-menu [aria-checked="true"]');
+      if (t) t.focus();
+    }, [open]);
     function keys(e) {
       var i = vals.indexOf(e.target.getAttribute('data-value')); if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return; /* Alt+← resta «indietro» del browser */
       var n = e.key === 'ArrowRight' ? (i + 1) % vals.length : e.key === 'ArrowLeft' ? (i + vals.length - 1) % vals.length : e.key === 'Home' ? 0 : e.key === 'End' ? vals.length - 1 : -1;
@@ -1923,12 +1953,34 @@
       e.preventDefault(); if (vals[n] !== val) pick(vals[n]);
       var b = e.currentTarget.querySelectorAll('[role="tab"]')[n]; if (b) b.focus();
     }
-    return h('div', { className: cx('zr-seg', p.variant === 'underline' && 'is-underline', p.size === 'sm' && 'is-sm', p.className), ref: ref, role: 'tablist', 'aria-label': p['aria-label'], onKeyDown: keys },
+    var seg = cx('zr-seg', p.variant === 'underline' && 'is-underline', p.size === 'sm' && 'is-sm');
+    /* la fila delle schede c'è sempre: col menu resta nascosta e serve a misurare, e i pannelli tengono il nome dalla loro scheda (aria-labelledby) */
+    var list = h('div', { className: cx(seg, !fits && 'is-measure'), ref: ref, role: 'tablist', 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], 'aria-hidden': fits ? undefined : 'true', onKeyDown: keys },
       items.map(function (it) {
         var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
-        return h('button', { key: v, type: 'button', role: 'tab', 'data-value': v, 'aria-selected': v === val, 'aria-controls': it.panelId, id: it.panelId ? it.panelId + '-tab' : undefined, tabIndex: v === stop ? 0 : -1, className: cx('zr-seg-item', v === val && 'is-active'),
+        return h('button', { key: v, type: 'button', role: 'tab', 'data-value': v, 'aria-selected': v === val, 'aria-controls': it.panelId, id: it.panelId ? it.panelId + '-tab' : undefined, tabIndex: fits && v === stop ? 0 : -1, className: cx('zr-seg-item', v === val && 'is-active'),
           onClick: function () { pick(v); } }, it.icon ? h(Icon, { name: it.icon, size: 16 }) : null, l, it.count != null ? countParts(it.count, 'zr-seg-count', it.countLabel) : null);
       }));
+    var root = { className: cx('zr-tabs-fit', !fits && 'is-menu', p.className), ref: box, style: !fits && wide != null ? { width: wide } : undefined };
+    if (fits) return h('div', root, list);
+    var lby = p['aria-labelledby'], ext = lby && typeof document !== 'undefined' ? lby.split(/\s+/).map(function (i) { var e = document.getElementById(i); return e ? e.textContent : ''; }).join(' ').trim() : '';
+    var cur = items[vals.indexOf(val)], none = cur === undefined;
+    var one = none ? { label: p['aria-label'] || ext || '' } : typeof cur === 'string' ? { value: cur, label: cur } : cur;
+    /* il nome del pulsante: «<elenco>: <scheda>, <contatore>»; quello che si vede è «<scheda> · <contatore> ▾»; senza scelta, il nome dell'elenco e nessuna voce segnata, come le linguette */
+    return h('div', root, list,
+      h('div', { className: cx(seg, 'zr-seg-menubox') },
+        h('button', { ref: btn, id: bid, type: 'button', className: cx('zr-seg-item', !none && 'is-active', 'zr-seg-menu'), 'aria-haspopup': 'menu', 'aria-labelledby': lby ? lby + ' ' + bid : undefined, 'aria-expanded': open, 'aria-controls': open ? undefined : one.panelId,
+          onClick: function () { from.current = 'first'; setOpen(!open); },
+          onKeyDown: function (e) { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); from.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); } } },
+          p['aria-label'] && !none ? h('span', { className: 'zr-visually-hidden' }, p['aria-label'] + ': ') : null,
+          one.icon ? h(Icon, { name: one.icon, size: 16 }) : null, h('span', { className: 'zr-seg-menu-label' }, one.label),
+          one.count != null ? [h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (one.countLabel || one.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, '· ' + one.count)] : null,
+          h(Icon, { name: 'chevronDown', size: 16, className: 'zr-seg-chev' }))),
+      open ? h(Menu, { anchor: btn.current, label: p['aria-label'] || ext || undefined, onClose: function () { setOpen(false); },
+        items: items.map(function (it) {
+          var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
+          return { label: it.count != null ? [l, h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (it.countLabel || it.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, ' · ' + it.count)] : l, checked: v === val, onClick: function () { if (v !== val) pick(v); } };
+        }) }) : null);
   }
 
   /* ---------- RadioGroup: una scelta fra poche, tutte in vista (richiesta 89) ---------- */
@@ -2272,6 +2324,569 @@
         h('tbody', null, rows));
     }
     return h('div', { ref: rootRef, className: cx('zr-cal', 'is-' + variant, p.className) }, head, body);
+  }
+
+  /* ---------- DateField: una data, una data con l'ora o un intervallo, scritti a mano o scelti dal calendario ancorato al campo (richiesta 346) ---------- */
+  var DATE_FIELD_LABELS = { open: 'Apri il calendario', choose: 'Scegli la data', today: 'Oggi', clear: 'Togli la data', done: 'Fatto', time: 'Ora', from: 'Dal', to: 'Al',
+    placeholder: 'gg/mm/aaaa', placeholderTime: 'gg/mm/aaaa hh:mm', timePlaceholder: 'hh:mm', required: 'Scrivi la data.', invalid: 'Scrivi la data come gg/mm/aaaa.',
+    invalidTime: 'Scrivi la data e l’ora come gg/mm/aaaa hh:mm.', timeInvalid: 'Scrivi l’ora come hh:mm.', unavailable: 'Questa data non è disponibile.',
+    afterTo: 'Il «Dal» non può venire dopo l’«Al».', beforeFrom: 'L’«Al» non può venire prima del «Dal».', prevMonth: 'Mese precedente', nextMonth: 'Mese successivo', locale: 'it-IT' };
+  var DATE_FIELD_TEXTS = { it: DATE_FIELD_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
+    en: { open: 'Open the calendar', choose: 'Choose the date', today: 'Today', clear: 'Remove the date', done: 'Done', time: 'Time', from: 'From', to: 'To',
+      placeholder: 'dd/mm/yyyy', placeholderTime: 'dd/mm/yyyy hh:mm', timePlaceholder: 'hh:mm', required: 'Enter the date.', invalid: 'Enter the date as dd/mm/yyyy.',
+      invalidTime: 'Enter the date and time as dd/mm/yyyy hh:mm.', timeInvalid: 'Enter the time as hh:mm.', unavailable: 'This date isn’t available.',
+      afterTo: '“From” can’t be after “To”.', beforeFrom: '“To” can’t be before “From”.', prevMonth: 'Previous month', nextMonth: 'Next month', locale: 'en-GB' },
+    es: { open: 'Abrir el calendario', choose: 'Elige la fecha', today: 'Hoy', clear: 'Quitar la fecha', done: 'Hecho', time: 'Hora', from: 'Desde', to: 'Hasta',
+      placeholder: 'dd/mm/aaaa', placeholderTime: 'dd/mm/aaaa hh:mm', timePlaceholder: 'hh:mm', required: 'Escribe la fecha.', invalid: 'Escribe la fecha como dd/mm/aaaa.',
+      invalidTime: 'Escribe la fecha y la hora como dd/mm/aaaa hh:mm.', timeInvalid: 'Escribe la hora como hh:mm.', unavailable: 'Esta fecha no está disponible.',
+      afterTo: '«Desde» no puede ser posterior a «Hasta».', beforeFrom: '«Hasta» no puede ser anterior a «Desde».', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', locale: 'es-ES' } };
+  var DF_DMY = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/, DF_YMD = /^(\d{4})-(\d{1,2})-(\d{1,2})$/, DF_HM = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/;
+  /* gg/mm/aaaa (anche con - o .) o aaaa-mm-gg → aaaa-mm-gg; null se il giorno non esiste (31/02) */
+  function dfDay(s) {
+    var m = DF_DMY.exec(s), y, mo, d;
+    if (m) { d = +m[1]; mo = +m[2]; y = +m[3]; } else if ((m = DF_YMD.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; } else return null;
+    var t = new Date(Date.UTC(y, mo - 1, d));
+    return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? y + '-' + pad2(mo) + '-' + pad2(d) : null;
+  }
+  function dfTime(s) { var m = DF_HM.exec(s); return m ? pad2(+m[1]) + ':' + m[2] : null; }
+  /* un valore dei dati, comunque scritto (aaaa-mm-gg, gg/mm/aaaa, con o senza l'ora; secondi e fuso si ignorano) → il valore del campo; '' se non è una data */
+  function dfNorm(v, timed) {
+    var s = String(v == null ? '' : v).trim(), m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{1,2}[:.]\d{2}))?/.exec(s) || /^(\S+)(?:\s+(\d{1,2}[:.]\d{2}))?$/.exec(s), d = m && dfDay(m[1]);
+    if (!d) return '';
+    return timed ? d + 'T' + ((m[2] && dfTime(m[2])) || '00:00') : d;
+  }
+  function dfShow(v, timed) { return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) + (timed && v.length > 10 ? ' ' + v.slice(11, 16) : '') : ''; }
+  /* il riquadro ancorato al campo: il calendario, l'ora (datetime), «Oggi», «Togli la data», «Fatto»; segue il campo quando la pagina scorre */
+  function DateFieldPop(p) {
+    var L = p.L, ref = useRef(null), timed = p.timed, last = useRef(p); last.current = p;
+    var ds = useState(p.value ? p.value.slice(0, 10) : null), day = ds[0];
+    var ts = useState(p.value && p.value.length > 10 ? p.value.slice(11, 16) : '09:00'), time = ts[0];
+    var es = useState(''), terr = es[0];
+    var follow = useState(0)[1];
+    useEffect(function () {
+      var root = ref.current, g = root && (root.querySelector('.zr-cal-day[tabindex="0"]') || root.querySelector('.zr-cal-day'));
+      if (g) try { g.focus({ preventScroll: true }); } catch (e) { g.focus(); }
+      function out(e) { var q = last.current; if (ref.current && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
+      var raf = 0;
+      function move(e) { if (e && e.type === 'scroll' && ref.current && e.target instanceof Node && ref.current.contains(e.target)) return; if (!raf) raf = requestAnimationFrame(function () { raf = 0; follow(function (n) { return n + 1; }); }); }
+      var t = setTimeout(function () { document.addEventListener('pointerdown', out); }, 0);
+      window.addEventListener('resize', move); document.addEventListener('scroll', move, true);
+      return function () { clearTimeout(t); document.removeEventListener('pointerdown', out); window.removeEventListener('resize', move); document.removeEventListener('scroll', move, true); if (raf) cancelAnimationFrame(raf); };
+    }, []);
+    /* sotto il campo se ci sta, altrimenti sopra, altrimenti dal lato con più spazio con lo scorrimento; dentro la finestra a 8 px dai bordi */
+    React.useLayoutEffect(function () {
+      var m = ref.current, a = p.anchor; if (!m || !a || !document.contains(a)) return;
+      var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth || 1024, vh = window.innerHeight || 768;
+      var top0 = 0, bot0 = vh;
+      for (var c = a.parentElement; c && c !== document.body; c = c.parentElement) { var cs = getComputedStyle(c); if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible') { var cr = c.getBoundingClientRect(); top0 = Math.max(top0, cr.top); bot0 = Math.min(bot0, cr.bottom); } }
+      if (r.bottom < top0 || r.top > bot0) { p.onClose(false); return; } /* il campo è uscito dalla finestra o dal contenitore che scorre: il riquadro non resta sopra la pagina */
+      m.style.maxHeight = ''; m.style.overflowY = '';
+      var hgt = m.getBoundingClientRect().height, lo = r.bottom + 6, hi = r.top - 6, below = vh - 8 - lo, above = hi - 8, top;
+      if (hgt <= below) top = lo;
+      else if (hgt <= above) top = hi - hgt;
+      else { var dn = below >= above; m.style.maxHeight = Math.max(dn ? below : above, 0) + 'px'; m.style.overflowY = 'auto'; top = dn ? lo : 8; }
+      m.style.top = Math.max(8, top) + 'px';
+      m.style.left = Math.max(8, Math.min(r.left, vw - m.getBoundingClientRect().width - 8)) + 'px';
+    });
+    function pick(d, t) {
+      if (!timed) { p.onPick(d); return; }
+      var tt = dfTime(String(t).trim()); if (!tt) { es[1](L.timeInvalid); return; }
+      p.onPick(d + 'T' + tt);
+    }
+    var today = p.today, month = !day && p.min && today < p.min ? p.min.slice(0, 7) : !day && p.max && today > p.max ? p.max.slice(0, 7) : undefined;
+    return h('div', { ref: ref, id: p.id, role: 'dialog', 'aria-label': L.choose + (p.label ? ': ' + p.label : ''), className: 'zr-datefield-pop',
+      onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.onClose(true); } }, /* Esc chiude il riquadro e non il Dialog che lo contiene */
+      onBlur: function (e) { var n = e.relatedTarget; if (n && ref.current && !ref.current.contains(n) && !(p.anchor && p.anchor.contains(n))) p.onClose(false); } }, /* il Tab che esce chiude */
+      h(Calendar, { value: day, today: today, defaultMonth: month, weekStartsOn: 1, locale: L.locale, min: p.min, max: p.max, isDisabled: p.isDisabled, labels: { prevMonth: L.prevMonth, nextMonth: L.nextMonth },
+        onChange: function (d) { ds[1](d); if (!timed) pick(d); } }),
+      timed ? h(Field, { className: 'zr-datefield-time', label: L.time, value: time, placeholder: L.timePlaceholder, autoComplete: 'off', error: terr || undefined,
+        onChange: function (e) { ts[1](e.target.value); if (terr) es[1](''); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); if (day) pick(day, time); } } }) : null,
+      h('div', { className: 'zr-datefield-actions' },
+        h(Button, { variant: 'ghost', size: 'sm', disabled: p.off(today), onClick: function () { ds[1](today); pick(today, time); } }, L.today),
+        p.clearable ? h(Button, { variant: 'ghost', size: 'sm', onClick: function () { p.onPick(''); } }, L.clear) : null,
+        timed ? h(Button, { size: 'sm', className: 'zr-datefield-done', disabled: !day, onClick: function () { pick(day, time); } }, L.done) : null));
+  }
+  function DateFieldOne(p) {
+    var L = p.L, timed = p.mode === 'datetime';
+    var own = useId('dtf'), id = p.id || own, popId = id + '-pop';
+    var ctrl = p.value !== undefined;
+    var is = useState(function () { return dfNorm(p.defaultValue, timed); }), val = ctrl ? dfNorm(p.value, timed) : is[0];
+    var ts = useState(function () { return dfShow(val, timed); }), text = ts[0];
+    var es = useState(''), err = es[0];
+    var os = useState(false), open = os[0];
+    var boxRef = useRef(null), inRef = useRef(null);
+    React.useLayoutEffect(function () { ts[1](dfShow(val, timed)); es[1](''); }, [val]);
+    var today = p.today || localTodayIso();
+    function off(iso) { return !!((p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled && p.isDisabled(iso))); }
+    function commit(v) { if (!ctrl) is[1](v); ts[1](dfShow(ctrl ? val : v, timed)); /* controllato: il testo segue value, che cambia solo se chi usa il campo lo accetta */ es[1](''); if (p.onChange && v !== val) p.onChange(v); }
+    /* il testo scritto: la data (e l'ora) che dice, o l'errore da mostrare sotto il campo */
+    function check(s) {
+      var t = String(s).trim();
+      if (!t) return !val || !p.required ? { v: '' } : { err: L.required };
+      var a = /^(\S+)(?:\s+(\S+))?$/.exec(t), d = a && dfDay(a[1]), tm = '';
+      if (!d) return { err: timed ? L.invalidTime : L.invalid };
+      if (timed) { tm = a[2] ? dfTime(a[2]) : null; if (!tm) return { err: L.invalidTime }; }
+      else if (a[2]) return { err: L.invalid };
+      if (off(d)) return { err: p.offMessage ? p.offMessage(d) : L.unavailable };
+      return { v: timed ? d + 'T' + tm : d };
+    }
+    React.useLayoutEffect(function () { var i = inRef.current; if (i && i.setCustomValidity) i.setCustomValidity(text !== dfShow(val, timed) && check(text).err || ''); }); /* il form non parte con la data di prima mentre il campo ne mostra un'altra; un valore dei dati non blocca */
+    var said = useRef('');
+    useEffect(function () { if (said.current !== err) { said.current = err; if (p.onInvalid) p.onInvalid(err); } }, [err]); /* chi salva da un clic sa che il campo ha un errore ('' quando sparisce) */
+    function confirm() { var r = check(text); if (r.err) { es[1](r.err); return false; } commit(r.v); return true; }
+    function close(back) { os[1](false); if (back) setTimeout(function () { if (inRef.current) inRef.current.focus(); }, 0); }
+    function openPop() { if (p.disabled) return; confirm(); os[1](true); }
+    var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined;
+    return h('div', { className: cx('zr-field', 'zr-datefield', shown && 'is-error', p.className) },
+      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      h('div', { ref: boxRef, className: 'zr-input zr-datefield-box' },
+        h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
+          disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined,
+          onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
+          onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
+          onBlur: function () { if (!open) confirm(); }, /* anche verso il pulsante del calendario: la data scritta si controlla appena si esce */
+          onKeyDown: function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); if (confirm() && open) close(false); } /* Invio non manda il form con la data di prima */
+            else if (e.key === 'ArrowDown' && !open) { e.preventDefault(); openPop(); }
+            else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } }),
+        h('button', { type: 'button', className: 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
+          'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined,
+          onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } }, /* come nel campo: chiude il riquadro, non il Dialog */
+          onClick: function () { if (open) close(true); else openPop(); } }, h(Icon, { name: 'calendar', size: 18 }))),
+      p.name ? h('input', { type: 'hidden', name: p.name, value: val }) : null, /* in un form che si manda, il valore dei dati */
+      shown ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), shown)
+        : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null,
+      open ? h(DateFieldPop, { id: popId, anchor: boxRef.current, L: L, timed: timed, value: val, label: p.label || p['aria-label'], today: today, min: p.min, max: p.max, isDisabled: p.isDisabled,
+        off: off, clearable: !p.required && !!val, onPick: function (v) { commit(v); close(true); }, onClose: function (back) { confirm(); close(back); } }) : null);
+  }
+  /* l'intervallo: «Dal» e «Al» legati, l'«Al» non viene prima del «Dal»; il valore è { from, to } */
+  function DateFieldRange(p) {
+    var L = p.L, gid = useId('dtr'), ctrl = p.value !== undefined;
+    function norm(o) { o = o || {}; return { from: dfNorm(o.from, false), to: dfNorm(o.to, false) }; }
+    var is = useState(function () { return norm(p.defaultValue); }), v = ctrl ? norm(p.value) : is[0];
+    var cur = useRef(v); cur.current = v;
+    var errs = useRef({ from: '', to: '', said: '' });
+    function invalid(k, m) { var e = errs.current; e[k] = m; var g = e.from || e.to; if (g !== e.said) { e.said = g; if (p.onInvalid) p.onInvalid(g); } } /* onInvalid parla del gruppo: '' quando nessuno dei due ha un errore */
+    function set(k, x) { var n = Object.assign({}, cur.current); n[k] = x; cur.current = n; if (!ctrl) is[1](n); if (p.onChange) p.onChange(n); }
+    var fromMax = v.to && (!p.max || v.to < p.max) ? v.to : p.max, toMin = v.from && (!p.min || v.from > p.min) ? v.from : p.min;
+    var desc = p.error || p.hint ? gid + '-d' : undefined;
+    function part(k, label, min, max, msg) {
+      return h(DateFieldOne, { L: L, mode: 'date', label: label, value: v[k], required: p.required, disabled: p.disabled, min: min, max: max, isDisabled: p.isDisabled, today: p.today, name: p.name && p.name[k],
+        offMessage: msg, onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
+        error: k === 'to' && v.from && v.to && v.to < v.from ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } }); /* l'errore del gruppo arriva ai due campi; i dati rovesciati si segnalano sotto l'«Al» */
+    }
+    return h('fieldset', { id: p.id, className: cx('zr-datefield-range', p.error && 'is-error', p.className), 'aria-describedby': desc },
+      p.label || p['aria-label'] ? h('legend', { className: cx('zr-field-label', !p.label && 'zr-visually-hidden') }, p.label || p['aria-label'], p.required && p.label ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      h('div', { className: 'zr-datefield-pair' },
+        part('from', L.from, p.min, fromMax, function (iso) { return v.to && iso > v.to ? L.afterTo : L.unavailable; }),
+        part('to', L.to, toMin, p.max, function (iso) { return v.from && iso < v.from ? L.beforeFrom : L.unavailable; })),
+      p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
+        : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null);
+  }
+  function DateField(p) {
+    var L = useCompLabels(DATE_FIELD_TEXTS, p.labels);
+    return p.mode === 'range' ? h(DateFieldRange, Object.assign({}, p, { L: L })) : h(DateFieldOne, Object.assign({}, p, { L: L, mode: p.mode === 'datetime' ? 'datetime' : 'date' }));
+  }
+
+  /* ---------- RichTextField: un testo lungo che si scrive vedendo la forma — grassetto, corsivo, titolo, elenchi, link (richiesta 347) ---------- */
+  var RICH_TEXT_LABELS = { toolbar: 'Formattazione', bold: 'Grassetto', italic: 'Corsivo', heading: 'Titolo', bulleted: 'Elenco puntato', numbered: 'Elenco numerato',
+    link: 'Link', undo: 'Annulla l’ultima modifica', redo: 'Ripeti la modifica', address: 'Indirizzo del link', apply: 'Applica', unlink: 'Togli il link', close: 'Chiudi', invalid: 'Indirizzo non valido: scrivi un indirizzo web (https://…) o un’email.', ctrl: 'Ctrl', shift: 'Maiusc' };
+  var RICH_TEXT_TEXTS = { it: RICH_TEXT_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
+    en: { toolbar: 'Formatting', bold: 'Bold', italic: 'Italic', heading: 'Heading', bulleted: 'Bulleted list', numbered: 'Numbered list',
+      link: 'Link', undo: 'Undo the last change', redo: 'Redo the change', address: 'Link address', apply: 'Apply', unlink: 'Remove the link', close: 'Close', invalid: 'Address not valid: type a web address (https://…) or an email.', ctrl: 'Ctrl', shift: 'Shift' },
+    es: { toolbar: 'Formato', bold: 'Negrita', italic: 'Cursiva', heading: 'Título', bulleted: 'Lista con viñetas', numbered: 'Lista numerada',
+      link: 'Enlace', undo: 'Deshacer el último cambio', redo: 'Rehacer el cambio', address: 'Dirección del enlace', apply: 'Aplicar', unlink: 'Quitar el enlace', close: 'Cerrar', invalid: 'Dirección no válida: escribe una dirección web (https://…) o un correo.', ctrl: 'Ctrl', shift: 'Mayús' } };
+  function rtEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function rtHref(v) { var s = String(v || '').trim(); return /^(https?:\/\/|mailto:)/i.test(s) && !/[\u0000-\u0020]/.test(s.replace(/^mailto:/i, '')) ? s : null; }
+  var RT_DROP = /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH|HEAD|TITLE|META|LINK|BUTTON|INPUT|SELECT|TEXTAREA|IMG|VIDEO|AUDIO|CANVAS)$/;
+  var RT_PARA = /^(P|DIV|BLOCKQUOTE|PRE|ADDRESS|DT|DD|LI|FIGCAPTION|H[1-6])$/, RT_WRAP = /^(SECTION|ARTICLE|HEADER|FOOTER|MAIN|NAV|ASIDE|FIGURE|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|DL|FORM|FIELDSET|DETAILS|SUMMARY|BODY|HTML)$/;
+  var RT_BLOCKS = 'p,div,blockquote,pre,address,dt,dd,li,ul,ol,h1,h2,h3,h4,h5,h6,section,article,header,footer,main,nav,aside,figure,table,tr,td,th,dl,form,fieldset,details';
+  /* il solo HTML che il campo tiene e manda: paragrafi, a capo, grassetto, corsivo, titolo (h3), elenchi, link http, https e mailto, senza nessun attributo
+     oltre a href. Tutto il resto diventa testo con la forma di base (gli stili, le classi, le immagini, gli script spariscono). Un testo senza tag: un paragrafo per riga */
+  /* un valore è HTML solo se ha un tag vero: il nome seguito da spazio, «/» o «>» («Anna <a.rossi@x.it>» resta testo, «mc<sup>2</sup>» è HTML) */
+  var RT_TAG = /<\/?(p|br|hr|div|span|strong|b|em|i|u|s|del|ins|mark|small|sub|sup|code|kbd|q|cite|abbr|h[1-6]|ul|ol|li|dl|dt|dd|a|blockquote|pre|table|caption|thead|tbody|tfoot|tr|td|th|img|picture|video|audio|canvas|script|style|iframe|font|section|article|header|footer|main|nav|aside|figure|figcaption|details|summary|form|label|input|button|select|textarea|template|noscript|body|html|head|title|meta|link|svg|math|object|embed)(?=[\s\/>])[^>]*>|<!--/i;
+  function richTextClean(src) {
+    if (src == null || src === '') return '';
+    var s = String(src);
+    if (!RT_TAG.test(s)) {
+      var rows = s.replace(/\r\n?/g, '\n').split('\n');
+      return rows.join('').trim() ? rows.map(function (r) { return '<p>' + (r.trim() ? rtEsc(r) : '<br>') + '</p>'; }).join('') : '';
+    }
+    if (typeof DOMParser === 'undefined') return '<p>' + rtEsc(s.replace(/<[^>]*>/g, '')) + '</p>';
+    var body = new DOMParser().parseFromString('<!doctype html><body>' + s + '</body>', 'text/html').body;
+    var out = [];
+    function name(n) { return String(n.nodeName).toUpperCase(); }
+    function trimBr(t) { return t.replace(/^(<br>)+|(<br>)+$/g, ''); }
+    function filled(t) { return !!t.replace(/<[^>]*>/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim(); }
+    /* il contenuto in linea di una fila di nodi: un blocco dentro una riga diventa un a capo. Nessun nodo esce dal documento inerte del DOMParser
+       (un'immagine adottata dalla pagina si caricherebbe) */
+    function inl(nodes) {
+      var parts = [];
+      Array.prototype.forEach.call(nodes, function (c) {
+        if (c.nodeType === 3) { parts.push(rtEsc(c.nodeValue)); return; }
+        if (c.nodeType !== 1) return;
+        var t = name(c), x;
+        if (RT_DROP.test(t)) return;
+        if (t === 'BR') { parts.push('<br>'); return; }
+        x = inl(c.childNodes);
+        if (t === 'STRONG' || t === 'B') { if (x) parts.push('<strong>' + x + '</strong>'); return; }
+        if (t === 'EM' || t === 'I') { if (x) parts.push('<em>' + x + '</em>'); return; }
+        if (t === 'A') { var href = rtHref(c.getAttribute('href')); if (x) parts.push(href ? '<a href="' + rtEsc(href) + '">' + x + '</a>' : x); return; }
+        if (RT_PARA.test(t) || RT_WRAP.test(t) || t === 'UL' || t === 'OL') { x = trimBr(x); if (x && parts.length && parts[parts.length - 1] !== '<br>') parts.push('<br>'); if (x) parts.push(x, '<br>'); }
+        else parts.push(x);
+      });
+      return parts.join('');
+    }
+    function para(tag, x) { x = trimBr(x); if (filled(x)) out.push('<' + tag + '>' + x + '</' + tag + '>'); else if (tag === 'p') out.push('<p><br></p>'); }
+    function blocks(n) {
+      var line = [];
+      function flush() { var t = trimBr(line.join('')); line = []; if (filled(t)) out.push('<p>' + t + '</p>'); }
+      Array.prototype.forEach.call(n.childNodes, function (c) {
+        if (c.nodeType === 3) { line.push(rtEsc(c.nodeValue)); return; }
+        if (c.nodeType !== 1) return;
+        var t = name(c);
+        if (RT_DROP.test(t)) return;
+        if (t === 'UL' || t === 'OL') {
+          flush();
+          var items = [], loose = [];
+          Array.prototype.forEach.call(c.childNodes, function (li) {
+            if (li.nodeType === 1 && name(li) === 'LI') { if (loose.length) { items.push(loose.join('')); loose = []; } items.push(trimBr(inl(li.childNodes))); }
+            else if (li.nodeType === 1 && (name(li) === 'UL' || name(li) === 'OL')) { if (loose.length) { items.push(loose.join('')); loose = []; } Array.prototype.forEach.call(li.querySelectorAll('li'), function (x) { items.push(trimBr(inl(x.childNodes))); }); }
+            else if (li.nodeType === 3 || (li.nodeType === 1 && !RT_DROP.test(name(li)))) loose.push(inl([li]));
+          });
+          if (loose.length) items.push(trimBr(loose.join('')));
+          items = items.filter(filled);
+          if (items.length) out.push('<' + t.toLowerCase() + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + t.toLowerCase() + '>');
+          return;
+        }
+        if (RT_WRAP.test(t) || (RT_PARA.test(t) && c.querySelector(RT_BLOCKS))) { flush(); blocks(c); return; }
+        if (RT_PARA.test(t)) { flush(); para(/^H[1-6]$/.test(t) ? 'h3' : 'p', inl(c.childNodes)); return; }
+        line.push(inl([c]));
+      });
+      flush();
+    }
+    blocks(body);
+    while (out.length && out[0] === '<p><br></p>') out.shift();
+    while (out.length && out[out.length - 1] === '<p><br></p>') out.pop();
+    var html = out.join('');
+    return filled(html) ? html : '';
+  }
+  /* il testo semplice di un contenuto (per un conteggio, per un messaggio che parte come testo): un a capo fra i blocchi */
+  function richTextPlain(html) {
+    var x = richTextClean(html), n = 0;
+    /* un link porta il suo indirizzo fra parentesi (se il testo non è già l'indirizzo), un elenco i suoi segni: «-» e «1.» */
+    x = x.replace(/<a href="([^"]*)">([\s\S]*?)<\/a>/g, function (m, href, t) { var a = href.replace(/^mailto:/i, ''), v = t.replace(/<[^>]*>/g, '').trim(); return t + (v === a || v === href ? '' : ' (' + a + ')'); })
+      .replace(/<ol>([\s\S]*?)<\/ol>/g, function (m, t) { n = 0; return t.replace(/<li>/g, function () { n += 1; return '<li>' + n + '. '; }); })
+      .replace(/<ul>([\s\S]*?)<\/ul>/g, function (m, t) { return t.replace(/<li>/g, '<li>- '); });
+    return x.replace(/<br>/g, '\n').replace(/<\/(p|h3|li)>/g, '\n').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+      .replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  /* il cursore come numero di caratteri dall'inizio del campo (un inizio di riga e un a capo valgono uno): resta giusto quando un comando rifà i nodi */
+  var RT_LINE = /^(P|DIV|LI|H[1-6])$/;
+  function rtIdx(n) { var i = 0; while ((n = n.previousSibling)) i++; return i; }
+  function rtWalk(root, fn) { var w = root.ownerDocument.createTreeWalker(root, 5), n; while ((n = w.nextNode())) if (fn(n) === false) return; }
+  var RT_TOP = /^(P|DIV|UL|OL|H[1-6])$/;
+  /* una riga comincia con un blocco o, in cima al campo, col primo nodo del testo sciolto (quello che rtFix mette in un paragrafo) */
+  function rtStarts(root, n) {
+    if (n.nodeType === 1 && RT_LINE.test(String(n.nodeName).toUpperCase())) return true;
+    if (n.parentNode !== root || (n.nodeType === 1 && RT_TOP.test(String(n.nodeName).toUpperCase()))) return false;
+    var q = n.previousSibling; return !q || (q.nodeType === 1 && RT_TOP.test(String(q.nodeName).toUpperCase()));
+  }
+  function rtOffset(root, node, off) {
+    var r = root.ownerDocument.createRange(), c = 0; r.setStart(node, off);
+    rtWalk(root, function (n) {
+      if (rtStarts(root, n)) { if (r.comparePoint(n.parentNode, rtIdx(n)) < 0 || (n.nodeType === 1 && r.comparePoint(n, 0) <= 0) || (n.nodeType === 3 && r.comparePoint(n, 0) <= 0)) c += 1; else return false; }
+      if (n.nodeType === 3) { if (r.comparePoint(n, n.length) <= 0) { c += n.length; return; } if (n === node) c += off; return false; }
+      if (String(n.nodeName).toUpperCase() === 'BR') { if (r.comparePoint(n.parentNode, rtIdx(n) + 1) <= 0) c += 1; else return false; }
+    });
+    return c;
+  }
+  function rtPoint(root, k) {
+    var c = 0, res = null, cand = null;
+    rtWalk(root, function (n) {
+      if (rtStarts(root, n)) { c += 1; if (c === k) cand = n.nodeType === 1 ? [n, 0] : [n, 0]; else if (c > k) return false; }
+      if (n.nodeType === 3) { if (c + n.length >= k) { res = [n, Math.max(0, k - c)]; return false; } c += n.length; return; }
+      if (String(n.nodeName).toUpperCase() === 'BR') { c += 1; if (c === k) cand = [n.parentNode, rtIdx(n) + 1]; else if (c > k) return false; }
+    });
+    return res || cand || [root, root.childNodes.length];
+  }
+  function rtSave(root) { var s = root.ownerDocument.getSelection(); if (!s || !s.rangeCount) return null; var r = s.getRangeAt(0); if (!root.contains(r.commonAncestorContainer)) return null; return [rtOffset(root, r.startContainer, r.startOffset), rtOffset(root, r.endContainer, r.endOffset)]; }
+  function rtRestore(root, sv) {
+    if (!sv) return; var a = rtPoint(root, sv[0]), b = sv[1] === sv[0] ? a : rtPoint(root, sv[1]), r = root.ownerDocument.createRange(), s = root.ownerDocument.getSelection();
+    r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]); s.removeAllRanges(); s.addRange(r);
+  }
+  /* la forma dei nodi dopo un comando del browser: un elenco non sta dentro un paragrafo (Chrome lo mette lì), il testo sciolto va in un paragrafo, un div è un paragrafo */
+  function rtFix(root) {
+    var doc = root.ownerDocument, changed = false;
+    var isList = function (n) { return n.nodeType === 1 && /^(UL|OL)$/.test(String(n.nodeName).toUpperCase()); };
+    var blank = function (n) { return !isList(n) && !String(n.textContent).replace(/ /g, ' ').trim(); };
+    Array.prototype.slice.call(root.children).forEach(function (b) {
+      var t = String(b.nodeName).toUpperCase();
+      if (!/^(P|DIV|H[1-6])$/.test(t) || !Array.prototype.some.call(b.childNodes, isList)) return;
+      var frag = doc.createDocumentFragment(), cur = null;
+      Array.prototype.slice.call(b.childNodes).forEach(function (c) {
+        if (isList(c)) { cur = null; frag.appendChild(c); return; }
+        if (!cur) { cur = doc.createElement(t === 'DIV' ? 'p' : t.toLowerCase()); frag.appendChild(cur); }
+        cur.appendChild(c);
+      });
+      Array.prototype.slice.call(frag.childNodes).forEach(function (x) { if (blank(x)) frag.removeChild(x); });
+      root.replaceChild(frag, b); changed = true;
+    });
+    /* gli stili che il browser aggiunge (uno span con la misura del titolo dopo un Backspace, il font di WebKit sulle voci) non restano nel campo */
+    Array.prototype.slice.call(root.querySelectorAll('[style], span, font')).forEach(function (n) {
+      if (n.hasAttribute('style')) { n.removeAttribute('style'); changed = true; }
+      if (/^(SPAN|FONT)$/.test(String(n.nodeName).toUpperCase())) { while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n); n.parentNode.removeChild(n); changed = true; }
+    });
+    var run = [];
+    function wrap() {
+      var rows = [[]];
+      run.forEach(function (n) { if (n.nodeType === 1 && String(n.nodeName).toUpperCase() === 'BR') { rows.push([]); n.parentNode.removeChild(n); changed = true; } else rows[rows.length - 1].push(n); });
+      rows.forEach(function (row) { if (row.length && row.some(function (n) { return n.nodeType === 1 || n.nodeValue.trim(); })) { var q = doc.createElement('p'); root.insertBefore(q, row[0]); row.forEach(function (n) { q.appendChild(n); }); changed = true; } });
+      run = [];
+    }
+    Array.prototype.slice.call(root.childNodes).forEach(function (c) {
+      var t = c.nodeType === 1 ? String(c.nodeName).toUpperCase() : '';
+      if (/^(P|H[1-6]|UL|OL|DIV)$/.test(t)) {
+        wrap();
+        if (t === 'DIV') { var q = doc.createElement('p'); while (c.firstChild) q.appendChild(c.firstChild); root.replaceChild(q, c); changed = true; }
+        return;
+      }
+      if (c.nodeType === 1 || c.nodeType === 3) run.push(c);
+    });
+    wrap();
+    return changed;
+  }
+  /* in lettura un link web si apre in una scheda nuova (chi legge non perde la pagina, né ciò che stava scrivendo); lo mette il campo, non il valore, che tiene solo href */
+  function rtOut(html) { return html.replace(/<a href="(https?:[^"]*)">/g, '<a href="$1" target="_blank" rel="noopener noreferrer">'); }
+  var RT_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
+  function RichTextField(p) {
+    var L = useCompLabels(RICH_TEXT_TEXTS, p.labels);
+    var auto = useId('rte'), id = p.id || auto;
+    var ref = useRef(null), barRef = useRef(null), linkRef = useRef(null), saved = useRef(null), anchor = useRef(null), last = useRef(null), inside = useRef(false), hist = useRef({ list: [], i: -1, at: 0 }), busy = useRef(false), sent = useRef([]);
+    var ctrl = p.value !== undefined;
+    var src = ctrl ? p.value : p.defaultValue;
+    var es = useState(function () { return !richTextClean(src); }), empty = es[0], setEmpty = es[1];
+    var hs = useState(function () { return richTextClean(src); }), html = hs[0], setHtml = hs[1];
+    var fs = useState({}), fmt = fs[0], setFmt = fs[1];
+    var ls = useState(null), link = ls[0], setLink = ls[1];
+    var le = useState(false), bad = le[0], setBad = le[1];
+    var ts = useState(0), tab = ts[0], setTab = ts[1];
+    var fc = useState(false), focus = fc[0], setFocus = fc[1];
+    var rows = Math.max(1, +p.minRows || 4);
+    function isEmpty(el) { return !el.textContent.replace(/\u00a0/g, ' ').trim() && !el.querySelector('ul,ol,h1,h2,h3,h4,h5,h6'); }
+    /* il valore che arriva dai dati: si scrive nel campo solo se è diverso da ciò che il campo contiene già, così il cursore resta dov'è */
+    /* senza value il campo tiene ciò che si è scritto (anche dopo un giro in sola lettura); con value, un valore uguale a uno che il campo ha mandato da poco
+       è l'eco del genitore (anche in ritardo) e non riscrive il campo; un valore nuovo lo riscrive col cursore al suo posto */
+    React.useLayoutEffect(function () {
+      var el = ref.current; if (!el || p.readOnly) return;
+      var want = !ctrl && last.current !== null ? last.current : richTextClean(src), now = Date.now(), has = richTextClean(el.innerHTML);
+      if (ctrl && hist.current.i >= 0 && want !== has && sent.current.some(function (x) { return x.h === want && now - x.t < 2000; })) return;
+      if (has !== want || hist.current.i < 0) {
+        if (has !== want) { var sv = document.activeElement === el ? rtSave(el) : null; el.innerHTML = want; if (sv) rtRestore(el, sv); }
+        hist.current = { list: [{ h: el.innerHTML, s: null }], i: 0, at: 0, how: '' };
+      }
+      last.current = want; setHtml(want); setEmpty(isEmpty(el));
+    }, [ctrl ? p.value : null, !!p.readOnly]);
+    function selIn() { var s = document.getSelection(), el = ref.current; return s && s.rangeCount && el && el.contains(s.getRangeAt(0).commonAncestorContainer) ? s : null; }
+    function readFmt() {
+      if (!selIn()) return;
+      var q = function (c) { try { return document.queryCommandState(c); } catch (e) { return false; } };
+      var b = ''; try { b = String(document.queryCommandValue('formatBlock') || ''); } catch (e) { /* niente */ }
+      var h = /^h[1-6]$/i.test(b), ul = q('insertUnorderedList'), ol = q('insertOrderedList');
+      setFmt({ b: q('bold') && !h, i: q('italic'), ul: ul, ol: ol, h: h, li: ul || ol }); /* un titolo è già grassetto; in un elenco non c'è titolo */
+    }
+    useEffect(function () {
+      if (p.readOnly) return undefined;
+      function on() { var s = selIn(); if (!s) return; saved.current = s.getRangeAt(0).cloneRange(); readFmt(); }
+      document.addEventListener('selectionchange', on);
+      return function () { document.removeEventListener('selectionchange', on); };
+    }, [!!p.readOnly]);
+    useEffect(function () { if (p.disabled && link !== null) { setLink(null); setBad(false); anchor.current = null; } }, [!!p.disabled]); /* spento, la riga del link si chiude col campo */
+    useEffect(function () { if (link !== null && linkRef.current && document.activeElement !== linkRef.current) linkRef.current.focus(); }, [link !== null]);
+    /* la storia delle modifiche è del campo: Annulla e Ripeti tornano indietro anche dopo un comando che il browser non sa annullare bene (un elenco) */
+    function record(how) {
+      var el = ref.current, H = hist.current, now = Date.now(), snap = { h: el.innerHTML, s: rtSave(el) };
+      if (H.i >= 0 && H.list[H.i].h === snap.h) { H.list[H.i].s = snap.s; return; }
+      if (how === 'type' && H.how === 'type' && now - H.at < 1000 && H.i > 0 && H.i === H.list.length - 1) H.list[H.i] = snap;
+      else { H.list = H.list.slice(0, H.i + 1); H.list.push(snap); if (H.list.length > 100) H.list.shift(); H.i = H.list.length - 1; }
+      H.at = now; H.how = how;
+    }
+    function emit(how) {
+      var el = ref.current; if (!el) return;
+      if (how !== 'hist' && hist.current.i >= 0) record(how || 'edit');
+      setEmpty(isEmpty(el));
+      var x = richTextClean(el.innerHTML);
+      if (x === last.current) return;
+      last.current = x; setHtml(x);
+      var now = Date.now(); sent.current = sent.current.filter(function (y) { return now - y.t < 2000; }).concat([{ h: x, t: now }]);
+      if (p.onChange) p.onChange(x, richTextPlain(x));
+    }
+    function step(d) {
+      var el = ref.current, H = hist.current, to = H.i + d;
+      if (p.disabled || !el || to < 0 || to >= H.list.length) return;
+      H.i = to; H.how = ''; el.innerHTML = H.list[to].h;
+      if (document.activeElement !== el) el.focus({ preventScroll: true });
+      if (H.list[to].s) rtRestore(el, H.list[to].s); else { var r = document.createRange(); r.selectNodeContents(el); r.collapse(false); var s = document.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      emit('hist'); readFmt();
+    }
+    useEffect(function () {
+      var el = ref.current; if (!el || p.readOnly) return undefined;
+      function bi(e) {
+        if (busy.current) return;
+        if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); step(e.inputType === 'historyUndo' ? -1 : 1); }
+        else if (/^format(Underline|StrikeThrough|Superscript|Subscript|FontColor|FontName|BackColor|Justify|Indent|Outdent|Set)/.test(e.inputType || '')) e.preventDefault(); /* una forma che il campo non tiene non si mostra (menu Formato, scorciatoie del browser) */
+      }
+      el.addEventListener('beforeinput', bi);
+      return function () { el.removeEventListener('beforeinput', bi); };
+    });
+    /* il fuoco torna al testo con la scelta di prima (un clic o un Invio sulla barra la lascerebbe sul pulsante) */
+    function back() {
+      var el = ref.current; if (!el) return;
+      var had = selIn();
+      if (document.activeElement !== el) el.focus({ preventScroll: true });
+      if (!had && saved.current) { var s = document.getSelection(); s.removeAllRanges(); s.addRange(saved.current); }
+    }
+    function cmd(c, a) {
+      if (p.disabled) return;
+      if (c === 'undo' || c === 'redo') { back(); step(c === 'undo' ? -1 : 1); return; }
+      back();
+      var blk = ''; try { blk = String(document.queryCommandValue('formatBlock') || ''); } catch (e) { /* niente */ }
+      if (c === 'bold' && /^h[1-6]$/i.test(blk)) return;
+      if (c === 'formatBlock' && (document.queryCommandState('insertUnorderedList') || document.queryCommandState('insertOrderedList'))) return;
+      var el = ref.current, before = rtSave(el), list = /List$/.test(c);
+      try { document.execCommand('styleWithCSS', false, false); document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* niente */ }
+      run(c, a);
+      var after = list ? before : rtSave(el); /* Chrome porta il cursore all'inizio della riga dopo un elenco */
+      if (rtFix(el) || list) rtRestore(el, after);
+      emit('cmd'); readFmt();
+    }
+    /* un comando del browser manda il suo input mentre lavora: la storia prende solo la forma finale */
+    function run(c, a) { busy.current = true; try { return document.execCommand(c, false, a == null ? null : a); } finally { busy.current = false; } }
+    function anchorOf(r) { var n = r && r.commonAncestorContainer; while (n && n !== ref.current) { if (n.nodeType === 1 && name1(n) === 'A') return n; n = n.parentNode; } return null; }
+    function name1(n) { return String(n.nodeName).toUpperCase(); }
+    function openLink() {
+      if (p.disabled) return;
+      if (link !== null) { if (linkRef.current) linkRef.current.focus(); return; }
+      var s = selIn(); if (s) saved.current = s.getRangeAt(0).cloneRange();
+      var a = anchorOf(saved.current); anchor.current = a;
+      setLink(a ? a.getAttribute('href') || '' : '');
+    }
+    function closeLink() { setLink(null); setBad(false); anchor.current = null; back(); }
+    function applyLink(v) {
+      if (p.disabled) return;
+      var u = String(v || '').trim(), a = anchor.current, href = '';
+      if (u) {
+        /* javascript:, data:, tel: e un indirizzo con uno spazio non diventano un link: la riga resta aperta e dice perché; zeiras.com:8080 e localhost:3000 sì */
+        var scheme = /^[a-z][a-z0-9+.\-]*:/i.test(u) && !/^(https?:\/\/|mailto:)/i.test(u) && !/^(localhost|([a-z0-9-]+\.)+[a-z]{2,}):\d+(\/|$)/i.test(u);
+        href = scheme ? '' : /^(https?:\/\/|mailto:)/i.test(u) ? u : /^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(u) ? 'mailto:' + u : 'https://' + u.replace(/^\/+/, '');
+        if (!rtHref(href)) { setBad(true); if (linkRef.current) linkRef.current.focus(); return; }
+      }
+      setLink(null); setBad(false); anchor.current = null; back();
+      var s = document.getSelection();
+      if (a && ref.current.contains(a)) { var r = document.createRange(); r.selectNodeContents(a); s.removeAllRanges(); s.addRange(r); }
+      if (!u) { if (a) run('unlink'); emit('cmd'); return; }
+      if (s.isCollapsed) run('insertHTML', '<a href="' + rtEsc(href) + '">' + rtEsc(u) + '</a>');
+      else run('createLink', href);
+      emit('cmd');
+    }
+    function insertPlain(t) { if (t) { run('insertText', t.replace(/\r\n?/g, '\n')); var el = ref.current, sv = rtSave(el); if (rtFix(el)) rtRestore(el, sv); } emit('cmd'); }
+    function onInput(e) {
+      if (busy.current) return;
+      var t = (e.nativeEvent && e.nativeEvent.inputType) || '', el = ref.current;
+      if (!(e.nativeEvent && e.nativeEvent.isComposing)) { var sv = rtSave(el); if (rtFix(el)) rtRestore(el, sv); }
+      emit(/^(insertText|insertCompositionText|deleteContentBackward|deleteContentForward)$/.test(t) ? 'type' : 'edit');
+    }
+    function onKeyDown(e) {
+      var mod = (RT_MAC ? e.metaKey : e.ctrlKey) && !e.altKey, k = String(e.key || '').toLowerCase();
+      if (!mod) return;
+      if (!/^[a-z]$/.test(k) && /^Key[A-Z]$/.test(e.code || '')) k = e.code.charAt(3).toLowerCase(); /* il carattere del tasto (su QWERTZ e Dvorak Ctrl+Y e Ctrl+C restano loro); con un alfabeto non latino il tasto fisico, come fa il browser */
+      var is = function (ch) { return k === ch; };
+      if (is('b') && !e.shiftKey) { e.preventDefault(); cmd('bold'); }
+      else if (is('i') && !e.shiftKey) { e.preventDefault(); cmd('italic'); }
+      else if (is('k') && !e.shiftKey) { e.preventDefault(); openLink(); }
+      else if (is('z')) { e.preventDefault(); step(e.shiftKey ? 1 : -1); }
+      else if (is('y') && !e.shiftKey) { e.preventDefault(); step(1); }
+      else if (is('u') && !e.shiftKey) { e.preventDefault(); } /* il sottolineato non è nella forma del campo */
+    }
+    function onPaste(e) {
+      e.preventDefault();
+      var d = e.clipboardData || window.clipboardData;
+      insertPlain(d ? d.getData('text/plain') || d.getData('Text') : '');
+    }
+    function onDrop(e) {
+      if (inside.current) return; /* un pezzo del testo spostato dentro il campo si sposta com'è */
+      e.preventDefault();
+      var t = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+      if (!t) return;
+      var r = null;
+      if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(e.clientX, e.clientY);
+      else if (document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(e.clientX, e.clientY); if (cp) { r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); r.collapse(true); } }
+      ref.current.focus({ preventScroll: true });
+      if (r && ref.current.contains(r.startContainer)) { var s = document.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      insertPlain(t);
+    }
+    var label = p.label, named = label || p['aria-label'];
+    var desc = p.error || p.hint ? id + '-d' : undefined;
+    var msg = p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
+      : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null;
+    var head = label ? h('div', { id: id + '-l', className: 'zr-field-label', onClick: p.readOnly ? undefined : function () { back(); } }, label,
+      p.required && !p.readOnly ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null;
+    if (p.readOnly) {
+      var shown = ctrl || last.current === null ? richTextClean(src) : last.current;
+      return h('div', { className: cx('zr-field', 'zr-rte', 'is-readonly', p.className) }, head,
+        p.name ? h('input', { type: 'hidden', name: p.name, value: shown }) : null,
+        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': desc,
+          dangerouslySetInnerHTML: { __html: rtOut(shown) } }), msg);
+    }
+    var key = RT_MAC ? '⌘' : L.ctrl + '+', shift = RT_MAC ? '⇧' : L.shift + '+';
+    var aria = function (ch, sh) { return (RT_MAC ? 'Meta+' : 'Control+') + (sh ? 'Shift+' : '') + ch; };
+    var btns = [
+      { k: 'b', label: L.bold, on: fmt.b, off: fmt.h, run: function () { cmd('bold'); }, kids: h('b', { 'aria-hidden': true }, L.bold.charAt(0).toUpperCase()), keys: key + 'B', aria: aria('B') },
+      { k: 'i', label: L.italic, on: fmt.i, run: function () { cmd('italic'); }, kids: h('i', { 'aria-hidden': true }, L.italic.charAt(0).toUpperCase()), keys: key + 'I', aria: aria('I') },
+      { k: 'h', label: L.heading, on: fmt.h, off: fmt.li, run: function () { cmd('formatBlock', fmt.h ? 'p' : 'h3'); }, text: true },
+      { k: 'ul', label: L.bulleted, on: fmt.ul, run: function () { cmd('insertUnorderedList'); }, kids: h(Icon, { name: 'list', size: 16 }) },
+      { k: 'ol', label: L.numbered, on: fmt.ol, run: function () { cmd('insertOrderedList'); }, kids: h('span', { 'aria-hidden': true, className: 'zr-rte-num' }, '1.') },
+      { k: 'a', label: L.link, expanded: link !== null, run: function () { if (link !== null) closeLink(); else openLink(); }, kids: h(Icon, { name: 'link', size: 16 }), keys: key + 'K', aria: aria('K') },
+      { sep: true },
+      { k: 'u', label: L.undo, run: function () { cmd('undo'); }, kids: h('span', { 'aria-hidden': true, className: 'zr-rte-glyph' }, '\u21B6'), keys: key + 'Z', aria: aria('Z') },
+      { k: 'r', label: L.redo, run: function () { cmd('redo'); }, kids: h('span', { 'aria-hidden': true, className: 'zr-rte-glyph' }, '\u21B7'), keys: key + shift + 'Z', aria: aria('Z', true) }
+    ];
+    var n = 0;
+    function barKey(e) {
+      var all = Array.prototype.slice.call(barRef.current.querySelectorAll('.zr-rte-btn')), i = all.indexOf(document.activeElement);
+      if (i < 0) return;
+      var to = e.key === 'ArrowRight' ? (i + 1) % all.length : e.key === 'ArrowLeft' ? (i + all.length - 1) % all.length : e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault(); setTab(to); all[to].focus();
+    }
+    var bar = h('div', { ref: barRef, className: 'zr-rte-bar', role: 'toolbar', 'aria-label': L.toolbar + (named ? ': ' + named : ''), 'aria-controls': id, onKeyDown: barKey },
+      btns.map(function (b, i) {
+        if (b.sep) return h('span', { key: 'sep', className: 'zr-rte-sep', 'aria-hidden': true });
+        var at = n++;
+        return h('button', { key: b.k, type: 'button', className: cx('zr-rte-btn', b.text && 'is-text', b.on && 'is-on'), tabIndex: at === tab ? 0 : -1, disabled: p.disabled,
+          'aria-label': b.text ? undefined : b.label, 'aria-pressed': 'on' in b ? !!b.on : undefined, 'aria-expanded': 'expanded' in b ? b.expanded : undefined,
+          'aria-controls': 'expanded' in b && b.expanded ? id + '-link' : undefined, 'aria-keyshortcuts': b.aria, title: b.label + (b.keys ? ' (' + b.keys + ')' : ''),
+          'aria-disabled': b.off ? true : undefined, onMouseDown: function (e) { e.preventDefault(); }, onFocus: function () { setTab(at); }, onClick: b.off ? undefined : b.run }, b.text ? b.label : b.kids);
+      }));
+    var linkRow = link === null || p.disabled ? null : h('div', { id: id + '-link', className: cx('zr-rte-link', bad && 'is-error'), onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLink(); } } },
+      h('div', { className: 'zr-input' }, h('input', { ref: linkRef, type: 'text', inputMode: 'url', autoComplete: 'off', spellCheck: false, 'aria-label': L.address, placeholder: 'https://', value: link,
+        'aria-invalid': bad || undefined, 'aria-describedby': bad ? id + '-link-e' : undefined,
+        onChange: function (e) { setLink(e.target.value); setBad(false); },
+        onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); applyLink(link); } } })),
+      h(Button, { size: 'sm', onClick: function () { applyLink(link); } }, L.apply),
+      anchor.current ? h(Button, { size: 'sm', variant: 'ghost', onClick: function () { applyLink(''); } }, L.unlink) : null,
+      h(Button, { size: 'sm', variant: 'ghost', onClick: closeLink }, L.close),
+      bad ? h('p', { id: id + '-link-e', className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), L.invalid) : null);
+    var text = h('div', { ref: ref, id: id, className: cx('zr-rte-text', empty && 'is-empty'), contentEditable: p.disabled ? 'false' : 'true', suppressContentEditableWarning: true,
+      role: 'textbox', 'aria-multiline': true, 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': desc,
+      'aria-invalid': !!p.error || undefined, 'aria-required': p.required || undefined, 'aria-disabled': p.disabled || undefined, 'aria-placeholder': p.placeholder || undefined,
+      'data-placeholder': p.placeholder || undefined, spellCheck: true, style: { '--zr-rte-rows': String(rows) },
+      onInput: onInput, onPaste: onPaste, onDrop: onDrop, onKeyDown: onKeyDown,
+      onDragStart: function () { inside.current = true; }, onDragEnd: function () { inside.current = false; },
+      onFocus: function () { setFocus(true); try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* niente */ } }, onBlur: function () { setFocus(false); } });
+    return h('div', { className: cx('zr-field', 'zr-rte', p.error && 'is-error', p.disabled && 'is-disabled', p.className) }, head,
+      h('div', { className: cx('zr-rte-box', focus && 'is-focus') }, bar, linkRow, text),
+      p.name && !p.disabled ? h('input', { type: 'hidden', name: p.name, value: html }) : null, msg); /* come un campo spento, il valore non parte col form */
   }
 
   /* ---------- AgendaGrid: la griglia di un'agenda con le ore (richiesta 202) ---------- */
@@ -2629,11 +3244,61 @@
     /* il nome del campo e la frase d'aiuto legata li dà il modulo, nella sua lingua (richieste 173 e 19) */
     var search = p.search !== false ? h('label', { className: 'zr-input has-icon zr-filter-search' }, h(Icon, { name: 'search', size: 16 }),
       h('input', { type: 'search', placeholder: p.searchPlaceholder || 'Cerca…', 'aria-label': p.searchLabel || 'Cerca', 'aria-describedby': p.searchHint ? id + '-h' : undefined, value: p.query, onChange: p.onQuery ? function (e) { p.onQuery(e.target.value); } : undefined })) : null;
-    /* compact: al telefono i filtri stanno in una riga che scorre e lasciano spazio alle liste (richiesta 51) */
-    return h('div', { className: cx('zr-filterbar', p.compact && 'is-compact') },
-      search && p.searchHint ? h('div', { className: 'zr-filter-search-wrap' }, search, h('p', { id: id + '-h', className: 'zr-filter-hint' }, p.searchHint)) : search,
-      p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
-      p.actions ? h('div', { className: 'zr-filter-actions' }, p.actions) : null);
+    /* views (richiesta 345): le schede dell'elenco (o le sottoviste di un oggetto) nella barra. Da oneRowFrom px di larghezza della barra (1192, 1352 per un oggetto di lavoro:
+       il contenuto della pagina da 1240 e 1400 meno i 48 px di margine di .zr-main-body) schede, ricerca, filtri e azioni stanno su una riga sola, se ci stanno interi:
+       la fila intera delle schede più ricerca, filtri e azioni alla loro larghezza; se no, e sotto la soglia, le schede sopra e il resto sotto. Si misura la barra, non la finestra */
+    var bar = useRef(null), or = useState(false), oneRow = or[0], setOneRow = or[1], flips = useRef(0), cur = useRef(false), from = p.oneRowFrom != null ? p.oneRowFrom : 1192, hasViews = p.views != null && p.views !== false;
+    /* la larghezza di ciò che sta in una fila: un Tabs con la sua fila intera di linguette (anche quando è un menu), il resto alla sua larghezza */
+    function row(box, list) {
+      var t = 0, n = 0;
+      (function add(b) { for (var c = b.firstElementChild; c; c = c.nextElementSibling) {
+        if (getComputedStyle(c).display === 'contents') { add(c); continue; }
+        var tl = c.classList.contains('zr-tabs-fit') ? c.querySelector('[role="tablist"]') : null;
+        t += (tl || c).getBoundingClientRect().width; n++; if (list) list.push(tl || c);
+      } })(box);
+      if (list) list.push(box); /* anche la fila: un pezzo nuovo che un filtro aggiunge da sé allarga gli strumenti e stringe le schede */
+      return t + (parseFloat(getComputedStyle(box).columnGap) || 0) * Math.max(0, n - 1);
+    }
+    function decide(list) {
+      var el = bar.current; if (!el || !el.firstElementChild) return null;
+      var cs = getComputedStyle(el), w = el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      var need = row(el.firstElementChild, list) + row(el.lastElementChild, list) + (parseFloat(cs.getPropertyValue('--space-4')) || 16);
+      /* per entrare nella riga unica servono 8 px in più: una scheda che passa al grassetto o un contatore che cresce non la fanno cambiare sotto il puntatore; per restarci basta che ci stia */
+      return w >= from && need <= w - (cur.current ? 0 : 8);
+    }
+    function fit() {
+      var f = decide(); if (f == null || f === cur.current || ++flips.current > 4) return; /* niente va e vieni: al più quattro cambi in un fotogramma */
+      if (flips.current === 1) requestAnimationFrame(function () { flips.current = 0; });
+      cur.current = f; bar.current.classList.toggle('is-one-row', f); setOneRow(f); /* anche qui la classe sul DOM: l'observer può averla cambiata prima che React lo sappia */
+    }
+    React.useLayoutEffect(function () { if (hasViews) fit(); }); /* a ogni disegno: filtri, azioni o schede cambiate */
+    var ros = useRef(null);
+    React.useEffect(function () {
+      var el = bar.current; if (!hasViews || !el || typeof ResizeObserver === 'undefined') return;
+      /* si osservano la barra e ognuna delle cose che stanno nelle due file (un filtro che si allunga da sé, la fila delle schede):
+         la classe cambia subito, nello stesso fotogramma (così Tabs non passa al menu per un attimo), e lo stato di React nel fotogramma dopo
+         (con ReactDOM.render un setState dentro il ResizeObserver dava «ResizeObserver loop») */
+      var raf = 0, ro = new ResizeObserver(function () {
+        var f = decide(); if (f == null || f === cur.current) return;
+        if (++flips.current > 4) return; if (flips.current === 1) requestAnimationFrame(function () { flips.current = 0; });
+        /* la barra cambia forma qui, e le cose osservate cambiano misura: si smette di osservarle fino al fotogramma dopo, o il browser segnala «ResizeObserver loop» */
+        cur.current = f; el.classList.toggle('is-one-row', f); ro.disconnect();
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { setOneRow(cur.current); watch(); });
+      });
+      function watch() { if (ros.current !== ro) return; ro.observe(el); var l = []; decide(l); l.forEach(function (x) { ro.observe(x); }); }
+      ros.current = ro; ro.observe(el);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (bar.current) fit(); });
+      return function () { cancelAnimationFrame(raf); ro.disconnect(); ros.current = null; };
+    }, [hasViews, from]);
+    React.useEffect(function () { var ro = ros.current; if (!ro) return; var l = []; decide(l); l.forEach(function (x) { ro.observe(x); }); }); /* le cose nuove si osservano a ogni disegno (observe due volte non fa niente) */
+    /* compact: al telefono i filtri stanno sotto la ricerca, uno accanto all'altro, e vanno a capo (richiesta 51; la riga che scorreva l'ha tolta la 344) */
+    var lead = search && p.searchHint ? h('div', { className: 'zr-filter-search-wrap' }, search, h('p', { id: id + '-h', className: 'zr-filter-hint' }, p.searchHint)) : search,
+      items = p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
+      acts = p.actions ? h('div', { className: 'zr-filter-actions' }, p.actions) : null;
+    return hasViews
+      ? h('div', { ref: bar, className: cx('zr-filterbar', 'has-views', oneRow && 'is-one-row', p.compact && 'is-compact') },
+        h('div', { className: 'zr-filter-views' }, p.views), h('div', { className: 'zr-filter-tools' }, lead, items, acts))
+      : h('div', { className: cx('zr-filterbar', p.compact && 'is-compact') }, lead, items, acts);
   }
 
   /* ---------- ReorderList: un elenco che si riordina trascinando, o coi pulsanti «Sposta su» e «Sposta giù» (richiesta 25) ---------- */
@@ -2849,7 +3514,7 @@
     var d = p.data || [], W = p.width || 96, H = p.height || 32;
     var mn = Math.min.apply(null, d), mx = Math.max.apply(null, d), rg = mx - mn || 1;
     var pts = d.map(function (v, i) { return (i * W / (d.length - 1)).toFixed(1) + ',' + (H - 3 - (v - mn) / rg * (H - 6)).toFixed(1); }).join(' ');
-    return h('svg', { width: W, height: H, className: 'zr-spark', 'aria-hidden': true }, h('polyline', { points: pts, className: 'zr-line zr-stroke-chart-' + (p.color || 1) }));
+    return h('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', className: 'zr-spark', 'aria-hidden': true }, h('polyline', { points: pts, className: 'zr-line zr-stroke-chart-' + (p.color || 1) }));
   }
 
   function StatCard(p) {
@@ -3082,7 +3747,7 @@
       h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
         var k = kindOf(s), sum = sumOf(s), wsum = weightOf(s);
         var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
-        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, count: s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
+        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, count: s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
           onDragOver: function (e) { e.preventDefault(); if (over !== s.id) setOver(s.id); },
           onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
           onDrop: function (e) { e.preventDefault(); if (drag) move(drag, s.id); setDrag(null); setOver(null); },
@@ -3616,7 +4281,7 @@
     KanbanCard: KanbanCard, KanbanColumn: KanbanColumn, KanbanBoard: KanbanBoard, AddList: AddList, KANBAN_TEXTS: KANBAN_TEXTS,
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb,
-    ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
+    ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
     StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER

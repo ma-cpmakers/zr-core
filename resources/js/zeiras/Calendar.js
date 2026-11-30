@@ -11,15 +11,9 @@ import { TONES } from './interni/TONES';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { CALENDAR_LABELS } from './CALENDAR_LABELS';
-import { localTodayIso, pad2, tOfIso } from './interni/pad2';
+import { DAY_MS, addMonths, isoOfT } from './interni/DAY_MS';
+import { localTodayIso, tOfIso } from './interni/pad2';
 
-  var DAY_MS = 86400000;
-  function isoOfT(t) { var d = new Date(t); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
-  function addMonths(iso, n) {
-    var a = iso.split('-'), y = +a[0], m = +a[1] - 1 + n, d = +a[2];
-    var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-    return isoOfT(Date.UTC(y, m, Math.min(d, last)));
-  }
   function Calendar(p) {
     var id = useId('cal');
     var loc = p.locale || 'it-IT';

@@ -10823,3 +10823,27 @@ describe('il pulsante del menu col modulo si chiama col nome del modulo, dal des
             .toStrictEqual([null, testi(lingua).openMenu, 'CRM']);
     });
 });
+
+// Voce #4203 (R1 della revisione della v5.3.0). Il rimedio della v5.3.0 toglieva l'`aria-label` al pulsante del menu col
+// modulo; quando il modulo spariva (la pagina che passa alla Dashboard, senza `product`) lo span col nome se ne andava e
+// l'`aria-label` dell'`AppShell` restava uguale, quindi React non lo rimetteva: il pulsante restava senza nome. Dalla v5.8.0
+// lo fa l'`AppShell` (lotto 0530, riga 281): senza il modulo il nome torna «Apri il menu», e la descrizione se ne va.
+describe('il pulsante del menu riprende il suo nome quando il modulo sparisce (voce 4203, R1 della revisione della v5.3.0)', () => {
+    it.each(['it', 'es', 'en'])('in %s: dal CRM alla Dashboard il pulsante si chiama «Apri il menu»', async (lingua) => {
+        const dati: DatiDellaCornice = { ...datiDiUnMembro, lingua, prodotti: { pm: 'attivo', crm: 'attivo' } };
+        await mostra(<Cornice dati={dati} product="crm" onLogout={esciSenzaEffetto}><p>La pagina</p></Cornice>);
+        await act(async () => {
+            await vi.dynamicImportSettled();
+        });
+        // Prima del passaggio il pulsante mostra il modulo, senza `aria-label`: se non lo mostrasse il caso non proverebbe niente.
+        expect([uno('.zr-top .zr-top-menu')?.getAttribute('aria-label'), uno('.zr-top .zr-top-product')?.textContent]).toStrictEqual([null, 'CRM']);
+        await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto}><p>La Dashboard</p></Cornice>);
+        await act(async () => {
+            await vi.dynamicImportSettled();
+        });
+        const menu = uno('.zr-top .zr-top-menu');
+
+        expect([menu?.getAttribute('aria-label'), menu?.getAttribute('aria-description'), menu?.querySelector('.zr-top-product')])
+            .toStrictEqual([testi(lingua).openMenu, null, null]);
+    });
+});

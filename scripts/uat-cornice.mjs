@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -27,7 +27,8 @@
  * axe compreso, e le righe TS guardano i quattro casi del tema (#3757).
  * Con `--accessibilita` (#3862) girano solo le righe AC: non è un controllo prima del tag ma il giro che trova i difetti della
  * cornice prima dei moduli (320 px e 1280 px col testo al 200%, contrasto dei campi e dell'anello); un ❌ già chiesto al design
- * system porta il numero della richiesta.
+ * system porta il numero della richiesta. Dalla v5.22.0 le sue misure stanno in `uat-misure.mjs`, accanto a questo file, e si
+ * caricano solo con `--accessibilita` (#4203): senza quel giro basta questo file.
  * Dalla v4.35.0 le righe PV guardano l'informativa privacy nel menu del profilo, nel layout e nella cornice del cliente (#3753),
  * e dalla v4.35.1 anche nella cornice dello staff.
  * Dalla v4.35.2 con `--tocco` le righe TC trascinano col dito le carte della `DealPipeline`, in un telefono emulato (richiesta 293),
@@ -80,6 +81,9 @@ const colTemaScuro = argomenti.includes('--scuro') && argomenti.splice(argomenti
 // --campo-file (dalla v5.1.0, #3813): la pagina è quella del campo file con la zona di rilascio, senza la cornice: girano axe e le
 // righe CF, la CSP ed E.1. Prima del tag zr-core la lancia su `campo-file.html`, in italiano, spagnolo e inglese (`?lingua=`).
 const colCampoFile = argomenti.includes('--campo-file') && argomenti.splice(argomenti.indexOf('--campo-file'), 1).length > 0;
+// --schede (dalla voce 4258, richiesta 344): la pagina è quella delle schede, dei comandi della testata e dei filtri del design
+// system, senza la cornice: girano axe e le righe SC, la CSP ed E.1. Prima del tag zr-core la lancia su `schede.html`.
+const colSchede = argomenti.includes('--schede') && argomenti.splice(argomenti.indexOf('--schede'), 1).length > 0;
 // --ripiego (dalla v5.2.0, #3847): la pagina è quella senza i dati della cornice, con sopra la barra di ripiego (`barra.tsx`):
 // girano axe e le righe RP, la CSP ed E.1. Prima del tag zr-core la lancia su `layout.html?pagina=senza-dati`, in italiano,
 // spagnolo e inglese (`&lingua=`).
@@ -1749,6 +1753,164 @@ async function paginaPubblica(page, apri) {
 }
 
 /**
+ * SC (dalla voce 4258, richiesta 344): nessuna fila scorre di lato, sulla pagina di prova `schede.html`. SC.1 a 320, 390 e 720 px
+ * nessun elemento delle file scorre, la pagina non è più larga della finestra e nessun comando esce dal suo riquadro; SC.2 a 320 e
+ * 390 px le schede che non entrano sono un pulsante con la scelta e il contatore, due schede corte restano schede, a 720 e a
+ * 1280 px le viste sono schede; SC.3 la tastiera sul pulsante (↓ apre l'elenco con la scelta segnata, Invio sceglie e il fuoco
+ * torna al pulsante, Esc chiude); SC.4 coi colori forzati la scelta ha un contorno, e al tocco il pulsante è alto almeno 44 px.
+ * DN (dalla voce 4259, richiesta 345): DN.2-DN.5 le schede nella `FilterBar` (`views`) su una riga solo quando ci stanno intere,
+ * sulla stessa pagina; DN.1 il percorso della cornice alto 22 px col mouse, su `layout.html?pagina=percorso`.
+ */
+async function schede(page, apri) {
+    const scelte = [];
+    page.on('console', (m) => m.text().startsWith('UAT scheda') && scelte.push(m.text()));
+    await apri(indirizzo);
+    await page.waitForSelector('[data-caso="filtri"] .zr-filterbar', { timeout: 15000 });
+    await page.evaluate(() => document.fonts.ready);
+    await pausa(300);
+    const misura = () =>
+        page.evaluate(() => {
+            const scorrono = [...document.querySelectorAll('[data-caso] *')]
+                .filter((e) => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX) && e.getClientRects().length)
+                .map((e) => `${e.closest('[data-caso]').dataset.caso} ${e.scrollWidth}/${e.clientWidth}`);
+            const fuori = [];
+            const forma = {};
+            for (const caso of document.querySelectorAll('[data-caso]')) {
+                const r = caso.getBoundingClientRect();
+                for (const b of caso.querySelectorAll('button')) {
+                    const q = b.getBoundingClientRect();
+                    if (getComputedStyle(b).visibility !== 'hidden' && q.width && (q.right > r.right + 1 || q.left < r.left - 1)) fuori.push(`${caso.dataset.caso} «${b.textContent}»`);
+                }
+                const lista = caso.querySelector('[role="tablist"]');
+                const menu = caso.querySelector('[aria-haspopup="menu"]');
+                if (lista) {
+                    // la forma segue la misura: menu se e solo se la fila delle schede è più larga dello spazio che ha
+                    const largaQuanto = lista.scrollWidth > lista.parentElement.clientWidth + 0.5;
+                    forma[caso.dataset.caso] = (menu ? `menu «${menu.textContent}»` : getComputedStyle(lista).visibility === 'hidden' ? 'nascoste' : 'schede') + (largaQuanto === !!menu ? '' : ' (non segue la misura)');
+                }
+            }
+            return { scorrono, fuori, forma, pagina: document.documentElement.scrollWidth - innerWidth };
+        });
+    const forme = {};
+    for (const larghezza of [320, 390, 720, 1280]) {
+        await page.setViewportSize({ width: larghezza, height: 800 });
+        await pausa(250);
+        const m = await misura();
+        forme[larghezza] = m.forma;
+        if (larghezza < 1280) {
+            scrivi(m.scorrono.length || m.fuori.length || m.pagina > 0 ? '❌' : '✅', 'SC.1', `a ${larghezza} px nessuna fila scorre di lato e nessun comando esce dal suo riquadro`, `scorrono ${m.scorrono.join(', ') || 'nessuna'}, fuori ${m.fuori.join(', ') || 'nessuno'}, pagina +${m.pagina}`);
+        }
+        if (larghezza <= 390) await page.screenshot({ path: join(cartella, `schede-${larghezza}.png`), fullPage: true });
+    }
+    const comeMenu = (f) => /^menu «(UAT Viste: )?UAT Tutti/.test(f.sottolineate ?? '') && /^menu «(UAT Periodo: )?UAT 7 giorni/.test(f.segmentate ?? '') && f.poche === 'schede';
+    scrivi(
+        comeMenu(forme[320]) && comeMenu(forme[390]) && forme[1280].sottolineate === 'schede' && forme[1280].segmentate === 'schede' && !JSON.stringify(forme).includes('non segue') ? '✅' : '❌',
+        'SC.2',
+        'a 320 e 390 px le schede che non entrano sono un pulsante con la scelta e il contatore, due corte restano schede; a 1280 px sono schede; a ogni larghezza il menu c\'è se e solo se le schede non entrano',
+        JSON.stringify(forme),
+    );
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await pausa(250);
+    const pulsante = '[data-caso="sottolineate"] [aria-haspopup="menu"]';
+    await page.focus(pulsante);
+    await page.keyboard.press('ArrowDown');
+    await pausa(200);
+    const aperto = await page.evaluate((sel) => {
+        const menu = document.querySelector('.zr-menu');
+        return menu
+            ? { voci: [...menu.querySelectorAll('[role="menuitemradio"]')].map((v) => v.textContent + (v.getAttribute('aria-checked') === 'true' ? ' ✓' : '')), espanso: document.querySelector(sel).getAttribute('aria-expanded'), fuoco: menu.contains(document.activeElement) }
+            : null;
+    }, pulsante);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await pausa(200);
+    const scelto = await page.evaluate((sel) => ({ menu: !!document.querySelector('.zr-menu'), fuoco: document.activeElement === document.querySelector(sel), testo: document.querySelector(sel)?.textContent }), pulsante);
+    await page.keyboard.press('Enter');
+    await pausa(200);
+    await page.keyboard.press('Escape');
+    await pausa(200);
+    const chiuso = await page.evaluate((sel) => ({ menu: !!document.querySelector('.zr-menu'), fuoco: document.activeElement === document.querySelector(sel) }), pulsante);
+    scrivi(
+        aperto && aperto.voci.length === 6 && aperto.voci[0].endsWith(' ✓') && aperto.espanso === 'true' && aperto.fuoco && !scelto.menu && scelto.fuoco && /UAT Assegnati a me/.test(scelto.testo ?? '') && scelte.includes('UAT scheda viste miei') && !chiuso.menu && chiuso.fuoco ? '✅' : '❌',
+        'SC.3',
+        'la tastiera sul pulsante: ↓ apre l\'elenco con la scelta segnata, Invio sceglie e il fuoco torna al pulsante, Esc chiude',
+        `voci ${aperto ? aperto.voci.join(' | ') : 'menu non aperto'}; dopo Invio «${scelto.testo}», fuoco sul pulsante ${scelto.fuoco}; console ${scelte.join(', ') || 'niente'}; dopo Esc menu ${chiuso.menu}`,
+    );
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    await pausa(150);
+    const contorno = await page.evaluate((sel) => { const s = getComputedStyle(document.querySelector(sel)); return `${s.outlineStyle} ${s.outlineWidth}`; }, pulsante);
+    await page.emulateMedia({ forcedColors: 'none' });
+    let dito = '➖ (nessun contesto col tocco)';
+    let altezza = 44;
+    if (telefonoNuovo) {
+        const telefono = await telefonoNuovo();
+        await telefono.goto(page.url());
+        await telefono.waitForSelector(pulsante, { timeout: 15000 });
+        altezza = await telefono.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().height, pulsante);
+        dito = `${Math.round(altezza)} px`;
+        await telefono.context().close();
+    }
+    scrivi(!/none/.test(contorno) && altezza >= 44 ? '✅' : '❌', 'SC.4', 'coi colori forzati la scelta ha un contorno, e al tocco il pulsante è alto almeno 44 px', `contorno ${contorno}, al tocco ${dito}`);
+
+    // DN (voce 4259, richiesta 345): le schede nella barra dei filtri stanno sulla stessa riga solo quando ci stanno intere
+    const barra = (caso) => page.evaluate((c) => {
+        const f = document.querySelector(`[data-caso="${c}"] .zr-filterbar`), t = f.querySelector('.zr-filter-tools').getBoundingClientRect();
+        const comandi = [...f.querySelectorAll('button, select, input, [role="tab"]')].filter((e) => e.getClientRects().length && !e.closest('.is-measure'));
+        return {
+            riga: f.classList.contains('is-one-row'), menu: !!f.querySelector('.zr-tabs-fit.is-menu'), alta: Math.round(f.getBoundingClientRect().height), larga: f.clientWidth,
+            stretti: comandi.filter((e) => e.getBoundingClientRect().width < 24).length,
+            fuori: [...f.querySelectorAll('.zr-filter-tools select, .zr-filter-tools button, .zr-filter-tools input')].filter((e) => e.getBoundingClientRect().right > t.right + 1).length,
+            md: [...document.querySelectorAll('[data-caso="testata"] .zr-page-actions .zr-btn-md')].map((e) => Math.round(e.getBoundingClientRect().height)),
+        };
+    }, caso);
+    const misure = {};
+    for (const larghezza of [1920, 1600, 1200]) {
+        await page.setViewportSize({ width: larghezza, height: 900 });
+        await pausa(300);
+        misure[larghezza] = { elenco: await barra('elenco'), lunghi: await barra('lunghi') };
+    }
+    const e = misure[1920].elenco;
+    scrivi(e.riga && e.alta <= 40 && !e.menu && e.md.length && e.md.every((h) => h === 32) ? '✅' : '❌', 'DN.2',
+        'a 1920 px, col mouse, schede, ricerca, filtri e azioni su una riga da 40 px, le schede come linguette; i pulsanti md della testata alti 32',
+        JSON.stringify({ ...e, md: e.md.join('/') }));
+    const sotto = misure[1200].elenco;
+    scrivi(!sotto.riga && !sotto.menu && sotto.larga < 1192 ? '✅' : '❌', 'DN.3', 'con la barra sotto i 1192 px le schede stanno sopra e il resto sotto, e restano linguette', JSON.stringify(sotto));
+    const l16 = misure[1600].lunghi, l19 = misure[1920].lunghi;
+    scrivi(!l16.riga && l19.riga && [l16, l19].every((m) => !m.menu && !m.stretti && !m.fuori) ? '✅' : '❌', 'DN.4',
+        'coi filtri dalle etichette lunghe la riga unica c\'è solo dove tutto ci sta intero (a 1600 px due righe, a 1920 una): le schede restano linguette, nessun comando sotto i 24 px, niente esce',
+        JSON.stringify({ 1600: l16, 1920: l19 }));
+    let toccoDN = '➖ (nessun contesto col tocco)', toccoOk = true;
+    if (telefonoNuovo) {
+        const telefono = await telefonoNuovo();
+        await telefono.goto(page.url());
+        await telefono.waitForSelector('[data-caso="elenco"] .zr-filterbar', { timeout: 15000 });
+        const t = await telefono.evaluate(() => {
+            const f = document.querySelector('[data-caso="elenco"] .zr-filterbar');
+            // un pulsante si prende sull'area del suo ::after (44 px al tocco), anche dove è alto 40
+            const alti = [...f.querySelectorAll('input, button, [role="tab"]')].filter((e) => e.getClientRects().length && !e.closest('.is-measure')).map((e) => Math.round(Math.max(e.getBoundingClientRect().height, parseFloat(getComputedStyle(e, '::after').height) || 0)));
+            return { minimo: Math.min(...alti), quanti: alti.length };
+        });
+        toccoOk = t.minimo >= 44;
+        toccoDN = `${t.quanti} comandi, il più basso ${t.minimo} px`;
+        await telefono.context().close();
+    }
+    scrivi(toccoOk ? '✅' : '❌', 'DN.5', 'al tocco ricerca, schede e pulsanti della barra restano alti almeno 44 px', toccoDN);
+    await controllaAxe(page, 'A.3', 'schede a 390 px');
+
+    // DN.1 (voce 4259, richiesta 345): col mouse il percorso della cornice è una riga alta 22 px e il corpo parte 4 px sotto
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(new URL('layout.html?pagina=percorso', page.url()).href);
+    const riga = await page.waitForSelector('.zr-shell > main > .zr-crumbbar', { timeout: 15000 }).then(() => page.evaluate(() => {
+        const barra = document.querySelector('.zr-shell > main > .zr-crumbbar'), corpo = document.querySelector('.zr-shell > main.has-crumbs:not(.is-flush) > .zr-main-body');
+        return { alta: Math.round(barra.getBoundingClientRect().height), sopra: corpo ? getComputedStyle(corpo).paddingTop : 'nessun corpo' };
+    })).catch(() => null);
+    scrivi(riga && riga.alta === 22 && riga.sopra === '4px' ? '✅' : '❌', 'DN.1', 'col mouse il percorso della cornice è alto 22 px e il corpo parte 4 px sotto (layout.html?pagina=percorso)', riga ? `percorso ${riga.alta} px, corpo ${riga.sopra} sotto` : 'la pagina non ha il percorso');
+}
+
+/**
  * RP (dalla v5.2.0, voce #3847): la barra di ripiego, quella della pagina senza i dati della cornice, a 1280 e 390 px e a 320 px
  * col testo al 200% (WCAG 1.4.10 e 1.4.4). RP.1 niente scorrimento di lato: né la pagina, né la barra, né la sua nav, e ogni voce
  * sta dentro la barra; RP.2 nessuna voce coperta: al centro e in quattro punti interni di ogni pulsante della barra il pulsante è
@@ -1911,86 +2073,16 @@ const MISURE_DELLA_CORNICE = () => {
     };
 };
 
-/** Il contrasto non testuale (WCAG 1.4.11) dei campi della cornice e dell'anello di fuoco dei suoi comandi. */
-const CONTRASTI_DELLA_CORNICE = () => {
-    const rgba = (testo) => { const n = testo.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return [n[0], n[1], n[2], n[3] ?? 1]; };
-    const sopra = (c, sotto) => [0, 1, 2].map((i) => c[i] * c[3] + sotto[i] * (1 - c[3])).concat(1);
-    const fondo = (el) => {
-        const strati = [];
-        for (let su = el; su; su = su.parentElement) {
-            const c = rgba(getComputedStyle(su).backgroundColor);
-            if (c[3] > 0) { strati.push(c); if (c[3] >= 1) break; }
-        }
-        return strati.reverse().reduce((sotto, c) => sopra(c, sotto), [255, 255, 255, 1]);
-    };
-    const luce = (c) => { const l = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-    const rapporto = (a, b) => { const [x, y] = [luce(a), luce(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const dellaPagina = (el) => { const main = el.closest('main.zr-main'); return !!main && el !== main && !el.closest('.zr-crumbbar'); };
-    const nome = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`;
-    // Il confine di un campo: il suo bordo, o il suo fondo sul fondo dietro, sul campo o sui due contenitori che lo avvolgono.
-    const campi = [...document.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')]
-        .filter((el) => !dellaPagina(el) && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 0)
-        .map((el) => {
-            let migliore = 0;
-            let dove = '';
-            for (let su = el, passi = 0; su && passi < 3; su = su.parentElement, passi++) {
-                const s = getComputedStyle(su);
-                const dietro = fondo(su.parentElement ?? su);
-                const bordo = rgba(s.borderTopColor);
-                if (parseFloat(s.borderTopWidth) > 0 && bordo[3] > 0) {
-                    const r = rapporto(sopra(bordo, dietro), dietro);
-                    if (r > migliore) { migliore = r; dove = `bordo di ${nome(su)}`; }
-                }
-                const proprio = rgba(s.backgroundColor);
-                if (proprio[3] > 0) {
-                    const r = rapporto(sopra(proprio, dietro), dietro);
-                    if (r > migliore) { migliore = r; dove = `fondo di ${nome(su)}`; }
-                }
-                // Un'ombra interna netta (sfocatura 0, almeno 1 px) disegna il bordo come lo fa `border`: il campo Cerca chiuso sopra
-                // i 720 px dalla v4.36.0 (#3889, richiesta 279), `inset 0 0 0 1px var(--line-strong)`.
-                for (const [, colore, sfocatura, allargo] of s.boxShadow.matchAll(/(rgba?\([^)]*\))\s+-?[\d.]+px\s+-?[\d.]+px\s+([\d.]+)px\s+([\d.]+)px\s+inset/g)) {
-                    const linea = rgba(colore);
-                    if (parseFloat(sfocatura) > 0 || parseFloat(allargo) < 1 || linea[3] === 0) continue;
-                    const r = rapporto(sopra(linea, dietro), dietro);
-                    if (r > migliore) { migliore = r; dove = `ombra interna di ${nome(su)}`; }
-                }
-            }
-            return { campo: nome(el), rapporto: Math.round(migliore * 100) / 100, dove: dove || 'né bordo né fondo' };
-        });
-    return { campi };
-};
-
-/** L'anello di fuoco del comando che ha il fuoco: colore e spessore, contro il fondo dietro il comando. */
-const ANELLO = () => {
-    const a = document.activeElement;
-    if (!a || a === document.body) return null;
-    const main = a.closest('main.zr-main');
-    if (main && a !== main && !a.closest('.zr-crumbbar')) return { dellaPagina: true };
-    const s = getComputedStyle(a);
-    const rgba = (testo) => { const n = testo.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return [n[0], n[1], n[2], n[3] ?? 1]; };
-    const luce = (c) => { const l = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-    const rapporto = (x, y) => { const [p, q] = [luce(x), luce(y)].sort((m, n) => n - m); return (p + 0.05) / (q + 0.05); };
-    let dietro = [255, 255, 255];
-    for (let su = a.parentElement; su; su = su.parentElement) { const c = rgba(getComputedStyle(su).backgroundColor); if (c[3] >= 1) { dietro = c; break; } }
-    const detto = a.getAttribute('aria-label') || a.textContent?.trim().replace(/\s+/g, ' ') || '';
-    const nome = `${a.tagName.toLowerCase()}${typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\s+/).join('.') : ''}${detto ? ` «${detto.slice(0, 30)}»` : ''}`;
-    if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1) {
-        return { nome, anello: `outline ${s.outlineWidth}`, rapporto: Math.round(rapporto(rgba(s.outlineColor), dietro) * 100) / 100 };
-    }
-    const ombra = s.boxShadow !== 'none' ? s.boxShadow.match(/rgba?\([^)]*\)/) : null;
-    if (ombra) return { nome, anello: 'box-shadow', rapporto: Math.round(rapporto(rgba(ombra[0]), dietro) * 100) / 100 };
-    return { nome, anello: 'nessuno', rapporto: 0 };
-};
-
-/** Le richieste al design system già aperte per un difetto: il numero accanto al ❌, perché chi legge non ne apra un doppione. */
-const RICHIESTE_NOTE = [[/zr-search(?![\w-])/, 279], [/zr-nav-label/, 276], [/zr-dialog/, 280], [/zr-alert/, 274], [/zr-bell|zr-avatar-btn|zr-top-actions|zr-menu-item/, 283]];
-const conLaRichiesta = (righe) => righe.map((riga) => { const nota = RICHIESTE_NOTE.find(([chi]) => chi.test(riga)); return nota ? `${riga} [richiesta ${nota[1]}]` : riga; });
-
 /**
  * --accessibilita (#3862): la cornice a 320 px col testo al 200% (WCAG 1.4.10 e 1.4.4) a pannelli chiusi e aperti, a 1280 px col
  * testo al 200% (i testi tagliati), e a 1280 px il contrasto non testuale (1.4.11) dei campi e dell'anello di fuoco.
  */
 async function accessibilitaDellaCornice(page, apri) {
+    // Le misure da `uat-misure.mjs`, solo per questo giro: chi lancia lo script senza `--accessibilita` può avere il file solo (#4203).
+    const { A_RIPOSO, ANELLO, CONTRASTI_DELLA_CORNICE, RICHIESTE_NOTE, dettaglioDelCampo } = await import('./uat-misure.mjs').catch((errore) => {
+        throw new Error(`--accessibilita vuole uat-misure.mjs accanto a uat-cornice.mjs, dalla stessa cartella scripts/ del tag (${errore.message})`);
+    });
+    const conLaRichiesta = (righe) => righe.map((riga) => { const nota = RICHIESTE_NOTE.find(([chi]) => chi.test(riga)); return nota ? `${riga} [richiesta ${nota[1]}]` : riga; });
     const pannelli = [
         ['chiusa', null],
         ['cassetto', '.zr-shell .zr-top-menu'],
@@ -2036,11 +2128,15 @@ async function accessibilitaDellaCornice(page, apri) {
     await pausa(800);
     const { campi } = await page.evaluate(CONTRASTI_DELLA_CORNICE);
     for (const campo of campi) {
-        scrivi(campo.rapporto >= 3 ? '✅' : '❌', `AC.3 ${campo.campo}`, 'a 1280 px il campo della cornice si distingue dal fondo: bordo o fondo almeno a 3:1', campo.rapporto >= 3 ? `${campo.rapporto}:1, ${campo.dove}` : conLaRichiesta([`${campo.rapporto}:1, ${campo.dove}`])[0] + (campo.campo.includes('zr-search') && !/richiesta 279/.test(conLaRichiesta([campo.dove])[0]) ? ' [richiesta 279]' : ''));
+        scrivi(campo.rapporto >= 3 ? '✅' : '❌', `AC.3 ${campo.campo}`, 'a 1280 px il campo della cornice si distingue dal fondo: bordo o fondo almeno a 3:1', dettaglioDelCampo(campo));
     }
     if (!campi.length) scrivi('➖', 'AC.3', 'a 1280 px i campi della cornice', 'nessun campo visibile');
     await page.locator('body').focus();
-    await page.evaluate(() => document.activeElement?.blur());
+    // Il puntatore in mezzo al contenuto, fuori dalla cornice, perché nessun suo comando sia letto «a riposo» con lo stile del
+    // passaggio del mouse (R8); senza un `main` in pagina, nell'angolo in basso a destra.
+    const contenuto = await page.locator('main.zr-main').first().boundingBox().catch(() => null);
+    await page.mouse.move(contenuto ? contenuto.x + contenuto.width / 2 : 1279, contenuto ? contenuto.y + contenuto.height / 2 : 799);
+    await page.evaluate(A_RIPOSO);
     const visti = new Map();
     for (let i = 0; i < 60; i++) {
         await page.keyboard.press('Tab');
@@ -2050,7 +2146,8 @@ async function accessibilitaDellaCornice(page, apri) {
         if (visti.has(anello.nome)) break;
         visti.set(anello.nome, anello);
     }
-    const deboli = [...visti.values()].filter((a) => a.rapporto < 3);
+    // Un comando che `A_RIPOSO` non ha letto (montato dopo) non ha una misura che valga: è ❌ col suo segno, non un ✅ (R2).
+    const deboli = [...visti.values()].filter((a) => a.rapporto < 3 || a.nonLetto).map((a) => (a.nonLetto ? { ...a, anello: `${a.anello}, a riposo non letto` } : a));
     scrivi(visti.size && !deboli.length ? '✅' : '❌', 'AC.4', 'a 1280 px ogni fermata del Tab nella cornice ha l\'anello di fuoco almeno a 3:1 sul fondo', deboli.length ? deboli.slice(0, 8).map((a) => `${a.nome}: ${a.anello} ${a.rapporto}:1`).join('; ') : `${visti.size} fermate`);
 }
 
@@ -2096,6 +2193,12 @@ async function uat(page, apri) {
     }
     if (colPubblica) {
         await paginaPubblica(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colSchede) {
+        await schede(page, apri);
         cspSenzaBlocchi(csp.politica, csp.blocchi);
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
