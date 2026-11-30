@@ -132,6 +132,10 @@ function valoriAMano(iterable $file): array
     $valori = collect(valoriDeiToken())
         ->reject(fn (string $valore) => str_starts_with($valore, 'var(') || is_numeric($valore) || preg_match($colore, $valore) === 1)
         ->unique()
+        // Dalla v5.32.0 (lotto 0546, i token di Segnale) `text-display--line-height` vale 44px: l'area di tocco da 44 px (WCAG
+        // 2.5.5, le richieste 272, 273 e 242 e il campo file della voce 3813) non è l'interlinea dei titoli grandi, e il design
+        // system non ha un token per lei. Solo quel valore.
+        ->reject(fn (string $valore) => $valore === '44px')
         ->values();
 
     $problemi = [];
