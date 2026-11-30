@@ -13,7 +13,7 @@ import { registro } from './registro';
 // (un utente prima della @, una barra rovesciata) non passa.
 const home = registro.find((voce) => voce.id === 'home')!.indirizzo.replace(/\/+$/, '');
 
-describe('ingressoAmmesso (voce #4554)', () => {
+describe('ingressoAmmesso (voce 4554)', () => {
     it('T1.1 ammette una pagina di zr-home e la sua radice', () => {
         expect(home).toMatch(/^https:\/\/[a-z0-9.-]+$/);
         expect(ingressoAmmesso(`${home}/`)).toBe(true);
