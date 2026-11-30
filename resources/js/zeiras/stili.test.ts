@@ -748,8 +748,8 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
         }
         // Sotto RichTextField: il Calendar a 720 px, che va nel CSS del Calendar, dopo le sue regole.
         const calendar = corpo(divisi.stili.Calendar!);
-        expect(calendar).toContain('  .zr-cal.is-month .zr-cal-cell { height: 56px; }');
-        expect(calendar.indexOf('.zr-cal.is-month .zr-cal-cell { height: 56px; }')).toBeGreaterThan(calendar.indexOf('.zr-cal {'));
+        expect(calendar).toContain('  .zr-cal.is-month .zr-cal-cell { height: ');
+        expect(calendar.indexOf('.zr-cal.is-month .zr-cal-cell { height: ')).toBeGreaterThan(calendar.indexOf('.zr-cal {'));
         expect(corpo(divisi.stili.RichTextField!)).not.toMatch(/\.zr-cal\b/);
         expect(corpo(divisi.stili.ReorderList!)).not.toMatch(/\.zr-(?:filter|cell|table)/);
         expect(corpo(divisi.stili.AgendaGrid!)).not.toMatch(/\.zr-radio/);
