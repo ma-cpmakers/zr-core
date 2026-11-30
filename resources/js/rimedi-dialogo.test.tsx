@@ -126,7 +126,7 @@ it('un comando che annuncia da sé (un pulsante con `aria-live`, come «Copia l\
     expect(document.getElementById('copia')?.hasAttribute('inert')).toBe(false);
 });
 
-it('un `Alert` con un pulsante, fuori dal dialogo, è `inert` a dialogo aperto e non prende il fuoco; un `Toast` col suo «Annulla» e una zona che annuncia senza comandi restano vivi; alla chiusura l\'Alert torna vivo (voce 4515, zr-superadmin #4376 T2.3)', async () => {
+it('un `Alert` con un pulsante, fuori dal dialogo, è `inert` a dialogo aperto e non prende il fuoco; un `Toast` col suo «Annulla» e una zona che annuncia senza comandi restano vivi; alla chiusura l\'Alert torna vivo (voce 4515, da zr-superadmin, la sua voce 4376 T2.3)', async () => {
     document.body.innerHTML = '<div class="zr-shell"><main id="principale"><p id="detto" aria-live="polite">Copiato</p><div id="pagina"></div></main></div>';
     await monta(
         <>
