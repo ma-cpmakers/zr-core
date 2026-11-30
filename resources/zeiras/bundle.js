@@ -75,6 +75,7 @@
     target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
     gantt: 'M4 4v16M7 7h7M10 12h10M7 17h6',
     archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', /* la scatola col coperchio: «Archivia» (richiesta 187) */
+    gem: 'M6 3h12l4 6-10 12L2 9zM2 9h20M10 3 8 9l4 12 4-12-2-6', /* la gemma del segno «Plus» (richiesta 374): coi token plus e plus-soft in PlusMark */
     lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4' /* il lucchetto: una voce che non si apre perché non è attiva (richieste 238 e 239) */
   };
   var ICON_NAMES = Object.keys(PATHS);
@@ -124,7 +125,7 @@
   }
 
   /* ---------- Label ---------- */
-  var TONES = ['pine', 'citrus', 'coral', 'sky', 'plum', 'neutral'];
+  var TONES = ['pine', 'citrus', 'coral', 'sky', 'plum', 'tang', 'neutral']; /* tang: il tono di Project (richiesta 378) */
   function Label(p) {
     var tone = TONES.indexOf(p.tone) >= 0 ? p.tone : 'neutral', vid = useId('lbl'), C = useLabels();
     /* un'etichetta scelta senza nome scrive il nome del suo colore: la tinta da sola sta a 1,1-1,2:1 sul fondo, e il colore da solo non dice niente a chi non lo vede (richiesta 58) */
@@ -266,13 +267,14 @@
 
   /* ---------- AppShell (portale) ---------- */
   /* Menu dei moduli: unico, uguale in ogni schermata e su telefono (decisione del 21 ott 2026).
-     «Modulo» = Board, CRM, Bookings, Finanze…; «prodotto» e «servizio» sono solo le voci del Catalogo del CRM. */
+     «Modulo» = Board, CRM, Bookings, Finanze, Project…; «prodotto» e «servizio» sono solo le voci del Catalogo del CRM. */
   var MODULES_NAV = { group: 'Moduli', products: true, items: [
     { id: 'home', label: 'Dashboard', icon: 'grid', home: true },
     { id: 'pm', label: 'Board', icon: 'board' },
     { id: 'crm', label: 'CRM', icon: 'users', tone: 'sky' },
     { id: 'bookings', label: 'Bookings', icon: 'calendar', tone: 'sky' },
     { id: 'flow', label: 'Finanze', icon: 'euro', tone: 'pine' },
+    { id: 'project', label: 'Project', icon: 'gantt', tone: 'tang', soon: true }, /* Project, «Presto» finché project.zeiras.com non è online (zr-pm-a6, 30 nov) */
     { id: 'reports', label: 'Report', icon: 'chart', tone: 'citrus', soon: true },
     { id: 'automations', label: 'Automazioni', icon: 'bolt', tone: 'plum', soon: true },
     { id: 'content', label: 'Contenuti', icon: 'sparkle', tone: 'coral', soon: true }
@@ -2014,10 +2016,10 @@
   }
 
   /* ---------- ColorPicker: il colore di un'opzione o di un workspace, fra i toni (richiesta 104) ---------- */
-  var COLOR_NAMES = { pine: 'Verde', citrus: 'Giallo', coral: 'Rosso', sky: 'Blu', plum: 'Viola', neutral: 'Grigio' };
+  var COLOR_NAMES = { pine: 'Verde', citrus: 'Giallo', coral: 'Rosso', sky: 'Blu', plum: 'Grigio-azzurro', tang: 'Ocra', neutral: 'Grigio' };
   var COLOR_TEXTS = { it: COLOR_NAMES, /* nella lingua dell'app, come i testi comuni (richiesta 58) */
-    en: { pine: 'Green', citrus: 'Yellow', coral: 'Red', sky: 'Blue', plum: 'Purple', neutral: 'Grey' },
-    es: { pine: 'Verde', citrus: 'Amarillo', coral: 'Rojo', sky: 'Azul', plum: 'Morado', neutral: 'Gris' } };
+    en: { pine: 'Green', citrus: 'Yellow', coral: 'Red', sky: 'Blue', plum: 'Blue grey', tang: 'Ochre', neutral: 'Grey' },
+    es: { pine: 'Verde', citrus: 'Amarillo', coral: 'Rojo', sky: 'Azul', plum: 'Gris azulado', tang: 'Ocre', neutral: 'Gris' } };
   function ColorPicker(p) {
     var id = useId('clr');
     var tones = (p.tones || ['pine', 'citrus', 'coral', 'sky', 'plum']).filter(function (t) { return TONES.indexOf(t) >= 0; });
@@ -2440,6 +2442,10 @@
     var said = useRef('');
     useEffect(function () { if (said.current !== err) { said.current = err; if (p.onInvalid) p.onInvalid(err); } }, [err]); /* chi salva da un clic sa che il campo ha un errore ('' quando sparisce) */
     function confirm() { var r = check(text); if (r.err) { es[1](r.err); return false; } commit(r.v); return true; }
+    /* Invio col calendario chiuso: confermata la data, il form parte con quella, dopo che il valore è arrivato nel campo nascosto e in chi lo controlla (richiesta 383) */
+    var sendRef = useRef(false), sends = useState(0);
+    function send() { var i = inRef.current, f = i && i.form; if (!f) return; if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('button:not([type]), button[type="submit"], input[type="submit"]'); if (b) b.click(); } }
+    useEffect(function () { if (sendRef.current) { sendRef.current = false; send(); } });
     function close(back) { os[1](false); if (back) setTimeout(function () { if (inRef.current) inRef.current.focus(); }, 0); }
     function openPop() { if (p.disabled) return; confirm(); os[1](true); }
     var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined;
@@ -2452,7 +2458,7 @@
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
           onBlur: function () { if (!open) confirm(); }, /* anche verso il pulsante del calendario: la data scritta si controlla appena si esce */
           onKeyDown: function (e) {
-            if (e.key === 'Enter') { e.preventDefault(); if (confirm() && open) close(false); } /* Invio non manda il form con la data di prima */
+            if (e.key === 'Enter') { e.preventDefault(); if (!confirm()) return; if (open) close(false); else if (!e.repeat && !e.nativeEvent.isComposing) { sendRef.current = true; sends[1](function (n) { return n + 1; }); } } /* Invio non manda il form con la data di prima: aperto chiude il riquadro, chiuso conferma e poi manda il form (richiesta 383) */
             else if (e.key === 'ArrowDown' && !open) { e.preventDefault(); openPop(); }
             else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } }),
         h('button', { type: 'button', className: 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
@@ -4337,6 +4343,161 @@
       p.foot ? h('footer', { className: 'zr-detail-foot' }, p.foot) : null);
   }
 
+  /* ---- la barra di stato di una pagina di lavoro (lotto 0546, richiesta 372) ----
+     In fondo a un oggetto di lavoro (una board, un elenco), fissa: le note sullo stato della pagina (i conti, l'ultima modifica, il filtro attivo),
+     `end` a destra. Sotto i 560 px della barra (telefono, pannello aperto), o quando le note non ci stanno, si piega: la prima nota (che va a capo se serve) e «Altro», che apre le altre
+     (`details`: si apre anche da tastiera, Esc lo chiude e rende il fuoco ad «Altro»); il nome di «Altro» dice quante note apre. */
+  var STATUS_BAR_LABELS = { more: 'Altro', moreName: 'Altro: {n} note', moreNameOne: 'Altro: 1 nota' };
+  var STATUS_BAR_TEXTS = { it: STATUS_BAR_LABELS,
+    en: { more: 'More', moreName: 'More: {n} notes', moreNameOne: 'More: 1 note' },
+    es: { more: 'Más', moreName: 'Más: {n} notas', moreNameOne: 'Más: 1 nota' } };
+  function StatusBar(p) {
+    var L = useCompLabels(STATUS_BAR_TEXTS, p.labels), ref = useRef(null), ns = useState(false), narrow = ns[0], at = p.foldAt || 560, need = useRef(0), txt = useRef(null);
+    /* si piega sotto `foldAt` e quando le note non ci stanno (testo al 200%, note lunghe): `need` è la larghezza che le note chiedono, misurata
+       a barra distesa; piegata non si misura, e si distende quando la barra torna larga quanto basta (niente altalena). Quando il testo
+       delle note cambia (anche dentro un elemento) la barra piegata si distende, si rimisura e se serve si ripiega, prima di disegnare */
+    function measure() {
+      var el = ref.current; if (!el) return;
+      var t = Array.prototype.map.call(el.querySelectorAll('.zr-statusbar-note'), function (n) { return n.textContent; }).join('|'), folded = el.classList.contains('is-folded');
+      if (t !== txt.current) { txt.current = t; if (folded) { need.current = 0; ns[1](false); return; } }
+      var w = el.clientWidth; if (!folded) need.current = el.scrollWidth;
+      ns[1](w > 0 && (w <= at || need.current > w + 1)); /* un pixel di arrotondamento non piega */
+    }
+    var kids = React.Children.toArray(p.children);
+    React.useLayoutEffect(function () { measure(); });
+    React.useLayoutEffect(function () {
+      var el = ref.current; if (!el) return;
+      var f = measure;
+      if (typeof ResizeObserver === 'undefined') return;
+      var raf = 0, ro = new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(f); }); /* lo stato nel fotogramma dopo: niente «ResizeObserver loop» */
+      ro.observe(el);
+      return function () { ro.disconnect(); cancelAnimationFrame(raf); };
+    }, [at]);
+    var notes = kids.filter(function (x) { return x != null && x !== false && x !== ''; })
+      .map(function (x, i) { return h('span', { key: 'n' + i, className: 'zr-statusbar-note' }, x); });
+    if (p.end != null && p.end !== false && p.end !== '') notes.push(h('span', { key: 'end', className: 'zr-statusbar-note zr-statusbar-end' }, p.end));
+    var fold = narrow && notes.length > 1, n = notes.length - 1, more = useRef(null);
+    function key(e) { if (e.key === 'Escape' && more.current && more.current.open) { e.preventDefault(); e.stopPropagation(); more.current.open = false; var s = more.current.querySelector('summary'); if (s) s.focus(); } }
+    useEffect(function () {
+      if (!fold) return;
+      function out(e) { var d = more.current; if (d && d.open && !d.contains(e.target)) d.open = false; }
+      document.addEventListener('pointerdown', out);
+      return function () { document.removeEventListener('pointerdown', out); };
+    }, [fold]);
+    return h('div', { ref: ref, role: 'status', 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
+      fold ? [notes[0], h('details', { key: 'more', ref: more, className: 'zr-statusbar-more', onKeyDown: key },
+        h('summary', { 'aria-label': n === 1 ? L.moreNameOne : L.moreName.replace('{n}', n) }, L.more),
+        h('div', { className: 'zr-statusbar-pop' }, notes.slice(1)))] : notes);
+  }
+
+  /* ---- il selettore dell'ora (lotto 0546, richiesta 373; complemento della 346, DateField) ----
+     La sola ora `hh:mm`, scrivibile («9.30», «9,30», «930» e «9» valgono anche); ↑ e ↓ di `step` minuti (15), PagSu e PagGiù di un'ora; `min` e `max`;
+     Invio conferma e manda il form come negli altri campi (come DateField, richiesta 383); il modo `range`: «Dalle» e «Alle», l'«Alle» dopo le «Dalle». */
+  var TIME_FIELD_LABELS = { placeholder: 'hh:mm', required: 'Scrivi l’ora.', invalid: 'Scrivi l’ora come hh:mm.', unavailable: 'Quest’ora non è disponibile.',
+    from: 'Dalle', to: 'Alle', afterTo: 'Scegli un’ora prima delle «Alle».', beforeFrom: 'Scegli un’ora dopo le «Dalle».' };
+  var TIME_FIELD_TEXTS = { it: TIME_FIELD_LABELS,
+    en: { placeholder: 'hh:mm', required: 'Enter the time.', invalid: 'Enter the time as hh:mm.', unavailable: 'This time isn’t available.',
+      from: 'From', to: 'Until', afterTo: 'Choose a time before “Until”.', beforeFrom: 'Choose a time after “From”.' },
+    es: { placeholder: 'hh:mm', required: 'Escribe la hora.', invalid: 'Escribe la hora como hh:mm.', unavailable: 'Esta hora no está disponible.',
+      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a «Hasta».', beforeFrom: 'Elige una hora posterior a «Desde».' } };
+  var TF_RE = /^([01]?\d|2[0-3])(?:[:.,h]?([0-5]\d))?$/;
+  function tfNorm(v) { var s = String(v == null ? '' : v).trim(), m = TF_RE.exec(s); if (!m || (!m[2] && s.length > 2)) return ''; return pad2(+m[1]) + ':' + (m[2] || '00'); }
+  function tfMin(hm) { var m = /^(\d\d):(\d\d)$/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; }
+  function tfHm(n) { return pad2(Math.floor(n / 60)) + ':' + pad2(n % 60); }
+  function TimeFieldOne(p) {
+    var L = p.L, own = useId('tmf'), id = p.id || own, ctrl = p.value !== undefined, step = p.step > 0 ? p.step : 15;
+    var is = useState(function () { return tfNorm(p.defaultValue); }), val = ctrl ? tfNorm(p.value) : is[0];
+    var ts = useState(val), text = ts[0], es = useState(''), err = es[0], inRef = useRef(null);
+    React.useLayoutEffect(function () { ts[1](val); es[1](''); }, [val]);
+    var lo = tfMin(tfNorm(p.min)), hi = tfMin(tfNorm(p.max));
+    function off(hm) { var n = tfMin(hm); return (lo != null && n < lo) || (hi != null && n > hi); }
+    function commit(v) { if (!ctrl) is[1](v); ts[1](ctrl ? val : v); es[1](''); if (p.onChange && v !== val) p.onChange(v); }
+    function check(s) {
+      var t = String(s).trim();
+      if (!t) return !p.required ? { v: '' } : { err: L.required };
+      var v = tfNorm(t); if (!v) return { err: L.invalid };
+      if (off(v)) return { err: (typeof p.offMessage === 'function' ? p.offMessage(v) : p.offMessage) || L.unavailable };
+      return { v: v };
+    }
+    React.useLayoutEffect(function () { var i = inRef.current; if (i && i.setCustomValidity) i.setCustomValidity(text !== val && check(text).err || ''); }); /* il form non parte con l'ora di prima mentre il campo ne mostra un'altra */
+    var said = useRef('');
+    useEffect(function () { if (said.current !== err) { said.current = err; if (p.onInvalid) p.onInvalid(err); } }, [err]);
+    function confirm() { var r = check(text); if (r.err) { es[1](r.err); return false; } commit(r.v); return true; }
+    var sendRef = useRef(false), sends = useState(0);
+    useEffect(function () { if (!sendRef.current) return; sendRef.current = false; var f = inRef.current && inRef.current.form; if (!f) return; if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('button:not([type]), button[type="submit"], input[type="submit"]'); if (b) b.click(); } });
+    function move(d) {
+      var r = check(text), n0 = r.v ? tfMin(r.v) : null;
+      var n = n0 != null ? n0 + d : lo != null ? lo : 9 * 60; /* vuoto: dal minimo, o dalle 9 */
+      n = Math.max(0, Math.min(23 * 60 + 59, n)); if (lo != null && n < lo) n = lo; if (hi != null && n > hi) n = hi;
+      commit(tfHm(n));
+    }
+    var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined;
+    return h('div', { className: cx('zr-field', 'zr-timefield', shown && 'is-error', p.className) },
+      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      h('div', { className: 'zr-input has-icon zr-timefield-box' }, h(Icon, { name: 'clock', size: 16 }),
+        h('input', { ref: inRef, id: id, type: 'text', inputMode: 'decimal', autoComplete: 'off', value: text, placeholder: p.placeholder || L.placeholder, disabled: p.disabled, required: p.required,
+          'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown PageUp PageDown',
+          onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
+          onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); },
+          onBlur: function () { confirm(); },
+          onKeyDown: function (e) {
+            var k = e.key, d = k === 'ArrowUp' ? step : k === 'ArrowDown' ? -step : k === 'PageUp' ? 60 : k === 'PageDown' ? -60 : 0;
+            if (d && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); move(d); }
+            else if (k === 'Enter') { e.preventDefault(); if (confirm() && !e.repeat && !e.nativeEvent.isComposing) { sendRef.current = true; sends[1](function (n) { return n + 1; }); } } } })),
+      p.name ? h('input', { type: 'hidden', name: p.name, value: val }) : null,
+      shown ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), shown)
+        : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null);
+  }
+  function TimeFieldRange(p) {
+    var L = p.L, gid = useId('tmr'), ctrl = p.value !== undefined;
+    function norm(o) { o = o || {}; return { from: tfNorm(o.from), to: tfNorm(o.to) }; }
+    var is = useState(function () { return norm(p.defaultValue); }), v = ctrl ? norm(p.value) : is[0];
+    var cur = useRef(v); cur.current = v;
+    var errs = useRef({ from: '', to: '', said: '' });
+    function invalid(k, m) { var e = errs.current; e[k] = m; var g = e.from || e.to; if (g !== e.said) { e.said = g; if (p.onInvalid) p.onInvalid(g); } }
+    function set(k, x) { var n = Object.assign({}, cur.current); n[k] = x; cur.current = n; if (!ctrl) is[1](n); if (p.onChange) p.onChange(n); }
+    var a = tfMin(v.from), b = tfMin(v.to), mn = tfMin(tfNorm(p.min)), mx = tfMin(tfNorm(p.max));
+    var fromMax = b != null ? tfHm(Math.max(0, b - 1)) : p.max, toMin = a != null ? tfHm(Math.min(23 * 60 + 59, a + 1)) : p.min; /* l'«Alle» dopo le «Dalle», almeno un minuto */
+    if (b != null && mx != null && b - 1 > mx) fromMax = p.max; if (a != null && mn != null && a + 1 < mn) toMin = p.min;
+    var desc = p.error || p.hint ? gid + '-d' : undefined;
+    function part(k, label, min, max, msg) {
+      return h(TimeFieldOne, { L: L, label: label, value: v[k], step: p.step, required: p.required, disabled: p.disabled, min: min, max: max, name: p.name && p.name[k], offMessage: msg,
+        onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
+        error: k === 'to' && a != null && b != null && b <= a ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } });
+    }
+    return h('fieldset', { id: p.id, className: cx('zr-timefield-range', p.error && 'is-error', p.className), 'aria-describedby': desc },
+      p.label || p['aria-label'] ? h('legend', { className: cx('zr-field-label', !p.label && 'zr-visually-hidden') }, p.label || p['aria-label'], p.required && p.label ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      h('div', { className: 'zr-timefield-pair' },
+        part('from', L.from, p.min, fromMax, function (hm) { return b != null && tfMin(hm) >= b ? L.afterTo : L.unavailable; }),
+        part('to', L.to, toMin, p.max, function (hm) { return a != null && tfMin(hm) <= a ? L.beforeFrom : L.unavailable; })),
+      p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
+        : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null);
+  }
+  function TimeField(p) {
+    var L = useCompLabels(TIME_FIELD_TEXTS, p.labels);
+    return p.mode === 'range' ? h(TimeFieldRange, Object.assign({}, p, { L: L })) : h(TimeFieldOne, Object.assign({}, p, { L: L }));
+  }
+
+  /* ---- il segno e lo stato «Plus» (lotto 0546, richiesta 374; sostituisce la forma della 368) ----
+     Il segno: l'icona `gem` (una gemma, coi token plus e plus-soft), senza testo visibile, col nome «Plus» per chi legge con un lettore di schermo e nel suggerimento,
+     accanto al nome di una funzione o di un modulo a pagamento (Project). Lo stato: per chi non ha Plus, cosa fa la funzione e l'azione, che dice chi usa il componente
+     (`canUpgrade`: «Passa a Plus» per il proprietario e gli amministratori, «Chiedilo al proprietario» per gli altri). */
+  var PLUS_LABELS = { plus: 'Plus', region: '{title}: serve il piano Plus', upgrade: 'Passa a Plus', ask: 'Chiedilo al proprietario' };
+  var PLUS_TEXTS = { it: PLUS_LABELS,
+    en: { plus: 'Plus', region: '{title}: needs the Plus plan', upgrade: 'Upgrade to Plus', ask: 'Ask the owner' },
+    es: { plus: 'Plus', region: '{title}: requiere el plan Plus', upgrade: 'Pasar a Plus', ask: 'Pídeselo al propietario' } };
+  function PlusMark(p) {
+    var L = useCompLabels(PLUS_TEXTS, p.labels);
+    return h('span', { className: cx('zr-plus', p.className), title: L.plus }, h(Icon, { name: 'gem', size: p.size || 16 }), h('span', { className: 'zr-visually-hidden' }, L.plus));
+  }
+  function PlusState(p) {
+    var L = useCompLabels(PLUS_TEXTS, p.labels), lvl = p.headingLevel >= 2 && p.headingLevel <= 4 ? p.headingLevel : 3;
+    return h('section', { className: cx('zr-plus-state', p.className), role: 'region', 'aria-label': L.region.replace('{title}', p.title) },
+      h('span', { className: 'zr-plus-state-icon' }, h(Icon, { name: 'lock', size: 20 })),
+      h('div', { className: 'zr-plus-state-text' }, h('h' + lvl, null, p.title, ' ', h(PlusMark, { labels: p.labels })), p.children ? h('p', null, p.children) : null),
+      p.onAction ? h(Button, { variant: p.canUpgrade ? 'primary' : 'secondary', onClick: p.onAction }, p.canUpgrade ? L.upgrade : L.ask) : null);
+  }
+
   window.Zeiras = Object.assign(window.Zeiras || {}, {
     Logo: Logo, Button: Button, Label: Label, Avatar: Avatar, AvatarStack: AvatarStack, Icon: Icon,
     AppShell: AppShell, DashboardHome: DashboardHome, ProductTile: ProductTile, ProjectFolder: ProjectFolder,
@@ -4345,7 +4506,7 @@
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
-    StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
+    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });
 })();

@@ -4,6 +4,6 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 
   /* ---------- Label ---------- */
-  var TONES = ['pine', 'citrus', 'coral', 'sky', 'plum', 'neutral'];
+  var TONES = ['pine', 'citrus', 'coral', 'sky', 'plum', 'tang', 'neutral']; /* tang: il tono di Project (richiesta 378) */
 
 export { TONES };

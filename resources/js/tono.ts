@@ -5,8 +5,11 @@ import type { ShellWorkspace } from '../zeiras/index';
 // mentre il nome e lo slug sì, e il posto nell'elenco dipende da chi guarda. Così lo stesso workspace ha lo stesso tono in ogni
 // prodotto, per ogni persona, a ogni visita. È un nome del design system, non un colore: il colore lo mette il suo CSS.
 
-/** Un tono che il design system ammette per un workspace. */
-type TonoDiUnWorkspace = NonNullable<ShellWorkspace['tone']>;
+/**
+ * Un tono che il design system ammette per un workspace, senza `tang`: dalla v5.32.0 (richiesta 378) il design system lo ammette
+ * anche qui, ma è il tono di Project, e i workspace restano sui cinque di prima, come in `Cornice::TONI_DI_UN_WORKSPACE` del PHP.
+ */
+export type TonoDiUnWorkspace = Exclude<NonNullable<ShellWorkspace['tone']>, 'tang'>;
 
 /**
  * I toni fra cui la regola sceglie, nell'ordine del design system. L'elenco e il suo ordine fanno parte della regola: cambiarli

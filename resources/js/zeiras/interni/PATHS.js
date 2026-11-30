@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 66 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 69 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 
   /* Icone: tratto 1.75 su griglia 24, angoli arrotondati */
@@ -65,6 +65,7 @@
     target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
     gantt: 'M4 4v16M7 7h7M10 12h10M7 17h6',
     archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', /* la scatola col coperchio: «Archivia» (richiesta 187) */
+    gem: 'M6 3h12l4 6-10 12L2 9zM2 9h20M10 3 8 9l4 12 4-12-2-6', /* la gemma del segno «Plus» (richiesta 374): coi token plus e plus-soft in PlusMark */
     lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4' /* il lucchetto: una voce che non si apre perché non è attiva (richieste 238 e 239) */
   };
 

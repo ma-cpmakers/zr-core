@@ -12,7 +12,8 @@ import { Button } from './Button';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { Field } from './Field';
-import { localTodayIso, pad2 } from './interni/pad2';
+import { pad2 } from './interni/pad2';
+import { localTodayIso } from './interni/tOfIso';
 import { Calendar } from './Calendar';
 import { DATE_FIELD_LABELS } from './DATE_FIELD_LABELS';
 import { useCompLabels } from './interni/useCompLabels';
@@ -120,6 +121,10 @@ import { useCompLabels } from './interni/useCompLabels';
     var said = useRef('');
     useEffect(function () { if (said.current !== err) { said.current = err; if (p.onInvalid) p.onInvalid(err); } }, [err]); /* chi salva da un clic sa che il campo ha un errore ('' quando sparisce) */
     function confirm() { var r = check(text); if (r.err) { es[1](r.err); return false; } commit(r.v); return true; }
+    /* Invio col calendario chiuso: confermata la data, il form parte con quella, dopo che il valore è arrivato nel campo nascosto e in chi lo controlla (richiesta 383) */
+    var sendRef = useRef(false), sends = useState(0);
+    function send() { var i = inRef.current, f = i && i.form; if (!f) return; if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('button:not([type]), button[type="submit"], input[type="submit"]'); if (b) b.click(); } }
+    useEffect(function () { if (sendRef.current) { sendRef.current = false; send(); } });
     function close(back) { os[1](false); if (back) setTimeout(function () { if (inRef.current) inRef.current.focus(); }, 0); }
     function openPop() { if (p.disabled) return; confirm(); os[1](true); }
     var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined;
@@ -132,7 +137,7 @@ import { useCompLabels } from './interni/useCompLabels';
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
           onBlur: function () { if (!open) confirm(); }, /* anche verso il pulsante del calendario: la data scritta si controlla appena si esce */
           onKeyDown: function (e) {
-            if (e.key === 'Enter') { e.preventDefault(); if (confirm() && open) close(false); } /* Invio non manda il form con la data di prima */
+            if (e.key === 'Enter') { e.preventDefault(); if (!confirm()) return; if (open) close(false); else if (!e.repeat && !e.nativeEvent.isComposing) { sendRef.current = true; sends[1](function (n) { return n + 1; }); } } /* Invio non manda il form con la data di prima: aperto chiude il riquadro, chiuso conferma e poi manda il form (richiesta 383) */
             else if (e.key === 'ArrowDown' && !open) { e.preventDefault(); openPop(); }
             else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } }),
         h('button', { type: 'button', className: 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),

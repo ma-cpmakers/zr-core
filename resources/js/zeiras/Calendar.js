@@ -12,7 +12,7 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { CALENDAR_LABELS } from './CALENDAR_LABELS';
 import { DAY_MS, addMonths, isoOfT } from './interni/DAY_MS';
-import { localTodayIso, tOfIso } from './interni/pad2';
+import { localTodayIso, tOfIso } from './interni/tOfIso';
 
   function Calendar(p) {
     var id = useId('cal');

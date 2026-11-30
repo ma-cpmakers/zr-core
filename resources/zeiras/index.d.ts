@@ -1,7 +1,8 @@
 import type * as React from 'react';
 
-export type Tone = 'pine' | 'citrus' | 'coral' | 'sky' | 'plum' | 'neutral';
-export type IconName = 'menu' | 'home' | 'grid' | 'folder' | 'board' | 'users' | 'megaphone' | 'search' | 'plus' | 'calendar' | 'checklist' | 'message' | 'bell' | 'settings' | 'more' | 'chevron' | 'arrow' | 'filter' | 'list' | 'clock' | 'close' | 'share' | 'chart' | 'bolt' | 'sparkle' | 'mail' | 'phone' | 'building' | 'euro' | 'trendUp' | 'trendDown' | 'download' | 'upload' | 'edit' | 'trash' | 'copy' | 'refresh' | 'play' | 'pause' | 'eye' | 'link' | 'tag' | 'star' | 'info' | 'alert' | 'checkCircle' | 'xCircle' | 'split' | 'user' | 'globe' | 'sort' | 'chevronDown' | 'chevronUp' | 'chevronLeft' | 'check' | 'file' | 'form' | 'target' | 'gantt' | 'archive' | 'lock';
+/** tang: il tono di Project (richiesta 378) */
+export type Tone = 'pine' | 'citrus' | 'coral' | 'sky' | 'plum' | 'tang' | 'neutral';
+export type IconName = 'gem' | 'menu' | 'home' | 'grid' | 'folder' | 'board' | 'users' | 'megaphone' | 'search' | 'plus' | 'calendar' | 'checklist' | 'message' | 'bell' | 'settings' | 'more' | 'chevron' | 'arrow' | 'filter' | 'list' | 'clock' | 'close' | 'share' | 'chart' | 'bolt' | 'sparkle' | 'mail' | 'phone' | 'building' | 'euro' | 'trendUp' | 'trendDown' | 'download' | 'upload' | 'edit' | 'trash' | 'copy' | 'refresh' | 'play' | 'pause' | 'eye' | 'link' | 'tag' | 'star' | 'info' | 'alert' | 'checkCircle' | 'xCircle' | 'split' | 'user' | 'globe' | 'sort' | 'chevronDown' | 'chevronUp' | 'chevronLeft' | 'check' | 'file' | 'form' | 'target' | 'gantt' | 'archive' | 'lock';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'md' | 'sm'; icon?: IconName; /** l'azione è partita e si aspetta: aria-busy, il fuoco resta, il clic non riparte */ busy?: boolean; /** il pulsante, per riportarci il fuoco (React 19: ref come prop) (richiesta 250) */ ref?: React.Ref<HTMLButtonElement> }
 export declare function Button(props: ButtonProps): React.ReactElement;
@@ -56,7 +57,7 @@ export interface AppShellProps { /** la sezione «Assistenti» del menu, sotto i
 /** Testi di default (italiano) dell'AppShell: base per le traduzioni passate in `labels`. */
 export declare const APPSHELL_LABELS: Required<AppShellLabels>;
 export declare function AppShell(props: AppShellProps): React.ReactElement;
-/** Menu dei moduli di Zeiras, uguale in ogni schermata: Dashboard, Board, CRM, Bookings, Finanze; Report, Automazioni, Contenuti con «Presto». Usalo come primo gruppo di `nav`. */
+/** Menu dei moduli di Zeiras, uguale in ogni schermata: Dashboard, Board, CRM, Bookings, Finanze; Project, Report, Automazioni, Contenuti con «Presto». Usalo come primo gruppo di `nav`. */
 export declare const MODULES_NAV: { group: string; products: true; items: (NavItem & { tone?: Exclude<Tone, 'neutral'>; home?: boolean })[] };
 
 /** Testi fissi della card, tradotti dal consumer (default in italiano). */
@@ -267,6 +268,18 @@ interface DateFieldCommon { label?: string; /** senza label visibile */ 'aria-la
 /** Una data, una data con l'ora o un intervallo, scritti a mano o scelti dal calendario ancorato: il solo campo per una data (richiesta 346). value AAAA-MM-GG (con l'ora AAAA-MM-GGThh:mm); anche gg/mm/aaaa nei dati */
 export declare function DateField(props: DateFieldCommon & ({ mode?: 'date' | 'datetime'; value?: string | null; defaultValue?: string | null; /** '' quando la data si toglie */ onChange?: (value: string) => void; placeholder?: string; /** in un form che si manda: un campo nascosto col valore dei dati (AAAA-MM-GG, con datetime AAAA-MM-GGThh:mm) */ name?: string }
   | { mode: 'range'; value?: Partial<DateFieldRange> | null; defaultValue?: Partial<DateFieldRange> | null; onChange?: (value: DateFieldRange) => void; /** in un form che si manda: i nomi dei due campi nascosti */ name?: { from?: string; to?: string } })): React.ReactElement;
+/** Il selettore dell'ora (lotto 0546, richiesta 373): `hh:mm` scrivibile, ↑ ↓ di `step` minuti, PagSu PagGiù di un'ora; il modo `range` con «Dalle» e «Alle» */
+export interface TimeFieldLabels { placeholder?: string; required?: string; invalid?: string; unavailable?: string; from?: string; to?: string; /** sotto le «Dalle» quando vengono dopo le «Alle» */ afterTo?: string; /** sotto le «Alle» quando vengono prima delle «Dalle» */ beforeFrom?: string }
+export declare const TIME_FIELD_LABELS: Required<TimeFieldLabels>;
+export interface TimeFieldRange { from: string; to: string }
+interface TimeFieldCommon { label?: React.ReactNode; 'aria-label'?: string; id?: string; /** minuti per freccia, default 15 */ step?: number; /** 'hh:mm': le ore fuori non si accettano */ min?: string; max?: string; hint?: React.ReactNode; error?: string; required?: boolean; disabled?: boolean; labels?: TimeFieldLabels; className?: string; /** '' quando l'errore sparisce */ onInvalid?: (message: string) => void }
+/** Il segno e lo stato «Plus» (lotto 0546, richiesta 374): l'icona gem col nome «Plus» per il lettore di schermo; lo stato per chi non ha Plus, con l'azione per il ruolo */
+export interface PlusLabels { plus?: string; /** con {title} */ region?: string; upgrade?: string; ask?: string }
+export declare const PLUS_LABELS: Required<PlusLabels>;
+export declare function PlusMark(props: { /** default 16 */ size?: number; labels?: PlusLabels; className?: string }): React.ReactElement;
+export declare function PlusState(props: { /** il nome della funzione o del modulo */ title: string; /** una riga: cosa fa la funzione */ children?: React.ReactNode; /** true per il proprietario e gli amministratori: «Passa a Plus»; false: «Chiedilo al proprietario» */ canUpgrade?: boolean; onAction?: () => void; /** default 3 */ headingLevel?: 2 | 3 | 4; labels?: PlusLabels; className?: string }): React.ReactElement;
+export declare function TimeField(props: TimeFieldCommon & ({ mode?: 'time'; value?: string | null; defaultValue?: string | null; /** 'hh:mm', o '' quando l'ora si toglie */ onChange?: (value: string) => void; name?: string; placeholder?: string; /** il messaggio di un'ora fuori da min e max */ offMessage?: string | ((value: string) => string) }
+  | { mode: 'range'; value?: TimeFieldRange | null; defaultValue?: TimeFieldRange | null; onChange?: (value: TimeFieldRange) => void; name?: { from?: string; to?: string } })): React.ReactElement;
 /** In italiano, inglese e spagnolo nella lingua dell'app (LabelsProvider o <html lang>); labels vince */
 export interface RichTextFieldLabels { toolbar?: string; bold?: string; italic?: string; heading?: string; bulleted?: string; numbered?: string; link?: string; undo?: string; redo?: string; address?: string; apply?: string; unlink?: string; close?: string; ctrl?: string; shift?: string }
 export declare const RICH_TEXT_LABELS: Required<RichTextFieldLabels>;
@@ -318,6 +331,10 @@ export declare function StatCard(props: { label: string; value: string; icon?: I
 export declare function SectionCard(props: { title?: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; more?: { label: string; href?: string; onClick?: (e: React.MouseEvent) => void }; children?: React.ReactNode; variant?: 'section' | 'standalone'; headingLevel?: 2 | 3; id?: string; className?: string; 'aria-label'?: string }): React.ReactElement;
 export declare function ChartCard(props: { title: string; subtitle?: string; actions?: React.ReactNode; children?: React.ReactNode;
   /** Il livello del titolo (richiesta 180): 3 o 4 dentro una sezione che ha già il suo h2; l'aspetto non cambia */ headingLevel?: 2 | 3 | 4 }): React.ReactElement;
+/** La barra di stato in fondo a una pagina di lavoro (lotto 0546, richiesta 372): le note come figli, `end` a destra; sotto `foldAt` px (560), o quando le note non ci stanno, la prima nota (che va a capo) e «Altro» */
+export interface StatusBarLabels { more: string; /** il nome di «Altro» per il lettore di schermo, con {n} note */ moreName: string; moreNameOne: string }
+export declare const STATUS_BAR_LABELS: StatusBarLabels;
+export declare function StatusBar(props: { children?: React.ReactNode; /** la nota a destra (chi, cosa, dove) */ end?: React.ReactNode; /** la larghezza della barra sotto la quale le note si piegano in «Altro», default 560; si piegano anche quando non ci stanno */ foldAt?: number; labels?: Partial<StatusBarLabels>; 'aria-label'?: string; className?: string }): React.ReactElement;
 export declare function StatusLabel(props: { status: string; tone?: Tone }): React.ReactElement;
 export declare function RecordHeader(props: { name: string; status?: string; /** Il tono dello stato, come tone di StatusLabel nelle liste */ statusTone?: Tone; subtitle?: string; meta?: { icon: IconName; text: string; href?: string }[]; actions?: React.ReactNode }): React.ReactElement;
 export interface ActivityAction { label: string; onClick?: () => void; icon?: IconName; tone?: 'danger'; disabled?: boolean }

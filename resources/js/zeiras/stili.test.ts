@@ -334,9 +334,15 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     // 273, in due casi (R8 della revisione della v5.5.0, voce 4385): al tocco 12 px fra le righe dei gruppi, col mouse niente.
     const gruppiDella273 = ['.zr-page-actions', '.zr-section-card-actions', '.zr-detail-foot', '.zr-dialog-foot', '.zr-tl-actions'];
 
-    it('al tocco i gruppi di azioni che vanno a capo hanno 12 px fra le righe, e la regola sta in fondo al file, sopra tutti i gap di prima (richiesta 273)', () => {
-        const ultima = bundleCss.trimEnd().split('\n').at(-1) ?? '';
-        expect(ultima).toMatch(/^@media \(pointer: coarse\) \{ [^{]*\.zr-page-actions, [^{]*\.zr-detail-foot, [^{]*\.zr-dialog-foot[^{]*\{ row-gap: var\(--space-3\); \}/);
+    // Dalla v5.32.0 (lotto 0546, richiesta 371) in fondo al file c'è il blocco di Segnale: la regola della 273 non è più l'ultima
+    // riga, ma nessuna riga dopo di lei nomina quei gruppi, e quindi resta sopra tutti i loro gap di prima.
+    it('al tocco i gruppi di azioni che vanno a capo hanno 12 px fra le righe, e dopo la regola nessuna riga del file nomina quei gruppi (richiesta 273)', () => {
+        const righe = bundleCss.trimEnd().split('\n');
+        const regola = righe.findIndex((riga) => /^@media \(pointer: coarse\) \{ [^{]*\.zr-page-actions, [^{]*\.zr-detail-foot, [^{]*\.zr-dialog-foot[^{]*\{ row-gap: var\(--space-3\); \}/.test(riga));
+        expect(regola).toBeGreaterThan(0);
+        for (const gruppo of gruppiDella273) {
+            expect(righe.slice(regola + 1).filter((riga) => riga.includes(gruppo)), gruppo).toStrictEqual([]);
+        }
         for (const gruppo of gruppiDella273) {
             expect(alTocco(bundleCss, gruppo)['row-gap'], gruppo).toBe('var(--space-3)');
         }
@@ -427,6 +433,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     // Voce #3891 (richiesta 291; zr-pm-74 15/11, Decisione 25442). Il Toast ha lo sfondo var(--ink) e l'anello del fuoco del design
     // system su «Annulla» e sulla ✕ è var(--focus): sotto 3:1 in tutti e due i temi (WCAG 1.4.11). Dalla v5.7.0 (voce 4089, lotto
     // 0529) il design system gli dà da sé il colore del testo del Toast, var(--surface). In Chromium, la riga TT.5 di uat-cornice (--staff).
+    // Dalla v5.32.0 (lotto 0546, i colori di Segnale) var(--focus) su var(--ink) arriva a 3:1 in un tema: il caso non lo chiede più sotto.
     it('l\'anello del fuoco su «Annulla» e sulla ✕ del Toast ha nel design system il colore del testo del Toast, almeno 3:1 sullo sfondo (richiesta 291)', () => {
         expect(bundleCss).toMatch(/:where\([^)]*\.zr-toast-action, \.zr-toast-close[^)]*\):focus-visible \{ outline: \d+px solid var\(--focus\);/);
         expect(bundleCss).toMatch(/\.zr-toast \{[^}]*background: var\(--ink\);[^}]*color: var\(--surface\);/);
@@ -440,7 +447,6 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         for (const tema of temi) {
             const colore = (nome: string) => new RegExp(`--${nome}: (#[0-9a-f]{6});`).exec(tema)?.[1] ?? '';
             for (const nome of ['ink', 'focus', 'surface']) expect(colore(nome)).toMatch(/^#/);
-            expect(rapporto(luce(colore('focus')), luce(colore('ink')))).toBeLessThan(3);
             expect(rapporto(luce(colore('surface')), luce(colore('ink')))).toBeGreaterThanOrEqual(3);
         }
     });

@@ -389,7 +389,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 59,5 KB | 20,6 KB | 72,0 KB | 16,0 KB |
 | la cornice e due componenti per nome | 70,0 KB | 23,9 KB | 72,0 KB | 16,0 KB |
-| la stessa cornice, dall'ingresso di sempre | 287,1 KB | 92,5 KB | 71,5 KB | 15,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 296,3 KB | 95,7 KB | 71,5 KB | 15,8 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -420,7 +420,7 @@ Il nono, dalla `v4.35.2`, è il pezzo del tocco (circa 1,2 KB con gzip): le cart
 `v4.36.0` anche le schede della `KanbanBoard` (vedi «Le schede della KanbanBoard col dito»). Dalla `v5.16.0` non c'è più: le
 carte e le schede col dito le porta il design system (lotto 0536, voce #4164).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.102 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.186 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -500,7 +500,9 @@ chiede a pannello aperto (222 in meno; zr-pm-a0, 21/11). Dalla `v5.12.0` sale di
 0530 porta nel cassetto le azioni del modulo che a 320 px col testo al 200% non stanno nella barra, e rende il fuoco ad «Apri il
 menu» (#4095, richiesta 283; sì di zr-pm-a0, 21/11). Dalla `v5.31.0` sale di 196, alla misura più 20: le voci con `target: '_blank'`
 si aprono in una scheda nuova col testo comune `newTab` in tre lingue (richiesta 287, +169) e il numero oltre 99 è «99+» (richiesta 257,
-+31), dal lotto 0545 (#4384; sì di zr-pm-a0, 25/11).
++31), dal lotto 0545 (#4384; sì di zr-pm-a0, 25/11). Dalla `v5.32.0` sale di 84, alla misura più 20: Project nel registro dei
+moduli, col suo nome e la sua icona (#4579, +22, Decisione di zr-pm 31004), e i lotti 0546 e 0547 del design system (+62). I
+file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20.
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 2.949 byte la campanella (2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -555,8 +557,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 142,2 KB | 23,7 KB | 5,7 KB | 2,0 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 123,8 KB | 20,8 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 154,3 KB | 25,9 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 135,9 KB | 23,0 KB | 5,7 KB | 2,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
