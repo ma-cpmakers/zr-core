@@ -87,7 +87,13 @@ export interface KanbanTexts { overdue?: string; checklist?: string; comments?: 
   /** richieste 224-231 */ refused?: string; refusedSay?: string; onlyTo?: string; nowhere?: string; atLimit?: string; atLimitOne?: string; full?: string; wipBlocks?: string; countOf?: string; countOfOne?: string; rules?: string; belowThreshold?: string; cardBack?: string; moveList?: string; listKeys?: string; listTaken?: string; listAt?: string; listDropped?: string; listCancelled?: string; listBack?: string; /** Spazio sulla maniglia mentre uno spostamento di lista aspetta il modulo */ listWait?: string; moveLeft?: string; moveRight?: string; rename?: string; listName?: string; jumpTo?: string }
 export declare const KANBAN_TEXTS: Required<KanbanTexts>;
 export declare function AddList(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { label?: string }): React.ReactElement;
-export interface KanbanBoardProps { texts?: KanbanTexts; closeLabel?: string; title?: string; product?: string; folder?: string; members?: string[]; lists?: KanbanList[]; onChange?: (lists: KanbanList[]) => void; onOpenCard?: (card: KanbanCardProps & { id: string }) => void; /** false nasconde il percorso interno: dentro AppShell il percorso lo mostra la cornice */ crumbs?: boolean;
+/** La testata della KanbanBoard nella lingua dell'app (it, en, es; lotto 0548, richiesta 384) */
+export interface KanbanHeadLabels { crumbs: string; board: string; list: string; calendar: string; filter: string; share: string; /** il nome del «⋯» della board */ more: string; jumpTo: string }
+export declare const KANBAN_HEAD_LABELS: KanbanHeadLabels;
+export interface KanbanBoardProps { texts?: KanbanTexts; /** i testi della testata; vincono su `texts` (richiesta 384) */ labels?: Partial<KanbanHeadLabels>;
+  /** il comando della vista, primario, ultimo a destra nella barra titolo («Nuova scheda»): lo dà il modulo (richiesta 384) */ command?: { label: string; icon?: IconName; onClick: () => void };
+  /** «Condividi», secondario: senza, non c'è */ onShare?: () => void; /** le voci del modulo nel «⋯» della board, dopo «Vai alla lista» */ menu?: MenuItem[];
+  /** «Filtra» a destra nella barra dei comandi sotto le viste: senza, non c'è */ onFilter?: () => void; /** i comandi della vista, a sinistra nella stessa barra */ commands?: React.ReactNode; closeLabel?: string; title?: string; product?: string; folder?: string; members?: string[]; lists?: KanbanList[]; onChange?: (lists: KanbanList[]) => void; onOpenCard?: (card: KanbanCardProps & { id: string }) => void; /** false nasconde il percorso interno: dentro AppShell il percorso lo mostra la cornice */ crumbs?: boolean;
   /** i requisiti per entrare in una lista: una stringa è la ragione del rifiuto, altro lascia entrare (richiesta 226) */ canEnter?: (card: KanbanCardProps & { id: string }, to: KanbanList, from: KanbanList) => string | true | null | undefined;
   /** lo spostamento di una scheda: false lo ferma prima, una Promise rifiutata o risolta a false la riporta dov'era; con onMove o onMoveList la board segue le lists del modulo quando cambiano (richiesta 230) */ onMove?: (card: KanbanCardProps & { id: string }, toListId: string, fromListId: string, beforeCardId: string | null) => boolean | void | Promise<unknown>;
   /** lo spostamento di una lista, come onMove (richieste 224 e 230) */ onMoveList?: (list: KanbanList, toIndex: number, fromIndex: number) => boolean | void | Promise<unknown>;
@@ -278,6 +284,39 @@ export interface PlusLabels { plus?: string; /** con {title} */ region?: string;
 export declare const PLUS_LABELS: Required<PlusLabels>;
 export declare function PlusMark(props: { /** default 16 */ size?: number; labels?: PlusLabels; className?: string }): React.ReactElement;
 export declare function PlusState(props: { /** il nome della funzione o del modulo */ title: string; /** una riga: cosa fa la funzione */ children?: React.ReactNode; /** true per il proprietario e gli amministratori: «Passa a Plus»; false: «Chiedilo al proprietario» */ canUpgrade?: boolean; onAction?: () => void; /** default 3 */ headingLevel?: 2 | 3 | 4; labels?: PlusLabels; className?: string }): React.ReactElement;
+/** La procedura d'avvio (lotto 0548, richiesta 379): i testi fissi, nella lingua dell'app (it, en, es); `labels` vince */
+export interface SetupLabels { skip: string; skipName: string; /** {n} {total} */ stepOf: string; /** {done} {total} */ progress: string; stepDone: string;
+  summary: string; summaryTitle: string; summaryText: string; create: string; back: string; next: string; autosave: string; saved: string;
+  empty: string; fill: string; /** {label} */ fillName: string; change: string; /** {label} */ changeName: string; /** {steps} */ missingOne: string; /** {n} {steps} */ missingMany: string; allDone: string;
+  choose: string; person: string; anotherPerson: string; /** {label} */ addTo: string; /** {label} */ chosen: string; /** {name} {label} */ removeFrom: string;
+  add: string; remove: string; /** {name} */ removeRow: string; removeEmpty: string;
+  cardTitle: string; /** {done} {total} */ cardCount: string; /** {step} */ cardNext: string; cardThenOne: string; /** {n} */ cardThenMany: string; start: string; resume: string }
+export declare const SETUP_LABELS: SetupLabels;
+/** Ogni salvataggio può rendere una Promise: «Salvato» quando si risolve; se è rifiutata torna «Si salva da solo», il testo scritto resta e il messaggio è `error` del campo */
+export type SetupSave<T> = (value: T) => void | Promise<unknown>;
+interface SetupFieldBase { key: string; label: string; hint?: string; error?: string; /** mezza riga accanto a un altro campo `half` (sopra i 560 px) */ half?: boolean }
+export type SetupField = SetupFieldBase & (
+  | { /** si salva al blur se è cambiato; `amount` apre la tastiera dei numeri e passa il testo scritto */ kind: 'text' | 'longtext' | 'amount'; value?: string; placeholder?: string; onSave: SetupSave<string> }
+  | { /** DateField; `value` e il salvataggio AAAA-MM-GG, '' se si cancella */ kind: 'date'; value?: string; onSave: SetupSave<string> }
+  | { kind: 'choice'; options: { value: string; label: string }[]; /** la voce vuota, default «Scegli…» */ emptyLabel?: string; value?: string; onSave: SetupSave<string> }
+  | { kind: 'people'; options: { value: string; label: string }[]; values: string[]; onSave: SetupSave<string[]> }
+  | { /** la riga nuova è una bozza finché non si scrive la prima colonna; allora `onAdd`, una volta sola, che rende l'id; la bozza sparisce quando la riga con quell'id è in `rows` */
+      kind: 'list'; columns: { key: string; label: string; placeholder?: string; suggestions?: string[] }[]; rows: { id: string; values: Record<string, string>; error?: string }[];
+      max?: number; /** default «Aggiungi» */ addLabel?: string; onAdd: (values: Record<string, string>) => string | Promise<string>;
+      onChange: (id: string, key: string, value: string) => void | Promise<unknown>; onRemove: (id: string) => void | Promise<unknown> }
+  | { /** etichetta, aiuto ed errore li disegna il componente; `id` va sull'elemento che prende il fuoco */ kind: 'custom';
+      render: (ctx: { id: string; labelId: string; describedBy?: string; invalid: boolean; save: (p?: Promise<unknown> | void) => unknown }) => React.ReactNode });
+export interface SetupStep { id: string; title: string; /** il nome corto nell'elenco dei passi e nella carta */ short?: string; /** una riga: perché si chiede */ why?: string; done: boolean; fields: SetupField[] }
+export interface SetupFlowProps { /** il nome della procedura, sopra i passi (il nome della navigazione) */ title: string; /** la parte sinistra della testata (h1, etichette); a destra «Salta» */ head?: React.ReactNode;
+  steps: SetupStep[]; /** 0…steps.length: l'ultimo è il riepilogo (N = steps.length + 1) */ step: number; onStepChange: (step: number) => void;
+  summary: { step: number; label: string; value?: React.ReactNode; empty?: boolean }[]; onSkip: () => void; onCreate: () => void;
+  /** default «Crea» */ createLabel?: string; /** default «Controlla e crea» */ summaryTitle?: string; /** default «Ecco cosa hai scritto. Qualsiasi dato lo cambi dopo.» */ summaryText?: string;
+  labels?: Partial<SetupLabels>; className?: string }
+export declare function SetupFlow(props: SetupFlowProps): React.ReactElement;
+export interface SetupCardProps { /** default «Completa le informazioni di partenza» */ title?: string; steps: { id: string; title: string; short?: string; done: boolean }[];
+  /** riceve l'indice del primo passo che manca */ onOpen: (step: number) => void; /** default 3 */ headingLevel?: 2 | 3 | 4; labels?: Partial<SetupLabels>; className?: string }
+/** null quando tutti i passi sono compilati */
+export declare function SetupCard(props: SetupCardProps): React.ReactElement | null;
 export declare function TimeField(props: TimeFieldCommon & ({ mode?: 'time'; value?: string | null; defaultValue?: string | null; /** 'hh:mm', o '' quando l'ora si toglie */ onChange?: (value: string) => void; name?: string; placeholder?: string; /** il messaggio di un'ora fuori da min e max */ offMessage?: string | ((value: string) => string) }
   | { mode: 'range'; value?: TimeFieldRange | null; defaultValue?: TimeFieldRange | null; onChange?: (value: TimeFieldRange) => void; name?: { from?: string; to?: string } })): React.ReactElement;
 /** In italiano, inglese e spagnolo nella lingua dell'app (LabelsProvider o <html lang>); labels vince */

@@ -782,6 +782,11 @@
     listCancelled: 'Spostamento annullato: la lista {title} è tornata dov’era.', listBack: 'Non spostata: la lista {title} è tornata al posto {n} di {total}.',
     listWait: 'La lista {title} aspetta ancora la conferma dello spostamento.',
     moveLeft: 'Sposta a sinistra', moveRight: 'Sposta a destra', rename: 'Rinomina', listName: 'Nome della lista', jumpTo: 'Vai alla lista' };
+  /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
+  var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
   function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
   function KanbanCard(p) {
@@ -1068,7 +1073,8 @@
   var EDGE_STEP = 0.25;
 
   function KanbanBoard(p) {
-    var C = useLabels(), T = kanbanTexts(p.texts);
+    var C = useLabels(), T = kanbanTexts(p.texts), HL = useCompLabels(KANBAN_HEAD_TEXTS);
+    Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
     var votes = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; }); }); /* i voti seguono le liste che il modulo ripassa (richiesta 170) */
@@ -1081,7 +1087,7 @@
     var tx = useState(''), draft = tx[0], setDraft = tx[1];
     var vw = useState('board'), view = vw[0], setView = vw[1];
     var ed = useState(null), editingId = ed[0], setEditingId = ed[1];
-    var jm = useState(false), jumpOpen = jm[0], jumpBtn = useRef(null);
+    var jm = useState(false), jumpOpen = jm[0], jumpBtn = useRef(null), mo = useState(false), moreOpen = mo[0];
     var lv = useState(''), said = lv[0], setSaid = lv[1], told = useRef({ text: '', at: 0 });
     var pd = useState({}), busy = pd[0], setBusy = pd[1], pend = useRef({});
     var ld = useState(null), lift = ld[0], setLift = ld[1], liftRef = useRef(null); /* la lista presa: { i, to, dx, rows, pid | kb } */
@@ -1299,11 +1305,11 @@
       if (t) { t.focus(); if (t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     }
 
-    var views = [['board', T.board, 'board'], ['list', T.list, 'list'], ['calendar', T.calendar, 'calendar']];
+    var views = [['board', HL.board, 'board'], ['list', HL.list, 'list'], ['calendar', HL.calendar, 'calendar']];
 
     return h('div', { className: 'zr-board' },
       h('header', { className: 'zr-board-head' },
-        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': T.crumbs },
+        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': HL.crumbs },
           h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || 'Board'),
           h(Icon, { name: 'chevron', size: 14 }),
           h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder || 'Corsi 2026'),
@@ -1311,16 +1317,23 @@
           h('span', { 'aria-current': 'page' }, p.title || 'Lancio corso Leadership')),
         h('div', { className: 'zr-board-titlebar' },
           h('h1', { className: 'zr-board-title' }, p.title || 'Lancio corso Leadership'),
+          /* come l'Oggetto di lavoro della linea guida 50 (richiesta 384): membri, «Condividi» secondario, il «⋯» con «Vai alla lista» e le voci del modulo,
+             il comando della vista primario; «Filtra» sta nella barra dei comandi sotto le viste */
           h('div', { className: 'zr-board-actions' },
             h(AvatarStack, { people: p.members || ['Luciano Castro', 'Giulia Bianchi', 'Marco Neri', 'Costanza Rossi'], max: 3 }),
-            h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm', 'aria-haspopup': 'menu', 'aria-expanded': jumpOpen, onClick: function () { jm[1](!jumpOpen); } }, h(Icon, { name: 'list', size: 16 }), h('span', null, T.jumpTo)),
-            h(Button, { variant: 'secondary', size: 'sm', icon: 'filter' }, T.filter),
-            h(Button, { variant: 'primary', size: 'sm', icon: 'share' }, T.share))),
+            p.onShare ? h(Button, { variant: 'secondary', size: 'sm', icon: 'share', onClick: p.onShare }, HL.share) : null,
+            h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-btn-icon', 'aria-label': HL.more, 'aria-haspopup': 'menu', 'aria-expanded': moreOpen || jumpOpen,
+              onClick: function () { if (jumpOpen) jm[1](false); else mo[1](!moreOpen); } }, h(Icon, { name: 'more', size: 16 })),
+            p.command ? h(Button, { variant: 'primary', size: 'sm', icon: p.command.icon || 'plus', onClick: p.command.onClick }, p.command.label) : null)),
         h('div', { className: 'zr-tabs', role: 'tablist' },
           views.map(function (v) {
             return h('button', { key: v[0], type: 'button', role: 'tab', 'aria-selected': view === v[0], className: cx('zr-tab', view === v[0] && 'is-active'), onClick: function () { setView(v[0]); } }, h(Icon, { name: v[2], size: 16 }), v[1]);
           }))),
-      jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: T.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
+      p.onFilter || p.commands ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, HL.filter) : null) : null,
+      moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
+        items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
+      jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
       h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving') },
@@ -4498,15 +4511,288 @@
       p.onAction ? h(Button, { variant: p.canUpgrade ? 'primary' : 'secondary', onClick: p.onAction }, p.canUpgrade ? L.upgrade : L.ask) : null);
   }
 
+  /* ---- la procedura d'avvio e la sua carta (lotto 0548, richiesta 379; C9 · Procedura a passi) ----
+     Regola di Luciano (27/11): un contenitore che parte vuoto (una board, un progetto) si apre la prima volta su una procedura a passi che chiede
+     le informazioni di partenza; chi la salta entra nella parte centrale. `SetupFlow` è la procedura, controllata: il passo, i dati e cosa salvare
+     li tiene chi la usa; il componente disegna i passi, i campi, il riepilogo, «Salvato» e il fuoco. `SetupCard` è la carta della vista centrale
+     che la riapre al primo passo che manca. Nessun campo è obbligatorio e ogni modifica si salva da sola (al blur, alla scelta). */
+  var SETUP_LABELS = { skip: 'Salta', skipName: 'Salta la procedura', stepOf: 'Passo {n} di {total}', progress: '{done} su {total} passi compilati', stepDone: ', compilato',
+    summary: 'Riepilogo', summaryTitle: 'Controlla e crea', summaryText: 'Ecco cosa hai scritto. Qualsiasi dato lo cambi dopo.', create: 'Crea', back: 'Indietro', next: 'Avanti',
+    autosave: 'Si salva da solo', saved: 'Salvato', empty: 'Da compilare', fill: 'Compila', fillName: 'Compila: {label}', change: 'Cambia', changeName: 'Cambia: {label}',
+    missingOne: 'Manca un passo: {steps}. Non è obbligatorio: lo completi dopo.', missingMany: 'Mancano {n} passi: {steps}. Non sono obbligatori: li completi dopo.', allDone: 'Hai compilato tutti i passi.',
+    choose: 'Scegli…', person: 'Scegli una persona…', anotherPerson: 'Aggiungi un’altra persona…', addTo: 'Aggiungi a «{label}»', chosen: '{label}: scelte', removeFrom: 'Togli {name} da «{label}»',
+    add: 'Aggiungi', remove: 'Togli', removeRow: 'Togli: {name}', removeEmpty: 'Togli la riga vuota',
+    cardTitle: 'Completa le informazioni di partenza', cardCount: '{done} di {total}', cardNext: 'Il prossimo passo: {step}.', cardThenOne: 'Poi ne resta uno.', cardThenMany: 'Poi ne restano {n}.', start: 'Comincia', resume: 'Continua' };
+  var SETUP_TEXTS = { it: SETUP_LABELS,
+    en: { skip: 'Skip', skipName: 'Skip the setup', stepOf: 'Step {n} of {total}', progress: '{done} of {total} steps filled in', stepDone: ', filled in',
+      summary: 'Summary', summaryTitle: 'Check and create', summaryText: 'Here is what you wrote. You can change any of it later.', create: 'Create', back: 'Back', next: 'Next',
+      autosave: 'Saves automatically', saved: 'Saved', empty: 'To fill in', fill: 'Fill in', fillName: 'Fill in: {label}', change: 'Change', changeName: 'Change: {label}',
+      missingOne: 'One step is missing: {steps}. It isn’t required: you can complete it later.', missingMany: '{n} steps are missing: {steps}. They aren’t required: you can complete them later.', allDone: 'You have filled in all the steps.',
+      choose: 'Choose…', person: 'Choose a person…', anotherPerson: 'Add another person…', addTo: 'Add to “{label}”', chosen: '{label}: chosen', removeFrom: 'Remove {name} from “{label}”',
+      add: 'Add', remove: 'Remove', removeRow: 'Remove: {name}', removeEmpty: 'Remove the empty row',
+      cardTitle: 'Complete the starting information', cardCount: '{done} of {total}', cardNext: 'Next step: {step}.', cardThenOne: 'Then one more.', cardThenMany: 'Then {n} more.', start: 'Start', resume: 'Continue' },
+    es: { skip: 'Saltar', skipName: 'Saltar el procedimiento', stepOf: 'Paso {n} de {total}', progress: '{done} de {total} pasos completados', stepDone: ', completado',
+      summary: 'Resumen', summaryTitle: 'Revisa y crea', summaryText: 'Esto es lo que has escrito. Puedes cambiar cualquier dato después.', create: 'Crear', back: 'Atrás', next: 'Siguiente',
+      autosave: 'Se guarda solo', saved: 'Guardado', empty: 'Por completar', fill: 'Completar', fillName: 'Completar: {label}', change: 'Cambiar', changeName: 'Cambiar: {label}',
+      missingOne: 'Falta un paso: {steps}. No es obligatorio: lo completas después.', missingMany: 'Faltan {n} pasos: {steps}. No son obligatorios: los completas después.', allDone: 'Has completado todos los pasos.',
+      choose: 'Elige…', person: 'Elige una persona…', anotherPerson: 'Añade otra persona…', addTo: 'Añadir a «{label}»', chosen: '{label}: elegidas', removeFrom: 'Quitar a {name} de «{label}»',
+      add: 'Añadir', remove: 'Quitar', removeRow: 'Quitar: {name}', removeEmpty: 'Quitar la fila vacía',
+      cardTitle: 'Completa la información inicial', cardCount: '{done} de {total}', cardNext: 'El próximo paso: {step}.', cardThenOne: 'Después queda uno.', cardThenMany: 'Después quedan {n}.', start: 'Empezar', resume: 'Continuar' } };
+  function isThen(r) { return !!r && typeof r.then === 'function'; }
+  /* «Salvato» solo quando i salvataggi partiti sono tutti arrivati e nessuno è stato rifiutato; al cambio di passo si riparte da «Si salva da solo» */
+  function useSetupSave(step) {
+    var ss = useState(false), gen = useRef(0), pend = useRef(0), bad = useRef(false), live = useRef(true);
+    useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
+    React.useLayoutEffect(function () { gen.current += 1; pend.current = 0; bad.current = false; ss[1](false); }, [step]);
+    function track(r) {
+      var g = gen.current;
+      if (!isThen(r)) { if (!pend.current) ss[1](true); return r; }
+      if (!pend.current) bad.current = false;
+      pend.current += 1; ss[1](false);
+      function end(ok) { if (!live.current || g !== gen.current) return; pend.current -= 1; if (!ok) bad.current = true; if (!pend.current) ss[1](!bad.current); }
+      r.then(function () { end(true); }, function () { end(false); });
+      return r;
+    }
+    return [ss[0], track];
+  }
+  /* testo, testo lungo, importo: si salva al blur se è cambiato; il valore di fuori entra solo a campo senza fuoco, e dopo un rifiuto resta il testo scritto
+     finché value non cambia: anche entrando e uscendo senza scrivere */
+  function SetupText(p) {
+    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext';
+    useEffect(function () { if (focus.current == null) ts[1](own); }, [own]);
+    return h(Field, { className: p.cls, as: long ? 'textarea' : undefined, rows: long ? 3 : undefined, label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder,
+      inputMode: f.kind === 'amount' ? 'numeric' : undefined, autoComplete: 'off', value: ts[0],
+      onFocus: function (e) { focus.current = e.target.value; at.current = own; },
+      onChange: function (e) { ts[1](e.target.value); },
+      onBlur: function (e) {
+        var typed = e.target.value !== focus.current, x = e.target.value.trim(); focus.current = null;
+        if (!typed && own !== at.current) { ts[1](own); return; } /* niente scritto: il valore di fuori solo se è cambiato mentre il campo aveva il fuoco */
+        if (x !== own) p.track(f.onSave(x)); /* anche senza scrivere, dopo un rifiuto: si riprova passando dal campo */
+      } });
+  }
+  function SetupPeople(p) {
+    var f = p.f, L = p.L, sel = f.values || [], opts = f.options || [], box = useRef(null);
+    function name(v) { for (var k = 0; k < opts.length; k++) if (opts[k].value === v) return opts[k].label; return v; }
+    var free = opts.filter(function (o) { return sel.indexOf(o.value) < 0; });
+    return h('fieldset', { ref: box, className: cx('zr-setup-group', p.cls) },
+      h('legend', { className: 'zr-field-label' }, f.label),
+      sel.length ? h('ul', { className: 'zr-setup-chips', 'aria-label': tpl(L.chosen, { label: f.label }) }, sel.map(function (v) {
+        return h('li', { key: v, className: 'zr-setup-chip' }, h('span', null, name(v)),
+          h('button', { type: 'button', className: 'zr-setup-chip-x', 'aria-label': tpl(L.removeFrom, { name: name(v), label: f.label }),
+            onClick: function () { var s = box.current && box.current.querySelector('select'); if (s) s.focus(); p.track(f.onSave(sel.filter(function (x) { return x !== v; }))); } },
+            h(Icon, { name: 'close', size: 12 })));
+      })) : null,
+      h(Field, { as: 'select', 'aria-label': tpl(L.addTo, { label: f.label }), options: [{ value: '', label: sel.length ? L.anotherPerson : L.person }].concat(free), value: '',
+        hint: f.hint, error: f.error || undefined, onChange: function (e) { var v = e.target.value; if (v) p.track(f.onSave(sel.concat([v]))); } }));
+  }
+  /* una lista di righe (persone coinvolte, rischi, voci): la riga nuova è una bozza finché non si scrive la prima colonna, poi parte `onAdd`, una volta sola;
+     ciò che si scrive mentre si aspetta l'id parte con `onChange` quando l'id arriva; la bozza sparisce quando la riga con quell'id è fra le `rows` */
+  function SetupList(p) {
+    var f = p.f, L = p.L, cols = f.columns || [], k0 = cols.length ? cols[0].key : '', rows = f.rows || [], gid = useId('stl');
+    var dr = useRef([]), virt = useRef(null), seq = useRef(0), tk = useState(0), box = useRef(null), want = useRef(null), live = useRef(true), tmpOf = useRef({}), seen = useRef({}), seed = useRef({}), going = useRef({}), fa = useRef(null);
+    useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
+    function redraw() { if (live.current) tk[1](function (n) { return n + 1; }); }
+    function draft() { seq.current += 1; return { tmp: gid + '-n' + seq.current, values: {}, sent: null, pending: false, id: null }; }
+    var ids = {}; rows.forEach(function (r) { ids[r.id] = true; });
+    dr.current = dr.current.filter(function (d) { return !(d.id != null && ids[d.id]); });
+    var drafts = dr.current, shown = drafts.slice();
+    if (!rows.length && !drafts.length) shown.push(virt.current || (virt.current = Object.assign(draft(), { virtual: true }))); /* una riga vuota di partenza: il primo campo è già lì */
+    var full = f.max > 0 && rows.length + drafts.length >= f.max;
+    function filled(d) { return Object.keys(d.values).some(function (k) { return d.values[k]; }); }
+    var canAdd = !full && (rows.length || drafts.length) && !drafts.some(function (d) { return !d.id && !d.pending && !filled(d); });
+    function send(d) {
+      if (d.pending || d.id != null || !String(d.values[k0] || '').trim()) return;
+      d.pending = true; d.sent = Object.assign({}, d.values);
+      function got(id) {
+        d.pending = false; d.id = id; tmpOf.current[id] = d.tmp; seed.current[id] = d.sent; /* la riga che arriva con quest'id resta il nodo della bozza: fuoco e testo non si perdono; ciò che è partito con onAdd è il punto da cui si confronta il valore di fuori (ciò che è partito dopo con onChange, se rifiutato, resta) */
+        Object.keys(d.values).forEach(function (k) { if (d.values[k] !== d.sent[k]) p.track(f.onChange(id, k, d.values[k])); });
+        redraw();
+      }
+      var r = f.onAdd(Object.assign({}, d.values)); p.track(r);
+      if (isThen(r)) r.then(got, function () { d.pending = false; redraw(); }); else got(r);
+    }
+    function draftBlur(d, k, x) {
+      if ((d.values[k] || '') === x) return;
+      d.values[k] = x;
+      if (d.virtual) { d.virtual = false; virt.current = null; dr.current.push(d); }
+      if (d.id != null) p.track(f.onChange(d.id, k, x));
+      else if (!d.pending) send(d);
+      redraw();
+    }
+    function rowBlur(r, k, e) {
+      var x = e.target.value.trim(), was = (r.values && r.values[k]) || '', q = fa.current; fa.current = null;
+      if (q && q.el === e.target && e.target.value === q.at && was !== q.was) { e.target.value = was; return; } /* niente scritto, e il valore di fuori è cambiato col fuoco dentro: vale quello */
+      if (k === k0 && !x) { e.target.value = was; return; } /* la prima colonna non si svuota: la riga si toglie con «Togli» */
+      if (x !== was) p.track(f.onChange(r.id, k, x));
+    }
+    /* il valore di fuori di una riga salvata entra nella cella solo se la cella non ha il fuoco; non al passaggio da bozza a riga, che tiene ciò che è scritto */
+    React.useLayoutEffect(function () {
+      var b = box.current, now = {}; if (!b) return;
+      rows.forEach(function (r) {
+        var rk = tmpOf.current[r.id] || r.id, sd = seed.current[r.id]; delete seed.current[r.id];
+        cols.forEach(function (c) {
+          var v = (r.values && r.values[c.key]) || '', id = rk + '|' + c.key, was = seen.current[id], i;
+          now[id] = v;
+          if (was === undefined && sd) was = sd[c.key] || '';
+          if (was === undefined || was === v) return;
+          i = b.querySelector('[data-setup-row="' + esc(rk) + '"] [data-setup-cell="' + esc(c.key) + '"]');
+          if (i && i !== document.activeElement && i.value !== v) i.value = v;
+        });
+      });
+      seen.current = now;
+    });
+    /* il fuoco non si perde: dopo «Togli» va alla riga che prende il posto di quella tolta; se era l'ultima, ad «Aggiungi», e senza «Aggiungi» alla riga
+       che ora è l'ultima; dopo «Aggiungi» al primo campo della riga nuova */
+    React.useLayoutEffect(function () {
+      var b = box.current, w = want.current, a = document.activeElement; if (!b || !w) return;
+      if (w.tmp) { var i = b.querySelector('[data-setup-row="' + esc(w.tmp) + '"] input'); want.current = null; if (i) i.focus(); return; }
+      if (a && a !== document.body && b.contains(a) && !a.closest('[data-setup-row="' + esc(w.gone) + '"]')) { want.current = null; return; }
+      if (!a || a === document.body) {
+        var li = b.querySelectorAll('.zr-setup-rows > li'), r = li[w.at], t = (r && r.querySelector('input')) || b.querySelector('.zr-setup-add button');
+        if (!t && li.length) t = li[li.length - 1].querySelector('input'); want.current = null; if (t) t.focus();
+      }
+    });
+    var lists = cols.filter(function (c) { return c.suggestions && c.suggestions.length; });
+    function cell(c, val, blur, focus) {
+      return h(Field, { key: c.key, className: 'zr-setup-cell', label: c.label, placeholder: c.placeholder, defaultValue: val || '', autoComplete: 'off',
+        'data-setup-cell': c.key, list: c.suggestions && c.suggestions.length ? gid + '-' + c.key : undefined, onBlur: blur, onFocus: focus });
+    }
+    function at(r, k) { return function (e) { fa.current = { el: e.target, at: e.target.value, was: (r.values && r.values[k]) || '' }; }; }
+    function esc(v) { v = String(v); return window.CSS && CSS.escape ? CSS.escape(v) : v.replace(/["\\]/g, '\\$&'); }
+    var desc = f.error || f.hint ? gid + '-d' : undefined;
+    return h('fieldset', { ref: box, className: cx('zr-setup-group', 'zr-setup-list', f.error && 'is-error', p.cls), 'aria-describedby': desc },
+      h('legend', { className: 'zr-field-label' }, f.label),
+      f.hint && !f.error ? h('p', { id: desc, className: 'zr-field-msg' }, f.hint) : null,
+      lists.map(function (c) { return h('datalist', { key: c.key, id: gid + '-' + c.key }, c.suggestions.map(function (s) { return h('option', { key: s, value: s }); })); }),
+      /* righe e bozze in un elenco solo, così la bozza che diventa riga resta lo stesso nodo (la chiave della riga è quella della bozza) */
+      h('ul', { className: 'zr-setup-rows', style: { '--zr-setup-cols': cols.length } },
+        rows.map(function (r, n) {
+          var nm = (r.values && r.values[k0]) || '', rk = tmpOf.current[r.id] || r.id;
+          return h('li', { key: rk, className: 'zr-setup-row', 'data-setup-row': rk },
+            cols.map(function (c) { return cell(c, (r.values && r.values[c.key]) || '', function (e) { rowBlur(r, c.key, e); }, at(r, c.key)); }),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'trash', 'aria-label': tpl(L.removeRow, { name: nm }), onClick: function () {
+              if (going.current[r.id]) return; /* una volta sola mentre si aspetta */
+              var w = want.current = { gone: rk, at: n }, x = p.track(f.onRemove(r.id));
+              if (isThen(x)) { going.current[r.id] = true; x.then(function () { delete going.current[r.id]; }, function () { delete going.current[r.id]; if (want.current === w) want.current = null; }); }
+            } }, L.remove),
+            r.error ? h('p', { className: 'zr-field-msg is-error zr-setup-row-msg', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), r.error) : null);
+        }).concat(shown.map(function (d, n) {
+          return h('li', { key: d.tmp, className: 'zr-setup-row is-new', 'data-setup-row': d.tmp },
+            cols.map(function (c) { return cell(c, d.values[c.key], function (e) { draftBlur(d, c.key, e.target.value.trim()); }); }),
+            d.virtual || d.pending || d.id != null ? h('span', { className: 'zr-setup-row-gap', 'aria-hidden': true }) : h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': L.removeEmpty,
+              onClick: function () { want.current = { gone: d.tmp, at: rows.length + n }; dr.current = dr.current.filter(function (x) { return x !== d; }); redraw(); } }, L.remove));
+        }))),
+      canAdd ? h('div', { className: 'zr-setup-add' }, h(Button, { variant: 'secondary', size: 'sm', icon: 'plus',
+        onClick: function () { var d = draft(); dr.current.push(d); want.current = { tmp: d.tmp }; redraw(); } }, f.addLabel || L.add)) : null,
+      f.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), f.error) : null);
+  }
+  /* un campo che disegna chi usa la procedura: etichetta, aiuto ed errore li mette il componente, il controllo col fuoco porta `id` */
+  function SetupCustom(p) {
+    var f = p.f, id = useId('stc'), d = f.error || f.hint ? id + '-d' : undefined;
+    return h('div', { className: cx('zr-field', f.error && 'is-error', p.cls) },
+      h('label', { id: id + '-l', htmlFor: id, className: 'zr-field-label' }, f.label),
+      f.render({ id: id, labelId: id + '-l', describedBy: d, invalid: !!f.error, save: function (r) { return p.track(r); } }),
+      f.error ? h('p', { id: d, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), f.error)
+        : f.hint ? h('p', { id: d, className: 'zr-field-msg' }, f.hint) : null);
+  }
+  /* la data: il campo mostra la data scritta, che segue value quando cambia e resta se il salvataggio è rifiutato */
+  function SetupDate(p) {
+    var f = p.f, own = f.value || '', ds = useState(own), cur = useRef(own), sent = useRef(null);
+    useEffect(function () { ds[1](own); cur.current = own; sent.current = null; }, [own]);
+    function save(d) {
+      sent.current = d; var r = p.track(f.onSave(d));
+      if (isThen(r)) r.then(null, function () { if (sent.current === d) sent.current = null; });
+    }
+    /* dopo un rifiuto la data scritta resta, e uscendo dal campo si riprova (il DateField avvisa solo quando la data cambia) */
+    return h('div', { className: cx('zr-setup-date', p.cls), onBlur: function (e) {
+        if (e.target.tagName !== 'INPUT' && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return; /* dal campo di testo sempre, dal calendario quando il fuoco esce */
+        if (cur.current !== own && sent.current !== cur.current) save(cur.current);
+      } },
+      h(DateField, { label: f.label, hint: f.hint, error: f.error || undefined, value: ds[0], onChange: function (d) { d = d || ''; ds[1](d); cur.current = d; save(d); } }));
+  }
+  function SetupFieldView(p) {
+    var f = p.f, q = Object.assign({}, p, { cls: cx('zr-setup-f', f.half && 'is-half') });
+    if (f.kind === 'date') return h(SetupDate, q);
+    if (f.kind === 'choice') return h(Field, { className: q.cls, as: 'select', label: f.label, hint: f.hint, error: f.error || undefined,
+      options: [{ value: '', label: f.emptyLabel || p.L.choose }].concat(f.options || []), value: f.value || '', onChange: function (e) { p.track(f.onSave(e.target.value)); } });
+    if (f.kind === 'people') return h(SetupPeople, q);
+    if (f.kind === 'list') return h(SetupList, q);
+    if (f.kind === 'custom') return h(SetupCustom, q);
+    return h(SetupText, q);
+  }
+  function SetupFlow(p) {
+    var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], N = steps.length + 1;
+    var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = i === N - 1, st = last ? null : steps[i];
+    var sv = useSetupSave(i), track = sv[1], tid = useId('setup'), title = useRef(null), form = useRef(null), first = useRef(true);
+    useEffect(function () { if (first.current) { first.current = false; return; } if (title.current) title.current.focus(); }, [i]);
+    /* il campo che ha il fuoco si salva prima di cambiare passo (Invio non passa dal blur); DateField e TimeField confermano da sé con Invio,
+       e un blur dopo il loro invio rileggerebbe il testo di prima */
+    function blurIn() { var a = document.activeElement, fm = form.current; if (a && fm && fm.contains(a) && a !== title.current && a.blur && !a.closest('.zr-datefield, .zr-timefield')) a.blur(); }
+    function go(n) { blurIn(); if (p.onStepChange) p.onStepChange(Math.max(0, Math.min(N - 1, n))); }
+    var missing = []; steps.forEach(function (s, k) { if (!s.done) missing.push(k); });
+    var done = steps.length - missing.length, prog = tpl(L.progress, { done: done, total: steps.length });
+    function stepButton(k, label, isDone) {
+      return h('button', { type: 'button', 'aria-current': k === i ? 'step' : undefined, onClick: function () { go(k); } },
+        h('span', { className: 'zr-setup-num', 'aria-hidden': true }, isDone ? h(Icon, { name: 'check', size: 14 }) : k + 1),
+        h('span', { className: 'zr-setup-name' }, label), isDone ? h('span', { className: 'zr-visually-hidden' }, L.stepDone) : null);
+    }
+    var why = last ? (p.summaryText || L.summaryText) : st.why;
+    return h('div', { className: cx('zr-setup', p.className) },
+      h('div', { className: 'zr-setup-head' }, h('div', { className: 'zr-setup-head-l' }, p.head),
+        h(Button, { variant: 'secondary', 'aria-label': L.skipName, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip)),
+      h('div', { className: 'zr-setup-wrap' },
+        h('nav', { className: 'zr-setup-rail', 'aria-label': p.title },
+          h('p', { className: 'zr-setup-rail-t' }, p.title),
+          h(Progress, { value: done, max: steps.length || 1, tone: 'pine', 'aria-label': prog }),
+          h('p', { className: 'zr-setup-rail-n', 'aria-hidden': true }, prog),
+          h('ol', { className: 'zr-setup-steps' },
+            steps.map(function (s, k) { return h('li', { key: s.id, className: cx(k === i && 'is-current', s.done && 'is-done') }, stepButton(k, s.short || s.title, s.done)); })
+              .concat(h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))))),
+        h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
+          onSubmit: function (e) { e.preventDefault(); if (!last) { go(i + 1); return; } blurIn(); if (p.onCreate) p.onCreate(); } },
+          h('div', { className: 'zr-setup-form-h' },
+            h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),
+            h('h2', { id: tid, tabIndex: -1, ref: title }, last ? (p.summaryTitle || L.summaryTitle) : st.title),
+            why ? h('p', { className: 'zr-setup-why' }, why) : null),
+          last ? h('div', { key: 'sum', className: 'zr-setup-fields is-summary' },
+            h('dl', { className: 'zr-setup-sum' }, (p.summary || []).map(function (r, k) {
+              return h('div', { key: r.step + '-' + k, className: cx(r.empty && 'is-empty') }, h('dt', null, r.label),
+                h('dd', null, r.empty ? h('span', { className: 'zr-setup-empty' }, h(Icon, { name: 'clock', size: 14 }), L.empty) : h('span', { className: 'zr-setup-val' }, r.value),
+                  h(Button, { variant: 'ghost', size: 'sm', 'aria-label': tpl(r.empty ? L.fillName : L.changeName, { label: r.label }), onClick: function () { go(r.step); } }, r.empty ? L.fill : L.change)));
+            })),
+            missing.length ? h('p', { className: 'zr-setup-note' }, h(Icon, { name: 'info', size: 16 }),
+              h('span', null, tpl(missing.length === 1 ? L.missingOne : L.missingMany, { n: missing.length, steps: missing.map(function (k) { return steps[k].short || steps[k].title; }).join(', ') })))
+              : h('p', { className: 'zr-setup-note is-ok' }, h(Icon, { name: 'checkCircle', size: 16 }), h('span', null, L.allDone)))
+            : h('div', { key: 'f' + i, className: 'zr-setup-fields' }, (st.fields || []).map(function (f) { return h(SetupFieldView, { key: f.key, f: f, L: L, track: track }); })),
+          h('div', { className: 'zr-setup-foot' },
+            h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0, onClick: function () { go(i - 1); } }, L.back),
+            h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
+            h(Button, { type: 'submit' }, last ? (p.createLabel || L.create) : L.next)))));
+  }
+  function SetupCard(p) {
+    var L = useCompLabels(SETUP_TEXTS, p.labels), id = useId('stcard'), steps = p.steps || [], miss = [];
+    steps.forEach(function (s, k) { if (!s.done) miss.push(k); });
+    if (!miss.length) return null; /* tutto compilato: la carta sparisce */
+    var done = steps.length - miss.length, s0 = steps[miss[0]], more = miss.length - 1, lvl = p.headingLevel >= 2 && p.headingLevel <= 4 ? p.headingLevel : 3;
+    var next = L.cardNext.split('{step}');
+    return h('section', { className: cx('zr-setupcard', p.className), 'aria-labelledby': id },
+      h('span', { className: 'zr-setupcard-icon', 'aria-hidden': true }, h(Icon, { name: 'target', size: 20 })),
+      h('div', { className: 'zr-setupcard-text' },
+        h('h' + lvl, { id: id }, p.title || L.cardTitle, ' · ', h('span', { className: 'zr-setupcard-n' }, tpl(L.cardCount, { done: done, total: steps.length }))),
+        h('p', null, next[0], h('b', null, s0.short || s0.title), next[1] || '', more ? ' ' + (more === 1 ? L.cardThenOne : tpl(L.cardThenMany, { n: more })) : ''),
+        h(Progress, { value: done, max: steps.length, tone: 'pine', 'aria-label': tpl(L.progress, { done: done, total: steps.length }) })),
+      h(Button, { onClick: function () { if (p.onOpen) p.onOpen(miss[0]); } }, done ? L.resume : L.start));
+  }
+
   window.Zeiras = Object.assign(window.Zeiras || {}, {
     Logo: Logo, Button: Button, Label: Label, Avatar: Avatar, AvatarStack: AvatarStack, Icon: Icon,
     AppShell: AppShell, DashboardHome: DashboardHome, ProductTile: ProductTile, ProjectFolder: ProjectFolder,
-    KanbanCard: KanbanCard, KanbanColumn: KanbanColumn, KanbanBoard: KanbanBoard, AddList: AddList, KANBAN_TEXTS: KANBAN_TEXTS,
+    KanbanCard: KanbanCard, KanbanColumn: KanbanColumn, KanbanBoard: KanbanBoard, AddList: AddList, KANBAN_TEXTS: KANBAN_TEXTS, KANBAN_HEAD_LABELS: KANBAN_HEAD_LABELS,
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
-    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
+    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });
 })();
