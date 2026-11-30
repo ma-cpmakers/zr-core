@@ -245,7 +245,7 @@ function BoardDelDesignSystem() {
 }
 
 /**
- * Con `?tocco=1` (dalla `v5.28.0`, voce 4385), i comandi del design system che al tocco si prendono su 44 px o stanno a 12 px fra
+ * Con `?tocco=1` (dalla `v5.31.0`, voce 4385), i comandi del design system che al tocco si prendono su 44 px o stanno a 12 px fra
  * loro, per le righe AT della UAT (`--al-tocco`): una `DataTable` con le caselle e l'ordinamento (richieste 272 e 304), uno `Switch`
  * (242), una `SectionCard` e una `ActivityTimeline` con le azioni che vanno a capo (273), e un `DetailPanel` in pagina col contesto
  * lungo e due azioni accanto alla ✕ (302 e 305). «UAT scelte» dice l'ultimo `onSelect`.

@@ -143,7 +143,7 @@ describe('i font del pacchetto al posto di Google Fonts nel CSS generato (sprint
 // leggerebbe un telefono largo 390 px: le regole fuori da ogni `@media` e quelle dei `@media` che a quel telefono valgono,
 // nell'ordine del file; l'ultima dichiarazione vince. Diventa rosso se un riallineamento toglie l'area o la stringe.
 const LARGHEZZA_DEL_TELEFONO = 390;
-// Dalla v5.28.0 (voce 4385, R8 della revisione della v5.5.0) lo stesso CSS si legge anche come un computer largo 1280 px col mouse.
+// Dalla v5.31.0 (voce 4385, R8 della revisione della v5.5.0) lo stesso CSS si legge anche come un computer largo 1280 px col mouse.
 const vale = (condizione: string, larghezza: number, dito: boolean) => condizione.split(',').some((alternativa) => alternativa.trim().split(/\s+and\s+/).every((parte) => {
     const misura = parte.match(/^\((max|min)-width:\s*(\d+)px\)$/);
     if (misura) return misura[1] === 'max' ? Number(misura[2]) >= larghezza : Number(misura[2]) <= larghezza;

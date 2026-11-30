@@ -36,7 +36,7 @@
  * Dalla v4.33.0 con `--barra` le righe AV guardano la barra d'avanzamento di Inertia durante una visita lenta (#3535).
  * Dalla v4.32.0 le righe MV guardano, a 390 px, che con `prefers-reduced-motion: reduce` non ci siano transizioni (#3534).
  * Dalla v5.8.0 le righe AZ guardano le azioni del modulo nel cassetto a 320 px col testo al 200% (#4095, richiesta 283).
- * Dalla v5.28.0 con `--al-tocco` girano solo le righe AT: col dito vero, i comandi del design system che al tocco si prendono su
+ * Dalla v5.31.0 con `--al-tocco` girano solo le righe AT: col dito vero, i comandi del design system che al tocco si prendono su
  * 44 px o stanno a 12 px fra loro (richieste 242, 272, 273, 298, 302, 304 e 305), su `layout.html?tocco=1` (#4385).
  *
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
@@ -96,7 +96,7 @@ const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomen
 // --accessibilita (#3862): solo le righe AC, la cornice a 320 px col testo al 200% coi pannelli aperti, a 1280 px col testo al
 // 200%, e il contrasto non testuale dei campi e dell'anello di fuoco. Si lancia su `layout.html`, `staff.html` e `cliente.html`
 // (con `--cliente`), in italiano, spagnolo e inglese; un ❌ già chiesto al design system porta il numero della richiesta.
-// --al-tocco (dalla v5.28.0, voce 4385, R1 della revisione della v5.5.0): solo le righe AT, in un tablet e in un telefono emulati
+// --al-tocco (dalla v5.31.0, voce 4385, R1 della revisione della v5.5.0): solo le righe AT, in un tablet e in un telefono emulati
 // (`hasTouch` e `isMobile`, in contesti loro; con UAT_PAGE sono ➖), su `layout.html?tocco=1`. Prima del tag zr-core la lancia lì.
 const colAlTocco = argomenti.includes('--al-tocco') && argomenti.splice(argomenti.indexOf('--al-tocco'), 1).length > 0;
 /** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
@@ -3184,7 +3184,7 @@ async function azioniNelCassetto(page, apri) {
 }
 
 /**
- * AT (dalla v5.28.0, voce 4385, R1 della revisione della v5.5.0): al tocco i comandi del design system si prendono su 44 px e stanno
+ * AT (dalla v5.31.0, voce 4385, R1 della revisione della v5.5.0): al tocco i comandi del design system si prendono su 44 px e stanno
  * a 12 px fra loro, col dito vero (`touchscreen.tap`), su `layout.html?tocco=1` con `--al-tocco`, in un tablet (1024 × 768) e in un
  * telefono (390 × 844, e 320 × 700 col testo al 200%) emulati. Il dito tocca fuori da ciò che si vede del comando e dentro i suoi
  * 44 px; prima del tocco, il punto si prova con `elementFromPoint`, perché Chromium sposta un tocco vicino sul comando più prossimo

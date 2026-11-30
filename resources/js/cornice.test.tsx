@@ -9057,8 +9057,9 @@ describe('con un dialogo aperto, o un pannello di dettaglio sotto 720 px, Tab re
         const pagina = (aperto: boolean, colPulsante = true) => (
             <>
                 {colPulsante ? <button type="button" id="dietro">Dietro il dialogo</button> : null}
-                {/* Dalla v5.6.0 (richiesta 363) dietro un dialogo aperto è tutto `inert`, tranne le zone che annunciano: il campo ne sta in una. */}
-                <div role="status"><input id="della-pagina" /></div>
+                {/* Dalla v5.6.0 (richiesta 363) dietro un dialogo aperto è tutto `inert`, tranne le zone che annunciano, e dalla v5.31.0
+                    (voce 4515) una zona con un comando resta viva solo se è dei Toast: il campo ne sta in una. */}
+                <div className="zr-toast-region" aria-live="polite"><input id="della-pagina" /></div>
                 <Dialog open={aperto} title="Attendi"><p>Solo testo</p></Dialog>
             </>
         );
