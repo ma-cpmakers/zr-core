@@ -2750,7 +2750,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
-    'quali restano in arrivo' => ['in arrivo restano Bookings e i tre «Presto»'],
+    'quali restano in arrivo' => ['in arrivo restano Bookings e i quattro «Presto»'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2782,7 +2782,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, e lo restano Bookings e i tre «Presto»', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, e lo restano Bookings e i quattro «Presto»', PASSO_DEL_REGISTRO],
     ];
 }
 
@@ -3056,7 +3056,9 @@ it('i toni che il README elenca per tonoDelWorkspace sono quelli che il design s
         preg_match('/^export type Tone = ([^;]+);$/m', $testo, $tone);
         preg_match_all("/'([a-z]+)'/", $tone[1] ?? '', $nomi);
 
-        return array_values(array_diff($nomi[1], ['neutral']));
+        // Dalla v5.32.0 il design system ammette anche `tang`, il colore di Project (richiesta 378): i workspace restano sui cinque
+        // toni di prima (Decisione di zr-pm 31097).
+        return array_values(array_diff($nomi[1], ['neutral', 'tang']));
     };
     /** I toni fra parentesi nel capoverso del README, nell'ordine in cui stanno. */
     $delReadme = function (string $testo): array {
@@ -3100,8 +3102,9 @@ it('i colori di un workspace che la parte server lascia passare sono i toni che 
     preg_match('/^const toni = \\[([^\\]]+)\\] as const/m', (string) file_get_contents(__DIR__.'/../../resources/js/tono.ts'), $diTono);
     preg_match_all("/'([a-z]+)'/", $diTono[1] ?? '', $toni);
 
+    // Senza `tang`, il colore di Project dalla v5.32.0 (richiesta 378, Decisione di zr-pm 31097).
     expect((new ReflectionClassConstant(Cornice::class, 'TONI_DI_UN_WORKSPACE'))->getValue())
-        ->toBe(array_values(array_diff($nomi[1], ['neutral'])))
+        ->toBe(array_values(array_diff($nomi[1], ['neutral', 'tang'])))
         ->toBe($toni[1])
         ->not->toBe([]);
 });
@@ -5665,7 +5668,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso scende a ciò che l'ingresso pesa a fine sprint.
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` 17.478, con le righe delle destinazioni nel pezzo della campanella (Decisione 16181).
     // Patch v3.2.3 (voce #2544): 17.495, il modulo spento che non si mostra a chi non può attivarlo (Decisioni 16812 e 16828).
-    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.102 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
+    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.186 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
     // v4.26.0 (sì di zr-pm-07 del 07/11): +238 byte, i lotti 0522 e 0523 del design system, coi rimedi delle righe 4 e 136 tolti.
     'i pesi: i 238 byte della v4.26.0' => ['pesi', 'Dalla `v4.26.0` sono 238 byte in più, la misura più 20 (sì di zr-pm-07 del 07/11): il lotto 0522 del design system porta il `Dialog`'],
     // v4.25.0 (Decisione 22468 di zr-pm): +40 byte, «Il mio spazio» nella cornice dei membri, coi testi nel pezzo degli avvisi.

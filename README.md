@@ -2466,7 +2466,7 @@ apre, se il registro non lo dà «Presto». Ogni prodotto «Presto» è anche in
 registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`: Bookings è in
 arrivo e non è «Presto». Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
 dà `disponibile` a ogni workspace. Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà
-`disponibile` a ogni workspace e la accende in quelli nuovi; in arrivo restano Bookings e i tre «Presto». Fino alla `v1.15.0` il
+`disponibile` a ogni workspace e la accende in quelli nuovi; in arrivo restano Bookings e i quattro «Presto». Fino alla `v1.15.0` il
 registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión
@@ -2476,7 +2476,8 @@ Il colore di un workspace fuori dalla cornice — un elenco dei workspace in una
 `tonoDelWorkspace(id)`, dallo stesso ingresso (dalla `v1.7.0`): è la regola che usa il selettore della cornice, quindi per
 lo stesso `id` il tono è lo stesso. `id` è l'`id` del workspace, com'è in ogni workspace di `aziende` nei dati della cornice.
 Dà il nome di uno dei toni che il design system ammette per un workspace (`pine`, `citrus`, `coral`, `sky`, `plum`), non un
-colore: il colore lo mette il CSS del design system (`var(--<tono>)`). Due workspace possono avere lo stesso tono. Un `id`
+colore: il colore lo mette il CSS del design system (`var(--<tono>)`). Dalla `v5.32.0` il design system ammette anche `tang`, il
+colore di Project (richiesta 378), ma i workspace restano sui cinque di prima e nessuno cambia colore (Decisione di zr-pm 31097). Due workspace possono avere lo stesso tono. Un `id`
 vuoto, mancante o che non è un testo non ha tono, e la funzione dà `undefined`.
 
 Dalla `v3.6.0` un workspace che ha scelto il suo colore (`colore` di `io.workspace.elenca`, da `workspace.modifica`) ha nel

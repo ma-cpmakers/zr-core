@@ -265,7 +265,7 @@ it('il controllo del tema scuro trova il valore chiaro al posto dello scuro, il 
         ->and(dichiarazioniDelBlocco($css, ':root[data-theme="system"]'))->toBeNull();
 });
 
-it('zeiras-token.css porta i dodici stili di testo di tokens.json, coi nomi del tema di Tailwind 4 e i loro valori (sprint 86 · T1.1; label dalla v4.2.0; wordmark e micro dal secondo lotto del 05/11)', function () {
+it('zeiras-token.css porta i dodici stili di testo di tokens.json, coi nomi del tema di Tailwind 4 e i loro valori (sprint 86 · T1.1; label dalla v4.2.0; wordmark e micro dal secondo lotto del 05/11; i valori di Segnale dalla v5.32.0, lotto 0546)', function () {
     $css = variabiliDiRoot(File::get(__DIR__.'/../../resources/css/zeiras-token.css'));
     $testo = collect($css)->keys()->filter(fn (string $nome) => str_starts_with($nome, '--text-'))->values();
     $stili = $testo->reject(fn (string $nome) => str_contains(substr($nome, 2), '--'))->map(fn (string $nome) => substr($nome, 7))->values()->all();
@@ -274,11 +274,11 @@ it('zeiras-token.css porta i dodici stili di testo di tokens.json, coi nomi del 
         // Tre variabili per stile, e la quarta nei cinque che hanno la spaziatura delle lettere (display-xl, display, heading-1, overline, wordmark).
         ->and($testo)->toHaveCount(12 * 3 + 5)
         ->and([$css['--text-heading-1'], $css['--text-heading-1--line-height'], $css['--text-heading-1--font-weight'], $css['--text-heading-1--letter-spacing']])
-        ->toBe([['26px'], ['32px'], ['650'], ['-0.01em']])
-        ->and($css['--text-overline--letter-spacing'])->toBe(['0.06em'])
+        ->toBe([['28px'], ['34px'], ['600'], ['-0.02em']])
+        ->and($css['--text-overline--letter-spacing'])->toBe(['0'])
         ->and([$css['--text-label'], $css['--text-label--line-height'], $css['--text-label--font-weight']])->toBe([['13px'], ['18px'], ['500']])
         ->and([$css['--text-micro'], $css['--text-micro--line-height'], $css['--text-micro--font-weight']])->toBe([['10px'], ['16px'], ['700']])
-        ->and([$css['--text-wordmark'], $css['--text-wordmark--line-height'], $css['--text-wordmark--font-weight'], $css['--text-wordmark--letter-spacing']])->toBe([['24px'], ['28px'], ['750'], ['-0.02em']])
+        ->and([$css['--text-wordmark'], $css['--text-wordmark--line-height'], $css['--text-wordmark--font-weight'], $css['--text-wordmark--letter-spacing']])->toBe([['22px'], ['26px'], ['600'], ['-0.02em']])
         ->and($css)->not->toHaveKey('--text-heading-2--letter-spacing');
 });
 
