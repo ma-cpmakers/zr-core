@@ -226,7 +226,7 @@ export declare function ToggleGroup(props: { options: (string | ToggleOption)[];
   /** Una scelta: string | null; con multiple: string[] */ value?: string | null | string[]; defaultValue?: string | null | string[]; onChange?: (v: string | null | string[]) => void;
   /** A scelta singola, ripremere la scelta la toglie (onChange(null)) */ allowEmpty?: boolean;
   label?: React.ReactNode; 'aria-label'?: string; hint?: React.ReactNode; error?: React.ReactNode; size?: 'sm' | 'md'; layout?: 'wrap' | 'grid'; disabled?: boolean; id?: string; className?: string }): React.ReactElement;
-export interface InlineEditLabels { edit?: string; empty?: string; saving?: string; saved?: string; error?: string; required?: string; keys?: string; keysMultiline?: string; /** un numero, una data o un'email che il browser non accetta */ invalid?: string }
+export interface InlineEditLabels { edit?: string; empty?: string; saving?: string; saved?: string; error?: string; required?: string; keys?: string; keysMultiline?: string; /** un numero, una data o un'email che il browser non accetta */ invalid?: string; /** readOnly vuoto senza placeholder: ciò che il lettore di schermo sente al posto di «—» (richiesta 388) */ none?: string }
 export declare const INLINE_EDIT_LABELS: Required<InlineEditLabels>;
 /** Un valore che si modifica dove sta: pulsante in vista, campo al clic, «Salvataggio…», «Salvato» o l'errore (richiesta 142) */
 export declare function InlineEdit(props: { label: string; value: string | null | undefined;
@@ -236,6 +236,8 @@ export declare function InlineEdit(props: { label: string; value: string | null 
   /** "select": la scelta fra options, che salva appena scelta; in vista il nome dell'opzione (richiesta 184) */ as?: 'input' | 'select'; options?: (string | { value: string; label: string; disabled?: boolean })[];
   /** Come si vede un valore in vista (una data nel formato del modulo); il campo ha il valore com'è */ format?: (v: string) => string;
   required?: boolean; validate?: (v: string) => string | null | undefined; maxLength?: number; trim?: boolean; size?: 'body' | 'title'; disabled?: boolean;
+  /** L'etichetta label si vede sopra, come negli altri campi; senza, la legge solo il lettore di schermo (richiesta 388) */ showLabel?: boolean;
+  /** Il valore in sola lettura, come testo e non come pulsante: lo stesso aspetto accanto ai valori che si modificano; format, view e actions valgono anche qui; arrivato col campo aperto, lo chiude senza salvare (richiesta 388) */ readOnly?: boolean;
   /** Si apre già in modifica, senza prendere il fuoco (con autoFocus lo prende) */ defaultEditing?: boolean; autoFocus?: boolean;
   /** Aperto o chiuso da chi usa il componente (per esempio da «Rinomina» in un menu): con editing serve onEditingChange */ editing?: boolean; onEditingChange?: (editing: boolean) => void;
   /** Il valore vuoto (o di soli spazi) annulla: niente salvataggio, niente errore, torna il valore di prima */ cancelOnEmpty?: boolean;

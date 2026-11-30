@@ -400,7 +400,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 59,5 KB | 20,6 KB | 78,0 KB | 17,1 KB |
 | la cornice e due componenti per nome | 70,0 KB | 23,9 KB | 78,0 KB | 17,1 KB |
-| la stessa cornice, dall'ingresso di sempre | 313,7 KB | 100,9 KB | 77,5 KB | 16,9 KB |
+| la stessa cornice, dall'ingresso di sempre | 314,8 KB | 100,9 KB | 77,5 KB | 16,9 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -570,8 +570,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 162,5 KB | 27,0 KB | 5,7 KB | 2,0 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 144,1 KB | 24,1 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 163,1 KB | 27,0 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 144,7 KB | 24,1 KB | 5,7 KB | 2,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -786,6 +786,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.32.3` | Project non è più in arrivo per chi non ha una sessione (#4692, zr-pm-a6 il 4/12): project.zeiras.com è aperto a tutti dal 4/12/2026, e nel registro Project ha `in_arrivo: false`, come il CRM dalla `v1.16.0` e Finanze dalla `v4.29.0`. Cambia solo ciò che vede chi non ha una sessione (Registrati di zr-home): Project non è più «In arrivo». La cornice non cambia, perché `in_arrivo` non lo legge e Project non era «Presto» già dalla `v5.32.0`. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.32.4` | i campi spenti si vedono spenti (#4693, decisione 674136c8 di zr-pm-a6, da zr-board sulla scheda portata in Project). Un input, una select o una textarea del design system con `disabled`, o dentro un `fieldset` con `disabled` (l'assistenza in sola lettura, #3397), ha opacità .5 e il cursore not-allowed, come pulsanti, caselle e interruttori spenti; l'icona del campo anche. Un rimedio in `rimedi.css`, finché il design system non porta la richiesta 392; righe CS di `uat-cornice`. Un modulo che spegneva i campi a mano con una regola sua la può togliere. I tre eventi degli stati del CRM che il contratto ha dalla versione `9824c544` del backoffice (`com.zeiras.crm.stato.creato`, `.modificato` ed `.eliminato`) sono per le app e non arrivano alla campanella: la copia dei tipi di evento ne ha 217, 177 nell'elenco di quelli che non arrivano. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.32.5` | i chip spenti e gli input del modulo in un `fieldset` spento si vedono spenti (#4703, zr-pm-a6, casi di zr-board): un chip del `ToggleGroup` spento e non scelto ha lo sfondo `--surface-sunken` dei campi spenti (opacità e cursore li dava già il design system), uno scelto tiene `--pine` o `--pine-soft`; un input di testo senza `.zr-input` dentro un `fieldset` con `disabled` ha opacità .5 e cursore not-allowed, come i campi della `v5.32.4`. Caselle, radio, colori e il campo della ricerca non cambiano; una classe di utilità del modulo, fuori da `@layer zeiras`, vince comunque. Rimedi R8 e R9 in `rimedi.css`, righe CS.4-CS.6 di `uat-cornice`. **zr-board** può togliere la sua regola `.zr-toggle:disabled:not(.is-on)` da `resources/css/app.css`. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
+| `v5.33.0` | `InlineEdit` con l'etichetta che si vede e il valore in sola lettura, dal design system `ds-1796037354-fbcf` (lotto 0549, voce #4601, richiesta 388, da zr-project): con `showLabel` il `label` sta sopra il valore, come in `Field` (in modifica è la `label` del campo, in vista un clic sull'etichetta apre il campo); con `readOnly` il valore è testo e non un pulsante, allineato ai valori che si modificano accanto anche al tocco, con `format`, `view` e `actions`, e vuoto mostra `placeholder` o «—», che il lettore di schermo legge «valore non indicato» (testo `none`, in tre lingue); `readOnly` che arriva col campo aperto lo chiude senza salvare. Senza le due prop `InlineEdit` è come prima. **zr-project** mette `showLabel` e `readOnly` nella Scheda di progetto e nella Governance al posto delle classi interne `zr-field`, `zr-field-label`, `zr-field-msg`; per gli altri niente. Il JS d'ingresso della sola cornice non cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
