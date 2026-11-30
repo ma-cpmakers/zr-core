@@ -2014,6 +2014,13 @@ async function testoAlDoppio(page) {
                 const valore = stile.getPropertyValue(proprieta);
                 if (/px/.test(valore)) stile.setProperty(proprieta, doppio(valore), stile.getPropertyPriority(proprieta));
             }
+            // Dalla v5.32.0 (Segnale, lotto 0546) corpo e titoli prendono misura e interlinea dai token, `var(--text-body)` e
+            // `var(--text-body--line-height)`: si raddoppiano i token in px, se no l'interlinea del corpo resta a 20 px sotto un
+            // testo raddoppiato da una regola in px, e le righe si accavallano solo nella prova.
+            for (const proprieta of [...stile].filter((nome) => /^--text-/.test(nome) && !/letter-spacing$/.test(nome))) {
+                const valore = stile.getPropertyValue(proprieta);
+                if (/px/.test(valore)) stile.setProperty(proprieta, doppio(valore), stile.getPropertyPriority(proprieta));
+            }
         };
         const scorri = (regole) => {
             for (const regola of regole) {
