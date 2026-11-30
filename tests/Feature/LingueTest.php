@@ -1034,7 +1034,7 @@ it('italiano, spagnolo e inglese hanno ogni testo della cornice e il nome di ogn
         ->and(problemiDelleLingue($lingue))->toBe([])
         ->and($lingue['it'])->toMatchArray(italianoAtteso())
         ->and(array_intersect_key($lingue['it'], array_flip(idDeiProdotti())))->toBe([
-            'pm' => 'Board', 'crm' => 'CRM', 'bookings' => 'Bookings', 'flow' => 'Finanze', 'reports' => 'Report',
+            'pm' => 'Board', 'crm' => 'CRM', 'bookings' => 'Bookings', 'flow' => 'Finanze', 'project' => 'Project', 'reports' => 'Report',
             'automations' => 'Automazioni', 'content' => 'Contenuti',
         ])
         ->and(array_intersect_key($lingue['it'], array_flip(tipiDiRisorsa())))->toBe([

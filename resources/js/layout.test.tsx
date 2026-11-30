@@ -261,7 +261,7 @@ describe('LayoutDellaCornice', () => {
         expect(barra).not.toBeNull();
         expect(topbar).not.toBeNull();
         expect(titoloDeiProdotti()).toBe('Moduli');
-        expect(nomiDeiProdotti()).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Report', 'Automazioni', 'Contenuti']);
+        expect(nomiDeiProdotti()).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti']);
         expect(segnaposto()).toBe('Cerca nel workspace…');
         expect(uno('.zr-avatar-btn .zr-avatar')?.getAttribute('aria-label')).toBe('Ada Lovelace');
 
@@ -273,7 +273,7 @@ describe('LayoutDellaCornice', () => {
         expect((uno('.zr-search input[type=search]') as HTMLInputElement).value).toBe('uat');
         // I testi sono quelli di `resources/lingue/es.json`.
         expect(titoloDeiProdotti()).toBe('Módulos');
-        expect(nomiDeiProdotti()).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Reservas', 'Finanzas', 'Informes', 'Automatismos', 'Contenidos']);
+        expect(nomiDeiProdotti()).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Reservas', 'Finanzas', 'Project', 'Informes', 'Automatismos', 'Contenidos']);
         expect(segnaposto()).toBe('Busca en el workspace…');
         // Il menu del profilo porta il nome nuovo.
         await clic(uno('.zr-avatar-btn'));
@@ -672,7 +672,7 @@ describe('nessuna voce attiva, sotto il layout', () => {
     it('active={null} dato a LayoutDellaCornice arriva alla cornice come null: nessuna voce è accesa, nemmeno la Dashboard (sprint 12 · T5.3)', async () => {
         await visita(dati, <PaginaA key="1" />, { nav: voci, active: null });
 
-        expect(nomiDelleVoci()).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Report', 'Automazioni', 'Contenuti', 'UAT A', 'UAT B', 'Impostazioni']);
+        expect(nomiDelleVoci()).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti', 'UAT A', 'UAT B', 'Impostazioni']);
         expect(accese()).toStrictEqual([]);
     });
 

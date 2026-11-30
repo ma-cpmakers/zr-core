@@ -62,7 +62,7 @@ describe('le lingue della cornice', () => {
 
     it('nomeDellaVoce dà il nome di una voce del registro nella lingua: la Dashboard col testo `dashboard`, un prodotto col suo id (T7.2)', () => {
         expect(registro.map((voce) => nomeDellaVoce(voce, 'es')))
-            .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Reservas', 'Finanzas', 'Informes', 'Automatismos', 'Contenidos']);
+            .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Reservas', 'Finanzas', 'Project', 'Informes', 'Automatismos', 'Contenidos']);
         expect(nomeDellaVoce({ id: 'content' }, 'pt-BR')).toBe('Content');
     });
 
