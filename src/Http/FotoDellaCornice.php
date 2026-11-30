@@ -21,7 +21,7 @@ use Zeiras\Auth\Sessione;
  * persona della sessione, con la sua foto. Senza sessione risponde la guardia di zr-auth, prima della rotta, come a ogni GET
  * del gruppo `web`. `Cross-Origin-Resource-Policy: same-origin` la tiene fuori dalle pagine di altri siti. Di un errore dice
  * solo lo stato, senza corpo e senza cache: senza foto il 404 `foto_assente` del backoffice è un 404, e un altro 4xx (il 403
- * `accettazione_richiesta`, il 429 col suo `Retry-After`) è lo stesso stato. Un 5xx, o un backoffice che non risponde, dalla `v5.29.0` sono un 503 allo stesso modo, con la riga di
+ * `accettazione_richiesta`, il 429 col suo `Retry-After`) è lo stesso stato. Un 5xx, o un backoffice che non risponde, dalla `v5.30.0` sono un 503 allo stesso modo, con la riga di
  * GuastoDelBackoffice nel log, e non arrivano all'handler del frontend; ciò che ci arriva (il gettone rifiutato) esce come a una
  * richiesta JSON (la richiesta è segnata come del JS, sotto).
  */
@@ -52,7 +52,7 @@ final class FotoDellaCornice
     {
         // Come una richiesta del JS: StartSession non la ricorda come pagina di prima (`_previous.url`), e un `back()` non
         // porta alla foto (SEC4). Per questo un errore che da qui passa all'handler del frontend (il gettone rifiutato; un 5xx
-        // fino alla `v5.28.0`) esce come a una richiesta JSON. Senza sessione la guardia risponde prima, e lì il ritorno lo ricorda zr-auth.
+        // fino alla `v5.22.0`) esce come a una richiesta JSON. Senza sessione la guardia risponde prima, e lì il ritorno lo ricorda zr-auth.
         $richiesta->headers->set('X-Requested-With', 'XMLHttpRequest');
 
         $id = Sessione::utente()['id'] ?? null;

@@ -352,7 +352,7 @@ describe('LayoutDellaCornice', () => {
 
     it.each<[null | undefined]>([[null], [undefined]])('senza dati (cornice %s) la pagina si vede con sopra la barra minima, senza barra laterale né topbar; quando la pagina dopo porta i dati la cornice compare, e senza dati la barra torna (sprint 9 · T1.3; sprint 68 · T1.1)', async (senzaDati) => {
         await visita(senzaDati, <PaginaA key="1" />);
-        // La barra e la pagina, una dopo l'altra: intorno alla pagina solo il suo `main` (dalla `v5.29.0`, #4464 · T1.1), e uno solo.
+        // La barra e la pagina, una dopo l'altra: intorno alla pagina solo il suo `main` (dalla `v5.30.0`, #4464 · T1.1), e uno solo.
         expect(contenitore.childElementCount).toBe(2);
         expect(contenitore.firstElementChild).toBe(uno('header'));
         expect(contenitore.lastElementChild).toBe(uno('main:has(> #uat-pagina-a:only-child)'));

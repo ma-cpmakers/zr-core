@@ -30,7 +30,7 @@ use Zeiras\Core\Segno;
  * soddisfa per intero —, e nessuno per un tipo che il registro non ha, o quando il percorso non chiede un id. Dalla `v4.16.0` passa
  * anche `esito`, com'è stata decisa la cosa (un Gate), se ha la forma di un pezzo di chiave (`esitoDi()`). Segnarle lette tutte insieme è una richiesta sola del browser, fino a un istante, non una per notifica: il backoffice ne
  * segna 5000 per chiamata, e la parte server lo richiama finché ne restano, entro due tetti. Senza un workspace nella sessione
- * risponde ConWorkspace; un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto: dalla `v5.29.0`
+ * risponde ConWorkspace; un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto: dalla `v5.30.0`
  * ogni rotta risponde 503 `backoffice_non_risponde` (GuastoDelBackoffice), non più un 500 dal gestore del frontend. Se la
  * persona non ha ancora accettato i documenti legali in vigore il backoffice risponde 403 `accettazione_richiesta`, e le tre
  * rotte lo stesso, col codice e con `persona`, l'email di chi è nella sessione (Accettazione).

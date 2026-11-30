@@ -576,7 +576,7 @@ it('ogni altra risposta del backoffice resta l\'errore che era: un 403 con un al
 
     $risposta = cerca('UAT');
 
-    // Da 500 in su il backoffice non risponde: 503 backoffice_non_risponde dalla `v5.29.0` (#4456), mai accettazione_richiesta.
+    // Da 500 in su il backoffice non risponde: 503 backoffice_non_risponde dalla `v5.30.0` (#4456), mai accettazione_richiesta.
     expect($risposta->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600)
         ->and($risposta->json('errore'))->toBe(erroreDellaRottaPer($stato));
     Http::assertSentCount(1);

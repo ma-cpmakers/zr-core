@@ -9,7 +9,7 @@ use Zeiras\Core\Http\GuastoDelBackoffice;
 
 // Voce #4456 (segnalata da zr-home-9c il 27/11, sua voce #4455, richiesta di zr-pm-a0): col backoffice che non risponde le rotte
 // della cornice lasciavano arrivare BackofficeNonRisponde al gestore del frontend, che rispondeva 500 con l'eccezione nel log.
-// Dalla `v5.29.0` rispondono 503 `backoffice_non_risponde`, senza dati e senza istanti, con una riga `warning`; la foto un 503
+// Dalla `v5.30.0` rispondono 503 `backoffice_non_risponde`, senza dati e senza istanti, con una riga `warning`; la foto un 503
 // senza corpo. Il backoffice è Http::fake; `senzaGettone()`, `lettureFinoA()` e `problemaDelBackoffice()` sono di NotificheTest,
 // `chiediLaFoto()` di FotoTest.
 
@@ -153,9 +153,9 @@ it('GET /cornice/foto col backoffice che non risponde risponde 503 senza corpo, 
 it('il README dice il 503 `backoffice_non_risponde` delle rotte e della foto, da quale versione, e non dice più che un 5xx della foto passa all\'handler del frontend (#4456 · T1.6)', function () {
     $readme = (string) preg_replace('/\s+/', ' ', (string) file_get_contents(__DIR__.'/../../README.md'));
 
-    expect($readme)->toContain('dalla `v5.29.0` (#4456) è un 503 `{errore: "backoffice_non_risponde"}`, senza dati e senza istanti')
+    expect($readme)->toContain('dalla `v5.30.0` (#4456) è un 503 `{errore: "backoffice_non_risponde"}`, senza dati e senza istanti')
         ->toContain('Un errore 4xx del backoffice che la rotta non conosce resta un 500')
-        ->toContain('Dalla `v5.29.0` un 5xx, o un backoffice che non risponde, è un `503` senza corpo e senza cache')
-        ->toContain('| `v5.29.0` | le rotte della cornice col backoffice che non risponde (#4456')
+        ->toContain('Dalla `v5.30.0` un 5xx, o un backoffice che non risponde, è un `503` senza corpo e senza cache')
+        ->toContain('(4) le rotte della cornice col backoffice che non risponde (#4456')
         ->not->toContain('all\'handler del frontend (un 5xx, il gettone rifiutato dal backoffice)');
 });

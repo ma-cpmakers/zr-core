@@ -4658,15 +4658,15 @@ it('il README dice, dalla v3.5.0, il titolo e il tipo della notifica delle sched
     'i dati e dove si apre' => ['Nei `dati` porta solo il numero delle schede, nessun id: un clic apre la pagina delle notifiche'],
 ]);
 
-// Voce #4331 (zr-home-9c, 24/11): dalla v5.25.0 il clic sulle schede senza assegnatario apre la Board del workspace, col percorso
+// Voce #4331 (zr-home-9c, 24/11): dalla v5.30.0 il clic sulle schede senza assegnatario apre la Board del workspace, col percorso
 // vuoto nel registro, finché Board non ha la loro pagina (#4330 di zr-board).
-it('il README dice, dalla v5.25.0, che le schede senza assegnatario aprono la Board del workspace col percorso vuoto, e fino a quando (#4331)', function (string $frase) {
+it('il README dice, dalla v5.30.0, che le schede senza assegnatario aprono la Board del workspace col percorso vuoto, e fino a quando (#4331)', function (string $frase) {
     $readme = (string) preg_replace('/\s+/u', ' ', (string) file_get_contents(__DIR__.'/../../README.md'));
 
     expect(str_contains($readme, $frase))->toBe(true);
 })->with([
-    'nel punto delle notifiche' => ['un clic apre la pagina delle notifiche fino alla `v5.24.0`, e dalla `v5.25.0` la Board del workspace (#4331)'],
-    'nel registro' => ['Dalla `v5.25.0` (#4331) anche le schede senza assegnatario (`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`, finché Board non ha una pagina delle schede senza assegnatario'],
+    'nel punto delle notifiche' => ['un clic apre la pagina delle notifiche fino alla `v5.22.0`, e dalla `v5.30.0` la Board del workspace (#4331)'],
+    'nel registro' => ['Dalla `v5.30.0` (#4331) anche le schede senza assegnatario (`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`, finché Board non ha una pagina delle schede senza assegnatario'],
 ]);
 
 // Sprint 74 (zr-backoffice-55, 26/10). Il promemoria di una To-do, le due scadenze di una scheda e l'invito accettato hanno un
@@ -5665,7 +5665,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso scende a ciò che l'ingresso pesa a fine sprint.
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` 17.478, con le righe delle destinazioni nel pezzo della campanella (Decisione 16181).
     // Patch v3.2.3 (voce #2544): 17.495, il modulo spento che non si mostra a chi non può attivarlo (Decisioni 16812 e 16828).
-    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 20.874 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
+    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 20.906 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
     // v4.26.0 (sì di zr-pm-07 del 07/11): +238 byte, i lotti 0522 e 0523 del design system, coi rimedi delle righe 4 e 136 tolti.
     'i pesi: i 238 byte della v4.26.0' => ['pesi', 'Dalla `v4.26.0` sono 238 byte in più, la misura più 20 (sì di zr-pm-07 del 07/11): il lotto 0522 del design system porta il `Dialog`'],
     // v4.25.0 (Decisione 22468 di zr-pm): +40 byte, «Il mio spazio» nella cornice dei membri, coi testi nel pezzo degli avvisi.

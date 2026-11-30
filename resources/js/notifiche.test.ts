@@ -62,7 +62,7 @@ describe('la destinazione di una notifica', () => {
             // v4.12.0 (#2791): il Gate deciso apre il Gate, che è una scheda.
             { tipo: 'board.gate.deciso', percorso: '/c/{id}' },
             { tipo: 'board.todo.promemoria', percorso: '/todo?todo={id}' },
-            // v5.25.0 (#4331): le schede senza assegnatario aprono la Board del workspace, finché Board non ha la loro pagina (#4330).
+            // v5.30.0 (#4331): le schede senza assegnatario aprono la Board del workspace, finché Board non ha la loro pagina (#4330).
             { tipo: 'board.schede.senza_assegnatario', percorso: '' },
         ]);
         expect(righe.crm).toStrictEqual([
@@ -376,9 +376,9 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...gate, app: null })).toBeUndefined();
     });
 
-    // v5.25.0 (#4331, zr-home-9c 24/11): Board non ha ancora una pagina delle schede senza assegnatario (zr-board #4330), e il
+    // v5.30.0 (#4331, zr-home-9c 24/11): Board non ha ancora una pagina delle schede senza assegnatario (zr-board #4330), e il
     // ripiego deciso è la Board del workspace: il percorso vuoto, l'indirizzo del workspace senza niente dopo.
-    it('una notifica delle schede senza assegnatario apre la Board del workspace, `https://board.zeiras.com/w/<slug>`; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (v5.25.0)', () => {
+    it('una notifica delle schede senza assegnatario apre la Board del workspace, `https://board.zeiras.com/w/<slug>`; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (v5.30.0)', () => {
         const schede = { app: 'pm', tipo: 'board.schede.senza_assegnatario' };
         expect(apre({ ...schede, ids: {} })).toBe(BOARD);
         expect(apre({ ...schede })).toBe(BOARD);

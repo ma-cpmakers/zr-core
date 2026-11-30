@@ -860,7 +860,7 @@ it('se un richiamo fallisce la rotta risponde con un errore, come quando fallisc
     $risposta = senzaGettone($this->postJson('cornice/notifiche/letture', lettureFinoA('2026-10-08T10:00:00.123Z')));
 
     // Un errore della parte server (5xx), come quando fallisce la prima chiamata: mai un 4xx con un `errore` per il browser; dalla
-    // `v5.29.0` (#4456) il backoffice che non risponde è il 503 backoffice_non_risponde.
+    // `v5.30.0` (#4456) il backoffice che non risponde è il 503 backoffice_non_risponde.
     expect($risposta->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600)
         ->and($risposta->json('errore'))->toBe(erroreDellaRottaPer($stato))
         ->and($risposta->json('data'))->toBeNull()

@@ -10,7 +10,7 @@ use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
 
 /**
- * Il backoffice che non dà una risposta da usare, per le rotte della cornice (dalla `v5.29.0`, #4456, segnalato da zr-home): un
+ * Il backoffice che non dà una risposta da usare, per le rotte della cornice (dalla `v5.30.0`, #4456, segnalato da zr-home): un
  * timeout, una connessione che cade, un 5xx — con un problema di /v1 o senza —, una risposta che non ha la forma attesa. Non è
  * un difetto del frontend che ospita la cornice, e non arriva al suo gestore: la rotta risponde 503 `backoffice_non_risponde`,
  * senza dati e senza istanti, e il log ha una riga `warning` con la rotta e il tipo dell'errore, mai il suo messaggio, che può

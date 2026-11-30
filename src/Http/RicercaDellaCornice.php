@@ -17,7 +17,7 @@ use Zeiras\Core\Registro;
  * del workspace in cui la persona è entrata, e alla cornice dà di ogni risultato tipo, id, titolo e contesto, coi tipi e
  * nell'ordine del backoffice, la prima pagina. Di che prodotto è un risultato il contratto non lo dice: lo trova la cornice,
  * dal tipo, nel registro. Dal registro dei moduli la parte server prende solo quali chiavi di `contesto` passano, tipo per
- * tipo. Un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto: dalla `v5.29.0` la rotta
+ * tipo. Un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto: dalla `v5.30.0` la rotta
  * risponde 503 `backoffice_non_risponde` (GuastoDelBackoffice), non più un 500 dal gestore del frontend. Coi
  * risultati la risposta dice di quale workspace sono (`workspace`): la sessione ha un workspace solo, e una pagina rimasta su
  * un altro (un'altra scheda) sa così dove si apre ciò che ha trovato. Se la persona non ha ancora accettato i documenti legali

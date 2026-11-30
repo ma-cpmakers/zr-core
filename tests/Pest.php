@@ -202,7 +202,7 @@ function accettazioneRichiesta(int $stato = 403, ?string $codice = 'accettazione
 }
 
 /**
- * Il corpo d'errore che una rotta della cornice dà a un errore del backoffice con questo stato (dalla `v5.29.0`, #4456): da 500
+ * Il corpo d'errore che una rotta della cornice dà a un errore del backoffice con questo stato (dalla `v5.30.0`, #4456): da 500
  * in su il backoffice non risponde, e la rotta dice `backoffice_non_risponde` (GuastoDelBackoffice); sotto, un errore che la
  * rotta non conosce resta del gestore del frontend, senza `errore`.
  */
