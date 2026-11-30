@@ -318,7 +318,7 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             'pm' => 'pine', 'crm' => 'sky', 'bookings' => 'sky', 'flow' => 'pine', 'project' => 'tang', 'reports' => 'citrus', 'automations' => 'plum', 'content' => 'coral',
         ])
         // «Presto» come nell'anteprima dell'AppShell: provvisorio, finché non si sa quali prodotti sono disponibili.
-        ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['project', 'reports', 'automations', 'content'])
+        ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['reports', 'automations', 'content'])
         // Le risorse di Project Management che la ricerca mostra, col tipo del contratto (ricerca.crea) e con le rotte di
         // zr-board: la scheda si apre nel pannello della sua board, e la sua seconda riga sono board e lista; la board ha la sua
         // pagina; la cartella no, sta con le altre sulla pagina del workspace, e il suo percorso è vuoto. Icone: `file` per la
@@ -468,9 +468,9 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
 });
 
 // Sprint 26 · T8 (voce #1792): dal 12/10/2026 il backoffice dà il CRM `disponibile` a ogni workspace, e nel registro non è più in
-// arrivo. In arrivo restano Bookings e i «Presto» (quattro dalla v5.32.0, con Project: voce #4579); `presto` non cambia per nessuno. Voce #3567: dal deploy della #3550 il
+// arrivo. In arrivo restano Bookings, Project (voce #4579: dalla v5.32.0, non più «Presto» dal 4/12, zr-pm-a6 30/11) e i tre «Presto»; `presto` non cambia per gli altri. Voce #3567: dal deploy della #3550 il
 // backoffice dà anche Finanze `disponibile` a ogni workspace, e nemmeno lei è più in arrivo.
-it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una sessione: Bookings e i quattro «Presto» sì, Dashboard, Project Management, CRM e Finanze no; «Presto» resta dei quattro (sprint 16 · T7.1; sprint 26 · T8.1; voce #3567)', function () {
+it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una sessione: Bookings, Project e i tre «Presto» sì, Dashboard, Project Management, CRM e Finanze no; «Presto» resta dei tre (sprint 16 · T7.1; sprint 26 · T8.1; voce #3567)', function () {
     $voci = registroDeiProdotti();
 
     expect(array_column($voci, 'in_arrivo', 'id'))->toBe([
@@ -479,7 +479,7 @@ it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una s
         // «Presto» non cambia: con `crm` o `bookings` «Presto» la cornice chiuderebbe la voce in ogni workspace, anche dove il
         // backoffice dà il modulo. Non è la leva per le pagine senza sessione.
         ->and(array_column($voci, 'presto', 'id'))->toBe([
-            'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => true, 'reports' => true, 'automations' => true, 'content' => true,
+            'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'reports' => true, 'automations' => true, 'content' => true,
         ])
         ->and(problemiDelRegistro($voci))->toBe([]);
 });

@@ -249,7 +249,7 @@ describe('la Cornice', () => {
         // Un modulo `disponibile` non è attivo nel workspace, e chi non ha `moduli` non può attivarlo: la sua voce non c'è, come
         // nella griglia della Home (regola 2209). Restano gli attivi e i «Presto», anche quelli del registro che il backoffice
         // desse `disponibile` (Report, Automazioni, Contenuti): un «Presto» non è spento, è futuro.
-        const visibili = ordine.map((id) => ['project', 'reports', 'automations', 'content'].includes(id) || prodotti[id as keyof typeof prodotti] !== 'disponibile');
+        const visibili = ordine.map((id) => ['reports', 'automations', 'content'].includes(id) || prodotti[id as keyof typeof prodotti] !== 'disponibile');
         const fra = <T,>(valori: T[]) => valori.filter((_valore, posto) => visibili[posto]);
         expect(voci.map((voce) => voce.querySelector('.zr-nav-label')?.textContent))
             .toStrictEqual(fra(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti']));
@@ -462,7 +462,7 @@ describe('la Cornice', () => {
         expect(ingresso.registro.filter((voce) => !voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['home', 'pm', 'crm', 'flow']);
         expect(ingresso.registro.map((voce) => typeof voce.in_arrivo)).toStrictEqual(ordine.map(() => 'boolean'));
         // «Presto» è un'altra cosa, e non cambia: Bookings è in arrivo senza essere «Presto», e il CRM non è né l'uno né l'altro.
-        expect(ingresso.registro.filter((voce) => voce.presto).map((voce) => voce.id)).toStrictEqual(['project', 'reports', 'automations', 'content']);
+        expect(ingresso.registro.filter((voce) => voce.presto).map((voce) => voce.id)).toStrictEqual(['reports', 'automations', 'content']);
     });
 
     it.each<[DatiDellaCornice['prodotti'], string[]]>([
@@ -472,9 +472,9 @@ describe('la Cornice', () => {
         [{ crm: 'in_arrivo', bookings: 'in_arrivo' }, []],
     ])('la cornice non legge `in_arrivo` del registro: un prodotto in arrivo per chi non ha una sessione si apre nel workspace dove il backoffice lo dà `attivo`; dove lo dà `disponibile` porta chi amministra a Impostazioni › Moduli, e non è «Presto» (sprint 16 · T7.2; sprint 69 · T2.2; voce 2544, %j)', async (prodotti, aperti) => {
         const { registro } = await import('./index');
-        // La premessa: per il registro Bookings è in arrivo (fino alla `v1.15.0` lo era anche il CRM). Se la cornice lo leggesse come
-        // «Presto», qui non si aprirebbe.
-        expect(registro.filter((voce) => voce.in_arrivo && !voce.presto).map((voce) => voce.id)).toStrictEqual(['bookings']);
+        // La premessa: per il registro Bookings è in arrivo (fino alla `v1.15.0` lo era anche il CRM), e dalla v5.32.0 anche Project
+        // senza «Presto» (voce #4579). Se la cornice lo leggesse come «Presto», qui non si aprirebbe.
+        expect(registro.filter((voce) => voce.in_arrivo && !voce.presto).map((voce) => voce.id)).toStrictEqual(['bookings', 'project']);
 
         await mostra(<Cornice dati={{ ...dati, prodotti }} onLogout={esciSenzaEffetto}><p>La pagina</p></Cornice>);
 

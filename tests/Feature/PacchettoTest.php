@@ -2750,7 +2750,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
-    'quali restano in arrivo' => ['in arrivo restano Bookings e i quattro «Presto»'],
+    'quali restano in arrivo' => ['in arrivo restano Bookings, Project e i tre «Presto»'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2782,7 +2782,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, e lo restano Bookings e i quattro «Presto»', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, e lo restano Bookings, Project e i tre «Presto»', PASSO_DEL_REGISTRO],
     ];
 }
 
