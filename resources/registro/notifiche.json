@@ -51,5 +51,8 @@
     "flow": [
         { "tipo": "flow.avviso.saldo_non_basta", "percorso": "/avvisi/{avviso_id}", "altrimenti": ["/avvisi"] },
         { "tipo": "flow.avviso.addebito_non_arrivato", "percorso": "/avvisi/{avviso_id}", "altrimenti": ["/avvisi"] }
+    ],
+    "project": [
+        { "tipo": "project.commento.menzione", "percorso": "/progetti/{progetto_id}/wbs?riga={id}" }
     ]
 }

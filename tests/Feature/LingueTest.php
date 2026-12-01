@@ -185,7 +185,7 @@ function tipiDiNotificaDelContratto(): array
  */
 function tipiDiNotificaConUnTitolo(): array
 {
-    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti())];
+    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano())];
 }
 
 /**
@@ -320,6 +320,20 @@ function titoloDellaNotificaDellaMenzioneInUnCommento(): array
 {
     return [
         'board.commento.menzione' => ['it' => 'Ti hanno menzionato in un commento', 'en' => 'You were mentioned in a comment', 'es' => 'Te han mencionado en un comentario'],
+    ];
+}
+
+/**
+ * Il titolo della notifica che Project manda a chi viene menzionato in un commento di una voce del piano (voce #4626, R-09 B di
+ * zr-backoffice), con le parole di zr-project (01/12): suo, non quello della Board, perché ogni titolo è un testo diverso. Non è
+ * un evento: il `tipo` arriva senza `com.zeiras.` davanti. Scritto qui, non letto dai file delle lingue.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function titoloDellaNotificaDellaMenzioneNelPiano(): array
+{
+    return [
+        'project.commento.menzione' => ['it' => 'Ti hanno menzionato in un commento del piano', 'en' => 'You were mentioned in a plan comment', 'es' => 'Te han mencionado en un comentario del plan'],
     ];
 }
 
@@ -598,6 +612,11 @@ function frasiDelleNotificheConChi(): array
         'board.commento.menzione' => [
             'chiECosa' => ['it' => '{who} ti ha menzionato in «{what}»', 'en' => '{who} mentioned you in “{what}”', 'es' => '{who} te ha mencionado en «{what}»'],
             'chi' => ['it' => '{who} ti ha menzionato in un commento', 'en' => '{who} mentioned you in a comment', 'es' => '{who} te ha mencionado en un comentario'],
+        ],
+        // Voce #4626 (zr-project-29, 01/12): la menzione nel piano di Project, con {what} il nome della voce.
+        'project.commento.menzione' => [
+            'chiECosa' => ['it' => '{who} ti ha menzionato nella voce «{what}»', 'en' => '{who} mentioned you in the item “{what}”', 'es' => '{who} te ha mencionado en el elemento «{what}»'],
+            'chi' => ['it' => '{who} ti ha menzionato in un commento del piano', 'en' => '{who} mentioned you in a plan comment', 'es' => '{who} te ha mencionado en un comentario del plan'],
         ],
         // v2.25.3: il credito sotto zero ha la sola frase con chi; del contatto il contratto non dà il nome.
         'crm.acquisto.scoperto' => [
@@ -1079,14 +1098,14 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
         ->toBe(["«search» è l'id di un prodotto e un testo dell'AppShell"]);
 });
 
-it('ogni lingua ha il titolo di ognuno dei 66 tipi di notifica, 40 tipi di evento del contratto (gli altri, che non generano notifiche, non hanno un titolo) più i ventisei che non sono eventi — i cinque «assegnata», quattro del CRM e uno di Project Management, la menzione in un commento, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo, le schede senza assegnatario, le tre di Bookings, il promemoria di una To-do, le due scadenze di una scheda, l\'invito accettato, il Gate deciso, le quattro da cliente di Bookings, i due avvisi di Finanze e i crediti degli assistenti finiti —, né uno in più né uno in meno (sprint 12 · T3.3; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v2.25.4; v3.2.2; v3.5.0; v3.6.0; sprint 79 · T1.1; v4.12.0; sprint 116 · T2.1)', function (string $codice) {
+it('ogni lingua ha il titolo di ognuno dei 67 tipi di notifica, 40 tipi di evento del contratto (gli altri, che non generano notifiche, non hanno un titolo) più i ventisette che non sono eventi — i cinque «assegnata», quattro del CRM e uno di Project Management, la menzione in un commento, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo, le schede senza assegnatario, le tre di Bookings, il promemoria di una To-do, le due scadenze di una scheda, l\'invito accettato, il Gate deciso, le quattro da cliente di Bookings, i due avvisi di Finanze, i crediti degli assistenti finiti e la menzione nel piano di Project —, né uno in più né uno in meno (sprint 12 · T3.3; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v2.25.4; v3.2.2; v3.5.0; v3.6.0; sprint 79 · T1.1; v4.12.0; sprint 116 · T2.1)', function (string $codice) {
     $titoli = array_values(array_filter(
         array_keys(lingueDellaCornice()[$codice] ?? []),
         fn (string $chiave) => str_starts_with($chiave, 'notificationTitle.'),
     ));
 
     expect(array_unique(tipiDiNotificaDelContratto()))->toHaveCount(40)
-        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(66)
+        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(67)
         ->and($titoli)->toEqualCanonicalizing(chiaviDeiTitoliDelleNotifiche());
 })->with(['it', 'es', 'en']);
 
@@ -1210,6 +1229,25 @@ it('la notifica a chi viene menzionato in un commento ha il titolo della tabella
         ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.board.commento.menzione')
         // Un titolo suo: nessun'altra notifica, e nemmeno il ripiego, si chiama così.
         ->and(array_keys($deiTitoli, $titolo, true))->toBe(['notificationTitle.board.commento.menzione']);
+})->with(['it', 'en', 'es']);
+
+// Voce #4626 (R-09 B di zr-backoffice, zr-project-29 01/12): la menzione in un commento di una voce del piano di Project ha il
+// titolo suo, diverso da quello della Board; il tipo col prefisso `com.zeiras.` non ha un titolo, e non è un tipo del contratto.
+it('la notifica a chi viene menzionato in un commento del piano di Project ha il titolo della tabella nella lingua, diverso da quello della Board; il tipo col prefisso `com.zeiras.` e un pezzo del tipo restano senza titolo, e non è un tipo di evento del contratto (voce #4626 · T1.1)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+    $tabella = titoloDellaNotificaDellaMenzioneNelPiano();
+    $titolo = $testi['notificationTitle.project.commento.menzione'] ?? null;
+    $deiTitoli = array_filter($testi, fn (string $chiave) => str_starts_with($chiave, 'notificationTitle'), ARRAY_FILTER_USE_KEY);
+
+    expect(array_keys($tabella))->toBe(['project.commento.menzione'])
+        ->and($titolo)->toBe($tabella['project.commento.menzione'][$codice])
+        ->and($titolo)->not->toBe($testi['notificationTitle.board.commento.menzione'] ?? null)
+        ->and(array_key_exists('notificationTitle.com.zeiras.project.commento.menzione', $testi))->toBe(false)
+        ->and(array_key_exists('notificationTitle.project.commento', $testi))->toBe(false)
+        ->and(tipiDiNotificaDelContratto())->not->toContain('project.commento.menzione')
+        ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.project.commento.menzione')
+        // Un titolo suo: nessun'altra notifica, e nemmeno il ripiego, si chiama così.
+        ->and(array_keys($deiTitoli, $titolo, true))->toBe(['notificationTitle.project.commento.menzione']);
 })->with(['it', 'en', 'es']);
 
 it('la notifica del credito sotto zero ha il titolo della tabella nella lingua, sotto il tipo com\'è nel backoffice, senza `com.zeiras.` davanti: l\'evento con lo stesso nome col prefisso, un pezzo del tipo e il tipo con un pezzo in più restano senza titolo, non è un tipo di evento del contratto, e il titolo non è quello di ripiego né quello di un altro tipo (v2.25.3)', function (string $codice) {
@@ -2122,12 +2160,13 @@ it('ogni tipo di notifica che ha un titolo ha in ogni lingua la frase con solo c
     sort($conUnTitolo);
 
     // Sprint 74 · T1: nessuna di Bookings (le loro frasi, con la data, non cominciano con `notificationTitleWho`).
-    expect($attese)->toHaveCount(80)
+    // Voce #4626: e le due della menzione nel piano di Project.
+    expect($attese)->toHaveCount(82)
         // Nessun tipo che ha un titolo resta senza la frase con solo chi (T2.1), e nessuna frase è di un tipo senza titolo.
         ->and($conLeFrasi)->toBe($conUnTitolo)
-        ->and($conLeFrasi)->toHaveCount(52)
+        ->and($conLeFrasi)->toHaveCount(53)
         ->and(array_filter(array_keys($delleFrasi), fn (string $chiave) => str_contains($chiave, '.bookings.')))->toBe([])
-        ->and(array_filter(frasiDelleNotificheConChi(), fn (array $frasi) => $frasi['chiECosa'] !== null))->toHaveCount(28)
+        ->and(array_filter(frasiDelleNotificheConChi(), fn (array $frasi) => $frasi['chiECosa'] !== null))->toHaveCount(29)
         // Sprint 74 · T1 (Decisione di zr-pm del 26/10): nessuna frase col nome dell'ospite, che il backoffice non dà; la frase con
         // la sola data l'hanno solo i tre di Bookings, e ognuno ha anche quella col nome del servizio e la data.
         ->and($delleFrasi)->not->toHaveKey('notificationTitleWhoWhat.bookings.prenotazione.creata')

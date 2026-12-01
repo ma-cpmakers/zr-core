@@ -1882,6 +1882,8 @@ it('per ogni notifica del registro la rotta dà gli id che il suo percorso chied
         'trattativa_id' => 'uat-opp-1', 'board_id' => 'uat-board-1', 'lista_id' => 'uat-lista-1', 'aggiornata_il' => '2026-10-11T12:29:00.123Z',
         // Voce 3569: l'id di un avviso di Finanze.
         'avviso_id' => 'uat-avviso-1',
+        // Voce 4626: l'id del progetto di una voce del piano di Project.
+        'progetto_id' => 'uat-progetto-1',
     ];
     $notifiche = [];
     $attesi = [];
