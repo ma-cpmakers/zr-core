@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { KanbanBoard } from './zeiras/componenti';
 
 // v4.36.0 (richiesta 294, voce 3913; zr-pm-74 16/11): le schede della KanbanBoard col dito, come le carte della DealPipeline
@@ -54,6 +54,11 @@ afterEach(async () => {
     onRefuse.mockReset();
     vi.unstubAllGlobals();
 });
+
+// Dopo un rilascio la lavagna del design system toglie il suo ascolto dei clic con un `setTimeout` di 400 ms: se l'ultimo caso
+// finisce prima, il timer scatta quando l'ambiente del file è già smontato («removeEventListener is not defined», un errore
+// che vitest conta e che fa rossa la CI a caso). Si aspetta che scatti finché l'ambiente c'è.
+afterAll(() => aspetta(450));
 
 const scheda = (id: string) => document.getElementById(id)!;
 const lista = (id: string) => document.querySelector<HTMLElement>(`[data-list-id="${id}"]`)!;
