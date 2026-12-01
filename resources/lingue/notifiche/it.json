@@ -66,6 +66,7 @@
     "notificationTitleOutcome.board.gate.deciso.con_prescrizioni": "Gate approvato con prescrizioni",
     "notificationTitleOutcome.board.gate.deciso.respinto": "Gate respinto",
     "notificationTitle.io.invito.accettato": "Il tuo invito è stato accettato",
+    "notificationTitle.io.invito.codici_sbagliati": "Qualcuno sta provando codici sbagliati per un tuo invito",
     "notificationTitle.flow.avviso.saldo_non_basta": "Nei prossimi 30 giorni i soldi non bastano",
     "notificationTitle.flow.avviso.addebito_non_arrivato": "Un addebito atteso non è ancora arrivato",
     "notificationTitle.assistenti.crediti.finiti": "I crediti degli assistenti sono finiti: si fermano finché l'azienda non li ricarica",

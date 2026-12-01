@@ -2141,6 +2141,8 @@ it('`idsDellaNotifica()` dà `[]`, senza eccezioni, per una notifica che non ha 
     // v3.6.1: senza app cerca nella voce della Dashboard, che ha solo l'invito accettato, senza id; l'app `home` non c'è.
     'l\'invito accettato, senza app: il percorso non chiede id' => [null, 'io.invito.accettato', ['id' => 'i1']],
     'l\'invito accettato con l\'app `home`' => ['home', 'io.invito.accettato', ['id' => 'i1']],
+    // Voce #4630: e i codici sbagliati per un invito, coi `dati` vuoti: anche il suo percorso non chiede id.
+    'i codici sbagliati per un invito, senza app e coi `dati` vuoti' => [null, 'io.invito.codici_sbagliati', []],
     'la scadenza di una scheda senza app' => [null, 'board.scheda.scade_oggi', ['id' => 's1']],
     '`dati` che manca' => ['crm', 'com.zeiras.crm.persona.creata', null],
     '`dati` vuoto' => ['crm', 'com.zeiras.crm.persona.creata', []],

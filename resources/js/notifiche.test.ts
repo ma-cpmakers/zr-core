@@ -50,7 +50,7 @@ describe('la destinazione di una notifica', () => {
         expect(righe.project).toStrictEqual([{ tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' }]);
         expect(righe.flow).toStrictEqual(['saldo_non_basta', 'addebito_non_arrivato'].map((fine) => ({ tipo: `flow.avviso.${fine}`, percorso: '/avvisi/{avviso_id}', altrimenti: ['/avvisi'] })));
         // Sprint 116 · T2.2: e dopo le quattro da cliente di Bookings, che aprono «Il mio spazio».
-        expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
+        expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, { tipo: 'io.invito.codici_sbagliati', percorso: '/impostazioni/membri' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
         // Sprint 24 · T3 (voce #1748): una scheda nuova, modificata o assegnata, e nessun altro tipo della board.
         // Sprint 26 · T6 (voce #1773): la quarta, una menzione in un commento, apre la scheda del commento.
         expect(righe.pm).toStrictEqual([
@@ -431,6 +431,19 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...invito, app: 'home' })).toBeUndefined();
         expect(apre({ ...invito, app: 'pm' })).toBeUndefined();
         expect(apre(invito)).toBeUndefined();
+    });
+
+    // Voce 4630 · T1.2 (zr-backoffice-bb, 01/12): i codici sbagliati per un invito aprono Impostazioni › Membri, dove sta l'invito,
+    // come l'invito accettato: senza id, e i `dati` vuoti non cambiano niente.
+    it('una notifica dei codici sbagliati per un invito, senza app, apre Impostazioni › Membri della Dashboard nel workspace, anche senza id; con l\'app della Dashboard, di un prodotto o senza la chiave `app` non ha una destinazione (voce 4630 · T1.2)', () => {
+        const codici = { tipo: 'io.invito.codici_sbagliati', ids: {} };
+        expect(apre({ ...codici, app: null })).toBe('https://app.zeiras.com/w/acme-marketing/impostazioni/membri');
+        expect(apre({ ...codici, app: null, ids: { id: 'uat-invito-1' } })).toBe('https://app.zeiras.com/w/acme-marketing/impostazioni/membri');
+        expect(apre({ ...codici, app: null }, {})).toBe('https://app.zeiras.com/w/acme-marketing/impostazioni/membri');
+        expect(apre({ ...codici, app: null, tipo: 'com.zeiras.io.invito.codici_sbagliati' })).toBeUndefined();
+        expect(apre({ ...codici, app: 'home' })).toBeUndefined();
+        expect(apre({ ...codici, app: 'pm' })).toBeUndefined();
+        expect(apre(codici)).toBeUndefined();
     });
 
     it.each(diUnaScheda)('una notifica di una scheda, di tipo «%s», senza l\'id o con un id fuori forma non ha una destinazione: mai un indirizzo con dentro quell\'id, e la board o la lista non lo sostituiscono (sprint 24 · T3.3)', (tipo) => {

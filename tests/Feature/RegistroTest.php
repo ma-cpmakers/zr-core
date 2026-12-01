@@ -541,7 +541,8 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
         // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso; dalla v5.30.0 trentatré: le schede senza assegnatario.
         ->and(count($righe['pm']) + count($righe['crm']))->toBe(33)
         // Sprint 116 · T2.2: con l'invito accettato le quattro da cliente di Bookings, che aprono «Il mio spazio».
-        ->and(count($righe['home']))->toBe(5)
+        // Voce #4630: e i codici sbagliati per un invito, che si aprono come l'invito accettato.
+        ->and(count($righe['home']))->toBe(6)
         // Sprint 74 · T1.3: e le tre di Bookings.
         ->and(count($righe['bookings']))->toBe(3)
         ->and($righe['flow'])->toBe(array_map(fn (string $fine) => ['tipo' => "flow.avviso.$fine", 'percorso' => '/avvisi/{avviso_id}', 'altrimenti' => ['/avvisi']], ['saldo_non_basta', 'addebito_non_arrivato']))
@@ -573,7 +574,7 @@ it('nel registro le quattro notifiche da cliente di Bookings stanno nella voce d
     expect(problemiDelRegistro($voci))->toBe([])
         ->and($voci[0]['id'])->toBe('home')
         ->and($voci[0]['indirizzo'])->toBe('https://app.zeiras.com')
-        ->and($voci[0]['notifiche'] ?? null)->toBe([['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'], ...$daCliente])
+        ->and($voci[0]['notifiche'] ?? null)->toBe([['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'], ['tipo' => 'io.invito.codici_sbagliati', 'percorso' => '/impostazioni/membri'], ...$daCliente])
         ->and(array_filter(array_column($voci[3]['notifiche'] ?? [], 'tipo'), fn (string $tipo) => str_contains($tipo, '.cliente.')))->toBe([]);
 });
 

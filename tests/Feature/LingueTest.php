@@ -185,7 +185,7 @@ function tipiDiNotificaDelContratto(): array
  */
 function tipiDiNotificaConUnTitolo(): array
 {
-    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano())];
+    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano()), ...array_keys(titoloDeiCodiciSbagliatiPerUnInvito())];
 }
 
 /**
@@ -320,6 +320,20 @@ function titoloDellaNotificaDellaMenzioneInUnCommento(): array
 {
     return [
         'board.commento.menzione' => ['it' => 'Ti hanno menzionato in un commento', 'en' => 'You were mentioned in a comment', 'es' => 'Te han mencionado en un comentario'],
+    ];
+}
+
+/**
+ * Il titolo della notifica dei codici sbagliati per un invito (voce #4630; zr-backoffice-bb, 01/12, U1 di Project): qualcuno ha
+ * superato i 50 tentativi per l'email invitata, e la riceve chi ha mandato l'invito. Non è un evento: il `tipo` arriva senza
+ * `com.zeiras.` davanti, coi `dati` vuoti e senza chi. Scritto qui, non letto dai file delle lingue.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function titoloDeiCodiciSbagliatiPerUnInvito(): array
+{
+    return [
+        'io.invito.codici_sbagliati' => ['it' => 'Qualcuno sta provando codici sbagliati per un tuo invito', 'en' => 'Someone is trying wrong codes for one of your invitations', 'es' => 'Alguien está probando códigos incorrectos para una de tus invitaciones'],
     ];
 }
 
@@ -1098,14 +1112,14 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
         ->toBe(["«search» è l'id di un prodotto e un testo dell'AppShell"]);
 });
 
-it('ogni lingua ha il titolo di ognuno dei 67 tipi di notifica, 40 tipi di evento del contratto (gli altri, che non generano notifiche, non hanno un titolo) più i ventisette che non sono eventi — i cinque «assegnata», quattro del CRM e uno di Project Management, la menzione in un commento, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo, le schede senza assegnatario, le tre di Bookings, il promemoria di una To-do, le due scadenze di una scheda, l\'invito accettato, il Gate deciso, le quattro da cliente di Bookings, i due avvisi di Finanze, i crediti degli assistenti finiti e la menzione nel piano di Project —, né uno in più né uno in meno (sprint 12 · T3.3; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v2.25.4; v3.2.2; v3.5.0; v3.6.0; sprint 79 · T1.1; v4.12.0; sprint 116 · T2.1)', function (string $codice) {
+it('ogni lingua ha il titolo di ognuno dei 68 tipi di notifica, 40 tipi di evento del contratto (gli altri, che non generano notifiche, non hanno un titolo) più i ventotto che non sono eventi — i cinque «assegnata», quattro del CRM e uno di Project Management, la menzione in un commento, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo, le schede senza assegnatario, le tre di Bookings, il promemoria di una To-do, le due scadenze di una scheda, l\'invito accettato, il Gate deciso, le quattro da cliente di Bookings, i due avvisi di Finanze, i crediti degli assistenti finiti, la menzione nel piano di Project e i codici sbagliati per un invito —, né uno in più né uno in meno (sprint 12 · T3.3; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v2.25.4; v3.2.2; v3.5.0; v3.6.0; sprint 79 · T1.1; v4.12.0; sprint 116 · T2.1)', function (string $codice) {
     $titoli = array_values(array_filter(
         array_keys(lingueDellaCornice()[$codice] ?? []),
         fn (string $chiave) => str_starts_with($chiave, 'notificationTitle.'),
     ));
 
     expect(array_unique(tipiDiNotificaDelContratto()))->toHaveCount(40)
-        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(67)
+        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(68)
         ->and($titoli)->toEqualCanonicalizing(chiaviDeiTitoliDelleNotifiche());
 })->with(['it', 'es', 'en']);
 
@@ -1229,6 +1243,24 @@ it('la notifica a chi viene menzionato in un commento ha il titolo della tabella
         ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.board.commento.menzione')
         // Un titolo suo: nessun'altra notifica, e nemmeno il ripiego, si chiama così.
         ->and(array_keys($deiTitoli, $titolo, true))->toBe(['notificationTitle.board.commento.menzione']);
+})->with(['it', 'en', 'es']);
+
+// Voce #4630 (zr-backoffice-bb, 01/12): i codici sbagliati per un invito hanno il loro titolo, senza chi e diverso da ogni altro;
+// il tipo col prefisso `com.zeiras.` non ha un titolo, e non è un tipo di evento del contratto.
+it('i codici sbagliati per un invito hanno il titolo della tabella nella lingua, senza chi e diverso da ogni altro; il tipo col prefisso `com.zeiras.` resta senza titolo, e non è un tipo di evento del contratto (voce #4630 · T1.1)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+    $tabella = titoloDeiCodiciSbagliatiPerUnInvito();
+    $titolo = $testi['notificationTitle.io.invito.codici_sbagliati'] ?? null;
+    $deiTitoli = array_filter($testi, fn (string $chiave) => str_starts_with($chiave, 'notificationTitle'), ARRAY_FILTER_USE_KEY);
+
+    expect(array_keys($tabella))->toBe(['io.invito.codici_sbagliati'])
+        ->and($titolo)->toBe($tabella['io.invito.codici_sbagliati'][$codice])
+        ->and(array_key_exists('notificationTitle.com.zeiras.io.invito.codici_sbagliati', $testi))->toBe(false)
+        ->and(array_key_exists('notificationTitleWho.io.invito.codici_sbagliati', $testi))->toBe(false)
+        ->and(array_key_exists('notificationTitleWhoWhat.io.invito.codici_sbagliati', $testi))->toBe(false)
+        ->and(tipiDiNotificaDelContratto())->not->toContain('io.invito.codici_sbagliati')
+        ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.io.invito.codici_sbagliati')
+        ->and(array_keys($deiTitoli, $titolo, true))->toBe(['notificationTitle.io.invito.codici_sbagliati']);
 })->with(['it', 'en', 'es']);
 
 // Voce #4626 (R-09 B di zr-backoffice, zr-project-29 01/12): la menzione in un commento di una voce del piano di Project ha il
@@ -2155,7 +2187,8 @@ it('ogni tipo di notifica che ha un titolo ha in ogni lingua la frase con solo c
     // quelle con la data, senza chi (frasiDelleNotificheSenzaChiConLaData(), frasiDelleNotificheConLaSolaData()).
     // v3.6.0: nemmeno il promemoria di una To-do e le due scadenze di una scheda, che il backoffice manda da sé, senza chi.
     // v4.12.0: nemmeno il Gate deciso, che ha un titolo solo. Voce #3569: né i due avvisi di Finanze, senza chi.
-    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
+    // Voce #4630: né i codici sbagliati per un invito, senza chi.
+    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
     sort($conLeFrasi);
     sort($conUnTitolo);
 
