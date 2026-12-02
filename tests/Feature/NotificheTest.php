@@ -859,9 +859,10 @@ it('se un richiamo fallisce la rotta risponde con un errore, come quando fallisc
 
     $risposta = senzaGettone($this->postJson('cornice/notifiche/letture', lettureFinoA('2026-10-08T10:00:00.123Z')));
 
-    // Un errore della parte server (5xx), come quando fallisce la prima chiamata: mai un 4xx con un `errore` per il browser.
+    // Un errore della parte server (5xx), come quando fallisce la prima chiamata: mai un 4xx con un `errore` per il browser; dalla
+    // `v5.30.0` (#4456) il backoffice che non risponde è il 503 backoffice_non_risponde.
     expect($risposta->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600)
-        ->and($risposta->json('errore'))->toBeNull()
+        ->and($risposta->json('errore'))->toBe(erroreDellaRottaPer($stato))
         ->and($risposta->json('data'))->toBeNull()
         ->and(substr_count((string) $risposta->getContent(), 'segnate_il'))->toBe(0);
     Http::assertSentCount(2);
@@ -1881,6 +1882,8 @@ it('per ogni notifica del registro la rotta dà gli id che il suo percorso chied
         'trattativa_id' => 'uat-opp-1', 'board_id' => 'uat-board-1', 'lista_id' => 'uat-lista-1', 'aggiornata_il' => '2026-10-11T12:29:00.123Z',
         // Voce 3569: l'id di un avviso di Finanze.
         'avviso_id' => 'uat-avviso-1',
+        // Voce 4626: l'id del progetto di una voce del piano di Project.
+        'progetto_id' => 'uat-progetto-1',
     ];
     $notifiche = [];
     $attesi = [];
@@ -2138,6 +2141,8 @@ it('`idsDellaNotifica()` dà `[]`, senza eccezioni, per una notifica che non ha 
     // v3.6.1: senza app cerca nella voce della Dashboard, che ha solo l'invito accettato, senza id; l'app `home` non c'è.
     'l\'invito accettato, senza app: il percorso non chiede id' => [null, 'io.invito.accettato', ['id' => 'i1']],
     'l\'invito accettato con l\'app `home`' => ['home', 'io.invito.accettato', ['id' => 'i1']],
+    // Voce #4630: e i codici sbagliati per un invito, coi `dati` vuoti: anche il suo percorso non chiede id.
+    'i codici sbagliati per un invito, senza app e coi `dati` vuoti' => [null, 'io.invito.codici_sbagliati', []],
     'la scadenza di una scheda senza app' => [null, 'board.scheda.scade_oggi', ['id' => 's1']],
     '`dati` che manca' => ['crm', 'com.zeiras.crm.persona.creata', null],
     '`dati` vuoto' => ['crm', 'com.zeiras.crm.persona.creata', []],
@@ -2519,7 +2524,7 @@ it('ogni altra risposta del backoffice resta l\'errore che era: un 403 con un al
     $risposta = rottaDelleNotifiche($rotta);
 
     expect($risposta->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600)
-        ->and($risposta->json('errore'))->toBeNull();
+        ->and($risposta->json('errore'))->toBe(erroreDellaRottaPer($stato));
     Http::assertSentCount(1);
 })->with(quasiAccettazioneRichiesta())->with([
     'GET /cornice/notifiche' => ['elenco'],

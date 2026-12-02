@@ -1087,3 +1087,115 @@ describe('la pila delle cornici montate (sprint 57 · T2)', () => {
         expect(['X-Zr-Persona' in dette, dette['X-Zr-Persona']]).toStrictEqual([true, undefined]);
     });
 });
+
+// Voce 4475 (zr-cashflow-b2, 27/11): una pagina rimasta aperta finché la sessione è scaduta. La parte server risponde 401 (la
+// guardia di zr-auth) o 419 (il gettone CSRF scaduto con la sessione): riprovare non cambia niente, e la cornice ricarica la
+// pagina, che il guardiano del modulo porta all'ingresso. Con le regole della ricarica per un'altra persona (i 30 secondi
+// d'età, chi è a schermo), ma senza l'evento `zr-core:altra-persona`: non è un'altra persona.
+describe('a sessione scaduta', () => {
+    const caricataDa = (millisecondi: number) => vi.spyOn(performance, 'now').mockReturnValue(millisecondi);
+    const EVENTO = 'zr-core:altra-persona';
+    let eventi: string[];
+    const ascolta = () => eventi.push('evento');
+    const segui = (chiesto: Promise<unknown>) => {
+        const esito: { come: string } = { come: 'in attesa' };
+        chiesto.then(() => (esito.come = 'chiusa'), () => (esito.come = 'errore'));
+        return esito;
+    };
+    const chiamate: [string, () => Promise<unknown>][] = [
+        ['caricaNotifiche', () => caricaNotifiche({ email: 'ada@example.com' })],
+        ['cerca', () => cerca('pizzeria', new AbortController().signal, 'ada@example.com')],
+        ['segnaLetteFinoA', () => segnaLetteFinoA('2026-10-06T11:55:00+00:00', 'acme-marketing', { email: 'ada@example.com' })],
+        ['caricaNotifiche del cliente', () => chiama('/cornice/cliente/notifiche', { email: 'ada@example.com' })],
+    ];
+    const scadute: [string, () => Response][] = [
+        ['401 della guardia di zr-auth', () => risposta({ message: 'Unauthenticated.' }, 401)],
+        ['419 del gettone CSRF scaduto', () => risposta({ message: 'CSRF token mismatch.' }, 419)],
+        ['419 senza un corpo JSON', () => ({ ok: false, status: 419, json: async () => { throw new SyntaxError('html'); } }) as unknown as Response],
+    ];
+    const casi = chiamate.flatMap(([nome, chiedi]) => scadute.map(([quale, laRisposta]) => [nome, quale, laRisposta, chiedi] as const));
+
+    beforeEach(() => {
+        eventi = [];
+        window.addEventListener(EVENTO, ascolta);
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        monta('ada@example.com');
+    });
+
+    afterEach(() => {
+        window.removeEventListener(EVENTO, ascolta);
+        vi.useRealTimers();
+        mettiASchermo(undefined);
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    it.each(casi)('%s, il %s, su una pagina aperta da un minuto: la pagina si ricarica subito, una volta, senza l\'evento di un\'altra persona, e chi ha chiesto non riceve un errore prima della ricarica (voce 4475 · T1.1, T1.2)', async (_nome, _quale, laRisposta, chiedi) => {
+        const ricarica = vi.spyOn(window.location, 'reload').mockImplementation(() => void eventi.push('ricarica'));
+        const fetchFinto = vi.fn(async () => laRisposta());
+        vi.stubGlobal('fetch', fetchFinto);
+        caricataDa(60_000);
+
+        const esito = segui(chiedi());
+        await vi.advanceTimersByTimeAsync(0);
+        expect([esito.come, eventi]).toStrictEqual(['in attesa', ['ricarica']]);
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(ricarica).toHaveBeenCalledTimes(1);
+        expect(eventi).toStrictEqual(['ricarica']);
+        expect(fetchFinto).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(casi)('%s, il %s, su una pagina aperta da 2 secondi: niente ricarica prima dei 30 secondi, poi una (voce 4475 · T1.3)', async (_nome, _quale, laRisposta, chiedi) => {
+        const ricarica = vi.spyOn(window.location, 'reload').mockImplementation(() => undefined);
+        vi.stubGlobal('fetch', vi.fn(async () => laRisposta()));
+        caricataDa(2_000);
+
+        segui(chiedi());
+        await vi.advanceTimersByTimeAsync(27_000);
+        expect(ricarica).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(ricarica).toHaveBeenCalledTimes(1);
+        expect(eventi).toStrictEqual([]);
+    });
+
+    it.each(chiamate.flatMap(([nome, chiedi]) => ([
+        ['403', 403, { errore: 'gettone_senza_workspace' }],
+        ['409 `workspace_diverso`', 409, { errore: 'workspace_diverso' }],
+        ['500', 500, {}],
+        ['503 `backoffice_non_risponde`', 503, { errore: 'backoffice_non_risponde' }],
+    ] as [string, number, object][]).map(([quale, stato, corpo]) => [nome, quale, stato, corpo, chiedi] as const)))('%s: un %s resta l\'errore di sempre, subito e senza ricaricare la pagina (voce 4475 · T1.1)', async (_nome, _quale, stato, corpo, chiedi) => {
+        const ricarica = vi.spyOn(window.location, 'reload').mockImplementation(() => undefined);
+        vi.stubGlobal('fetch', vi.fn(async () => risposta(corpo, stato)));
+        caricataDa(60_000);
+
+        const esito = segui(chiedi());
+        await vi.advanceTimersByTimeAsync(0);
+        expect(esito.come).toBe('errore');
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(ricarica).not.toHaveBeenCalled();
+    });
+
+    // La lettura di una notifica sola parte col clic che apre la sua risorsa (`keepalive`): la pagina se ne va, e la navigazione,
+    // a sessione scaduta, porta all'ingresso col ritorno alla risorsa. Una ricarica qui la porterebbe a questa pagina.
+    it.each(scadute)('segnaLetta, il %s: nessuna ricarica, la navigazione del clic va per la sua strada (voce 4475 · T1.1)', async (_quale, laRisposta) => {
+        const ricarica = vi.spyOn(window.location, 'reload').mockImplementation(() => undefined);
+        vi.stubGlobal('fetch', vi.fn(async () => laRisposta()));
+        caricataDa(60_000);
+
+        const esito = segui(segnaLetta('uat-n69', { email: 'ada@example.com' }));
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(esito.come).toBe('errore');
+        expect(ricarica).not.toHaveBeenCalled();
+    });
+
+    it('il 401 con nessuna cornice a schermo: niente ricarica (voce 4475 · T1.1)', async () => {
+        const ricarica = vi.spyOn(window.location, 'reload').mockImplementation(() => undefined);
+        vi.stubGlobal('fetch', vi.fn(async () => risposta({}, 401)));
+        caricataDa(60_000);
+        mettiASchermo(undefined);
+
+        segui(caricaNotifiche({ email: 'ada@example.com' }));
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(ricarica).not.toHaveBeenCalled();
+    });
+});

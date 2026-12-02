@@ -5,7 +5,7 @@
 import { COLOR_NAMES } from '../COLOR_NAMES';
 
   var COLOR_TEXTS = { it: COLOR_NAMES, /* nella lingua dell'app, come i testi comuni (richiesta 58) */
-    en: { pine: 'Green', citrus: 'Yellow', coral: 'Red', sky: 'Blue', plum: 'Purple', neutral: 'Grey' },
-    es: { pine: 'Verde', citrus: 'Amarillo', coral: 'Rojo', sky: 'Azul', plum: 'Morado', neutral: 'Gris' } };
+    en: { pine: 'Green', citrus: 'Yellow', coral: 'Red', sky: 'Blue', plum: 'Blue grey', tang: 'Ochre', neutral: 'Grey' },
+    es: { pine: 'Verde', citrus: 'Amarillo', coral: 'Rojo', sky: 'Azul', plum: 'Gris azulado', tang: 'Ocre', neutral: 'Gris' } };
 
 export { COLOR_TEXTS };

@@ -45,10 +45,12 @@ describe('la destinazione di una notifica', () => {
         // Sprint 74 · T1.3: anche Bookings, con le tre righe delle prenotazioni. v3.6.1: e per prima la Dashboard, con l'invito
         // accettato.
         // Voce 3569: e Finanze, coi due avvisi che arrivano alla campanella.
-        expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow']);
+        // Voce 4626: e Project, con la menzione in un commento di una voce del piano.
+        expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project']);
+        expect(righe.project).toStrictEqual([{ tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' }]);
         expect(righe.flow).toStrictEqual(['saldo_non_basta', 'addebito_non_arrivato'].map((fine) => ({ tipo: `flow.avviso.${fine}`, percorso: '/avvisi/{avviso_id}', altrimenti: ['/avvisi'] })));
         // Sprint 116 · T2.2: e dopo le quattro da cliente di Bookings, che aprono «Il mio spazio».
-        expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
+        expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, { tipo: 'io.invito.codici_sbagliati', percorso: '/impostazioni/membri' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
         // Sprint 24 · T3 (voce #1748): una scheda nuova, modificata o assegnata, e nessun altro tipo della board.
         // Sprint 26 · T6 (voce #1773): la quarta, una menzione in un commento, apre la scheda del commento.
         expect(righe.pm).toStrictEqual([
@@ -62,6 +64,8 @@ describe('la destinazione di una notifica', () => {
             // v4.12.0 (#2791): il Gate deciso apre il Gate, che è una scheda.
             { tipo: 'board.gate.deciso', percorso: '/c/{id}' },
             { tipo: 'board.todo.promemoria', percorso: '/todo?todo={id}' },
+            // v5.30.0 (#4331): le schede senza assegnatario aprono la Board del workspace, finché Board non ha la loro pagina (#4330).
+            { tipo: 'board.schede.senza_assegnatario', percorso: '' },
         ]);
         expect(righe.crm).toStrictEqual([
             { tipo: 'com.zeiras.crm.persona.creata', percorso: '/contatti/{id}' },
@@ -191,6 +195,10 @@ describe('la destinazione di una notifica', () => {
         ['con un\'app che non è un testo', { app: 7, tipo: 'com.zeiras.crm.persona.creata', ids: { id: 'uat-persona-1' } }],
         ['del CRM, senza tipo', { app: 'crm', ids: { id: 'uat-persona-1' } }],
         ['del CRM, con un tipo che non è un testo', { app: 'crm', tipo: ['com.zeiras.crm.persona.creata'], ids: { id: 'uat-persona-1' } }],
+        // Voce 4325 · T1.2: i crediti degli assistenti finiti non hanno ancora una pagina (la aggiunge la voce 4326), con qualunque app.
+        ['dei crediti degli assistenti finiti, senza app', { app: null, tipo: 'assistenti.crediti.finiti', ids: {} }],
+        ['dei crediti degli assistenti finiti, con l\'app della Dashboard', { app: 'home', tipo: 'assistenti.crediti.finiti', ids: {} }],
+        ['dei crediti degli assistenti finiti, con l\'app di Finanze', { app: 'flow', tipo: 'assistenti.crediti.finiti', ids: { id: 'uat-workspace-1' } }],
     ])('una notifica %s non ha una destinazione nel registro: niente, e il pannello apre la pagina delle notifiche (sprint 21 · T3.2)', (_quale, notifica) => {
         expect(apre(notifica)).toBeUndefined();
     });
@@ -242,6 +250,28 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ app: 'flow', tipo: `flow.avvisi.${fine}`, ids: { avviso_id: 'uat-avviso-1' } }, conFinanze)).toBeUndefined();
         expect(apre({ app: 'crm', tipo, ids: { avviso_id: 'uat-avviso-1' } }, conFinanze)).toBeUndefined();
         expect(apre({ app: null, tipo, ids: { avviso_id: 'uat-avviso-1' } }, conFinanze)).toBeUndefined();
+    });
+
+    // Voce 4626 · T1.2 (zr-project-29, 01/12). La menzione in un commento di una voce del piano apre la voce nel piano del suo
+    // progetto, col `progetto_id` e l'`id` (della voce) dei `dati`; il commento non ha un indirizzo suo. Senza uno dei due, con
+    // Project che il workspace non ha, un id fuori forma, il prefisso `com.zeiras.` o l'app di un altro prodotto, il pannello apre
+    // la pagina delle notifiche.
+    it('una notifica `project.commento.menzione` apre la voce nel piano del progetto, col `progetto_id` e l\'`id`; senza uno dei due, con Project spento, un id fuori forma, il prefisso o un\'altra app no (voce 4626 · T1.2)', () => {
+        const tipo = 'project.commento.menzione';
+        const PROJECT = 'https://project.zeiras.com/w/acme-marketing';
+        const conProject = { ...prodotti, project: 'attivo' } as DatiDellaCornice['prodotti'];
+        const ids = { id: 'uat-riga-1', progetto_id: 'uat-progetto-1' };
+
+        expect(apre({ app: 'project', tipo, ids }, conProject)).toBe(`${PROJECT}/progetti/uat-progetto-1/wbs?riga=uat-riga-1`);
+        expect(destinazioneDellaNotifica({ app: 'project', tipo, ids }, 'altro-ws', conProject)).toBe('https://project.zeiras.com/w/altro-ws/progetti/uat-progetto-1/wbs?riga=uat-riga-1');
+        expect(apre({ app: 'project', tipo, ids: { id: 'uat-riga-1' } }, conProject)).toBeUndefined();
+        expect(apre({ app: 'project', tipo, ids: { progetto_id: 'uat-progetto-1' } }, conProject)).toBeUndefined();
+        expect(apre({ app: 'project', tipo, ids: { ...ids, progetto_id: '../x' } }, conProject)).toBeUndefined();
+        expect(apre({ app: 'project', tipo, ids })).toBeUndefined();
+        expect(apre({ app: 'project', tipo: `com.zeiras.${tipo}`, ids }, conProject)).toBeUndefined();
+        expect(apre({ app: 'project', tipo: 'board.commento.menzione', ids }, conProject)).toBeUndefined();
+        expect(apre({ app: 'pm', tipo, ids }, conProject)).toBeUndefined();
+        expect(apre({ app: null, tipo, ids }, conProject)).toBeUndefined();
     });
 
     // Sprint 116 · T2.2 (voce #3398). Le quattro notifiche da cliente aprono la prenotazione in «Il mio spazio» di zr-home, nella
@@ -370,6 +400,20 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...gate, app: null })).toBeUndefined();
     });
 
+    // v5.30.0 (#4331, zr-home-9c 24/11): Board non ha ancora una pagina delle schede senza assegnatario (zr-board #4330), e il
+    // ripiego deciso è la Board del workspace: il percorso vuoto, l'indirizzo del workspace senza niente dopo.
+    it('una notifica delle schede senza assegnatario apre la Board del workspace, `https://board.zeiras.com/w/<slug>`; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (v5.30.0)', () => {
+        const schede = { app: 'pm', tipo: 'board.schede.senza_assegnatario' };
+        expect(apre({ ...schede, ids: {} })).toBe(BOARD);
+        expect(apre({ ...schede })).toBe(BOARD);
+        expect(apre({ ...schede, ids: { id: 'uat-scheda-1' } })).toBe(BOARD);
+        expect(destinazioneDellaNotifica({ ...schede, ids: {} }, '', prodotti)).toBeUndefined();
+        expect(destinazioneDellaNotifica({ ...schede, ids: {} }, 'acme/marketing', prodotti)).toBeUndefined();
+        expect(apre({ ...schede, app: 'crm' })).toBeUndefined();
+        expect(apre({ ...schede, app: null })).toBeUndefined();
+        expect(apre({ ...schede }, { pm: 'in_arrivo' })).toBeUndefined();
+    });
+
     it('una notifica del promemoria di una To-do apre la To-do, `/todo?todo=<id>`; senza `id`, con un id fuori forma o con l\'app di un altro prodotto il pannello apre la pagina delle notifiche (v3.6.1)', () => {
         expect(apre({ app: 'pm', tipo: 'board.todo.promemoria', ids: { id: 'uat-todo-1' } })).toBe(`${BOARD}/todo?todo=uat-todo-1`);
         expect(apre({ app: 'pm', tipo: 'board.todo.promemoria', ids: {} })).toBeUndefined();
@@ -387,6 +431,19 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...invito, app: 'home' })).toBeUndefined();
         expect(apre({ ...invito, app: 'pm' })).toBeUndefined();
         expect(apre(invito)).toBeUndefined();
+    });
+
+    // Voce 4630 · T1.2 (zr-backoffice-bb, 01/12): i codici sbagliati per un invito aprono Impostazioni › Membri, dove sta l'invito,
+    // come l'invito accettato: senza id, e i `dati` vuoti non cambiano niente.
+    it('una notifica dei codici sbagliati per un invito, senza app, apre Impostazioni › Membri della Dashboard nel workspace, anche senza id; con l\'app della Dashboard, di un prodotto o senza la chiave `app` non ha una destinazione (voce 4630 · T1.2)', () => {
+        const codici = { tipo: 'io.invito.codici_sbagliati', ids: {} };
+        expect(apre({ ...codici, app: null })).toBe('https://app.zeiras.com/w/acme-marketing/impostazioni/membri');
+        expect(apre({ ...codici, app: null, ids: { id: 'uat-invito-1' } })).toBe('https://app.zeiras.com/w/acme-marketing/impostazioni/membri');
+        expect(apre({ ...codici, app: null }, {})).toBe('https://app.zeiras.com/w/acme-marketing/impostazioni/membri');
+        expect(apre({ ...codici, app: null, tipo: 'com.zeiras.io.invito.codici_sbagliati' })).toBeUndefined();
+        expect(apre({ ...codici, app: 'home' })).toBeUndefined();
+        expect(apre({ ...codici, app: 'pm' })).toBeUndefined();
+        expect(apre(codici)).toBeUndefined();
     });
 
     it.each(diUnaScheda)('una notifica di una scheda, di tipo «%s», senza l\'id o con un id fuori forma non ha una destinazione: mai un indirizzo con dentro quell\'id, e la board o la lista non lo sostituiscono (sprint 24 · T3.3)', (tipo) => {

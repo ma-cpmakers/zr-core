@@ -8,7 +8,8 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { TONES } from './interni/TONES';
 import { useId } from './AppShell';
-import { localTodayIso, pad2, tOfIso } from './interni/pad2';
+import { pad2 } from './interni/pad2';
+import { localTodayIso, tOfIso } from './interni/tOfIso';
 import { AGENDA_LABELS } from './AGENDA_LABELS';
 import { useCompLabels } from './interni/useCompLabels';
 

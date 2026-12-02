@@ -276,6 +276,12 @@ const RESTANO = '[role="status"], [role="alert"], [aria-live="polite"], [aria-li
  * l'id» di zr-superadmin, 27/11) si azionerebbe dietro il dialogo. Restano solo il menu aperto e il pulsante che lo ha aperto.
  */
 const COMANDO = 'button:not([aria-expanded="true"]), a[href], input, select, textarea, summary';
+/**
+ * Una zona che annuncia e contiene un comando resta viva solo se è un `Toast` (il suo «Annulla», richiesta 356): un `Alert` col
+ * suo pulsante, accanto al dialogo, è inerte come il resto (voce 4515, zr-superadmin #4376).
+ */
+const ZONA = '[role="status"], [role="alert"], [aria-live]';
+const TOAST = '.zr-toast, .zr-toast-region';
 
 function dialogoDescrittoEInCima(): void {
     document.querySelectorAll<HTMLElement>('.zr-dialog[role="dialog"]').forEach((dialogo) => {
@@ -290,7 +296,7 @@ function dialogoDescrittoEInCima(): void {
     });
 
     const inCima = [...document.querySelectorAll(DIALOGO_APERTO)].pop()?.parentElement;
-    const tenuti = new Set(inCima ? [inCima, ...[...document.querySelectorAll(RESTANO)].filter((avviso) => !inCima.contains(avviso) && !avviso.contains(inCima) && !avviso.matches(COMANDO))] : []);
+    const tenuti = new Set(inCima ? [inCima, ...[...document.querySelectorAll(RESTANO)].filter((avviso) => !inCima.contains(avviso) && !avviso.contains(inCima) && !avviso.matches(COMANDO) && !(avviso.matches(ZONA) && !avviso.matches(TOAST) && avviso.querySelector(COMANDO)))] : []);
 
     if (inCima && !inCima.querySelector(':scope > zr-velo')) {
         inCima.append(Object.assign(document.createElement('zr-velo'), { hidden: true }));

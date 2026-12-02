@@ -72,7 +72,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('un blocco che il bundle non ha, o che ha due volte, ferma lo script e dice di chi è', () => {
         expect(() => dividiIlCss(bundleCss.replace('/* AddressField */', '/* Indirizzo */'))).toThrow('il commento «/* AddressField …», che segna gli stili di AddressField in bundle.css, c\'è 0 volte');
         expect(() => dividiIlCss(`${bundleCss}/* MentionField: di nuovo */\n.zr-mention { color: var(--ink); }\n`)).toThrow('il commento «/* MentionField …», che segna gli stili di MentionField in bundle.css, c\'è 2 volte');
-        expect(() => dividiIlCss(bundleCss.replace('/* AddressField */', '/* AddressField */\n.zr-mention-x { color: var(--ink); }').replace(/^\.zr-address.*\n/gm, '').replace(/^\.zr-field-msg\.zr-address-ok.*\n/m, ''))).toThrow('gli stili di AddressField in bundle.css non hanno una classe loro');
+        expect(() => dividiIlCss(bundleCss.replace('/* AddressField */', '/* AddressField */\n.zr-mention-x { color: var(--ink); }').replace(/^\.zr-address.*\n/gm, '').replace(/^@media.*\.zr-address.*\n/gm, '').replace(/^\.zr-field-msg\.zr-address-ok.*\n/m, ''))).toThrow('gli stili di AddressField in bundle.css non hanno una classe loro');
         expect(() => dividiIlCss(bundleCss.replace(/^(\/\* AddressField \*\/\n)[^]*?(?=^\/\* |(?![^]))/m, '$1'))).toThrow('gli stili di AddressField in bundle.css non hanno una classe loro');
         // Revisione della PR #134, rilievo 2: un commento in mezzo agli stili di un componente non lascia il resto in zeiras.css.
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
@@ -143,13 +143,15 @@ describe('i font del pacchetto al posto di Google Fonts nel CSS generato (sprint
 // leggerebbe un telefono largo 390 px: le regole fuori da ogni `@media` e quelle dei `@media` che a quel telefono valgono,
 // nell'ordine del file; l'ultima dichiarazione vince. Diventa rosso se un riallineamento toglie l'area o la stringe.
 const LARGHEZZA_DEL_TELEFONO = 390;
-const vale = (condizione: string) => condizione.split(',').some((alternativa) => alternativa.trim().split(/\s+and\s+/).every((parte) => {
+// Dalla v5.31.0 (voce 4385, R8 della revisione della v5.5.0) lo stesso CSS si legge anche come un computer largo 1280 px col mouse.
+const vale = (condizione: string, larghezza: number, dito: boolean) => condizione.split(',').some((alternativa) => alternativa.trim().split(/\s+and\s+/).every((parte) => {
     const misura = parte.match(/^\((max|min)-width:\s*(\d+)px\)$/);
-    if (misura) return misura[1] === 'max' ? Number(misura[2]) >= LARGHEZZA_DEL_TELEFONO : Number(misura[2]) <= LARGHEZZA_DEL_TELEFONO;
-    return /^\(pointer:\s*coarse\)$/.test(parte) || /^\(any-pointer:\s*coarse\)$/.test(parte);
+    if (misura) return misura[1] === 'max' ? Number(misura[2]) >= larghezza : Number(misura[2]) <= larghezza;
+    return dito && (/^\(pointer:\s*coarse\)$/.test(parte) || /^\(any-pointer:\s*coarse\)$/.test(parte));
 }));
-/** Le dichiarazioni che un telefono largo 390 px dà a un selettore (`:where()` tolto), nell'ordine del CSS. */
-function alTocco(css: string, selettore: string): Record<string, string> {
+/** Le dichiarazioni che un telefono largo 390 px dà a un selettore (`:where()` tolto), nell'ordine del CSS; col mouse, un computer largo 1280. */
+function alTocco(css: string, selettore: string, dito = true): Record<string, string> {
+    const larghezza = dito ? LARGHEZZA_DEL_TELEFONO : 1280;
     const dichiarazioni: Record<string, string> = {};
     const leggiBlocco = (testo: string) => {
         let i = 0;
@@ -162,7 +164,7 @@ function alTocco(css: string, selettore: string): Record<string, string> {
             let profondita = 1, fine = graffa + 1;
             while (profondita > 0 && fine < testo.length) { if (testo[fine] === '{') profondita++; else if (testo[fine] === '}') profondita--; fine++; }
             const dentro = testo.slice(graffa + 1, fine - 1);
-            if (preludio.startsWith('@media')) { if (vale(preludio.slice(6).trim())) leggiBlocco(dentro); }
+            if (preludio.startsWith('@media')) { if (vale(preludio.slice(6).trim(), larghezza, dito)) leggiBlocco(dentro); }
             // Dalla v5.0.0 (voce #3538) le regole del design system stanno in `@layer zeiras`: si leggono come il telefono le legge.
             else if (preludio.startsWith('@layer')) leggiBlocco(dentro);
             else if (!preludio.startsWith('@')) {
@@ -293,18 +295,33 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299', () => {
-        expect(regole).toBe('@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }');
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299', () => {
+        expect(regole).toBe([
+            '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
+            '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
+            '@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }',
+            '@media (pointer: coarse) { .zr-table thead th { height: 46px; } }',
+            '@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }',
+        ].join(' '));
+    });
+
+    it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {
+        const area = almeno(alTocco(bundleCss, '.zr-th-sort::after').height);
+        expect(area).toBe(44);
+        expect(almeno(alTocco(regole, '.zr-table thead th').height) - area).toBe(2);
+        expect(alTocco(regole, 'div.zr-pop-head').gap).toBe('var(--space-3) var(--space-2)');
+        expect(alTocco(regole, '.zr-table thead th', false)).toStrictEqual({});
+        expect(alTocco(regole, 'div.zr-pop-head', false)).toStrictEqual({});
     });
 
     // Voce 4089 (lotto 0529 del design system, Decisione di zr-pm-a0 del 21/11): le tredici richieste dei rimedi stanno nel bundle.
     // La prova in Chromium (banco a sette modi, 0 differenze fra «tag più rimedi» e «lotto 0529 senza rimedi») è nella voce. Se
     // un riallineamento perde una delle regole, il suo caso diventa rosso: il rimedio torna in rimedi.css finché il design system
     // non la riporta.
-    const alTocco = () => bundleCss.split('\n').filter((riga) => riga.startsWith('@media (pointer: coarse) {')).join(' ');
+    const righeAlTocco = () => bundleCss.split('\n').filter((riga) => riga.startsWith('@media (pointer: coarse) {')).join(' ');
 
     it('al tocco il design system porta da sé 44 px per lo Switch, la casella di riga, l\'ordinamento e la ricerca, e 12 px fra le righe dei gruppi e fra le azioni del pannello (richieste 242, 272, 273, 298, 304, 305)', () => {
-        const tocco = alTocco();
+        const tocco = righeAlTocco();
         expect(tocco).toContain('.zr-switch { min-height: 44px; }');
         expect(tocco).toMatch(/\.zr-td-check \.zr-check::after \{[^}]*width: 44px; height: 44px;/);
         expect(tocco).toContain('.zr-table th { height: 44px; }');
@@ -312,9 +329,29 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(tocco).toContain('.zr-top .zr-search { height: 44px; }');
         expect(bundleCss).toContain('@media (pointer: coarse) and (max-width: 720px) { .zr-top .zr-search.is-open { top: var(--space-2); } }');
         expect(tocco).toContain('.zr-detail-actions { gap: var(--space-3); } .zr-detail-actions + .zr-detail-close { margin-left: 0; }');
-        // 273: la regola sta in fondo al file, sopra tutti i gap scritti prima, coi gruppi della richiesta.
-        const ultima = bundleCss.trimEnd().split('\n').at(-1) ?? '';
-        expect(ultima).toMatch(/^@media \(pointer: coarse\) \{ [^{]*\.zr-page-actions, [^{]*\.zr-detail-foot, [^{]*\.zr-dialog-foot[^{]*\{ row-gap: var\(--space-3\); \}/);
+    });
+
+    // 273, in due casi (R8 della revisione della v5.5.0, voce 4385): al tocco 12 px fra le righe dei gruppi, col mouse niente.
+    const gruppiDella273 = ['.zr-page-actions', '.zr-section-card-actions', '.zr-detail-foot', '.zr-dialog-foot', '.zr-tl-actions'];
+
+    // Dalla v5.32.0 (lotto 0546, richiesta 371) in fondo al file c'è il blocco di Segnale: la regola della 273 non è più l'ultima
+    // riga, ma nessuna riga dopo di lei nomina quei gruppi, e quindi resta sopra tutti i loro gap di prima.
+    it('al tocco i gruppi di azioni che vanno a capo hanno 12 px fra le righe, e dopo la regola nessuna riga del file nomina quei gruppi (richiesta 273)', () => {
+        const righe = bundleCss.trimEnd().split('\n');
+        const regola = righe.findIndex((riga) => /^@media \(pointer: coarse\) \{ [^{]*\.zr-page-actions, [^{]*\.zr-detail-foot, [^{]*\.zr-dialog-foot[^{]*\{ row-gap: var\(--space-3\); \}/.test(riga));
+        expect(regola).toBeGreaterThan(0);
+        for (const gruppo of gruppiDella273) {
+            expect(righe.slice(regola + 1).filter((riga) => riga.includes(gruppo)), gruppo).toStrictEqual([]);
+        }
+        for (const gruppo of gruppiDella273) {
+            expect(alTocco(bundleCss, gruppo)['row-gap'], gruppo).toBe('var(--space-3)');
+        }
+    });
+
+    it('col mouse quei gruppi restano coi loro gap: nessuna regola fuori dal tocco dà loro 12 px fra le righe (richiesta 273)', () => {
+        for (const gruppo of gruppiDella273) {
+            expect(alTocco(bundleCss, gruppo, false)['row-gap'], gruppo).toBeUndefined();
+        }
     });
 
     it('il design system porta a capo il titolo della SectionCard e il contesto del pannello (richieste 290 e 302)', () => {
@@ -396,6 +433,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     // Voce #3891 (richiesta 291; zr-pm-74 15/11, Decisione 25442). Il Toast ha lo sfondo var(--ink) e l'anello del fuoco del design
     // system su «Annulla» e sulla ✕ è var(--focus): sotto 3:1 in tutti e due i temi (WCAG 1.4.11). Dalla v5.7.0 (voce 4089, lotto
     // 0529) il design system gli dà da sé il colore del testo del Toast, var(--surface). In Chromium, la riga TT.5 di uat-cornice (--staff).
+    // Dalla v5.32.0 (lotto 0546, i colori di Segnale) var(--focus) su var(--ink) arriva a 3:1 in un tema: il caso non lo chiede più sotto.
     it('l\'anello del fuoco su «Annulla» e sulla ✕ del Toast ha nel design system il colore del testo del Toast, almeno 3:1 sullo sfondo (richiesta 291)', () => {
         expect(bundleCss).toMatch(/:where\([^)]*\.zr-toast-action, \.zr-toast-close[^)]*\):focus-visible \{ outline: \d+px solid var\(--focus\);/);
         expect(bundleCss).toMatch(/\.zr-toast \{[^}]*background: var\(--ink\);[^}]*color: var\(--surface\);/);
@@ -409,7 +447,6 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         for (const tema of temi) {
             const colore = (nome: string) => new RegExp(`--${nome}: (#[0-9a-f]{6});`).exec(tema)?.[1] ?? '';
             for (const nome of ['ink', 'focus', 'surface']) expect(colore(nome)).toMatch(/^#/);
-            expect(rapporto(luce(colore('focus')), luce(colore('ink')))).toBeLessThan(3);
             expect(rapporto(luce(colore('surface')), luce(colore('ink')))).toBeGreaterThanOrEqual(3);
         }
     });

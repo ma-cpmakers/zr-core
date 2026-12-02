@@ -4,6 +4,6 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 
   /* ---------- ColorPicker: il colore di un'opzione o di un workspace, fra i toni (richiesta 104) ---------- */
-  var COLOR_NAMES = { pine: 'Verde', citrus: 'Giallo', coral: 'Rosso', sky: 'Blu', plum: 'Viola', neutral: 'Grigio' };
+  var COLOR_NAMES = { pine: 'Verde', citrus: 'Giallo', coral: 'Rosso', sky: 'Blu', plum: 'Grigio-azzurro', tang: 'Ocra', neutral: 'Grigio' };
 
 export { COLOR_NAMES };

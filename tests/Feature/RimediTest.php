@@ -151,3 +151,23 @@ it('il README dice che dalla v5.16.0 escono anche il settimo e quelli del dito, 
         ->and($regole)->toStartWith('@media (pointer: coarse) {')->toContain('.zr-composer textarea')->not->toContain('.zr-lanes')->not->toContain('.zr-card')
         ->and(File::exists("$radice/resources/js/tocco.ts"))->toBeFalse();
 });
+
+// Voce #4385 (R1 e R4-R8 della revisione della v5.5.0, Decisione di zr-pm-a0 del 25/11; richiesta 364): dalla v5.31.0 quattro
+// rimedi nuovi, finché il design system non li porta: il contesto del DetailPanel su una riga sopra i 720 px, la testa del pannello
+// che va a capo sotto, l'intestazione della DataTable alta 46 al tocco e la testa delle notifiche a 12 px fra le righe al tocco.
+it('rimedi.css porta i quattro rimedi della v5.31.0, il README li dice, e uat-cornice li prova col dito (voce 4385)', function () {
+    $radice = dirname(__DIR__, 2);
+    $regole = trim((string) preg_replace(['/\/\*.*?\*\//s', '/\s+/'], ['', ' '], File::get("$radice/resources/css/rimedi.css")));
+
+    expect($regole)
+        ->toContain('@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }')
+        ->toContain('@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; }')
+        ->toContain('@media (pointer: coarse) { .zr-table thead th { height: 46px; } }')
+        ->toContain('@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }')
+        ->and(File::get("$radice/README.md"))
+        ->toContain('**Dalla `v5.31.0` quattro rimedi nuovi** (#4385')
+        ->toContain('(2) quattro rimedi provvisori in `rimedi.css`')
+        ->and(File::get("$radice/scripts/uat-cornice.mjs"))
+        ->toContain("'AT.10'")
+        ->toContain('--al-tocco');
+});

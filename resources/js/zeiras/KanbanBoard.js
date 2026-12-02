@@ -10,6 +10,7 @@ import { Icon } from './Icon';
 import { Button } from './Button';
 import { AvatarStack } from './AvatarStack';
 import { useId } from './AppShell';
+import { KANBAN_HEAD_LABELS } from './KANBAN_HEAD_LABELS';
 import { kanbanTexts, textOf } from './interni/kanbanTexts';
 import { KanbanCard } from './KanbanCard';
 import { useTouchDrag } from './interni/TOUCH_WAIT';
@@ -17,8 +18,12 @@ import { KanbanColumn } from './KanbanColumn';
 import { AddList } from './AddList';
 import { useEffect } from './interni/useEffect';
 import { useLabels } from './useLabels';
+import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
 
+  var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   /* ---------- KanbanBoard ---------- */
   var SAMPLE_LISTS = [
     { id: 'todo', title: 'Da fare', cards: [
@@ -69,7 +74,8 @@ import { Menu } from './Menu';
   var EDGE_SPEED = 600;
   var EDGE_STEP = 0.25;
   function KanbanBoard(p) {
-    var C = useLabels(), T = kanbanTexts(p.texts);
+    var C = useLabels(), T = kanbanTexts(p.texts), HL = useCompLabels(KANBAN_HEAD_TEXTS);
+    Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
     var votes = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; }); }); /* i voti seguono le liste che il modulo ripassa (richiesta 170) */
@@ -82,7 +88,7 @@ import { Menu } from './Menu';
     var tx = useState(''), draft = tx[0], setDraft = tx[1];
     var vw = useState('board'), view = vw[0], setView = vw[1];
     var ed = useState(null), editingId = ed[0], setEditingId = ed[1];
-    var jm = useState(false), jumpOpen = jm[0], jumpBtn = useRef(null);
+    var jm = useState(false), jumpOpen = jm[0], jumpBtn = useRef(null), mo = useState(false), moreOpen = mo[0];
     var lv = useState(''), said = lv[0], setSaid = lv[1], told = useRef({ text: '', at: 0 });
     var pd = useState({}), busy = pd[0], setBusy = pd[1], pend = useRef({});
     var ld = useState(null), lift = ld[0], setLift = ld[1], liftRef = useRef(null); /* la lista presa: { i, to, dx, rows, pid | kb } */
@@ -300,11 +306,11 @@ import { Menu } from './Menu';
       if (t) { t.focus(); if (t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     }
 
-    var views = [['board', T.board, 'board'], ['list', T.list, 'list'], ['calendar', T.calendar, 'calendar']];
+    var views = [['board', HL.board, 'board'], ['list', HL.list, 'list'], ['calendar', HL.calendar, 'calendar']];
 
     return h('div', { className: 'zr-board' },
       h('header', { className: 'zr-board-head' },
-        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': T.crumbs },
+        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': HL.crumbs },
           h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || 'Board'),
           h(Icon, { name: 'chevron', size: 14 }),
           h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder || 'Corsi 2026'),
@@ -312,16 +318,23 @@ import { Menu } from './Menu';
           h('span', { 'aria-current': 'page' }, p.title || 'Lancio corso Leadership')),
         h('div', { className: 'zr-board-titlebar' },
           h('h1', { className: 'zr-board-title' }, p.title || 'Lancio corso Leadership'),
+          /* come l'Oggetto di lavoro della linea guida 50 (richiesta 384): membri, «Condividi» secondario, il «⋯» con «Vai alla lista» e le voci del modulo,
+             il comando della vista primario; «Filtra» sta nella barra dei comandi sotto le viste */
           h('div', { className: 'zr-board-actions' },
             h(AvatarStack, { people: p.members || ['Luciano Castro', 'Giulia Bianchi', 'Marco Neri', 'Costanza Rossi'], max: 3 }),
-            h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm', 'aria-haspopup': 'menu', 'aria-expanded': jumpOpen, onClick: function () { jm[1](!jumpOpen); } }, h(Icon, { name: 'list', size: 16 }), h('span', null, T.jumpTo)),
-            h(Button, { variant: 'secondary', size: 'sm', icon: 'filter' }, T.filter),
-            h(Button, { variant: 'primary', size: 'sm', icon: 'share' }, T.share))),
+            p.onShare ? h(Button, { variant: 'secondary', size: 'sm', icon: 'share', onClick: p.onShare }, HL.share) : null,
+            h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-btn-icon', 'aria-label': HL.more, 'aria-haspopup': 'menu', 'aria-expanded': moreOpen || jumpOpen,
+              onClick: function () { if (jumpOpen) jm[1](false); else mo[1](!moreOpen); } }, h(Icon, { name: 'more', size: 16 })),
+            p.command ? h(Button, { variant: 'primary', size: 'sm', icon: p.command.icon || 'plus', onClick: p.command.onClick }, p.command.label) : null)),
         h('div', { className: 'zr-tabs', role: 'tablist' },
           views.map(function (v) {
             return h('button', { key: v[0], type: 'button', role: 'tab', 'aria-selected': view === v[0], className: cx('zr-tab', view === v[0] && 'is-active'), onClick: function () { setView(v[0]); } }, h(Icon, { name: v[2], size: 16 }), v[1]);
           }))),
-      jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: T.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
+      p.onFilter || p.commands ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, HL.filter) : null) : null,
+      moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
+        items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
+      jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
       h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving') },

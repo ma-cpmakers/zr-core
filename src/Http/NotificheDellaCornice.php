@@ -30,7 +30,8 @@ use Zeiras\Core\Segno;
  * soddisfa per intero —, e nessuno per un tipo che il registro non ha, o quando il percorso non chiede un id. Dalla `v4.16.0` passa
  * anche `esito`, com'è stata decisa la cosa (un Gate), se ha la forma di un pezzo di chiave (`esitoDi()`). Segnarle lette tutte insieme è una richiesta sola del browser, fino a un istante, non una per notifica: il backoffice ne
  * segna 5000 per chiamata, e la parte server lo richiama finché ne restano, entro due tetti. Senza un workspace nella sessione
- * risponde ConWorkspace; un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto. Se la
+ * risponde ConWorkspace; un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto: dalla `v5.30.0`
+ * ogni rotta risponde 503 `backoffice_non_risponde` (GuastoDelBackoffice), non più un 500 dal gestore del frontend. Se la
  * persona non ha ancora accettato i documenti legali in vigore il backoffice risponde 403 `accettazione_richiesta`, e le tre
  * rotte lo stesso, col codice e con `persona`, l'email di chi è nella sessione (Accettazione).
  *
@@ -135,7 +136,7 @@ final class NotificheDellaCornice
      */
     public function elenco(): JsonResponse
     {
-        return self::elencoPer(false);
+        return GuastoDelBackoffice::tieni('GET /cornice/notifiche', fn (): JsonResponse => self::elencoPer(false));
     }
 
     /**
@@ -149,7 +150,7 @@ final class NotificheDellaCornice
      */
     public function elencoDelCliente(): JsonResponse
     {
-        return self::senzaAccesso() ?? self::elencoPer(true);
+        return self::senzaAccesso() ?? GuastoDelBackoffice::tieni('GET /cornice/cliente/notifiche', fn (): JsonResponse => self::elencoPer(true));
     }
 
     /** L'elenco della cornice (`elenco()`) o di quella del cliente (`elencoDelCliente()`): cambiano il gettone e ciò che si aggiunge. */
@@ -263,7 +264,7 @@ final class NotificheDellaCornice
      */
     public function lettura(Request $richiesta, string $notifica): JsonResponse
     {
-        return self::letturaPer($richiesta, $notifica, false);
+        return GuastoDelBackoffice::tieni('PATCH /cornice/notifiche/{notifica}/lettura', fn (): JsonResponse => self::letturaPer($richiesta, $notifica, false));
     }
 
     /**
@@ -272,7 +273,7 @@ final class NotificheDellaCornice
      */
     public function letturaDelCliente(Request $richiesta, string $notifica): JsonResponse
     {
-        return self::senzaAccesso() ?? self::letturaPer($richiesta, $notifica, true);
+        return self::senzaAccesso() ?? GuastoDelBackoffice::tieni('PATCH /cornice/cliente/notifiche/{notifica}/lettura', fn (): JsonResponse => self::letturaPer($richiesta, $notifica, true));
     }
 
     private static function letturaPer(Request $richiesta, string $notifica, bool $delCliente): JsonResponse
@@ -327,7 +328,7 @@ final class NotificheDellaCornice
      */
     public function letture(Request $richiesta): JsonResponse
     {
-        return self::lettureFinoA($richiesta, false);
+        return GuastoDelBackoffice::tieni('POST /cornice/notifiche/letture', fn (): JsonResponse => self::lettureFinoA($richiesta, false));
     }
 
     /**
@@ -337,7 +338,7 @@ final class NotificheDellaCornice
      */
     public function lettureDelCliente(Request $richiesta): JsonResponse
     {
-        return self::senzaAccesso() ?? self::lettureFinoA($richiesta, true);
+        return self::senzaAccesso() ?? GuastoDelBackoffice::tieni('POST /cornice/cliente/notifiche/letture', fn (): JsonResponse => self::lettureFinoA($richiesta, true));
     }
 
     private static function lettureFinoA(Request $richiesta, bool $delCliente): JsonResponse

@@ -153,8 +153,9 @@ export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, pr
 }
 
 /**
- * La pagina senza i dati della cornice (dalla `v2.24.0`): da sola, con sopra la barra minima (`barra.tsx`, un pezzo a richiesta,
- * provvisoria). La pagina resta nello stesso posto quando la barra arriva, e se non arriva si vede da sola.
+ * La pagina senza i dati della cornice (dalla `v2.24.0`): in un `main` (dalla `v5.30.0`, #4464: senza, chi usa un lettore di schermo
+ * non aveva un punto di riferimento per la pagina), con sopra la barra minima (`barra.tsx`, un pezzo a richiesta, provvisoria). La
+ * pagina resta nello stesso posto quando la barra arriva, e se non arriva si vede da sola.
  */
 function SenzaDati({ children, ...barra }: Pick<CorniceProps, 'nav' | 'active' | 'onNavigate' | 'onLogout' | 'children'>) {
     const [Barra, mostra] = useState<typeof import('./barra').default>();
@@ -169,7 +170,9 @@ function SenzaDati({ children, ...barra }: Pick<CorniceProps, 'nav' | 'active' |
         <>
             {/* I testi che alla lingua del documento mancano sono in inglese, come nella cornice. */}
             {Barra && lingua !== undefined && <Barra h={createElement} Button={Button} Logo={Logo} t={testi(lingua)} {...barra} />}
-            {children}
+            {/* Dalla `v5.30.0` (#4464) la pagina sta in un `main` anche qui, come nella cornice intera (`main.zr-main`): da subito,
+                con la barra e senza. */}
+            <main>{children}</main>
         </>
     );
 }

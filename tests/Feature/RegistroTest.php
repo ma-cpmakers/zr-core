@@ -42,7 +42,7 @@ const CHIAVE_DI_UN_SEGNAPOSTO = 'id|[a-z][a-z_]*_id';
  * notifiche da cliente, `bookings.cliente.`, sono della Dashboard: le apre «Il mio spazio» di zr-home (#3398). Vince l'inizio più lungo,
  * che sta dopo.
  */
-const APP_DI_UN_TIPO_DI_NOTIFICA = ['com.zeiras.crm.' => 'crm', 'com.zeiras.board.' => 'pm', 'crm.' => 'crm', 'board.' => 'pm', 'bookings.' => 'bookings', 'bookings.cliente.' => 'home', 'io.' => 'home', 'flow.' => 'flow'];
+const APP_DI_UN_TIPO_DI_NOTIFICA = ['com.zeiras.crm.' => 'crm', 'com.zeiras.board.' => 'pm', 'crm.' => 'crm', 'board.' => 'pm', 'bookings.' => 'bookings', 'bookings.cliente.' => 'home', 'io.' => 'home', 'flow.' => 'flow', 'project.' => 'project'];
 
 /** @return list<string> i valori di un tipo fatto di stringhe, di index.d.ts o di un altro file: `export type Tone = 'pine' | …;` */
 function valoriDelTipo(string $tipo, string $file = 'resources/zeiras/index.d.ts'): array
@@ -62,6 +62,7 @@ function mappaDegliIndirizzi(): array
         'crm' => 'https://crm.zeiras.com',
         'bookings' => 'https://bookings.zeiras.com',
         'flow' => 'https://flow.zeiras.com',
+        'project' => 'https://project.zeiras.com',
         'reports' => 'https://report.zeiras.com',
         'automations' => 'https://auto.zeiras.com',
         'content' => 'https://ai.zeiras.com',
@@ -76,7 +77,7 @@ function mappaDegliIndirizzi(): array
  * «contenitore» che non è un sì o un no, un nome, un «contesto» che non è un elenco di chiavi minuscole e diverse, una chiave
  * che una risorsa non ha (sprint 25 · T4), dei «codici» che non danno a chiavi del suo «contesto» un elenco di codici minuscoli
  * e diversi (sprint 27 · T1); in una notifica (sprint 21 · T3), un tipo vuoto o già scritto, un tipo di
- * un'altra app, o di un'app che il controllo non conosce, un percorso che non comincia con / o che ha un carattere o un
+ * un'altra app, o di un'app che il controllo non conosce, un percorso che non è vuoto e non comincia con / o che ha un carattere o un
  * segnaposto non ammesso, una chiave che non è `tipo`, `percorso` né `altrimenti`, e in `altrimenti` un percorso scritto due
  * volte o che non si aprirebbe mai.
  *
@@ -219,7 +220,8 @@ function problemiDelRegistro(array $voci): array
 
                 return $segnaposto[1];
             };
-            if (! is_string($percorso) || preg_match($formaDiUnPercorso, $percorso) !== 1) {
+            // Dalla v5.30.0 (#4331) anche il percorso vuoto: il workspace del prodotto, `https://board.zeiras.com/w/<slug>`.
+            if (! is_string($percorso) || ($percorso !== '' && preg_match($formaDiUnPercorso, $percorso) !== 1)) {
                 $problemi[] = "$nome: il percorso «".(is_string($percorso) ? $percorso : '').'» non comincia con /, o ha un carattere o un segnaposto che non è ammesso';
             }
             if (array_key_exists('altrimenti', $notifica)) {
@@ -290,7 +292,7 @@ it('un registro di prova scritto dall\'ultimo caso di un altro file non arriva q
 it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodotti, con icone del set, toni, indirizzi della mappa e «Presto», senza nomi (T4.1, T7.3; sprint 6 · T5.2)', function () {
     $voci = registroDeiProdotti();
 
-    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'reports', 'automations', 'content'])
+    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'reports', 'automations', 'content'])
         ->and(problemiDelRegistro($voci))->toBe([])
         // Nessun nome: la Dashboard ha il testo `dashboard` delle lingue, ogni prodotto il testo col suo id. La Dashboard non ha tono.
         ->and(collect($voci)->map(fn (array $voce) => collect($voce)->keys()->sort()->values()->all())->all())->toBe([
@@ -306,14 +308,16 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['fonti', 'icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'risorse', 'tono'],
             // Voce 3569: anche Finanze ha `notifiche`, i due avvisi.
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'tono'],
+            // Voce 4626: e Project, con la menzione in un commento del piano.
+            ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'tono'],
             ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
-            'home' => 'grid', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'reports' => 'chart',
+            'home' => 'grid', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'reports' => 'chart',
             'automations' => 'bolt', 'content' => 'sparkle',
         ])
         ->and(array_column($voci, 'tono', 'id'))->toBe([
-            'pm' => 'pine', 'crm' => 'sky', 'bookings' => 'sky', 'flow' => 'pine', 'reports' => 'citrus', 'automations' => 'plum', 'content' => 'coral',
+            'pm' => 'pine', 'crm' => 'sky', 'bookings' => 'sky', 'flow' => 'pine', 'project' => 'tang', 'reports' => 'citrus', 'automations' => 'plum', 'content' => 'coral',
         ])
         // «Presto» come nell'anteprima dell'AppShell: provvisorio, finché non si sa quali prodotti sono disponibili.
         ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['reports', 'automations', 'content'])
@@ -428,7 +432,7 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
     $voci[2]['nome'] = 'CRM';
     $voci[3]['icona'] = 'calendar-days';
     $voci[3]['indirizzo'] = 'https://cal.zeiras.com';
-    unset($voci[5]['presto']);
+    unset($voci[6]['presto']);
     $voci[1]['risorse'][] = ['tipo' => 'board.board', 'icona' => 'card', 'percorso' => '/b', 'contenitore' => 'sì', 'nome' => 'Board'];
     $voci[1]['risorse'][] = ['tipo' => ' ', 'icona' => 'board', 'percorso' => '/b/{id}/c/{id}', 'contenitore' => false];
     // Un percorso senza `{id}`, o senza la barra davanti, non è il percorso vuoto: resta un problema.
@@ -466,18 +470,18 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
 });
 
 // Sprint 26 · T8 (voce #1792): dal 12/10/2026 il backoffice dà il CRM `disponibile` a ogni workspace, e nel registro non è più in
-// arrivo. In arrivo restano Bookings e i tre «Presto»; `presto` non cambia per nessuno. Voce #3567: dal deploy della #3550 il
+// arrivo. In arrivo restano Bookings, Project (voce #4579: dalla v5.32.0, non più «Presto» dal 4/12, zr-pm-a6 30/11) e i tre «Presto»; `presto` non cambia per gli altri. Voce #3567: dal deploy della #3550 il
 // backoffice dà anche Finanze `disponibile` a ogni workspace, e nemmeno lei è più in arrivo.
-it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una sessione: Bookings e i tre «Presto» sì, Dashboard, Project Management, CRM e Finanze no; «Presto» resta dei tre (sprint 16 · T7.1; sprint 26 · T8.1; voce #3567)', function () {
+it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una sessione: Bookings, Project e i tre «Presto» sì, Dashboard, Project Management, CRM e Finanze no; «Presto» resta dei tre (sprint 16 · T7.1; sprint 26 · T8.1; voce #3567)', function () {
     $voci = registroDeiProdotti();
 
     expect(array_column($voci, 'in_arrivo', 'id'))->toBe([
-        'home' => false, 'pm' => false, 'crm' => false, 'bookings' => true, 'flow' => false, 'reports' => true, 'automations' => true, 'content' => true,
+        'home' => false, 'pm' => false, 'crm' => false, 'bookings' => true, 'flow' => false, 'project' => true, 'reports' => true, 'automations' => true, 'content' => true,
     ])
         // «Presto» non cambia: con `crm` o `bookings` «Presto» la cornice chiuderebbe la voce in ogni workspace, anche dove il
         // backoffice dà il modulo. Non è la leva per le pagine senza sessione.
         ->and(array_column($voci, 'presto', 'id'))->toBe([
-            'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'reports' => true, 'automations' => true, 'content' => true,
+            'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'reports' => true, 'automations' => true, 'content' => true,
         ])
         ->and(problemiDelRegistro($voci))->toBe([]);
 });
@@ -487,13 +491,13 @@ it('il controllo trova la Dashboard in arrivo, una voce senza «in arrivo», una
     $voci[0]['in_arrivo'] = true;
     unset($voci[2]['in_arrivo']);
     $voci[3]['in_arrivo'] = 'sì';
-    $voci[5]['in_arrivo'] = false;
+    $voci[6]['in_arrivo'] = false;
     // Un prodotto in arrivo che non è «Presto» va bene (Bookings), e uno che non è né l'uno né l'altro anche (il CRM).
-    $voci[6]['presto'] = false;
     $voci[7]['presto'] = false;
-    $voci[7]['in_arrivo'] = false;
+    $voci[8]['presto'] = false;
+    $voci[8]['in_arrivo'] = false;
 
-    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'reports', 'automations', 'content'])
+    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'reports', 'automations', 'content'])
         ->and(problemiDelRegistro($voci))->toEqualCanonicalizing([
             'home: la Dashboard non è mai in arrivo',
             'crm: «in arrivo» non è un sì o un no',
@@ -530,17 +534,20 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
 
     expect(array_filter($file, fn (array $voce): bool => array_key_exists('notifiche', $voce)))->toBe([])
         // v3.6.1: per prima la Dashboard, con l'invito accettato.
-        // Voce #3569: e Finanze, coi due avvisi.
-        ->and(array_keys($righe))->toBe(['home', 'pm', 'crm', 'bookings', 'flow'])
+        // Voce #3569: e Finanze, coi due avvisi. Voce #4626: e Project, con la menzione in un commento del piano.
+        ->and(array_keys($righe))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project'])
         ->and(array_map(fn (array $voce) => $voce['notifiche'] ?? null, Registro::voci()))->toBe(array_map(fn (array $voce) => $righe[$voce['id']] ?? null, $file))
         // Dalla v3.2.2 ventotto: in più la richiesta sul preventivo; dalla v3.6.1 trentuno: le due scadenze di una scheda e il
-        // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso.
-        ->and(count($righe['pm']) + count($righe['crm']))->toBe(32)
+        // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso; dalla v5.30.0 trentatré: le schede senza assegnatario.
+        ->and(count($righe['pm']) + count($righe['crm']))->toBe(33)
         // Sprint 116 · T2.2: con l'invito accettato le quattro da cliente di Bookings, che aprono «Il mio spazio».
-        ->and(count($righe['home']))->toBe(5)
+        // Voce #4630: e i codici sbagliati per un invito, che si aprono come l'invito accettato.
+        ->and(count($righe['home']))->toBe(6)
         // Sprint 74 · T1.3: e le tre di Bookings.
         ->and(count($righe['bookings']))->toBe(3)
-        ->and($righe['flow'])->toBe(array_map(fn (string $fine) => ['tipo' => "flow.avviso.$fine", 'percorso' => '/avvisi/{avviso_id}', 'altrimenti' => ['/avvisi']], ['saldo_non_basta', 'addebito_non_arrivato']));
+        ->and($righe['flow'])->toBe(array_map(fn (string $fine) => ['tipo' => "flow.avviso.$fine", 'percorso' => '/avvisi/{avviso_id}', 'altrimenti' => ['/avvisi']], ['saldo_non_basta', 'addebito_non_arrivato']))
+        // Voce #4626 (zr-project-29, 01/12): la menzione apre la voce nel piano del progetto; il commento non ha un indirizzo suo.
+        ->and($righe['project'])->toBe([['tipo' => 'project.commento.menzione', 'percorso' => '/progetti/{progetto_id}/wbs?riga={id}']]);
 });
 
 // Sprint 74 · T1.3 (voce #2548). Le tre notifiche di Bookings — un ospite ha prenotato, spostato o annullato — aprono il pannello
@@ -567,12 +574,12 @@ it('nel registro le quattro notifiche da cliente di Bookings stanno nella voce d
     expect(problemiDelRegistro($voci))->toBe([])
         ->and($voci[0]['id'])->toBe('home')
         ->and($voci[0]['indirizzo'])->toBe('https://app.zeiras.com')
-        ->and($voci[0]['notifiche'] ?? null)->toBe([['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'], ...$daCliente])
+        ->and($voci[0]['notifiche'] ?? null)->toBe([['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'], ['tipo' => 'io.invito.codici_sbagliati', 'percorso' => '/impostazioni/membri'], ...$daCliente])
         ->and(array_filter(array_column($voci[3]['notifiche'] ?? [], 'tipo'), fn (string $tipo) => str_contains($tipo, '.cliente.')))->toBe([]);
 });
 
 it('il tipo `IdDiProdotto` di registro.ts elenca i prodotti del registro: tsc chiede all\'inglese il nome di ognuno (T7.1)', function () {
-    expect(idDeiProdotti())->toBe(['pm', 'crm', 'bookings', 'flow', 'reports', 'automations', 'content'])
+    expect(idDeiProdotti())->toBe(['pm', 'crm', 'bookings', 'flow', 'project', 'reports', 'automations', 'content'])
         ->and(valoriDelTipo('IdDiProdotto', 'resources/js/registro.ts'))->toEqualCanonicalizing(idDeiProdotti());
 });
 
@@ -666,7 +673,7 @@ it('nel registro le notifiche del CRM che aprono la loro risorsa sono ventiquatt
             ['tipo' => 'crm.preventivo.richiesta', 'percorso' => '/preventivi/{id}'],
         ])
         // Sprint 24 · T3: anche Project Management ha le sue, tre, col loro caso qui sotto; quelle del CRM erano venti dalla `v2.7.0`, ventuno dalla v2.25.3, ventitré dalla v3.0.0, ventiquattro dalla v3.2.2.
-        ->and(array_keys(array_filter(array_column($voci, 'notifiche', 'id'))))->toBe(['home', 'pm', 'crm', 'bookings', 'flow'])
+        ->and(array_keys(array_filter(array_column($voci, 'notifiche', 'id'))))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project'])
         // I nomi del backoffice non entrano in un indirizzo, e l'id di un'attività nemmeno.
         ->and(preg_match('~/(trattative|attivita|organizzazioni|persone)\\b|/da-fare/~', (string) json_encode($voci[2]['notifiche'], JSON_UNESCAPED_SLASHES)))->toBe(0);
 });
@@ -694,6 +701,8 @@ it('nel registro le notifiche di Project Management che aprono la loro risorsa s
             // v4.12.0 (#2791, zr-board-6b): il Gate deciso apre il Gate, che è una scheda.
             ['tipo' => 'board.gate.deciso', 'percorso' => '/c/{id}'],
             ['tipo' => 'board.todo.promemoria', 'percorso' => '/todo?todo={id}'],
+            // v5.30.0 (#4331, zr-home-9c): le schede senza assegnatario aprono la Board del workspace, col percorso vuoto.
+            ['tipo' => 'board.schede.senza_assegnatario', 'percorso' => ''],
         ])
         ->and($voci[0]['notifiche'][0] ?? null)->toBe(['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'])
         ->and($voci[1]['indirizzo'])->toBe('https://board.zeiras.com')
@@ -801,6 +810,7 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         ['tipo' => 'com.zeiras.board.uat.board', 'percorso' => '/b/{id}/impostazioni'],
         // Il percorso.
         ['tipo' => 'com.zeiras.board.uat.senza-barra', 'percorso' => 'b/{id}'],
+        // Dalla v5.30.0 (#4331) il percorso vuoto è ammesso: il workspace del prodotto. Qui non dà problemi.
         ['tipo' => 'com.zeiras.board.uat.vuoto', 'percorso' => ''],
         ['tipo' => 'com.zeiras.board.uat.senza-percorso'],
         ['tipo' => 'com.zeiras.board.uat.nome', 'percorso' => '/b/{nome}'],
@@ -833,7 +843,6 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         'pm, notifica ?: il tipo è vuoto',
         'pm, notifica com.zeiras.board.uat.board: il tipo è già di pm',
         $sbagliato('senza-barra', 'b/{id}'),
-        $sbagliato('vuoto', ''),
         $sbagliato('senza-percorso', ''),
         $sbagliato('nome', '/b/{nome}'),
         $sbagliato('maiuscola', '/b/{Board_id}'),

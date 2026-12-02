@@ -1,6 +1,7 @@
 {
     "home": [
         { "tipo": "io.invito.accettato", "percorso": "/impostazioni/membri" },
+        { "tipo": "io.invito.codici_sbagliati", "percorso": "/impostazioni/membri" },
         { "tipo": "bookings.cliente.prenotazione.confermata", "percorso": "/spazio/prenotazioni/{id}" },
         { "tipo": "bookings.cliente.prenotazione.spostata", "percorso": "/spazio/prenotazioni/{id}" },
         { "tipo": "bookings.cliente.prenotazione.annullata", "percorso": "/spazio/prenotazioni/{id}" },
@@ -14,7 +15,8 @@
         { "tipo": "board.scheda.scade_domani", "percorso": "/c/{id}" },
         { "tipo": "board.scheda.scade_oggi", "percorso": "/c/{id}" },
         { "tipo": "board.gate.deciso", "percorso": "/c/{id}" },
-        { "tipo": "board.todo.promemoria", "percorso": "/todo?todo={id}" }
+        { "tipo": "board.todo.promemoria", "percorso": "/todo?todo={id}" },
+        { "tipo": "board.schede.senza_assegnatario", "percorso": "" }
     ],
     "crm": [
         { "tipo": "com.zeiras.crm.persona.creata", "percorso": "/contatti/{id}" },
@@ -50,5 +52,8 @@
     "flow": [
         { "tipo": "flow.avviso.saldo_non_basta", "percorso": "/avvisi/{avviso_id}", "altrimenti": ["/avvisi"] },
         { "tipo": "flow.avviso.addebito_non_arrivato", "percorso": "/avvisi/{avviso_id}", "altrimenti": ["/avvisi"] }
+    ],
+    "project": [
+        { "tipo": "project.commento.menzione", "percorso": "/progetti/{progetto_id}/wbs?riga={id}" }
     ]
 }

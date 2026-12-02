@@ -109,7 +109,15 @@ it('famiglie, pesi e assi che l\'`@import` del bundle chiedeva a Google ci sono 
                 ->and($regola['font-display'] ?? null)->toBe('swap')
                 ->and($regola['font-style'] ?? null)->toBe('normal');
         }
-        // `opsz` non è un descrittore di `@font-face`: lo porta il file, che è uno solo per sottoinsieme anche lì.
-        expect(explode(',', $assi))->each->toBeIn(['opsz', 'wght']);
+        // `opsz` non è un descrittore di `@font-face`: lo porta il file, che è uno solo per sottoinsieme anche lì. La larghezza sì
+        // (`font-stretch`): dalla v5.32.0 (lotto 0546, richiesta 371) Bricolage Grotesque ha l'asse `wdth`, e senza il descrittore
+        // il browser non usa la larghezza 94 dei titoli.
+        $nomiDegliAssi = explode(',', $assi);
+        expect($nomiDegliAssi)->each->toBeIn(['opsz', 'wdth', 'wght']);
+        $larghezza = array_search('wdth', $nomiDegliAssi, true);
+        $stretch = $larghezza === false ? '100%' : implode(' ', array_map(fn (string $n): string => "$n%", explode('..', $pesi[$larghezza])));
+        foreach ($sue as $regola) {
+            expect($regola['font-stretch'] ?? null)->toBe($stretch);
+        }
     }
 });

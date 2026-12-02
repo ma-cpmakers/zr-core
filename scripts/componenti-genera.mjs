@@ -165,7 +165,7 @@ const GENERATO_DAL_CSS = (cheCosa) => `/* Generato da scripts/componenti.mjs: no
 // generati la riga dell'`@import` di Google diventa quella di font.css, che sta nella stessa cartella. Il bundle che chiede a
 // Google altri font (un'altra famiglia, un altro peso, un secondo `@import`, un file da fonts.gstatic.com) ferma lo script:
 // resources/fonts e font.css vanno riallineati prima. Un bundle senza Google prende i font del pacchetto in testa.
-const IMPORT_DEI_FONT = "@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap');";
+const IMPORT_DEI_FONT = "@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Instrument+Sans:wght@400..700&display=swap');";
 const FONT_DEL_PACCHETTO = "@import './font.css';";
 
 /** Il CSS del bundle coi font del pacchetto: la riga dell'`@import` di Google sostituita da quella di font.css. */

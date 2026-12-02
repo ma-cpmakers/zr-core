@@ -41,6 +41,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-label-coral { background: var(--coral-soft); color: var(--coral); }
 .zr-label-sky { background: var(--sky-soft); color: var(--sky); }
 .zr-label-plum { background: var(--plum-soft); color: var(--plum); }
+.zr-label-tang { background: var(--tang-soft); color: var(--tang-text); } /* il tono di Project (richiesta 378): il testo e l'icona col tang-text, 5,79:1 sul soft (richiesta 385) */
 /* Label variant="type": il tipo di una cosa, a contorno, col puntino del tono (richiesta 154) */
 .zr-label.is-wrap { white-space: normal; height: auto; min-height: 22px; max-width: 100%; padding-top: 3px; padding-bottom: 3px; border-radius: var(--radius-md); box-sizing: border-box; } /* una frase lunga va a capo (richiesta 161) */
 .zr-label.has-remove { gap: var(--space-1); padding-right: 2px; }
@@ -52,7 +53,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 @media (pointer: coarse) { .zr-label-add { position: relative; } .zr-label-x::after, .zr-label-add::after { content: ''; position: absolute; top: 50%; height: 22px; transform: translateY(-50%); } .zr-label-x::after { right: -2px; width: 44px; } .zr-label-add::after { left: 50%; width: max(100%, 44px); height: 100%; transform: translate(-50%, -50%); } } /* al tocco l'area si allarga solo di lato: alta come la pillola, su più righe non copre quella sopra; la «×» si allarga verso il testo, non sull'etichetta dopo */
 .zr-label.zr-label-type { gap: var(--space-1-5); box-sizing: border-box; background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); color: var(--ink); }
 .zr-label-dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--ink-muted); }
-.zr-label-dot.is-pine { background: var(--pine); } .zr-label-dot.is-citrus { background: var(--citrus); } .zr-label-dot.is-coral { background: var(--coral); } .zr-label-dot.is-sky { background: var(--sky); } .zr-label-dot.is-plum { background: var(--plum); }
+.zr-label-dot.is-pine { background: var(--pine); } .zr-label-dot.is-citrus { background: var(--citrus); } .zr-label-dot.is-coral { background: var(--coral); } .zr-label-dot.is-sky { background: var(--sky); } .zr-label-dot.is-plum { background: var(--plum); } .zr-label-dot.is-tang { background: var(--tang); }
 
 /* Avatar */
 .zr-avatar { display: inline-grid; place-items: center; border-radius: var(--radius-pill); font-weight: 700; letter-spacing: .02em; box-shadow: 0 0 0 var(--border-ring, 2px) var(--surface-raised); flex: none; }
@@ -110,7 +111,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-search kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 1px var(--space-1-5); border-radius: var(--radius-sm); border: 1px solid var(--line); color: var(--ink-muted); background: var(--surface-raised); }
 .zr-top-actions { display: flex; align-items: center; gap: var(--space-2); }
 .zr-top.no-search .zr-top-actions { margin-left: auto; } /* senza la ricerca le azioni restano a destra (richiesta 201) */
-.zr-main { --zr-main-body-pt: var(--space-6); overflow: auto; padding: var(--space-6); padding-top: var(--zr-main-body-pt); min-width: 0; } /* senza percorso l'area che scorre è .zr-main: anche qui il padding sopra è --zr-main-body-pt (richiesta 292) */
+.zr-main { --zr-main-body-pt: var(--space-6); position: relative; overflow: auto; padding: var(--space-6); padding-top: var(--zr-main-body-pt); min-width: 0; } /* senza percorso l'area che scorre è .zr-main: anche qui il padding sopra è --zr-main-body-pt (richiesta 292) */
 .zr-main.is-flush { --zr-main-body-pt: 0px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 
 .zr-bubble-zone { position: fixed; top: 0; left: 0; width: 0; height: 0; } /* la zona del fumetto degli assistenti (306): fuori dalla griglia della cornice, resta per l'annuncio */
@@ -204,6 +205,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
+.zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-add[aria-disabled="true"] { opacity: .5; cursor: not-allowed; } .zr-col-add[aria-disabled="true"]:hover { background: transparent; color: var(--ink-muted); } /* la lista piena col limite che blocca (richiesta 227) */
@@ -232,6 +234,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-cover-coral { background: var(--coral); }
 .zr-cover-sky { background: var(--sky); }
 .zr-cover-plum { background: var(--plum); }
+.zr-cover-tang { background: var(--tang); }
 .zr-card-labels { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .zr-card-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); }
 .zr-card-num { color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* «#12» davanti al titolo (richiesta 209) */
@@ -396,6 +399,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-lang ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .zr-lang a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-muted); text-decoration: none; }
 .zr-lang a:hover { color: var(--ink); text-decoration: underline; }
+@media (pointer: coarse) { .zr-link { position: relative; } .zr-link::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } } /* un collegamento nel testo o in una riga si prende su 44×44 al tocco senza cambiare l'aspetto né l'altezza della riga: l'area è un ::after, come la 150 dei pulsanti; col mouse niente (richiesta 248) */
 .zr-lang a.is-current { color: var(--ink); font-weight: 600; }
 .zr-lang a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .zr-lang.is-compact { gap: var(--space-1); margin-right: var(--space-2); }
@@ -505,7 +509,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-seg-item { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
 .zr-seg.is-sm .zr-seg-item { height: 26px; font-size: 13px; padding: 0 var(--space-2-5); }
 .zr-seg-item:hover { color: var(--ink); }
-.zr-seg-item.is-active { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-card); }
+.zr-seg-item.is-active { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-card); } /* il segmento scelto ha un filo --line-strong: 3,41:1 sul suo fondo e 3,03:1 sulla fila in chiaro, 4,61:1 e 4,31:1 in scuro, contro 1,13:1 e 1,07:1 del solo fondo (richiesta 355, WCAG 1.4.11); coi colori forzati il contorno della 288 */
 .zr-seg-count { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
 .zr-seg.is-underline { background: none; padding: 0; gap: var(--space-4); border-radius: 0; }
 .zr-seg.is-underline .zr-seg-item { height: 40px; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; }
@@ -565,8 +569,8 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-color { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
 .zr-color input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
 .zr-color-dot { box-sizing: border-box; display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); border: 1px solid transparent; }
-.zr-color-dot.is-pine { color: var(--on-pine); } .zr-color-dot.is-citrus { color: var(--on-citrus); } .zr-color-dot.is-coral { color: var(--on-coral); } .zr-color-dot:is(.is-sky, .is-plum, .is-neutral) { color: var(--surface-raised); } .zr-color-dot.is-none, .zr-card-color-picker .zr-color-dot { color: var(--ink); } /* la spunta del colore scelto, leggibile su ogni tono in chiaro e in scuro; coi colori forzati prende il colore del testo (richiesta 266) */
-.zr-color-dot.is-pine { background: var(--pine); } .zr-color-dot.is-citrus { background: var(--citrus); } .zr-color-dot.is-coral { background: var(--coral); } .zr-color-dot.is-sky { background: var(--sky); } .zr-color-dot.is-plum { background: var(--plum); } .zr-color-dot.is-neutral { background: var(--ink-muted); }
+.zr-color-dot.is-pine { color: var(--on-pine); } .zr-color-dot.is-citrus { color: var(--on-citrus); } .zr-color-dot.is-coral { color: var(--on-coral); } .zr-color-dot:is(.is-sky, .is-plum, .is-tang, .is-neutral) { color: var(--surface-raised); } .zr-color-dot.is-none, .zr-card-color-picker .zr-color-dot { color: var(--ink); } /* la spunta del colore scelto, leggibile su ogni tono in chiaro e in scuro; coi colori forzati prende il colore del testo (richiesta 266) */
+.zr-color-dot.is-pine { background: var(--pine); } .zr-color-dot.is-citrus { background: var(--citrus); } .zr-color-dot.is-coral { background: var(--coral); } .zr-color-dot.is-sky { background: var(--sky); } .zr-color-dot.is-plum { background: var(--plum); } .zr-color-dot.is-tang { background: var(--tang); } .zr-color-dot.is-neutral { background: var(--ink-muted); }
 .zr-color-dot.is-none { border: var(--border-strong) dashed var(--line-strong); }
 .zr-color-dot.is-card-rose { background: var(--card-rose); } .zr-color-dot.is-card-peach { background: var(--card-peach); } .zr-color-dot.is-card-sand { background: var(--card-sand); } .zr-color-dot.is-card-lemon { background: var(--card-lemon); } .zr-color-dot.is-card-lime { background: var(--card-lime); } .zr-color-dot.is-card-mint { background: var(--card-mint); } .zr-color-dot.is-card-sage { background: var(--card-sage); } .zr-color-dot.is-card-aqua { background: var(--card-aqua); } .zr-color-dot.is-card-azure { background: var(--card-azure); } .zr-color-dot.is-card-lavender { background: var(--card-lavender); } .zr-color-dot.is-card-lilac { background: var(--card-lilac); } .zr-color-dot.is-card-stone { background: var(--card-stone); }
 .zr-card-color-picker .zr-color-dot:not(.is-none) { border-color: var(--line-strong); } @media (forced-colors: active) { .zr-card-color-picker .zr-color-dot:not(.is-none) { forced-color-adjust: none; } } /* coi colori forzati i 12 campioni restano diversi (revisione del lotto 0528, R5) */ /* i colori chiari sul fondo chiaro: il bordo dice dov'è il campione (richiesta 297) */
@@ -620,6 +624,7 @@ select.zr-inline-edit-field { appearance: none; padding-right: calc(var(--space-
 .zr-inline-edit-status:empty { display: none; }
 .zr-inline-edit-status.is-saved { color: var(--success); }
 @media (pointer: coarse) { .zr-inline-edit-view { min-height: 44px; } }
+@media (pointer: coarse) { .zr-inline-edit-view { margin-block: 0; min-width: 44px; } .zr-inline-edit { min-width: min(44px, 100%); } } /* al tocco il valore si prende su 44×44: niente margini negativi sopra e sotto (con un campo subito sotto restava 36) e largo almeno 44 anche corto, senza coprire quello accanto (richiesta 353) */
 /* Calendar (140) */
 .zr-cal { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; color: var(--ink); }
 .zr-cal.is-picker { width: max-content; max-width: 100%; }
@@ -651,6 +656,7 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-cal-ev-coral { border-left-color: var(--coral); background: var(--coral-soft); }
 .zr-cal-ev-sky { border-left-color: var(--sky); background: var(--sky-soft); }
 .zr-cal-ev-plum { border-left-color: var(--plum); background: var(--plum-soft); }
+.zr-cal-ev-tang { border-left-color: var(--tang); background: var(--tang-soft); }
 .zr-cal-ev-neutral { border-left-color: var(--line-strong); background: var(--surface-sunken); }
 .zr-cal-more { border-left: 0; background: transparent; color: var(--ink-muted); font-weight: 600; }
 .zr-cal-more:hover { color: var(--ink); }
@@ -718,7 +724,7 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
   .zr-cal.is-month .zr-cal-cell { height: 56px; }
   .zr-cal.is-month .zr-cal-evs { flex-direction: row; flex-wrap: wrap; gap: 2px; }
   .zr-cal.is-month .zr-cal-ev, .zr-cal.is-month .zr-cal-more { width: 6px; height: 6px; padding: 0; border: 0; border-radius: var(--radius-pill); font-size: 0; background: var(--pine); }
-  .zr-cal.is-month .zr-cal-ev-citrus { background: var(--citrus); } .zr-cal.is-month .zr-cal-ev-coral { background: var(--coral); } .zr-cal.is-month .zr-cal-ev-sky { background: var(--sky); } .zr-cal.is-month .zr-cal-ev-plum { background: var(--plum); } .zr-cal.is-month .zr-cal-ev-neutral { background: var(--line-strong); }
+  .zr-cal.is-month .zr-cal-ev-citrus { background: var(--citrus); } .zr-cal.is-month .zr-cal-ev-coral { background: var(--coral); } .zr-cal.is-month .zr-cal-ev-sky { background: var(--sky); } .zr-cal.is-month .zr-cal-ev-plum { background: var(--plum); } .zr-cal.is-month .zr-cal-ev-tang { background: var(--tang); } .zr-cal.is-month .zr-cal-ev-neutral { background: var(--line-strong); }
   .zr-cal.is-month .zr-cal-more { background: var(--ink-muted); }
 }
 /* AgendaGrid: la griglia di un'agenda con le ore (richiesta 202) */
@@ -751,12 +757,14 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-agenda-soft.zr-agenda-tone-coral { border-color: var(--coral); background: var(--coral-soft); }
 .zr-agenda-soft.zr-agenda-tone-sky { border-color: var(--sky); background: var(--sky-soft); }
 .zr-agenda-soft.zr-agenda-tone-plum { border-color: var(--plum); background: var(--plum-soft); }
+.zr-agenda-soft.zr-agenda-tone-tang { border-color: var(--tang); background: var(--tang-soft); }
 .zr-agenda-soft.zr-agenda-tone-neutral { border-color: var(--line-strong); background: var(--surface-sunken); }
 .zr-agenda-outline { background: var(--surface-raised); color: var(--pine); }
 .zr-agenda-outline.zr-agenda-tone-citrus { border-color: var(--citrus); color: var(--citrus-ink); }
 .zr-agenda-outline.zr-agenda-tone-coral { border-color: var(--coral); color: var(--coral); }
 .zr-agenda-outline.zr-agenda-tone-sky { border-color: var(--sky); color: var(--ink); }
 .zr-agenda-outline.zr-agenda-tone-plum { border-color: var(--plum); color: var(--ink); }
+.zr-agenda-outline.zr-agenda-tone-tang { border-color: var(--tang); color: var(--ink); }
 .zr-agenda-outline.zr-agenda-tone-neutral { border-color: var(--line-strong); color: var(--ink); }
 .zr-agenda-solid { background: var(--pine); color: var(--on-pine); }
 .zr-agenda-solid.zr-agenda-tone-citrus { border-color: var(--citrus); background: var(--citrus); color: var(--on-citrus); }
@@ -775,17 +783,19 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-alert-warning { background: var(--warning-soft); } .zr-alert-warning > .zr-icon { color: var(--warning); }
 .zr-alert-danger { background: var(--danger-soft); } .zr-alert-danger > .zr-icon { color: var(--danger); }
 .zr-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 280px; max-width: 420px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-overlay); font-size: 14px; line-height: 20px; }
+.zr-toast { flex-wrap: wrap; min-width: min(280px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); } .zr-toast-close { margin-left: auto; } /* stretto o col testo grande azione e × vanno sotto il testo, senza scorrere di lato (richiesta 351) */
 .zr-toast-text { flex: 1; }
 .zr-toast-action { border: 0; background: none; font: inherit; font-weight: 700; color: var(--surface); text-decoration: underline; cursor: pointer; }
 .zr-toast-action[aria-disabled="true"] { opacity: .7; cursor: progress; } /* l'azione in corso (actionBusy) non si riattiva (richiesta 269) */
-.zr-toast :is(.zr-toast-action, .zr-toast-close):focus-visible { outline-color: var(--surface); } /* sul fondo ink del Toast l'anello del fuoco ha il colore del testo: 15,47:1 chiaro e 16,46:1 scuro, contro 2,82:1 e 1,88:1 di --focus (richiesta 291) */
+.zr-toast :is(.zr-toast-action, .zr-toast-close):focus-visible { outline-color: var(--surface); } /* sul fondo ink del Toast l'anello del fuoco ha il colore del testo: 17,35:1 chiaro e 16,46:1 scuro, contro 3,06:1 e 1,88:1 di --focus (richiesta 291) */
 @media (pointer: coarse) { .zr-toast-action, .zr-toast-close { position: relative; } .zr-toast-action::after, .zr-toast-close::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } } /* al tocco «×» e azione si prendono su 44 px, l'avviso non cresce (richiesta 10) */
 .zr-toast-close { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--surface); cursor: pointer; }
 .zr-scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--space-4); background: var(--scrim); }
 .zr-scrim.is-inline { position: absolute; }
 .zr-dialog { width: min(var(--dialog-width), 100%); max-height: calc(100% - 32px); display: flex; flex-direction: column; background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); overflow: hidden; }
 .zr-dialog.is-lg { width: min(760px, 100%); }
-.zr-dialog:focus { outline: none; } /* il dialogo prende il fuoco su di sé solo quando non ha niente da premere (richiesta 4) */
+.zr-dialog:focus { outline: none; } .zr-dialog:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* il dialogo prende il fuoco su di sé quando non ha niente da premere (richiesta 4) o quando si chiude il suo Toast: dopo la tastiera l'anello si vede (revisione del lotto 0545, M2) */
+.zr-dialog-toasts { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); background: var(--surface); } .zr-dialog-toasts:not(:empty) { padding: var(--space-3) var(--space-4); } .zr-dialog-toasts .zr-toast { box-sizing: border-box; min-width: min(308px, 100%); max-width: min(448px, 100%); } .zr-dialog-body + .zr-dialog-toasts:not(:empty) { border-top: 1px solid var(--line); } /* nel dialogo il Toast non esce dalla sua fascia (size sm a 320 px); senza piede la fascia ha il filo del piede (N6) */ /* i Toast del dialogo aperto stanno nel dialogo (nel giro del Tab e nel modale), in fondo, sotto il piede e al centro: non coprono i pulsanti, il dialogo cresce della loro altezza (richiesta 356; revisione del lotto 0545, R2) */
 .zr-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; }
 .zr-dialog-head h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-dialog-desc { margin: var(--space-1) var(--space-5) 0; color: var(--ink-muted); font-size: 14px; }
@@ -857,6 +867,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-th-sort .zr-icon { opacity: .5; }
 .zr-th-sort.is-active { color: var(--ink); } .zr-th-sort.is-active .zr-icon { opacity: 1; }
 .zr-bulk { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--pine-soft); color: var(--ink); font-size: 14px; }
+.zr-bulk { flex-wrap: wrap; row-gap: var(--space-1); } @media (pointer: coarse) { .zr-bulk { row-gap: var(--space-3); } } /* stretta o col testo grande la barra della selezione va a capo invece di uscire dalla tabella (richiesta 352) */
 .zr-bulk strong { margin-right: var(--space-2); }
 .zr-pager { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-muted); }
 .zr-pager > div { display: flex; gap: var(--space-1); }
@@ -1229,6 +1240,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-scrim.is-compact { padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); place-items: center; }
   .zr-dialog.is-sm { height: auto; max-height: 100%; border-radius: var(--radius-lg); padding-top: 0; }
   .zr-dialog.is-sm .zr-dialog-foot { padding-bottom: var(--space-4); }
+  .zr-dialog:has(> .zr-dialog-toasts:not(:empty)) > .zr-dialog-foot { padding-bottom: var(--space-4); } .zr-dialog:not(.is-sm) > .zr-dialog-toasts:not(:empty) { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); } /* con un Toast il margine di sicurezza in fondo va sotto il Toast (R2) */
   .zr-menu { max-height: calc(100dvh - 24px); overflow-y: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .zr-side { transition: none; } }
@@ -1246,6 +1258,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-table.is-sticky-first .zr-td-first, .zr-table.is-sticky-first .zr-td-check { position: static; background: none; }
   .zr-table.is-sticky-first .zr-td-check { min-width: 0; } /* nelle schede lo stesso rientro con e senza stickyFirst */
 }
+@media (pointer: coarse) and (max-width: 720px) { .zr-table td.zr-td-check .zr-check::after { left: auto; right: calc(1px - var(--space-3)); transform: translateY(-50%); } .zr-table tr.is-clickable > td:not(.zr-td-check):active { -webkit-tap-highlight-color: transparent; } } /* nelle schede la cella della casella è larga quanto la casella (18 px): l'area da 44×44 della 272 non si centra, finisce 1 px prima del nome (nel margine) e va a sinistra nel padding della riga, e le celle di una riga che si apre hanno una regola :active (senza effetto visibile), che per Chromium le fa bersagli del tocco: senza, il browser sposta sulla casella un tocco fino a 10 px dalla sua area (touch adjustment), e il tocco sul nome spunta la riga invece di aprirla (richiesta 357) */
 
 /* ---------- AppShell: workspace, ricerca, notifiche, profilo, percorso ---------- */
 .zr-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -1282,7 +1295,7 @@ a.zr-ws-item { text-decoration: none; }
 .zr-search { position: relative; cursor: text; }
 .zr-search-icon { display: inline-flex; color: var(--ink-muted); }
 .zr-search.is-open { box-shadow: inset 0 0 0 1px var(--line-strong); }
-@media not all and (max-width: 720px) { .zr-search { box-shadow: inset 0 0 0 1px var(--line-strong); } } /* sopra i 720 px anche chiuso il campo ha il contorno che ha da aperto: 4,04:1 sulla barra contro 1,18:1 del solo fondo (richiesta 279) */
+@media not all and (max-width: 720px) { .zr-search { box-shadow: inset 0 0 0 1px var(--line-strong); } } /* sopra i 720 px anche chiuso il campo ha il contorno che ha da aperto: 3,26:1 sulla barra contro 1,05:1 del solo fondo (richiesta 279) */
 @media not all and (max-width: 720px) { @media (forced-colors: active) { .zr-search { outline: 1px solid CanvasText; outline-offset: -1px; } } } /* il complemento esatto di (max-width: 720px), in una sintassi che vale anche prima di Safari 16.4 */
 @media (forced-colors: active) { .zr-search.is-open { outline: 1px solid CanvasText; outline-offset: -1px; } } /* coi colori forzati l'ombra sparisce: un contorno vero (richiesta 279) */
 .zr-search-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-dropdown); width: max(100%, 440px); max-width: calc(100vw - 16px); max-height: min(480px, 70vh); overflow-y: auto; box-sizing: border-box; padding: var(--space-1); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); cursor: default; }
@@ -1337,7 +1350,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-shell-crumbs { flex-wrap: wrap; row-gap: 2px; }
 .zr-shell-crumbs a, .zr-shell-crumbs [aria-current] { overflow-wrap: anywhere; }
 @media (pointer: coarse) { .zr-breadcrumb ol, .zr-shell-crumbs { row-gap: 26px; } .zr-breadcrumb a, .zr-crumbs a { position: relative; } .zr-breadcrumb a::after, .zr-crumbs a::after { content: ''; position: absolute; left: 50%; top: -12px; bottom: -14px; width: max(100%, 44px); transform: translateX(-50%); } .zr-board-head .zr-crumbs a::after { top: -14px; bottom: -12px; } } /* al tocco le voci del percorso si prendono su 44 px senza cambiare aspetto: 12 px sopra, nel margine del percorso dentro la cornice, e 14 sotto (nella board 14 sopra e 12 sotto, fra percorso e titolo); su due righe le righe si distanziano perché le aree non si coprano (richiesta 221) */
-.zr-main-body { --zr-main-body-pt: var(--space-4); flex: 1; min-height: 0; overflow: auto; padding: var(--zr-main-body-pt) var(--space-6) var(--space-6); } /* il padding sopra è una variabile, ridefinita negli stessi @media: un elemento sticky del modulo scrive top: calc(-1 * var(--zr-main-body-pt)) (richiesta 292) */
+.zr-main-body { --zr-main-body-pt: var(--space-4); position: relative; flex: 1; min-height: 0; overflow: auto; padding: var(--zr-main-body-pt) var(--space-6) var(--space-6); } /* il padding sopra è una variabile, ridefinita negli stessi @media: un elemento sticky del modulo scrive top: calc(-1 * var(--zr-main-body-pt)) (richiesta 292) */
 .zr-main[tabindex]:focus-visible, .zr-main-body[tabindex]:focus-visible, .zr-search-panel[tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* «Salta al contenuto»: nascosto finché non ha il fuoco, poi in alto a sinistra sopra la cornice (richiesta 5) */
 .zr-skip:not(:focus) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -1406,15 +1419,18 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 @media (pointer: coarse) { .zr-mention-box input { font-size: 16px; } } /* al tocco 16 px, come Field (richiesta 247) */
 .zr-mention-box input::placeholder { color: var(--ink-muted); }
 .zr-mention-chip { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 30px; padding: 0 2px 0 3px; border-radius: var(--radius-pill); background: var(--sky-soft); color: var(--ink); font-size: 13px; font-weight: 600; max-width: 100%; }
+@media (pointer: coarse) { .zr-mention-chip { box-sizing: border-box; } } /* al tocco max-width: 100% comprende il padding: l'area della × non esce dal riquadro (richiesta 354) */
 .zr-mention-chip .zr-avatar { box-shadow: none; }
 .zr-mention-chip-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zr-mention-x { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; }
 .zr-mention-x:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-mention-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .zr-mention-chip .zr-mention-x { position: relative; } .zr-mention-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-mention-box { gap: var(--space-4) var(--space-3); } } /* al tocco la × di una persona si prende su 44 px, e le persone si allontanano perché le aree non si coprano (richiesta 354) */
 .zr-mention-list { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: var(--space-1); list-style: none; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); max-height: 360px; overflow: auto; }
 .zr-mention-opt { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-1-5) var(--space-2); border-radius: var(--radius-md); cursor: pointer; }
 .zr-mention-opt.is-active { background: var(--surface-sunken); }
 .zr-mention-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.zr-mention-opt { flex-wrap: wrap; } .zr-mention-opt-text { flex-basis: 5em; } .zr-mention-opt > .zr-label { max-width: 100%; white-space: normal; height: auto; min-height: 22px; box-sizing: border-box; } /* stretto o col testo grande la riga va a capo: l'etichetta va su una riga sua, sotto avatar e nome, e va a capo anche lei, invece di coprire il nome (richiesta 350) */
 .zr-mention-opt-text strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
 .zr-mention-opt-text span { font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zr-mention-opt.is-create { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); }
@@ -1425,6 +1441,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-address-box { position: relative; }
 .zr-address-box input { padding-right: 36px; }
 .zr-address-box .zr-mention-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+@media (pointer: coarse) { .zr-address-box input { padding-right: 48px; } .zr-address-box .zr-mention-x { right: 9px; } } /* al tocco l'area da 44 px della × non entra nel testo del campo (richiesta 354) */
 .zr-address-list { max-height: 300px; }
 .zr-address-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); flex: none; }
 .zr-address-attr { padding: var(--space-1-5) var(--space-2) 2px; text-align: right; font-size: 11px; line-height: 16px; color: var(--ink-muted); border-top: 1px solid var(--line); margin-top: var(--space-1); }
@@ -1515,4 +1532,231 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 }
 /* Al tocco i gruppi di pulsanti che vanno a capo hanno 12 px fra le righe, come la paginazione (richiesta 233): con 8 l'area da 44 di un pulsante sm (32 px) è coperta da quella della riga sotto. In fondo al file perché vale su tutti i gap di prima; un gruppo che il modulo fa da sé usa lo stesso row-gap (richiesta 273) */
 @media (pointer: coarse) { .zr-page-actions, .zr-side-actions, .zr-section-card-actions, .zr-section-card-foot, .zr-detail-foot, .zr-dialog-foot, .zr-variant-actions, .zr-appt-actions, .zr-tl-actions { row-gap: var(--space-3); } .zr-tl-actions { column-gap: var(--space-3); } }
+
+/* la barra di stato di una pagina di lavoro (lotto 0546, richiesta 372) */
+.zr-statusbar { flex: none; display: flex; align-items: center; gap: var(--space-4); min-height: 36px; padding: 0 var(--space-6); box-sizing: border-box; border-top: 1px solid var(--line); background: var(--surface-raised); font-size: 12px; line-height: 16px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; }
+.zr-statusbar-end { margin-left: auto; color: var(--ink); font-weight: 600; }
+.zr-statusbar.is-folded { overflow: visible; position: relative; }
+.zr-statusbar.is-folded > .zr-statusbar-note:first-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-block: var(--space-2); } /* piegata la prima nota va a capo: niente testo perso coi puntini */
+.zr-statusbar-more { margin-left: auto; position: relative; flex: none; }
+.zr-statusbar-more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink); font-weight: 600; }
+.zr-statusbar-more > summary::-webkit-details-marker { display: none; }
+.zr-statusbar-more > summary::after { content: ''; margin-left: var(--space-1); border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+.zr-statusbar-more[open] > summary::after { border-top: 0; border-bottom: 4px solid currentColor; }
+.zr-statusbar-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-statusbar-pop { position: absolute; right: 0; bottom: calc(100% + var(--space-1)); z-index: var(--z-dropdown); display: flex; flex-direction: column; gap: var(--space-2); width: max-content; max-width: calc(100vw - var(--space-6)); padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); color: var(--ink); white-space: normal; font-size: 13px; line-height: 18px; }
+.zr-statusbar-pop .zr-statusbar-end { margin-left: 0; }
+@media (pointer: coarse) { .zr-statusbar-more > summary { min-height: 44px; } }
+@media (max-width: 720px) { .zr-statusbar { padding: 0 var(--space-4); gap: var(--space-3); } }
+@media (forced-colors: active) { .zr-statusbar-pop { border-color: CanvasText; } }
+/* il selettore dell'ora (lotto 0546, richiesta 373) */
+.zr-timefield { max-width: 160px; }
+.zr-timefield-range { min-width: 0; margin: 0; padding: 0; border: 0; }
+.zr-timefield-range > legend { padding: 0; margin-bottom: var(--space-1-5); }
+.zr-timefield-pair { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.zr-timefield-pair > .zr-timefield { flex: 0 1 160px; }
+.zr-timefield-range > .zr-field-msg { margin-top: var(--space-1-5); }
+.zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }
+/* il segno e lo stato «Plus» (lotto 0546, richiesta 374) */
+.zr-plus { display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle; color: var(--plus); line-height: 0; }
+.zr-plus .zr-icon { fill: var(--plus-soft); }
+.zr-plus-state { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+.zr-plus-state-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plus-soft); color: var(--plus); }
+.zr-plus-state-text { flex: 1 1 16rem; min-width: 0; }
+.zr-plus-state-text > :is(h2, h3, h4) { display: flex; align-items: center; gap: var(--space-1-5); margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.zr-plus-state-text > p { margin: var(--space-1) 0 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+@media (forced-colors: active) { .zr-plus .zr-icon { fill: none; } }
+
+
+/* ==========================================================================================================
+   Segnale (richiesta 371, lotto 0546): la direzione visiva scelta da Luciano il 24/11/2026, sopra le regole di prima.
+   I valori sono i token di tokens.json (qui solo var(--…), tranne il tratto delle icone, le durate e le curve del movimento,
+   che il design system scrive nel CSS come gli altri movimenti e tratti). Ogni regola comincia con :root, così vince anche
+   sulle regole di prima dentro una @media, senza !important: è la forma provata nelle app (lo strato provvisorio di zr-core,
+   136 schermate del terzo giro, zr-pm-a0 25-26/11). Fuori da qui, e perché: la barra laterale da 232 px e l'ordine nuovo della
+   barra (la versione B di Segnale), il tipo di voce sulle carte (la versione C, una prop della KanbanCard), le sfumature dei
+   grafici (vogliono il disegno del LineChart e del BarChart), i colori degli undici assistenti (richiesta 369).
+   Coi colori forzati un'ombra non si vede: dove Segnale toglie un bordo per un'ombra ad anello, il bordo resta trasparente.
+   ========================================================================================================== */
+/* La base: il corpo a 14 px; titoli e cifre in Bricolage con l'ottica 48 e la larghezza 94. Le cifre tabellari solo nei contatori e
+   nelle cifre grandi dei riquadri (le colonne numeriche le hanno già dal design system, .zr-table .is-right), non nei titoli né nel
+   testo; e nessuna spaziatura negativa sul corpo: a 12 px lo spazio di Instrument Sans perde un pixel e «30 ott» si legge «30ott»
+   (primo giro delle schermate, zr-pm-a0 25/11). */
+:root body { font-stretch: 94%; }
+:root body { font-size: var(--text-body); line-height: var(--text-body--line-height); }
+:root :is(.zr-count, .zr-bell-count, .zr-folder-count, .zr-page-count, .zr-seg-count, .zr-toggle-count, .zr-stat-value) { font-variant-numeric: tabular-nums; }
+:root :is(h1, h2, h3, .zr-wordmark, .zr-board-title, .zr-section-card-title, .zr-stat-value, .zr-tile-name) { font-variation-settings: "opsz" 48, "wdth" 94; text-wrap: balance; }
+:root .zr-page-head h1 { font-size: var(--text-display); line-height: var(--text-display--line-height); font-weight: var(--text-display--font-weight); letter-spacing: var(--text-display--letter-spacing); }
+@media (max-width: 720px) { :root .zr-page-head h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); } }
+:root .zr-board-title, :root .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); }
+:root .zr-wordmark { font-size: var(--text-wordmark); line-height: var(--text-wordmark--line-height); font-weight: var(--text-wordmark--font-weight); letter-spacing: var(--text-wordmark--letter-spacing); }
+:root :is(.zr-icon, .zr-brand-icon):not([stroke-width="3"]) { stroke-width: 1.9; } /* i puntini di more restano a 3: sono segmenti di lunghezza zero */
+:root ::selection { background: var(--pine-soft); color: var(--ink); }
+
+/* Le etichette sopra i titoli non sono in maiuscolo spaziato: testo, un gradino più piccolo. */
+:root :is(.zr-overline, .zr-search-group, .zr-product-over, .zr-ws-company, .zr-nav-title) { text-transform: none; letter-spacing: 0; }
+
+/* La cornice: barra laterale appena tinta, voci col fondo al passaggio, la topbar senza filo. */
+:root .zr-side { background: var(--sidebar-bg); color: var(--ink-nav); }
+:root .zr-nav-item { border-radius: var(--radius-md); color: var(--ink-nav); }
+:root .zr-nav-item .zr-icon { color: var(--ink-nav); }
+:root .zr-nav-item:not(.is-soon):hover { background: var(--hover); color: var(--ink); }
+:root .zr-nav-item.is-soon:hover { color: var(--ink-nav); } /* una voce «Presto» o inattiva non risponde al passaggio */
+:root .zr-nav-item.is-active { background: var(--selected); color: var(--ink); }
+:root .zr-nav-item.is-active .zr-icon { color: var(--pine); }
+:root .zr-count { background: var(--hover); color: var(--ink-nav); }
+:root .zr-nav-title { color: var(--ink-muted); }
+:root .zr-product-switch { border-radius: var(--radius-md); }
+:root :is(.zr-product-icon, .zr-product-icon.zr-label-pine) { background: var(--pine); color: var(--on-pine); border-radius: var(--radius-sm); }
+:root .zr-ws-switch { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
+:root :is(.zr-ws-switch:hover, .zr-ws.is-open .zr-ws-switch) { border-color: var(--line-strong); background: var(--surface-raised); }
+:root .zr-ws-company { color: var(--ink-muted); }
+:root .zr-ws-menu { border-radius: var(--radius-lg); }
+:root .zr-top { background: var(--surface); border-bottom-color: transparent; }
+:root .zr-search { background: var(--surface-raised); border-radius: var(--radius-md); }
+:root .zr-search kbd { background: var(--surface-sunken); border-color: transparent; border-radius: var(--radius-sm); }
+:root .zr-avatar { box-shadow: none; }
+/* Le iniziali al centro del tondo per l'altezza delle maiuscole, non della riga (versione 34): dove il browser sa tagliare la riga. */
+@supports (text-box: trim-both cap alphabetic) {
+  :root .zr-avatar:not(.has-photo) { display: inline-block; box-sizing: border-box; line-height: 1; text-align: center; padding-block: calc((var(--zr-tondo) - 1cap) / 2); text-box: trim-both cap alphabetic; }
+  :root .zr-avatar-sm { --zr-tondo: var(--space-5); } :root .zr-avatar-md { --zr-tondo: var(--space-6); } :root .zr-avatar-lg { --zr-tondo: calc(var(--space-6) + var(--space-2)); }
+  /* dove una regola ridà all'avatar un'altra misura, la ridà anche al tondo: le iniziali restano al centro */
+  :root .zr-notif-item .zr-avatar { --zr-tondo: var(--space-6); }
+  @media (pointer: fine) and (min-width: 721px) { :root .zr-record > .zr-avatar-lg { --zr-tondo: var(--space-6); } }
+}
+
+/* Pulsanti, etichette, campi. */
+:root .zr-btn, :root .zr-btn-sm { border-radius: var(--radius-md); }
+:root .zr-btn-ghost:hover { background: var(--hover); }
+:root .zr-label { border-radius: var(--radius-sm); }
+:root :is(.zr-input input, .zr-select select, .zr-field textarea) { border-radius: var(--radius-md); }
+
+/* Carte, sezioni, menu e dialogo: un raggio, un'ombra ad anello, il bordo trasparente per i colori forzati. */
+:root :is(.zr-section-card, .zr-tile) { border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-card-ring); }
+:root .zr-tile:hover { border-color: transparent; box-shadow: var(--shadow-lift); }
+:root .zr-tile.is-soon { border-color: var(--line); box-shadow: none; }
+:root .zr-tile-head .zr-iconbox { background: var(--pine-soft); color: var(--pine); border-radius: var(--radius-md); }
+:root .zr-tile.is-soon .zr-tile-head .zr-iconbox { background: var(--surface-sunken); color: var(--ink-muted); } /* un prodotto «Presto» non si colora come uno aperto */
+:root :is(.zr-menu, .zr-pop, .zr-profile-menu, .zr-ws-menu) { border-color: transparent; border-radius: var(--radius-lg); box-shadow: var(--shadow-menu); } /* menu, riquadri e tendine aperti: come .zr-menu, popover e dropdown della fonte */
+:root .zr-col { border-radius: var(--radius-xl); } :root .zr-col:not(.is-over, .is-won) { background: var(--surface-lane); } /* la corsia della lavagna: --sg-corsia e --sg-r-corsia; la lista di rilascio e quella vinta tengono il loro fondo */
+:root .zr-hero-lane { background: var(--surface-lane); } /* le corsie della lavagna nell'anteprima della homepage, come quelle della board: nello scuro surface-sunken è più chiaro delle carte (rilievo di zr-sito, 30 nov) */
+:root .zr-card.is-dragging { box-shadow: var(--shadow-drag); }
+:root .zr-dialog { border: 1px solid transparent; border-radius: var(--radius-lg); }
+
+/* Linguette e segmenti: la sottolineatura d'inchiostro. Tabelle: il passaggio neutro. */
+:root .zr-tab.is-active { border-bottom-color: var(--ink); }
+:root :is(.zr-seg.is-underline .zr-seg-item.is-active, .zr-seg-item.is-active.is-underline) { border-bottom-color: var(--ink); color: var(--ink); }
+:root :is(.zr-tab:hover, .zr-seg-item:hover) { color: var(--ink); }
+:root .zr-table th { background: transparent; }
+:root .zr-table tbody tr:hover { background: var(--hover); }
+:root .zr-table.is-sticky-first tbody tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); } /* le celle ferme sono opache: il passaggio composto sul fondo della tabella, uguale al resto della riga */
+
+/* Grafici: la linea più piena, la griglia leggera (le sfumature vogliono il JS del grafico: fuori da qui). */
+:root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }
+:root .zr-grid { stroke: var(--chart-grid); }
+
+/* Le carte con un colore scelto (DealCard): la tinta piena dei token, il testo secondario più scuro perché resti sopra 4,5:1, il
+   filo a sinistra al posto del bordo (trasparente, per i colori forzati), e il rosso dell'errore più scuro (chiaro) o più chiaro
+   (scuro) perché resti sopra 4,5:1 su tutte e dodici le tinte (elenco fermo della versione 35, zr-pm-a0 26/11). */
+:root .zr-deal.has-color { --ink-muted: var(--ink-nav); --coral: var(--danger-on-card); --danger: var(--danger-on-card); border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--ink-muted), var(--shadow-card-ring); }
+
+
+/* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */
+@keyframes zr-segnale-sfuma { from { opacity: 0; } }
+@keyframes zr-segnale-sale { from { opacity: 0; transform: translateY(var(--space-1-5)); } }
+@keyframes zr-segnale-scivola { from { opacity: 0; transform: translateX(var(--space-3-5)); } }
+@keyframes zr-segnale-apre { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: no-preference) {
+    :root .zr-scrim { animation: zr-segnale-sfuma 200ms ease-out; }
+    :root .zr-dialog { animation: zr-segnale-apre 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+    :root .zr-detail:not(.is-inline) { animation: zr-segnale-scivola 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+    :root :is(.zr-menu, .zr-search-panel, .zr-profile-menu) { animation: zr-segnale-apre 140ms cubic-bezier(0.23, 1, 0.32, 1); transform-origin: top left; }
+    :root .zr-toast { animation: zr-segnale-sale 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+    :root .zr-btn:active:not(:disabled) { transform: scale(0.97); }
+}
+
+/* ---- la procedura d'avvio e la sua carta (lotto 0548, richiesta 379): SetupFlow e SetupCard ---- */
+.zr-setup { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.zr-setup-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+.zr-setup-head-l { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.zr-setup-head-l h1 { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); overflow-wrap: anywhere; }
+.zr-setup-wrap { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: var(--space-6); align-items: start; width: 100%; max-width: 1080px; margin: 0 auto; }
+.zr-setup-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.zr-setup-rail-t { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: 600; color: var(--ink); }
+.zr-setup-rail-n { margin: 0 0 var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-setup-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.zr-setup-steps button { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 40px; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-muted); font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; transition: background-color .15s, color .15s; } /* posizionato: lo «, compilato» nascosto resta dentro il pulsante */
+.zr-setup-steps button:hover { background: var(--hover); color: var(--ink); }
+.zr-setup-steps button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-setup-steps .is-current button { background: var(--pine-soft); color: var(--ink); font-weight: 600; }
+.zr-setup-num { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.zr-setup-steps .is-current > button .zr-setup-num { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.zr-setup-steps .is-done > button .zr-setup-num { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
+.zr-setup-steps .is-current.is-done > button .zr-setup-num { background: var(--pine); color: var(--on-pine); }
+.zr-setup-name { min-width: 0; overflow-wrap: anywhere; }
+.zr-setup-form { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.zr-setup-form-h { display: flex; flex-direction: column; gap: var(--space-2); }
+.zr-setup-n { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--pine); font-variant-numeric: tabular-nums; }
+.zr-setup-form-h h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); text-wrap: balance; overflow-wrap: anywhere; }
+.zr-setup-form-h h2:focus { outline: none; } /* il fuoco arriva sul titolo a ogni passo per chi legge con un lettore di schermo: non è un comando */
+.zr-setup-why { margin: 0; max-width: 62ch; color: var(--ink-muted); text-wrap: pretty; }
+.zr-setup-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); max-width: 640px; }
+.zr-setup-fields > * { grid-column: 1 / -1; min-width: 0; }
+.zr-setup-fields > .is-half { grid-column: auto; }
+.zr-setup-fields textarea { field-sizing: content; min-height: 4.5em; max-height: 14em; }
+.zr-setup-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.zr-setup-group > legend { padding: 0 0 var(--space-1); }
+.zr-setup-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.zr-setup-chip { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-sunken); font-size: 14px; line-height: 20px; color: var(--ink); overflow-wrap: anywhere; }
+.zr-setup-chip-x { position: relative; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.zr-setup-chip-x:hover { background: var(--hover); color: var(--ink); }
+.zr-setup-chip-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .zr-setup-chip-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } } /* la ✕ di una persona si prende su 44×44 al tocco */
+.zr-setup-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.zr-setup-row { display: grid; grid-template-columns: repeat(var(--zr-setup-cols, 2), minmax(0, 1fr)) auto; gap: var(--space-2) var(--space-3); align-items: end; }
+.zr-setup-row > .zr-btn, .zr-setup-row-gap { align-self: end; min-width: 32px; }
+.zr-setup-row-msg { grid-column: 1 / -1; margin: 0; }
+.zr-setup-sum { display: flex; flex-direction: column; margin: 0; }
+.zr-setup-sum > div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.zr-setup-sum dt { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.zr-setup-sum dd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.zr-setup-val { min-width: 0; }
+.zr-setup-empty { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-muted); }
+.zr-setup-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: var(--space-4) 0 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 14px; line-height: 20px; color: var(--ink); }
+.zr-setup-note > svg { flex: none; margin-top: 2px; }
+.zr-setup-note.is-ok { background: var(--pine-soft); }
+.zr-setup-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.zr-setup-status { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-setup-status > svg { color: var(--pine); }
+@container (max-width: 820px) {
+  .zr-setup-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .zr-setup-rail { position: static; }
+  .zr-setup-steps { display: none; } /* stretta: «Passo n di N» e la barra bastano, i passi si ritrovano nel riepilogo */
+  .zr-setup-form { padding: var(--space-4); }
+}
+@container (max-width: 560px) {
+  .zr-setup-fields { grid-template-columns: minmax(0, 1fr); }
+  .zr-setup-fields > .is-half { grid-column: 1 / -1; }
+  .zr-setup-row { grid-template-columns: minmax(0, 1fr); }
+  .zr-setup-row > .zr-btn { justify-self: end; }
+  .zr-setup-row-gap { display: none; }
+  .zr-setup-sum > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+}
+.zr-setupcard { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine); }
+.zr-setupcard-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); }
+.zr-setupcard-text { flex: 1 1 16rem; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.zr-setupcard-text > :is(h2, h3, h4) { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.zr-setupcard-n { color: var(--pine); font-variant-numeric: tabular-nums; }
+.zr-setupcard-text > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.zr-setupcard-text > p > b { color: var(--ink); font-weight: 600; }
+.zr-setupcard-text .zr-progress { max-width: 360px; margin-top: var(--space-1); }
+@media (forced-colors: active) { .zr-setupcard { border: 1px solid CanvasText; } .zr-setup-steps .is-current button { outline: 1px solid Highlight; } }
+@media (prefers-reduced-motion: no-preference) { .zr-setup-fields { animation: zr-setup-in 180ms cubic-bezier(0.23, 1, 0.32, 1); } }
+@keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---- la testata della KanbanBoard come l'Oggetto di lavoro della linea guida 50 (lotto 0548, richiesta 384): la barra dei comandi sotto le viste ---- */
+.zr-board-cmdbar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-6) 0; }
+.zr-board-cmds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.zr-board-cmdbar > .zr-btn { margin-left: auto; }
+.zr-board-actions { flex-wrap: wrap; }
 }

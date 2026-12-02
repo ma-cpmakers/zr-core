@@ -2746,11 +2746,11 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     '«Presto» è anche in arrivo' => ['Ogni prodotto «Presto» è anche in arrivo'],
     'quali, lo dice il registro' => ['quali prodotti lo sono lo dice il registro (`resources/registro/prodotti.json`)'],
     // Sprint 26 · T8.4 (voce #1792): dal 12/10/2026 il CRM è per tutti. Chi legge che cosa, e quali restano in arrivo.
-    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Bookings è in arrivo e non è «Presto»'],
+    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Bookings e Project sono in arrivo e non sono «Presto»'],
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
-    'quali restano in arrivo' => ['in arrivo restano Bookings e i tre «Presto»'],
+    'quali restano in arrivo' => ['in arrivo restano Bookings, Project e i tre «Presto»'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2782,7 +2782,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, e lo restano Bookings e i tre «Presto»', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, e lo restano Bookings, Project e i tre «Presto»', PASSO_DEL_REGISTRO],
     ];
 }
 
@@ -3056,7 +3056,9 @@ it('i toni che il README elenca per tonoDelWorkspace sono quelli che il design s
         preg_match('/^export type Tone = ([^;]+);$/m', $testo, $tone);
         preg_match_all("/'([a-z]+)'/", $tone[1] ?? '', $nomi);
 
-        return array_values(array_diff($nomi[1], ['neutral']));
+        // Dalla v5.32.0 il design system ammette anche `tang`, il colore di Project (richiesta 378): i workspace restano sui cinque
+        // toni di prima (Decisione di zr-pm 31097).
+        return array_values(array_diff($nomi[1], ['neutral', 'tang']));
     };
     /** I toni fra parentesi nel capoverso del README, nell'ordine in cui stanno. */
     $delReadme = function (string $testo): array {
@@ -3100,8 +3102,9 @@ it('i colori di un workspace che la parte server lascia passare sono i toni che 
     preg_match('/^const toni = \\[([^\\]]+)\\] as const/m', (string) file_get_contents(__DIR__.'/../../resources/js/tono.ts'), $diTono);
     preg_match_all("/'([a-z]+)'/", $diTono[1] ?? '', $toni);
 
+    // Senza `tang`, il colore di Project dalla v5.32.0 (richiesta 378, Decisione di zr-pm 31097).
     expect((new ReflectionClassConstant(Cornice::class, 'TONI_DI_UN_WORKSPACE'))->getValue())
-        ->toBe(array_values(array_diff($nomi[1], ['neutral'])))
+        ->toBe(array_values(array_diff($nomi[1], ['neutral', 'tang'])))
         ->toBe($toni[1])
         ->not->toBe([]);
 });
@@ -4547,7 +4550,7 @@ it('il README dice che dal 12/10/2026 il contratto ha 37 tipi di evento, che il 
         ->and(substr_count(suUnaRiga($readme), 'i titoli sono 42'))->toBe(0)
         ->and(preg_match('/43 titoli|titoli (?:sono|restano) 43|i 37 tipi di evento (?:del contratto )?hanno un titolo/', suUnaRiga($readme)))->toBe(0)
         ->and(array_keys($titoli))->toBe(['en', 'es', 'it'])
-        ->and(array_map('count', $titoli))->toBe(['en' => 65, 'es' => 65, 'it' => 65])
+        ->and(array_map('count', $titoli))->toBe(['en' => 68, 'es' => 68, 'it' => 68])
         ->and(array_filter($titoli, fn (array $chiavi): bool => in_array('notificationTitle.com.zeiras.crm.persona.anonimizzata', $chiavi, true)))->toBe([]);
 });
 
@@ -4656,6 +4659,17 @@ it('il README dice, dalla v3.5.0, il titolo e il tipo della notifica delle sched
     // v3.6.0: con le tre di Bookings e le quattro del promemoria, delle scadenze di una scheda e dell'invito i titoli sono 56, e i 49 passano al passato.
     'quanti erano i titoli' => ['Con lei i titoli erano 49: 38 tipi di evento, i cinque «assegnata», la menzione, il credito sotto zero, le due delle scadenze, la richiesta sul preventivo e le schede senza assegnatario'],
     'i dati e dove si apre' => ['Nei `dati` porta solo il numero delle schede, nessun id: un clic apre la pagina delle notifiche'],
+]);
+
+// Voce #4331 (zr-home-9c, 24/11): dalla v5.30.0 il clic sulle schede senza assegnatario apre la Board del workspace, col percorso
+// vuoto nel registro, finché Board non ha la loro pagina (#4330 di zr-board).
+it('il README dice, dalla v5.30.0, che le schede senza assegnatario aprono la Board del workspace col percorso vuoto, e fino a quando (#4331)', function (string $frase) {
+    $readme = (string) preg_replace('/\s+/u', ' ', (string) file_get_contents(__DIR__.'/../../README.md'));
+
+    expect(str_contains($readme, $frase))->toBe(true);
+})->with([
+    'nel punto delle notifiche' => ['un clic apre la pagina delle notifiche fino alla `v5.22.0`, e dalla `v5.30.0` la Board del workspace (#4331)'],
+    'nel registro' => ['Dalla `v5.30.0` (#4331) anche le schede senza assegnatario (`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`, finché Board non ha una pagina delle schede senza assegnatario'],
 ]);
 
 // Sprint 74 (zr-backoffice-55, 26/10). Il promemoria di una To-do, le due scadenze di una scheda e l'invito accettato hanno un
@@ -5654,7 +5668,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso scende a ciò che l'ingresso pesa a fine sprint.
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` 17.478, con le righe delle destinazioni nel pezzo della campanella (Decisione 16181).
     // Patch v3.2.3 (voce #2544): 17.495, il modulo spento che non si mostra a chi non può attivarlo (Decisioni 16812 e 16828).
-    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 20.874 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
+    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.186 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
     // v4.26.0 (sì di zr-pm-07 del 07/11): +238 byte, i lotti 0522 e 0523 del design system, coi rimedi delle righe 4 e 136 tolti.
     'i pesi: i 238 byte della v4.26.0' => ['pesi', 'Dalla `v4.26.0` sono 238 byte in più, la misura più 20 (sì di zr-pm-07 del 07/11): il lotto 0522 del design system porta il `Dialog`'],
     // v4.25.0 (Decisione 22468 di zr-pm): +40 byte, «Il mio spazio» nella cornice dei membri, coi testi nel pezzo degli avvisi.
@@ -5685,7 +5699,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // v4.35.2 (richiesta 293, sì di zr-pm-74 16/11): i rimedi a 1.640 e il pezzo del tocco a 1.240, la misura più 20.
     // v5.6.0 (richiesta 363, sì di zr-pm-a0 25/11): i rimedi a 2.337, la misura più 20, col Dialog descritto e lo sfondo inerte.
     'i pesi: il pezzo del tocco' => ['pesi', 'e dalla `v4.35.2` 1.240 il pezzo del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11)'],
-    'i pesi: i tetti dei pezzi' => ['pesi', 'Hanno un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 2.949 byte la campanella (2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.234 i rimedi (2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l\'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera'],
+    'i pesi: i tetti dei pezzi' => ['pesi', 'Hanno un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 2.991 byte la campanella (2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l\'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera'],
     // Sprint 77 · v3.5.0: +3 byte alla campanella per le impronte delle frasi, codice invariato (zr-pm-07, 25/10).
     'i pesi: la campanella nella v3.5.0' => ['pesi', 'e di altri 3 nella `v3.5.0`: il codice del pezzo è quello di prima, ma coi titoli delle schede senza assegnatario i file delle frasi hanno impronte nuove nel nome'],
     // Sprint 87 · v3.14.0 (voce #2341, riga 111): +57 byte ai rimedi per il cassetto che dice di essere una finestra (Decisione 19069).

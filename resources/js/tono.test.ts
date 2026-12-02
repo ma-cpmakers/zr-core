@@ -35,8 +35,8 @@ describe('il tono di un workspace', () => {
         expect(quanti).toStrictEqual({ pine: 21, citrus: 21, coral: 21, sky: 17, plum: 20 });
     });
 
-    it('ciò che dà è ciò che il selettore del design system accetta come tono di un workspace, né più né meno: lo guarda tsc (sprint 17 · T4.2)', () => {
-        expectTypeOf(tonoDelWorkspace).returns.toEqualTypeOf<ShellWorkspace['tone']>();
+    it('ciò che dà è ciò che il selettore del design system accetta come tono di un workspace, né più né meno, senza il tang di Project dalla v5.32.0 (richiesta 378): lo guarda tsc (sprint 17 · T4.2)', () => {
+        expectTypeOf(tonoDelWorkspace).returns.toEqualTypeOf<Exclude<ShellWorkspace['tone'], 'tang'>>();
     });
 
     it.each([

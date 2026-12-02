@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it } from 'vitest';
-import { Dialog, Toast } from './zeiras/componenti';
+import { Alert, Dialog, Toast } from './zeiras/componenti';
 
 // Richiesta 363 al design system, rimedio provvisorio della v5.6.0 (sì di zr-pm-a0 del 25/11, da zr-superadmin): il `Dialog`
 // descritto dalla sua `description` (punto 1) e il resto della pagina `inert` finché è aperto (punto 2). In un file suo: i
@@ -124,6 +124,39 @@ it('un comando che annuncia da sé (un pulsante con `aria-live`, come «Copia l\
     act(() => apri(''));
     await cambiato();
     expect(document.getElementById('copia')?.hasAttribute('inert')).toBe(false);
+});
+
+it('un `Alert` con un pulsante, fuori dal dialogo, è `inert` a dialogo aperto e non prende il fuoco; un `Toast` col suo «Annulla» e una zona che annuncia senza comandi restano vivi; alla chiusura l\'Alert torna vivo (voce 4515, da zr-superadmin, la sua voce 4376 T2.3)', async () => {
+    document.body.innerHTML = '<div class="zr-shell"><main id="principale"><p id="detto" aria-live="polite">Copiato</p><div id="pagina"></div></main></div>';
+    await monta(
+        <>
+            <Alert tone="danger" title="Errore" action={<button id="riprova" type="button">Riprova</button>}>Non salvato</Alert>
+            <Alert tone="info" onClose={() => {}}>Da sapere</Alert>
+            <div className="zr-toast-region" aria-live="polite"><Toast tone="info" actionLabel="Annulla" onAction={() => {}}>Archiviato</Toast></div>
+            <Pagina />
+        </>,
+    );
+    act(() => apri('uno'));
+    await cambiato();
+    const [errore, informa] = document.querySelectorAll<HTMLElement>('.zr-alert');
+
+    // T1.1: l'Alert col pulsante (role alert, o status col pulsante di chiusura) è inerte, e il suo pulsante non prende il fuoco.
+    expect(errore?.closest('[inert]')).not.toBeNull();
+    expect(informa?.closest('[inert]')).not.toBeNull();
+    const riprova = document.getElementById('riprova')!;
+    riprova.focus();
+    expect(document.activeElement).not.toBe(riprova);
+    // T1.2: il Toast con «Annulla» e la zona che annuncia senza comandi restano vivi.
+    expect(document.querySelector('.zr-toast-action')?.closest('[inert]')).toBeNull();
+    expect(document.querySelector('.zr-toast-region')?.closest('[inert]')).toBeNull();
+    expect(document.getElementById('detto')?.closest('[inert]')).toBeNull();
+    expect(document.querySelector('.zr-dialog')?.closest('[inert]')).toBeNull();
+
+    // T1.3: chiuso il dialogo, l'Alert torna vivo.
+    act(() => apri(''));
+    await cambiato();
+    expect(errore?.closest('[inert]')).toBeNull();
+    expect(informa?.closest('[inert]')).toBeNull();
 });
 
 it('un\'anteprima del dialogo (`inline`) non rende inerte niente', async () => {

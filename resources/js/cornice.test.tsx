@@ -230,7 +230,7 @@ function frase(testo: string): RegExp {
 
 /** Gli indirizzi dei prodotti che non sono «Presto» per il registro: gli altri non ne hanno mai uno. */
 const indirizzi: Record<string, string> = { pm: 'https://board.zeiras.com', crm: 'https://crm.zeiras.com', bookings: 'https://bookings.zeiras.com', flow: 'https://flow.zeiras.com' };
-const ordine = ['home', 'pm', 'crm', 'bookings', 'flow', 'reports', 'automations', 'content'];
+const ordine = ['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'reports', 'automations', 'content'];
 
 describe('la Cornice', () => {
     it.each<[DatiDellaCornice['prodotti'], string[]]>([
@@ -252,7 +252,7 @@ describe('la Cornice', () => {
         const visibili = ordine.map((id) => ['reports', 'automations', 'content'].includes(id) || prodotti[id as keyof typeof prodotti] !== 'disponibile');
         const fra = <T,>(valori: T[]) => valori.filter((_valore, posto) => visibili[posto]);
         expect(voci.map((voce) => voce.querySelector('.zr-nav-label')?.textContent))
-            .toStrictEqual(fra(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Report', 'Automazioni', 'Contenuti']));
+            .toStrictEqual(fra(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti']));
         const attesi = fra(ordine.map((id) => (id === 'home' ? 'https://app.zeiras.com/w/acme-marketing' : conIndirizzo.includes(id) ? `${indirizzi[id]}/w/acme-marketing` : '#')));
         expect(voci.map((voce) => voce.getAttribute('href'))).toStrictEqual(attesi);
         // «Presto»: la voce non porta da nessuna parte, è disattivata e lo dice (dopo la virgola che non si vede, riga 6).
@@ -260,7 +260,7 @@ describe('la Cornice', () => {
         expect(voci.map((voce) => voce.querySelector('.zr-nav-soon')?.lastChild?.textContent ?? null)).toStrictEqual(presto.map((si) => (si ? 'Presto' : null)));
         expect(voci.map((voce) => voce.getAttribute('aria-disabled'))).toStrictEqual(presto.map((si) => (si ? 'true' : null)));
         expect(voci[0].getAttribute('aria-current')).toBe('page');
-        const icone: IconName[] = ['grid', 'board', 'users', 'calendar', 'euro', 'chart', 'bolt', 'sparkle'];
+        const icone: IconName[] = ['grid', 'board', 'users', 'calendar', 'euro', 'gantt', 'chart', 'bolt', 'sparkle'];
         expect(voci.map((voce) => voce.querySelector('path')?.getAttribute('d'))).toStrictEqual(fra(icone).map(tracciatoDi));
         expect(uno('.zr-product-switch')).toBeNull();
         expect(uno('main')?.textContent).toBe('La pagina');
@@ -293,8 +293,8 @@ describe('la Cornice', () => {
 
         await clic(uno('.zr-product-switch'));
         const voci = tutti('.zr-product-menu a.zr-nav-item');
-        expect(voci.map((voce) => voce.querySelector('.zr-nav-label')?.textContent)).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Report', 'Automazioni', 'Contenuti']);
-        expect(voci.filter((voce) => voce.querySelector('.zr-nav-soon'))).toHaveLength(6);
+        expect(voci.map((voce) => voce.querySelector('.zr-nav-label')?.textContent)).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti']);
+        expect(voci.filter((voce) => voce.querySelector('.zr-nav-soon'))).toHaveLength(7);
     });
 
     // Sprint 69 · T2.2-T2.3 (voce #2210): un modulo `disponibile` non è attivo nel workspace, e la sua pagina direbbe «non attivo» (403).
@@ -325,7 +325,7 @@ describe('la Cornice', () => {
         // Il pulsante riapre la lista: la Dashboard, il CRM aperto e segnato, e non Bookings, spento e non aperto.
         await clic(pulsante);
         expect(tutti('.zr-product-menu a.zr-nav-item').map((voce) => voce.querySelector('.zr-nav-label')?.textContent))
-            .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Finanze', 'Report', 'Automazioni', 'Contenuti']);
+            .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti']);
         expect(uno('.zr-product-menu a[aria-current="true"]')?.querySelector('.zr-nav-label')?.textContent).toBe('CRM');
     });
 
@@ -354,9 +354,9 @@ describe('la Cornice', () => {
     });
 
     it.each([
-        ['es', ['Dashboard', 'Board', 'CRM', 'Reservas', 'Finanzas', 'Informes', 'Automatismos', 'Contenidos'], 'Reservas', 'Módulos'],
-        ['en', ['Dashboard', 'Board', 'CRM', 'Bookings', 'Finance', 'Reports', 'Automations', 'Content'], 'Bookings', 'Modules'],
-        ['zz', ['Dashboard', 'Board', 'CRM', 'Bookings', 'Finance', 'Reports', 'Automations', 'Content'], 'Bookings', 'Modules'],
+        ['es', ['Dashboard', 'Board', 'CRM', 'Reservas', 'Finanzas', 'Project', 'Informes', 'Automatismos', 'Contenidos'], 'Reservas', 'Módulos'],
+        ['en', ['Dashboard', 'Board', 'CRM', 'Bookings', 'Finance', 'Project', 'Reports', 'Automations', 'Content'], 'Bookings', 'Modules'],
+        ['zz', ['Dashboard', 'Board', 'CRM', 'Bookings', 'Finance', 'Project', 'Reports', 'Automations', 'Content'], 'Bookings', 'Modules'],
     ])('con la lingua "%s" nei dati la cornice è in quella lingua, o in inglese se zr-core non la ha, qualunque sia la lingua del browser (T4.2; sprint 21 · T1.1: il nome del menu, esteso e chiuso)', async (lingua, nomi, bookings, menu) => {
         vi.spyOn(navigator, 'language', 'get').mockReturnValue('it-IT');
         vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['it-IT', 'it']);
@@ -449,7 +449,7 @@ describe('la Cornice', () => {
         const ingresso = await import('./index');
 
         expect(ingresso.registro.map((voce) => ingresso.nomeDellaVoce(voce, 'en')))
-            .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finance', 'Reports', 'Automations', 'Content']);
+            .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finance', 'Project', 'Reports', 'Automations', 'Content']);
     });
 
     // Sprint 26 · T8 (voce #1792): dal 12/10/2026 il CRM è per tutti, e nel registro non è più in arrivo; dalla voce #3567
@@ -458,7 +458,7 @@ describe('la Cornice', () => {
         const ingresso = await import('./index');
 
         // Come lo legge una pagina senza sessione: `voce.in_arrivo`, un sì o un no su ogni voce.
-        expect(ingresso.registro.filter((voce) => voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['bookings', 'reports', 'automations', 'content']);
+        expect(ingresso.registro.filter((voce) => voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['bookings', 'project', 'reports', 'automations', 'content']);
         expect(ingresso.registro.filter((voce) => !voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['home', 'pm', 'crm', 'flow']);
         expect(ingresso.registro.map((voce) => typeof voce.in_arrivo)).toStrictEqual(ordine.map(() => 'boolean'));
         // «Presto» è un'altra cosa, e non cambia: Bookings è in arrivo senza essere «Presto», e il CRM non è né l'uno né l'altro.
@@ -472,9 +472,9 @@ describe('la Cornice', () => {
         [{ crm: 'in_arrivo', bookings: 'in_arrivo' }, []],
     ])('la cornice non legge `in_arrivo` del registro: un prodotto in arrivo per chi non ha una sessione si apre nel workspace dove il backoffice lo dà `attivo`; dove lo dà `disponibile` porta chi amministra a Impostazioni › Moduli, e non è «Presto» (sprint 16 · T7.2; sprint 69 · T2.2; voce 2544, %j)', async (prodotti, aperti) => {
         const { registro } = await import('./index');
-        // La premessa: per il registro Bookings è in arrivo (fino alla `v1.15.0` lo era anche il CRM). Se la cornice lo leggesse come
-        // «Presto», qui non si aprirebbe.
-        expect(registro.filter((voce) => voce.in_arrivo && !voce.presto).map((voce) => voce.id)).toStrictEqual(['bookings']);
+        // La premessa: per il registro Bookings è in arrivo (fino alla `v1.15.0` lo era anche il CRM), e dalla v5.32.0 anche Project
+        // senza «Presto» (voce #4579). Se la cornice lo leggesse come «Presto», qui non si aprirebbe.
+        expect(registro.filter((voce) => voce.in_arrivo && !voce.presto).map((voce) => voce.id)).toStrictEqual(['bookings', 'project']);
 
         await mostra(<Cornice dati={{ ...dati, prodotti }} onLogout={esciSenzaEffetto}><p>La pagina</p></Cornice>);
 
@@ -910,7 +910,7 @@ describe('la Cornice', () => {
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} product={prodotto} />);
 
         expect(uno('.zr-product-switch')).toBeNull();
-        expect(tutti('.zr-nav .zr-nav-group')[0]?.querySelectorAll('a.zr-nav-item')).toHaveLength(8);
+        expect(tutti('.zr-nav .zr-nav-group')[0]?.querySelectorAll('a.zr-nav-item')).toHaveLength(9);
     });
 
     it('senza la prop `piano` il menu del profilo è Profilo, Impostazioni, Azienda, Informativa privacy, una linea, Esci, e «Piano» non c\'è; account, impostazioni e notifiche portano su app.zeiras.com, la privacy su zeiras.com in una scheda nuova (dalla v4.35.0, voce 3753), «Esci» chiama il frontend (linea guida 15; sprint 15 · T1.1)', async () => {
@@ -2764,10 +2764,11 @@ describe('il pannello delle notifiche', () => {
         // Sprint 70 · T2: 25 righe, più le due delle Scadenze; dalla v3.2.2 anche quella della richiesta sul preventivo.
         // Sprint 74 · T1.3: e le tre di Bookings. v3.6.1: le due scadenze di una scheda, il promemoria di una To-do e l'invito
         // accettato, che si apre nella Dashboard. v4.12.0: il Gate deciso. Sprint 116 · T2.2: le quattro da cliente. Voce 3569: i due
-        // avvisi di Finanze.
-        expect(righe).toHaveLength(42);
-        // Finanze si apre dove il workspace la ha.
-        expect(await apertiDalPannello({ ...dati, prodotti: { ...dati.prodotti, flow: 'attivo' } }, 'crm', elenco)).toStrictEqual(righe.map(({ app, tipo, percorso }) => (tipo.startsWith('bookings.cliente.') ? paginaDelleNotifiche :
+        // avvisi di Finanze. v5.30.0 (#4331): le schede senza assegnatario, che aprono la Board del workspace. Voce 4626: la
+        // menzione nel piano di Project. Voce 4630: i codici sbagliati per un invito, che si aprono come l'invito accettato.
+        expect(righe).toHaveLength(45);
+        // Finanze e Project si aprono dove il workspace li ha.
+        expect(await apertiDalPannello({ ...dati, prodotti: { ...dati.prodotti, flow: 'attivo', project: 'attivo' } }, 'crm', elenco)).toStrictEqual(righe.map(({ app, tipo, percorso }) => (tipo.startsWith('bookings.cliente.') ? paginaDelleNotifiche :
             `${registro.find(({ id }) => id === app)?.indirizzo ?? ''}/w/${dati.workspace.slug}${percorso.replace(/\{([a-z_]+)\}/g, (_tutto, chiave: string) => `uat-${chiave.replace('_', '-')}`)}`)));
         // E ogni clic che apre la risorsa l'ha segnata letta, una volta: una `PATCH` della lettura per notifica, con il suo id; le
         // quattro da cliente, che aprono la pagina delle notifiche, no.
@@ -6711,7 +6712,7 @@ describe('la voce attiva della barra', () => {
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} active={null} />);
 
         // Le voci del menu Moduli e «Impostazioni», che l'`AppShell` mette da sé in fondo alla barra.
-        expect(tutti('a.zr-nav-item').map(nomeDi)).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Report', 'Automazioni', 'Contenuti', 'Impostazioni']);
+        expect(tutti('a.zr-nav-item').map(nomeDi)).toStrictEqual(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti', 'Impostazioni']);
         expect(segnate()).toStrictEqual([]);
     });
 
@@ -6777,7 +6778,7 @@ describe('la voce attiva della barra', () => {
         expect(conUnaVoce).toStrictEqual({
             nome: 'Board',
             inTopbar: 'Board',
-            lista: ['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Report', 'Automazioni', 'Contenuti'],
+            lista: ['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti'],
             aperto: ['Board'],
         });
         expect(await delProdotto(null)).toStrictEqual(conUnaVoce);
@@ -8699,7 +8700,7 @@ describe('le voci «Presto» escono dal giro del Tab e dicono nome e stato separ
         await conIDati('it', { pm: 'attivo', crm: 'in_arrivo' });
 
         expect(comeSono().slice(0, 3)).toStrictEqual([['Dashboard', null, 'Dashboard'], ['Board', null, 'Board'], ['CRM', '-1', 'CRM, Presto']]);
-        expect(comeSono().slice(3, -1).map(([nome, fermata, etichetta]) => fermata === '-1' && etichetta === `${nome}, Presto`)).toStrictEqual(Array(5).fill(true));
+        expect(comeSono().slice(3, -1).map(([nome, fermata, etichetta]) => fermata === '-1' && etichetta === `${nome}, Presto`)).toStrictEqual(Array(6).fill(true));
         expect(comeSono().at(-1)).toStrictEqual(['Impostazioni', null, 'Impostazioni']);
 
         await conIDati('it', { pm: 'attivo', crm: 'attivo' });
@@ -9057,8 +9058,9 @@ describe('con un dialogo aperto, o un pannello di dettaglio sotto 720 px, Tab re
         const pagina = (aperto: boolean, colPulsante = true) => (
             <>
                 {colPulsante ? <button type="button" id="dietro">Dietro il dialogo</button> : null}
-                {/* Dalla v5.6.0 (richiesta 363) dietro un dialogo aperto è tutto `inert`, tranne le zone che annunciano: il campo ne sta in una. */}
-                <div role="status"><input id="della-pagina" /></div>
+                {/* Dalla v5.6.0 (richiesta 363) dietro un dialogo aperto è tutto `inert`, tranne le zone che annunciano, e dalla v5.31.0
+                    (voce 4515) una zona con un comando resta viva solo se è dei Toast: il campo ne sta in una. */}
+                <div className="zr-toast-region" aria-live="polite"><input id="della-pagina" /></div>
                 <Dialog open={aperto} title="Attendi"><p>Solo testo</p></Dialog>
             </>
         );

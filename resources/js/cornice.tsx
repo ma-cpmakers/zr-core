@@ -3,7 +3,7 @@ import type { AccountAction, MenuItem, NavItem, ShellCrumb, ShellNotification, S
 import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, registro, type IdDiProdotto } from './registro';
 import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicerca, mostra, ricerca as laRicerca, segno, type NotificaDellaCornice, type RisultatoDellaRicerca } from './servizi';
-import { tonoDelWorkspace } from './tono';
+import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
 import { AppShell, Button } from './zeiras/componenti';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
@@ -27,7 +27,7 @@ const colPezzo = <Esito,>(fa: (pezzo: typeof import('./campanella')) => Promise<
 // una chiave solo quando ha un valore (`senzaUndefined`, più sotto).
 
 /** Un workspace di un'azienda nei dati della cornice (`DatiDellaCornice`, `aziende`). */
-export type WorkspaceDeiDati = { id?: string | undefined; nome: string; slug: string; colore?: ShellWorkspace['tone'] };
+export type WorkspaceDeiDati = { id?: string | undefined; nome: string; slug: string; colore?: TonoDiUnWorkspace | undefined };
 
 /** I dati della cornice, come li dà `Cornice::dati()` della parte server: la persona, la sua lingua, il workspace in cui è entrata. */
 export interface DatiDellaCornice {
