@@ -1884,6 +1884,8 @@ it('per ogni notifica del registro la rotta dà gli id che il suo percorso chied
         'avviso_id' => 'uat-avviso-1',
         // Voce 4626: l'id del progetto di una voce del piano di Project.
         'progetto_id' => 'uat-progetto-1',
+        // v5.32.1: l'id della voce del piano (un gate, un promemoria) e quello di una richiesta di modifica di Project.
+        'riga_id' => 'uat-riga-1', 'richiesta_id' => 'uat-richiesta-1',
     ];
     $notifiche = [];
     $attesi = [];
