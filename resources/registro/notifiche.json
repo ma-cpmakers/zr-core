@@ -55,8 +55,8 @@
     ],
     "project": [
         { "tipo": "project.commento.menzione", "percorso": "/progetti/{progetto_id}/wbs?riga={id}" },
-        { "tipo": "project.gate.richiesto", "percorso": "/progetti/{progetto_id}/wbs?gate={riga_id}" },
-        { "tipo": "project.gate.deciso", "percorso": "/progetti/{progetto_id}/wbs?gate={riga_id}" },
+        { "tipo": "project.gate.richiesto", "percorso": "/progetti/{progetto_id}/progetto/fasi?gate={riga_id}" },
+        { "tipo": "project.gate.deciso", "percorso": "/progetti/{progetto_id}/progetto/fasi?gate={riga_id}" },
         { "tipo": "project.richiesta.da_decidere", "percorso": "/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}" },
         { "tipo": "project.richiesta.decisa", "percorso": "/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}" },
         { "tipo": "project.decisione.registrata_a_nome", "percorso": "/progetti/{progetto_id}/registri/decisioni" },

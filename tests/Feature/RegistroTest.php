@@ -549,9 +549,10 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
         // Voce #4626 (zr-project-29, 01/12): la menzione apre la voce nel piano del progetto; il commento non ha un indirizzo suo.
         ->and($righe['project'])->toBe([
             ['tipo' => 'project.commento.menzione', 'percorso' => '/progetti/{progetto_id}/wbs?riga={id}'],
-            // v5.32.1 (zr-project-29, 03/12): le sette notifiche di Project, coi percorsi delle sue pagine.
-            ['tipo' => 'project.gate.richiesto', 'percorso' => '/progetti/{progetto_id}/wbs?gate={riga_id}'],
-            ['tipo' => 'project.gate.deciso', 'percorso' => '/progetti/{progetto_id}/wbs?gate={riga_id}'],
+            // v5.32.1 (zr-project-29, 03/12): le sette notifiche di Project, coi percorsi delle sue pagine; dalla v5.32.2 il gate
+            // dalle fasi del progetto, che vede anche lo sponsor (la WBS no).
+            ['tipo' => 'project.gate.richiesto', 'percorso' => '/progetti/{progetto_id}/progetto/fasi?gate={riga_id}'],
+            ['tipo' => 'project.gate.deciso', 'percorso' => '/progetti/{progetto_id}/progetto/fasi?gate={riga_id}'],
             ['tipo' => 'project.richiesta.da_decidere', 'percorso' => '/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}'],
             ['tipo' => 'project.richiesta.decisa', 'percorso' => '/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}'],
             ['tipo' => 'project.decisione.registrata_a_nome', 'percorso' => '/progetti/{progetto_id}/registri/decisioni'],
