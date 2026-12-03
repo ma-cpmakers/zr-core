@@ -49,7 +49,7 @@ describe('la destinazione di una notifica', () => {
         expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project']);
         expect(righe.project).toStrictEqual([
             { tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' },
-            ...['richiesto', 'deciso'].map((fine) => ({ tipo: `project.gate.${fine}`, percorso: '/progetti/{progetto_id}/wbs?gate={riga_id}' })),
+            ...['richiesto', 'deciso'].map((fine) => ({ tipo: `project.gate.${fine}`, percorso: '/progetti/{progetto_id}/progetto/fasi?gate={riga_id}' })),
             ...['da_decidere', 'decisa'].map((fine) => ({ tipo: `project.richiesta.${fine}`, percorso: '/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}' })),
             { tipo: 'project.decisione.registrata_a_nome', percorso: '/progetti/{progetto_id}/registri/decisioni' },
             { tipo: 'project.nomina.sostituita', percorso: '/progetti/{progetto_id}' },
@@ -283,14 +283,15 @@ describe('la destinazione di una notifica', () => {
 
     // v5.32.1 (zr-project-29, 03/12): le sette notifiche di Project aprono la pagina del progetto che zr-project ha dato, coi soli
     // id che i `dati` hanno sempre; senza il `progetto_id`, o senza l'id che il percorso chiede, il pannello apre la pagina delle
-    // notifiche. Su un progetto Scrum, che non ha /wbs, è zr-project a rimandare alla Scheda del progetto.
+    // notifiche. Su un progetto Scrum, che non ha /wbs, è zr-project a rimandare alla Scheda del progetto. Dalla v5.32.2 (zr-project-29,
+    // 03/12) il gate si apre dalle fasi del progetto, che vede anche lo sponsor, chi decide: la WBS non la vede.
     it('le sette notifiche di Project della v5.32.1 aprono il gate, la richiesta di modifica, il registro delle decisioni, la Scheda del progetto o la voce del piano, coi loro id; senza un id che il percorso chiede, con Project spento, il prefisso o un\'altra app no (v5.32.1)', () => {
         const PROJECT = 'https://project.zeiras.com/w/acme-marketing/progetti/uat-progetto-1';
         const conProject = { ...prodotti, project: 'attivo' } as DatiDellaCornice['prodotti'];
         const ids = { progetto_id: 'uat-progetto-1', riga_id: 'uat-riga-1', richiesta_id: 'uat-richiesta-1' };
         const attese: [tipo: string, indirizzo: string, chiede: string[]][] = [
-            ['project.gate.richiesto', `${PROJECT}/wbs?gate=uat-riga-1`, ['progetto_id', 'riga_id']],
-            ['project.gate.deciso', `${PROJECT}/wbs?gate=uat-riga-1`, ['progetto_id', 'riga_id']],
+            ['project.gate.richiesto', `${PROJECT}/progetto/fasi?gate=uat-riga-1`, ['progetto_id', 'riga_id']],
+            ['project.gate.deciso', `${PROJECT}/progetto/fasi?gate=uat-riga-1`, ['progetto_id', 'riga_id']],
             ['project.richiesta.da_decidere', `${PROJECT}/modifiche/richieste?richiesta=uat-richiesta-1`, ['progetto_id', 'richiesta_id']],
             ['project.richiesta.decisa', `${PROJECT}/modifiche/richieste?richiesta=uat-richiesta-1`, ['progetto_id', 'richiesta_id']],
             ['project.decisione.registrata_a_nome', `${PROJECT}/registri/decisioni`, ['progetto_id']],
