@@ -2765,8 +2765,9 @@ describe('il pannello delle notifiche', () => {
         // Sprint 74 · T1.3: e le tre di Bookings. v3.6.1: le due scadenze di una scheda, il promemoria di una To-do e l'invito
         // accettato, che si apre nella Dashboard. v4.12.0: il Gate deciso. Sprint 116 · T2.2: le quattro da cliente. Voce 3569: i due
         // avvisi di Finanze. v5.30.0 (#4331): le schede senza assegnatario, che aprono la Board del workspace. Voce 4626: la
-        // menzione nel piano di Project. Voce 4630: i codici sbagliati per un invito, che si aprono come l'invito accettato.
-        expect(righe).toHaveLength(45);
+        // menzione nel piano di Project. Voce 4630: i codici sbagliati per un invito, che si aprono come l'invito accettato. v5.32.1: le sette di Project (gate,
+        // richieste di modifica, decisione a nome, nomina, promemoria).
+        expect(righe).toHaveLength(52);
         // Finanze e Project si aprono dove il workspace li ha.
         expect(await apertiDalPannello({ ...dati, prodotti: { ...dati.prodotti, flow: 'attivo', project: 'attivo' } }, 'crm', elenco)).toStrictEqual(righe.map(({ app, tipo, percorso }) => (tipo.startsWith('bookings.cliente.') ? paginaDelleNotifiche :
             `${registro.find(({ id }) => id === app)?.indirizzo ?? ''}/w/${dati.workspace.slug}${percorso.replace(/\{([a-z_]+)\}/g, (_tutto, chiave: string) => `uat-${chiave.replace('_', '-')}`)}`)));
