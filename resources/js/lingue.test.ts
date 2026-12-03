@@ -34,6 +34,11 @@ const delCrm: TipoDiRisorsa[] = ['crm.crm.persona', 'crm.crm.organizzazione', 'c
 const deiMembri: TipoDiRisorsa[] = ['home.workspace.membro'];
 /** Le fonti di Bookings (dalla `v3.6.0`, voce 2549): i tipi di `fonti` della sua voce, le cui risorse stanno in `resources/registro/ricerca.json`. */
 const diBookings: TipoDellaRicerca[] = ['bookings.bookings.prenotazione', 'bookings.bookings.calendario'];
+/**
+ * Le sette notifiche di Project della v5.32.1 (zr-backoffice-bb e zr-project-29, 03/12; titoli approvati da zr-pm-a6): non sono
+ * eventi del contratto, arrivano con `app: "project"` e senza chi nel titolo; due hanno anche un titolo per esito (`dati.esito`).
+ */
+const PROJECT_SENZA_CHI = ['project.gate.richiesto', 'project.gate.deciso', 'project.richiesta.da_decidere', 'project.richiesta.decisa', 'project.decisione.registrata_a_nome', 'project.nomina.sostituita', 'project.promemoria'];
 
 describe('le lingue della cornice', () => {
     it("dove una lingua non ha un testo, o l'ha vuoto, quel testo è in inglese (T5.2)", () => {
@@ -166,8 +171,8 @@ describe('le lingue della cornice', () => {
         // I tipi che zr-core conosce li dicono le chiavi dell'inglese: 63 (dallo sprint 74 anche i tre di Bookings, i due promemoria
         // delle scadenze, quello delle To-do e l'invito accettato; dallo sprint 79 i due degli sprint; dalla v4.12.0 il Gate deciso; dallo sprint 116 le quattro da cliente di Bookings), in ogni lingua, anche con un
         // file che ne ha uno in più.
-        // Voce 3569: e i due avvisi di Finanze. Voce 4325: e i crediti degli assistenti finiti. Voce 4626: e la menzione nel piano di Project. Voce 4630: e i codici sbagliati per un invito.
-        expect(tipiCheHa(frasiInglesi)).toHaveLength(68);
+        // Voce 3569: e i due avvisi di Finanze. Voce 4325: e i crediti degli assistenti finiti. Voce 4626: e la menzione nel piano di Project. Voce 4630: e i codici sbagliati per un invito. v5.32.1: e le sette di Project (gate, richieste di modifica, decisione a nome, nomina, promemoria).
+        expect(tipiCheHa(frasiInglesi)).toHaveLength(75);
         expect(tipiCheHa(f)).toStrictEqual(tipiCheHa(frasiInglesi));
         expect(tipiCheHa(conLoSpagnoloCambiato('it'))).toStrictEqual(tipiCheHa(frasiInglesi));
         expect(tipiCheHa(conLoSpagnoloCambiato('zz'))).toStrictEqual(tipiCheHa(frasiInglesi));
@@ -188,16 +193,16 @@ describe('le lingue della cornice', () => {
         ['it', frasiItaliane, 'Nuova scheda'],
         ['es', frasiSpagnole, 'Nueva tarjeta'],
         ['en', frasiInglesi, 'New card'],
-    ])('titoloDellaNotifica, dall\'ingresso del pacchetto, con la lingua "%s" dà per ognuno dei 68 tipi che zr-core conosce il titolo che ha nel file di quella lingua, mai quello di ripiego (sprint 16 · T5.1; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v3.2.2; sprint 79 · T1.1)', async (lingua, file, dellaSchedaCreata) => {
+    ])('titoloDellaNotifica, dall\'ingresso del pacchetto, con la lingua "%s" dà per ognuno dei 75 tipi che zr-core conosce il titolo che ha nel file di quella lingua, mai quello di ripiego (sprint 16 · T5.1; sprint 21 · T2.1, T5.3; sprint 22 · T5.4; sprint 24 · T3.1; sprint 26 · T6.1; v2.25.3; v3.2.2; sprint 79 · T1.1)', async (lingua, file, dellaSchedaCreata) => {
         const { titoloDellaNotifica } = await import('./frasi');
         const titoli = tipiConosciuti.map((tipo) => titoloDellaNotifica(tipo, lingua));
 
-        expect(tipiConosciuti).toHaveLength(68);
+        expect(tipiConosciuti).toHaveLength(75);
         expect(titoli).toStrictEqual(tipiConosciuti.map((tipo) => file[`notificationTitle.${tipo}`]));
         expect(titoloDellaNotifica('com.zeiras.board.scheda.creata', lingua)).toBe(dellaSchedaCreata);
-        // Nessun tipo conosciuto esce col titolo di ripiego, e i 68 titoli sono 68 testi diversi.
+        // Nessun tipo conosciuto esce col titolo di ripiego, e i 75 titoli sono 75 testi diversi.
         expect(titoli).not.toContain(diRipiego[lingua]);
-        expect(new Set(titoli).size).toBe(68);
+        expect(new Set(titoli).size).toBe(75);
     });
 
     // Sprint 21 · T2 (voce #1641): i sette tipi del CRM che il contratto ha. La tabella è quella della voce, scritta qui e non
@@ -502,6 +507,33 @@ describe('le lingue della cornice', () => {
         expect(JSON.stringify(rigaDellaNotifica({ tipo: 'assistenti.crediti.finiti', dati: { testo: 'Testo mandato dal backoffice' } }, lingua))).not.toContain('Testo mandato dal backoffice');
     });
 
+    // v5.32.1 (zr-backoffice-bb e zr-project-29, 03/12, U4 di Project; titoli approvati da zr-pm-a6): sette notifiche di Project coi
+    // titoli loro, senza chi e mai dai dati; il Gate deciso e la richiesta decisa dicono anche l'esito, che arriva in `dati.esito`.
+    it.each<[lingua: 'it' | 'en' | 'es', titoli: string[], perEsito: string[]]>([
+        ['it', ['Un gate del piano aspetta la tua approvazione', 'Gate del piano deciso', 'Una richiesta di modifica aspetta la tua decisione', 'Richiesta di modifica decisa', 'Una decisione è stata registrata a tuo nome', 'Una nomina del progetto è stata sostituita', 'Promemoria su una voce del piano'],
+            ['Gate del piano approvato', 'Gate del piano approvato con prescrizioni', 'Gate del piano respinto', 'Richiesta di modifica autorizzata', 'Richiesta di modifica autorizzata con modifiche', 'Richiesta di modifica differita', 'Richiesta di modifica rifiutata']],
+        ['en', ['A plan gate is waiting for your approval', 'Plan gate decided', 'A change request is waiting for your decision', 'Change request decided', 'A decision was recorded on your behalf', 'A project appointment was replaced', 'Reminder for a plan item'],
+            ['Plan gate approved', 'Plan gate approved with prescriptions', 'Plan gate rejected', 'Change request authorised', 'Change request authorised with changes', 'Change request deferred', 'Change request rejected']],
+        ['es', ['Un gate del plan espera tu aprobación', 'Gate del plan decidido', 'Una solicitud de cambio espera tu decisión', 'Solicitud de cambio decidida', 'Se registró una decisión en tu nombre', 'Se sustituyó un nombramiento del proyecto', 'Recordatorio de un elemento del plan'],
+            ['Gate del plan aprobado', 'Gate del plan aprobado con prescripciones', 'Gate del plan rechazado', 'Solicitud de cambio autorizada', 'Solicitud de cambio autorizada con cambios', 'Solicitud de cambio aplazada', 'Solicitud de cambio rechazada']],
+    ])('con la lingua "%s", titoloDellaNotifica e rigaDellaNotifica danno alle sette notifiche di Project i loro titoli, senza chi, e al Gate deciso e alla richiesta decisa quello del loro esito; il tipo col prefisso, un esito che non c\'è o quello del Gate della Board restano sul titolo del tipo (v5.32.1)', async (lingua, titoli, perEsito) => {
+        const { titoloDellaNotifica, rigaDellaNotifica } = await import('./frasi');
+        const esiti: [tipo: string, esito: string][] = [
+            ...['approvato', 'approvato_con_prescrizioni', 'respinto'].map((esito): [string, string] => ['project.gate.deciso', esito]),
+            ...['autorizzata', 'autorizzata_con_modifiche', 'differita', 'rifiutata'].map((esito): [string, string] => ['project.richiesta.decisa', esito]),
+        ];
+
+        expect(PROJECT_SENZA_CHI.map((tipo) => titoloDellaNotifica(tipo, lingua))).toStrictEqual(titoli);
+        expect(PROJECT_SENZA_CHI.map((tipo) => rigaDellaNotifica({ tipo, autore_nome: 'Giulia Bianchi', dati: { progetto_id: '01JD0000000000000000000000' } }, lingua))).toStrictEqual(titoli.map((titolo) => ({ titolo })));
+        expect(esiti.map(([tipo, esito]) => rigaDellaNotifica({ tipo, dati: { esito } }, lingua).titolo)).toStrictEqual(perEsito);
+        expect(new Set([...titoli, ...perEsito, diRipiego[lingua]]).size).toBe(15);
+        expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', dati: { esito: 'con_prescrizioni' } }, lingua).titolo).toBe(titoli[1]);
+        expect(rigaDellaNotifica({ tipo: 'project.richiesta.decisa', dati: { esito: 'approvato' } }, lingua).titolo).toBe(titoli[3]);
+        expect(rigaDellaNotifica({ tipo: 'project.decisione.registrata_a_nome', dati: { oggetto: 'gate', esito: 'approvato' } }, lingua).titolo).toBe(titoli[4]);
+        expect(PROJECT_SENZA_CHI.map((tipo) => titoloDellaNotifica(`com.zeiras.${tipo}`, lingua))).toStrictEqual(PROJECT_SENZA_CHI.map(() => diRipiego[lingua]));
+        expect(titoloDellaNotifica('project.gate', lingua)).toBe(diRipiego[lingua]);
+    });
+
     // Voce 4630 (zr-backoffice-bb, 01/12, U1 di Project): qualcuno prova codici sbagliati per un invito, oltre i 50 tentativi per
     // l'email invitata; la riceve chi l'ha mandato. Non è un evento del contratto: il tipo arriva senza `com.zeiras.` e con `dati`
     // vuoto, e il titolo è fisso, senza chi, mai dai dati.
@@ -572,7 +604,7 @@ describe('le lingue della cornice', () => {
     it('ogni titolo per esito (`notificationTitleOutcome.<tipo>.<esito>`) è di un tipo che ha il suo titolo, e le tre lingue hanno gli stessi (sprint 114 · T2.4)', () => {
         const perEsito = (frasi: object) => Object.keys(frasi).filter((chiave) => chiave.startsWith('notificationTitleOutcome.')).sort();
 
-        expect(perEsito(frasiItaliane)).toStrictEqual(['notificationTitleOutcome.board.gate.deciso.approvato', 'notificationTitleOutcome.board.gate.deciso.con_prescrizioni', 'notificationTitleOutcome.board.gate.deciso.respinto']);
+        expect(perEsito(frasiItaliane)).toStrictEqual(['notificationTitleOutcome.board.gate.deciso.approvato', 'notificationTitleOutcome.board.gate.deciso.con_prescrizioni', 'notificationTitleOutcome.board.gate.deciso.respinto', ...['approvato', 'approvato_con_prescrizioni', 'respinto'].map((esito) => `notificationTitleOutcome.project.gate.deciso.${esito}`), ...['autorizzata', 'autorizzata_con_modifiche', 'differita', 'rifiutata'].map((esito) => `notificationTitleOutcome.project.richiesta.decisa.${esito}`)]);
         expect(perEsito(frasiSpagnole)).toStrictEqual(perEsito(frasiItaliane));
         expect(perEsito(frasiInglesi)).toStrictEqual(perEsito(frasiItaliane));
         for (const frasi of [frasiItaliane, frasiSpagnole, frasiInglesi] as FrasiDelleNotifiche[]) {
@@ -990,7 +1022,7 @@ describe('rigaDellaNotifica', () => {
     /** Sprint 74: il promemoria di una To-do e le due scadenze di una scheda non hanno chi (le manda il backoffice da sé): niente frasi con `{who}`. */
     /** v4.12.0: nemmeno il Gate deciso, che ha un titolo solo. */
     /** Voce 3569: nemmeno i due avvisi di Finanze, che scrive il compito degli avvisi. */
-    const SENZA_CHI = ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso', 'flow.avviso.saldo_non_basta', 'flow.avviso.addebito_non_arrivato', 'assistenti.crediti.finiti', 'io.invito.codici_sbagliati'];
+    const SENZA_CHI = ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso', 'flow.avviso.saldo_non_basta', 'flow.avviso.addebito_non_arrivato', 'assistenti.crediti.finiti', 'io.invito.codici_sbagliati', ...PROJECT_SENZA_CHI];
     const diGiulia = (tipo: unknown, risorsa_nome?: unknown) => ({ tipo, autore_nome: 'Giulia Bianchi', risorsa_nome });
     /** Un titolo atteso coi suoi nomi fra U+2068 e U+2069: dallo sprint 30 in una frase ogni nome è isolato (T2.1). */
     const coiNomiIsolati = (titolo: string, ...nomi: string[]) => [...new Set(nomi)].reduce((testo, nome) => testo.replaceAll(nome, () => `\u{2068}${nome}\u{2069}`), titolo);
@@ -1082,7 +1114,7 @@ describe('rigaDellaNotifica', () => {
         const conLeFrasi = new Set([...frasi.map(([tipo]) => tipo), SU_UN_APP, ...DI_BOOKINGS, ...SENZA_CHI]);
         const conUnTitolo = Object.keys(frasiInglesi).flatMap((chiave) => (chiave.startsWith('notificationTitle.') ? [chiave.slice('notificationTitle.'.length)] : []));
 
-        expect(conUnTitolo).toHaveLength(68);
+        expect(conUnTitolo).toHaveLength(75);
         expect(conUnTitolo.filter((tipo) => !conLeFrasi.has(tipo))).toStrictEqual([]);
         for (const [lingua, file] of lingueDiPartenza) {
             for (const tipo of ['com.zeiras.board.scheda.spostata', 'com.zeiras.board.scheda', 'scheda.modificata', '', undefined, null, 7]) {
@@ -1306,7 +1338,7 @@ describe('le frasi delle notifiche a richiesta (sprint 30 · T1)', () => {
             }
             expect([tipo, titoloDellaNotifica(tipo, lingua), titoloConLeFrasi(caricate, tipo, lingua)]).toStrictEqual([tipo, titolo, titolo]);
         }
-        expect(tipi).toHaveLength(68 + 4);
+        expect(tipi).toHaveLength(75 + 4);
         for (const tipo of tipi) {
             for (const notifica of [{ tipo, autore_nome: 'Giulia Bianchi', risorsa_nome: 'Lancio corso' }, { tipo, autore_nome: 'Giulia Bianchi' }, { tipo, risorsa_nome: 'Lancio corso' }]) {
                 expect([tipo, rigaConLeFrasi(caricate, notifica, lingua)]).toStrictEqual([tipo, rigaDellaNotifica(notifica, lingua)]);

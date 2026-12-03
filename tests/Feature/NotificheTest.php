@@ -1884,6 +1884,8 @@ it('per ogni notifica del registro la rotta dà gli id che il suo percorso chied
         'avviso_id' => 'uat-avviso-1',
         // Voce 4626: l'id del progetto di una voce del piano di Project.
         'progetto_id' => 'uat-progetto-1',
+        // v5.32.1: l'id della voce del piano (un gate, un promemoria) e quello di una richiesta di modifica di Project.
+        'riga_id' => 'uat-riga-1', 'richiesta_id' => 'uat-richiesta-1',
     ];
     $notifiche = [];
     $attesi = [];
@@ -2125,6 +2127,25 @@ it('`idsDellaNotifica()` legge il registro dei moduli come l\'elenco: con un reg
         // «Presto»: il browser non la apre, e i suoi id non servono ad aprire niente.
         ->and(NotificheDellaCornice::idsDellaNotifica('reports', 'com.zeiras.reports.report.creato', ['id' => 'uat-report-1']))->toBe([])
         ->and(senzaGettone($this->getJson('cornice/notifiche'))->assertOk()->json('data.*.ids'))->toBe([$dueId, []]);
+});
+
+// v5.32.1 (zr-backoffice-bb e zr-project-29, 03/12): le sette notifiche di Project danno al browser i soli id del loro percorso,
+// nell'ordine del percorso: non `promemoria_id`, `numero`, `esito`, `oggetto`, `funzione` o `nomina_id`, che restano qui. Senza
+// `riga_id` resta il solo progetto, e il browser, a cui il percorso non è intero, non apre niente.
+it('`idsDellaNotifica()` dà alle sette notifiche di Project della v5.32.1 i soli id del loro percorso: il progetto, e il gate, la richiesta o la voce del piano dove il percorso li chiede (v5.32.1)', function () {
+    $P = '01JD0000000000000000000001';
+    $R = '01JD0000000000000000000002';
+    $Q = '01JD0000000000000000000003';
+
+    expect(NotificheDellaCornice::idsDellaNotifica('project', 'project.gate.richiesto', ['progetto_id' => $P, 'riga_id' => $R]))->toBe(['progetto_id' => $P, 'riga_id' => $R])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.gate.deciso', ['progetto_id' => $P, 'riga_id' => $R, 'esito' => 'respinto', 'piano_versione' => null]))->toBe(['progetto_id' => $P, 'riga_id' => $R])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.richiesta.da_decidere', ['progetto_id' => $P, 'richiesta_id' => $Q, 'numero' => 4]))->toBe(['progetto_id' => $P, 'richiesta_id' => $Q])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.richiesta.decisa', ['progetto_id' => $P, 'richiesta_id' => $Q, 'numero' => 4, 'esito' => 'differita', 'piano_versione' => null]))->toBe(['progetto_id' => $P, 'richiesta_id' => $Q])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.decisione.registrata_a_nome', ['progetto_id' => $P, 'oggetto' => 'gate', 'riga_id' => $R, 'richiesta_id' => null, 'esito' => 'approvato']))->toBe(['progetto_id' => $P])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.nomina.sostituita', ['progetto_id' => $P, 'funzione' => 'pm_responsabile', 'nomina_id' => $Q]))->toBe(['progetto_id' => $P])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.promemoria', ['progetto_id' => $P, 'riga_id' => $R, 'promemoria_id' => $Q, 'anticipo' => 2]))->toBe(['progetto_id' => $P, 'riga_id' => $R])
+        ->and(NotificheDellaCornice::idsDellaNotifica('project', 'project.promemoria', ['progetto_id' => $P, 'promemoria_id' => $Q]))->toBe(['progetto_id' => $P])
+        ->and(NotificheDellaCornice::idsDellaNotifica('pm', 'project.gate.richiesto', ['progetto_id' => $P, 'riga_id' => $R]))->toBe([]);
 });
 
 it('`idsDellaNotifica()` dà `[]`, senza eccezioni, per una notifica che non ha una destinazione: un tipo o un\'app che il registro non ha, nessuna app, `dati` che manca o non è un oggetto, un id che manca, o con una barra o due punti (sprint 22 · T7.2)', function (?string $app, string $tipo, mixed $dati) {

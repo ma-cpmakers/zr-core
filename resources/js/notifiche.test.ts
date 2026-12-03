@@ -47,7 +47,14 @@ describe('la destinazione di una notifica', () => {
         // Voce 3569: e Finanze, coi due avvisi che arrivano alla campanella.
         // Voce 4626: e Project, con la menzione in un commento di una voce del piano.
         expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project']);
-        expect(righe.project).toStrictEqual([{ tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' }]);
+        expect(righe.project).toStrictEqual([
+            { tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' },
+            ...['richiesto', 'deciso'].map((fine) => ({ tipo: `project.gate.${fine}`, percorso: '/progetti/{progetto_id}/wbs?gate={riga_id}' })),
+            ...['da_decidere', 'decisa'].map((fine) => ({ tipo: `project.richiesta.${fine}`, percorso: '/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}' })),
+            { tipo: 'project.decisione.registrata_a_nome', percorso: '/progetti/{progetto_id}/registri/decisioni' },
+            { tipo: 'project.nomina.sostituita', percorso: '/progetti/{progetto_id}' },
+            { tipo: 'project.promemoria', percorso: '/progetti/{progetto_id}/wbs?riga={riga_id}' },
+        ]);
         expect(righe.flow).toStrictEqual(['saldo_non_basta', 'addebito_non_arrivato'].map((fine) => ({ tipo: `flow.avviso.${fine}`, percorso: '/avvisi/{avviso_id}', altrimenti: ['/avvisi'] })));
         // Sprint 116 · T2.2: e dopo le quattro da cliente di Bookings, che aprono «Il mio spazio».
         expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, { tipo: 'io.invito.codici_sbagliati', percorso: '/impostazioni/membri' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
@@ -272,6 +279,36 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ app: 'project', tipo: 'board.commento.menzione', ids }, conProject)).toBeUndefined();
         expect(apre({ app: 'pm', tipo, ids }, conProject)).toBeUndefined();
         expect(apre({ app: null, tipo, ids }, conProject)).toBeUndefined();
+    });
+
+    // v5.32.1 (zr-project-29, 03/12): le sette notifiche di Project aprono la pagina del progetto che zr-project ha dato, coi soli
+    // id che i `dati` hanno sempre; senza il `progetto_id`, o senza l'id che il percorso chiede, il pannello apre la pagina delle
+    // notifiche. Su un progetto Scrum, che non ha /wbs, è zr-project a rimandare alla Scheda del progetto.
+    it('le sette notifiche di Project della v5.32.1 aprono il gate, la richiesta di modifica, il registro delle decisioni, la Scheda del progetto o la voce del piano, coi loro id; senza un id che il percorso chiede, con Project spento, il prefisso o un\'altra app no (v5.32.1)', () => {
+        const PROJECT = 'https://project.zeiras.com/w/acme-marketing/progetti/uat-progetto-1';
+        const conProject = { ...prodotti, project: 'attivo' } as DatiDellaCornice['prodotti'];
+        const ids = { progetto_id: 'uat-progetto-1', riga_id: 'uat-riga-1', richiesta_id: 'uat-richiesta-1' };
+        const attese: [tipo: string, indirizzo: string, chiede: string[]][] = [
+            ['project.gate.richiesto', `${PROJECT}/wbs?gate=uat-riga-1`, ['progetto_id', 'riga_id']],
+            ['project.gate.deciso', `${PROJECT}/wbs?gate=uat-riga-1`, ['progetto_id', 'riga_id']],
+            ['project.richiesta.da_decidere', `${PROJECT}/modifiche/richieste?richiesta=uat-richiesta-1`, ['progetto_id', 'richiesta_id']],
+            ['project.richiesta.decisa', `${PROJECT}/modifiche/richieste?richiesta=uat-richiesta-1`, ['progetto_id', 'richiesta_id']],
+            ['project.decisione.registrata_a_nome', `${PROJECT}/registri/decisioni`, ['progetto_id']],
+            ['project.nomina.sostituita', PROJECT, ['progetto_id']],
+            ['project.promemoria', `${PROJECT}/wbs?riga=uat-riga-1`, ['progetto_id', 'riga_id']],
+        ];
+
+        for (const [tipo, indirizzo, chiede] of attese) {
+            expect([tipo, apre({ app: 'project', tipo, ids }, conProject)]).toStrictEqual([tipo, indirizzo]);
+            for (const chiave of chiede) {
+                expect([tipo, chiave, apre({ app: 'project', tipo, ids: { ...ids, [chiave]: undefined } }, conProject)]).toStrictEqual([tipo, chiave, undefined]);
+            }
+            expect([tipo, apre({ app: 'project', tipo, ids })]).toStrictEqual([tipo, undefined]);
+            expect([tipo, apre({ app: 'project', tipo: `com.zeiras.${tipo}`, ids }, conProject)]).toStrictEqual([tipo, undefined]);
+            expect([tipo, apre({ app: 'pm', tipo, ids }, conProject)]).toStrictEqual([tipo, undefined]);
+            expect([tipo, apre({ app: null, tipo, ids }, conProject)]).toStrictEqual([tipo, undefined]);
+        }
+        expect(apre({ app: 'project', tipo: 'project.gate.deciso', ids: { ...ids, riga_id: '../x' } }, conProject)).toBeUndefined();
     });
 
     // Sprint 116 · T2.2 (voce #3398). Le quattro notifiche da cliente aprono la prenotazione in «Il mio spazio» di zr-home, nella

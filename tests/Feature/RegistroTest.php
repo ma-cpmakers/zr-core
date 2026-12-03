@@ -547,7 +547,17 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
         ->and(count($righe['bookings']))->toBe(3)
         ->and($righe['flow'])->toBe(array_map(fn (string $fine) => ['tipo' => "flow.avviso.$fine", 'percorso' => '/avvisi/{avviso_id}', 'altrimenti' => ['/avvisi']], ['saldo_non_basta', 'addebito_non_arrivato']))
         // Voce #4626 (zr-project-29, 01/12): la menzione apre la voce nel piano del progetto; il commento non ha un indirizzo suo.
-        ->and($righe['project'])->toBe([['tipo' => 'project.commento.menzione', 'percorso' => '/progetti/{progetto_id}/wbs?riga={id}']]);
+        ->and($righe['project'])->toBe([
+            ['tipo' => 'project.commento.menzione', 'percorso' => '/progetti/{progetto_id}/wbs?riga={id}'],
+            // v5.32.1 (zr-project-29, 03/12): le sette notifiche di Project, coi percorsi delle sue pagine.
+            ['tipo' => 'project.gate.richiesto', 'percorso' => '/progetti/{progetto_id}/wbs?gate={riga_id}'],
+            ['tipo' => 'project.gate.deciso', 'percorso' => '/progetti/{progetto_id}/wbs?gate={riga_id}'],
+            ['tipo' => 'project.richiesta.da_decidere', 'percorso' => '/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}'],
+            ['tipo' => 'project.richiesta.decisa', 'percorso' => '/progetti/{progetto_id}/modifiche/richieste?richiesta={richiesta_id}'],
+            ['tipo' => 'project.decisione.registrata_a_nome', 'percorso' => '/progetti/{progetto_id}/registri/decisioni'],
+            ['tipo' => 'project.nomina.sostituita', 'percorso' => '/progetti/{progetto_id}'],
+            ['tipo' => 'project.promemoria', 'percorso' => '/progetti/{progetto_id}/wbs?riga={riga_id}'],
+        ]);
 });
 
 // Sprint 74 · T1.3 (voce #2548). Le tre notifiche di Bookings — un ospite ha prenotato, spostato o annullato — aprono il pannello

@@ -2765,15 +2765,18 @@ describe('il pannello delle notifiche', () => {
         // Sprint 74 · T1.3: e le tre di Bookings. v3.6.1: le due scadenze di una scheda, il promemoria di una To-do e l'invito
         // accettato, che si apre nella Dashboard. v4.12.0: il Gate deciso. Sprint 116 · T2.2: le quattro da cliente. Voce 3569: i due
         // avvisi di Finanze. v5.30.0 (#4331): le schede senza assegnatario, che aprono la Board del workspace. Voce 4626: la
-        // menzione nel piano di Project. Voce 4630: i codici sbagliati per un invito, che si aprono come l'invito accettato.
-        expect(righe).toHaveLength(45);
+        // menzione nel piano di Project. Voce 4630: i codici sbagliati per un invito, che si aprono come l'invito accettato. v5.32.1: le sette di Project (gate,
+        // richieste di modifica, decisione a nome, nomina, promemoria).
+        expect(righe).toHaveLength(52);
         // Finanze e Project si aprono dove il workspace li ha.
         expect(await apertiDalPannello({ ...dati, prodotti: { ...dati.prodotti, flow: 'attivo', project: 'attivo' } }, 'crm', elenco)).toStrictEqual(righe.map(({ app, tipo, percorso }) => (tipo.startsWith('bookings.cliente.') ? paginaDelleNotifiche :
             `${registro.find(({ id }) => id === app)?.indirizzo ?? ''}/w/${dati.workspace.slug}${percorso.replace(/\{([a-z_]+)\}/g, (_tutto, chiave: string) => `uat-${chiave.replace('_', '-')}`)}`)));
         // E ogni clic che apre la risorsa l'ha segnata letta, una volta: una `PATCH` della lettura per notifica, con il suo id; le
         // quattro da cliente, che aprono la pagina delle notifiche, no.
         expect(vi.mocked(fetch).mock.calls.map(([indirizzo]) => String(indirizzo)).filter((indirizzo) => indirizzo.endsWith('/lettura'))).toStrictEqual(elenco.flatMap(({ id, tipo }) => (tipo.startsWith('bookings.cliente.') ? [] : [`/cornice/notifiche/${id}/lettura`])));
-    });
+    // v5.32.1: con le sette righe di Project sono 52 clic, e nella CI (giro «minima» di 47025652639) il caso è arrivato a 5.114 ms,
+    // oltre i 5 s di vitest: il tempo suo è 20 s, e un caso che scade non lascia la cornice montata agli altri del file.
+    }, 20_000);
 
     // Sprint 21 · T5 (voce #1706): una vista salvata è di Project Management, che nel registro non ha destinazioni. Gli id
     // la notifica li porta lo stesso (`id`, `board_id`): un indirizzo per una vista non lo decide zr-core.
