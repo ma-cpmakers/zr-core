@@ -2774,7 +2774,9 @@ describe('il pannello delle notifiche', () => {
         // E ogni clic che apre la risorsa l'ha segnata letta, una volta: una `PATCH` della lettura per notifica, con il suo id; le
         // quattro da cliente, che aprono la pagina delle notifiche, no.
         expect(vi.mocked(fetch).mock.calls.map(([indirizzo]) => String(indirizzo)).filter((indirizzo) => indirizzo.endsWith('/lettura'))).toStrictEqual(elenco.flatMap(({ id, tipo }) => (tipo.startsWith('bookings.cliente.') ? [] : [`/cornice/notifiche/${id}/lettura`])));
-    });
+    // v5.32.1: con le sette righe di Project sono 52 clic, e nella CI (giro «minima» di 47025652639) il caso è arrivato a 5.114 ms,
+    // oltre i 5 s di vitest: il tempo suo è 20 s, e un caso che scade non lascia la cornice montata agli altri del file.
+    }, 20_000);
 
     // Sprint 21 · T5 (voce #1706): una vista salvata è di Project Management, che nel registro non ha destinazioni. Gli id
     // la notifica li porta lo stesso (`id`, `board_id`): un indirizzo per una vista non lo decide zr-core.
