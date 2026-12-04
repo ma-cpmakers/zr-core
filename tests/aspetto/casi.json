@@ -373,5 +373,17 @@
                 "--pine su --pine-soft"
             ]
         }
-    ]
+    ],
+    "tema_del_workspace": {
+        "principale": "#6a1b9a",
+        "principale_illeggibile": "#b58900",
+        "chiaro": {
+            "sfondo": "#ffffff",
+            "principale": "#6a1b9a"
+        },
+        "scuro": {
+            "sfondo": "#101820",
+            "principale": "#4dd0e1"
+        }
+    }
 }

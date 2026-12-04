@@ -31,6 +31,10 @@ import { notifichePartite, rotteFinte } from './rotte-finte';
 // salvo con `?segno=no`. Gli indirizzi che la cornice apre si scrivono in console. Non entra nel pacchetto.
 
 const scelti = new URLSearchParams(window.location.search);
+// v5.35.0 (#4701): con `?theme=dark` la persona è in scuro, come la scrive un modulo dalla sua scelta (`data-theme` su <html>).
+if (scelti.get('theme') === 'dark') {
+    document.documentElement.dataset['theme'] = 'dark';
+}
 /** Il segno della lettura nei dati: c'è, salvo con `?segno=no`. */
 const segno = colSegno(window.location.search);
 // Sprint 46 · T3 (voce #2067): con `?segno=fermo` ogni lettura ha il segno della prima, anche quelle di un'altra persona: la
@@ -51,6 +55,9 @@ const marketing: DatiDellaCornice = {
     ...(scelti.has('assistenza') && { assistenza: { persona: { nome: 'UAT Anna', cognome: 'Bianchi', email: 'uat-anna@example.com' }, sola_lettura: scelti.get('assistenza') === 'lettura' } }),
     // v4.32.0 (#3686): con `?ospite=1` la persona è ospite del workspace, e il menu Moduli ha i soli moduli `attivo`.
     ...(scelti.has('ospite') && { ospite: true as const }),
+    // v5.35.0 (#4701): con `?principale=6a1b9a` (e `&sfondo=101820`), i colori senza il cancelletto come in pubblica.html, il
+    // workspace ha un tema, che la cornice mette sui token di <html>; con `&theme=dark` la persona è in scuro.
+    ...((scelti.has('principale') || scelti.has('sfondo')) && { tema: { sfondo: scelti.has('sfondo') ? `#${scelti.get('sfondo')}` : null, principale: scelti.has('principale') ? `#${scelti.get('principale')}` : null } }),
 };
 // Lo stesso workspace dopo un cambio di nome, con altre non lette: la cornice resta montata e mostra i dati nuovi.
 const marketingDopo: DatiDellaCornice = {

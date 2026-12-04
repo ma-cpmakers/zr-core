@@ -132,7 +132,7 @@ final class Cornice
      * prima di `accettazione_richiesta`. Una risposta che la cornice non sa leggere è BackofficeNonRisponde, mai «non è
      * un'assistenza», e non resta nella sessione: la pagina dopo rilegge.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, moduli?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true}|null
      */
     public static function dati(): ?array
     {
@@ -158,7 +158,7 @@ final class Cornice
         // (`Sessione::utente()` può dare null). Oggi nessun test lo distingue, e l'analisi statica non lo chiede.
         $utente = Sessione::utente() ?? $utente;
 
-        $letti = is_int($esito) ? self::appEAziende($esito) : null;
+        $letti = is_int($esito) ? self::appEAziende($esito, $workspace['slug']) : null;
 
         return [
             'lingua' => $utente['lingua'],
@@ -245,7 +245,7 @@ final class Cornice
      * com'è anche la lingua (`conLaLinguaRicordata()`): lingua e segno restano una coppia. Niente se non c'è.
      * Anche in `non_letti`.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, moduli?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
      */
     public static function dopo(): ?array
     {
@@ -324,10 +324,13 @@ final class Cornice
      * con le non lette già contate. null se a una di quelle letture il backoffice risponde col 403 `accettazione_richiesta`
      * (Accettazione): da lì non lo si chiama più, e ciò che era già letto non esce.
      *
+     * Dalla `v5.35.0` (voce #4701) dopo le non lette c'è `tema`, il tema del workspace della sessione, se ne ha uno valido
+     * (`temaDelWorkspace()`): sta nella riga di io.workspace.elenca che la cornice legge già.
+     *
      * @param  int<0, max>  $nonLette
-     * @return array{prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int<0, max>}|null
+     * @return array{prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int<0, max>, tema?: array{sfondo: string|null, principale: string|null}}|null
      */
-    private static function appEAziende(int $nonLette): ?array
+    private static function appEAziende(int $nonLette, string $slug): ?array
     {
         try {
             $prodotti = [];
@@ -336,7 +339,10 @@ final class Cornice
                 $prodotti[$codice] = $stato;
             }
 
-            return ['prodotti' => $prodotti, 'aziende' => self::aziende(), 'non_lette' => $nonLette];
+            $tema = [];
+            $aziende = self::aziende($slug, $tema);
+
+            return ['prodotti' => $prodotti, 'aziende' => $aziende, 'non_lette' => $nonLette, ...$tema];
         } catch (ErroreApi $errore) {
             if (Accettazione::richiesta($errore)) {
                 return null;
@@ -911,9 +917,13 @@ final class Cornice
      * booleano. Ogni altro valore vale «no» — `membro`, un ruolo che zr-core non conosce, una riga senza ruolo —, perché qui
      * si decide solo se mostrare «Nuovo workspace» nel selettore: se la persona può davvero lo decide il backoffice.
      *
+     * Con lo slug del workspace della sessione (dalla `v5.35.0`, voce #4701), in `$tema` il suo tema, da `temaDelWorkspace()`:
+     * anche se la sua azienda non è nell'elenco, perché la riga è la sua. Di ogni altro workspace il tema non esce.
+     *
+     * @param  array{tema?: array{sfondo: string|null, principale: string|null}}  $tema
      * @return list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>
      */
-    private static function aziende(): array
+    private static function aziende(?string $slug = null, array &$tema = []): array
     {
         $aziende = [];
         foreach (Api::persona()->tutti('/v1/io/aziende') as $azienda) {
@@ -924,6 +934,9 @@ final class Cornice
         // Di un workspace di un'azienda che non è nell'elenco si legge solo `azienda_id`: si salta, come sempre.
         foreach (Api::persona()->tutti('/v1/io/workspace') as $workspace) {
             [$azienda] = self::testi($workspace, ['azienda_id'], 'GET /v1/io/workspace');
+            if ($slug !== null && ($workspace['slug'] ?? null) === $slug) {
+                $tema = self::temaDelWorkspace($workspace['tema'] ?? null);
+            }
             if (isset($aziende[$azienda])) {
                 [$id, $nome, $slug] = self::testi($workspace, ['id', 'nome', 'slug'], 'GET /v1/io/workspace');
                 $colore = $workspace['colore'] ?? null;
@@ -935,6 +948,33 @@ final class Cornice
         }
 
         return array_values($aziende);
+    }
+
+    /**
+     * Il tema di un workspace come lo dà io.workspace.elenca (dalla `v5.35.0`, voce #4701, sulla bozza #4699 di zr-backoffice; #4627
+     * di zr-home): `null`, o il `nome` del tema con lo `sfondo` e il `principale`. Esce solo il tema `personalizzato` coi suoi due
+     * colori, ognuno `#rrggbb` (in minuscolo) o `null`, e almeno uno dei due: i temi pronti aspettano la loro voce (#4702), e
+     * ogni altra forma — un colore in un'altra scrittura, un valore che non è un testo — vale «nessun tema», e la cornice resta
+     * com'è. Se il tema si legge bene lo decide il browser, nel modo chiaro o scuro della persona (`tema.ts`).
+     *
+     * @return array{tema?: array{sfondo: string|null, principale: string|null}}
+     */
+    private static function temaDelWorkspace(mixed $tema): array
+    {
+        if (! is_array($tema) || ($tema['nome'] ?? null) !== 'personalizzato') {
+            return [];
+        }
+
+        $colori = [];
+        foreach (['sfondo', 'principale'] as $chiave) {
+            $colore = $tema[$chiave] ?? null;
+            if ($colore !== null && (! is_string($colore) || preg_match('/^#[0-9a-f]{6}$/iD', $colore) !== 1)) {
+                return [];
+            }
+            $colori[$chiave] = $colore === null ? null : strtolower($colore);
+        }
+
+        return $colori['sfondo'] === null && $colori['principale'] === null ? [] : ['tema' => ['sfondo' => $colori['sfondo'], 'principale' => $colori['principale']]];
     }
 
     /**
