@@ -10,7 +10,8 @@
  * quelli delle richieste 293, 294 e 299: il trascinamento col dito di DealPipeline e KanbanBoard. Resta quello della
  * richiesta 247 (v5.12.0), e dalla v5.31.0 (voce #4385, la revisione della v5.5.0 e le righe AT di uat-cornice) quattro nuovi,
  * finché il design system non porta la richiesta 364. Dalla v5.32.4 (voce #4693, decisione 674136c8 di zr-pm-a6) R7, i campi spenti,
- * finché il design system non porta la richiesta 392.
+ * finché il design system non porta la richiesta 392; dalla voce #4703 anche i chip del ToggleGroup spenti e gli input senza .zr-input
+ * dentro un fieldset spento.
  */
 
 /*
@@ -40,3 +41,12 @@
  * Lo stesso trattamento, e l'icona del campo spento con lui. Il selettore con :disabled è più forte di `.zr-select select`, che dà il pointer. */
 :is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }
 :is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }
+
+/* R8 (voce #4703, zr-pm-a6 04/12, casi di zr-board): un chip del ToggleGroup spento ha già opacità e cursore dal design system, ma se
+ * non è scelto resta sullo sfondo dei chip accesi; prende quello di un campo spento. Uno scelto tiene il suo (pine, pine-soft). */
+.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }
+
+/* R9 (voce #4703): un input di testo del modulo, senza .zr-input, dentro un fieldset spento si vede spento come i campi di R7. Solo i
+ * tipi di testo: caselle, radio e colori del design system hanno l'input trasparente sopra, e il campo della ricerca chiuso anche.
+ * Una classe di utilità del modulo, fuori da @layer zeiras, vince comunque. */
+fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }

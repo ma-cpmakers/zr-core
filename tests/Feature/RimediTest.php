@@ -188,3 +188,22 @@ it('rimedi.css spegne i campi del design system come i pulsanti, il README lo di
         ->toContain("'CS.2'")
         ->toContain("'CS.3'");
 });
+
+// Voce #4703 (zr-pm-a6 04/12, casi di zr-board): dalla v5.32.5 anche i chip del ToggleGroup spenti e gli input di testo del modulo,
+// senza .zr-input, dentro un fieldset spento.
+it('rimedi.css spegne anche i chip del ToggleGroup e gli input del modulo in un fieldset spento, il README lo dice, e uat-cornice lo prova (voce 4703)', function () {
+    $radice = dirname(__DIR__, 2);
+    $regole = trim((string) preg_replace(['/\/\*.*?\*\//s', '/\s+/'], ['', ' '], File::get("$radice/resources/css/rimedi.css")));
+
+    expect($regole)
+        ->toContain('.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }')
+        ->toContain('fieldset:disabled input:is(:not([type]), [type="text"]')
+        ->toContain(':not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }')
+        ->not->toContain('input:disabled {')
+        ->and(File::get("$radice/README.md"))
+        ->toContain('**Dalla `v5.32.5` anche i chip spenti e gli input del modulo** (#4703')
+        ->and(File::get("$radice/scripts/uat-cornice.mjs"))
+        ->toContain("'CS.4'")
+        ->toContain("'CS.5'")
+        ->toContain("'CS.6'");
+});
