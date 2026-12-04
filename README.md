@@ -3678,7 +3678,7 @@ l'invio: se l'host che riceve il modulo rimanda a un altro host, anche quello va
 **`blob:` in `img-src` per una pagina sola** (dalla `v5.36.0`, voce #4711). Un insieme di `csp_pagine` aggiunge a `img-src`
 anche `blob:`, scritto esattamente così: è la pagina che si scarica da sé le immagini e le mostra come blob:, come la pagina
 pubblica di un documento condiviso di zr-project, che le chiede con un POST perché il gettone non vada nell'indirizzo. Esce
-dopo `'self'` e le origini. Le altre pagine restano senza. In `csp`, per sempre, `blob:` è scartato con un avviso nel log, e
+dopo `'self'`, con le origini, nell'ordine in cui è dichiarato. Le altre pagine restano senza. In `csp`, per sempre, `blob:` è scartato con un avviso nel log, e
 così in ogni altra direttiva, anche di una pagina; le forme vicine (`data:`, `blob:https://…`, `BLOB:`, `'blob:'`) restano
 scartate dovunque.
 

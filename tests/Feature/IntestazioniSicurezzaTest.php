@@ -1139,14 +1139,16 @@ it('in form-action di una pagina entrano solo \'self\' e le origini https:// scr
 /** L'insieme della pagina pubblica di un documento condiviso, come lo scriverà config/zr-core.php di zr-project. */
 const AGGIUNTE_DEL_DOCUMENTO_CONDIVISO = ['img-src' => ['blob:']];
 
-it('una pagina con nome allarga img-src a blob:, dopo \'self\' e le origini, una volta sola (#4711 · T1.1)', function () {
+it('una pagina con nome allarga img-src a blob:, dopo \'self\', con le origini nell\'ordine dichiarato, una volta sola (#4711 · T1.1)', function () {
     [$csp, $scartate] = IntestazioniSicurezza::componi([], AGGIUNTE_DEL_DOCUMENTO_CONDIVISO);
     [$conOrigine, $scartateConOrigine] = IntestazioniSicurezza::componi(['img-src' => ['https://cdn.example.com']], ['img-src' => ['blob:', 'https://cdn.example.com', 'blob:']]);
 
     expect($csp)->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' blob:"))
         ->and($scartate)->toBe([])
         ->and($conOrigine)->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' https://cdn.example.com blob:"))
-        ->and($scartateConOrigine)->toBe([]);
+        ->and($scartateConOrigine)->toBe([])
+        ->and(IntestazioniSicurezza::componi([], ['img-src' => ['blob:', 'https://nuova.example.com']])[0])
+        ->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' blob: https://nuova.example.com"));
 });
 
 it('dal middleware blob: arriva solo sulla risposta della pagina che chiede il suo insieme; le altre, anche quella che chiede un altro insieme, restano com\'erano e senza avvisi (#4711 · T1.1, T1.5)', function () {
