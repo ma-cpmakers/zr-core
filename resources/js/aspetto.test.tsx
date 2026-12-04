@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import casi from '../../tests/aspetto/casi.json';
 import { color } from '../zeiras/tokens.json';
-import { aspettoPubblico, PaginaPubblica, rapportoDiContrasto, type AspettoPubblico } from './aspetto';
+import { aspettoPubblico, PaginaPubblica, rapportoDiContrasto, siLeggeBene, type AspettoPubblico } from './aspetto';
 
 // Voce #4225 (richiesta 342). I colori dei casi stanno in tests/aspetto/casi.json, la tabella che legge anche Pest
 // (tests/Feature/AspettoTest.php): qui non si scrive un colore a mano (TokenCssTest, T3.2).
@@ -114,6 +114,33 @@ describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () =
             expect([conSfondo.leggibile, conSfondo.sotto, conSfondo.variabili['--surface']]).toStrictEqual([false, ['sfondo'], delTema('surface', 'light')]);
             expect([conPrincipale.leggibile, conPrincipale.sotto, conPrincipale.variabili['--pine']]).toStrictEqual([false, ['principale'], delTema('pine', 'dark')]);
         }
+    });
+});
+
+// Voce #4700 (#4627 di zr-home): la funzione del sì o no. La tabella `esiti` di casi.json la legge anche Pest
+// (tests/Feature/AspettoTest.php, `Contrasto::sotto` e `Contrasto::siLeggeBene`): una regola sola nel browser e sul server.
+describe('siLeggeBene: sì o no per una coppia sfondo/principale, la regola di `leggibile` (voce 4700)', () => {
+    const esiti = casi.esiti as (AspettoPubblico & { sotto: string[] })[];
+
+    it.each(esiti)('$tema, sfondo $sfondo, principale $principale: è `leggibile` di aspettoPubblico, e `sotto` è quello della tabella (T1.1, T1.2)', ({ sotto, ...aspetto }) => {
+        expect(siLeggeBene(aspetto.sfondo, aspetto.principale, aspetto.tema)).toBe(aspettoPubblico(aspetto).leggibile);
+        expect(aspettoPubblico(aspetto).sotto).toStrictEqual(sotto);
+        expect(siLeggeBene(aspetto.sfondo, aspetto.principale, aspetto.tema)).toBe(sotto.length === 0);
+    });
+
+    it('la tabella ha sì e no, e un no per ogni ragione: un testo, il principale, un colore che non è #rrggbb (T1.1)', () => {
+        expect(new Set(esiti.map(({ sotto }) => sotto.length === 0))).toStrictEqual(new Set([true, false]));
+        for (const ragione of ['--pine su --surface', '--danger su --surface', '--on-pine su --pine', 'sfondo', 'principale']) {
+            expect(esiti.some(({ sotto }) => sotto.includes(ragione))).toBe(true);
+        }
+    });
+
+    it('senza il tema vale il chiaro, come `aspetto_pubblico` null', () => {
+        const senzaSfondo = esiti.find(({ sfondo, principale }) => sfondo === null && principale !== null);
+        expect(senzaSfondo).toBeDefined();
+        const { principale } = senzaSfondo as AspettoPubblico;
+        expect(siLeggeBene(null, principale)).toBe(aspettoPubblico({ tema: 'chiaro', sfondo: null, principale }).leggibile);
+        expect(siLeggeBene(null, null)).toBe(true);
     });
 });
 

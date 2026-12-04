@@ -3414,8 +3414,21 @@ import { PaginaPubblica, aspettoPubblico } from '../../vendor/zeiras/zr-core/res
   sfondo sta sopra 4,5:1. Il modulo lo usa per non salvare un aspetto illeggibile; la pagina pubblica lo mostra comunque.
 - **`rapportoDiContrasto(a, b)`** è il calcolo di WCAG 2.x, da 1 a 21, su due colori `#rrggbb` (un'altra forma è un errore detto,
   `RangeError`). In PHP è `Zeiras\Core\Aspetto\Contrasto::rapporto()`, con gli stessi casi (`InvalidArgumentException`): la
-  parte server del modulo lo usa per i controlli suoi (il principale sullo sfondo a 4,5:1, per esempio). La regola intera di
-  `leggibile` sta solo nel browser, e un aspetto che il server accetta può non essere leggibile: lo dice la pagina che lo salva.
+  parte server del modulo lo usa per i controlli suoi (il principale sullo sfondo a 4,5:1, per esempio).
+- **`siLeggeBene(sfondo, principale, tema = 'chiaro')`** (dalla #4700) dice sì o no per una coppia sfondo/principale, prima di
+  salvarla: è `leggibile` di `aspettoPubblico`, con le stesse soglie (i testi a 4,5:1, i segni a 3:1). In PHP è
+  `Contrasto::siLeggeBene($sfondo, $principale, $tema)`, con la stessa regola intera, e `Contrasto::sotto(...)` dà le stesse
+  ragioni di `sotto`: il server rifiuta ciò che il browser segna, e niente di più. I casi sono una tabella sola,
+  `tests/aspetto/casi.json` (`esiti`), che leggono vitest e Pest.
+
+```php
+use Zeiras\Core\Aspetto\Contrasto;
+
+if (! Contrasto::siLeggeBene($sfondo, $principale)) {
+    // Contrasto::sotto($sfondo, $principale) dice quali testi non arrivano a 4,5:1
+}
+```
+
 - **Il selettore del colore** lo fa il modulo, finché il design system non ha il suo (richiesta 343).
 - La pagina di prova è `pubblica.html` (`?tema=scuro&sfondo=1a1a2e&principale=ff8fa3`, i colori senza il cancelletto), e
   `scripts/uat-cornice.mjs --pubblica` la misura a 1280 e 390 px (righe PB.0-PB.7): il pulsante primario, il link, l'orario

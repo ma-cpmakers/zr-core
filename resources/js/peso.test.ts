@@ -1088,11 +1088,12 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
 // Voce #4225 (richiesta 342, A6): l'aspetto delle pagine pubbliche è un ingresso a parte, `resources/js/aspetto`, come le frasi:
 // i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto di sempre.
 // Il suo tetto, con gzip, è la misura più 20: 2.647 byte, coi colori e le ombre dei due temi (resources/aspetto/temi.json); dalla
-// v5.32.0 3.159 byte, coi token nuovi dei lotti 0546 e 0547 del design system nei due temi (voce 4563).
-const PER_L_ASPETTO = ['PaginaPubblica', 'aspettoPubblico', 'rapportoDiContrasto'];
+// v5.32.0 3.159 byte, coi token nuovi dei lotti 0546 e 0547 del design system nei due temi (voce 4563); con `siLeggeBene` (voce
+// 4700) 3.266 byte, la misura più 20.
+const PER_L_ASPETTO = ['PaginaPubblica', 'aspettoPubblico', 'rapportoDiContrasto', 'siLeggeBene'];
 /** Ciò che nel codice costruito c'è solo nel pezzo dell'aspetto: l'errore di un colore che non è nella forma giusta. */
 const DELL_ASPETTO = 'si scrive #rrggbb';
-const TETTO_DELL_ASPETTO = 3_199;
+const TETTO_DELL_ASPETTO = 3_266;
 
 describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/aspetto` (voce 4225, A6)', () => {
     it.each([
@@ -1105,7 +1106,7 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
         expect([costruito().js, ...costruito().aRichiesta].filter((testo) => testo.includes(DELL_ASPETTO))).toStrictEqual([]);
     });
 
-    it(`esporta le tre funzioni e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DELL_ASPETTO} byte`, () => {
+    it(`esporta le quattro funzioni e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DELL_ASPETTO} byte`, () => {
         expect(ingressoDellAspetto.esporta).toStrictEqual(PER_L_ASPETTO);
         expect(ingressoDellAspetto.pezzi).toStrictEqual([]);
         expect(ingressoDellAspetto.js).toContain(DELL_ASPETTO);

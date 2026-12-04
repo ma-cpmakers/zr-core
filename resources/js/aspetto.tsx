@@ -161,6 +161,15 @@ export function aspettoPubblico(aspetto: AspettoPubblico | null): VariabiliDellA
 }
 
 /**
+ * Sì o no: la pagina con questo sfondo e questo principale si legge bene (voce #4700, #4627 di zr-home). È `leggibile` di
+ * `aspettoPubblico`, con le stesse soglie (i testi a 4,5:1, i segni a 3:1): serve a chi fa scegliere i colori, prima di salvarli.
+ * In PHP è `Zeiras\Core\Aspetto\Contrasto::siLeggeBene()`, coi casi di `tests/aspetto/casi.json`.
+ */
+export function siLeggeBene(sfondo: string | null, principale: string | null, tema: AspettoPubblico['tema'] = 'chiaro'): boolean {
+    return aspettoPubblico({ tema, sfondo, principale }).leggibile;
+}
+
+/**
  * Il contenitore di una pagina pubblica: `data-theme` e le variabili dell'aspetto sul suo elemento soltanto, con lo sfondo e il
  * colore del testo. Fuori, nella stessa pagina, i token restano quelli di sempre. Nessun foglio di stile e nessun attributo
  * `style`: le variabili le scrive un effetto, una per una, sull'elemento (una CSP senza `'unsafe-inline'` lo lascia fare; un
