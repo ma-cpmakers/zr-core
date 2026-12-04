@@ -115,6 +115,16 @@ describe('aspettoPubblico: le variabili dei token per il contenitore (A3)', () =
             expect([conPrincipale.leggibile, conPrincipale.sotto, conPrincipale.variabili['--pine']]).toStrictEqual([false, ['principale'], delTema('pine', 'dark')]);
         }
     });
+
+    // Voce 4702 (zr-pm-70 04/12): nel design system `--success` rimanda a `--pine`; col principale del workspace «Fatto» prendeva il
+    // suo colore (in un tema ambra, lo stesso di «In attesa»). Gli stati restano quelli del design system.
+    it.each(aspetti.filter((aspetto) => aspetto.principale !== null))('$tema, principale $principale: «Fatto» resta il verde del design system, non il principale', (aspetto) => {
+        const { dataTheme, variabili } = aspettoPubblico(aspetto);
+
+        expect(risolto(variabili, 'pine')).toBe(aspetto.principale);
+        expect(risolto(variabili, 'success')).toBe(delTema('pine', dataTheme));
+        expect(risolto(variabili, 'success-soft')).toBe(delTema('pine-soft', dataTheme));
+    });
 });
 
 // Voce #4700 (#4627 di zr-home): la funzione del sì o no. La tabella `esiti` di casi.json la legge anche Pest

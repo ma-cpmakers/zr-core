@@ -138,6 +138,9 @@ export function aspettoPubblico(aspetto: AspettoPubblico | null): VariabiliDellA
         '--ink-muted': rapportoSicuro(muted, superficie) >= TESTO ? muted : ink,
         '--focus': sopra(superficie, [delTema('focus'), dellAltro('focus'), ink], SEGNO),
         '--line-strong': sopra(superficie, [delTema('line-strong'), dellAltro('line-strong'), ink], SEGNO),
+        // gli stati restano quelli del design system: `--success` rimanda a `--pine`, e col principale del workspace «Fatto»
+        // prenderebbe il suo colore (voce 4702, zr-pm-70 04/12)
+        ...(principale === null ? {} : { '--success': delTema('success'), '--success-soft': delTema('success-soft') }),
     });
 
     const coppie: [string, string][] = [

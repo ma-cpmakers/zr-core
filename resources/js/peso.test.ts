@@ -1095,11 +1095,12 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
 // i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto di sempre.
 // Il suo tetto, con gzip, è la misura più 20: 2.647 byte, coi colori e le ombre dei due temi (resources/aspetto/temi.json); dalla
 // v5.32.0 3.159 byte, coi token nuovi dei lotti 0546 e 0547 del design system nei due temi (voce 4563); con `siLeggeBene` (voce
-// 4700) 3.266 byte, la misura più 20.
+// 4700) 3.266 byte, la misura più 20; con gli stati del design system che restano quelli col principale del workspace (voce
+// 4702) 3.294 byte, la misura più 20.
 const PER_L_ASPETTO = ['PaginaPubblica', 'aspettoPubblico', 'rapportoDiContrasto', 'siLeggeBene'];
 /** Ciò che nel codice costruito c'è solo nel pezzo dell'aspetto: l'errore di un colore che non è nella forma giusta. */
 const DELL_ASPETTO = 'si scrive #rrggbb';
-const TETTO_DELL_ASPETTO = 3_266;
+const TETTO_DELL_ASPETTO = 3_294;
 
 describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/aspetto` (voce 4225, A6)', () => {
     it.each([
@@ -1123,8 +1124,8 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
 
 // v5.35.0 (voce 4701): il tema del workspace su tutto il portale. Le derivazioni di `aspettoPubblico` e i due temi dei token stanno
 // in un pezzo a richiesta, che la cornice chiede solo coi dati che portano un tema (`tema-a-richiesta.test.tsx`). Il suo tetto, con
-// gzip, è la misura più 20: 3.133 misurati.
-const TETTO_DEL_TEMA = 3_153;
+// gzip, è la misura più 20: 3.133 misurati; 3.157 con gli stati del design system che restano quelli (voce 4702).
+const TETTO_DEL_TEMA = 3_177;
 
 describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', () => {
     const app = [

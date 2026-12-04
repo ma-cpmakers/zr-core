@@ -543,7 +543,8 @@ si aprono in una scheda nuova col testo comune `newTab` in tre lingue (richiesta
 moduli, col suo nome e la sua icona (#4579, +22, Decisione di zr-pm 31004), e i lotti 0546 e 0547 del design system (+62). I
 file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20. Dalla `v5.35.0` sale di 72, alla misura più
 20: la riga che chiede il pezzo del tema del workspace solo coi dati che lo portano, e lo toglie (#4701); le derivazioni e i due
-temi dei token stanno nel pezzo, che ha il suo tetto, 3.153 byte (la misura più 20).
+temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più 20). Col principale del workspace gli stati
+restano quelli del design system: «Fatto» non prende il colore del tema.
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.108 byte la campanella (2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più

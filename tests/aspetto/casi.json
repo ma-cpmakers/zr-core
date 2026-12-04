@@ -189,7 +189,6 @@
             "sfondo": "#fdf6e3",
             "principale": "#b58900",
             "sotto": [
-                "--success su --surface",
                 "--pine su --surface",
                 "--pine su --pine-soft"
             ]
@@ -199,7 +198,6 @@
             "sfondo": "#1a1a2e",
             "principale": "#e94560",
             "sotto": [
-                "--success su --surface",
                 "--pine su --surface",
                 "--pine su --pine-soft",
                 "--on-pine su --pine"
@@ -219,6 +217,7 @@
                 "--danger su --surface",
                 "--warning su --surface",
                 "--info su --surface",
+                "--success su --surface",
                 "--coral su --surface",
                 "--sky su --surface",
                 "--citrus-ink su --surface",
@@ -241,7 +240,6 @@
             "sfondo": null,
             "principale": "#777777",
             "sotto": [
-                "--success su --surface",
                 "--pine su --surface",
                 "--pine su --pine-soft",
                 "--on-pine su --pine",
@@ -277,6 +275,7 @@
                 "--danger su --surface",
                 "--warning su --surface",
                 "--info su --surface",
+                "--success su --surface",
                 "--coral su --surface",
                 "--sky su --surface",
                 "--citrus-ink su --surface",
@@ -295,6 +294,7 @@
                 "--danger su --surface",
                 "--warning su --surface",
                 "--info su --surface",
+                "--success su --surface",
                 "--coral su --surface",
                 "--sky su --surface",
                 "--citrus-ink su --surface",
@@ -358,7 +358,6 @@
             "sfondo": "#ffffff",
             "principale": "#ffff00",
             "sotto": [
-                "--success su --surface",
                 "--pine su --surface",
                 "--pine su --pine-soft"
             ]
@@ -368,7 +367,6 @@
             "sfondo": "#202020",
             "principale": "#303030",
             "sotto": [
-                "--success su --surface",
                 "--pine su --surface",
                 "--pine su --pine-soft"
             ]

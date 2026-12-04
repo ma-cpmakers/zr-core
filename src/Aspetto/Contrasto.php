@@ -79,6 +79,10 @@ final class Contrasto
             '--ink-muted' => self::rapportoSicuro($muted, $superficie) >= self::TESTO ? $muted : $ink,
             '--focus' => self::sopra($superficie, [$delTema('focus'), $dellAltro('focus'), $ink], self::SEGNO),
             '--line-strong' => self::sopra($superficie, [$delTema('line-strong'), $dellAltro('line-strong'), $ink], self::SEGNO),
+        ], $sceltoPrincipale === null ? [] : [
+            // gli stati restano quelli del design system: `--success` rimanda a `--pine` (voce 4702)
+            '--success' => $delTema('success'),
+            '--success-soft' => $delTema('success-soft'),
         ]);
 
         $coppie = [
