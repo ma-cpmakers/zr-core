@@ -4,7 +4,7 @@ import { aspettoPubblico } from './aspetto';
 import { applicaIlTema } from './tema';
 import temi from '../aspetto/temi.json';
 
-// Voce #4701 (v5.35.0): il tema del workspace su tutto il portale. I colori stanno in tests/aspetto/casi.json
+// Voce 4701 (v5.35.0): il tema del workspace su tutto il portale. I colori stanno in tests/aspetto/casi.json
 // (`tema_del_workspace`): qui non si scrive un colore a mano (TokenCssTest, T3.2).
 
 const { principale, principale_illeggibile: illeggibile, chiaro, scuro } = casi.tema_del_workspace;
@@ -19,7 +19,7 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-describe('applicaIlTema: il tema del workspace sui token di <html> (voce #4701)', () => {
+describe('applicaIlTema: il tema del workspace sui token di <html> (voce 4701)', () => {
     it('T1.1 il principale scelto prende il posto del verde, con le derivazioni di aspettoPubblico; deve fallire se resta il verde di sempre', () => {
         applicaIlTema({ sfondo: null, principale }, via.signal);
 

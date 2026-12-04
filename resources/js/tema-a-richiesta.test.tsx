@@ -5,7 +5,7 @@ import casi from '../../tests/aspetto/casi.json';
 import { Cornice } from './cornice';
 import type { DatiDellaCornice } from './index';
 
-// Voce #4701 (v5.35.0): con un tema del workspace nei dati (`tema`, da `Cornice::dati()`) la cornice chiede il pezzo del tema e
+// Voce 4701 (v5.35.0): con un tema del workspace nei dati (`tema`, da `Cornice::dati()`) la cornice chiede il pezzo del tema e
 // lo applica a <html>; senza, non lo chiede e non cambia niente (T1.4). Che il pezzo non stia nel JS d'ingresso lo prova
 // `peso.test.ts`; le regole del tema, `tema.test.ts`. I colori stanno in tests/aspetto/casi.json.
 
@@ -64,7 +64,7 @@ const mostra = async (deiDati: DatiDellaCornice) => {
     });
 };
 
-describe('il tema del workspace nella cornice (voce #4701)', () => {
+describe('il tema del workspace nella cornice (voce 4701)', () => {
     it('T1.4 senza il tema nei dati la cornice non chiede il pezzo e <html> resta com\'è; deve fallire se un workspace senza tema cambia aspetto', async () => {
         await mostra(dati);
 
