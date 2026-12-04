@@ -654,11 +654,10 @@ final class Cornice
      *
      * @param  array<string, mixed>  $utente  la persona della sessione
      * @param  array<string, mixed>  $workspace  il workspace della sessione
-     * Dalla `v5.37.0` (voce #4715), se la sessione ha la cache di una pagina di prima della stessa persona, nello stesso workspace e
-     * nello stesso accesso, con meno di SECONDI_DELLA_CACHE secondi (`dallaCache()`), la lettura è quella, con le altre tre letture
-     * in `letti`: niente backoffice e niente `Sessione::aggiorna`, che l'ha già avuta. Una lettura nuova porta `orologio`, l'ora
-     * di questo server in cui è cominciata: da lì conta la cache.
-     *
+     *                                           Dalla `v5.37.0` (voce #4715), se la sessione ha la cache di una pagina di prima della stessa persona, nello stesso workspace e
+     *                                           nello stesso accesso, con meno di SECONDI_DELLA_CACHE secondi (`dallaCache()`), la lettura è quella, con le altre tre letture
+     *                                           in `letti`: niente backoffice e niente `Sessione::aggiorna`, che l'ha già avuta. Una lettura nuova porta `orologio`, l'ora
+     *                                           di questo server in cui è cominciata: da lì conta la cache.
      * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, orologio?: string, letti?: array<string, mixed>}
      */
     private static function lettura(array $utente, array $workspace, bool $perIDati): array

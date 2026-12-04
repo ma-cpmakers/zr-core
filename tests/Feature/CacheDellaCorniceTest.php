@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Zeiras\Auth\Api;
 use Zeiras\Auth\Errori\ErroreApi;
+use Zeiras\Core\Cornice;
 
 // Voce #4715 (zr-project #4684, zr-pm-70 04/12). La cornice non rifà a ogni pagina le quattro letture del backoffice — app.elenca
 // (/v1/app), io.mostra (/v1/io), io.workspace.elenca (/v1/io/workspace), io.aziende.elenca (/v1/io/aziende) —: le tiene nella
@@ -40,11 +40,18 @@ function vendite(): array
 function backofficeCheCambia(int &$nonLette, string &$stato, array &$vietato = [403, 'permesso_negato']): void
 {
     backoffice([
-        '/v1/io' => function () use (&$nonLette) { return Http::response(ioMostra($nonLette)); },
-        '/v1/app' => function () use (&$stato) { return Http::response(['data' => [['codice' => 'pm', 'stato' => $stato]], 'successivo' => null]); },
+        '/v1/io' => function () use (&$nonLette) {
+            return Http::response(ioMostra($nonLette));
+        },
+        '/v1/app' => function () use (&$stato) {
+            return Http::response(['data' => [['codice' => 'pm', 'stato' => $stato]], 'successivo' => null]);
+        },
         '/v1/io/profilo' => ['data' => ['ok' => true]],
-        '/v1/vietato' => function () use (&$vietato) { return Http::response(['codice' => $vietato[1], 'detail' => 'no'], $vietato[0]); },
-        ...aziendeEWorkspace(),
+        '/v1/vietato' => function () use (&$vietato) {
+            return Http::response(['codice' => $vietato[1], 'detail' => 'no'], $vietato[0]);
+        },
+        '/v1/io/aziende' => ['data' => [['id' => 'az-b', 'nome' => 'UAT agenzia']], 'successivo' => null],
+        '/v1/io/workspace' => ['data' => [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-b'], [...vendite(), 'ruolo' => 'membro', 'azienda_id' => 'az-b']], 'successivo' => null],
     ]);
 }
 
@@ -77,7 +84,7 @@ it('due dati() nella stessa richiesta rileggono ancora tutto, col loro segno: la
     $stato = 'attivo';
     sessioneAMano(marketing());
     backofficeCheCambia($nonLette, $stato);
-    Route::middleware('web')->get('w/{slug}/due-volte', fn () => [\Zeiras\Core\Cornice::dati(), \Zeiras\Core\Cornice::dati()]);
+    Route::middleware('web')->get('w/{slug}/due-volte', fn () => [Cornice::dati(), Cornice::dati()]);
 
     $this->get('w/uat-marketing/due-volte')->assertOk();
 

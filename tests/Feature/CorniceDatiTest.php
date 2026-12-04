@@ -1171,6 +1171,8 @@ it('la lettura tenuta vale per quella richiesta: la richiesta dopo rilegge io.mo
     paginaConLaRiga();
 
     $laPrima = $this->get('w/uat-marketing/pagina')->assertOk();
+    // Dalla `v5.37.0` (#4715) la pagina dopo usa le letture della cache per un minuto: qui il minuto è passato.
+    Carbon::setTestNow(now()->addSeconds(61));
     $laSeconda = $this->get('w/uat-marketing/pagina')->assertOk();
 
     // Con una lettura che sopravvive alla richiesta la riga della seconda darebbe ancora `es`: Cornice::dati(), che la
