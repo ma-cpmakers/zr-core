@@ -304,6 +304,8 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }',
             ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }',
             ':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }',
+            '.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }',
+            'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
         ].join(' '));
     });
 
@@ -314,6 +316,25 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(bundleCss).toContain('.zr-btn:disabled { opacity: .5; cursor: not-allowed; }');
         expect(bundleCss).toMatch(/\.zr-select select \{[^}]*cursor: pointer;/);
         expect(regole).toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }');
+    });
+
+    // Voce 4703 (zr-pm-a6 04/12, casi di zr-board): la v5.32.4 non copriva i chip del ToggleGroup spenti, che restavano sullo sfondo
+    // dei chip accesi, né un input di testo senza .zr-input in un fieldset spento. La prova del colpo d'occhio è in Chromium (righe CS.4-CS.6).
+    it('un chip del ToggleGroup spento e non scelto prende lo sfondo dei campi spenti, uno scelto tiene il suo (voce 4703 · T1.1, T1.3)', () => {
+        expect(bundleCss).toContain('.zr-toggle:disabled { opacity: .5; cursor: not-allowed; }');
+        expect(bundleCss).toContain('.zr-toggle { display: inline-flex;');
+        expect(bundleCss).toMatch(/\.zr-toggle \{[^}]*background: var\(--surface-raised\);/);
+        expect(regole).toContain('.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }');
+        expect(regole).not.toMatch(/\.zr-toggle(?::disabled)?\.is-on[^{]*\{[^}]*background/);
+    });
+
+    it('un input di testo senza .zr-input dentro un fieldset spento si vede spento; fuori dal fieldset spento, o una casella, no (voce 4703 · T1.2, T1.3)', () => {
+        const regola = regole.split('} ').find((r) => r.includes('fieldset:disabled')) ?? '';
+        expect(regola).toMatch(/^fieldset:disabled input:is\(/);
+        expect(regola).toContain('{ opacity: .5; cursor: not-allowed;');
+        expect(regola).not.toMatch(/checkbox|radio|hidden|file|range|color/);
+        expect(regola).toContain(':not(.zr-input input, .zr-search input)');
+        expect(regole).not.toMatch(/(^|[ ,(])input:disabled/);
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

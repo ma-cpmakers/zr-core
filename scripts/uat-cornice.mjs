@@ -3109,6 +3109,44 @@ async function campiSpenti(page) {
     const [input, select, textarea] = visto.accesi.campi;
     const accesi = visto.accesi.campi.length === 3 && visto.accesi.campi.every((c) => c.startsWith('1 ') && !c.endsWith('not-allowed')) && select === '1 pointer' && visto.accesi.icone.every((o) => o === '1');
     scrivi(accesi ? '✅' : '❌', 'CS.3', 'i campi accesi non cambiano: opacità 1, la select col cursore pointer, le icone piene (#4693)', `input ${input}, select ${select}, textarea ${textarea}; icone ${visto.accesi.icone.join(', ')}`);
+
+    // CS.4-CS.6 (voce #4703, zr-pm-a6 04/12, casi di zr-board): i chip del ToggleGroup spenti, e gli input di testo del modulo, senza
+    // .zr-input, dentro un fieldset spento. Una classe di utilità fuori dagli strati (come Tailwind nel modulo) vince comunque.
+    const altri = await page.evaluate(() => {
+        const scatola = document.createElement('div');
+        const chip = (classi) => `<button type="button" class="zr-toggle${classi}">a</button>`;
+        // La CSP di tutti non ammette stili scritti nella pagina: la classe di utilità entra in coda al primo foglio, fuori dagli strati,
+        // e i campioni dei token prendono lo sfondo dal loro oggetto style.
+        const foglio = [...document.styleSheets].find((f) => { try { return f.cssRules.length >= 0; } catch { return false; } });
+        const posto = foglio.insertRule('.uat-cs-utilita { opacity: 1; }', foglio.cssRules.length);
+        scatola.innerHTML = `<div class="zr-toggle-group is-multi" data-cs="chip">${chip('')}${chip(' is-on')}</div>`
+            + `<fieldset disabled><div class="zr-toggle-group is-multi" data-cs="chip-spenti">${chip('')}${chip(' is-on')}</div>`
+            + '<input data-cs="testo" value="a"><input type="email" data-cs="email" value="a@b.it"><input data-cs="utilita" class="uat-cs-utilita" value="a">'
+            + '<label class="zr-check"><input type="checkbox" data-cs="casella"><span></span></label></fieldset>'
+            + '<input data-cs="fuori" value="a"><span data-cs="sunken"></span><span data-cs="raised"></span><span data-cs="soft"></span>';
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        for (const [nome, token] of [['sunken', '--surface-sunken'], ['raised', '--surface-raised'], ['soft', '--pine-soft']]) {
+            scatola.querySelector(`[data-cs="${nome}"]`).style.background = `var(${token})`;
+        }
+        const uno = (sel) => scatola.querySelector(sel);
+        const cs = (el) => getComputedStyle(el);
+        const chipVisto = (gruppo) => [...uno(`[data-cs="${gruppo}"]`).querySelectorAll('.zr-toggle')].map((b) => ({ op: cs(b).opacity, cur: cs(b).cursor, bg: cs(b).backgroundColor }));
+        const campo = (nome) => `${cs(uno(`[data-cs="${nome}"]`)).opacity} ${cs(uno(`[data-cs="${nome}"]`)).cursor}`;
+        const esito = {
+            chip: chipVisto('chip'), spenti: chipVisto('chip-spenti'),
+            sunken: cs(uno('[data-cs="sunken"]')).backgroundColor, raised: cs(uno('[data-cs="raised"]')).backgroundColor, soft: cs(uno('[data-cs="soft"]')).backgroundColor,
+            testo: campo('testo'), email: campo('email'), utilita: campo('utilita'), casella: campo('casella'), fuori: campo('fuori'),
+        };
+        scatola.remove();
+        foglio.deleteRule(posto);
+        return esito;
+    });
+    const [spentoNo, spentoSi] = altri.spenti;
+    const chipBuoni = altri.sunken !== altri.raised && spentoNo.op === '0.5' && spentoNo.cur === 'not-allowed' && spentoNo.bg === altri.sunken
+        && spentoSi.op === '0.5' && spentoSi.bg === altri.soft && altri.chip[0].bg === altri.raised && altri.chip[0].op === '1' && altri.chip[1].bg === altri.soft;
+    scrivi(chipBuoni ? '✅' : '❌', 'CS.4', 'un chip del ToggleGroup spento e non scelto ha opacità .5, il cursore not-allowed e lo sfondo dei campi spenti; uno spento e scelto tiene il suo (#4703)', `spento ${spentoNo.op} ${spentoNo.cur} ${spentoNo.bg} (sunken ${altri.sunken}); spento e scelto ${spentoSi.bg} (pine-soft ${altri.soft}); acceso ${altri.chip[0].op} ${altri.chip[0].bg}, scelto ${altri.chip[1].bg}`);
+    scrivi(altri.testo === '0.5 not-allowed' && altri.email === '0.5 not-allowed' ? '✅' : '❌', 'CS.5', 'un input di testo senza .zr-input dentro un fieldset spento si vede spento: opacità .5 e cursore not-allowed (#4703)', `testo ${altri.testo}, email ${altri.email}`);
+    scrivi(altri.fuori.startsWith('1 ') && !altri.fuori.endsWith('not-allowed') && altri.utilita.startsWith('1 ') && altri.casella.startsWith('0 ') ? '✅' : '❌', 'CS.6', 'fuori da un fieldset spento l\'input resta acceso, la classe di utilità del modulo vince, e la casella del design system resta trasparente sopra il suo segno (#4703)', `fuori ${altri.fuori}, utilità ${altri.utilita}, casella ${altri.casella}`);
 }
 
 async function ilCliente(page, larghezza) {
