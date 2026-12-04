@@ -44,3 +44,19 @@ it('la tabella degli esiti ha sì e no, e senza il tema vale il chiaro (#4700, T
         }
     }
 });
+
+// Voce #4701: il tema del workspace si prova in Chromium prima del tag (righe TW di uat-cornice con --tema), e il README lo dice
+// nella sua sezione e nella riga della v5.35.0.
+it('uat-cornice prova il tema del workspace con --tema, e il README lo dice (#4701)', function () {
+    $radice = dirname(__DIR__, 2);
+
+    expect(file_get_contents("$radice/scripts/uat-cornice.mjs"))
+        ->toContain("opzione('--tema'")
+        ->toContain("'TW.1'")
+        ->toContain("'TW.2'")
+        ->toContain("'TW.3'")
+        ->toContain("'TW.4'")
+        ->and(file_get_contents("$radice/README.md"))
+        ->toContain('- **La prova in Chromium** sono le righe TW di `uat-cornice`')
+        ->toContain('| `v5.35.0` | il tema del workspace su tutto il portale');
+});
