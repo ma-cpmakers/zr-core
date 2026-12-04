@@ -3077,6 +3077,40 @@ async function menoMovimento(page) {
     scrivi(meno.spinner === 'zr-spin 2.4s' ? '✅' : '❌', 'MV.3', 'con la preferenza lo spinner del Button gira ancora, a 2,4 s per giro', meno.spinner);
 }
 
+// CS (dalla v5.32.4, voce #4693, decisione 674136c8 di zr-pm-a6; richiesta 392): un campo spento del design system si vede spento,
+// come pulsanti, caselle e interruttori. Lo script mette nella pagina, col CSS del pacchetto, i campi di Field (input in
+// `.zr-input` con l'icona, select in `.zr-select` con la freccia, textarea in `.zr-field`): spenti con `disabled`, spenti perché
+// stanno in un `fieldset` con `disabled` (l'assistenza in sola lettura, #3397), e accesi. CS.1 e CS.2: opacità .5 e cursore
+// not-allowed, e l'icona del campo spento a .5 anche lei; CS.3: i campi accesi non cambiano (opacità 1, la select col pointer).
+async function campiSpenti(page) {
+    const visto = await page.evaluate(() => {
+        const campi = (spento) => `<div class="zr-field"><div class="zr-input has-icon"><span class="zr-icon"></span><input${spento} value="a"></div></div>`
+            + `<div class="zr-field"><div class="zr-select"><select${spento}><option>a</option></select><span class="zr-icon"></span></div></div>`
+            + `<div class="zr-field"><textarea${spento}>a</textarea></div>`;
+        const scatola = document.createElement('div');
+        scatola.innerHTML = `<div data-cs="spenti">${campi(' disabled')}</div><fieldset disabled data-cs="fieldset">${campi('')}</fieldset><div data-cs="accesi">${campi('')}</div>`;
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        const stile = (el) => `${getComputedStyle(el).opacity} ${getComputedStyle(el).cursor}`;
+        const gruppo = (nome) => {
+            const dentro = scatola.querySelector(`[data-cs="${nome}"]`);
+            return {
+                campi: [...dentro.querySelectorAll('input, select, textarea')].map(stile),
+                icone: [...dentro.querySelectorAll('.zr-icon')].map((icona) => getComputedStyle(icona).opacity),
+            };
+        };
+        const esito = { spenti: gruppo('spenti'), fieldset: gruppo('fieldset'), accesi: gruppo('accesi') };
+        scatola.remove();
+        return esito;
+    });
+    const spento = (g) => g.campi.length === 3 && g.campi.every((c) => c === '0.5 not-allowed') && g.icone.length === 2 && g.icone.every((o) => o === '0.5');
+    const dice = (g) => `campi ${g.campi.join(', ')}; icone ${g.icone.join(', ')}`;
+    scrivi(spento(visto.spenti) ? '✅' : '❌', 'CS.1', 'un input, una select e una textarea con disabled hanno opacità .5 e il cursore not-allowed, e l\'icona del campo è a .5 (#4693, richiesta 392)', dice(visto.spenti));
+    scrivi(spento(visto.fieldset) ? '✅' : '❌', 'CS.2', 'gli stessi campi dentro un fieldset con disabled si vedono spenti allo stesso modo (#4693, #3397)', dice(visto.fieldset));
+    const [input, select, textarea] = visto.accesi.campi;
+    const accesi = visto.accesi.campi.length === 3 && visto.accesi.campi.every((c) => c.startsWith('1 ') && !c.endsWith('not-allowed')) && select === '1 pointer' && visto.accesi.icone.every((o) => o === '1');
+    scrivi(accesi ? '✅' : '❌', 'CS.3', 'i campi accesi non cambiano: opacità 1, la select col cursore pointer, le icone piene (#4693)', `input ${input}, select ${select}, textarea ${textarea}; icone ${visto.accesi.icone.join(', ')}`);
+}
+
 async function ilCliente(page, larghezza) {
     const id = larghezza > 720 ? 'CL' : 'CL390';
     const campo = await page.evaluate(() => {
@@ -3343,6 +3377,7 @@ async function a390(page, apri, diGoogle, errori, csp) {
     await page.screenshot({ path: join(cartella, 'pagina-390.png') });
     await controllaAxe(page, 'A390.1', 'a 390 px, a pannelli chiusi');
     await menoMovimento(page);
+    await campiSpenti(page);
     if (!colCliente) {
         await ricerca(page, false);
         await tornaAllaPagina();
