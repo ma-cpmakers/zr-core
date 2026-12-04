@@ -5,3 +5,12 @@ parameters:
     level: 5
     paths:
         - src/
+    ignoreErrors:
+        # PHPStan 2.4.0 (04/12/2026) dà per sempre presenti tutte le direttive di ORDINE in IntestazioniSicurezza::componi(),
+        # su un $direttive che vede *NEVER*: frame-src non sta nella CSP di tutti, e `?? []` serve quando nessuno la aggiunge
+        # (i casi della CSP in Pest lo provano). Con PHPStan 2.3 l'errore non c'è, e la riga non lo pretende.
+        -
+            identifier: nullCoalesce.offset
+            path: src/Http/IntestazioniSicurezza.php
+            count: 1
+            reportUnmatched: false
