@@ -635,9 +635,10 @@ it('la lettura della pagina vale per una richiesta rimandata sola: una seconda C
     Carbon::setTestNow(Carbon::parse('2026-10-14 13:30:01.000000', 'UTC'));
     Cornice::dopo();
     richiestaNuova();
-    Carbon::setTestNow(Carbon::parse('2026-10-14 13:30:02.000000', 'UTC'));
+    // Dalla `v5.37.0` (#4715) la rimandata mette le letture nella cache per un minuto: qui il minuto è passato.
+    Carbon::setTestNow(Carbon::parse('2026-10-14 13:31:02.000000', 'UTC'));
 
-    expect(((array) Cornice::dopo())['aggiornati_il'] ?? null)->toBe('2026-10-14T13:30:02.000000Z')
+    expect(((array) Cornice::dopo())['aggiornati_il'] ?? null)->toBe('2026-10-14T13:31:02.000000Z')
         ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2);
 });
 
