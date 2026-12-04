@@ -775,11 +775,17 @@ final class Cornice
      * Toglie la cache dei dati della cornice (dalla `v5.37.0`, voce #4715): la pagina dopo rilegge il backoffice, e in questa
      * richiesta la cache non vale più. La chiama zr-core a ogni modifica mandata al backoffice (una richiesta che non è GET o HEAD)
      * e a ogni 401 o 403 che il backoffice dà (ZrCoreServiceProvider); un frontend la chiama dopo una modifica che la cornice
-     * mostra e che non passa da /v1. Senza una sessione non fa niente.
+     * mostra e che non passa da /v1. Toglie anche la lettura che questa richiesta ha preso dalla cache (una `lingua()` prima della
+     * modifica): una `dati()` dopo rilegge. Senza una sessione segna solo la richiesta.
      */
     public static function dimentica(): void
     {
         request()->attributes->set(self::CACHE, true);
+
+        $tenuta = request()->attributes->get(self::LETTURA);
+        if (is_array($tenuta) && isset($tenuta['letti'])) {
+            request()->attributes->remove(self::LETTURA);
+        }
 
         if (request()->hasSession()) {
             request()->session()->forget(self::CACHE);
@@ -876,7 +882,7 @@ final class Cornice
         session()->forget(self::RIMANDATA);
 
         if ($tenuta !== null && ! request()->attributes->has(self::LETTURA) && $tenuta['segno'] === (self::linguaIl()['lingua_il'] ?? null) && Segno::negliUltimi($tenuta['il'], self::SECONDI_DELLA_RIMANDATA)) {
-            request()->attributes->set(self::LETTURA, ['di' => $tenuta['di'], 'segno' => $tenuta['segno'], 'esito' => $tenuta['esito'], 'nei_dati' => false, 'foto' => $tenuta['foto']]);
+            request()->attributes->set(self::LETTURA, ['di' => $tenuta['di'], 'segno' => $tenuta['segno'], 'esito' => $tenuta['esito'], 'nei_dati' => false, 'foto' => $tenuta['foto'], 'orologio' => $tenuta['il']]);
         }
     }
 

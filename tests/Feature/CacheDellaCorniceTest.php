@@ -203,3 +203,83 @@ it('dati ridotti dal 403 accettazione_richiesta non restano in cache: la pagina 
 
     expect($chiamate)->toBe(2);
 });
+
+it('con la pagina e la sua richiesta rimandata (Cornice::lingua() e poi Cornice::dopo()) la cache si scrive, e la pagina dopo non rilegge (#4715 T1.1, R1 della revisione)', function () {
+    $nonLette = 3;
+    $stato = 'attivo';
+    sessioneAMano(marketing());
+    backofficeCheCambia($nonLette, $stato);
+
+    Cornice::lingua();
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(2));
+    Cornice::dopo();
+    expect(quanteLetture())->toBe(letteVolte(1));
+
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(20));
+    Cornice::lingua();
+    $dati = Cornice::dati();
+
+    expect(quanteLetture())->toBe(letteVolte(1))
+        ->and($dati['non_lette'] ?? null)->toBe(3);
+});
+
+it('una modifica o un 403 a metà richiesta toglie anche la lettura che quella richiesta ha preso dalla cache: Cornice::dati() dopo rilegge (#4715 T1.4, T1.5, R2 della revisione)', function () {
+    $nonLette = 3;
+    $stato = 'attivo';
+    sessioneAMano(marketing());
+    backofficeCheCambia($nonLette, $stato);
+    Route::middleware('web')->post('w/{slug}/modifica-e-cornice', function () {
+        Cornice::lingua();
+        Api::persona()->post('/v1/io/profilo', ['nome' => 'UAT Ada']);
+
+        return Cornice::dati();
+    });
+    $this->get('w/uat-marketing/cornice')->assertOk();
+
+    $stato = 'disponibile';
+    $this->post('w/uat-marketing/modifica-e-cornice')->assertOk()->assertJsonPath('prodotti', ['pm' => 'disponibile']);
+
+    expect(quanteLetture())->toBe(letteVolte(2));
+});
+
+it('una modifica che non riceve risposta (la connessione cade) toglie la cache lo stesso: il backoffice può averla applicata (#4715 T1.4, R4 della revisione)', function () {
+    $nonLette = 3;
+    $stato = 'attivo';
+    sessioneAMano(marketing());
+    backofficeCheCambia($nonLette, $stato);
+    Http::fake(['*/v1/io/caduta' => fn () => Http::failedConnection()]);
+    Route::middleware('web')->post('w/{slug}/caduta', function () {
+        try {
+            Api::persona()->post('/v1/io/caduta', ['nome' => 'UAT Ada']);
+        } catch (Throwable) {
+            return 'caduta';
+        }
+
+        return 'arrivata';
+    });
+    $this->get('w/uat-marketing/cornice')->assertOk();
+
+    $this->post('w/uat-marketing/caduta')->assertOk()->assertSee('caduta');
+    $this->get('w/uat-marketing/cornice')->assertOk();
+
+    expect(richiesteA('/v1/app')->count())->toBe(2);
+});
+
+it('l\'indirizzo del backoffice si riconosce anche scritto con le maiuscole nell\'host o con la porta 443 (#4715 T1.4, R6 della revisione)', function () {
+    $nonLette = 3;
+    $stato = 'attivo';
+    sessioneAMano(marketing());
+    backofficeCheCambia($nonLette, $stato);
+    $api = rtrim((string) config('zr-auth.api'), '/');
+    $host = (string) parse_url($api, PHP_URL_HOST);
+    Route::middleware('web')->post('w/{slug}/profilo', fn () => Api::persona()->post('/v1/io/profilo', ['nome' => 'UAT Ada']));
+    $this->get('w/uat-marketing/cornice')->assertOk();
+
+    config(['zr-auth.api' => str_replace($host, strtoupper($host).':443', $api)]);
+    $this->post('w/uat-marketing/profilo')->assertOk();
+    $this->get('w/uat-marketing/cornice')->assertOk();
+
+    expect(richiesteA('/v1/app')->count())->toBe(2);
+});
