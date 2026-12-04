@@ -2,6 +2,8 @@
 
 namespace Zeiras\Core;
 
+use Illuminate\Http\Client\Events\ResponseReceived;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +27,19 @@ class ZrCoreServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/cornice.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'zr-core');
+
+        // La cache dei dati della cornice (voce #4715) si toglie a ogni modifica mandata al backoffice — una richiesta che non è GET
+        // o HEAD — e a ogni 401 o 403 che il backoffice dà: la pagina dopo rilegge. Una richiesta a un altro indirizzo non la tocca.
+        Event::listen(ResponseReceived::class, function (ResponseReceived $evento): void {
+            $api = rtrim((string) config('zr-auth.api'), '/');
+            if ($api === '' || ! str_starts_with($evento->request->url(), $api.'/')) {
+                return;
+            }
+
+            if (! in_array($evento->request->method(), ['GET', 'HEAD'], true) || in_array($evento->response->status(), [401, 403], true)) {
+                Cornice::dimentica();
+            }
+        });
 
         // Gli indirizzi dei file della build: senza `ASSET_URL` Laravel li scrive con la radice della richiesta (l'header
         // `Host`, o `X-Forwarded-Host` se il frontend si fida dei proxy), e chi manda un host suo lo ritrova nel documento.

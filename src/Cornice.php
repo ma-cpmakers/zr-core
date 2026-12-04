@@ -73,6 +73,16 @@ final class Cornice
     /** Fino a quanti secondi dal suo segno la lettura tenuta per la richiesta rimandata vale. */
     private const SECONDI_DELLA_RIMANDATA = 10;
 
+    /**
+     * La cache dei dati della cornice nella sessione (dalla `v5.37.0`, voce #4715): le quattro letture di `dati()` — io.mostra,
+     * app.elenca, io.aziende.elenca, io.workspace.elenca — di una persona in un workspace e in un accesso. Fra gli attributi della
+     * richiesta, la stessa chiave dice che in questa richiesta la cache non vale più (`dimentica()`, o già usata).
+     */
+    private const CACHE = 'zr-core.cache-della-cornice';
+
+    /** Per quanti secondi, sull'orologio di questo server, la cache vale: oltre, le quattro letture si rifanno. */
+    private const SECONDI_DELLA_CACHE = 60;
+
     /** La lingua che sta nel JS d'ingresso della cornice e quella del ripiego, dai nomi dei file di resources/lingue (dalla `v4.4.0`). */
     private const LINGUA_DELL_INGRESSO = 'it';
 
@@ -158,7 +168,10 @@ final class Cornice
         // (`Sessione::utente()` può dare null). Oggi nessun test lo distingue, e l'analisi statica non lo chiede.
         $utente = Sessione::utente() ?? $utente;
 
-        $letti = is_int($esito) ? self::appEAziende($esito, $workspace['slug']) : null;
+        $letti = $lettura['letti'] ?? (is_int($esito) ? self::appEAziende($esito, $workspace['slug']) : null);
+        if ($letti !== null && is_int($esito) && ! isset($lettura['letti'])) {
+            self::nellaCache($lettura, $letti);
+        }
 
         return [
             'lingua' => $utente['lingua'],
@@ -641,7 +654,12 @@ final class Cornice
      *
      * @param  array<string, mixed>  $utente  la persona della sessione
      * @param  array<string, mixed>  $workspace  il workspace della sessione
-     * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null}
+     * Dalla `v5.37.0` (voce #4715), se la sessione ha la cache di una pagina di prima della stessa persona, nello stesso workspace e
+     * nello stesso accesso, con meno di SECONDI_DELLA_CACHE secondi (`dallaCache()`), la lettura è quella, con le altre tre letture
+     * in `letti`: niente backoffice e niente `Sessione::aggiorna`, che l'ha già avuta. Una lettura nuova porta `orologio`, l'ora
+     * di questo server in cui è cominciata: da lì conta la cache.
+     *
+     * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, orologio?: string, letti?: array<string, mixed>}
      */
     private static function lettura(array $utente, array $workspace, bool $perIDati): array
     {
@@ -657,8 +675,18 @@ final class Cornice
             return $tenuta;
         }
 
-        // Il segno prima della lettura: viaggia con le non lette, chiunque le usi dopo.
+        // Le letture di una pagina di prima, se hanno meno di SECONDI_DELLA_CACHE secondi: niente backoffice (voce #4715).
+        $inCache = self::dallaCache($di);
+        if ($inCache !== null) {
+            $lettura = ['di' => $di, 'segno' => $inCache['segno'], 'esito' => $inCache['esito'], 'nei_dati' => $perIDati, 'foto' => $inCache['foto'], 'letti' => $inCache['letti']];
+            request()->attributes->set(self::LETTURA, $lettura);
+
+            return $lettura;
+        }
+
+        // Il segno prima della lettura: viaggia con le non lette, chiunque le usi dopo. L'orologio anche: dice quando comincia la cache.
         $segno = Segno::adesso();
+        $orologio = Segno::orologio();
 
         try {
             $io = self::ioMostra();
@@ -675,7 +703,7 @@ final class Cornice
             }
         }
 
-        $lettura = ['di' => $di, 'segno' => $segno, 'esito' => $esito, 'nei_dati' => $perIDati, 'foto' => $foto];
+        $lettura = ['di' => $di, 'segno' => $segno, 'esito' => $esito, 'nei_dati' => $perIDati, 'foto' => $foto, 'orologio' => $orologio];
         request()->attributes->set(self::LETTURA, $lettura);
 
         // La lettura della pagina, se è riuscita, resta per la sua richiesta rimandata; una fallita non resta, e toglie quella di prima.
@@ -742,6 +770,75 @@ final class Cornice
         request()->attributes->set(self::LETTURA_DEL_CLIENTE, $lettura);
 
         return $lettura;
+    }
+
+    /**
+     * Toglie la cache dei dati della cornice (dalla `v5.37.0`, voce #4715): la pagina dopo rilegge il backoffice, e in questa
+     * richiesta la cache non vale più. La chiama zr-core a ogni modifica mandata al backoffice (una richiesta che non è GET o HEAD)
+     * e a ogni 401 o 403 che il backoffice dà (ZrCoreServiceProvider); un frontend la chiama dopo una modifica che la cornice
+     * mostra e che non passa da /v1. Senza una sessione non fa niente.
+     */
+    public static function dimentica(): void
+    {
+        request()->attributes->set(self::CACHE, true);
+
+        if (request()->hasSession()) {
+            request()->session()->forget(self::CACHE);
+        }
+    }
+
+    /**
+     * La cache di una pagina di prima, se è della persona, del workspace e dell'accesso della sessione, ha meno di
+     * SECONDI_DELLA_CACHE secondi sull'orologio di questo server e in questa richiesta vale ancora (non c'è stata `dimentica()`,
+     * e non è già stata usata: una seconda `dati()` rilegge, come prima della cache). Usarla la consuma per questa richiesta.
+     *
+     * @param  array{mixed, array<string, mixed>}  $di
+     * @return array{segno: string, esito: int<0, max>, foto: string|null, letti: array<string, mixed>}|null
+     */
+    private static function dallaCache(array $di): ?array
+    {
+        $cache = session(self::CACHE);
+
+        if ($di[0] === null || request()->attributes->has(self::CACHE) || ! is_array($cache) || ($cache['di'] ?? null) !== [...$di, self::accessoDellaSessione()]
+            || ! is_string($cache['il'] ?? null) || ! Segno::negliUltimi($cache['il'], self::SECONDI_DELLA_CACHE)
+            || ! is_string($cache['segno'] ?? null) || ! is_int($cache['esito'] ?? null) || $cache['esito'] < 0 || ! is_array($cache['letti'] ?? null)
+            || ! (($cache['foto'] ?? null) === null || is_string($cache['foto']))) {
+            return null;
+        }
+
+        request()->attributes->set(self::CACHE, true);
+
+        return ['segno' => $cache['segno'], 'esito' => $cache['esito'], 'foto' => $cache['foto'] ?? null, 'letti' => $cache['letti']];
+    }
+
+    /**
+     * Mette nella cache le letture riuscite di `dati()`, se la lettura di io.mostra è di questa richiesta (non quella della pagina
+     * per la sua richiesta rimandata: senza `orologio`) e se in questa richiesta la cache vale ancora: dopo una `dimentica()` no.
+     *
+     * @param  array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, orologio?: string, letti?: array<string, mixed>}  $lettura
+     * @param  array<string, mixed>  $letti
+     */
+    private static function nellaCache(array $lettura, array $letti): void
+    {
+        if ($lettura['di'][0] === null || ! isset($lettura['orologio']) || request()->attributes->has(self::CACHE)) {
+            return;
+        }
+
+        request()->attributes->set(self::CACHE, true);
+        session()->put(self::CACHE, [
+            'di' => [...$lettura['di'], self::accessoDellaSessione()],
+            'il' => $lettura['orologio'],
+            'segno' => $lettura['segno'],
+            'esito' => $lettura['esito'],
+            'foto' => $lettura['foto'],
+            'letti' => $letti,
+        ]);
+    }
+
+    /** L'impronta dei gettoni della sessione: cambia a ogni accesso e a ogni ingresso in un workspace, e il gettone non esce. */
+    private static function accessoDellaSessione(): string
+    {
+        return hash('sha256', serialize(session(Sessione::CHIAVE.'.gettoni')));
     }
 
     /**
