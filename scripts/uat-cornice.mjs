@@ -3329,10 +3329,11 @@ async function azioniNelCassetto(page, apri) {
  * ordina (R5); AT.4 lo Switch (242); AT.5 il campo della ricerca (298); AT.6 12 px fra le righe delle azioni che vanno a capo, nella
  * SectionCard e nell'ActivityTimeline (273); AT.7 anche nella testa del pannello delle notifiche, a 320 px col testo al 200% (R6);
  * AT.8 12 px fra le azioni del DetailPanel e la ✕ (305); AT.9 a 320 px col testo al 200% il contesto del DetailPanel va a capo e si
- * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4).
+ * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4). Dalla v5.33.0 RL.1 e
+ * RL.2 a 390 px: il link del meta di RecordHeader e uno del Breadcrumb si prendono a 18 px dal centro (voce #3952, richiesta 396).
  */
 async function alTocco(page, apri) {
-    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9'];
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2'];
     if (!dispositivoNuovo) {
         for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
     } else {
@@ -3428,6 +3429,30 @@ async function alTocco(page, apri) {
         const storia = await fraLeRighe(telefono, `${dentro} .zr-tl-actions`);
         scrivi(dodici(scheda) && dodici(storia) ? '✅' : '❌', 'AT.6', 'al tocco le azioni che vanno a capo hanno 12 px fra le righe, nella SectionCard e nell\'ActivityTimeline (richiesta 273)',
             `SectionCard ${scheda ?? 'su una riga'} px, ActivityTimeline ${storia ?? 'su una riga'} px`);
+
+        // RL.1 e RL.2 (voce #3952, richiesta 396): il link del meta di RecordHeader e quelli del Breadcrumb, come li rende il bundle
+        // (senza .zr-link), messi nella pagina col CSS del pacchetto. Il dito tocca 18 px sotto il centro, fuori dai 18 px del testo
+        // e dentro i 44 dell'area; la riga resta alta come senza l'area.
+        await telefono.evaluate((s) => {
+            const scatola = document.createElement('div');
+            scatola.dataset.uat = 'link-al-tocco';
+            scatola.style.padding = '40px 16px';
+            scatola.innerHTML = '<nav class="zr-breadcrumb" aria-label="Percorso"><ol><li><a href="#rl-crm">CRM</a></li><li><a href="#rl-aziende">Aziende</a></li><li><span aria-current="page">Rossi</span></li></ol></nav>'
+                + '<div style="height:40px"></div><ul class="zr-record-meta"><li><a href="#rl-email">mario@rossi.it</a></li><li>Milano</li></ul>';
+            document.querySelector(s).prepend(scatola);
+        }, dentro);
+        for (const [id, link, nome] of [['RL.1', '[data-uat="link-al-tocco"] .zr-record-meta a', 'il link del meta di RecordHeader'], ['RL.2', '[data-uat="link-al-tocco"] .zr-breadcrumb li:nth-child(2) a', 'un link del Breadcrumb']]) {
+            const punto = await riquadro(telefono, link);
+            const riga = await telefono.evaluate((l) => { const li = document.querySelector(l).closest('li'); return Math.round(li.getBoundingClientRect().height); }, link);
+            const preso = await colpito(telefono, link, punto.x, punto.y + 18);
+            await telefono.touchscreen.tap(punto.x, punto.y + 18);
+            await pausa(300);
+            const arrivato = await telefono.evaluate(() => location.hash);
+            const atteso = await telefono.evaluate((l) => document.querySelector(l).getAttribute('href'), link);
+            scrivi(preso && arrivato === atteso && punto.area >= 44 && riga <= 20 ? '✅' : '❌', id, `a 390 px al tocco ${nome} si prende a 18 px dal centro, dentro i suoi 44 px, e la riga resta alta come il testo (#3952, richiesta 396)`,
+                `il punto sul link: ${preso}, indirizzo: «${arrivato}», area ${punto.area} px, riga ${riga} px`);
+        }
+        writeFileSync(join(cartella, 'al-tocco-link-390.png'), await telefono.screenshot());
         await telefono.context().close();
 
         // AT.7 e AT.9: a 320 px col testo al 200%.
