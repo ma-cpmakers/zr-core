@@ -35,9 +35,8 @@ it('siLeggeBene e sotto danno l\'esito della tabella, lo stesso di aspettoPubbli
 
 it('la tabella degli esiti ha sì e no, e senza il tema vale il chiaro (#4700, T1.1)', function () {
     $esiti = casiDellAspetto()['esiti'];
-    $esiti = array_combine(array_map(fn (array $caso) => $caso['tema'].' '.($caso['sfondo'] ?? '-').' '.($caso['principale'] ?? '-'), $esiti), $esiti);
 
-    expect(array_unique(array_map(fn (array $caso) => $caso['sotto'] === [], $esiti)))->toEqualCanonicalizing([true, false])
+    expect(array_values(array_unique(array_map(fn (array $caso) => $caso['sotto'] === [], $esiti))))->toEqualCanonicalizing([true, false])
         ->and(Contrasto::siLeggeBene(null, null))->toBeTrue();
     foreach ($esiti as $caso) {
         if ($caso['tema'] === 'chiaro') {
