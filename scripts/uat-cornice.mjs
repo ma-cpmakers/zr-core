@@ -3330,7 +3330,7 @@ async function azioniNelCassetto(page, apri) {
  * SectionCard e nell'ActivityTimeline (273); AT.7 anche nella testa del pannello delle notifiche, a 320 px col testo al 200% (R6);
  * AT.8 12 px fra le azioni del DetailPanel e la ✕ (305); AT.9 a 320 px col testo al 200% il contesto del DetailPanel va a capo e si
  * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4). Dalla v5.33.0 RL.1 e
- * RL.2 a 390 px: il link del meta di RecordHeader e uno del Breadcrumb si prendono a 18 px dal centro (voce #3952, richiesta 396).
+ * RL.2 a 390 px: il link del meta di RecordHeader (rimedio R12) e uno del Breadcrumb (dal bundle) si prendono a 18 px dal centro (voce #3952, richiesta 396).
  */
 async function alTocco(page, apri) {
     const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2'];

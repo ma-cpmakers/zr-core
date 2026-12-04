@@ -309,7 +309,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }',
             '.zr-dialog-body:empty { display: none; }',
-            '@media (pointer: coarse) { .zr-record-meta a, .zr-breadcrumb a { position: relative; } .zr-record-meta a::after, .zr-breadcrumb a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
+            '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
         ].join(' '));
     });
 
@@ -392,21 +392,24 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(regole.match(/\.zr-dialog-body[^{]*\{/g)).toStrictEqual(['.zr-dialog-body:empty {']);
     });
 
-    // Voce 3952 (richiesta 396, zr-pm-70 04/12): il link del meta di RecordHeader e quelli del Breadcrumb il bundle li rende senza
-    // .zr-link. Al tocco hanno l'area di .zr-link (richiesta 248); col mouse niente. Il tocco vero a 390 px è nelle righe RL di
-    // uat-cornice. Quando il design system dà .zr-link ai due link, il primo controllo diventa rosso e il rimedio si toglie.
-    it('al tocco il link del meta di RecordHeader e quelli del Breadcrumb si prendono su 44 px senza cambiare la riga; col mouse niente (voce 3952 · A1)', () => {
+    // Voce 3952 (richiesta 396, zr-pm-70 04/12): il link del meta di RecordHeader il bundle lo rende senza .zr-link. Al tocco ha
+    // l'area di .zr-link (richiesta 248); col mouse niente. I link del Breadcrumb l'area al tocco l'hanno dal bundle, e il rimedio non
+    // li tocca. Il tocco vero a 390 px è nelle righe RL di uat-cornice. Quando il design system dà .zr-link al link del meta, il primo
+    // controllo diventa rosso e il rimedio si toglie.
+    it('al tocco il link del meta di RecordHeader si prende su 44 px senza cambiare la riga, quelli del Breadcrumb dal bundle; col mouse niente (voce 3952 · A1)', () => {
         expect(bundleJs).toContain("m.href ? h('a', { href: m.href }, m.text) : m.text");
-        expect(bundleJs).toContain("h('a', { href: it.href }, it.label)");
-        for (const link of ['.zr-record-meta a', '.zr-breadcrumb a']) {
-            const area = alTocco(regole, `${link}::after`);
-            expect(area.content).toBe("''");
-            expect(area.position).toBe('absolute');
-            expect([almeno(area.height), almeno(area.width)]).toStrictEqual([44, 44]);
-            expect(alTocco(regole, link).position).toBe('relative');
-            expect(alTocco(regole, `${link}::after`, false)).toStrictEqual({});
-            expect(alTocco(regole, link, false)).toStrictEqual({});
-        }
+        const link = '.zr-record-meta a';
+        const area = alTocco(regole, `${link}::after`);
+        expect(area.content).toBe("''");
+        expect(area.position).toBe('absolute');
+        expect([almeno(area.height), almeno(area.width)]).toStrictEqual([44, 44]);
+        expect(alTocco(regole, link).position).toBe('relative');
+        expect(alTocco(regole, `${link}::after`, false)).toStrictEqual({});
+        expect(alTocco(regole, link, false)).toStrictEqual({});
+        // Il Breadcrumb: l'area da 44 di larghezza e 26 px oltre il testo in altezza dal bundle, nessuna regola del rimedio.
+        const briciola = alTocco(bundleCss, '.zr-breadcrumb a::after');
+        expect([briciola.content, briciola.position, briciola.top, briciola.bottom, briciola.width]).toStrictEqual(["''", 'absolute', '-12px', '-14px', 'max(100%, 44px)']);
+        expect(alTocco(regole, '.zr-breadcrumb a::after')).toStrictEqual({});
         // Le stesse dichiarazioni di .zr-link del design system.
         expect(alTocco(regole, '.zr-record-meta a::after')).toStrictEqual(alTocco(bundleCss, '.zr-link::after'));
     });
