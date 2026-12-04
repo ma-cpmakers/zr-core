@@ -39,8 +39,9 @@
 
 /* R7: il design system dà lo stile spento a pulsanti, caselle e interruttori (opacità .5, cursore not-allowed), non ai campi: un input,
  * una select o una textarea con disabled, o dentro un fieldset con disabled (l'assistenza in sola lettura, #3397), sembrava acceso.
- * Lo stesso trattamento, e l'icona del campo spento con lui. Il selettore con :disabled è più forte di `.zr-select select`, che dà il pointer. */
-:is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }
+ * Lo stesso trattamento, e l'icona del campo spento con lui. Il selettore con :disabled è più forte di `.zr-select select`, che dà il pointer.
+ * Dalla v5.33.0 (zr-pm-70 04/12, Lista, Inizio e Scadenza di zr-board) anche il fondo incassato del chip spento (R8) e della sola lettura (R10). */
+:is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }
 :is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }
 
 /* R8 (voce #4703, zr-pm-a6 04/12, casi di zr-board): un chip del ToggleGroup spento ha già opacità e cursore dal design system, ma se

@@ -3152,7 +3152,8 @@ async function campiSpenti(page) {
 // SL (dalla v5.33.0, voce #4710, richiesta 393 di zr-crm): un campo di Field in sola lettura si vede diverso da uno acceso, senza
 // sembrare spento. Lo script mette nella pagina, col CSS del pacchetto, un input in `.zr-input` e una textarea in `.zr-field` con
 // readonly, gli stessi accesi e gli stessi con disabled. SL.1: fondo surface-sunken, bordo line, cursore auto, opacità 1. SL.2: il
-// Tab porta il fuoco al campo in sola lettura, con l'anello (outline 2px) e il bordo del fuoco. SL.3: accesi e spenti come prima.
+// Tab porta il fuoco al campo in sola lettura, con l'anello (outline 2px) e il bordo del fuoco. SL.3: accesi come prima, spenti
+// con lo stesso fondo incassato (R7, dalla v5.33.0).
 async function campiInSolaLettura(page) {
     const visto = await page.evaluate(() => {
         const campi = (attr) => `<div class="zr-field"><div class="zr-input"><input${attr} value="ABC-001"></div></div><div class="zr-field"><textarea${attr}>testo</textarea></div>`;
@@ -3176,8 +3177,8 @@ async function campiInSolaLettura(page) {
     scrivi(sola ? '✅' : '❌', 'SL.1', 'un input e una textarea in sola lettura hanno il fondo surface-sunken, il bordo line, il cursore auto e il testo pieno (#4710, richiesta 393)', JSON.stringify(visto.sola));
     scrivi(fuoco.dentro && fuoco.anello === 'solid 2px' && fuoco.bordo === visto.focus ? '✅' : '❌', 'SL.2', 'il Tab porta il fuoco al campo in sola lettura, con l\'anello e il bordo del fuoco (#4710)', JSON.stringify(fuoco));
     const accesi = visto.accesi.every((c) => c.fondo === visto.raised && c.bordo === visto.strong && c.opacita === '1');
-    const spenti = visto.spenti.every((c) => c.fondo === visto.raised && c.opacita === '0.5' && c.cursore === 'not-allowed');
-    scrivi(accesi && spenti ? '✅' : '❌', 'SL.3', 'i campi accesi e quelli spenti (R7) non cambiano (#4710)', JSON.stringify({ accesi: visto.accesi, spenti: visto.spenti }));
+    const spenti = visto.spenti.every((c) => c.fondo === visto.sunken && c.opacita === '0.5' && c.cursore === 'not-allowed');
+    scrivi(accesi && spenti ? '✅' : '❌', 'SL.3', 'i campi accesi non cambiano; quelli spenti (R7) hanno opacità .5, cursore not-allowed e, dalla v5.33.0, il fondo surface-sunken (#4710, zr-pm-70 04/12)', JSON.stringify({ accesi: visto.accesi, spenti: visto.spenti }));
 }
 
 // DV (dalla v5.33.0, voce #4709, richiesta 394 di zr-project): un Dialog senza children non mostra un corpo vuoto fra la testata e le

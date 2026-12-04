@@ -302,7 +302,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }',
             '@media (pointer: coarse) { .zr-table thead th { height: 46px; } }',
             '@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }',
-            ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }',
+            ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }',
             ':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }',
             '.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }',
             'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
@@ -318,7 +318,17 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     it('un campo spento ha lo stesso trattamento del Button spento del bundle, e il suo selettore è più forte di quello che dà il pointer alla select (voce 4693 · T1.1, T1.3)', () => {
         expect(bundleCss).toContain('.zr-btn:disabled { opacity: .5; cursor: not-allowed; }');
         expect(bundleCss).toMatch(/\.zr-select select \{[^}]*cursor: pointer;/);
-        expect(regole).toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }');
+        expect(regole).toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }');
+    });
+
+    // zr-pm-70 04/12 (zr-board: Lista, Inizio e Scadenza senza il grigio della sua regola locale): il campo spento ha il fondo incassato
+    // del chip spento (R8) e del campo in sola lettura (R10); il campo acceso del bundle tiene surface-raised. Lo sfondo in Chromium: SL.3.
+    it('un campo spento ha lo stesso fondo incassato del chip spento e del campo in sola lettura, il campo acceso no (v5.33.0, R7)', () => {
+        const fondo = (pezzo: string) => /background: var\((--[a-z-]+)\)/.exec(regole.split('} ').find((r) => r.startsWith(pezzo)) ?? '')?.[1];
+        expect(fondo(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled')).toBe('--surface-sunken');
+        expect(fondo('.zr-toggle:disabled:not(.is-on)')).toBe('--surface-sunken');
+        expect(fondo(':is(.zr-input input, .zr-field textarea):read-only:not(:disabled)')).toBe('--surface-sunken');
+        expect(bundleCss).toMatch(/\.zr-input input, \.zr-select select, \.zr-field textarea \{[^}]*background: var\(--surface-raised\);/);
     });
 
     // Voce 4703 (zr-pm-a6 04/12, casi di zr-board): la v5.32.4 non copriva i chip del ToggleGroup spenti, che restavano sullo sfondo
