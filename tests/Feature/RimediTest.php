@@ -171,3 +171,20 @@ it('rimedi.css porta i quattro rimedi della v5.31.0, il README li dice, e uat-co
         ->toContain("'AT.10'")
         ->toContain('--al-tocco');
 });
+
+// Voce #4693 (decisione 674136c8 di zr-pm-a6, da zr-board; richiesta 392): dalla v5.32.4 i campi spenti, con `disabled` o dentro un
+// fieldset con `disabled`, hanno lo stesso trattamento dei pulsanti spenti, finché il design system non lo porta.
+it('rimedi.css spegne i campi del design system come i pulsanti, il README lo dice, e uat-cornice lo prova in Chromium (voce 4693)', function () {
+    $radice = dirname(__DIR__, 2);
+    $regole = trim((string) preg_replace(['/\/\*.*?\*\//s', '/\s+/'], ['', ' '], File::get("$radice/resources/css/rimedi.css")));
+
+    expect($regole)
+        ->toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }')
+        ->toContain(':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }')
+        ->and(File::get("$radice/README.md"))
+        ->toContain('**Dalla `v5.32.4` i campi spenti si vedono spenti** (#4693')
+        ->and(File::get("$radice/scripts/uat-cornice.mjs"))
+        ->toContain("'CS.1'")
+        ->toContain("'CS.2'")
+        ->toContain("'CS.3'");
+});

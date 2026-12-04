@@ -295,14 +295,25 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
             '@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }',
             '@media (pointer: coarse) { .zr-table thead th { height: 46px; } }',
             '@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }',
+            ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }',
+            ':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }',
         ].join(' '));
+    });
+
+    // Voce 4693 (decisione 674136c8 di zr-pm-a6, richiesta 392): i campi spenti come i pulsanti spenti del design system. La prova
+    // del colpo d'occhio è in Chromium (righe CS di uat-cornice: un campo con disabled, uno dentro un fieldset con disabled, uno
+    // acceso); qui il trattamento è lo stesso del Button spento del bundle, e il selettore batte il pointer della select.
+    it('un campo spento ha lo stesso trattamento del Button spento del bundle, e il suo selettore è più forte di quello che dà il pointer alla select (voce 4693 · T1.1, T1.3)', () => {
+        expect(bundleCss).toContain('.zr-btn:disabled { opacity: .5; cursor: not-allowed; }');
+        expect(bundleCss).toMatch(/\.zr-select select \{[^}]*cursor: pointer;/);
+        expect(regole).toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }');
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

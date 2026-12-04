@@ -9,7 +9,8 @@
  * richiesta 283: le azioni del modulo che non stanno nella barra vanno nel cassetto. Dalla v5.14.0 (voce #4164, lotto 0536) anche
  * quelli delle richieste 293, 294 e 299: il trascinamento col dito di DealPipeline e KanbanBoard. Resta quello della
  * richiesta 247 (v5.12.0), e dalla v5.31.0 (voce #4385, la revisione della v5.5.0 e le righe AT di uat-cornice) quattro nuovi,
- * finché il design system non porta la richiesta 364.
+ * finché il design system non porta la richiesta 364. Dalla v5.32.4 (voce #4693, decisione 674136c8 di zr-pm-a6) R7, i campi spenti,
+ * finché il design system non porta la richiesta 392.
  */
 
 /*
@@ -33,3 +34,9 @@
 
 /* R6: al tocco anche la testa del pannello delle notifiche, quando va a capo, ha 12 px fra le righe, come le file della richiesta 273. */
 @media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }
+
+/* R7: il design system dà lo stile spento a pulsanti, caselle e interruttori (opacità .5, cursore not-allowed), non ai campi: un input,
+ * una select o una textarea con disabled, o dentro un fieldset con disabled (l'assistenza in sola lettura, #3397), sembrava acceso.
+ * Lo stesso trattamento, e l'icona del campo spento con lui. Il selettore con :disabled è più forte di `.zr-select select`, che dà il pointer. */
+:is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }
+:is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }
