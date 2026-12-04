@@ -11,7 +11,8 @@
  * richiesta 247 (v5.12.0), e dalla v5.31.0 (voce #4385, la revisione della v5.5.0 e le righe AT di uat-cornice) quattro nuovi,
  * finché il design system non porta la richiesta 364. Dalla v5.32.4 (voce #4693, decisione 674136c8 di zr-pm-a6) R7, i campi spenti,
  * finché il design system non porta la richiesta 392; dalla voce #4703 anche i chip del ToggleGroup spenti e gli input senza .zr-input
- * dentro un fieldset spento.
+ * dentro un fieldset spento. Dalla v5.33.0 (voci #4710 e #4709, zr-pm-70 04/12) R10, i campi in sola lettura, finché il design system
+ * non porta la richiesta 393, e R11, il corpo vuoto del Dialog, finché non porta la 394.
  */
 
 /*
@@ -50,3 +51,14 @@
  * tipi di testo: caselle, radio e colori del design system hanno l'input trasparente sopra, e il campo della ricerca chiuso anche.
  * Una classe di utilità del modulo, fuori da @layer zeiras, vince comunque. */
 fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }
+
+/* R10 (voce #4710, richiesta 393, il «Codice» del catalogo di zr-crm): un campo con readOnly si vedeva acceso, e chi lo guardava provava a
+ * scriverci. Fondo dei campi spenti, bordo tenue, cursore del testo; il testo resta pieno, perché si legge e si copia (ink su surface-sunken
+ * è AA in chiaro e in scuro), e il campo prende il fuoco col suo anello: col fuoco il bordo è quello del design system. Un campo spento
+ * (:disabled, anche in un fieldset spento) resta quello di R7. */
+:is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }
+:is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }
+
+/* R11 (voce #4709, richiesta 394, segnalato da zr-project): un Dialog senza children rende lo stesso .zr-dialog-body, un riquadro vuoto
+ * di circa 75 px fra testata e azioni a 390 px. Il corpo vuoto non si mostra; quello con contenuto non cambia. */
+.zr-dialog-body:empty { display: none; }

@@ -295,7 +295,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
@@ -306,6 +306,9 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             ':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }',
             '.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }',
             'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
+            ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
+            ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }',
+            '.zr-dialog-body:empty { display: none; }',
         ].join(' '));
     });
 
@@ -335,6 +338,47 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(regola).not.toMatch(/checkbox|radio|hidden|file|range|color/);
         expect(regola).toContain(':not(.zr-input input, .zr-search input)');
         expect(regole).not.toMatch(/(^|[ ,(])input:disabled/);
+    });
+
+    // Voce 4710 (richiesta 393, zr-crm, zr-pm-70 04/12): un campo in sola lettura si vedeva acceso. La prova del colpo d'occhio, del
+    // fuoco col Tab e dell'altezza è in Chromium (righe SL di uat-cornice); qui il selettore, la forza e il contrasto dai token.
+    it('un campo in sola lettura ha il fondo dei campi spenti e il bordo tenue, cursore normale e testo pieno; accesi e spenti non cambiano (voce 4710 · T1.1, T1.4)', () => {
+        const sola = regole.split('} ').filter((r) => r.includes(':read-only'));
+        expect(sola).toHaveLength(2);
+        for (const regola of sola) {
+            expect(regola).toMatch(/^:is\(\.zr-input input, \.zr-field textarea\):read-only:not\(:disabled/);
+            expect(regola).not.toMatch(/opacity|not-allowed/);
+        }
+        expect(sola[0]).toContain('background: var(--surface-sunken); cursor: auto;');
+        expect(sola[1]).toContain('border-color: var(--line);');
+        // Il campo acceso del bundle: fondo surface-raised e bordo line-strong, con un selettore più debole del rimedio.
+        expect(bundleCss).toMatch(/\.zr-input input, \.zr-select select, \.zr-field textarea \{[^}]*background: var\(--surface-raised\); border: 1px solid var\(--line-strong\);/);
+    });
+
+    it('il campo in sola lettura tiene il bordo del fuoco del design system, e il suo testo è AA sul fondo in chiaro e in scuro (voce 4710 · T1.2, T1.3)', () => {
+        expect(bundleCss).toContain('.zr-input input:focus-visible, .zr-select select:focus-visible, .zr-field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }');
+        expect(regole).not.toMatch(/:read-only:not\(:disabled\) \{[^}]*(outline|border)/);
+        const token = readFileSync(delRepo('resources/css/zeiras-token.css'), 'utf8');
+        const temi = [token.slice(0, token.indexOf(':root[data-theme="dark"]')), token.slice(token.indexOf(':root[data-theme="dark"]'))];
+        const luce = (esa: string) => [1, 3, 5].map((i) => parseInt(esa.slice(i, i + 2), 16) / 255)
+            .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+            .reduce((somma, c, i) => somma + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+        for (const tema of temi) {
+            const colore = (nome: string) => new RegExp(`--${nome}: (#[0-9a-f]{6});`).exec(tema)?.[1] ?? '';
+            expect(colore('ink')).toMatch(/^#/);
+            expect(colore('surface-sunken')).toMatch(/^#/);
+            const [scuro, chiaro] = [luce(colore('ink')), luce(colore('surface-sunken'))].sort((a, b) => a - b);
+            expect((chiaro! + 0.05) / (scuro! + 0.05)).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
+    // Voce 4709 (richiesta 394, zr-project, zr-pm-70 04/12): un Dialog senza children rendeva un corpo vuoto di circa 75 px a 390 px.
+    // L'altezza a 390 e a 1280 px si misura in Chromium (righe DV di uat-cornice).
+    it('il corpo vuoto di un Dialog non si mostra; quello con contenuto tiene il padding del design system (voce 4709 · T1.1, T1.2)', () => {
+        expect(bundleJs).toContain("h('div', { className: 'zr-dialog-body' }, p.children)");
+        expect(bundleCss).toContain('.zr-dialog-body { padding: var(--space-5);');
+        expect(regole).toContain('.zr-dialog-body:empty { display: none; }');
+        expect(regole.match(/\.zr-dialog-body[^{]*\{/g)).toStrictEqual(['.zr-dialog-body:empty {']);
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

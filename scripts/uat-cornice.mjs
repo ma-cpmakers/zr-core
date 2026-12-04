@@ -3149,6 +3149,62 @@ async function campiSpenti(page) {
     scrivi(altri.fuori.startsWith('1 ') && !altri.fuori.endsWith('not-allowed') && altri.utilita.startsWith('1 ') && altri.casella.startsWith('0 ') ? '✅' : '❌', 'CS.6', 'fuori da un fieldset spento l\'input resta acceso, la classe di utilità del modulo vince, e la casella del design system resta trasparente sopra il suo segno (#4703)', `fuori ${altri.fuori}, utilità ${altri.utilita}, casella ${altri.casella}`);
 }
 
+// SL (dalla v5.33.0, voce #4710, richiesta 393 di zr-crm): un campo di Field in sola lettura si vede diverso da uno acceso, senza
+// sembrare spento. Lo script mette nella pagina, col CSS del pacchetto, un input in `.zr-input` e una textarea in `.zr-field` con
+// readonly, gli stessi accesi e gli stessi con disabled. SL.1: fondo surface-sunken, bordo line, cursore auto, opacità 1. SL.2: il
+// Tab porta il fuoco al campo in sola lettura, con l'anello (outline 2px) e il bordo del fuoco. SL.3: accesi e spenti come prima.
+async function campiInSolaLettura(page) {
+    const visto = await page.evaluate(() => {
+        const campi = (attr) => `<div class="zr-field"><div class="zr-input"><input${attr} value="ABC-001"></div></div><div class="zr-field"><textarea${attr}>testo</textarea></div>`;
+        const scatola = document.createElement('div');
+        scatola.innerHTML = `<button type="button" data-sl="prima">prima</button><div data-sl="sola">${campi(' readonly')}</div><div data-sl="accesi">${campi('')}</div><div data-sl="spenti">${campi(' disabled')}</div>`;
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        const colore = (nome) => { const p = document.createElement('i'); p.style.color = `var(--${nome})`; scatola.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+        const stile = (el) => { const c = getComputedStyle(el); return { fondo: c.backgroundColor, bordo: c.borderTopColor, cursore: c.cursor, opacita: c.opacity }; };
+        const gruppo = (nome) => [...scatola.querySelectorAll(`[data-sl="${nome}"] input, [data-sl="${nome}"] textarea`)].map(stile);
+        return { sola: gruppo('sola'), accesi: gruppo('accesi'), spenti: gruppo('spenti'), sunken: colore('surface-sunken'), line: colore('line'), raised: colore('surface-raised'), strong: colore('line-strong'), focus: colore('focus') };
+    });
+    await page.focus('[data-sl="prima"]');
+    await page.keyboard.press('Tab');
+    const fuoco = await page.evaluate(() => {
+        const a = document.activeElement;
+        const c = getComputedStyle(a);
+        return { dentro: a.matches('[data-sl="sola"] input[readonly]'), anello: `${c.outlineStyle} ${c.outlineWidth}`, bordo: c.borderTopColor };
+    });
+    await page.evaluate(() => document.querySelector('[data-sl="prima"]')?.parentElement?.remove());
+    const sola = visto.sola.length === 2 && visto.sola.every((c) => c.fondo === visto.sunken && c.bordo === visto.line && c.cursore === 'auto' && c.opacita === '1');
+    scrivi(sola ? '✅' : '❌', 'SL.1', 'un input e una textarea in sola lettura hanno il fondo surface-sunken, il bordo line, il cursore auto e il testo pieno (#4710, richiesta 393)', JSON.stringify(visto.sola));
+    scrivi(fuoco.dentro && fuoco.anello === 'solid 2px' && fuoco.bordo === visto.focus ? '✅' : '❌', 'SL.2', 'il Tab porta il fuoco al campo in sola lettura, con l\'anello e il bordo del fuoco (#4710)', JSON.stringify(fuoco));
+    const accesi = visto.accesi.every((c) => c.fondo === visto.raised && c.bordo === visto.strong && c.opacita === '1');
+    const spenti = visto.spenti.every((c) => c.fondo === visto.raised && c.opacita === '0.5' && c.cursore === 'not-allowed');
+    scrivi(accesi && spenti ? '✅' : '❌', 'SL.3', 'i campi accesi e quelli spenti (R7) non cambiano (#4710)', JSON.stringify({ accesi: visto.accesi, spenti: visto.spenti }));
+}
+
+// DV (dalla v5.33.0, voce #4709, richiesta 394 di zr-project): un Dialog senza children non mostra un corpo vuoto fra la testata e le
+// azioni. Lo script mette nella pagina, col CSS del pacchetto, due dialoghi come li rende il bundle, uno col corpo vuoto e uno con un
+// paragrafo, a 390 e a 1280 px. DV.1: il corpo vuoto è alto 0. DV.2: quello con contenuto ha il padding del design system.
+async function dialogoVuoto(page) {
+    const misura = () => page.evaluate(() => {
+        const dialogo = (corpo) => `<div class="zr-scrim is-inline"><div class="zr-dialog" role="dialog" aria-label="prova"><header class="zr-dialog-head"><h2>Titolo</h2></header><p class="zr-dialog-desc">Descrizione</p><div class="zr-dialog-body">${corpo}</div><footer class="zr-dialog-foot"><button type="button" class="zr-btn">Ok</button></footer></div></div>`;
+        const scatola = document.createElement('div');
+        scatola.innerHTML = dialogo('') + dialogo('<p>contenuto</p>');
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        const corpi = [...scatola.querySelectorAll('.zr-dialog-body')];
+        const pad = document.createElement('i'); pad.style.paddingTop = 'var(--space-5)'; scatola.appendChild(pad);
+        const esito = { vuoto: corpi[0].getBoundingClientRect().height, pieno: corpi[1].getBoundingClientRect().height, padding: getComputedStyle(corpi[1]).paddingTop, atteso: getComputedStyle(pad).paddingTop };
+        scatola.remove();
+        return esito;
+    });
+    const prima = page.viewportSize();
+    const stretto = await misura();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const largo = await misura();
+    if (prima) await page.setViewportSize(prima);
+    scrivi(stretto.vuoto === 0 && largo.vuoto === 0 ? '✅' : '❌', 'DV.1', 'un Dialog senza children non mostra il corpo: alto 0 a 390 e a 1280 px (#4709, richiesta 394)', `390: ${stretto.vuoto}; 1280: ${largo.vuoto}`);
+    const pieno = (m) => m.pieno > 0 && m.padding === m.atteso;
+    scrivi(pieno(stretto) && pieno(largo) ? '✅' : '❌', 'DV.2', 'un Dialog con contenuto mostra il corpo col padding --space-5, come prima (#4709)', `390: ${stretto.pieno} ${stretto.padding}; 1280: ${largo.pieno} ${largo.padding}; atteso ${stretto.atteso}`);
+}
+
 async function ilCliente(page, larghezza) {
     const id = larghezza > 720 ? 'CL' : 'CL390';
     const campo = await page.evaluate(() => {
@@ -3416,6 +3472,8 @@ async function a390(page, apri, diGoogle, errori, csp) {
     await controllaAxe(page, 'A390.1', 'a 390 px, a pannelli chiusi');
     await menoMovimento(page);
     await campiSpenti(page);
+    await campiInSolaLettura(page);
+    await dialogoVuoto(page);
     if (!colCliente) {
         await ricerca(page, false);
         await tornaAllaPagina();
