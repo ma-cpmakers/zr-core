@@ -3438,7 +3438,11 @@ async function alTocco(page, apri) {
             scatola.dataset.uat = 'link-al-tocco';
             scatola.style.padding = '40px 16px';
             scatola.innerHTML = '<nav class="zr-breadcrumb" aria-label="Percorso"><ol><li><a href="#rl-crm">CRM</a></li><li><a href="#rl-aziende">Aziende</a></li><li><span aria-current="page">Rossi</span></li></ol></nav>'
-                + '<div style="height:40px"></div><ul class="zr-record-meta"><li><a href="#rl-email">mario@rossi.it</a></li><li>Milano</li></ul>';
+                + '<ul class="zr-record-meta"><li><a href="#rl-email">mario@rossi.it</a></li><li>Milano</li></ul>';
+            // Lo spazio fra le due righe dal CSSOM: con la CSP di tutti un attributo style scritto nell'HTML non vale, e le due aree si toccavano.
+            const spazio = document.createElement('div');
+            spazio.style.height = '40px';
+            scatola.querySelector('.zr-record-meta').before(spazio);
             document.querySelector(s).prepend(scatola);
         }, dentro);
         for (const [id, link, nome] of [['RL.1', '[data-uat="link-al-tocco"] .zr-record-meta a', 'il link del meta di RecordHeader'], ['RL.2', '[data-uat="link-al-tocco"] .zr-breadcrumb li:nth-child(2) a', 'un link del Breadcrumb']]) {
