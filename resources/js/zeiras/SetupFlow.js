@@ -15,6 +15,7 @@ import { useEffect } from './interni/useEffect';
 import { Field } from './Field';
 import { DateField } from './DateField';
 import { useCompLabels } from './interni/useCompLabels';
+import { Dialog } from './Dialog';
 import { Progress } from './Progress';
 import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
 
@@ -200,54 +201,166 @@ import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
     if (f.kind === 'custom') return h(SetupCustom, q);
     return h(SetupText, q);
   }
+  /* l'area accanto al passo (aside) resta in vista quando il componente è largo più di 820 px, la stessa soglia del CSS (@container 820px);
+     sotto si apre da «Anteprima» (richiesta 404). Si misura il componente e non la finestra: col menu dell'app aperto, fra 1024 e ~1130 px di
+     finestra, il CSS mette già l'area sotto il passo (R5 della revisione del lotto 0554). Prima della misura, e senza ResizeObserver, la finestra da 1024 px */
+  var SETUP_WIDE = '(min-width: 1024px)', SETUP_WIDE_PX = 820;
+  function useSetupWide(root) {
+    var ws = useState(function () { return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(SETUP_WIDE).matches : true; });
+    useEffect(function () {
+      var el = root.current, raf = 0;
+      if (el && typeof ResizeObserver !== 'undefined') {
+        /* lo stato nel fotogramma dopo: un setState dentro il ResizeObserver dà «ResizeObserver loop» con ReactDOM.render */
+        var ro = new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { ws[1](el.getBoundingClientRect().width > SETUP_WIDE_PX); }); });
+        ws[1](el.getBoundingClientRect().width > SETUP_WIDE_PX); ro.observe(el);
+        return function () { cancelAnimationFrame(raf); ro.disconnect(); };
+      }
+      var m = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(SETUP_WIDE) : null; if (!m) return;
+      function f() { ws[1](m.matches); } f();
+      if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+      return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); };
+    }, []);
+    return ws[0];
+  }
+  /* il primo campo in errore del passo: dopo un onNext che rifiuta il fuoco va lì */
+  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]';
   function SetupFlow(p) {
-    var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], N = steps.length + 1;
-    var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = i === N - 1, st = last ? null : steps[i];
-    var sv = useSetupSave(i), track = sv[1], tid = useId('setup'), title = useRef(null), form = useRef(null), first = useRef(true);
-    useEffect(function () { if (first.current) { first.current = false; return; } if (title.current) title.current.focus(); }, [i]);
+    var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], noSum = !!p.noSummary && steps.length > 0, N = steps.length + (noSum ? 0 : 1);
+    var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = !noSum && i === N - 1, st = last ? null : steps[i];
+    var sv = useSetupSave(i), track = sv[1], tid = useId('setup'), title = useRef(null), form = useRef(null), first = useRef(true), root = useRef(null), aside = useRef(null);
+    var wide = useSetupWide(root), pv = useState(false), nb = useState(false), tk = useState(0), wantBad = useRef(false), wantGo = useRef(false), wantAside = useRef(false), live = useRef(true), cur = useRef(i);
+    cur.current = i;
+    useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
+    useEffect(function () { if (first.current) { first.current = false; return; } wantBad.current = false; if (title.current) title.current.focus(); }, [i]);
+    /* richiesta 411: un passo che esegue un'operazione (operation.state) e il Rapporto finale (report) */
+    var op = st && st.operation ? st.operation : null, ost = op ? op.state || 'idle' : null, running = ost === 'running', report = !!(st && st.report);
+    var seq = !!p.sequential, hasAside = p.aside != null && p.aside !== false;
+    /* la barra fissa dipende dalla procedura, non dal passo aperto (R13); la regione dell'esito c'è se un passo ha un'operazione */
+    var anyOp = steps.some(function (s) { return !!(s && (s.operation || s.report)); }), hasOp = steps.some(function (s) { return !!(s && s.operation); });
+    /* un passo è superato se è compilato, o se la sua operazione è finita (riuscita, o con errori: R4 della revisione) */
+    function passed(s) { var o = s.operation; return !!(s.done || (o && (o.state === 'ok' || o.state === 'partial'))); }
+    function nameOf(j) { return tpl(L.locked, { step: steps[j].short || steps[j].title }); }
+    /* con sequential un passo si apre se quelli prima sono superati o saltabili: rende l'indice del primo che ferma, o -1 */
+    function stopAt(k) { if (!seq) return -1; for (var j = 0; j < k && j < steps.length; j++) if (!passed(steps[j]) && !steps[j].skippable) return j; return -1; }
+    function lockOf(k) {
+      if (k === i) return null;
+      /* durante l'operazione, e mentre onNext non ha risposto (R8), gli altri passi sono chiusi */
+      if (running || nb[0]) return L.runningLocked;
+      if (report) return L.reportLocked;
+      /* il Rapporto si apre solo dopo il passo che lo precede, anche senza sequential (R10) */
+      if (steps[k] && steps[k].report && k > 0 && !passed(steps[k - 1])) return nameOf(k - 1);
+      var j = stopAt(k); return j < 0 ? null : nameOf(j);
+    }
+    /* «Avanti»: un passo con un'operazione solo dopo l'esito (riuscito, o riuscito con errori); con sequential solo se compilato o saltabile; il Rapporto mai */
+    var block = op ? (ost === 'ok' || ost === 'partial' ? null : L.nextWait) : seq && st && !report && !st.done && !st.skippable ? L.nextBlocked : null;
+    /* chiudere la pagina durante l'operazione chiede conferma */
+    useEffect(function () {
+      if (!running || typeof window === 'undefined') return;
+      function bu(e) { e.preventDefault(); e.returnValue = ''; return ''; }
+      window.addEventListener('beforeunload', bu); return function () { window.removeEventListener('beforeunload', bu); };
+    }, [running]);
+    useEffect(function () { if (wide && pv[0]) { wantAside.current = true; pv[1](false); } }, [wide]);
+    /* allargando con «Anteprima» aperta il dialogo si chiude e il fuoco va all'area, che ora sta accanto al passo (R12) */
+    useEffect(function () { if (wantAside.current && !pv[0] && aside.current) { wantAside.current = false; aside.current.focus(); } });
+    React.useLayoutEffect(function () {
+      var fm = form.current; if (!fm) return;
+      if (wantBad.current) { var b = fm.querySelector(SETUP_BAD); if (b) { wantBad.current = false; b.focus(); } }
+      /* dopo «Riprova» il comando sparisce: il fuoco va ad «Avanti», che resta (R15) */
+      if (wantGo.current) { wantGo.current = false; var a = document.activeElement; if (!a || a === document.body || !fm.contains(a)) { var g = fm.querySelector('button[type="submit"]'); if (g) g.focus(); } }
+    });
     /* il campo che ha il fuoco si salva prima di cambiare passo (Invio non passa dal blur); DateField e TimeField confermano da sé con Invio,
        e un blur dopo il loro invio rileggerebbe il testo di prima */
-    function blurIn() { var a = document.activeElement, fm = form.current; if (a && fm && fm.contains(a) && a !== title.current && a.blur && !a.closest('.zr-datefield, .zr-timefield')) a.blur(); }
-    function go(n) { blurIn(); if (p.onStepChange) p.onStepChange(Math.max(0, Math.min(N - 1, n))); }
+    var SETUP_FIELD = 'input, select, textarea, [contenteditable="true"]';
+    function fieldIn() { var a = document.activeElement, fm = form.current; return a && fm && fm.contains(a) && a.matches && a.matches(SETUP_FIELD) && !a.closest('.zr-datefield, .zr-timefield') ? a : null; }
+    /* solo un campo: «Avanti» e gli altri comandi tengono il fuoco (R7) */
+    function blurIn() { var a = fieldIn(); if (a) a.blur(); }
+    /* Invio in un campo con «Avanti» spento (il submit implicito passa dal clic di «Avanti», che lo ferma): il campo si salva lo stesso, blur e il
+       fuoco torna, così il passo può diventare compilato (R3) */
+    function saveField() { var a = fieldIn(); if (a) { a.blur(); a.focus(); } }
+    function go(n) { n = Math.max(0, Math.min(N - 1, n)); if (lockOf(n)) return; blurIn(); if (p.onStepChange) p.onStepChange(n); }
+    function finish() { blurIn(); if (report) { if (p.onDone) p.onDone(); else if (p.onCreate) p.onCreate(); return; } if (p.onCreate) p.onCreate(); }
+    function bad() { wantBad.current = true; tk[1](function (n) { return n + 1; }); }
+    function next() {
+      if (block) { saveField(); return; }
+      if (nb[0]) return;
+      var end = last || i === N - 1 || report;
+      function on() { if (end) finish(); else go(i + 1); }
+      if (last || report || !p.onNext) { on(); return; }
+      blurIn();
+      var r = p.onNext(i);
+      if (!isThen(r)) { if (r === false) bad(); else on(); return; }
+      nb[1](true); var at = i;
+      /* un esito che arriva quando il passo è già cambiato non sposta niente (R8) */
+      r.then(function (ok) { if (!live.current) return; nb[1](false); if (cur.current !== at) return; if (ok === false) bad(); else on(); },
+        function () { if (!live.current) return; nb[1](false); if (cur.current !== at) return; bad(); });
+    }
     var missing = []; steps.forEach(function (s, k) { if (!s.done) missing.push(k); });
     var done = steps.length - missing.length, prog = tpl(L.progress, { done: done, total: steps.length });
     function stepButton(k, label, isDone) {
-      return h('button', { type: 'button', 'aria-current': k === i ? 'step' : undefined, onClick: function () { go(k); } },
+      var lk = lockOf(k);
+      return h('button', { type: 'button', 'aria-current': k === i ? 'step' : undefined, 'aria-disabled': lk ? true : undefined, className: lk ? 'is-locked' : undefined,
+          onClick: function () { go(k); } },
         h('span', { className: 'zr-setup-num', 'aria-hidden': true }, isDone ? h(Icon, { name: 'check', size: 14 }) : k + 1),
-        h('span', { className: 'zr-setup-name' }, label), isDone ? h('span', { className: 'zr-visually-hidden' }, L.stepDone) : null);
+        h('span', { className: 'zr-setup-name' }, label), isDone ? h('span', { className: 'zr-visually-hidden' }, L.stepDone) : null,
+        lk ? h('span', { className: 'zr-visually-hidden' }, lk) : null);
     }
-    var why = last ? (p.summaryText || L.summaryText) : st.why;
-    return h('div', { className: cx('zr-setup', p.className) },
+    var why = last ? (p.summaryText || L.summaryText) : st.why, bid = tid + '-b', asideName = p.asideLabel || L.preview;
+    var opNote = null;
+    if (op && ost !== 'idle') {
+      var tone = running ? '' : ost === 'ok' ? 'is-ok' : ost === 'partial' ? 'is-warn' : 'is-error';
+      var ico = running ? 'clock' : ost === 'ok' ? 'checkCircle' : ost === 'partial' ? 'warning' : 'alert';
+      var msg = op.message || (running ? L.running : ost === 'ok' ? L.opOk : ost === 'partial' ? L.opPartial : L.opFailed);
+      opNote = h('p', { className: cx('zr-setup-note', 'zr-setup-op-note', tone) }, h(Icon, { name: ico, size: 16 }), h('span', null, msg));
+    }
+    var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
+    var retry = ost === 'failed' && op.onRetry ? h(Button, { variant: 'secondary', icon: 'refresh', onClick: function () { wantGo.current = true; op.onRetry(); } }, L.retry) : null;
+    var hb = seq || hasAside || noSum || anyOp;
+    var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : L.next;
+    var goBtn = h(Button, { type: 'submit', busy: nb[0] || undefined, 'aria-disabled': block ? true : undefined, 'aria-describedby': block ? bid : undefined,
+      className: block ? 'is-blocked' : undefined, onClick: block ? function (e) { e.preventDefault(); saveField(); } : undefined }, primary);
+    return h('div', { ref: root, className: cx('zr-setup', hb && 'has-bar', p.className) },
       h('div', { className: 'zr-setup-head' }, h('div', { className: 'zr-setup-head-l' }, p.head),
-        h(Button, { variant: 'secondary', 'aria-label': L.skipName, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip)),
-      h('div', { className: 'zr-setup-wrap' },
+        hasAside && !wide ? h('div', { className: 'zr-setup-head-r' }, h(Button, { variant: 'secondary', icon: 'eye', 'aria-haspopup': 'dialog', onClick: function () { pv[1](true); } }, asideName), skipBtn) : skipBtn),
+      h('div', { className: cx('zr-setup-wrap', hasAside && wide && 'has-aside') },
         h('nav', { className: 'zr-setup-rail', 'aria-label': p.title },
           h('p', { className: 'zr-setup-rail-t' }, p.title),
           h(Progress, { value: done, max: steps.length || 1, tone: 'pine', 'aria-label': prog }),
           h('p', { className: 'zr-setup-rail-n', 'aria-hidden': true }, prog),
           h('ol', { className: 'zr-setup-steps' },
             steps.map(function (s, k) { return h('li', { key: s.id, className: cx(k === i && 'is-current', s.done && 'is-done') }, stepButton(k, s.short || s.title, s.done)); })
-              .concat(h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))))),
+              .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
+        /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
         h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
-          onSubmit: function (e) { e.preventDefault(); if (!last) { go(i + 1); return; } blurIn(); if (p.onCreate) p.onCreate(); } },
+          onFocus: function () { wantBad.current = false; }, onInput: function () { wantBad.current = false; },
+          onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
             h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),
             h('h2', { id: tid, tabIndex: -1, ref: title }, last ? (p.summaryTitle || L.summaryTitle) : st.title),
             why ? h('p', { className: 'zr-setup-why' }, why) : null),
+          /* l'esito dell'operazione si annuncia (role=status, aria-live polite): la regione c'è dall'apertura della procedura, senza key, e il testo
+             cambia dentro; vuota è nascosta alla vista ma resta nell'albero (R1). Sta sotto il titolo: gli errori sono «qui sotto», nei campi (R11) */
+          hasOp ? h('div', { className: 'zr-setup-op', role: 'status' }, opNote) : null,
           last ? h('div', { key: 'sum', className: 'zr-setup-fields is-summary' },
             h('dl', { className: 'zr-setup-sum' }, (p.summary || []).map(function (r, k) {
+              var lk = lockOf(r.step);
               return h('div', { key: r.step + '-' + k, className: cx(r.empty && 'is-empty') }, h('dt', null, r.label),
                 h('dd', null, r.empty ? h('span', { className: 'zr-setup-empty' }, h(Icon, { name: 'clock', size: 14 }), L.empty) : h('span', { className: 'zr-setup-val' }, r.value),
-                  h(Button, { variant: 'ghost', size: 'sm', 'aria-label': tpl(r.empty ? L.fillName : L.changeName, { label: r.label }), onClick: function () { go(r.step); } }, r.empty ? L.fill : L.change)));
+                  h(Button, { variant: 'ghost', size: 'sm', 'aria-disabled': lk ? true : undefined, className: lk ? 'is-locked' : undefined,
+                    'aria-label': tpl(r.empty ? L.fillName : L.changeName, { label: r.label }) + (lk || ''), onClick: function () { go(r.step); } }, r.empty ? L.fill : L.change)));
             })),
             missing.length ? h('p', { className: 'zr-setup-note' }, h(Icon, { name: 'info', size: 16 }),
               h('span', null, tpl(missing.length === 1 ? L.missingOne : L.missingMany, { n: missing.length, steps: missing.map(function (k) { return steps[k].short || steps[k].title; }).join(', ') })))
               : h('p', { className: 'zr-setup-note is-ok' }, h(Icon, { name: 'checkCircle', size: 16 }), h('span', null, L.allDone)))
             : h('div', { key: 'f' + i, className: 'zr-setup-fields' }, (st.fields || []).map(function (f) { return h(SetupFieldView, { key: f.key, f: f, L: L, track: track }); })),
           h('div', { className: 'zr-setup-foot' },
-            h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0, onClick: function () { go(i - 1); } }, L.back),
-            h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
-            h(Button, { type: 'submit' }, last ? (p.createLabel || L.create) : L.next)))));
+            running ? (op.onCancel ? h(Button, { variant: 'secondary', onClick: function () { op.onCancel(); } }, L.cancel) : h('span', { className: 'zr-setup-gap', 'aria-hidden': true }))
+              : report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true })
+              : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0, onClick: function () { go(i - 1); } }, L.back),
+            op || report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true }) : h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
+            /* con la barra «Avanti» sta sempre nello stesso contenitore: quando si spegne o si accende non viene ricreato e non perde il fuoco (R2) */
+            block || retry || hb ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
+        hasAside && wide ? h('aside', { ref: aside, tabIndex: -1, className: 'zr-setup-aside', 'aria-label': asideName }, p.aside) : null),
+      hasAside && !wide ? h(Dialog, { open: pv[0], title: asideName, size: 'lg', onClose: function () { pv[1](false); } }, p.aside) : null);
   }
 
 export { SetupFlow };

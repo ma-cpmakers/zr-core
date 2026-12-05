@@ -293,7 +293,9 @@ export interface SetupLabels { skip: string; skipName: string; /** {n} {total} *
   empty: string; fill: string; /** {label} */ fillName: string; change: string; /** {label} */ changeName: string; /** {steps} */ missingOne: string; /** {n} {steps} */ missingMany: string; allDone: string;
   choose: string; person: string; anotherPerson: string; /** {label} */ addTo: string; /** {label} */ chosen: string; /** {name} {label} */ removeFrom: string;
   add: string; remove: string; /** {name} */ removeRow: string; removeEmpty: string;
-  cardTitle: string; /** {done} {total} */ cardCount: string; /** {step} */ cardNext: string; cardThenOne: string; /** {n} */ cardThenMany: string; start: string; resume: string }
+  cardTitle: string; /** {done} {total} */ cardCount: string; /** {step} */ cardNext: string; cardThenOne: string; /** {n} */ cardThenMany: string; start: string; resume: string;
+  preview: string; /** {step} */ locked: string; nextBlocked: string; nextWait: string; running: string; opOk: string; opPartial: string; opFailed: string;
+  retry: string; cancel: string; done: string; runningLocked: string; reportLocked: string }
 export declare const SETUP_LABELS: SetupLabels;
 /** Ogni salvataggio può rendere una Promise: «Salvato» quando si risolve; se è rifiutata torna «Si salva da solo», il testo scritto resta e il messaggio è `error` del campo */
 export type SetupSave<T> = (value: T) => void | Promise<unknown>;
@@ -309,11 +311,21 @@ export type SetupField = SetupFieldBase & (
       onChange: (id: string, key: string, value: string) => void | Promise<unknown>; onRemove: (id: string) => void | Promise<unknown> }
   | { /** etichetta, aiuto ed errore li disegna il componente; `id` va sull'elemento che prende il fuoco */ kind: 'custom';
       render: (ctx: { id: string; labelId: string; describedBy?: string; invalid: boolean; save: (p?: Promise<unknown> | void) => unknown }) => React.ReactNode });
-export interface SetupStep { id: string; title: string; /** il nome corto nell'elenco dei passi e nella carta */ short?: string; /** una riga: perché si chiede */ why?: string; done: boolean; fields: SetupField[] }
+export interface SetupStep { id: string; title: string; /** il nome corto nell'elenco dei passi e nella carta */ short?: string; /** una riga: perché si chiede */ why?: string; done: boolean; /** il Rapporto (`report`) può non averne */ fields?: SetupField[];
+  /** con `sequential` un passo saltabile non ferma i successivi (richiesta 404) */ skippable?: boolean;
+  /** un passo che esegue un'operazione (richiesta 411): `running` spegne «Avanti», nasconde «Indietro» e «Salta», blocca i passi e chiede conferma a chiudere la pagina;
+      «Avanti» si attiva solo con `ok` o `partial` (gli errori li mostra il passo; con `sequential` il passo è superato), con `failed` si resta e «Riprova» chiama `onRetry` (il fuoco va ad «Avanti» se «Riprova» sparisce);
+      `message` sostituisce il testo dell'esito, annunciato (role=status, sotto il titolo del passo). La conferma alla chiusura è solo quella del browser (beforeunload): la navigazione dentro l'app la ferma il modulo */
+  operation?: { state: 'idle' | 'running' | 'ok' | 'partial' | 'failed'; message?: React.ReactNode; onCancel?: () => void; onRetry?: () => void };
+  /** il Rapporto finale (richiesta 411): si apre solo dopo il passo prima (compilato, o con l'operazione `ok` o `partial`); senza «Indietro» né «Salta», i passi non si riaprono, si chiude con «Fatto» (`onDone`) */ report?: boolean }
 export interface SetupFlowProps { /** il nome della procedura, sopra i passi (il nome della navigazione) */ title: string; /** la parte sinistra della testata (h1, etichette); a destra «Salta» */ head?: React.ReactNode;
-  steps: SetupStep[]; /** 0…steps.length: l'ultimo è il riepilogo (N = steps.length + 1) */ step: number; onStepChange: (step: number) => void;
-  summary: { step: number; label: string; value?: React.ReactNode; empty?: boolean }[]; onSkip: () => void; onCreate: () => void;
+  steps: SetupStep[]; /** 0…steps.length: l'ultimo è il riepilogo (N = steps.length + 1); con `noSummary` 0…steps.length − 1 */ step: number; onStepChange: (step: number) => void;
+  /** le righe del riepilogo; con `noSummary` non serve */ summary?: { step: number; label: string; value?: React.ReactNode; empty?: boolean }[]; onSkip: () => void; onCreate: () => void;
   /** default «Crea» */ createLabel?: string; /** default «Controlla e crea» */ summaryTitle?: string; /** default «Ecco cosa hai scritto. Qualsiasi dato lo cambi dopo.» */ summaryText?: string;
+  /** richiesta 404: un passo si apre solo se i precedenti sono `done` (o `skippable`); i successivi spenti dicono perché, «Avanti» spento finché il passo non è `done` */ sequential?: boolean;
+  /** un'area accanto al passo, a destra e sticky quando il componente è largo più di 820 px (circa 1024 px di finestra senza il menu dell'app); altrimenti si apre da «Anteprima» in un Dialog (Esc, ✕, il fuoco torna al comando) */ aside?: React.ReactNode; /** il nome dell'area e del comando, default «Anteprima» */ asideLabel?: string;
+  /** prima di andare avanti (anche dall'ultimo passo senza riepilogo): `false` lascia il passo aperto e il fuoco va al primo campo in errore; mentre aspetta, gli altri passi non si aprono */ onNext?: (step: number) => boolean | Promise<boolean>;
+  /** senza riepilogo: l'ultimo passo ha `createLabel` e chiama `onCreate`; N = steps.length */ noSummary?: boolean; /** «Fatto» del Rapporto, default `onCreate` */ onDone?: () => void;
   labels?: Partial<SetupLabels>; className?: string }
 export declare function SetupFlow(props: SetupFlowProps): React.ReactElement;
 export interface SetupCardProps { /** default «Completa le informazioni di partenza» */ title?: string; steps: { id: string; title: string; short?: string; done: boolean }[];
