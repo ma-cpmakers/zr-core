@@ -148,13 +148,18 @@ final class PaginaMinima
         return is_string($slug) && $slug !== '' ? rtrim($home, '/').'/w/'.rawurlencode($slug) : $home;
     }
 
+    /** La pagina della richiesta, relativa e con una barra sola davanti: `//altro.example/x` sarebbe un'altra origine. */
+    public static function stessaPagina(Request $richiesta): string
+    {
+        return '/'.ltrim($richiesta->getRequestUri(), '/');
+    }
+
     /** Dove porta «Riprova»: la stessa pagina per un GET, la pagina di prima della stessa origine, la Dashboard. */
     private static function riprova(Request $richiesta, string $dashboard): string
     {
         if ($richiesta->isMethod('GET') || $richiesta->isMethod('HEAD')) {
             // Relativo: l'host della richiesta può non essere ancora passato da HostFidati (il 503 della manutenzione viene prima).
-            // Una barra sola davanti: `//altro.example/x` sarebbe un indirizzo di un'altra origine.
-            return '/'.ltrim($richiesta->getRequestUri(), '/');
+            return self::stessaPagina($richiesta);
         }
 
         $prima = $richiesta->headers->get('referer');

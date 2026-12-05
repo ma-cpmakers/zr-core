@@ -102,8 +102,10 @@ final class PagineDErrore
             $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);
             if ($colLaCornice === null && $richiesta->header('X-Inertia') !== null) {
                 // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro, senza l'hash del suo stile: una visita intera
-                // verso l'indirizzo di «Riprova» (la stessa pagina per un GET), che riceve la pagina minima, o la pagina di prima.
-                return new Response('', 409, ['X-Inertia-Location' => PaginaMinima::dati($stato, $richiesta)['indirizzo']]);
+                // verso la stessa pagina per un GET, che riceve la pagina minima; per un invio verso l'indirizzo di «Riprova».
+                $verso = $richiesta->isMethod('GET') || $richiesta->isMethod('HEAD') ? PaginaMinima::stessaPagina($richiesta) : PaginaMinima::dati($stato, $richiesta)['indirizzo'];
+
+                return new Response('', 409, ['X-Inertia-Location' => $verso]);
             }
             $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta);
             // Retry-After del 429 e del 503 della manutenzione, come li darebbe Laravel.

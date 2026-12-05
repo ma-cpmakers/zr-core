@@ -3507,7 +3507,7 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
   dell'origine nascono prima che lui giri, e senza di lui la pagina non avrebbe `share`, `version` e `rootView`. La closure si
   usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima. Una richiesta di Inertia
-  (`X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso l'indirizzo di «Riprova»: la visita
+  (`X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso la stessa pagina (per un invio, l'indirizzo di «Riprova»): la visita
   intera che segue ha la pagina minima, che nel riquadro di Inertia non avrebbe il suo stile. Lo stato dell'errore non va su
   un rimando né sul `409` che il middleware di Inertia dà quando la versione è cambiata.
 
