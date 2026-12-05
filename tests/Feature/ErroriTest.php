@@ -3,14 +3,17 @@
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
@@ -303,4 +306,63 @@ it('il 503 della manutenzione è la pagina minima, con Retry-After e l\'hash nel
     $risposta->assertStatus(503)->assertHeader('Retry-After', '60');
     expect($risposta->getContent())->toContain('zr-errore-titolo')
         ->and(cspDi($risposta))->toContain("style-src 'self' ".PaginaMinima::hash().';');
+});
+
+/** La rotta di ripiego del pacchetto, se c'è dopo la prima richiesta. */
+function ripiegoDelPacchetto(): ?Illuminate\Routing\Route
+{
+    return Route::getRoutes()->getByName('zr-core.ripiego');
+}
+
+it('senza un ripiego del modulo il pacchetto aggiunge il suo: chi non è entrato riceve la pagina minima del 404, non l\'ingresso', function () {
+    Http::fake();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+
+    $risposta = $this->get('/indirizzo/che-non-c-e', ['Accept-Language' => 'en']);
+
+    $risposta->assertNotFound();
+    expect($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('en')['404.title']).'</h1>')
+        ->and(ripiegoDelPacchetto()?->isFallback)->toBeTrue()
+        ->and(ripiegoDelPacchetto()?->gatherMiddleware())->toContain('web')
+        ->and(ripiegoDelPacchetto()?->methods())->toContain('POST');
+    Http::assertNothingSent();
+});
+
+it('un POST, un PUT o un DELETE verso un indirizzo che non c\'è danno 404, non 405', function (string $verbo) {
+    Http::fake();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+
+    $this->call($verbo, '/normale/che-non-c-e')->assertNotFound();
+})->with(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+it('il ripiego del pacchetto non passa dalla guardia di zr-auth né dal CSRF, e tiene la sessione del gruppo web', function () {
+    rotteDegliErrori();
+    $this->get('/indirizzo/che-non-c-e');
+
+    expect(ripiegoDelPacchetto()?->excludedMiddleware())->toContain(ConGettone::class)
+        ->and(ripiegoDelPacchetto()?->excludedMiddleware())->toContain(PreventRequestForgery::class)
+        ->and(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->toContain(StartSession::class)
+        ->and(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->not->toContain(ConGettone::class);
+});
+
+it('un ripiego del modulo vince: il pacchetto non aggiunge il suo', function (string $forma) {
+    rotteDegliErrori();
+    if ($forma === 'Route::fallback') {
+        Route::fallback(fn () => response('ripiego del modulo', 404));
+    } else {
+        Route::any('{tutto}', fn () => response('ripiego del modulo', 404))->where('tutto', '.*')->fallback();
+    }
+
+    $this->get('/indirizzo/che-non-c-e')->assertNotFound()->assertSee('ripiego del modulo');
+    expect(ripiegoDelPacchetto())->toBeNull();
+})->with(['Route::fallback', 'Route::any(...)->fallback()']);
+
+it('con zr-core.errori.ripiego spento il pacchetto non aggiunge il ripiego', function () {
+    config(['zr-core.errori.ripiego' => false]);
+    rotteDegliErrori();
+
+    $this->get('/indirizzo/che-non-c-e')->assertNotFound();
+    expect(ripiegoDelPacchetto())->toBeNull();
 });

@@ -4,13 +4,18 @@ namespace Zeiras\Core;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Events\Routing;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
+use Zeiras\Auth\Http\Middleware\ConGettone;
+use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Core\Errori\PagineDErrore;
 
 /**
@@ -40,6 +45,35 @@ class ZrCoreServiceProvider extends ServiceProvider
             if ($gestore instanceof Handler) {
                 $gestore->renderable(fn (Throwable $errore, Request $richiesta) => PagineDErrore::rendi($errore, $richiesta));
             }
+        });
+
+        // La rotta di ripiego delle pagine d'errore (voce 4716): un indirizzo che non corrisponde a nessuna rotta fallisce prima della
+        // sessione, e senza ripiego la pagina non saprebbe chi è la persona. Tutti i verbi (un ripiego dei soli GET farebbe di un POST
+        // un 405), nel gruppo `web` per la sessione, senza la guardia di zr-auth (chi non è entrato riceve il 404, non l'ingresso, e
+        // l'indirizzo che non c'è non diventa la pagina di ritorno) e senza il controllo del CSRF (un POST senza gettone è un 404,
+        // non un 419): la rotta non fa altro che abort(404). Si aggiunge al primo evento Routing, quando le rotte del modulo sono
+        // tutte caricate, anche dalla cache, e solo se nessuna è di ripiego: chi ne ha già una tiene la sua. Si spegne con
+        // `zr-core.errori.ripiego` = false.
+        $ripiegoGuardato = false;
+        Event::listen(Routing::class, function () use (&$ripiegoGuardato): void {
+            if ($ripiegoGuardato) {
+                return;
+            }
+            $ripiegoGuardato = true;
+            if (! config('zr-core.errori.ripiego', true)) {
+                return;
+            }
+            foreach (Route::getRoutes()->getRoutes() as $rotta) {
+                if ($rotta->isFallback) {
+                    return;
+                }
+            }
+            Route::middleware('web')
+                ->withoutMiddleware([ConGettone::class, SoloDallaPersona::class, PreventRequestForgery::class])
+                ->any('{zrCoreRipiego}', fn () => abort(404))
+                ->where('zrCoreRipiego', '.*')
+                ->fallback()
+                ->name('zr-core.ripiego');
         });
 
         // La cache dei dati della cornice (voce #4715) si toglie a ogni modifica mandata al backoffice — una richiesta che non è GET
