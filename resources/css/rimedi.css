@@ -55,11 +55,12 @@
 fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }
 
 /* R10 (voce #4710, richiesta 393, il «Codice» del catalogo di zr-crm): un campo con readOnly si vedeva acceso, e chi lo guardava provava a
- * scriverci. Fondo dei campi spenti, bordo tenue, cursore del testo; il testo resta pieno, perché si legge e si copia (ink su surface-sunken
- * è AA in chiaro e in scuro), e il campo prende il fuoco col suo anello: col fuoco il bordo è quello del design system. Un campo spento
- * (:disabled, anche in un fieldset spento) resta quello di R7. */
+ * scriverci. Fondo dei campi spenti e cursore del testo; il testo resta pieno, perché si legge e si copia (ink su surface-sunken è AA in
+ * chiaro e in scuro), e il campo prende il fuoco col suo anello. Il bordo resta quello del design system, line-strong: dalla v5.33.1
+ * (zr-bookings, decisione di zr-pm-70 05/12) niente bordo tenue, che con line scendeva a 1,21:1 e non arrivava al 3:1 di WCAG 1.4.11;
+ * line-strong è 3,26:1 su surface, 3,41:1 su surface-raised e 3,03:1 su surface-sunken in chiaro, 5,05, 4,61 e 4,31 in scuro. Un campo
+ * spento (:disabled, anche in un fieldset spento) resta quello di R7. */
 :is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }
-:is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }
 
 /* R11 (voce #4709, richiesta 394, segnalato da zr-project): un Dialog senza children rende lo stesso .zr-dialog-body, un riquadro vuoto
  * di circa 75 px fra testata e azioni a 390 px. Il corpo vuoto non si mostra; quello con contenuto non cambia. */

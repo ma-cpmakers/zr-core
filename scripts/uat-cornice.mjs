@@ -3151,9 +3151,10 @@ async function campiSpenti(page) {
 
 // SL (dalla v5.33.0, voce #4710, richiesta 393 di zr-crm): un campo di Field in sola lettura si vede diverso da uno acceso, senza
 // sembrare spento. Lo script mette nella pagina, col CSS del pacchetto, un input in `.zr-input` e una textarea in `.zr-field` con
-// readonly, gli stessi accesi e gli stessi con disabled. SL.1: fondo surface-sunken, bordo line, cursore auto, opacità 1. SL.2: il
+// readonly, gli stessi accesi e gli stessi con disabled. SL.1: fondo surface-sunken, bordo line-strong (dalla v5.33.1), cursore auto, opacità 1. SL.2: il
 // Tab porta il fuoco al campo in sola lettura, con l'anello (outline 2px) e il bordo del fuoco. SL.3: accesi come prima, spenti
-// con lo stesso fondo incassato (R7, dalla v5.33.0).
+// con lo stesso fondo incassato (R7, dalla v5.33.0). SL.4 (v5.33.1, zr-bookings, zr-pm-70 05/12): il bordo del campo in sola lettura
+// è almeno a 3:1 sulle superfici su cui sta (surface, surface-raised, surface-sunken) e, coi colori forzati, sul fondo della pagina.
 async function campiInSolaLettura(page) {
     const visto = await page.evaluate(() => {
         const campi = (attr) => `<div class="zr-field"><div class="zr-input"><input${attr} value="ABC-001"></div></div><div class="zr-field"><textarea${attr}>testo</textarea></div>`;
@@ -3173,12 +3174,35 @@ async function campiInSolaLettura(page) {
         return { dentro: a.matches('[data-sl="sola"] input[readonly]'), anello: `${c.outlineStyle} ${c.outlineWidth}`, bordo: c.borderTopColor };
     });
     await page.evaluate(() => document.querySelector('[data-sl="prima"]')?.parentElement?.remove());
-    const sola = visto.sola.length === 2 && visto.sola.every((c) => c.fondo === visto.sunken && c.bordo === visto.line && c.cursore === 'auto' && c.opacita === '1');
-    scrivi(sola ? '✅' : '❌', 'SL.1', 'un input e una textarea in sola lettura hanno il fondo surface-sunken, il bordo line, il cursore auto e il testo pieno (#4710, richiesta 393)', JSON.stringify(visto.sola));
+    const sola = visto.sola.length === 2 && visto.sola.every((c) => c.fondo === visto.sunken && c.bordo === visto.strong && c.cursore === 'auto' && c.opacita === '1');
+    scrivi(sola ? '✅' : '❌', 'SL.1', 'un input e una textarea in sola lettura hanno il fondo surface-sunken, il bordo line-strong, il cursore auto e il testo pieno (#4710, richiesta 393)', JSON.stringify(visto.sola));
     scrivi(fuoco.dentro && fuoco.anello === 'solid 2px' && fuoco.bordo === visto.focus ? '✅' : '❌', 'SL.2', 'il Tab porta il fuoco al campo in sola lettura, con l\'anello e il bordo del fuoco (#4710)', JSON.stringify(fuoco));
     const accesi = visto.accesi.every((c) => c.fondo === visto.raised && c.bordo === visto.strong && c.opacita === '1');
     const spenti = visto.spenti.every((c) => c.fondo === visto.sunken && c.opacita === '0.5' && c.cursore === 'not-allowed');
     scrivi(accesi && spenti ? '✅' : '❌', 'SL.3', 'i campi accesi non cambiano; quelli spenti (R7) hanno opacità .5, cursore not-allowed e, dalla v5.33.0, il fondo surface-sunken (#4710, zr-pm-70 04/12)', JSON.stringify({ accesi: visto.accesi, spenti: visto.spenti }));
+    const misura = async () => page.evaluate(() => {
+        const rgb = (c) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+        const luce = (c) => rgb(c).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const rapporto = (a, b) => { const [x, y] = [luce(a), luce(b)].sort((p, q) => p - q); return Math.round(((y + 0.05) / (x + 0.05)) * 100) / 100; };
+        const scatola = document.createElement('div');
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        const esiti = {};
+        for (const superficie of ['surface', 'surface-raised', 'surface-sunken']) {
+            const piano = document.createElement('div');
+            piano.style.background = `var(--${superficie})`;
+            piano.innerHTML = '<div class="zr-field"><div class="zr-input"><input readonly value="5"></div></div>';
+            scatola.appendChild(piano);
+            esiti[superficie] = rapporto(getComputedStyle(piano.querySelector('input')).borderTopColor, getComputedStyle(piano).backgroundColor);
+        }
+        scatola.remove();
+        return esiti;
+    });
+    const chiaro = await misura();
+    await page.emulateMedia({ forcedColors: 'active' });
+    const forzati = await misura();
+    await page.emulateMedia({ forcedColors: 'none' });
+    const tre = (esiti) => Object.values(esiti).length === 3 && Object.values(esiti).every((r) => r >= 3);
+    scrivi(tre(chiaro) && tre(forzati) ? '✅' : '❌', 'SL.4', 'il bordo del campo in sola lettura è almeno a 3:1 su surface, surface-raised e surface-sunken, anche coi colori forzati (v5.33.1, zr-bookings)', JSON.stringify({ tema: chiaro, forzati }));
 }
 
 // DV (dalla v5.33.0, voce #4709, richiesta 394 di zr-project): un Dialog senza children non mostra un corpo vuoto fra la testata e le
