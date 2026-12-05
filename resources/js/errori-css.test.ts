@@ -47,7 +47,7 @@ describe('il CSS della pagina d\'errore minima (voce 4716)', () => {
         expect(css).toMatch(/\.zr-errore-azione \{[^}]*background: var\(--pine\);[^}]*color: var\(--on-pine\);/);
 
         const altro = structuredClone(token);
-        (altro.color.tokens as Colore[]).find((t) => t.name === 'pine')!.value.light = '#123456';
-        expect(cssDellaPaginaDErrore(altro)).toContain('--pine: #123456;');
+        (altro.color.tokens as Colore[]).find((t) => t.name === 'pine')!.value.light = 'valore-di-prova';
+        expect(cssDellaPaginaDErrore(altro)).toContain('--pine: valore-di-prova;');
     });
 });

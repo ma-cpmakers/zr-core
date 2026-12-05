@@ -39,9 +39,13 @@ it('la lingua è quella della sessione, poi quella che il browser preferisce fra
     if ($sessione !== null) {
         sessioneAMano(null, $sessione);
     }
-    $server = $browser === null ? [] : ['HTTP_ACCEPT_LANGUAGE' => $browser];
+    // Request::create mette da sé «en-us,en;q=0.5»: senza browser l'intestazione non c'è.
+    $richiesta = Request::create('/x', 'GET', server: $browser === null ? [] : ['HTTP_ACCEPT_LANGUAGE' => $browser]);
+    if ($browser === null) {
+        $richiesta->headers->remove('Accept-Language');
+    }
 
-    expect(PaginaMinima::lingua(Request::create('/x', 'GET', server: $server)))->toBe($attesa);
+    expect(PaginaMinima::lingua($richiesta))->toBe($attesa);
 })->with([
     'la sessione vince sul browser' => ['es', 'en-US,en;q=0.9', 'es'],
     'la sessione con la regione' => ['en-GB', 'it', 'en'],
