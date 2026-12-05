@@ -99,7 +99,8 @@ final class PagineDErrore
                 }
 
                 // La vista dello stato la rende Laravel; un errore che non è HTTP gliela fa rendere col suo stato.
-                return $errore instanceof HttpExceptionInterface || $stato === 500 || $gestore === null ? null : $gestore->render($richiesta, $comeHttp);
+                // Anche il 500 di un ErroreApi: Laravel gli darebbe il messaggio del backoffice (seconda lettura di R17).
+                return $errore instanceof HttpExceptionInterface || ($stato === 500 && ! $errore instanceof ErroreApi) || $gestore === null ? null : $gestore->render($richiesta, $comeHttp);
             }
 
             $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);

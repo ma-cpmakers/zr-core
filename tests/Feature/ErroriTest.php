@@ -643,6 +643,7 @@ it('una vista del modulo non riceve il messaggio del backoffice: né il codice n
     'la vista 4xx, 404' => ['4xx', new ErroreApi(404, 'non_trovato', null, null), 404],
     'la vista 5xx, il backoffice che non risponde' => ['5xx', new BackofficeNonRisponde('GET /v1/io: il backoffice non risponde'), 503],
     'la vista 503, il backoffice che non risponde' => ['503', new BackofficeNonRisponde('GET /v1/io: il backoffice non risponde'), 503],
+    'la vista 500, un altro stato del backoffice' => ['500', new ErroreApi(409, 'limite_raggiunto', null, null), 500],
 ]);
 
 it('«Riprova» e la visita intera di Inertia non portano a un\'altra origine nemmeno con la barra rovescia (R21)', function (string $indirizzo) {
@@ -651,7 +652,7 @@ it('«Riprova» e la visita intera di Inertia non portano a un\'altra origine ne
 
     expect(PaginaMinima::stessaPagina($richiesta))->toBe('/altro.example/x')
         ->and(PaginaMinima::dati(429, $richiesta)['indirizzo'])->toBe('/altro.example/x');
-})->with(['/\\altro.example/x', '\\\\altro.example/x', '/\\/altro.example/x', '//\\altro.example/x']);
+})->with(['/\\altro.example/x', '\\\\altro.example/x', '/\\/altro.example/x', '//\\altro.example/x', "/\t/altro.example/x", "\n//altro.example/x", "/\r\\altro.example/x"]);
 
 it('un invio dalla scheda ferma di un\'altra persona non riceve la cornice di chi è entrato, ma la pagina minima (R20)', function (?string $impronta) {
     Http::fake();

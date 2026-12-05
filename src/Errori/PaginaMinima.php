@@ -154,7 +154,8 @@ final class PaginaMinima
      */
     public static function stessaPagina(Request $richiesta): string
     {
-        return '/'.ltrim($richiesta->getRequestUri(), '/\\');
+        // Tab e a capo il browser li toglie dall'indirizzo prima di leggerlo: `/<tab>/altro.example` sarebbe `//altro.example`.
+        return '/'.ltrim(str_replace(["\t", "\n", "\r"], '', $richiesta->getRequestUri()), '/\\');
     }
 
     /** Dove porta «Riprova»: la stessa pagina per un GET, la pagina di prima della stessa origine, la Dashboard. */
