@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -15,6 +16,7 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Core\Errori\PaginaMinima;
+use Zeiras\Core\Errori\PagineDErrore;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
 /*
@@ -262,6 +264,72 @@ it('la render del modulo, registrata prima, risponde prima della pagina minima',
 
     $risposta->assertNotFound();
     expect($risposta->getContent())->toBe('404 della render del modulo');
+});
+
+it('con la sessione e conLaCornice la pagina la disegna il modulo: props nella lingua della persona, lo stato dell\'errore, senza l\'hash della pagina minima', function (int $stato, string $azione) {
+    conLeIntestazioni();
+    rotteDegliErrori();
+    senzaVisteDelModulo();
+    config(['app.debug' => false]);
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    $ricevute = [];
+    PagineDErrore::conLaCornice(function (array $props) use (&$ricevute) {
+        $ricevute[] = $props;
+
+        // Come Inertia::render: una risposta da rendere, in 200.
+        return new class($props) implements Responsable
+        {
+            /** @param  array<string, mixed>  $props */
+            public function __construct(private array $props) {}
+
+            public function toResponse($request)
+            {
+                return response('<!DOCTYPE html><p>cornice del modulo '.json_encode($this->props).'</p>');
+            }
+        };
+    });
+    $testi = testiDegliErrori('es');
+
+    $risposta = $stato === 500 ? $this->get('/guasto', ['Accept-Language' => 'en']) : $this->get('/errore/'.$stato, ['Accept-Language' => 'en']);
+
+    $risposta->assertStatus($stato);
+    expect($risposta->getContent())->toStartWith('<!DOCTYPE html><p>cornice del modulo ')
+        ->and($ricevute)->toHaveCount(1)
+        ->and($ricevute[0]['stato'])->toBe($stato)
+        ->and($ricevute[0]['testi'])->toBe(['titolo' => $testi[$stato.'.title'], 'testo' => $testi[$stato.'.text'], 'azione' => $testi[$azione]])
+        ->and($ricevute[0]['indirizzo'])->toBe($azione === 'backToDashboard' ? 'https://app.zeiras.com/w/marketing' : 'http://localhost/'.($stato === 500 ? 'guasto' : 'errore/'.$stato))
+        ->and(cspDi($risposta))->not->toContain(PaginaMinima::hash());
+})->with([[403, 'backToDashboard'], [404, 'backToDashboard'], [419, 'retry'], [429, 'retry'], [500, 'retry'], [503, 'retry']]);
+
+it('conLaCornice senza sessione, o con un disegno che lancia o non rende una risposta, lascia la pagina minima', function (?string $caso) {
+    Http::fake();
+    rotteDegliErrori();
+    senzaVisteDelModulo();
+    if ($caso !== null) {
+        sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    }
+    $chiamate = 0;
+    PagineDErrore::conLaCornice(function () use ($caso, &$chiamate) {
+        $chiamate++;
+
+        return $caso === 'lancia' ? throw new RuntimeException('il backoffice non risponde') : 'non è una risposta';
+    });
+
+    $risposta = $this->get('/errore/404', ['Accept-Language' => 'es']);
+
+    $risposta->assertNotFound();
+    expect($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('es')['404.title']).'</h1>')
+        ->and($chiamate)->toBe($caso === null ? 0 : 1);
+})->with(['senza sessione' => [null], 'il disegno lancia' => ['lancia'], 'il disegno non è una risposta' => ['testo']]);
+
+it('con conLaCornice chi vuole JSON riceve ancora il JSON di Laravel', function () {
+    rotteDegliErrori();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    PagineDErrore::conLaCornice(fn () => response('cornice del modulo'));
+
+    $risposta = $this->getJson('/errore/404');
+
+    $risposta->assertNotFound()->assertJsonStructure(['message']);
 });
 
 it('la CSP della pagina minima ammette in style-src l\'hash del suo <style>, e nessun\'altra risposta lo riceve', function () {

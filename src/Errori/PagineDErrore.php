@@ -2,13 +2,16 @@
 
 namespace Zeiras\Core\Errori;
 
+use Closure;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
 /**
@@ -16,12 +19,28 @@ use Zeiras\Core\Http\IntestazioniSicurezza;
  * eccezioni. Risponde con la pagina minima solo a una richiesta che non vuole JSON, per gli stati di PaginaMinima::STATI — il 500
  * solo con `app.debug` spento —, e mai per uno stato di cui il modulo ha la sua vista (`errors/<stato>.blade.php` in una delle
  * `view.paths`). Le `render` del modulo, registrate prima, rispondono prima; un `respond` passa dopo e vince. Le eccezioni che
- * Laravel risolve da sé (validazione, autenticazione, una risposta già pronta) restano sue.
- *
- * @internal La registra il provider: chi installa il pacchetto non la chiama.
+ * Laravel risolve da sé (validazione, autenticazione, una risposta già pronta) restano sue. Con la sessione, e se il modulo
+ * l'ha chiesto con conLaCornice, la pagina la disegna il modulo dentro la sua cornice; senza, o se il disegno non riesce, è la
+ * pagina minima.
  */
 final class PagineDErrore
 {
+    /** La chiave del container con cui il modulo dà la sua closure (conLaCornice): un'app nuova, nei test, non ce l'ha. */
+    private const DISEGNA = 'zr-core.errori.disegna';
+
+    /**
+     * Il modulo disegna le pagine d'errore dentro la sua cornice: la chiama una volta nel `boot()` del suo provider, con una
+     * closure che riceve le props della pagina (`stato`, `testi` con `titolo`, `testo` e `azione` nella lingua della persona,
+     * `indirizzo` del pulsante) e rende una risposta, di solito `Inertia::render('ZrErrore', $props)`. Il pacchetto la usa solo
+     * con la sessione, e rimette lo stato dell'errore sulla risposta.
+     *
+     * @param  callable(array{stato: int, testi: array{titolo: string, testo: string, azione: string}, indirizzo: string}): mixed  $disegna
+     */
+    public static function conLaCornice(callable $disegna): void
+    {
+        app()->instance(self::DISEGNA, Closure::fromCallable($disegna));
+    }
+
     /** La risposta della pagina minima per quell'errore, o null quando la risposta resta a Laravel o al modulo. Non lancia. */
     public static function rendi(Throwable $errore, Request $richiesta): ?Response
     {
@@ -37,16 +56,42 @@ final class PagineDErrore
                 return null;
             }
 
-            $risposta = PaginaMinima::risposta($stato, $richiesta);
+            $colLaCornice = self::colLaCornice($stato, $richiesta);
+            $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta);
             // Retry-After del 429 e del 503 della manutenzione, come li darebbe Laravel.
             $risposta->headers->add($intestazioni);
-            IntestazioniSicurezza::perLaPaginaMinima();
+            if ($colLaCornice === null) {
+                IntestazioniSicurezza::perLaPaginaMinima();
+            }
 
             return $risposta;
         } catch (Throwable) {
             // Una pagina d'errore che non si disegna lascia la risposta a Laravel: un errore qui sarebbe un 500 senza pagina.
             return null;
         }
+    }
+
+    /** La pagina disegnata dal modulo nella sua cornice, nello stato dell'errore; null senza closure, senza sessione o se non riesce. */
+    private static function colLaCornice(int $stato, Request $richiesta): ?Response
+    {
+        $disegna = app()->bound(self::DISEGNA) ? app(self::DISEGNA) : null;
+        if (! $disegna instanceof Closure) {
+            return null;
+        }
+
+        try {
+            if (Sessione::utente() === null) {
+                return null;
+            }
+            $dati = PaginaMinima::dati($stato, $richiesta);
+            $disegnata = $disegna(['stato' => $stato, 'testi' => ['titolo' => $dati['titolo'], 'testo' => $dati['testo'], 'azione' => $dati['azione']], 'indirizzo' => $dati['indirizzo']]);
+            $risposta = $disegnata instanceof Responsable ? $disegnata->toResponse($richiesta) : $disegnata;
+        } catch (Throwable) {
+            // Una cornice che non si disegna (il backoffice che non risponde, un errore del modulo) lascia la pagina minima.
+            return null;
+        }
+
+        return $risposta instanceof Response ? $risposta->setStatusCode($stato) : null;
     }
 
     /** Il modulo ha la sua vista per lo stato, in una delle cartelle delle viste. */
