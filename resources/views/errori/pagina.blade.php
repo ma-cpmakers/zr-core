@@ -1,4 +1,4 @@
-{{-- La pagina d'errore minima di Zeiras (voce #4716): il segno, il titolo, una frase, un pulsante. Autonoma: il CSS in linea in
+{{-- La pagina d'errore minima di Zeiras (voce 4716): il segno, il titolo, una frase, un pulsante. Autonoma: il CSS in linea in
      un solo <style> (resources/errori/pagina.css, generato dai token: la CSP di questa risposta ne porta l'hash), i due segni del
      design system in linea, niente script, niente attributi style, nessun file chiesto. I dati li prepara PaginaMinima. --}}
 <!DOCTYPE html>

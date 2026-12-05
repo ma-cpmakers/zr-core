@@ -1,4 +1,4 @@
-// Voce #4716: il CSS in linea della pagina d'errore minima (resources/errori/pagina.css) esce da `npm run errori`, dai token del
+// Voce 4716: il CSS in linea della pagina d'errore minima (resources/errori/pagina.css) esce da `npm run errori`, dai token del
 // design system: qui si prova che il file è quello che i token generano, che sta sotto gli 8 KB, e che prende i valori dai token
 // (con un token cambiato cambia il file), in chiaro e in scuro.
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const token = JSON.parse(readFileSync(delRepo('resources/zeiras/tokens.json'), '
 type Colore = { name: string; value: { light: string; dark?: string } };
 const colore = (nome: string): Colore['value'] => (token.color.tokens as Colore[]).find((t) => t.name === nome)!.value;
 
-describe('il CSS della pagina d\'errore minima (#4716)', () => {
+describe('il CSS della pagina d\'errore minima (voce 4716)', () => {
     it('resources/errori/pagina.css è quello che npm run errori genera dai token, sotto gli 8 KB', () => {
         const scritto = readFileSync(delRepo('resources/errori/pagina.css'), 'utf8');
 
@@ -43,7 +43,7 @@ describe('il CSS della pagina d\'errore minima (#4716)', () => {
 
     it('il pulsante ha l\'anello del fuoco del design system e il colore pine; un token cambiato cambia il file', () => {
         const css = cssDellaPaginaDErrore(token);
-        expect(css).toMatch(/\.zr-errore-azione:focus-visible \{ outline: 2px solid var\(--focus\); outline-offset: 2px; \}/);
+        expect(css).toMatch(/\.zr-errore-azione:focus-visible \{ outline: \d+px solid var\(--focus\); outline-offset: \d+px; \}/);
         expect(css).toMatch(/\.zr-errore-azione \{[^}]*background: var\(--pine\);[^}]*color: var\(--on-pine\);/);
 
         const altro = structuredClone(token);

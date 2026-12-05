@@ -40,7 +40,7 @@ final class PaginaMinima
     /** La risposta della pagina minima per quello stato, nella lingua della richiesta. */
     public static function risposta(int $stato, Request $richiesta): Response
     {
-        return new Response(view('zr-core::errori.pagina', self::dati($stato, $richiesta))->render(), $stato, ['Content-Type' => 'text/html; charset=UTF-8']);
+        return new Response(view()->file(self::CARTELLA.'/views/errori/pagina.blade.php', self::dati($stato, $richiesta))->render(), $stato, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
     /**
