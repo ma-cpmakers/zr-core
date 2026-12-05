@@ -229,6 +229,28 @@ describe('la cornice non si disegna in un\'altra lingua (sprint 106 · T2)', () 
         expect(mostrati.some((una) => una.includes(spagnolo.skipToContent) || una.includes(spagnolo.logout))).toBe(true);
     });
 
+    it('senza dati la DataTable della pagina è nella lingua del documento quando arriva, mai in italiano (v5.41.0, revisione R1, richiesta 398)', async () => {
+        const { LayoutDellaCornice } = await import('./index');
+        const { DataTable } = await import('./zeiras/componenti');
+        const { Fragment, useEffect } = await import('react');
+        const righe = [{ id: 1, nome: 'Alfa' }];
+        document.documentElement.lang = 'es';
+        let montata = 0;
+        const Conta = () => {
+            useEffect(() => {
+                montata += 1;
+            }, []);
+            return null;
+        };
+
+        await mostra(createElement(LayoutDellaCornice, { onLogout: () => {} }, createElement(Fragment, null, createElement(Conta), createElement(DataTable, { columns: [{ key: 'nome', label: 'Nome' }], rows: righe, selectable: true }))));
+        await act(() => vi.dynamicImportSettled());
+        await arrivano('es', 'en');
+        await act(() => vi.dynamicImportSettled());
+
+        expect([visibile().includes('Seleccionar todos'), visibile().includes('Seleziona tutti'), visibile().includes('Select all'), montata]).toStrictEqual([true, false, false, 1]);
+    });
+
     it('con `<html lang="es">` lo spagnolo, e lui solo, si chiede quando il JS d\'ingresso è eseguito, prima di ogni render (T2.5; voce 3530 · 1)', async () => {
         document.documentElement.lang = 'es-ES';
 

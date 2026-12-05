@@ -1069,8 +1069,10 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
     // Ogni lingua, anche una aggiunta: dalla `v4.31.0` (voce 3530) la cornice chiede il solo file della lingua, senza l'inglese.
     foreach (array_unique(['it', 'es', 'en', ...array_keys($lingue)]) as $codice) {
         $testi = $lingue[$codice] ?? [];
-        if ($codice !== 'it' && array_key_exists('DataTable', $testi)) {
-            $problemi = [...$problemi, ...problemiDellaTabella($codice, $testi['DataTable'])];
+        // Ogni lingua che non è l'italiano ha i testi della DataTable (revisione della v5.41.0, R2): senza, la tabella sarebbe in
+        // italiano e non nel ripiego inglese.
+        if ($codice !== 'it') {
+            $problemi = [...$problemi, ...problemiDellaTabella($codice, $testi['DataTable'] ?? null)];
             unset($testi['DataTable']);
         }
         foreach (array_diff($chiavi, array_keys($testi)) as $chiave) {
@@ -2430,7 +2432,7 @@ it('ogni lingua della cornice ha la voce dell\'informativa privacy e la sua pagi
         ]);
 });
 
-it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di DataTableLabels, nessuna vuota (v5.41.0, richiesta 398, voce 4735)', function () {
+it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di DataTableLabels, nessuna vuota, e in ognuna (v5.41.0, richiesta 398, voce 4735)', function () {
     $lingue = lingueDellaCornice();
 
     expect(chiaviDiDataTableLabels())->toContain('selectAll', 'openRow')
@@ -2444,6 +2446,7 @@ it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, c
     $lingue['en']['DataTable']['ciao'] = 'Hello';
     $lingue['es']['DataTable']['next'] = ' ';
     $lingue['fr'] = [...$lingue['en'], 'DataTable' => 'Tableau'];
+    $lingue['pt'] = array_diff_key($lingue['en'], ['DataTable' => true]);
 
     expect(problemiDelleLingue($lingue))->toEqualCanonicalizing([
         'it: «DataTable» non è un testo della cornice',
@@ -2452,5 +2455,6 @@ it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, c
         'en: «DataTable.ciao» non è un testo della DataTable',
         'es: «DataTable.next» è vuoto',
         'fr: «DataTable» non ha i testi della DataTable',
+        'pt: «DataTable» non ha i testi della DataTable',
     ]);
 });

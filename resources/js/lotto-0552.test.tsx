@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import inglese from '../lingue/en.json';
@@ -68,6 +68,24 @@ describe('richiesta 398: la DataTable nella lingua della cornice (voce 4735 · T
     it('in una lingua che zr-core non ha la DataTable della cornice è in inglese, come la cornice', async () => {
         await mostra(<Cornice dati={{ ...dati, lingua: 'fr' }} product="crm" onLogout={() => {}}>{tabella}</Cornice>, 'fr');
         expect(visibile()).toContain(SELEZIONA_TUTTI.en);
+        expect(altre('en').filter((testo) => visibile().includes(testo))).toStrictEqual([]);
+    });
+
+    it('quando la lingua della Cornice cambia la pagina resta montata e la DataTable passa alla lingua nuova (revisione R4)', async () => {
+        let montata = 0;
+        const Conta = () => {
+            useEffect(() => {
+                montata += 1;
+            }, []);
+            return null;
+        };
+        const pagina = <><Conta />{tabella}</>;
+        await mostra(<Cornice dati={{ ...dati, lingua: 'en' }} product="crm" onLogout={() => {}}>{pagina}</Cornice>, 'en');
+        expect(visibile()).toContain(SELEZIONA_TUTTI.en);
+        await mostra(<Cornice dati={{ ...dati, lingua: 'es' }} product="crm" onLogout={() => {}}>{pagina}</Cornice>, 'es');
+        await act(() => vi.dynamicImportSettled());
+
+        expect([visibile().includes(SELEZIONA_TUTTI.es), ...altre('es').map((testo) => visibile().includes(testo)), montata]).toStrictEqual([true, false, false, 1]);
     });
 
     it('i file di inglese e spagnolo hanno i testi della DataTable, l\'italiano no (è del design system)', () => {
@@ -80,6 +98,7 @@ describe('richiesta 398: la DataTable nella lingua della cornice (voce 4735 · T
         const una = lingue.testiDellaTabella('es');
         expect(una?.DataTable?.selectAll).toBe(SELEZIONA_TUTTI.es);
         expect(lingue.testiDellaTabella('es-ES')).toBe(una);
+        expect([una, lingue.testiDellaTabella('en')]).toStrictEqual([{ DataTable: spagnolo.DataTable }, { DataTable: inglese.DataTable }]);
         expect(Object.isFrozen(una)).toBe(true);
         expect(lingue.testiDellaTabella('de')?.DataTable?.selectAll).toBe(SELEZIONA_TUTTI.en);
         expect(lingue.testiDellaTabella('it')).toStrictEqual({});

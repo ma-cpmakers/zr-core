@@ -87,14 +87,15 @@ export type TestiDellaCornice = Required<
     privacyUrl: string;
 };
 
+/** I testi propri dei componenti del design system che la cornice dà alla pagina (`LabelsProvider texts`): oggi la DataTable. */
+export type TestiDeiComponenti = Readonly<{ DataTable?: Readonly<DataTableLabels> }>;
+const NESSUN_TESTO: TestiDeiComponenti = Object.freeze({});
+
 /**
  * Le frasi delle notifiche di una lingua (resources/lingue/notifiche, un file per lingua con lo stesso nome del file dei testi).
  * Non stanno coi testi della cornice perché servono solo a pannello aperto: la cornice le carica allora (`caricaFrasi`), e chi
  * mostra le notifiche in una pagina sua le ha da `./frasi`.
  */
-/** I testi propri dei componenti del design system che la cornice dà alla pagina (`LabelsProvider texts`): oggi la DataTable. */
-export type TestiDeiComponenti = Readonly<{ DataTable?: Readonly<DataTableLabels> }>;
-const NESSUN_TESTO: TestiDeiComponenti = Object.freeze({});
 
 export type FrasiDelleNotifiche = {
     /**
