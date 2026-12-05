@@ -19,7 +19,6 @@ import { compact } from './interni/compact';
     var xAt = function (i) { return PAD.l + (labels.length > 1 ? iw * i / (labels.length - 1) : iw / 2); };
     var yAt = function (v) { return PAD.t + ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     var base = yAt(Math.max(sc.lo, 0)); /* l'area si chiude sullo zero, o sul fondo se l'asse parte da zero */
-    var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 64)));
     function move(e) {
       var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
       var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - PAD.l) / iw * (labels.length - 1))));
@@ -29,7 +28,7 @@ import { compact } from './interni/compact';
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: PAD.t, y2: PAD.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;
