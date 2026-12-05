@@ -228,7 +228,8 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  *
  * v5.41.0: 21.609, 351 in più (la misura + 20): la DataTable nella lingua della pagina (richiesta 398, lotto 0552, voce 4735):
  * il design system non porta più inglese e spagnolo della DataTable nel primo carico, la cornice dà i testi della lingua della
- * pagina col LabelsProvider del design system. Nel CRM il primo carico scende di circa 450 byte. Decisione 33885 di zr-pm-70
+ * pagina col LabelsProvider del design system. Nel CRM il primo carico, misurato con due build di zr-crm,
+ * passa da 160.731 a 160.795 byte con gzip -9 (+64): i testi tolti dal design system li pareggia il codice che li dà. Decisione 33885 di zr-pm-70
  * (05/12). 21.589 misurati.
  */
 const TETTO_DELL_INGRESSO = 21_609;
