@@ -309,7 +309,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
@@ -324,6 +324,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '.zr-dialog-body:empty { display: none; }',
             '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
+            '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
         ].join(' '));
     });
 
@@ -467,6 +468,21 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         const [, forte] = peso(mostra);
         const [, debole] = peso('.zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar');
         expect(forte).toBeGreaterThan(debole);
+    });
+
+    // Voce 4624 (richiesta 391, zr-pm-a6 01/12, da zr-project): il bundle dà al pulsante dell'InlineEdit margini negativi di --space-1-5
+    // a destra e a sinistra ma `max-width: 100%`, e in un contenitore largo quanto il contenuto (una cella allineata a destra) il pulsante
+    // resta corto dei due margini: «5000,00 €» va a capo dentro il numero. Il rimedio lo lascia largo quanto il contenitore più i due
+    // margini, col mouse e al tocco, con un selettore più forte di quello del bundle, che arriva dopo nello strato zeiras. Le misure vere a
+    // 1280 e 390 px sono nelle righe IE di uat-cornice. Quando il design system porta la 391 il primo controllo diventa rosso e il rimedio si toglie.
+    it('il pulsante dell\'InlineEdit può essere largo quanto il contenitore più i due margini negativi, col mouse e al tocco (voce 4624 · T1.1, T1.3)', () => {
+        for (const dito of [false, true]) {
+            const delBundle = alTocco(bundleCss, '.zr-inline-edit-view', dito);
+            expect([delBundle['max-width'], delBundle.margin]).toStrictEqual(['100%', 'calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5))']);
+            expect(alTocco(regole, '.zr-inline-edit .zr-inline-edit-view', dito)).toStrictEqual({ 'max-width': 'calc(100% + 2 * var(--space-1-5))' });
+        }
+        expect(regole).toContain('.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }');
+        expect(rimedi).toMatch(/R14 \(voce #4624, richiesta 391/);
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

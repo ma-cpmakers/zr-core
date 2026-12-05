@@ -3670,9 +3670,11 @@ async function azioniNelCassetto(page, apri) {
  * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4). Dalla v5.33.0 RL.1 e
  * RL.2 a 390 px: il link del meta di RecordHeader (rimedio R12) e uno del Breadcrumb (dal bundle) si prendono a 18 px dal centro (voce #3952, richiesta 396);
  * DC.1 e DC.2 a 1280 px col mouse e col fuoco da Tab il responsabile della DealCard resta in vista accanto al «⋯» (rimedio R13, voce #4724, richiesta 397).
+ * Dalla v5.44.0 IE.1 e IE.3 a 1280 px col mouse e a 390 al tocco un InlineEdit con «5000,00 €» in un contenitore largo quanto il contenuto sta
+ * su una riga, e IE.2 in un contenitore più largo il pulsante è largo come senza il rimedio (rimedio R14, voce #4624, richiesta 391).
  */
 async function alTocco(page, apri) {
-    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2'];
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2', 'IE.3'];
     if (!dispositivoNuovo) {
         for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
     } else {
@@ -3796,6 +3798,10 @@ async function alTocco(page, apri) {
                 `il punto sul link: ${preso}, indirizzo: «${arrivato}», area ${punto.area} px, riga ${riga} px`);
         }
         writeFileSync(join(cartella, 'al-tocco-link-390.png'), await telefono.screenshot());
+        // IE.3 (voce #4624, richiesta 391, rimedio R14): al tocco, a 390 px.
+        const valore = await inlineEditInCella(telefono, dentro);
+        writeFileSync(join(cartella, 'inline-edit-390.png'), await telefono.screenshot());
+        scrivi(valore.stretto.righe === 1 && valore.stretto.margine.startsWith('-') ? '✅' : '❌', 'IE.3', 'a 390 px al tocco un InlineEdit con «5000,00 €» in un contenitore largo quanto il contenuto sta su una riga (R14, richiesta 391)', JSON.stringify(valore));
         await telefono.context().close();
 
         // AT.7 e AT.9: a 320 px col testo al 200%.
@@ -3868,7 +3874,46 @@ async function alTocco(page, apri) {
     const colFuoco = await visto();
     await page.screenshot({ path: join(cartella, 'carta-col-responsabile-1280.png'), clip: await page.locator(carta).boundingBox() });
     scrivi(colFuoco.fuoco === 'carta-col-responsabile' && colFuoco.responsabile === '1' && colFuoco.menu === '1' && !colFuoco.sopra ? '✅' : '❌', 'DC.2', 'a 1280 px la DealCard si raggiunge con Tab e col fuoco il «⋯» si vede e il responsabile resta in vista accanto (R13)', JSON.stringify(colFuoco));
+
+    // IE.1 e IE.2 (voce #4624, richiesta 391, rimedio R14): col mouse, a 1280 px.
+    const valore = await inlineEditInCella(page, '[data-uat="al-tocco"]');
+    await page.screenshot({ path: join(cartella, 'inline-edit-1280.png'), clip: await page.locator('[data-uat="inline-edit-in-cella"]').boundingBox() });
+    scrivi(valore.stretto.righe === 1 && valore.stretto.margine.startsWith('-') ? '✅' : '❌', 'IE.1', 'a 1280 px col mouse un InlineEdit con «5000,00 €» in un contenitore largo quanto il contenuto sta su una riga (R14, richiesta 391)', JSON.stringify(valore));
+    scrivi(valore.largo.righe === 1 && valore.largo.largo === valore.largoSenza.largo ? '✅' : '❌', 'IE.2', 'a 1280 px in un contenitore più largo del valore il pulsante dell\'InlineEdit è largo come senza il rimedio (R14, richiesta 391)', JSON.stringify(valore));
 }
+
+/**
+ * IE (voce #4624, richiesta 391, rimedio R14): un InlineEdit con «5000,00 €», come lo rende il bundle, in un contenitore largo quanto il
+ * contenuto (figlio di un flex allineato a destra, come una cella di DataTable) e in uno largo 400 px; accanto gli stessi pulsanti senza
+ * `.zr-inline-edit` intorno, cioè senza il rimedio. Torna le righe del testo e le larghezze dei pulsanti.
+ */
+const inlineEditInCella = (pagina, dentro) => pagina.evaluate((s) => {
+    document.querySelector('[data-uat="inline-edit-in-cella"]')?.remove();
+    const scatola = document.createElement('div');
+    scatola.dataset.uat = 'inline-edit-in-cella';
+    scatola.style.padding = '24px';
+    const valore = (radice) => {
+        const r = document.createElement('div');
+        r.className = radice;
+        r.innerHTML = '<button type="button" class="zr-inline-edit-view"><span class="zr-inline-edit-text">5000,00 €</span></button>';
+        return r;
+    };
+    const contenitore = (largo, radice) => {
+        const c = document.createElement('div');
+        if (largo) c.style.width = '400px';
+        else { c.style.display = 'flex'; c.style.justifyContent = 'flex-end'; }
+        c.append(valore(radice));
+        scatola.append(c);
+        return c.querySelector('button');
+    };
+    const pulsanti = { stretto: contenitore(false, 'zr-inline-edit is-md'), largo: contenitore(true, 'zr-inline-edit is-md'), strettoSenza: contenitore(false, 'uat-senza-rimedio'), largoSenza: contenitore(true, 'uat-senza-rimedio') };
+    document.querySelector(s).prepend(scatola);
+    scatola.scrollIntoView({ block: 'center' });
+    const righe = (b) => { const r = document.createRange(); r.selectNodeContents(b.querySelector('.zr-inline-edit-text')); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; };
+    const esito = {};
+    for (const [nome, b] of Object.entries(pulsanti)) esito[nome] = { righe: righe(b), largo: Math.round(b.getBoundingClientRect().width * 10) / 10, margine: getComputedStyle(b).marginLeft };
+    return esito;
+}, dentro);
 
 async function a390(page, apri, diGoogle, errori, csp) {
     await page.setViewportSize({ width: 390, height: 844 });
