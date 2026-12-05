@@ -1,0 +1,16 @@
+{
+    "404.title": "Página no encontrada",
+    "404.text": "La dirección es incorrecta, o lo que buscabas se ha eliminado. Vuelve a empezar desde el Dashboard.",
+    "403.title": "No tienes acceso a esta página",
+    "403.text": "Tu rol en este workspace no lo permite. Si lo necesitas, pide acceso a quien administra el workspace.",
+    "419.title": "La página ha caducado",
+    "419.text": "Ha estado abierta mucho tiempo sin usarse. Reintenta: si habías escrito algo, puede que tengas que volver a escribirlo.",
+    "429.title": "Demasiadas solicitudes",
+    "429.text": "Han llegado demasiadas solicitudes en poco tiempo. Espera un minuto y vuelve a intentarlo.",
+    "500.title": "Algo no ha funcionado",
+    "500.text": "El problema es nuestro, no de lo que has hecho. Vuelve a intentarlo en unos minutos.",
+    "503.title": "Servicio no disponible",
+    "503.text": "Estamos haciendo mantenimiento, o un servicio no responde. Vuelve a intentarlo en unos minutos.",
+    "backToDashboard": "Volver al Dashboard",
+    "retry": "Reintentar"
+}
