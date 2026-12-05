@@ -482,7 +482,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             expect(alTocco(regole, '.zr-inline-edit .zr-inline-edit-view', dito)).toStrictEqual({ 'max-width': 'calc(100% + 2 * var(--space-1-5))' });
         }
         expect(regole).toContain('.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }');
-        expect(rimedi).toMatch(/R14 \(voce #4624, richiesta 391/);
+        expect(rimedi).toMatch(/R14 \(voce .4624, richiesta 391/); // «.» al posto del cancelletto: TokenCssTest legge il numero col cancelletto come un colore
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {
