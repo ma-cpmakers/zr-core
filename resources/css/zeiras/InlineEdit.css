@@ -19,6 +19,11 @@
 .zr-inline-edit-label { margin-bottom: var(--space-1-5); } /* l'etichetta che si vede (richiesta 388): fra lei e il valore lo spazio di Field, oltre il margine negativo della vista e del campo */
 .zr-inline-edit-value { min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)); padding: var(--space-1) var(--space-1-5); border: 1px solid transparent; } /* readOnly: il valore come testo, allineato al testo della vista che si modifica (richiesta 388) */
 .zr-inline-edit-value.is-empty { color: var(--ink-muted); font-weight: 400; }
+.zr-inline-edit.is-truncate, .zr-inline-edit.is-truncate .zr-inline-edit-row { max-width: 100%; } /* truncate: su una riga con «…», la matita non si stringe (richiesta 400) */
+.zr-inline-edit.is-truncate .zr-inline-edit-text, .zr-inline-edit.is-truncate .zr-inline-edit-value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
+.zr-inline-edit.is-truncate .zr-inline-edit-value { display: block; }
+:where(.zr-inline-edit.is-truncate) .zr-inline-edit-view { min-width: 0; } /* il pulsante si stringe e le actions restano nella riga; al tocco vale il minimo di 44 px, che viene dopo */
+@media (pointer: coarse) { .zr-inline-edit.is-truncate .zr-inline-edit-value { padding-block: calc((44px - 1lh) / 2 - 1px); } } /* al tocco il valore accorciato sta in mezzo ai suoi 44 px, come la vista accanto */
 .zr-inline-edit-field { width: 100%; box-sizing: border-box; margin: calc(-1 * var(--space-1) - 1px) 0; padding: var(--space-1) var(--space-1-5); border: 1px solid var(--focus); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); font: inherit; outline: 2px solid var(--focus); outline-offset: 1px; }
 @media (pointer: coarse) { .zr-inline-edit-field { font-size: max(1em, 16px); } } /* al tocco almeno 16 px, come Field, e mai sotto il testo intorno (richiesta 247) */
 textarea.zr-inline-edit-field { resize: vertical; }

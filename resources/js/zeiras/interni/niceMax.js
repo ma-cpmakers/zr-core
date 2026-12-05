@@ -48,17 +48,28 @@ import { useEffect } from './useEffect';
     }
     return [n - 1];
   }
+  var ELL = '\u2026';
   function Axes(p) {
     var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
-    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n');
-    React.useLayoutEffect(function () { /* si misurano tutte, anche quelle nascoste; di nuovo quando arriva il font e quando cambia la larghezza
+    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = PAD.l + p.iw + PAD.r, max = Wt - 2;
+    React.useLayoutEffect(function () { /* si misurano tutte, a testo intero, in un gruppo nascosto; di nuovo quando arriva il font e quando cambia la larghezza
       (un grafico montato in un contenitore nascosto misura 0: lì vale la stima, e si rimisura quando si apre, col ResizeObserver) */
       if (!p.fit || !gr.current) return;
       var g = gr.current, alive = true;
       var mis = function () {
         if (!alive) return;
-        var w = [].map.call(g.querySelectorAll('text'), function (t) { return (t.getComputedTextLength && t.getComputedTextLength()) || t.textContent.length * 7; });
-        setWd(function (o) { return o && o.key === key && o.w.join() === w.join() ? o : { key: key, w: w }; });
+        var ts = [].slice.call(g.querySelectorAll('text')), len = function (t) { return (t.getComputedTextLength && t.getComputedTextLength()) || t.textContent.length * 7; };
+        var w = ts.map(len), e = w.pop();
+        /* un'etichetta più larga del grafico si accorcia: quanti caratteri entrano con «…», dalla larghezza vera dei primi k (richiesta 405) */
+        var cut = w.map(function (x, i) {
+          if (x <= max) return null;
+          var t = ts[i], n = t.textContent.length, sub = function (k) { try { return t.getSubStringLength(0, k); } catch (er) { return x * k / n; } };
+          var lo = 0, hi = n - 1;
+          while (lo < hi) { var m = (lo + hi + 1) >> 1; if (sub(m) + e <= max) lo = m; else hi = m - 1; }
+          var c = lo > 0 ? t.textContent.charCodeAt(lo - 1) : 0;
+          return c >= 0xD800 && c <= 0xDBFF ? lo - 1 : lo; /* il taglio non divide un carattere fuori dal piano base (un'emoji) */
+        });
+        setWd(function (o) { return o && o.key === key && o.at === max && o.w.join() === w.join() && o.cut.join() === cut.join() ? o : { key: key, at: max, w: w, cut: cut }; });
       };
       mis();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(mis);
@@ -66,14 +77,28 @@ import { useEffect } from './useEffect';
       if (ro) ro.observe(g);
       return function () { alive = false; if (ro) ro.disconnect(); };
     }, [p.fit, key, p.iw]);
-    var tw = wd && wd.key === key ? wd.w : p.labels.map(function (l) { return String(l).length * 7; }), Wt = PAD.l + p.iw + PAD.r;
-    /* il centro di un'etichetta resta dentro il grafico: la prima e l'ultima, se larghe, si spostano verso l'interno e non si tagliano */
-    var cx = p.fit ? p.labels.map(function (l, i) { return Math.min(Math.max(p.xAt(i), tw[i] / 2 + 1), Wt - tw[i] / 2 - 1); }) : null;
-    var on = p.fit ? fitLabels(cx, tw) : null;
+    var tw = wd && wd.key === key ? wd.w : p.labels.map(function (l) { return String(l).length * 7; });
+    /* prima della misura alla larghezza di adesso, il taglio si stima in proporzione */
+    var cut = wd && wd.key === key && wd.at === max ? wd.cut : tw.map(function (x, i) { var n = String(p.labels[i]).length; return x > max ? Math.max(0, Math.floor(n * max / x) - 1) : null; });
+    var lw = tw.map(function (x) { return Math.min(x, max); });
+    /* il centro di un'etichetta resta dentro il grafico: la prima e l'ultima, se larghe, si spostano verso l'interno e non si tagliano;
+       una più larga del grafico intero si accorcia con «…» e sta al centro, col testo intero in <title> (richiesta 405) */
+    var cx = p.fit ? p.labels.map(function (l, i) { return Math.min(Math.max(p.xAt(i), lw[i] / 2 + 1), Wt - lw[i] / 2 - 1); }) : null;
+    var on = p.fit ? fitLabels(cx, lw) : null;
+    /* le etichette accorciate che si vedono, intere, per il lettore di schermo: il LineChart le mette nella descrizione del grafico (R8 della richiesta 405) */
+    var lunghe = on ? on.filter(function (i) { return cut[i] != null; }).map(function (i) { return String(p.labels[i]); }).join(', ') : '', onCut = p.onCut;
+    useEffect(function () { if (onCut) onCut(lunghe); }, [lunghe]);
+    var y = PAD.t + p.ih + 18;
     return h('g', null,
       sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); }),
       sc.lo < 0 ? h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
-      h('g', { ref: gr }, p.labels.map(function (l, i) { return on ? h('text', { key: i, x: cx[i], y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis', visibility: on.indexOf(i) < 0 ? 'hidden' : undefined }, l) : (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis' }, l); })));
+      p.fit ? h('g', { ref: gr, visibility: 'hidden', 'aria-hidden': 'true', 'data-misura': '' }, p.labels.map(function (l, i) { return h('text', { key: i, x: 0, y: y, className: 'zr-axis' }, l); }), h('text', { x: 0, y: y, className: 'zr-axis' }, ELL)) : null,
+      h('g', null, p.labels.map(function (l, i) {
+        if (!on) return (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: y, textAnchor: 'middle', className: 'zr-axis' }, l);
+        var c = cut[i];
+        return h('text', { key: i, x: cx[i], y: y, textAnchor: 'middle', className: 'zr-axis', visibility: on.indexOf(i) < 0 ? 'hidden' : undefined },
+          c == null ? l : [h('title', { key: 't' }, l), String(l).slice(0, c).replace(/\s+$/, '') + ELL]);
+      })));
   }
 
 export { Axes, ChartTooltip, Legend, PAD, niceMax, useWidth };

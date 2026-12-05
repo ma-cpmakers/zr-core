@@ -38,6 +38,8 @@ import { STATUS_BAR_LABELS } from './STATUS_BAR_LABELS';
     }, [at]);
     var notes = kids.filter(function (x) { return x != null && x !== false && x !== ''; })
       .map(function (x, i) { return h('span', { key: 'n' + i, className: 'zr-statusbar-note' }, x); });
+    var count = p.count != null && p.count !== false && p.count !== ''; /* il conto della pagina (richiesta 403): la prima nota, che non si piega in «Altro»; letto intero quando cambia, e da solo (aria-atomic sulla nota, non sulla barra) */
+    if (count) notes.unshift(h('span', { key: 'count', className: 'zr-statusbar-note zr-statusbar-count', 'aria-atomic': 'true' }, p.count));
     if (p.end != null && p.end !== false && p.end !== '') notes.push(h('span', { key: 'end', className: 'zr-statusbar-note zr-statusbar-end' }, p.end));
     var fold = narrow && notes.length > 1, n = notes.length - 1, more = useRef(null);
     function key(e) { if (e.key === 'Escape' && more.current && more.current.open) { e.preventDefault(); e.stopPropagation(); more.current.open = false; var s = more.current.querySelector('summary'); if (s) s.focus(); } }
@@ -47,7 +49,7 @@ import { STATUS_BAR_LABELS } from './STATUS_BAR_LABELS';
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);
-    return h('div', { ref: ref, role: 'status', 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
+    return h('div', { ref: ref, role: 'status', 'aria-atomic': count ? 'false' : undefined, 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
       fold ? [notes[0], h('details', { key: 'more', ref: more, className: 'zr-statusbar-more', onKeyDown: key },
         h('summary', { 'aria-label': n === 1 ? L.moreNameOne : L.moreName.replace('{n}', n) }, L.more),
         h('div', { className: 'zr-statusbar-pop' }, notes.slice(1)))] : notes);

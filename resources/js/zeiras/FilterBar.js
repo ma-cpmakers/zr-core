@@ -8,10 +8,36 @@ import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
+import { Button } from './Button';
+import { Label } from './Label';
 import { useId } from './AppShell';
+import { useCompLabels } from './interni/useCompLabels';
+import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
 
   function FilterBar(p) {
-    var id = useId('flt');
+    var id = useId('flt'), L = useCompLabels(FILTER_TEXTS, p.labels, 'FilterBar'), act = Array.isArray(p.activeFilters) ? p.activeFilters : null;
+    var os = useState(false), open = os[0], setOpen = os[1], chips = useRef(null), next = useRef(null), into = useRef(false);
+    function fk(f, i) { return f.id != null ? String(f.id) : '#' + i; }
+    var sig = act ? act.map(fk).join('\u0001') : '';
+    /* tolto un filtro il fuoco va al seguente, o a «Filtra» se era l'ultimo: solo quando il modulo ha tolto davvero quel filtro (anche dopo una chiamata);
+       se l'elenco cambia e quel filtro c'è ancora (la chiamata non è andata) l'intenzione si scorda e il fuoco resta dov'è */
+    React.useEffect(function () {
+      var w = next.current; if (!w || !act || w.sig === sig) return; next.current = null;
+      if (act.some(function (f, i) { return fk(f, i) === w.k; })) return;
+      var xs = chips.current ? chips.current.querySelectorAll('.zr-label-x') : [];
+      var t = xs[w.i] || fbtn(); if (t) t.focus();
+    }, [sig]);
+    /* aperto «Filtra» dalla tastiera il fuoco va al primo controllo del pannello: il pannello sta dopo la barra, e il Tab passerebbe prima dalle azioni (WCAG 2.4.3) */
+    React.useEffect(function () {
+      if (!open || !into.current) return; into.current = false;
+      var pn = document.getElementById(id + '-p'), t = pn && pn.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+      if (t) t.focus();
+    }, [open]);
+    function fbtn() { return document.getElementById(id + '-b'); } /* per id: Button non passa ref con React 18 */
+    function shut(e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); setOpen(false); var b = fbtn(); if (b) b.focus(); } }
+    var n = act ? (p.filterCount != null ? p.filterCount : act.length) : 0;
+    var fb = act ? h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-label': n > 0 ? L.filter + ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, onKeyDown: shut, className: 'zr-filter-toggle' },
+      L.filter, n > 0 ? h('span', { className: 'zr-filter-count', 'aria-hidden': true }, n) : null) : null;
     /* il nome del campo e la frase d'aiuto legata li dà il modulo, nella sua lingua (richieste 173 e 19) */
     var search = p.search !== false ? h('label', { className: 'zr-input has-icon zr-filter-search' }, h(Icon, { name: 'search', size: 16 }),
       h('input', { type: 'search', placeholder: p.searchPlaceholder || 'Cerca…', 'aria-label': p.searchLabel || 'Cerca', 'aria-describedby': p.searchHint ? id + '-h' : undefined, value: p.query, onChange: p.onQuery ? function (e) { p.onQuery(e.target.value); } : undefined })) : null;
@@ -64,12 +90,19 @@ import { useId } from './AppShell';
     React.useEffect(function () { var ro = ros.current; if (!ro) return; var l = []; decide(l); l.forEach(function (x) { ro.observe(x); }); }); /* le cose nuove si osservano a ogni disegno (observe due volte non fa niente) */
     /* compact: al telefono i filtri stanno sotto la ricerca, uno accanto all'altro, e vanno a capo (richiesta 51; la riga che scorreva l'ha tolta la 344) */
     var lead = search && p.searchHint ? h('div', { className: 'zr-filter-search-wrap' }, search, h('p', { id: id + '-h', className: 'zr-filter-hint' }, p.searchHint)) : search,
-      items = p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
+      items = act ? fb : p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
       acts = p.actions ? h('div', { className: 'zr-filter-actions' }, p.actions) : null;
-    return hasViews
+    var barEl = hasViews
       ? h('div', { ref: bar, className: cx('zr-filterbar', 'has-views', oneRow && 'is-one-row', p.compact && 'is-compact') },
         h('div', { className: 'zr-filter-views' }, p.views), h('div', { className: 'zr-filter-tools' }, lead, items, acts))
       : h('div', { className: cx('zr-filterbar', p.compact && 'is-compact') }, lead, items, acts);
+    if (!act) return barEl;
+    /* con activeFilters: sotto la barra i controlli del modulo (children), che «Filtra» apre e chiude, e i filtri attivi; Esc li chiude e il fuoco torna a «Filtra» */
+    return h('div', { className: 'zr-filter-group' }, barEl,
+      h('div', { id: id + '-p', className: 'zr-filter-panel', role: 'group', 'aria-label': L.filters, hidden: !open, onKeyDown: shut }, p.children),
+      act.length ? h('ul', { ref: chips, className: 'zr-filter-active', 'aria-label': L.current }, act.map(function (f, i) {
+        return h('li', { key: f.id != null ? f.id : i }, h(Label, { tone: 'sky', wrap: true, onRemove: function () { next.current = { i: i, k: fk(f, i), sig: sig }; if (f.onRemove) f.onRemove(); } }, f.label));
+      })) : null);
   }
 
 export { FilterBar };

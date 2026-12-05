@@ -136,10 +136,12 @@ import { Menu } from './Menu';
     var plPick = pls.length > 1 ? h('button', { key: 'p', ref: plBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-deal-pipeline', 'aria-haspopup': 'menu', 'aria-expanded': plMenu, 'aria-label': L.pipeline + ': ' + pl.name, onClick: function () { pm[1](!plMenu); } },
       h('span', null, pl.name), h(Icon, { name: 'chevronDown', size: 16 })) : null;
     var actions = [plPick, h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter), h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)];
+    /* header={false}: la testata (h1, somme, menu delle pipeline, «Filtra», «Nuova») la mette il modulo sopra la lavagna; l'annuncio e il resto restano (richiesta 410) */
+    var head = p.header !== false;
     return h('div', { ref: root, className: 'zr-board' },
-      h('div', { className: 'zr-board-head zr-board-head-plain' },
-        h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })),
-      plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
+      head ? h('div', { className: 'zr-board-head zr-board-head-plain' },
+        h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })) : null,
+      head && plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {

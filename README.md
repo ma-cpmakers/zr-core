@@ -426,7 +426,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 60,8 KB | 21,1 KB | 86,5 KB | 20,2 KB |
 | la cornice e due componenti per nome | 71,0 KB | 24,3 KB | 86,6 KB | 20,2 KB |
-| la stessa cornice, dall'ingresso di sempre | 317,1 KB | 101,9 KB | 86,1 KB | 20,0 KB |
+| la stessa cornice, dall'ingresso di sempre | 322,5 KB | 103,7 KB | 86,1 KB | 20,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -604,8 +604,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 163,8 KB | 27,0 KB | 5,7 KB | 2,0 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 122,5 KB | 20,6 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 165,9 KB | 27,6 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 124,1 KB | 20,6 KB | 5,7 KB | 2,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia

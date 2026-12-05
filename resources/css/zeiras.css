@@ -637,6 +637,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-bulk strong { margin-right: var(--space-2); }
 .zr-pager { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-muted); }
 .zr-pager > div { display: flex; gap: var(--space-1); }
+.zr-pager.is-norange { justify-content: flex-end; } /* senza «1–N di T» (showRange={false}, richiesta 403) «Mostra altri» e le pagine restano alla fine */
 @media (pointer: coarse) { .zr-pager > div { gap: var(--space-3); } } /* al tocco 12 px fra i pulsanti sm della paginazione: le aree da 44 (6 px per lato) si toccano senza coprirsi (richiesta 233) */
 .zr-table-sortbar, .zr-table-selectall { display: none; }
 .zr-cell-person { display: inline-flex; align-items: center; gap: var(--space-3); }
@@ -650,6 +651,15 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-filter-hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-filter-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 100%; } /* più azioni a 320 px vanno a capo, non escono dalla barra (revisione del lotto 0538, R11) */
 .zr-filter-items { display: contents; } /* compact: sopra 720 px i filtri stanno nella barra come senza */
+/* richiesta 401: «Filtra» col numero, i controlli che apre e i filtri attivi che si tolgono */
+.zr-filter-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+@media (forced-colors: active) { .zr-filter-count { border: 1px solid CanvasText; } }
+.zr-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); box-sizing: border-box; margin-left: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-size: 12px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zr-filter-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); min-width: 0; }
+.zr-filter-panel[hidden] { display: none; }
+.zr-filter-panel > * { max-width: 100%; }
+.zr-filter-active { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.zr-filter-active > li { max-width: 100%; }
 
 /* Charts */
 .zr-chart { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -1095,6 +1105,8 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-record-title { display: block; } .zr-record-title h1 { display: inline; } .zr-record-title h1::after { content: " "; word-spacing: 2px; } .zr-record-title > .zr-label { vertical-align: .36em; } /* lo stato segue l'ultima parola del nome come testo, dopo uno spazio (non un margine: a capo non rientra): va sotto solo se accanto non ci sta, e la testata non si alza */
 .zr-record-meta, .zr-record-meta :is(li, a) { min-width: 0; overflow-wrap: anywhere; }
 .zr-record-meta li { align-items: baseline; } .zr-record-meta li > svg { align-self: flex-start; margin-top: 4px; margin-top: calc(.5lh - 7px); } /* l'icona accanto alla prima riga del contatto, anche quando va a capo */
+.zr-record-type { gap: var(--space-1); } .zr-record-gap { word-spacing: var(--space-1); } /* il tipo con la sua icona, prima dello stato e staccato da lui da uno spazio di testo, come il nome (richiesta 402) */
+.zr-record-toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-5); transform: translateX(-50%); max-width: calc(100vw - 2 * var(--space-4)); } /* la conferma di «Copia link» in basso al centro, dentro la finestra anche a 320 px */
 @media (pointer: fine) {
   .zr-crumbbar { padding-top: var(--space-1); }
   .zr-main.has-crumbs:not(.is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-1); }
@@ -1126,6 +1138,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* la barra di stato di una pagina di lavoro (lotto 0546, richiesta 372) */
 .zr-statusbar { flex: none; display: flex; align-items: center; gap: var(--space-4); min-height: 36px; padding: 0 var(--space-6); box-sizing: border-box; border-top: 1px solid var(--line); background: var(--surface-raised); font-size: 12px; line-height: 16px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; }
 .zr-statusbar-end { margin-left: auto; color: var(--ink); font-weight: 600; }
+.zr-statusbar-count { font-variant-numeric: tabular-nums; } /* il conto della pagina (richiesta 403): le cifre non ballano quando cambia */
 .zr-statusbar.is-folded { overflow: visible; position: relative; }
 .zr-statusbar.is-folded > .zr-statusbar-note:first-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-block: var(--space-2); } /* piegata la prima nota va a capo: niente testo perso coi puntini */
 .zr-statusbar-more { margin-left: auto; position: relative; flex: none; }

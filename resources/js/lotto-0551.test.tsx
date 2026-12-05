@@ -103,9 +103,11 @@ describe('richiesta 407: Dialog destructive', () => {
         expect(descrizione?.textContent).toBe('Le schede restano nel cestino per 30 giorni.');
     });
 
-    it('lotto 0551: senza description lo descrive il corpo', async () => {
+    it('lotto 0553 (richiesta 409): senza description niente descrizione, non il corpo coi suoi campi, e la console lo dice', async () => {
+        const avviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
         await apri({ destructive: true, children: <p>Non si torna indietro.</p> });
-        expect(document.getElementById(dialogo().getAttribute('aria-describedby')!)?.textContent).toBe('Non si torna indietro.');
+        expect(dialogo().hasAttribute('aria-describedby')).toBe(false);
+        expect(avviso).toHaveBeenCalledWith(expect.stringContaining('Dialog destructive senza description'));
     });
 
     it('A1: il fuoco va su Annulla, non sulla «×» né su Elimina', async () => {
