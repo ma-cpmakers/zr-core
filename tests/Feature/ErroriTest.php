@@ -628,6 +628,61 @@ it('«Riprova» non porta mai a un\'altra origine: un indirizzo che comincia con
     expect($dati['indirizzo'])->toBe('/altro.example/x?y=1');
 });
 
+it('una vista del modulo non riceve il messaggio del backoffice: né il codice né il percorso /v1 (R17, R19)', function (string $vista, Throwable $errore, int $stato) {
+    config(['app.debug' => false]);
+    $cartella = vistaDelModulo($vista);
+    file_put_contents($cartella.'/errors/'.$vista.'.blade.php', '<p>vista:{{ $exception->getMessage() }}|{{ $exception->getPrevious()?->getMessage() }}</p>');
+    Route::get('/backoffice', fn () => throw $errore);
+
+    $risposta = $this->get('/backoffice');
+
+    $risposta->assertStatus($stato);
+    expect($risposta->getContent())->toContain('<p>vista:|</p>')->not->toContain('backoffice')->not->toContain('/v1');
+})->with([
+    'la vista dello stato, 403' => ['403', new ErroreApi(403, 'workspace_altrui', null, null), 403],
+    'la vista 4xx, 404' => ['4xx', new ErroreApi(404, 'non_trovato', null, null), 404],
+    'la vista 5xx, il backoffice che non risponde' => ['5xx', new BackofficeNonRisponde('GET /v1/io: il backoffice non risponde'), 503],
+    'la vista 503, il backoffice che non risponde' => ['503', new BackofficeNonRisponde('GET /v1/io: il backoffice non risponde'), 503],
+]);
+
+it('«Riprova» e la visita intera di Inertia non portano a un\'altra origine nemmeno con la barra rovescia (R21)', function (string $indirizzo) {
+    $richiesta = Request::create('http://localhost/');
+    $richiesta->server->set('REQUEST_URI', $indirizzo);
+
+    expect(PaginaMinima::stessaPagina($richiesta))->toBe('/altro.example/x')
+        ->and(PaginaMinima::dati(429, $richiesta)['indirizzo'])->toBe('/altro.example/x');
+})->with(['/\\altro.example/x', '\\\\altro.example/x', '/\\/altro.example/x', '//\\altro.example/x']);
+
+it('un invio dalla scheda ferma di un\'altra persona non riceve la cornice di chi è entrato, ma la pagina minima (R20)', function (?string $impronta) {
+    Http::fake();
+    senzaVisteDelModulo();
+    Route::post('/errore/{stato}', fn (int $stato) => abort($stato));
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    $impronta === null ? $this->withoutHeader('X-Zr-Persona') : $this->withHeader('X-Zr-Persona', $impronta);
+    $chiamate = 0;
+    PagineDErrore::conLaCornice(function () use (&$chiamate) {
+        $chiamate++;
+
+        return response('<!DOCTYPE html><p>cornice di chi è entrato</p>');
+    });
+
+    $risposta = $this->post('/errore/419', [], ['Accept-Language' => 'es']);
+
+    $risposta->assertStatus(419);
+    expect($risposta->getContent())->not->toContain('cornice di chi è entrato')
+        ->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('es')['419.title']).'</h1>')
+        ->and($chiamate)->toBe(0);
+})->with(['l\'impronta di un\'altra persona' => ['di-un-altra-persona'], 'senza impronta' => [null]]);
+
+it('un invio della persona della sessione riceve ancora la cornice (R20)', function () {
+    senzaVisteDelModulo();
+    Route::post('/errore/{stato}', fn (int $stato) => abort($stato));
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    PagineDErrore::conLaCornice(fn () => response('<!DOCTYPE html><p>cornice di chi è entrato</p>'));
+
+    $this->post('/errore/419')->assertStatus(419)->assertSee('cornice di chi è entrato', false);
+});
+
 it('il 409 del middleware del modulo (la versione di Inertia cambiata) e un rimando non prendono lo stato dell\'errore (R11)', function (string $forma) {
     rotteDegliErrori();
     senzaVisteDelModulo();

@@ -148,10 +148,13 @@ final class PaginaMinima
         return is_string($slug) && $slug !== '' ? rtrim($home, '/').'/w/'.rawurlencode($slug) : $home;
     }
 
-    /** La pagina della richiesta, relativa e con una barra sola davanti: `//altro.example/x` sarebbe un'altra origine. */
+    /**
+     * La pagina della richiesta, relativa e con una barra sola davanti: `//altro.example/x` sarebbe un'altra origine, e anche
+     * `/\altro.example/x`, che il browser legge come `//` (R21).
+     */
     public static function stessaPagina(Request $richiesta): string
     {
-        return '/'.ltrim($richiesta->getRequestUri(), '/');
+        return '/'.ltrim($richiesta->getRequestUri(), '/\\');
     }
 
     /** Dove porta «Riprova»: la stessa pagina per un GET, la pagina di prima della stessa origine, la Dashboard. */

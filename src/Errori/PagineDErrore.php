@@ -20,6 +20,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
+use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\GuastoDelBackoffice;
 use Zeiras\Core\Http\IntestazioniSicurezza;
@@ -88,7 +89,9 @@ final class PagineDErrore
             }
             $vista = self::delModulo($stato);
             if ($vista !== null) {
-                $comeHttp = $errore instanceof HttpExceptionInterface ? $errore : new HttpException($stato, $errore->getMessage(), $errore, $intestazioni);
+                // Senza il messaggio e senza l'errore di partenza: quello del backoffice dice il suo codice e il percorso /v1, che una vista
+                // del modulo stamperebbe (R17, R19). Il registro dei guasti l'ha già avuto intero.
+                $comeHttp = $errore instanceof HttpExceptionInterface ? $errore : new HttpException($stato, '', null, $intestazioni);
                 if ($vista !== (string) $stato) {
                     // `errors/4xx` o `errors/5xx`: Laravel la cerca dopo la sua vista dello stato, che per questi sei ha sempre, e
                     // non la renderebbe mai. La rende il pacchetto, con ciò che Laravel le darebbe.
@@ -152,7 +155,7 @@ final class PagineDErrore
         }
 
         try {
-            if (Sessione::utente() === null) {
+            if (Sessione::utente() === null || ! self::dellaPersona($richiesta)) {
                 return null;
             }
             $dati = PaginaMinima::dati($stato, $richiesta);
@@ -179,6 +182,17 @@ final class PagineDErrore
 
         // Lo stato dell'errore, ma non su un rimando o sul 409 di Inertia (la versione cambiata) del middleware del modulo.
         return $risposta->isRedirection() || $risposta->headers->has('X-Inertia-Location') ? $risposta : $risposta->setStatusCode($stato);
+    }
+
+    /**
+     * La richiesta viene dalla persona della sessione, come la vuole SoloDallaPersona di zr-auth: un invio dalla scheda ferma di
+     * un'altra persona (un 419, un 403 o il ripiego, che arrivano prima della guardia) non riceve la cornice di chi è entrato (R20).
+     */
+    private static function dellaPersona(Request $richiesta): bool
+    {
+        $risposta = app(SoloDallaPersona::class)->handle($richiesta, fn () => new Response(''), 'sempre');
+
+        return $risposta->getStatusCode() !== Response::HTTP_CONFLICT;
     }
 
     /**
