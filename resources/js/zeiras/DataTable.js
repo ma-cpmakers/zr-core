@@ -2,6 +2,7 @@
 // È DataTable di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import * as React from 'react';
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
@@ -18,7 +19,26 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
 
   function DataTable(p) {
     var cols = p.columns || [], rows = p.rows || [], tid = useId('tbl');
-    var pressoDaControllo = useRef(false); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
+    var body = useRef(null), pressoDaControllo = useRef(false);
+    /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
+       che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
+       Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
+       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2) */
+    var syncRowStops = function () {
+      if (!body.current || !p.onRowClick) return;
+      Array.prototype.forEach.call(body.current.rows, function (tr) {
+        if (!tr.classList.contains('is-clickable')) return;
+        var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
+        if (link) tr.removeAttribute('tabindex'); else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+      });
+    };
+    React.useLayoutEffect(syncRowStops);
+    React.useEffect(function () {
+      if (!body.current || !p.onRowClick || typeof MutationObserver === 'undefined') return;
+      var mo = new MutationObserver(syncRowStops);
+      mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
+      return function () { mo.disconnect(); };
+    }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     var L = useCompLabels(DATATABLE_TEXTS, p.labels);
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
@@ -68,7 +88,7 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
                 c.sortable === false ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
-          h('tbody', null, shown.length ? shown.map(function (r, i) {
+          h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
             var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
             /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */
