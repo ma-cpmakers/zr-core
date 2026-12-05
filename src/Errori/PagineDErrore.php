@@ -4,14 +4,23 @@ namespace Zeiras\Core\Errori;
 
 use Closure;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Validation\ValidationException;
+use ReflectionMethod;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use Zeiras\Auth\Errori\BackofficeNonRisponde;
+use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Sessione;
+use Zeiras\Core\Http\GuastoDelBackoffice;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
 /**
@@ -28,35 +37,66 @@ final class PagineDErrore
     /** La chiave del container con cui il modulo dà la sua closure (conLaCornice): un'app nuova, nei test, non ce l'ha. */
     private const DISEGNA = 'zr-core.errori.disegna';
 
+    /** La chiave del container col middleware che il modulo fa passare prima del disegno (il secondo argomento di conLaCornice). */
+    private const PRIMA = 'zr-core.errori.prima';
+
     /**
      * Il modulo disegna le pagine d'errore dentro la sua cornice: la chiama una volta nel `boot()` del suo provider, con una
      * closure che riceve le props della pagina (`stato`, `testi` con `titolo`, `testo` e `azione` nella lingua della persona,
-     * `indirizzo` del pulsante) e rende una risposta, di solito la `render` di Inertia della pagina `ZrErrore` con quelle props. Il pacchetto la usa solo
-     * con la sessione, e rimette lo stato dell'errore sulla risposta.
+     * `indirizzo` del pulsante) e la richiesta, e rende una risposta, di solito la `render` di Inertia della pagina `ZrErrore` con
+     * quelle props. Il pacchetto la usa solo con la sessione, e rimette lo stato dell'errore sulla risposta. Il secondo argomento
+     * è il middleware che prepara la pagina (per Inertia `HandleInertiaRequests::class`, coi suoi `share`, `version` e
+     * `rootView`): il disegno passa da lui, perché un 419 o un 403 dell'origine nascono prima che lui giri.
      *
-     * @param  callable(array{stato: int, testi: array{titolo: string, testo: string, azione: string}, indirizzo: string}): mixed  $disegna
+     * @param  callable(array{stato: int, testi: array{titolo: string, testo: string, azione: string}, indirizzo: string}, Request): mixed  $disegna
+     * @param  class-string|null  $prima
      */
-    public static function conLaCornice(callable $disegna): void
+    public static function conLaCornice(callable $disegna, ?string $prima = null): void
     {
         app()->instance(self::DISEGNA, Closure::fromCallable($disegna));
+        app()->instance(self::PRIMA, $prima);
     }
 
-    /** La risposta della pagina minima per quell'errore, o null quando la risposta resta a Laravel o al modulo. Non lancia. */
-    public static function rendi(Throwable $errore, Request $richiesta): ?Response
+    /**
+     * La risposta della pagina d'errore, o null quando la risposta resta a Laravel o al modulo. Non lancia. `$gestore` è il gestore
+     * delle eccezioni: con lui vale anche lo `shouldRenderJsonWhen` del modulo.
+     */
+    public static function rendi(Throwable $errore, Request $richiesta, ?Handler $gestore = null): ?Response
     {
         try {
-            if ($richiesta->expectsJson()
+            if (self::vuoleJson($errore, $richiesta, $gestore)
                 || $errore instanceof ValidationException
                 || $errore instanceof AuthenticationException
-                || $errore instanceof HttpResponseException) {
+                || $errore instanceof HttpResponseException
+                || self::bloccoDellaSessione($errore, $richiesta)) {
                 return null;
             }
-            [$stato, $intestazioni] = $errore instanceof HttpExceptionInterface ? [$errore->getStatusCode(), $errore->getHeaders()] : [500, []];
-            if (! in_array($stato, PaginaMinima::STATI, true) || ($stato === 500 && config('app.debug')) || self::delModulo($stato)) {
+            // Un errore del backoffice che arriva fin qui: non risponde o è guasto → 503, che dice di riprovare (col Retry-After
+            // che dà), e senza cornice, che chiederebbe di nuovo al backoffice; un 403, un 404 o un 429 col suo stato.
+            $guasto = $errore instanceof BackofficeNonRisponde || ($errore instanceof ErroreApi && GuastoDelBackoffice::guasto($errore));
+            $riprovaFra = $errore instanceof BackofficeNonRisponde || $errore instanceof ErroreApi ? $errore->riprovaFra : null;
+            [$stato, $intestazioni] = match (true) {
+                $errore instanceof HttpExceptionInterface => [$errore->getStatusCode(), $errore->getHeaders()],
+                $guasto => [503, $riprovaFra !== null ? ['Retry-After' => (string) $riprovaFra] : []],
+                $errore instanceof ErroreApi && in_array($errore->stato, [403, 404, 429], true) => [$errore->stato, $riprovaFra !== null ? ['Retry-After' => (string) $riprovaFra] : []],
+                default => [500, []],
+            };
+            if (! in_array($stato, PaginaMinima::STATI, true) || ($stato === 500 && config('app.debug'))) {
                 return null;
+            }
+            if (self::delModulo($stato)) {
+                // La vista del modulo vince: un errore che non è HTTP gliela fa rendere col suo stato, come la renderebbe Laravel.
+                return $errore instanceof HttpExceptionInterface || $stato === 500 || $gestore === null
+                    ? null
+                    : $gestore->render($richiesta, new HttpException($stato, $errore->getMessage(), $errore, $intestazioni));
             }
 
-            $colLaCornice = self::colLaCornice($stato, $richiesta);
+            $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);
+            if ($colLaCornice === null && $richiesta->header('X-Inertia') !== null && ($richiesta->isMethod('GET') || $richiesta->isMethod('HEAD'))) {
+                // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro, senza l'hash del suo stile: si torna alla
+                // stessa pagina con una visita intera, che riceve la pagina minima.
+                return new Response('', 409, ['X-Inertia-Location' => $richiesta->getRequestUri()]);
+            }
             $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta);
             // Retry-After del 429 e del 503 della manutenzione, come li darebbe Laravel.
             $risposta->headers->add($intestazioni);
@@ -69,6 +109,28 @@ final class PagineDErrore
             // Una pagina d'errore che non si disegna lascia la risposta a Laravel: un errore qui sarebbe un 500 senza pagina.
             return null;
         }
+    }
+
+    /** Chi vuole JSON: la richiesta lo dice, o lo dice lo `shouldRenderJsonWhen` del modulo (le rotte `api/*`). */
+    private static function vuoleJson(Throwable $errore, Request $richiesta, ?Handler $gestore): bool
+    {
+        if ($richiesta->expectsJson()) {
+            return true;
+        }
+        if ($gestore === null) {
+            return false;
+        }
+
+        return (bool) (new ReflectionMethod($gestore, 'shouldReturnJson'))->invoke($gestore, $richiesta, $errore);
+    }
+
+    /**
+     * Il timeout del blocco della sessione è di zr-auth, che ne fa un 503 col suo Retry-After: si lascia a lui qualunque sia
+     * l'ordine dei provider (la sua condizione: una rotta col blocco e nessuna sessione sulla richiesta).
+     */
+    private static function bloccoDellaSessione(Throwable $errore, Request $richiesta): bool
+    {
+        return $errore instanceof LockTimeoutException && $richiesta->route() instanceof Route && (bool) $richiesta->route()->locksFor() && ! $richiesta->hasSession();
     }
 
     /** La pagina disegnata dal modulo nella sua cornice, nello stato dell'errore; null senza closure, senza sessione o se non riesce. */
@@ -84,8 +146,18 @@ final class PagineDErrore
                 return null;
             }
             $dati = PaginaMinima::dati($stato, $richiesta);
-            $disegnata = $disegna(['stato' => $stato, 'testi' => ['titolo' => $dati['titolo'], 'testo' => $dati['testo'], 'azione' => $dati['azione']], 'indirizzo' => $dati['indirizzo']]);
-            $risposta = $disegnata instanceof Responsable ? $disegnata->toResponse($richiesta) : $disegnata;
+            $props = ['stato' => $stato, 'testi' => ['titolo' => $dati['titolo'], 'testo' => $dati['testo'], 'azione' => $dati['azione']], 'indirizzo' => $dati['indirizzo']];
+            $disegnaLaRisposta = function (Request $richiesta) use ($disegna, $props): Response {
+                $disegnata = $disegna($props, $richiesta);
+                $risposta = $disegnata instanceof Responsable ? $disegnata->toResponse($richiesta) : $disegnata;
+                if (! $risposta instanceof Response) {
+                    throw new RuntimeException('Il disegno della pagina d\'errore non è una risposta.');
+                }
+
+                return $risposta;
+            };
+            $prima = app()->bound(self::PRIMA) ? app(self::PRIMA) : null;
+            $risposta = is_string($prima) ? app($prima)->handle($richiesta, $disegnaLaRisposta) : $disegnaLaRisposta($richiesta);
         } catch (Throwable) {
             // Una cornice che non si disegna (il backoffice che non risponde, un errore del modulo) lascia la pagina minima.
             return null;
@@ -94,12 +166,20 @@ final class PagineDErrore
         return $risposta instanceof Response ? $risposta->setStatusCode($stato) : null;
     }
 
-    /** Il modulo ha la sua vista per lo stato, in una delle cartelle delle viste. */
+    /**
+     * Il modulo ha la sua vista per lo stato, o per la sua famiglia (`4xx`, `5xx`), in una delle cartelle delle viste e con
+     * una delle estensioni che le viste conoscono: come la cerca Laravel.
+     */
     private static function delModulo(int $stato): bool
     {
+        $estensioni = array_keys(view()->getExtensions());
         foreach ((array) config('view.paths', []) as $cartella) {
-            if (is_string($cartella) && (is_file($cartella.'/errors/'.$stato.'.blade.php') || is_file($cartella.'/errors/'.$stato.'.php'))) {
-                return true;
+            foreach ([(string) $stato, intdiv($stato, 100).'xx'] as $nome) {
+                foreach ($estensioni as $estensione) {
+                    if (is_string($cartella) && is_file($cartella.'/errors/'.$nome.'.'.$estensione)) {
+                        return true;
+                    }
+                }
             }
         }
 

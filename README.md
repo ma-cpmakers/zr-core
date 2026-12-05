@@ -3479,11 +3479,16 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   richieste che non vogliono JSON (le API restano come sono), solo quei sei stati, il 500 solo con `app.debug` spento (in
   sviluppo resta la pagina di Laravel col guasto), e mai la validazione, l'autenticazione o una risposta già pronta, che Laravel
   risolve da sé.
-- **Chi ha già le sue pagine le tiene.** Una vista `errors/<stato>.blade.php` del modulo vince per quello stato; le `render` di
+- **Chi ha già le sue pagine le tiene.** Una vista `errors/<stato>` del modulo, o `errors/4xx` e `errors/5xx`, con ogni
+  estensione delle viste, vince per quello stato, come la cerca Laravel; le `render` di
   `bootstrap/app.php` rispondono prima del pacchetto, e un `respond` (come `Inertia::handleExceptionsUsing`) passa dopo e vince.
-  Il pacchetto prende solo gli stati che il modulo non copre.
+  Il pacchetto prende solo gli stati che il modulo non copre, e chi vuole JSON (anche per lo `shouldRenderJsonWhen` del
+  modulo, come le rotte `api/*`) riceve il JSON di Laravel.
+- **Il backoffice.** `BackofficeNonRisponde`, o un `ErroreApi` da 500 in su, arrivati fin qui sono il 503 col `Retry-After` che
+  il backoffice dà, senza cornice (la cornice lo chiederebbe di nuovo al backoffice); un `ErroreApi` 403, 404 o 429 è la pagina
+  del suo stato. Gli altri restano un 500. Il timeout del blocco della sessione resta il 503 di zr-auth.
 - **Il pulsante.** 404 e 403 portano alla Dashboard («Torna alla Dashboard»); gli altri a «Riprova»: la stessa pagina per un
-  GET, la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
+  GET (l'indirizzo relativo), la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
   e ogni lingua li ha tutti.
 - **La pagina minima** è la vista `zr-core::errori.pagina`: un solo `<style>` in linea, generato dai token in
   `resources/errori/pagina.css` (`npm run errori`, nella CI con `--controlla`; 2.038 byte, 860 con gzip), chiaro e scuro da
@@ -3497,12 +3502,16 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
   tetto, con gzip, è 2.455 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
   del suo provider con la closure che rende la pagina. Le props le prepara il pacchetto (`stato`, `testi` con `titolo`, `testo`
-  e `azione`, `indirizzo` del pulsante), e lo stato dell'errore lo rimette lui sulla risposta. La closure si usa solo con la
-  sessione; se lancia, la pagina è quella minima.
+  e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
+  risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
+  dell'origine nascono prima che lui giri, e senza di lui la pagina non avrebbe `share`, `version` e `rootView`. La closure si
+  usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima. Una visita di Inertia
+  (GET con `X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso la stessa pagina: la visita
+  intera che segue ha la pagina minima, che nel riquadro di Inertia non avrebbe il suo stile.
 
 ```php
 // app/Providers/AppServiceProvider.php, nel boot()
-PagineDErrore::conLaCornice(fn (array $props) => Inertia::render('ZrErrore', $props));
+PagineDErrore::conLaCornice(fn (array $props) => Inertia::render('ZrErrore', $props), HandleInertiaRequests::class);
 ```
 
 ```tsx
@@ -3514,7 +3523,8 @@ resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
 
 - **La rotta di ripiego.** Un indirizzo che non corrisponde a nessuna rotta fallisce prima della sessione, e la pagina non
   saprebbe chi è la persona. Per questo il pacchetto registra, nel gruppo `web`, una rotta di ripiego di tutti i verbi
-  (`zr-core.ripiego`) che risponde 404: un POST verso un indirizzo che non c'è è 404, non 405. La aggiunge al primo `Routing`,
+  (`zr-core.ripiego`) che risponde 404: un POST verso un indirizzo che non c'è è 404, non 405; uno verso un indirizzo che ha una
+  rotta per un altro verbo resta 405 con `Allow`, e OPTIONS la risposta vuota con `Allow`, come senza ripiego. La aggiunge al primo `Routing`,
   quando le rotte del modulo sono tutte caricate (anche dalla cache), e solo se nessuna è già di ripiego: un `Route::fallback`
   o un `Route::any(…)->fallback()` del modulo resta il solo. Si spegne con `zr-core.errori.ripiego` a `false` nel
   `config/zr-core.php` del modulo.

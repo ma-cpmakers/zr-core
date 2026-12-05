@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Throwable;
 use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
@@ -43,7 +45,7 @@ class ZrCoreServiceProvider extends ServiceProvider
         // modulo. Le render del modulo, registrate prima, rispondono prima.
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $gestore): void {
             if ($gestore instanceof Handler) {
-                $gestore->renderable(fn (Throwable $errore, Request $richiesta) => PagineDErrore::rendi($errore, $richiesta));
+                $gestore->renderable(fn (Throwable $errore, Request $richiesta) => PagineDErrore::rendi($errore, $richiesta, $gestore));
             }
         });
 
@@ -51,7 +53,7 @@ class ZrCoreServiceProvider extends ServiceProvider
         // sessione, e senza ripiego la pagina non saprebbe chi è la persona. Tutti i verbi (un ripiego dei soli GET farebbe di un POST
         // un 405), nel gruppo `web` per la sessione, senza la guardia di zr-auth (chi non è entrato riceve il 404, non l'ingresso, e
         // l'indirizzo che non c'è non diventa la pagina di ritorno) e senza il controllo del CSRF (un POST senza gettone è un 404,
-        // non un 419): la rotta non fa altro che abort(404). Si aggiunge al primo evento Routing, quando le rotte del modulo sono
+        // non un 419): la rotta dà 404, o 405 se l'indirizzo ha una rotta per un altro verbo (ripiego()). Si aggiunge al primo evento Routing, quando le rotte del modulo sono
         // tutte caricate, anche dalla cache, e solo se nessuna è di ripiego: chi ne ha già una tiene la sua. Si spegne con
         // `zr-core.errori.ripiego` = false.
         $ripiegoGuardato = false;
@@ -71,7 +73,7 @@ class ZrCoreServiceProvider extends ServiceProvider
             }
             Route::middleware('web')
                 ->withoutMiddleware([ConGettone::class, SoloDallaPersona::class, PreventRequestForgery::class])
-                ->any('{zrCoreRipiego}', fn () => abort(404))
+                ->any('{zrCoreRipiego}', fn (Request $richiesta) => self::ripiego($richiesta))
                 ->where('zrCoreRipiego', '.*')
                 ->fallback()
                 ->name('zr-core.ripiego');
@@ -111,6 +113,29 @@ class ZrCoreServiceProvider extends ServiceProvider
         // La configurazione ha un tag suo, e non `laravel-assets`: lì un `--force` a ogni aggiornamento riscriverebbe le
         // sorgenti che il modulo ha aggiunto alla CSP.
         $this->publishes([__DIR__.'/../config/zr-core.php' => config_path('zr-core.php')], 'zr-core-config');
+    }
+
+    /**
+     * Il ripiego delle pagine d'errore: 404, ma un indirizzo che ha una rotta per un altro verbo dà 405 con Allow, e OPTIONS la
+     * risposta vuota con Allow, come li darebbe Laravel senza ripiego (voce 4716, R4).
+     */
+    private static function ripiego(Request $richiesta): Response
+    {
+        $verbi = [];
+        foreach (Route::getRoutes()->getRoutes() as $rotta) {
+            if (! $rotta->isFallback && $rotta->matches($richiesta, false)) {
+                $verbi = [...$verbi, ...$rotta->methods()];
+            }
+        }
+        $verbi = array_values(array_unique($verbi));
+        if ($verbi === []) {
+            abort(404);
+        }
+        if ($richiesta->isMethod('OPTIONS')) {
+            return new Response('', 200, ['Allow' => implode(',', $verbi)]);
+        }
+
+        throw new MethodNotAllowedHttpException($verbi, sprintf('The %s method is not supported for route %s. Supported methods: %s.', $richiesta->method(), $richiesta->path(), implode(', ', $verbi)));
     }
 
     /**

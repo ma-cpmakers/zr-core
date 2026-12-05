@@ -1,8 +1,10 @@
 <?php
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -13,7 +15,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Zeiras\Auth\Errori\BackofficeNonRisponde;
+use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Errori\PagineDErrore;
@@ -86,7 +91,7 @@ it('«Riprova» porta alla stessa pagina per un GET, alla pagina di prima della 
     $sottodominio = PaginaMinima::dati(500, Request::create('http://localhost/progetti', 'POST', server: ['HTTP_REFERER' => 'http://localhost.example/trappola']));
     $senza = PaginaMinima::dati(503, Request::create('http://localhost/progetti', 'DELETE'));
 
-    expect($get['indirizzo'])->toBe('http://localhost/progetti?pagina=2')
+    expect($get['indirizzo'])->toBe('/progetti?pagina=2')
         ->and($stessa['indirizzo'])->toBe('http://localhost/progetti/nuovo')
         ->and($altra['indirizzo'])->toBe('https://app.zeiras.com')
         ->and($sottodominio['indirizzo'])->toBe('https://app.zeiras.com')
@@ -297,7 +302,7 @@ it('con la sessione e conLaCornice la pagina la disegna il modulo: props nella l
         ->and($ricevute)->toHaveCount(1)
         ->and($ricevute[0]['stato'])->toBe($stato)
         ->and($ricevute[0]['testi'])->toBe(['titolo' => $testi[$stato.'.title'], 'testo' => $testi[$stato.'.text'], 'azione' => $testi[$azione]])
-        ->and($ricevute[0]['indirizzo'])->toBe($azione === 'backToDashboard' ? 'https://app.zeiras.com/w/marketing' : 'http://localhost/'.($stato === 500 ? 'guasto' : 'errore/'.$stato))
+        ->and($ricevute[0]['indirizzo'])->toBe($azione === 'backToDashboard' ? 'https://app.zeiras.com/w/marketing' : '/'.($stato === 500 ? 'guasto' : 'errore/'.$stato))
         ->and(cspDi($risposta))->not->toContain(PaginaMinima::hash());
 })->with([[403, 'backToDashboard'], [404, 'backToDashboard'], [419, 'retry'], [429, 'retry'], [500, 'retry'], [503, 'retry']]);
 
@@ -433,4 +438,175 @@ it('con zr-core.errori.ripiego spento il pacchetto non aggiunge il ripiego', fun
 
     $this->get('/indirizzo/che-non-c-e')->assertNotFound();
     expect(ripiegoDelPacchetto())->toBeNull();
+});
+
+/** Il middleware che il modulo fa passare prima del disegno (HandleInertiaRequests, nei moduli): segna che è passato. */
+final class ErroriPreparaLaPagina
+{
+    public function handle(Request $richiesta, Closure $avanti): Response
+    {
+        app()->instance('zr-core.prova.preparata', $richiesta->path());
+        $risposta = $avanti($richiesta);
+        $risposta->headers->set('X-Preparata', '1');
+
+        return $risposta;
+    }
+}
+
+function vistaDelModulo(string $nome, string $estensione = 'blade.php'): string
+{
+    $cartella = sys_get_temp_dir().'/zr-core-viste-'.Str::random(8);
+    mkdir($cartella.'/errors', 0777, true);
+    file_put_contents($cartella.'/errors/'.$nome.'.'.$estensione, '<p>'.$nome.' del modulo</p>');
+    config(['view.paths' => [$cartella]]);
+
+    return $cartella;
+}
+
+it('la vista 4xx o 5xx del modulo vince come la cerca Laravel, con ogni estensione delle viste (R1)', function (string $nome, string $estensione, int $stato) {
+    config(['app.debug' => false]);
+    rotteDegliErrori();
+    vistaDelModulo($nome, $estensione);
+
+    $risposta = $stato === 500 ? $this->get('/guasto') : $this->get('/errore/'.$stato);
+
+    $risposta->assertStatus($stato);
+    expect($risposta->getContent())->toContain($nome.' del modulo')->not->toContain('zr-errore');
+})->with([['4xx', 'blade.php', 404], ['4xx', 'php', 403], ['4xx', 'blade.php', 419], ['5xx', 'blade.php', 503], ['5xx', 'php', 500]]);
+
+it('conLaCornice fa passare il disegno dal middleware del modulo e dà la richiesta alla closure, anche per un 419 (R2)', function () {
+    rotteDegliErrori();
+    Route::post('/errore/{stato}', fn (int $stato) => abort($stato));
+    senzaVisteDelModulo();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    $richieste = [];
+    PagineDErrore::conLaCornice(function (array $props, Request $richiesta) use (&$richieste) {
+        $richieste[] = [$richiesta->path(), app()->bound('zr-core.prova.preparata')];
+
+        return response('<!DOCTYPE html><p>cornice del modulo</p>');
+    }, ErroriPreparaLaPagina::class);
+
+    $risposta = $this->post('/errore/419');
+
+    $risposta->assertStatus(419)->assertHeader('X-Preparata', '1');
+    expect($risposta->getContent())->toContain('cornice del modulo')
+        ->and($richieste)->toBe([['errore/419', true]]);
+});
+
+it('col backoffice che non risponde o guasto la pagina è il 503 minimo col Retry-After che dà, senza chiedere la cornice (R3)', function (Throwable $errore, ?string $dopo) {
+    config(['app.debug' => false]);
+    senzaVisteDelModulo();
+    Route::get('/backoffice', fn () => throw $errore);
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    $chiamate = 0;
+    PagineDErrore::conLaCornice(function () use (&$chiamate) {
+        $chiamate++;
+
+        return response('cornice del modulo');
+    });
+
+    $risposta = $this->get('/backoffice');
+
+    $risposta->assertStatus(503);
+    expect($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('es')['503.title']).'</h1>')
+        ->and($risposta->headers->get('Retry-After'))->toBe($dopo)
+        ->and($chiamate)->toBe(0);
+})->with([
+    'non risponde, con Retry-After' => [fn () => new BackofficeNonRisponde('giù', riprovaFra: 30), '30'],
+    'non risponde' => [fn () => new BackofficeNonRisponde('giù'), null],
+    'risponde 502' => [fn () => new ErroreApi(502, null, null, null), null],
+]);
+
+it('col backoffice che non risponde la vista 503 del modulo vince, nello stato 503 (R3)', function () {
+    config(['app.debug' => false]);
+    rotteDegliErrori();
+    vistaDelModulo('503');
+    Route::get('/backoffice', fn () => throw new BackofficeNonRisponde('giù'));
+
+    $this->get('/backoffice')->assertStatus(503)->assertSee('503 del modulo');
+});
+
+it('un 403, un 404 o un 429 del backoffice arrivato fin qui è la pagina del suo stato, non un 500 (R8)', function (int $stato) {
+    config(['app.debug' => false]);
+    senzaVisteDelModulo();
+    Route::get('/backoffice', fn () => throw new ErroreApi($stato, 'codice', null, null, riprovaFra: $stato === 429 ? 12 : null));
+
+    $risposta = $this->get('/backoffice', ['Accept-Language' => 'en']);
+
+    $risposta->assertStatus($stato);
+    expect($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('en')[$stato.'.title']).'</h1>')
+        ->and($risposta->headers->get('Retry-After'))->toBe($stato === 429 ? '12' : null);
+})->with([403, 404, 429]);
+
+it('una visita di Inertia senza conLaCornice torna alla stessa pagina con una visita intera, non la pagina minima nel riquadro (R6)', function (bool $sessione) {
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    if ($sessione) {
+        sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    }
+
+    $risposta = $this->get('/errore/404?pagina=2', ['X-Inertia' => 'true']);
+
+    $risposta->assertStatus(409)->assertHeader('X-Inertia-Location', '/errore/404?pagina=2');
+    expect($risposta->getContent())->toBe('')
+        ->and(cspDi($risposta))->not->toContain(PaginaMinima::hash());
+})->with(['con la sessione' => [true], 'senza' => [false]]);
+
+it('lo shouldRenderJsonWhen del modulo vale: le sue rotte api ricevono il JSON di Laravel (R5)', function () {
+    senzaVisteDelModulo();
+    Route::get('/api/progetti', fn () => abort(404));
+    app(ExceptionHandler::class)->shouldRenderJsonWhen(fn (Request $richiesta) => $richiesta->is('api/*'));
+
+    $risposta = $this->get('/api/progetti');
+
+    $risposta->assertNotFound()->assertJsonStructure(['message']);
+    expect($risposta->getContent())->not->toContain('zr-errore');
+});
+
+it('un 404 dal ripiego con la sessione e conLaCornice è disegnato dal modulo, e un modello che non c\'è è il 404 minimo (R9)', function () {
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    Route::get('/modello', fn () => throw (new ModelNotFoundException)->setModel('Progetto'));
+    $minima = $this->get('/modello', ['Accept-Language' => 'en']);
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    $stati = [];
+    PagineDErrore::conLaCornice(function (array $props) use (&$stati) {
+        $stati[] = $props['stato'];
+
+        return response('<!DOCTYPE html><p>cornice del modulo</p>');
+    });
+
+    $ripiego = $this->get('/indirizzo/che-non-c-e');
+
+    $minima->assertNotFound();
+    expect($minima->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('en')['404.title']).'</h1>');
+    $ripiego->assertNotFound();
+    expect($ripiego->getContent())->toContain('cornice del modulo')
+        ->and($stati)->toBe([404]);
+});
+
+it('il timeout del blocco della sessione resta il 503 di zr-auth, qualunque sia l\'ordine dei provider (R10)', function () {
+    senzaVisteDelModulo();
+    Route::get('/bloccata', fn () => throw new LockTimeoutException)->block(10, 10);
+
+    $risposta = $this->get('/bloccata');
+    $richiesta = Request::create('/bloccata');
+    $richiesta->setRouteResolver(fn () => collect(Route::getRoutes()->getRoutes())->first(fn ($rotta) => $rotta->uri() === 'bloccata'));
+
+    $risposta->assertStatus(503)->assertHeader('Retry-After', '1');
+    expect($risposta->getContent())->toBe('Riprova tra un istante.')
+        ->and(PagineDErrore::rendi(new LockTimeoutException, $richiesta))->toBeNull();
+});
+
+it('il ripiego dà 405 con Allow se l\'indirizzo ha una rotta per un altro verbo, e OPTIONS la risposta vuota con Allow (R4)', function () {
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+
+    $post = $this->post('/normale');
+    $opzioni = $this->call('OPTIONS', '/normale');
+
+    $post->assertStatus(405);
+    expect($post->headers->get('Allow'))->toBe('GET, HEAD');
+    $opzioni->assertOk();
+    expect($opzioni->headers->get('Allow'))->toBe('GET,HEAD');
 });

@@ -152,7 +152,8 @@ final class PaginaMinima
     private static function riprova(Request $richiesta, string $dashboard): string
     {
         if ($richiesta->isMethod('GET') || $richiesta->isMethod('HEAD')) {
-            return $richiesta->fullUrl();
+            // Relativo: l'host della richiesta può non essere ancora passato da HostFidati (il 503 della manutenzione viene prima).
+            return $richiesta->getRequestUri();
         }
 
         $prima = $richiesta->headers->get('referer');

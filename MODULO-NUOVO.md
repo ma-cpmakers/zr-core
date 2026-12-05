@@ -570,7 +570,7 @@ la sessione, o finché non fai questo passo, è la pagina minima col segno di Ze
 sessione la pagina stia nella tua cornice:
 
 - nel `boot()` del tuo `AppServiceProvider`, `PagineDErrore::conLaCornice` con una closure che rende la pagina `ZrErrore` di
-  Inertia con le props che riceve;
+  Inertia con le props che riceve, e come secondo argomento la classe del tuo `HandleInertiaRequests`;
 - nel `resolve` di `createInertiaApp`, la pagina `ZrErrore` è `PaginaDErrore`, dall'ingresso `resources/js/errori` del
   pacchetto. L'esempio è in README, «Le pagine d'errore».
 
