@@ -512,7 +512,8 @@ it('col backoffice che non risponde o guasto la pagina è il 503 minimo col Retr
         ->and($risposta->headers->get('Retry-After'))->toBe($dopo)
         ->and($chiamate)->toBe(0);
 })->with([
-    'non risponde, con Retry-After' => [fn () => new BackofficeNonRisponde('giù', riprovaFra: 30), '30'],
+    // riprovaFra c'è dalle patch più recenti di zr-auth 0.12: con la più bassa che il vincolo accetta il caso è il 503 senza Retry-After.
+    'non risponde, con Retry-After' => [fn () => property_exists(BackofficeNonRisponde::class, 'riprovaFra') ? new BackofficeNonRisponde('giù', riprovaFra: 30) : new BackofficeNonRisponde('giù'), property_exists(BackofficeNonRisponde::class, 'riprovaFra') ? '30' : null],
     'non risponde' => [fn () => new BackofficeNonRisponde('giù'), null],
     'risponde 502' => [fn () => new ErroreApi(502, null, null, null), null],
 ]);

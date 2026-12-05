@@ -10,6 +10,7 @@ use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use ReflectionMethod;
 use RuntimeException;
@@ -74,7 +75,8 @@ final class PagineDErrore
             // Un errore del backoffice che arriva fin qui: non risponde o è guasto → 503, che dice di riprovare (col Retry-After
             // che dà), e senza cornice, che chiederebbe di nuovo al backoffice; un 403, un 404 o un 429 col suo stato.
             $guasto = $errore instanceof BackofficeNonRisponde || ($errore instanceof ErroreApi && GuastoDelBackoffice::guasto($errore));
-            $riprovaFra = $errore instanceof BackofficeNonRisponde || $errore instanceof ErroreApi ? $errore->riprovaFra : null;
+            // riprovaFra di BackofficeNonRisponde c'è dalle patch più recenti di zr-auth 0.12: con quelle di prima si legge null.
+            $riprovaFra = ($errore instanceof BackofficeNonRisponde || $errore instanceof ErroreApi) && property_exists($errore, 'riprovaFra') ? $errore->riprovaFra : null;
             [$stato, $intestazioni] = match (true) {
                 $errore instanceof HttpExceptionInterface => [$errore->getStatusCode(), $errore->getHeaders()],
                 $guasto => [503, $riprovaFra !== null ? ['Retry-After' => (string) $riprovaFra] : []],
@@ -84,11 +86,17 @@ final class PagineDErrore
             if (! in_array($stato, PaginaMinima::STATI, true) || ($stato === 500 && config('app.debug'))) {
                 return null;
             }
-            if (self::delModulo($stato)) {
-                // La vista del modulo vince: un errore che non è HTTP gliela fa rendere col suo stato, come la renderebbe Laravel.
-                return $errore instanceof HttpExceptionInterface || $stato === 500 || $gestore === null
-                    ? null
-                    : $gestore->render($richiesta, new HttpException($stato, $errore->getMessage(), $errore, $intestazioni));
+            $vista = self::delModulo($stato);
+            if ($vista !== null) {
+                $comeHttp = $errore instanceof HttpExceptionInterface ? $errore : new HttpException($stato, $errore->getMessage(), $errore, $intestazioni);
+                if ($vista !== (string) $stato) {
+                    // `errors/4xx` o `errors/5xx`: Laravel la cerca dopo la sua vista dello stato, che per questi sei ha sempre, e
+                    // non la renderebbe mai. La rende il pacchetto, con ciò che Laravel le darebbe.
+                    return response()->view('errors.'.$vista, ['errors' => new ViewErrorBag, 'exception' => $comeHttp], $stato, $intestazioni);
+                }
+
+                // La vista dello stato la rende Laravel; un errore che non è HTTP gliela fa rendere col suo stato.
+                return $errore instanceof HttpExceptionInterface || $stato === 500 || $gestore === null ? null : $gestore->render($richiesta, $comeHttp);
             }
 
             $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);
@@ -167,22 +175,22 @@ final class PagineDErrore
     }
 
     /**
-     * Il modulo ha la sua vista per lo stato, o per la sua famiglia (`4xx`, `5xx`), in una delle cartelle delle viste e con
-     * una delle estensioni che le viste conoscono: come la cerca Laravel.
+     * La vista del modulo per lo stato (`'404'`), o per la sua famiglia (`'4xx'`, `'5xx'`), in una delle cartelle delle viste e
+     * con una delle estensioni che le viste conoscono; null se non ne ha.
      */
-    private static function delModulo(int $stato): bool
+    private static function delModulo(int $stato): ?string
     {
         $estensioni = array_keys(view()->getExtensions());
-        foreach ((array) config('view.paths', []) as $cartella) {
-            foreach ([(string) $stato, intdiv($stato, 100).'xx'] as $nome) {
+        foreach ([(string) $stato, intdiv($stato, 100).'xx'] as $nome) {
+            foreach ((array) config('view.paths', []) as $cartella) {
                 foreach ($estensioni as $estensione) {
                     if (is_string($cartella) && is_file($cartella.'/errors/'.$nome.'.'.$estensione)) {
-                        return true;
+                        return $nome;
                     }
                 }
             }
         }
 
-        return false;
+        return null;
     }
 }
