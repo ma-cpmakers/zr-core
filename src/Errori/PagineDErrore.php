@@ -31,7 +31,7 @@ final class PagineDErrore
     /**
      * Il modulo disegna le pagine d'errore dentro la sua cornice: la chiama una volta nel `boot()` del suo provider, con una
      * closure che riceve le props della pagina (`stato`, `testi` con `titolo`, `testo` e `azione` nella lingua della persona,
-     * `indirizzo` del pulsante) e rende una risposta, di solito `Inertia::render('ZrErrore', $props)`. Il pacchetto la usa solo
+     * `indirizzo` del pulsante) e rende una risposta, di solito la `render` di Inertia della pagina `ZrErrore` con quelle props. Il pacchetto la usa solo
      * con la sessione, e rimette lo stato dell'errore sulla risposta.
      *
      * @param  callable(array{stato: int, testi: array{titolo: string, testo: string, azione: string}, indirizzo: string}): mixed  $disegna
