@@ -307,7 +307,6 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }',
             'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
-            ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }',
             '.zr-dialog-body:empty { display: none; }',
             '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
@@ -354,15 +353,15 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
 
     // Voce 4710 (richiesta 393, zr-crm, zr-pm-70 04/12): un campo in sola lettura si vedeva acceso. La prova del colpo d'occhio, del
     // fuoco col Tab e dell'altezza è in Chromium (righe SL di uat-cornice); qui il selettore, la forza e il contrasto dai token.
-    it('un campo in sola lettura ha il fondo dei campi spenti e il bordo tenue, cursore normale e testo pieno; accesi e spenti non cambiano (voce 4710 · T1.1, T1.4)', () => {
+    it('un campo in sola lettura ha il fondo dei campi spenti e il bordo del design system, cursore normale e testo pieno; accesi e spenti non cambiano (voce 4710 · T1.1, T1.4)', () => {
         const sola = regole.split('} ').filter((r) => r.includes(':read-only'));
-        expect(sola).toHaveLength(2);
+        expect(sola).toHaveLength(1);
         for (const regola of sola) {
             expect(regola).toMatch(/^:is\(\.zr-input input, \.zr-field textarea\):read-only:not\(:disabled/);
             expect(regola).not.toMatch(/opacity|not-allowed/);
         }
         expect(sola[0]).toContain('background: var(--surface-sunken); cursor: auto;');
-        expect(sola[1]).toContain('border-color: var(--line);');
+        expect(regole).not.toMatch(/:read-only[^{]*\{[^}]*border/);
         // Il campo acceso del bundle: fondo surface-raised e bordo line-strong, con un selettore più debole del rimedio.
         expect(bundleCss).toMatch(/\.zr-input input, \.zr-select select, \.zr-field textarea \{[^}]*background: var\(--surface-raised\); border: 1px solid var\(--line-strong\);/);
     });
@@ -381,6 +380,29 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             expect(colore('surface-sunken')).toMatch(/^#/);
             const [scuro, chiaro] = [luce(colore('ink')), luce(colore('surface-sunken'))].sort((a, b) => a - b);
             expect((chiaro! + 0.05) / (scuro! + 0.05)).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
+    // v5.33.1 (zr-bookings, decisione di zr-pm-70 05/12): con R10 della v5.33.0 il bordo del campo in sola lettura era --line, 1,21:1
+    // contro la superficie, sotto il 3:1 di WCAG 1.4.11. Il bordo è quello del bundle per il campo acceso, che nessun rimedio cambia, e
+    // si misura sulle tre superfici su cui un campo sta, in chiaro e in scuro. Coi colori forzati lo misura in Chromium la riga SL.4.
+    it('il bordo del campo in sola lettura è almeno a 3:1 su surface, surface-raised e surface-sunken, in chiaro e in scuro (v5.33.1)', () => {
+        const bordo = /\.zr-input input, \.zr-select select, \.zr-field textarea \{[^}]*border: 1px solid var\((--[a-z-]+)\);/.exec(bundleCss)?.[1];
+        expect(bordo).toBe('--line-strong');
+        expect(regole).not.toMatch(/(:read-only|\.zr-input input|\.zr-field textarea)[^{]*\{[^}]*border/);
+        const token = readFileSync(delRepo('resources/css/zeiras-token.css'), 'utf8');
+        const buio = token.indexOf(':root[data-theme="dark"]');
+        const luce = (esa: string) => [1, 3, 5].map((i) => parseInt(esa.slice(i, i + 2), 16) / 255)
+            .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+            .reduce((somma, c, i) => somma + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+        const rapporto = (a: string, b: string) => { const [x, y] = [luce(a), luce(b)].sort((p, q) => p - q); return (y! + 0.05) / (x! + 0.05); };
+        for (const tema of [token.slice(0, buio), token.slice(buio)]) {
+            const colore = (nome: string) => new RegExp(`--${nome}: (#[0-9a-f]{6});`).exec(tema)?.[1] ?? '';
+            expect(colore('line-strong')).toMatch(/^#/);
+            for (const superficie of ['surface', 'surface-raised', 'surface-sunken']) {
+                expect(colore(superficie)).toMatch(/^#/);
+                expect(rapporto(colore('line-strong'), colore(superficie))).toBeGreaterThanOrEqual(3);
+            }
         }
     });
 
