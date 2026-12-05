@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Avatar, AvatarStack, ColorPicker, Dialog, KanbanCard, LabelsProvider, Toast, ToastRegion } from './zeiras/componenti';
 
-// Voce 3821 (zr-board #3532): Avatar, AvatarStack, ColorPicker, Toast e KanbanCard del pacchetto con le correzioni delle
+// Voce 3821 (voce 3532 di zr-board): Avatar, AvatarStack, ColorPicker, Toast e KanbanCard del pacchetto con le correzioni delle
 // richieste 260, 261, 265-267, 269 e 270, che il design system porta dai lotti 0531 e 0534. Il Dialog (268) resta com'è:
 // richiesta parcheggiata (zr-pm-a0 25/11); la seconda azione del Toast (269, punto 4) non è nel design system.
 
@@ -24,7 +24,7 @@ afterEach(() => {
 
 const mostra = (nodo: React.ReactNode) => act(() => radice.render(nodo));
 
-describe('voce 3821 · i componenti che zr-board chiede (#3532)', () => {
+describe('voce 3821 · i componenti che zr-board chiede (voce 3532 di zr-board)', () => {
     it('T1.1 · Avatar con initials le mostra al posto di quelle dal nome; il nome resta al lettore di schermo (260)', () => {
         mostra(<Avatar name="Maria Rossi" initials="MX" />);
         const a = contenitore.querySelector('.zr-avatar')!;
