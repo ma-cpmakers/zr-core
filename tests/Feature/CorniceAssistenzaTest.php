@@ -41,13 +41,13 @@ it('con un gettone di assistenza i dati portano `assistenza`: la persona assisti
 
     $dati = Cornice::dati();
 
-    expect(array_keys($dati))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il', 'assistenza'])
+    expect(array_keys($dati))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il', 'assistenza'])
         ->and($dati['assistenza'])->toBe(['persona' => ['nome' => 'Anna', 'cognome' => 'Bianchi', 'email' => 'anna@example.com'], 'sola_lettura' => $solaLettura])
         ->and($dati['persona']['nome'])->toBe('UAT Ada');
 
     // dopo() porta gli stessi dati: `assistenza` prima delle chiavi che aggiunge lei.
     $dopo = Cornice::dopo();
-    expect(array_keys($dopo))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il', 'assistenza', 'sessione_il', 'lingua_il'])
+    expect(array_keys($dopo))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il', 'assistenza', 'sessione_il', 'lingua_il'])
         ->and($dopo['assistenza'])->toBe($dati['assistenza']);
 })->with(['si scrive' => [false], 'sola lettura' => [true]]);
 
@@ -82,8 +82,8 @@ it('con una sessione che non è un\'assistenza la chiave `assistenza` non c\'è,
     sessioneAMano(marketing());
     backoffice();
 
-    expect(array_keys(Cornice::dati()))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il'])
-        ->and(array_keys(Cornice::dopo()))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il', 'sessione_il', 'lingua_il'])
+    expect(array_keys(Cornice::dati()))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il'])
+        ->and(array_keys(Cornice::dopo()))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il', 'sessione_il', 'lingua_il'])
         ->and(array_keys(Cornice::subito()))->toBe(['lingua', 'persona', 'workspace', 'sessione_il', 'lingua_il'])
         ->and(Cornice::ridotta())->not->toHaveKey('assistenza')
         ->and(richiesteA('/v1/accessi/corrente'))->toHaveCount(1);

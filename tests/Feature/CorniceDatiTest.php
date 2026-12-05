@@ -200,7 +200,7 @@ it('le sei chiavi di prima restano al loro posto, e il segno è l\'ultima (sprin
     sessioneAMano(marketing());
     backoffice();
 
-    expect(array_keys(Cornice::dati()))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il']);
+    expect(array_keys(Cornice::dati()))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il']);
 });
 
 it('le non lette si contano per prime, subito dopo il segno: fra il segno e il numero non passa un\'altra lettura (sprint 11 · review R3)', function () {
@@ -1519,7 +1519,7 @@ it('chi ha accettato ha i dati di sempre: senza quel 403 la chiave accettazione_
     $dati = Cornice::dati();
 
     expect($dati)->not->toHaveKey('accettazione_richiesta')
-        ->and(array_keys($dati))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il'])
+        ->and(array_keys($dati))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il'])
         ->and($dati['prodotti'])->toBe(['pm' => 'attivo', 'crm' => 'disponibile']);
 });
 
