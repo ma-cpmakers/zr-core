@@ -13,7 +13,8 @@
         "test": "vitest run",
         "token": "node scripts/token-css.mjs",
         "favicon": "node scripts/favicon.mjs",
-        "componenti": "node scripts/componenti.mjs"
+        "componenti": "node scripts/componenti.mjs",
+        "errori": "node scripts/errori-css.mjs"
     },
     "peerDependencies": {
         "react": "^19.3.0",

@@ -136,5 +136,10 @@ jobs:
       - name: Le variabili dei token (il file generato è quello che tokens.json genera)
         run: npm run token -- --controlla
 
+      # resources/errori/pagina.css esce da scripts/errori-css.mjs, dai token (voce #4716): il CSS in linea della pagina d'errore
+      # minima, col suo hash nella CSP di quella risposta. Un file ritoccato a mano, o token cambiati senza rigenerarlo, ferma la CI.
+      - name: Il CSS della pagina d'errore minima (il file generato è quello che tokens.json genera)
+        run: npm run errori -- --controlla
+
       - name: Test (Pest, Testbench)
         run: ./vendor/bin/pest

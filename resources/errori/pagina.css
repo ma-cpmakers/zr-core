@@ -1,0 +1,41 @@
+/* Generato da scripts/errori-css.mjs dai token del design system (npm run errori): non si ritocca a mano. */
+:root {
+    color-scheme: light dark;
+    --surface: #fafaf8;
+    --ink: #121714;
+    --ink-muted: #5f6862;
+    --pine: #0e5e4e;
+    --pine-hover: #0a4a3d;
+    --on-pine: #ffffff;
+    --focus: #1d67a6;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --surface: #0f1412;
+        --ink: #eef2ef;
+        --ink-muted: #a3aea8;
+        --pine: #4cc9a8;
+        --pine-hover: #6fd8bb;
+        --on-pine: #062a21;
+        --focus: #7cb8ea;
+    }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; background: var(--surface); color: var(--ink); font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; line-height: 20px; font-weight: 400; }
+.zr-errore { max-width: 32rem; text-align: center; }
+.zr-errore-segno { display: inline-flex; margin-bottom: 24px; }
+.zr-errore-segno svg { width: 48px; height: 48px; }
+.zr-errore-segno-scuro { display: none; }
+@media (prefers-color-scheme: dark) {
+    .zr-errore-segno-chiaro { display: none; }
+    .zr-errore-segno-scuro { display: inline; }
+}
+.zr-errore-titolo { margin: 0 0 8px; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.zr-errore-testo { margin: 0 0 24px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.zr-errore-azione { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid transparent; border-radius: 9px; background: var(--pine); color: var(--on-pine); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.zr-errore-azione:hover { background: var(--pine-hover); }
+.zr-errore-azione:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+    .zr-errore-azione { border-color: ButtonText; }
+}

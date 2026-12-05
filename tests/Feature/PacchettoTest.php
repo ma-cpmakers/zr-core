@@ -2193,6 +2193,8 @@ function comandiCheRigeneranoEConfrontano(): array
         'la favicon' => ['npm run favicon -- --controlla'],
         'i componenti del design system' => ['npm run componenti -- --controlla'],
         'le variabili dei token' => ['npm run token -- --controlla'],
+        // Voce #4716: il CSS in linea della pagina d'errore minima, col suo hash nella CSP di quella risposta.
+        'il CSS della pagina d\'errore minima' => ['npm run errori -- --controlla'],
     ];
 }
 
@@ -2265,6 +2267,15 @@ it('la CI rigenera in memoria le variabili dei token e le confronta col file, do
 
     expect(difettiDelPassoCheLancia('npm run token -- --controlla', $ci))->toBe([])
         ->and($package['scripts']['token'] ?? null)->toBe('node scripts/token-css.mjs');
+});
+
+it('la CI rigenera in memoria il CSS della pagina d\'errore minima e lo confronta col file, dopo npm ci; lo script è di questo repo (voce #4716)', function () {
+    $ci = (string) file_get_contents(__DIR__.'/../../.github/workflows/ci.yml');
+    $package = json_decode((string) file_get_contents(__DIR__.'/../../package.json'), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(difettiDelPassoCheLancia('npm run errori -- --controlla', $ci))->toBe([])
+        ->and($package['scripts']['errori'] ?? null)->toBe('node scripts/errori-css.mjs')
+        ->and((string) file_get_contents(__DIR__.'/../../resources/errori/pagina.css'))->toStartWith('/* Generato da scripts/errori-css.mjs');
 });
 
 // Sprint 16 · T2 (voce #1472). Il pacchetto porta la sua configurazione, `config/zr-core.php`: è lì che un modulo scrive le
