@@ -577,6 +577,10 @@ tutto») è arrivato: il prodotto nel registro, il suo stato nel workspace, l'in
   cassetto, lo chiude dopo 5 secondi (10 con «Annulla»), non mentre ci sono sopra il puntatore o il fuoco, e ne tiene uno
   alla volta (README, «Il Toast di turno»). Niente CSS di posizione né tempi nel modulo; `ToastDellaCornice` resta per chi
   lo monta e lo smonta da sé (README, «Il Toast della cornice»).
+- **Invio nel `DateField`** col calendario chiuso conferma la data e manda il form che lo contiene (dalla `v5.32.0`, e
+  così il `TimeField`). In un form che scrive e non ha un pulsante d'invio, nel gestore dell'invio guarda il submitter
+  dell'evento (`event.nativeEvent.submitter`): con Invio da un campo è `null`, e se il form non deve partire da lì lo
+  fermi tu (Finanze, col saldo del conto).
 - **Una voce di `nav` senza `href`** ha come indirizzo «#»: «apri in un'altra scheda» non porta alla sua pagina. Con
   l'indirizzo vero l'`AppShell` chiama `onNavigate` **e** il browser lo segue, ricaricando (dalla `v2.25.0`, con un indirizzo di questa origine e
   una `naviga` data alla cornice, lo segue lei con `naviga`: la ricarica non c'è più, la doppia chiamata sì). Chiesto al design system
