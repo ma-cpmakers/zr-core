@@ -132,6 +132,7 @@ function datiAttesi(string $aggiornatiIl, array $cambi = []): array
             ], 'nuovo_workspace' => false],
         ],
         'non_lette' => 3,
+        'persone' => 'https://app.zeiras.com/w/uat-marketing/impostazioni/membri',
         'aggiornati_il' => $aggiornatiIl,
         ...$cambi,
     ];
@@ -440,6 +441,52 @@ it('i dati ridotti (accettazione_richiesta) non hanno `moduli`, nemmeno per chi 
     backoffice(['/v1/io' => ioMostra(0), '/v1/app' => accettazioneRichiesta()]);
 
     expect(array_key_exists('moduli', (array) Cornice::dati()))->toBeFalse();
+});
+
+// Voce #4767 (CampoPersona di zr-crm, zr-pm-70 05/12). `persone` è l'indirizzo di Home › Persone (Impostazioni › Persone, la
+// pagina dei membri di zr-home) nel workspace dei dati: «Invita una persona…» del CampoPersona porta lì. La pagina la apre ogni membro
+// del workspace tranne l'ospite (`delloSlugSenzaOspiti` di zr-home): a chi non è proprietario, amministratore o membro la chiave
+// manca, come `moduli`, perché porterebbe a un rifiuto. Nessuna lettura in più.
+
+it('`persone` è l\'indirizzo di Home › Persone nel workspace dei dati, dopo `moduli`, per proprietario, amministratore e membro; per l\'ospite e ogni altro ruolo la chiave manca; le letture restano quelle di sempre (#4767 · T1.1)', function (mixed $ruolo, bool $dato) {
+    sessioneAMano(marketing());
+    Sessione::entra(['gettone' => 'zr_'.Str::random(48), 'scade_il' => now()->addHour()->toIso8601String(), 'utente' => Sessione::utente(), 'workspace' => marketing(), 'ruolo' => $ruolo]);
+    backoffice(['/v1/io' => ioMostra(0)]);
+
+    $dati = (array) Cornice::dati();
+
+    expect(array_key_exists('persone', $dati))->toBe($dato);
+    if ($dato) {
+        expect($dati['persone'])->toBe('https://app.zeiras.com/w/uat-marketing/impostazioni/membri');
+        $chiavi = array_keys($dati);
+        expect($chiavi[array_search('persone', $chiavi, true) - 1])->toBe(in_array($ruolo, ['proprietario', 'amministratore'], true) ? 'moduli' : 'non_lette')
+            ->and($chiavi[array_search('persone', $chiavi, true) + 1])->toBe('aggiornati_il');
+    }
+    expect(Http::recorded())->toHaveCount(5);
+})->with([
+    'proprietario' => ['proprietario', true],
+    'amministratore' => ['amministratore', true],
+    'membro' => ['membro', true],
+    'ospite' => ['ospite', false],
+    'un ruolo scritto in un altro modo' => ['Membro', false],
+    'nessun ruolo' => [null, false],
+]);
+
+it('`persone` segue il workspace della sessione e ne codifica lo slug, non quello dell\'indirizzo della pagina (#4767 · T1.1, T1.2)', function () {
+    sessioneAMano(['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat marketing/2']);
+    backoffice(['/v1/io' => ioMostra(0), ...workspaceDelleAziende([['uat marketing/2', 'az-a', 'membro']])]);
+
+    // L'indirizzo della pagina nomina un altro workspace: conta quello della sessione.
+    $this->get('w/uat-vendite/cornice')->assertOk()->assertJsonPath('persone', 'https://app.zeiras.com/w/uat%20marketing%2F2/impostazioni/membri');
+});
+
+it('i dati ridotti (accettazione_richiesta) non hanno `persone`, e senza workspace non ci sono dati (#4767 · T1.2)', function () {
+    sessioneAMano(marketing());
+    backoffice(['/v1/io' => ioMostra(0), '/v1/app' => accettazioneRichiesta()]);
+    expect(array_key_exists('persone', (array) Cornice::dati()))->toBeFalse();
+
+    sessioneAMano(null);
+    expect(Cornice::dati())->toBeNull();
 });
 
 // Sprint 77 · T1 (voce #2677, da zr-crm #2673). `Cornice::nuovoWorkspace()` dà a una pagina di un modulo l'indirizzo di «Nuovo
