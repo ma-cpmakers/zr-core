@@ -472,11 +472,12 @@ it('`persone` è l\'indirizzo di Home › Persone nel workspace dei dati, dopo `
     'nessun ruolo' => [null, false],
 ]);
 
-it('`persone` segue il workspace della sessione e ne codifica lo slug, non quello dell\'indirizzo della pagina (#4767 · T1.1, T1.2)', function () {
+it('`persone` segue il workspace della pagina, che è quello della sessione, non lo slug della rotta, e ne codifica lo slug (#4767 · T1.1, T1.2)', function () {
     sessioneAMano(['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat marketing/2']);
     backoffice(['/v1/io' => ioMostra(0), ...workspaceDelleAziende([['uat marketing/2', 'az-a', 'membro']])]);
 
-    // L'indirizzo della pagina nomina un altro workspace: conta quello della sessione.
+    // La rotta di prova non ha ConWorkspace, che in produzione allinea la sessione allo slug dell'indirizzo: qui lo slug della rotta è
+    // un altro, e conta il workspace della sessione, cioè quello della pagina.
     $this->get('w/uat-vendite/cornice')->assertOk()->assertJsonPath('persone', 'https://app.zeiras.com/w/uat%20marketing%2F2/impostazioni/membri');
 });
 
