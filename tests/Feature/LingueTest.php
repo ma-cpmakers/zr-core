@@ -20,6 +20,42 @@ use Illuminate\Support\Facades\File;
 // `acceptanceTitle`, `acceptanceText` e `acceptanceAction` per l'avviso sopra la pagina, `acceptanceOff` per campanella e ricerca
 // spente —, e nessuno nomina un documento né una versione: quali mancano lo sa la pagina dell'accettazione, non la cornice.
 
+/** @return list<string> le chiavi di `DataTableLabels` in index.d.ts */
+function chiaviDiDataTableLabels(): array
+{
+    // Come `AppShellLabels`: l'interfaccia sta su una riga, e i commenti hanno «{n}» dentro.
+    preg_match('/^export interface DataTableLabels \{(.*)\}\s*$/m', File::get(__DIR__.'/../../resources/zeiras/index.d.ts'), $trovato);
+    preg_match_all('/(\w+)\?: string/', $trovato[1] ?? '', $chiavi);
+
+    return $chiavi[1];
+}
+
+/**
+ * Dalla `v5.41.0` (richiesta 398, voce 4735) i testi della DataTable stanno nelle lingue che non sono l'italiano, sotto
+ * «DataTable»: un oggetto con le chiavi di `DataTableLabels`, nessuna vuota. L'italiano li ha dal design system.
+ *
+ * @return list<string>
+ */
+function problemiDellaTabella(string $codice, mixed $tabella): array
+{
+    if (! is_array($tabella)) {
+        return ["$codice: «DataTable» non ha i testi della DataTable"];
+    }
+    $problemi = [];
+    foreach (array_diff(chiaviDiDataTableLabels(), array_keys($tabella)) as $chiave) {
+        $problemi[] = "$codice: manca «DataTable.{$chiave}»";
+    }
+    foreach ($tabella as $chiave => $testo) {
+        if (! in_array($chiave, chiaviDiDataTableLabels(), true)) {
+            $problemi[] = "$codice: «DataTable.{$chiave}» non è un testo della DataTable";
+        } elseif (! is_string($testo) || trim($testo) === '') {
+            $problemi[] = "$codice: «DataTable.{$chiave}» è vuoto";
+        }
+    }
+
+    return $problemi;
+}
+
 /** @return list<string> le chiavi di `AppShellLabels` in index.d.ts, nel loro ordine */
 function chiaviDiAppShellLabels(): array
 {
@@ -1010,6 +1046,10 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
     // Ogni lingua, anche una aggiunta: dalla `v4.31.0` (voce 3530) la cornice chiede il solo file della lingua, senza l'inglese.
     foreach (array_unique(['it', 'es', 'en', ...array_keys($lingue)]) as $codice) {
         $testi = $lingue[$codice] ?? [];
+        if ($codice !== 'it' && array_key_exists('DataTable', $testi)) {
+            $problemi = [...$problemi, ...problemiDellaTabella($codice, $testi['DataTable'])];
+            unset($testi['DataTable']);
+        }
         foreach (array_diff($chiavi, array_keys($testi)) as $chiave) {
             $problemi[] = "$codice: manca «{$chiave}»";
         }
@@ -2358,4 +2398,29 @@ it('ogni lingua della cornice ha la voce dell\'informativa privacy e la sua pagi
             'es' => 'https://zeiras.com/es/privacidad/',
             'en' => 'https://zeiras.com/en/privacy/',
         ]);
+});
+
+it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di DataTableLabels, nessuna vuota (v5.41.0, richiesta 398, voce 4735)', function () {
+    $lingue = lingueDellaCornice();
+
+    expect(chiaviDiDataTableLabels())->toContain('selectAll', 'openRow')
+        ->and(array_keys($lingue['en']['DataTable']))->toEqualCanonicalizing(chiaviDiDataTableLabels())
+        ->and(array_keys($lingue['es']['DataTable']))->toEqualCanonicalizing(chiaviDiDataTableLabels())
+        ->and($lingue['it'])->not->toHaveKey('DataTable')
+        ->and(problemiDelleLingue($lingue))->toBe([]);
+
+    $lingue['it']['DataTable'] = $lingue['en']['DataTable'];
+    unset($lingue['en']['DataTable']['selectAll']);
+    $lingue['en']['DataTable']['ciao'] = 'Hello';
+    $lingue['es']['DataTable']['next'] = ' ';
+    $lingue['fr'] = [...$lingue['en'], 'DataTable' => 'Tableau'];
+
+    expect(problemiDelleLingue($lingue))->toEqualCanonicalizing([
+        'it: «DataTable» non è un testo della cornice',
+        'it: «DataTable» è vuoto',
+        'en: manca «DataTable.selectAll»',
+        'en: «DataTable.ciao» non è un testo della DataTable',
+        'es: «DataTable.next» è vuoto',
+        'fr: «DataTable» non ha i testi della DataTable',
+    ]);
 });
