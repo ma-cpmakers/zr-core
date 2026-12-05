@@ -237,11 +237,12 @@ import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
     var seq = !!p.sequential, hasAside = p.aside != null && p.aside !== false;
     /* la barra fissa dipende dalla procedura, non dal passo aperto (R13); la regione dell'esito c'è se un passo ha un'operazione */
     var anyOp = steps.some(function (s) { return !!(s && (s.operation || s.report)); }), hasOp = steps.some(function (s) { return !!(s && s.operation); });
-    /* un passo è superato se è compilato, o se la sua operazione è finita (riuscita, o con errori: R4 della revisione) */
-    function passed(s) { var o = s.operation; return !!(s.done || (o && (o.state === 'ok' || o.state === 'partial'))); }
+    /* un passo è superato se è compilato; uno con un'operazione solo se l'operazione è riuscita, o riuscita con errori (R4; R1 della v5.44.0) */
+    function passed(s) { var o = s.operation; return o ? o.state === 'ok' || o.state === 'partial' : !!s.done; }
     function nameOf(j) { return tpl(L.locked, { step: steps[j].short || steps[j].title }); }
-    /* con sequential un passo si apre se quelli prima sono superati o saltabili: rende l'indice del primo che ferma, o -1 */
-    function stopAt(k) { if (!seq) return -1; for (var j = 0; j < k && j < steps.length; j++) if (!passed(steps[j]) && !steps[j].skippable) return j; return -1; }
+    /* con sequential un passo si apre se quelli prima sono superati o saltabili: rende l'indice del primo che ferma, o -1. Un passo con
+       un'operazione non riuscita (o non fatta) ferma i successivi anche senza sequential, e anche se saltabile (R1 della v5.44.0) */
+    function stopAt(k) { for (var j = 0; j < k && j < steps.length; j++) { var t = steps[j]; if (t.operation ? !passed(t) : seq && !passed(t) && !t.skippable) return j; } return -1; }
     function lockOf(k) {
       if (k === i) return null;
       /* durante l'operazione, e mentre onNext non ha risposto (R8), gli altri passi sono chiusi */
@@ -286,7 +287,8 @@ import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
       var end = last || i === N - 1 || report;
       function on() { if (end) finish(); else go(i + 1); }
       if (last || report || !p.onNext) { on(); return; }
-      blurIn();
+      /* il campo si salva e riprende il fuoco: se onNext rifiuta senza un campo in errore il fuoco resta lì, non sul body (R3 della v5.44.0) */
+      saveField();
       var r = p.onNext(i);
       if (!isThen(r)) { if (r === false) bad(); else on(); return; }
       nb[1](true); var at = i;
@@ -309,10 +311,10 @@ import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
     if (op && ost !== 'idle') {
       var tone = running ? '' : ost === 'ok' ? 'is-ok' : ost === 'partial' ? 'is-warn' : 'is-error';
       var ico = running ? 'clock' : ost === 'ok' ? 'checkCircle' : ost === 'partial' ? 'warning' : 'alert';
-      var msg = op.message || (running ? L.running : ost === 'ok' ? L.opOk : ost === 'partial' ? L.opPartial : L.opFailed);
+      var msg = op.message || (running ? L.running : ost === 'ok' ? L.opOk : ost === 'partial' ? L.opPartial : op.onRetry ? L.opFailedRetry : L.opFailed);
       opNote = h('p', { className: cx('zr-setup-note', 'zr-setup-op-note', tone) }, h(Icon, { name: ico, size: 16 }), h('span', null, msg));
     }
-    var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
+    var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, disabled: nb[0] || undefined, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
     var retry = ost === 'failed' && op.onRetry ? h(Button, { variant: 'secondary', icon: 'refresh', onClick: function () { wantGo.current = true; op.onRetry(); } }, L.retry) : null;
     var hb = seq || hasAside || noSum || anyOp;
     var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : L.next;
@@ -355,7 +357,7 @@ import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
           h('div', { className: 'zr-setup-foot' },
             running ? (op.onCancel ? h(Button, { variant: 'secondary', onClick: function () { op.onCancel(); } }, L.cancel) : h('span', { className: 'zr-setup-gap', 'aria-hidden': true }))
               : report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true })
-              : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0, onClick: function () { go(i - 1); } }, L.back),
+              : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0 || nb[0], onClick: function () { go(i - 1); } }, L.back),
             op || report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true }) : h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
             /* con la barra «Avanti» sta sempre nello stesso contenitore: quando si spegne o si accende non viene ricreato e non perde il fuoco (R2) */
             block || retry || hb ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),

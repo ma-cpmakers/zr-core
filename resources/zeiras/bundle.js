@@ -4699,8 +4699,8 @@
     choose: 'Scegli…', person: 'Scegli una persona…', anotherPerson: 'Aggiungi un’altra persona…', addTo: 'Aggiungi a «{label}»', chosen: '{label}: scelte', removeFrom: 'Togli {name} da «{label}»',
     add: 'Aggiungi', remove: 'Togli', removeRow: 'Togli: {name}', removeEmpty: 'Togli la riga vuota',
     cardTitle: 'Completa le informazioni di partenza', cardCount: '{done} di {total}', cardNext: 'Il prossimo passo: {step}.', cardThenOne: 'Poi ne resta uno.', cardThenMany: 'Poi ne restano {n}.', start: 'Comincia', resume: 'Continua',
-    preview: 'Anteprima', locked: ', disponibile dopo «{step}»', nextBlocked: 'Completa questo passo per andare avanti.', nextWait: 'Avanti si attiva quando l’operazione è finita.',
-    running: 'Operazione in corso…', opOk: 'Operazione completata.', opPartial: 'Completata con errori: li trovi qui sotto.', opFailed: 'Operazione non riuscita. Riprova.',
+    preview: 'Anteprima', locked: ', disponibile dopo «{step}»', nextBlocked: 'Completa questo passo per andare avanti.', nextWait: 'Avanti si attiva quando l’operazione è riuscita, anche con errori.',
+    running: 'Operazione in corso…', opOk: 'Operazione completata.', opPartial: 'Completata con errori: li trovi qui sotto.', opFailed: 'Operazione non riuscita.', opFailedRetry: 'Operazione non riuscita. Riprova.',
     retry: 'Riprova', cancel: 'Annulla', done: 'Fatto', runningLocked: ', non disponibile durante l’operazione', reportLocked: ', la procedura è conclusa' };
   var SETUP_TEXTS = { it: SETUP_LABELS,
     en: { skip: 'Skip', skipName: 'Skip the setup', stepOf: 'Step {n} of {total}', progress: '{done} of {total} steps filled in', stepDone: ', filled in',
@@ -4710,8 +4710,8 @@
       choose: 'Choose…', person: 'Choose a person…', anotherPerson: 'Add another person…', addTo: 'Add to “{label}”', chosen: '{label}: chosen', removeFrom: 'Remove {name} from “{label}”',
       add: 'Add', remove: 'Remove', removeRow: 'Remove: {name}', removeEmpty: 'Remove the empty row',
       cardTitle: 'Complete the starting information', cardCount: '{done} of {total}', cardNext: 'Next step: {step}.', cardThenOne: 'Then one more.', cardThenMany: 'Then {n} more.', start: 'Start', resume: 'Continue',
-      preview: 'Preview', locked: ', available after “{step}”', nextBlocked: 'Complete this step to continue.', nextWait: 'Next turns on when the operation has finished.',
-      running: 'Operation in progress…', opOk: 'Operation completed.', opPartial: 'Completed with errors: see them below.', opFailed: 'The operation failed. Try again.',
+      preview: 'Preview', locked: ', available after “{step}”', nextBlocked: 'Complete this step to continue.', nextWait: 'Next turns on once the operation has succeeded, even with errors.',
+      running: 'Operation in progress…', opOk: 'Operation completed.', opPartial: 'Completed with errors: see them below.', opFailed: 'The operation failed.', opFailedRetry: 'The operation failed. Try again.',
       retry: 'Try again', cancel: 'Cancel', done: 'Done', runningLocked: ', not available during the operation', reportLocked: ', the setup is finished' },
     es: { skip: 'Saltar', skipName: 'Saltar el procedimiento', stepOf: 'Paso {n} de {total}', progress: '{done} de {total} pasos completados', stepDone: ', completado',
       summary: 'Resumen', summaryTitle: 'Revisa y crea', summaryText: 'Esto es lo que has escrito. Puedes cambiar cualquier dato después.', create: 'Crear', back: 'Atrás', next: 'Siguiente',
@@ -4720,8 +4720,8 @@
       choose: 'Elige…', person: 'Elige una persona…', anotherPerson: 'Añade otra persona…', addTo: 'Añadir a «{label}»', chosen: '{label}: elegidas', removeFrom: 'Quitar a {name} de «{label}»',
       add: 'Añadir', remove: 'Quitar', removeRow: 'Quitar: {name}', removeEmpty: 'Quitar la fila vacía',
       cardTitle: 'Completa la información inicial', cardCount: '{done} de {total}', cardNext: 'El próximo paso: {step}.', cardThenOne: 'Después queda uno.', cardThenMany: 'Después quedan {n}.', start: 'Empezar', resume: 'Continuar',
-      preview: 'Vista previa', locked: ', disponible después de «{step}»', nextBlocked: 'Completa este paso para continuar.', nextWait: 'Siguiente se activa cuando termine la operación.',
-      running: 'Operación en curso…', opOk: 'Operación completada.', opPartial: 'Completada con errores: los tienes abajo.', opFailed: 'La operación no se ha completado. Vuelve a intentarlo.',
+      preview: 'Vista previa', locked: ', disponible después de «{step}»', nextBlocked: 'Completa este paso para continuar.', nextWait: 'Siguiente se activa cuando la operación se haya completado, aunque sea con errores.',
+      running: 'Operación en curso…', opOk: 'Operación completada.', opPartial: 'Completada con errores: los tienes abajo.', opFailed: 'La operación no se ha completado.', opFailedRetry: 'La operación no se ha completado. Vuelve a intentarlo.',
       retry: 'Reintentar', cancel: 'Cancelar', done: 'Hecho', runningLocked: ', no disponible durante la operación', reportLocked: ', el procedimiento ha terminado' } };
   function isThen(r) { return !!r && typeof r.then === 'function'; }
   /* «Salvato» solo quando i salvataggi partiti sono tutti arrivati e nessuno è stato rifiutato; al cambio di passo si riparte da «Si salva da solo» */
@@ -4941,11 +4941,12 @@
     var seq = !!p.sequential, hasAside = p.aside != null && p.aside !== false;
     /* la barra fissa dipende dalla procedura, non dal passo aperto (R13); la regione dell'esito c'è se un passo ha un'operazione */
     var anyOp = steps.some(function (s) { return !!(s && (s.operation || s.report)); }), hasOp = steps.some(function (s) { return !!(s && s.operation); });
-    /* un passo è superato se è compilato, o se la sua operazione è finita (riuscita, o con errori: R4 della revisione) */
-    function passed(s) { var o = s.operation; return !!(s.done || (o && (o.state === 'ok' || o.state === 'partial'))); }
+    /* un passo è superato se è compilato; uno con un'operazione solo se l'operazione è riuscita, o riuscita con errori (R4; R1 della v5.44.0) */
+    function passed(s) { var o = s.operation; return o ? o.state === 'ok' || o.state === 'partial' : !!s.done; }
     function nameOf(j) { return tpl(L.locked, { step: steps[j].short || steps[j].title }); }
-    /* con sequential un passo si apre se quelli prima sono superati o saltabili: rende l'indice del primo che ferma, o -1 */
-    function stopAt(k) { if (!seq) return -1; for (var j = 0; j < k && j < steps.length; j++) if (!passed(steps[j]) && !steps[j].skippable) return j; return -1; }
+    /* con sequential un passo si apre se quelli prima sono superati o saltabili: rende l'indice del primo che ferma, o -1. Un passo con
+       un'operazione non riuscita (o non fatta) ferma i successivi anche senza sequential, e anche se saltabile (R1 della v5.44.0) */
+    function stopAt(k) { for (var j = 0; j < k && j < steps.length; j++) { var t = steps[j]; if (t.operation ? !passed(t) : seq && !passed(t) && !t.skippable) return j; } return -1; }
     function lockOf(k) {
       if (k === i) return null;
       /* durante l'operazione, e mentre onNext non ha risposto (R8), gli altri passi sono chiusi */
@@ -4990,7 +4991,8 @@
       var end = last || i === N - 1 || report;
       function on() { if (end) finish(); else go(i + 1); }
       if (last || report || !p.onNext) { on(); return; }
-      blurIn();
+      /* il campo si salva e riprende il fuoco: se onNext rifiuta senza un campo in errore il fuoco resta lì, non sul body (R3 della v5.44.0) */
+      saveField();
       var r = p.onNext(i);
       if (!isThen(r)) { if (r === false) bad(); else on(); return; }
       nb[1](true); var at = i;
@@ -5013,10 +5015,10 @@
     if (op && ost !== 'idle') {
       var tone = running ? '' : ost === 'ok' ? 'is-ok' : ost === 'partial' ? 'is-warn' : 'is-error';
       var ico = running ? 'clock' : ost === 'ok' ? 'checkCircle' : ost === 'partial' ? 'warning' : 'alert';
-      var msg = op.message || (running ? L.running : ost === 'ok' ? L.opOk : ost === 'partial' ? L.opPartial : L.opFailed);
+      var msg = op.message || (running ? L.running : ost === 'ok' ? L.opOk : ost === 'partial' ? L.opPartial : op.onRetry ? L.opFailedRetry : L.opFailed);
       opNote = h('p', { className: cx('zr-setup-note', 'zr-setup-op-note', tone) }, h(Icon, { name: ico, size: 16 }), h('span', null, msg));
     }
-    var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
+    var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, disabled: nb[0] || undefined, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
     var retry = ost === 'failed' && op.onRetry ? h(Button, { variant: 'secondary', icon: 'refresh', onClick: function () { wantGo.current = true; op.onRetry(); } }, L.retry) : null;
     var hb = seq || hasAside || noSum || anyOp;
     var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : L.next;
@@ -5059,7 +5061,7 @@
           h('div', { className: 'zr-setup-foot' },
             running ? (op.onCancel ? h(Button, { variant: 'secondary', onClick: function () { op.onCancel(); } }, L.cancel) : h('span', { className: 'zr-setup-gap', 'aria-hidden': true }))
               : report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true })
-              : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0, onClick: function () { go(i - 1); } }, L.back),
+              : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0 || nb[0], onClick: function () { go(i - 1); } }, L.back),
             op || report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true }) : h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
             /* con la barra «Avanti» sta sempre nello stesso contenitore: quando si spegne o si accende non viene ricreato e non perde il fuoco (R2) */
             block || retry || hb ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),

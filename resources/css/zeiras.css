@@ -1377,7 +1377,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   /* richiesta 404: la barra con «Indietro» e «Avanti» resta in fondo alla finestra, nel flusso: alla fine del passo sta sotto l'ultimo campo e non lo copre;
      un campo che prende il fuoco scorre sopra la barra (2.4.11) */
   .zr-setup.has-bar .zr-setup-foot { position: sticky; bottom: 0; z-index: 1; margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4); background: var(--surface-raised); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
-  .zr-setup.has-bar .zr-setup-form :is(input, select, textarea, button, [tabindex]) { scroll-margin-bottom: 7.5rem; } /* in rem: col testo al 200% la barra raddoppia e il margine con lei (R6) */
+  .zr-setup.has-bar .zr-setup-fields :is(input, select, textarea, button, [tabindex]) { scroll-margin-bottom: 7.5rem; } /* in rem: col testo al 200% la barra raddoppia e il margine con lei (R6); solo i campi, non i comandi della barra (R6 della v5.44.0) */
 }
 .zr-setupcard { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine); }
 .zr-setupcard-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); }

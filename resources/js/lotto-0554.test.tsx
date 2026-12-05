@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SetupFlow } from './zeiras/componenti';
 import type { SetupStep } from '../zeiras/index';
 
-// v5.44.0 (lotto 0554 del design system, tag ds-1796503903-d573). Richiesta 404 (zr-bookings-37): con `sequential` un passo si
+// v5.44.0 (lotto 0554 del design system, tag ds-1796506714-edfd, con le correzioni della revisione). Richiesta 404 (zr-bookings-37): con `sequential` un passo si
 // apre solo dopo i precedenti fatti (o saltabili), il passo spento dice perché e «Avanti» resta spento finché il passo non è fatto.
 // Richiesta 411 (voce 4768, l'Importa di zr-crm): un passo che esegue un'operazione spegne «Avanti», toglie «Indietro» e «Salta»,
 // annuncia lo stato e chiede conferma a chiudere la pagina; il Rapporto finale si chiude con «Fatto», senza «Indietro».
@@ -117,6 +117,32 @@ describe('richiesta 411: SetupFlow, il passo che esegue un operazione e il Rappo
         await act(async () => pulsante('Riprova')?.click());
         expect(prove.log).toEqual(['retry']);
         expect(pulsante('Avanti')?.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('O4: fallita o non fatta, i passi dopo e il riepilogo restano chiusi anche senza sequential e col passo compilato; senza onRetry niente «Riprova»', async () => {
+        for (const state of ['failed', 'idle'] as const) {
+            const prove: Prove = { log: [] };
+            const steps = passi(true, (s) => { s[1].done = true; s[1].operation = { state }; });
+            await act(async () => radice.render(<Flusso key={state} steps={steps} prove={prove} inizio={1} />));
+            expect(passiInElenco().map((b) => b.getAttribute('aria-disabled') === 'true')).toEqual([false, false, true, true]);
+            await act(async () => passiInElenco()[2].click());
+            await act(async () => passiInElenco()[3].click());
+            await act(async () => pulsante('Avanti')?.click());
+            expect(prove.log).toEqual([]);
+            expect(testo()).toContain('Avanti si attiva quando l’operazione è riuscita, anche con errori.');
+            expect(testo()).not.toContain('Riprova');
+        }
+    });
+
+    it('O5: riuscita, o riuscita con errori, «Avanti» va al passo dopo e i passi dopo sono aperti', async () => {
+        for (const state of ['ok', 'partial'] as const) {
+            const prove: Prove = { log: [] };
+            const steps = passi(true, (s) => { s[1].operation = { state }; });
+            await act(async () => radice.render(<Flusso key={state} steps={steps} prove={prove} inizio={1} />));
+            expect(passiInElenco()[2].getAttribute('aria-disabled')).toBeNull();
+            await act(async () => pulsante('Avanti')?.click());
+            expect(prove.log).toEqual(['step2']);
+        }
     });
 
     it('R1: il Rapporto si chiude con «Fatto» (onDone), senza «Indietro» né «Salta», e i passi di prima non si riaprono', async () => {
