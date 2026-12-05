@@ -3518,6 +3518,11 @@ resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
   quando le rotte del modulo sono tutte caricate (anche dalla cache), e solo se nessuna è già di ripiego: un `Route::fallback`
   o un `Route::any(…)->fallback()` del modulo resta il solo. Si spegne con `zr-core.errori.ripiego` a `false` nel
   `config/zr-core.php` del modulo.
+- **Le prove in un browser.** Prima del tag zr-core lancia `scripts/uat-cornice.mjs --errori` sull'origine di `servi-demo`
+  (righe ER): la pagina minima (`/errore/<stato>?lingua=<l>`, con la CSP di tutti più l'hash) e quella con la cornice
+  (`layout.html?pagina=errore&stato=<n>&lingua=<l>`), per i sei stati, in chiaro e in scuro, a 390 e 1280 px, in italiano,
+  inglese e spagnolo: lo stato della risposta, titolo e pulsante nella lingua chiesta, nessuna violazione della CSP, axe
+  senza violazioni, titolo, testo e pulsante a 4,5:1, l'anello del fuoco del pulsante a 3:1, niente scorrimento di lato.
 
 ## Il logo
 

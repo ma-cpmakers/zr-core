@@ -131,6 +131,6 @@ ripiego li tiene. L'annuncio ai moduli dice il passo del punto 6 e, a chi ha pag
   config, e un POST verso un indirizzo che non c'è che dà 404 e non 405.
 - vitest: `PaginaDErrore` per i sei stati nelle tre lingue; ogni lingua ha tutti i testi; `pagina.css` sotto gli 8 KB e
   uguale a ciò che `npm run errori` genera dai token.
-- Chromium (`uat-cornice --errori`, righe ER): `errore.html` con la cornice e la pagina minima servita da `servi-demo` con
+- Chromium (`uat-cornice --errori`, righe ER): `layout.html?pagina=errore` con la cornice e la pagina minima servita da `servi-demo` con
   la CSP di tutti più l'hash, in chiaro e in scuro, a 390 e 1280 px, nelle tre lingue: nessuna violazione CSP in console,
   axe senza violazioni, testi e pulsante a 4,5:1, il fuoco del pulsante visibile.
