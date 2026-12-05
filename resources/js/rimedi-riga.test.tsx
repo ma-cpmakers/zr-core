@@ -1,7 +1,9 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { DataTable } from './zeiras/componenti';
+import inglese from '../lingue/en.json';
+import spagnolo from '../lingue/es.json';
+import { DataTable, LabelsProvider } from './zeiras/componenti';
 
 // Richiesta 382 al design system, rimedio provvisorio della v5.16.0 (Decisione 30366 di zr-pm): la riga della DataTable con
 // onRowClick si apre anche con Spazio, come con Invio, e il testo di partenza che la riga col fuoco fa leggere lo dice. In un
@@ -19,8 +21,15 @@ afterEach(() => {
 
 type Riga = { id: string; nome: string };
 
+/**
+ * Dalla `v5.41.0` (richiesta 398) la DataTable del design system porta solo l'italiano: inglese e spagnolo li dà la cornice,
+ * dai file delle lingue, col LabelsProvider. Qui li dà la prova, come la cornice, nella lingua della pagina.
+ */
+const DELLA_TABELLA: Record<string, { DataTable: typeof inglese.DataTable } | undefined> = { en: { DataTable: inglese.DataTable }, es: { DataTable: spagnolo.DataTable } };
+
 function Tabella({ apri, openRow }: { apri?: (r: Riga) => void; openRow?: string }) {
     return (
+        <LabelsProvider texts={DELLA_TABELLA[document.documentElement.lang] ?? {}}>
         <DataTable<Riga>
             rows={[{ id: 'r1', nome: 'Anna Bianchi' }]}
             onRowClick={apri}
@@ -31,6 +40,7 @@ function Tabella({ apri, openRow }: { apri?: (r: Riga) => void; openRow?: string
                 { key: 'az', label: '', srLabel: 'Azioni', sortable: false, render: () => <button type="button" className="azione">Rimuovi</button> },
             ]}
         />
+        </LabelsProvider>
     );
 }
 
