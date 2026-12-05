@@ -309,7 +309,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit e (voce 4743, richiesta 399) la prima colonna della DataTable', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
@@ -325,6 +325,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
             '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
+            '.zr-table .zr-td-first { overflow-wrap: anywhere; }',
         ].join(' '));
     });
 
@@ -483,6 +484,19 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
         expect(regole).toContain('.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }');
         expect(rimedi).toMatch(/R14 \(voce .4624, richiesta 391/); // «.» al posto del cancelletto: TokenCssTest legge il numero col cancelletto come un colore
+    });
+
+    // Voce 4743 (richiesta 399, zr-pm-70 05/12, da zr-project): sopra i 720 px la cella della DataTable non ha overflow-wrap, e un nome
+    // lungo senza spazi nella prima colonna allarga la tabella oltre il suo riquadro (in Project 1707 px in 950). Il rimedio dà alla
+    // prima colonna overflow-wrap: anywhere, che abbassa la larghezza minima della cella; sotto i 720 px il bundle lo dà già a ogni
+    // cella. Le misure vere a 1280 e 390 px sono nelle righe DT di uat-cornice. Quando il design system porta la 399 il primo controllo
+    // diventa rosso e il rimedio si toglie.
+    it('la prima colonna della DataTable va a capo anche sopra i 720 px, col mouse e al tocco (voce 4743 · T1.1, T1.3)', () => {
+        expect(alTocco(bundleCss, '.zr-table td', false)['overflow-wrap']).toBeUndefined();
+        expect(alTocco(bundleCss, '.zr-table td', true)['overflow-wrap']).toBe('anywhere');
+        for (const dito of [false, true]) expect(alTocco(regole, '.zr-table .zr-td-first', dito)).toStrictEqual({ 'overflow-wrap': 'anywhere' });
+        expect(regole).toContain('.zr-table .zr-td-first { overflow-wrap: anywhere; }');
+        expect(rimedi).toMatch(/R15 \(voce .4743, richiesta 399/);
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

@@ -14,7 +14,8 @@
  * dentro un fieldset spento. Dalla v5.33.0 (voci #4710 e #4709, zr-pm-70 04/12) R10, i campi in sola lettura, finché il design system
  * non porta la richiesta 393, e R11, il corpo vuoto del Dialog, finché non porta la 394; e R12 (voce #3952), i collegamenti di
  * RecordHeader e Breadcrumb da 44 px al tocco, finché non porta la 396. Dalla v5.44.0 (voce #4624) R14, il pulsante dell'InlineEdit
- * corto dei due margini, finché non porta la 391.
+ * corto dei due margini, finché non porta la 391, e (voce #4743) R15, la prima colonna della DataTable che va a capo, finché non
+ * porta la 399.
  */
 
 /*
@@ -84,3 +85,9 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
  * due margini: «5000,00 €» andava a capo dentro il numero. Può essere largo quanto il contenitore più i due margini, col mouse e al tocco;
  * in un contenitore più largo del valore niente cambia. `.zr-inline-edit` davanti lo rende più forte della regola del bundle. */
 .zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }
+
+/* R15 (voce #4743, richiesta 399, sì di zr-pm-70 05/12, da zr-project): sopra i 720 px la cella della DataTable non ha overflow-wrap,
+ * e un nome lungo senza spazi nella prima colonna allargava la tabella oltre il suo riquadro (in Project, a 1280 px, 1707 px in 950):
+ * le colonne a destra uscivano dalla vista. overflow-wrap: anywhere abbassa la larghezza minima della cella e il nome va a capo; un
+ * nome corto e le altre colonne restano come prima. Sotto i 720 px il bundle lo dà già a ogni cella. */
+.zr-table .zr-td-first { overflow-wrap: anywhere; }

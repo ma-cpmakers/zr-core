@@ -3672,9 +3672,12 @@ async function azioniNelCassetto(page, apri) {
  * DC.1 e DC.2 a 1280 px col mouse e col fuoco da Tab il responsabile della DealCard resta in vista accanto al «⋯» (rimedio R13, voce #4724, richiesta 397).
  * Dalla v5.44.0 IE.1 e IE.3 a 1280 px col mouse e a 390 al tocco un InlineEdit con «5000,00 €» in un contenitore largo quanto il contenuto sta
  * su una riga, e IE.2 in un contenitore più largo il pulsante è largo come senza il rimedio (rimedio R14, voce #4624, richiesta 391).
+ * DT.1 e DT.3 a 1280 px col mouse in un riquadro da 950 e a 390 al tocco una DataTable con un nome da 160 caratteri senza spazi nella
+ * prima colonna non supera il suo riquadro e il nome va a capo, e DT.2 con un nome corto le celle sono larghe e alte come senza il
+ * rimedio (rimedio R15, voce #4743, richiesta 399).
  */
 async function alTocco(page, apri) {
-    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2', 'IE.3'];
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2', 'IE.3', 'DT.3'];
     if (!dispositivoNuovo) {
         for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
     } else {
@@ -3801,6 +3804,10 @@ async function alTocco(page, apri) {
         // IE.3 (voce #4624, richiesta 391, rimedio R14): al tocco, a 390 px.
         const valore = await inlineEditInCella(telefono, dentro);
         writeFileSync(join(cartella, 'inline-edit-390.png'), await telefono.screenshot());
+        // DT.3 (voce #4743, richiesta 399, rimedio R15): al tocco, a 390 px.
+        const tabella = await tabellaColNomeLungo(telefono, dentro, null);
+        writeFileSync(join(cartella, 'tabella-nome-lungo-390.png'), await telefono.screenshot());
+        scrivi(tabella.lungo.tabella <= tabella.lungo.riquadro && tabella.lungo.righe > 1 ? '✅' : '❌', 'DT.3', 'a 390 px al tocco una DataTable con un nome da 160 caratteri senza spazi nella prima colonna resta nel suo riquadro e il nome va a capo (R15, richiesta 399)', JSON.stringify(tabella.lungo));
         scrivi(valore.stretto.righe === 1 && valore.stretto.margine.startsWith('-') ? '✅' : '❌', 'IE.3', 'a 390 px al tocco un InlineEdit con «5000,00 €» in un contenitore largo quanto il contenuto sta su una riga (R14, richiesta 391)', JSON.stringify(valore));
         await telefono.context().close();
 
@@ -3879,8 +3886,54 @@ async function alTocco(page, apri) {
     const valore = await inlineEditInCella(page, '[data-uat="al-tocco"]');
     await page.screenshot({ path: join(cartella, 'inline-edit-1280.png'), clip: await page.locator('[data-uat="inline-edit-in-cella"]').boundingBox() });
     scrivi(valore.stretto.righe === 1 && valore.stretto.margine.startsWith('-') ? '✅' : '❌', 'IE.1', 'a 1280 px col mouse un InlineEdit con «5000,00 €» in un contenitore largo quanto il contenuto sta su una riga (R14, richiesta 391)', JSON.stringify(valore));
+    // DT.1 e DT.2 (voce #4743, richiesta 399, rimedio R15): col mouse, a 1280 px, in un riquadro da 950.
+    const tabella = await tabellaColNomeLungo(page, '[data-uat="al-tocco"]', 950);
+    await page.screenshot({ path: join(cartella, 'tabella-nome-lungo-1280.png'), clip: await page.locator('[data-uat="tabella-nome-lungo"]').boundingBox() });
+    scrivi(tabella.lungo.tabella <= tabella.lungo.riquadro && tabella.lungo.riquadro === 950 && tabella.lungo.righe > 1 && tabella.lungoSenza.tabella > 950 ? '✅' : '❌', 'DT.1', 'a 1280 px col mouse una DataTable con un nome da 160 caratteri senza spazi nella prima colonna resta nel riquadro da 950 e il nome va a capo; senza il rimedio è più larga (R15, richiesta 399)', JSON.stringify({ lungo: tabella.lungo, lungoSenza: tabella.lungoSenza }));
+    scrivi(JSON.stringify(tabella.corto.celle) === JSON.stringify(tabella.cortoSenza.celle) && tabella.corto.righe === 1 ? '✅' : '❌', 'DT.2', 'a 1280 px con un nome corto le celle della DataTable sono larghe e alte come senza il rimedio (R15, richiesta 399)', JSON.stringify({ corto: tabella.corto, cortoSenza: tabella.cortoSenza }));
     scrivi(valore.largo.righe === 1 && valore.largo.largo === valore.largoSenza.largo ? '✅' : '❌', 'IE.2', 'a 1280 px in un contenitore più largo del valore il pulsante dell\'InlineEdit è largo come senza il rimedio (R14, richiesta 391)', JSON.stringify(valore));
 }
+
+/**
+ * DT (voce #4743, richiesta 399, rimedio R15): quattro DataTable come le rende il bundle, in un riquadro largo `larghezza` (o quanto la
+ * pagina): un nome da 160 caratteri senza spazi nella prima colonna e uno corto, ognuno con la prima cella `.zr-td-first` (col rimedio)
+ * e senza (la cella senza la classe, cioè senza il rimedio). Torna la larghezza della tabella e del riquadro, le righe del nome e le
+ * misure delle celle.
+ */
+const tabellaColNomeLungo = (pagina, dentro, larghezza) => pagina.evaluate(([s, l]) => {
+    document.querySelector('[data-uat="tabella-nome-lungo"]')?.remove();
+    const scatola = document.createElement('div');
+    scatola.dataset.uat = 'tabella-nome-lungo';
+    scatola.style.padding = '24px 0';
+    const lungo = 'RiprogettazioneDelPortaleClienti'.repeat(5);
+    const tabella = (nome, prima) => {
+        const riquadro = document.createElement('div');
+        riquadro.className = 'zr-table-wrap';
+        if (l) riquadro.style.width = `${l}px`;
+        riquadro.style.boxSizing = 'content-box';
+        riquadro.style.borderWidth = '0';
+        const c = prima ? ' class="zr-td-first"' : '';
+        riquadro.innerHTML = `<div class="zr-table-scroll"><table class="zr-table"><thead><tr><th${c}>Nome</th><th>Stato</th><th>Responsabile</th><th class="is-right">Importo</th></tr></thead>`
+            + `<tbody><tr><td${c} data-label="Nome">${nome}</td><td data-label="Stato">In corso</td><td data-label="Responsabile">Giulia Bianchi</td><td class="is-right" data-label="Importo">5000,00 €</td></tr></tbody></table></div>`;
+        scatola.append(riquadro);
+        return riquadro;
+    };
+    const riquadri = { lungo: tabella(lungo, true), lungoSenza: tabella(lungo, false), corto: tabella('Sito nuovo', true), cortoSenza: tabella('Sito nuovo', false) };
+    document.querySelector(s).prepend(scatola);
+    scatola.scrollIntoView({ block: 'start' });
+    const esito = {};
+    for (const [nome, r] of Object.entries(riquadri)) {
+        const t = r.querySelector('table');
+        const prima = t.querySelector('tbody td');
+        const g = document.createRange(); g.selectNodeContents(prima);
+        esito[nome] = {
+            tabella: Math.round(t.getBoundingClientRect().width), riquadro: r.clientWidth,
+            righe: new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size,
+            celle: [...t.querySelectorAll('tbody td')].map((td) => [Math.round(td.getBoundingClientRect().width * 10) / 10, Math.round(td.getBoundingClientRect().height * 10) / 10]),
+        };
+    }
+    return esito;
+}, [dentro, larghezza]);
 
 /**
  * IE (voce #4624, richiesta 391, rimedio R14): un InlineEdit con «5000,00 €», come lo rende il bundle, in un contenitore largo quanto il
