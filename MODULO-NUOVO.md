@@ -563,6 +563,24 @@ testo. Ciò che axe trova **dentro la cornice** (la barra, la topbar, i suoi pan
 segnala all'agente di zr-core. E le mancanze del design system si trovano solo misurando, e si chiedono anche quelle
 all'agente di zr-core, che le porta a chi cura il design system.
 
+## 12. Le pagine d'errore
+
+Dalla `v5.38.0` i sei stati d'errore (403, 404, 419, 429, 500, 503) hanno le pagine di Zeiras anche se non fai niente: senza
+la sessione, o finché non fai questo passo, è la pagina minima col segno di Zeiras. **Scrivi** due righe, perché con la
+sessione la pagina stia nella tua cornice:
+
+- nel `boot()` del tuo `AppServiceProvider`, `PagineDErrore::conLaCornice` con una closure che rende la pagina `ZrErrore` di
+  Inertia con le props che riceve;
+- nel `resolve` di `createInertiaApp`, la pagina `ZrErrore` è `PaginaDErrore`, dall'ingresso `resources/js/errori` del
+  pacchetto. L'esempio è in README, «Le pagine d'errore».
+
+Niente da pubblicare, niente testi tuoi. Se hai già pagine d'errore tue o una rotta di ripiego tua, restano: il pacchetto
+prende solo gli stati che non copri, e non aggiunge il suo ripiego.
+
+**Prova**: con la sessione apri un indirizzo che non c'è: la pagina dice «Pagina non trovata» dentro la cornice, nella tua
+lingua, e «Torna alla Dashboard» porta alla Dashboard. Da una finestra anonima lo stesso indirizzo dà la pagina minima, e la
+console del browser non ha errori della CSP.
+
 ## Quando è finito
 
 Un modulo sta nella cornice quando ogni **Prova** qui sopra passa sul sito vero, non solo in CI — la lingua alla prima
