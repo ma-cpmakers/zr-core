@@ -2,11 +2,16 @@
 
 namespace Zeiras\Core;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
+use Zeiras\Core\Errori\PagineDErrore;
 
 /**
  * Il punto d'ingresso di zr-core nell'app che lo installa: Laravel lo trova da solo (extra.laravel.providers nel
@@ -28,6 +33,14 @@ class ZrCoreServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/cornice.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'zr-core');
+
+        // Le pagine d'errore di Zeiras (voce 4716): un renderable, non respondUsing, che ha un posto solo e lo toglierebbe al
+        // modulo. Le render del modulo, registrate prima, rispondono prima.
+        $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $gestore): void {
+            if ($gestore instanceof Handler) {
+                $gestore->renderable(fn (Throwable $errore, Request $richiesta) => PagineDErrore::rendi($errore, $richiesta));
+            }
+        });
 
         // La cache dei dati della cornice (voce #4715) si toglie a ogni modifica mandata al backoffice — una richiesta che non è GET
         // o HEAD, anche se la risposta non arriva (ConnectionFailed: il backoffice può averla applicata) — e a ogni 401 o 403 che

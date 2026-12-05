@@ -1,8 +1,18 @@
 <?php
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Zeiras\Core\Errori\PaginaMinima;
+use Zeiras\Core\Http\IntestazioniSicurezza;
 
 /*
  * Voce #4716 (v5.38.0): la pagina d'errore minima, la vista `zr-core::errori.pagina` coi dati di PaginaMinima. Senza
@@ -116,4 +126,181 @@ it('ciò che arriva dalla richiesta esce come testo: un indirizzo con le virgole
 
     expect($html)->not->toContain('<script')
         ->and($html)->not->toContain('alert(1)</');
+});
+
+/*
+ * Voce 4716 (v5.38.0), quarto pezzo: il renderable del provider risponde con la pagina minima, e la CSP di quella risposta sola
+ * ammette in style-src l'hash del suo <style>.
+ */
+
+/** IntestazioniSicurezza prima dei globali, come la registra un frontend, e la manutenzione dopo di lei. */
+function conLeIntestazioni(): void
+{
+    app(Kernel::class)->prependMiddleware(IntestazioniSicurezza::class);
+    app(Kernel::class)->pushMiddleware(PreventRequestsDuringMaintenance::class);
+}
+
+/** Le rotte del modulo finto: un abort per stato, un errore qualsiasi, una pagina normale. */
+function rotteDegliErrori(): void
+{
+    // Fuori da ogni gruppo, come le rotte di prova delle intestazioni: il gruppo web del pacchetto chiede la sessione.
+    Route::get('/errore/{stato}', fn (int $stato) => abort($stato));
+    Route::get('/guasto', fn () => throw new RuntimeException('guasto del modulo'));
+    Route::get('/normale', fn () => response('<!DOCTYPE html><p>normale</p>'));
+}
+
+/** Un modulo senza viste d'errore sue: lo scheletro di Testbench ha errors/503.blade.php, che vincerebbe sulla pagina minima. */
+function senzaVisteDelModulo(): void
+{
+    config(['view.paths' => [sys_get_temp_dir().'/zr-core-nessuna-vista']]);
+}
+
+function cspDi(TestResponse $risposta): string
+{
+    return implode(' | ', $risposta->baseResponse->headers->all('content-security-policy'));
+}
+
+it('a un errore il modulo risponde con la pagina minima, nello stato e nella lingua del browser, senza chiamare il backoffice', function (int $stato) {
+    Http::fake();
+    config(['app.debug' => false]);
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    $testi = testiDegliErrori('es');
+
+    $risposta = $stato === 500
+        ? $this->get('/guasto', ['Accept-Language' => 'es'])
+        : $this->get('/errore/'.$stato, ['Accept-Language' => 'es']);
+
+    $risposta->assertStatus($stato);
+    expect($risposta->getContent())->toContain('<html lang="es">')
+        ->and($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e($testi[$stato.'.title']).'</h1>');
+    Http::assertNothingSent();
+})->with([403, 404, 419, 429, 500, 503]);
+
+it('con la sessione la pagina minima è nella lingua della persona', function () {
+    Http::fake();
+    rotteDegliErrori();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+
+    $risposta = $this->get('/errore/404', ['Accept-Language' => 'en']);
+
+    $risposta->assertNotFound();
+    expect($risposta->getContent())->toContain('<html lang="es">')
+        ->and($risposta->getContent())->toContain('href="https://app.zeiras.com/w/marketing"');
+});
+
+it('il 429 tiene Retry-After, come lo darebbe Laravel', function () {
+    rotteDegliErrori();
+    Route::get('/troppe', fn () => throw new ThrottleRequestsException('troppe', null, ['Retry-After' => '42']));
+
+    $risposta = $this->get('/troppe');
+
+    $risposta->assertStatus(429)->assertHeader('Retry-After', '42');
+    expect($risposta->getContent())->toContain('zr-errore-titolo');
+});
+
+it('chi vuole JSON riceve il JSON di Laravel, e uno stato fuori dai sei la pagina di Laravel', function () {
+    rotteDegliErrori();
+
+    $json = $this->getJson('/errore/404');
+    $altro = $this->get('/errore/402');
+
+    $json->assertNotFound()->assertHeader('Content-Type', 'application/json');
+    expect($json->getContent())->not->toContain('zr-errore')
+        ->and($altro->getStatusCode())->toBe(402)
+        ->and($altro->getContent())->not->toContain('zr-errore');
+});
+
+it('con app.debug acceso il 500 resta la pagina di Laravel col guasto', function () {
+    config(['app.debug' => true]);
+    rotteDegliErrori();
+
+    $risposta = $this->get('/guasto');
+
+    $risposta->assertStatus(500);
+    // La pagina di Laravel mostra anche il codice di questo file: si cerca il titolo della pagina minima come esce, non il nome della classe.
+    expect($risposta->getContent())->not->toContain('<h1 class="zr-errore-titolo">')
+        ->and($risposta->getContent())->toContain('guasto del modulo');
+});
+
+it('la vista del modulo per uno stato vince, e gli altri stati restano del pacchetto', function () {
+    $cartella = sys_get_temp_dir().'/zr-core-viste-'.Str::random(8);
+    mkdir($cartella.'/errors', 0777, true);
+    file_put_contents($cartella.'/errors/404.blade.php', '<p>404 del modulo</p>');
+    config(['view.paths' => [$cartella]]);
+    rotteDegliErrori();
+
+    try {
+        $suo = $this->get('/errore/404');
+        $nostro = $this->get('/errore/403');
+    } finally {
+        unlink($cartella.'/errors/404.blade.php');
+        rmdir($cartella.'/errors');
+        rmdir($cartella);
+    }
+
+    $suo->assertNotFound();
+    expect($suo->getContent())->toContain('404 del modulo')->not->toContain('zr-errore')
+        ->and($nostro->getContent())->toContain('zr-errore-titolo');
+});
+
+it('la render del modulo, registrata prima, risponde prima della pagina minima', function () {
+    // Come bootstrap/app.php: la render del modulo entra nel gestore quando nasce, prima del renderable del provider.
+    $this->app->forgetInstance(ExceptionHandler::class);
+    $this->app->singleton(ExceptionHandler::class, function ($app) {
+        $gestore = new Handler($app);
+        $gestore->renderable(fn (NotFoundHttpException $e) => response('404 della render del modulo', 404));
+
+        return $gestore;
+    });
+    rotteDegliErrori();
+
+    $risposta = $this->get('/errore/404');
+
+    $risposta->assertNotFound();
+    expect($risposta->getContent())->toBe('404 della render del modulo');
+});
+
+it('la CSP della pagina minima ammette in style-src l\'hash del suo <style>, e nessun\'altra risposta lo riceve', function () {
+    conLeIntestazioni();
+    rotteDegliErrori();
+
+    $pagina = $this->get('/errore/404');
+    preg_match('/<style>(.*?)<\/style>/s', (string) $pagina->getContent(), $stile);
+    $hash = "'sha256-".base64_encode(hash('sha256', $stile[1], true))."'";
+    $normale = $this->get('/normale');
+    $json = $this->getJson('/errore/404');
+
+    expect(cspDi($pagina))->toBe(str_replace("style-src 'self'", "style-src 'self' ".$hash, IntestazioniSicurezza::CSP))
+        ->and(cspDi($pagina))->not->toContain('unsafe-inline')
+        ->and(cspDi($normale))->toBe(IntestazioniSicurezza::CSP)
+        ->and(cspDi($json))->toBe(IntestazioniSicurezza::CSP);
+});
+
+it('un 404 che il modulo disegna dopo il renderable (respond) non riceve l\'hash', function () {
+    conLeIntestazioni();
+    rotteDegliErrori();
+    app(ExceptionHandler::class)->respondUsing(fn ($risposta) => $risposta->getStatusCode() === 404 ? response('404 disegnato dal modulo', 404) : $risposta);
+
+    $risposta = $this->get('/errore/404');
+
+    expect($risposta->getContent())->toBe('404 disegnato dal modulo')
+        ->and(cspDi($risposta))->toBe(IntestazioniSicurezza::CSP);
+});
+
+it('il 503 della manutenzione è la pagina minima, con Retry-After e l\'hash nella CSP', function () {
+    conLeIntestazioni();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    $this->app->maintenanceMode()->activate(['except' => [], 'redirect' => null, 'retry' => 60, 'refresh' => null, 'secret' => null, 'status' => 503, 'template' => null]);
+
+    try {
+        $risposta = $this->get('/normale');
+    } finally {
+        $this->app->maintenanceMode()->deactivate();
+    }
+
+    $risposta->assertStatus(503)->assertHeader('Retry-After', '60');
+    expect($risposta->getContent())->toContain('zr-errore-titolo')
+        ->and(cspDi($risposta))->toContain("style-src 'self' ".PaginaMinima::hash().';');
 });
