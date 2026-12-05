@@ -26,3 +26,6 @@ export { chiudiToast, mostraToast, type ToastDaMostrare } from './turno';
 // Il campo file con la zona di rilascio (dalla `v5.1.0`, voce #3813): provvisorio, finché il design system non porta il suo
 // (richiesta 264). In coda, come il Toast di turno; un'app che non lo usa non lo porta nella build.
 export { CampoFile, type CampoFileProps, type EtichetteDelCampoFile } from './campo-file';
+// La pagina d'ingresso ammessa (dalla `v5.33.0`, voce #4554): per un modulo che a un 401 JSON segue il campo `ingresso`. In coda,
+// come il campo file; un'app che non la usa non la porta nella build.
+export { ingressoAmmesso } from './ingresso';

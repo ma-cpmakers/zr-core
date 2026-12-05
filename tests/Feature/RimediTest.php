@@ -179,7 +179,7 @@ it('rimedi.css spegne i campi del design system come i pulsanti, il README lo di
     $regole = trim((string) preg_replace(['/\/\*.*?\*\//s', '/\s+/'], ['', ' '], File::get("$radice/resources/css/rimedi.css")));
 
     expect($regole)
-        ->toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }')
+        ->toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }')
         ->toContain(':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }')
         ->and(File::get("$radice/README.md"))
         ->toContain('**Dalla `v5.32.4` i campi spenti si vedono spenti** (#4693')

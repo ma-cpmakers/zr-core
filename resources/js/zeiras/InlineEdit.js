@@ -28,10 +28,11 @@ import { useCompLabels } from './interni/useCompLabels';
     var mode = useRef(editing ? 'edit' : 'view'), mounted = useRef(false), viewRef = useRef(null), fieldRef = useRef(null), timer = useRef(null), alive = useRef(true), back = useRef(false), ptr = useRef(false);
     useEffect(function () { alive.current = true; return function () { alive.current = false; clearTimeout(timer.current); }; }, []);
     /* saveOnUnmount: smontato col campo aperto, la bozza cambiata si salva una volta, se è valida e non è appena stata rifiutata (richiesta 193); nel cleanup del layout il campo c'è ancora */
+    var ro = !!p.readOnly, roShut = useRef(false);
     var last = useRef(null); last.current = { p: p, draft: draft, value: value, stato: stato };
     React.useLayoutEffect(function () { return function () {
       var l = last.current, q = l.p, f = fieldRef.current, vd = f && f.validity;
-      if (!q.saveOnUnmount || !q.onSave || mode.current !== 'edit' || l.stato === 'error' || (vd && (vd.badInput || vd.typeMismatch))) return;
+      if (!q.saveOnUnmount || !q.onSave || q.readOnly || mode.current !== 'edit' || l.stato === 'error' || (vd && (vd.badInput || vd.typeMismatch))) return;
       var next = q.trim === false || q.as === 'select' ? l.draft : l.draft.trim();
       if (next === l.value || !next.trim() && (q.cancelOnEmpty || q.required) || (q.validate && q.validate(next))) return;
       try { var r = q.onSave(next); if (r && typeof r.then === 'function') r.then(null, function () {}); } catch (e) {} /* l'errore non ha più dove mostrarsi: lo gestisce chi usa il componente */
@@ -43,6 +44,14 @@ import { useCompLabels } from './interni/useCompLabels';
       if (editing && mode.current === 'view') { mode.current = 'edit'; ds[1](value); ss[1]('idle'); ms[1](''); }
       else if (!editing && mode.current === 'edit') { mode.current = 'view'; ss[1]('idle'); ms[1](''); }
     }
+    /* readOnly che arriva col campo aperto: la modifica si chiude come chiusa da fuori, senza salvare la bozza (richiesta 388) */
+    var pr = useState(ro);
+    if (pr[0] !== ro) {
+      pr[1](ro);
+      if (ro && mode.current === 'edit') { mode.current = 'view'; ss[1]('idle'); ms[1](''); roShut.current = true; if (!ctrl) es[1](false); }
+      else if (!ro && editing && mode.current === 'view') { mode.current = 'edit'; ds[1](value); ss[1]('idle'); ms[1](''); }
+    }
+    useEffect(function () { if (roShut.current) { roShut.current = false; if (p.onEditingChange) p.onEditingChange(false); } }, [ro]);
     useEffect(function () {
       var first = !mounted.current; mounted.current = true;
       if (editing && fieldRef.current && (!first || p.autoFocus)) { fieldRef.current.focus(); if (typeof fieldRef.current.select === 'function') fieldRef.current.select(); }
@@ -90,7 +99,12 @@ import { useCompLabels } from './interni/useCompLabels';
     var size = p.size === 'title' ? 'title' : 'body';
     var errId = id + '-e', keysId = id + '-k';
     var body;
-    if (editing) {
+    if (ro) {
+      /* readOnly: un valore che in questa pagina non si modifica, con l'aspetto degli altri (richiesta 388): testo, non un pulsante; vuoto e senza placeholder, «—» si vede e il lettore di schermo sente «valore non indicato», come nella DealCard (richiesta 259) */
+      body = h('span', { className: cx('zr-inline-edit-value', !value && 'is-empty') }, value ? (p.view ? p.view(value) : shown(value)) : p.placeholder ? p.placeholder
+        : [h('span', { key: 'd', 'aria-hidden': true }, '—'), h('span', { key: 't', className: 'zr-visually-hidden' }, L.none)]);
+      if (p.actions) body = h('div', { className: 'zr-inline-edit-row' }, body, h('span', { className: 'zr-inline-edit-actions' }, p.actions));
+    } else if (editing) {
       var attrs = { ref: fieldRef, id: id, value: draft, className: 'zr-inline-edit-field', 'aria-label': p.label, 'aria-invalid': stato === 'error' || undefined, 'aria-busy': stato === 'saving' || undefined,
         'aria-describedby': cx(stato === 'error' && errId, keysId), readOnly: stato === 'saving', placeholder: p.placeholder,
         onChange: function (e) { ds[1](e.nativeEvent.isComposing ? e.target.value : cap(e.target.value, draft, e.target)); if (stato === 'error') { ss[1]('idle'); ms[1](''); } },
@@ -105,14 +119,19 @@ import { useCompLabels } from './interni/useCompLabels';
           opts.map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); })), h(Icon, { name: 'chevronDown', size: 16 }))
         : p.multiline ? h('textarea', Object.assign({ rows: p.rows || 3 }, attrs)) : h('input', Object.assign({ type: p.type || 'text' }, attrs));
     } else {
-      body = h('button', { ref: viewRef, type: 'button', className: cx('zr-inline-edit-view', !value && 'is-empty'), disabled: p.disabled, onClick: start,
+      body = h('button', { ref: viewRef, id: p.showLabel ? id + '-v' : undefined, type: 'button', className: cx('zr-inline-edit-view', !value && 'is-empty'), disabled: p.disabled, onClick: start,
         'aria-label': L.edit + ': ' + p.label + ', ' + (value ? shown(value) : p.placeholder || L.empty) }, /* a valore vuoto il nome porta anche il testo che si vede (richiesta 282) */
         h('span', { className: 'zr-inline-edit-text' }, value && p.view ? p.view(value) : shown(value) || p.placeholder || L.empty), p.disabled ? null : h(Icon, { name: 'edit', size: 14 }));
       /* view: come si vede il valore dentro il pulsante; actions: accanto, fuori dal clic che apre il campo (un link, «Chiama») (richiesta 192) */
       if (p.actions) body = h('div', { className: 'zr-inline-edit-row' }, body, h('span', { className: 'zr-inline-edit-actions' }, p.actions));
     }
+    /* showLabel: l'etichetta si vede sopra, come negli altri campi (richiesta 388); in modifica è la label del campo, e il clic la lascia lì; in vista è legata al pulsante, e il clic apre il campo (il nome del pulsante resta il suo) */
+    var lab = p.showLabel ? h('label', { id: id + '-l', htmlFor: ro ? undefined : editing ? id : id + '-v', className: 'zr-field-label zr-inline-edit-label',
+        onMouseDown: editing && !ro ? function (e) { e.preventDefault(); } : undefined }, p.label)
+      : ro ? h('span', { className: 'zr-visually-hidden' }, p.label + ' ') : null; /* sola lettura senza showLabel: il nome lo sente il lettore di schermo */
+    if (ro) return h('div', { className: cx('zr-inline-edit', 'is-' + size, 'is-readonly', p.multiline && 'is-multiline', p.className) }, lab, body);
     return h('div', { className: cx('zr-inline-edit', 'is-' + size, editing && 'is-editing', stato === 'error' && 'is-error', p.multiline && 'is-multiline', p.className) },
-      body,
+      lab, body,
       editing && stato === 'error' ? h('p', { id: errId, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), msg) : null,
       editing ? h('p', { id: keysId, className: 'zr-inline-edit-keys' }, p.multiline ? L.keysMultiline : L.keys) : null,
       h('p', { className: cx('zr-inline-edit-status', stato === 'saved' && 'is-saved'), role: 'status' },

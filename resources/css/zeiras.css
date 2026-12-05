@@ -567,7 +567,10 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-inline-edit-text { min-width: 0; overflow-wrap: anywhere; }
 .zr-inline-edit-row { display: flex; align-items: center; gap: var(--space-3); max-width: 100%; min-width: 0; } /* actions accanto alla vista (richiesta 192) */
 .zr-inline-edit-actions { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); }
-.zr-inline-edit.is-multiline .zr-inline-edit-text { white-space: pre-line; }
+.zr-inline-edit.is-multiline .zr-inline-edit-text, .zr-inline-edit.is-multiline .zr-inline-edit-value { white-space: pre-line; }
+.zr-inline-edit-label { margin-bottom: var(--space-1-5); } /* l'etichetta che si vede (richiesta 388): fra lei e il valore lo spazio di Field, oltre il margine negativo della vista e del campo */
+.zr-inline-edit-value { min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)); padding: var(--space-1) var(--space-1-5); border: 1px solid transparent; } /* readOnly: il valore come testo, allineato al testo della vista che si modifica (richiesta 388) */
+.zr-inline-edit-value.is-empty { color: var(--ink-muted); font-weight: 400; }
 .zr-inline-edit-field { width: 100%; box-sizing: border-box; margin: calc(-1 * var(--space-1) - 1px) 0; padding: var(--space-1) var(--space-1-5); border: 1px solid var(--focus); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); font: inherit; outline: 2px solid var(--focus); outline-offset: 1px; }
 @media (pointer: coarse) { .zr-inline-edit-field { font-size: max(1em, 16px); } } /* al tocco almeno 16 px, come Field, e mai sotto il testo intorno (richiesta 247) */
 textarea.zr-inline-edit-field { resize: vertical; }
@@ -585,6 +588,7 @@ select.zr-inline-edit-field { appearance: none; padding-right: calc(var(--space-
 .zr-inline-edit-status.is-saved { color: var(--success); }
 @media (pointer: coarse) { .zr-inline-edit-view { min-height: 44px; } }
 @media (pointer: coarse) { .zr-inline-edit-view { margin-block: 0; min-width: 44px; } .zr-inline-edit { min-width: min(44px, 100%); } } /* al tocco il valore si prende su 44×44: niente margini negativi sopra e sotto (con un campo subito sotto restava 36) e largo almeno 44 anche corto, senza coprire quello accanto (richiesta 353) */
+@media (pointer: coarse) { .zr-inline-edit-value { display: flex; align-items: center; box-sizing: border-box; min-height: 44px; margin-block: 0; } .zr-inline-edit:not(.is-editing) > .zr-inline-edit-label { margin-bottom: calc(var(--space-1-5) - var(--space-1)); } } /* al tocco la sola lettura come la vista accanto (44 px, senza margini negativi sopra e sotto), e fra etichetta e riquadro sempre 6 px (richiesta 388) */
 /* Calendar (140) */
 .zr-cal { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; color: var(--ink); }
 .zr-cal.is-picker { width: max-content; max-width: 100%; }

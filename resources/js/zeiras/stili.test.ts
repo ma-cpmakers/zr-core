@@ -295,17 +295,22 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
             '@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }',
             '@media (pointer: coarse) { .zr-table thead th { height: 46px; } }',
             '@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }',
-            ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }',
+            ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }',
             ':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }',
             '.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }',
             'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
+            ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
+            ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }',
+            '.zr-dialog-body:empty { display: none; }',
+            '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
+            '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
         ].join(' '));
     });
 
@@ -315,7 +320,17 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     it('un campo spento ha lo stesso trattamento del Button spento del bundle, e il suo selettore è più forte di quello che dà il pointer alla select (voce 4693 · T1.1, T1.3)', () => {
         expect(bundleCss).toContain('.zr-btn:disabled { opacity: .5; cursor: not-allowed; }');
         expect(bundleCss).toMatch(/\.zr-select select \{[^}]*cursor: pointer;/);
-        expect(regole).toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }');
+        expect(regole).toContain(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }');
+    });
+
+    // zr-pm-70 04/12 (zr-board: Lista, Inizio e Scadenza senza il grigio della sua regola locale): il campo spento ha il fondo incassato
+    // del chip spento (R8) e del campo in sola lettura (R10); il campo acceso del bundle tiene surface-raised. Lo sfondo in Chromium: SL.3.
+    it('un campo spento ha lo stesso fondo incassato del chip spento e del campo in sola lettura, il campo acceso no (v5.33.0, R7)', () => {
+        const fondo = (pezzo: string) => /background: var\((--[a-z-]+)\)/.exec(regole.split('} ').find((r) => r.startsWith(pezzo)) ?? '')?.[1];
+        expect(fondo(':is(.zr-input input, .zr-select select, .zr-field textarea):disabled')).toBe('--surface-sunken');
+        expect(fondo('.zr-toggle:disabled:not(.is-on)')).toBe('--surface-sunken');
+        expect(fondo(':is(.zr-input input, .zr-field textarea):read-only:not(:disabled)')).toBe('--surface-sunken');
+        expect(bundleCss).toMatch(/\.zr-input input, \.zr-select select, \.zr-field textarea \{[^}]*background: var\(--surface-raised\);/);
     });
 
     // Voce 4703 (zr-pm-a6 04/12, casi di zr-board): la v5.32.4 non copriva i chip del ToggleGroup spenti, che restavano sullo sfondo
@@ -335,6 +350,86 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(regola).not.toMatch(/checkbox|radio|hidden|file|range|color/);
         expect(regola).toContain(':not(.zr-input input, .zr-search input)');
         expect(regole).not.toMatch(/(^|[ ,(])input:disabled/);
+    });
+
+    // Voce 4710 (richiesta 393, zr-crm, zr-pm-70 04/12): un campo in sola lettura si vedeva acceso. La prova del colpo d'occhio, del
+    // fuoco col Tab e dell'altezza è in Chromium (righe SL di uat-cornice); qui il selettore, la forza e il contrasto dai token.
+    it('un campo in sola lettura ha il fondo dei campi spenti e il bordo tenue, cursore normale e testo pieno; accesi e spenti non cambiano (voce 4710 · T1.1, T1.4)', () => {
+        const sola = regole.split('} ').filter((r) => r.includes(':read-only'));
+        expect(sola).toHaveLength(2);
+        for (const regola of sola) {
+            expect(regola).toMatch(/^:is\(\.zr-input input, \.zr-field textarea\):read-only:not\(:disabled/);
+            expect(regola).not.toMatch(/opacity|not-allowed/);
+        }
+        expect(sola[0]).toContain('background: var(--surface-sunken); cursor: auto;');
+        expect(sola[1]).toContain('border-color: var(--line);');
+        // Il campo acceso del bundle: fondo surface-raised e bordo line-strong, con un selettore più debole del rimedio.
+        expect(bundleCss).toMatch(/\.zr-input input, \.zr-select select, \.zr-field textarea \{[^}]*background: var\(--surface-raised\); border: 1px solid var\(--line-strong\);/);
+    });
+
+    it('il campo in sola lettura tiene il bordo del fuoco del design system, e il suo testo è AA sul fondo in chiaro e in scuro (voce 4710 · T1.2, T1.3)', () => {
+        expect(bundleCss).toContain('.zr-input input:focus-visible, .zr-select select:focus-visible, .zr-field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }');
+        expect(regole).not.toMatch(/:read-only:not\(:disabled\) \{[^}]*(outline|border)/);
+        const token = readFileSync(delRepo('resources/css/zeiras-token.css'), 'utf8');
+        const temi = [token.slice(0, token.indexOf(':root[data-theme="dark"]')), token.slice(token.indexOf(':root[data-theme="dark"]'))];
+        const luce = (esa: string) => [1, 3, 5].map((i) => parseInt(esa.slice(i, i + 2), 16) / 255)
+            .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+            .reduce((somma, c, i) => somma + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+        for (const tema of temi) {
+            const colore = (nome: string) => new RegExp(`--${nome}: (#[0-9a-f]{6});`).exec(tema)?.[1] ?? '';
+            expect(colore('ink')).toMatch(/^#/);
+            expect(colore('surface-sunken')).toMatch(/^#/);
+            const [scuro, chiaro] = [luce(colore('ink')), luce(colore('surface-sunken'))].sort((a, b) => a - b);
+            expect((chiaro! + 0.05) / (scuro! + 0.05)).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
+    // Voce 4709 (richiesta 394, zr-project, zr-pm-70 04/12): un Dialog senza children rendeva un corpo vuoto di circa 75 px a 390 px.
+    // L'altezza a 390 e a 1280 px si misura in Chromium (righe DV di uat-cornice).
+    it('il corpo vuoto di un Dialog non si mostra; quello con contenuto tiene il padding del design system (voce 4709 · T1.1, T1.2)', () => {
+        expect(bundleJs).toContain("h('div', { className: 'zr-dialog-body' }, p.children)");
+        expect(bundleCss).toContain('.zr-dialog-body { padding: var(--space-5);');
+        expect(regole).toContain('.zr-dialog-body:empty { display: none; }');
+        expect(regole.match(/\.zr-dialog-body[^{]*\{/g)).toStrictEqual(['.zr-dialog-body:empty {']);
+    });
+
+    // Voce 3952 (richiesta 396, zr-pm-70 04/12): il link del meta di RecordHeader il bundle lo rende senza .zr-link. Al tocco ha
+    // l'area di .zr-link (richiesta 248); col mouse niente. I link del Breadcrumb l'area al tocco l'hanno dal bundle, e il rimedio non
+    // li tocca. Il tocco vero a 390 px è nelle righe RL di uat-cornice. Quando il design system dà .zr-link al link del meta, il primo
+    // controllo diventa rosso e il rimedio si toglie.
+    it('al tocco il link del meta di RecordHeader si prende su 44 px senza cambiare la riga, quelli del Breadcrumb dal bundle; col mouse niente (voce 3952 · A1)', () => {
+        expect(bundleJs).toContain("m.href ? h('a', { href: m.href }, m.text) : m.text");
+        const link = '.zr-record-meta a';
+        const area = alTocco(regole, `${link}::after`);
+        expect(area.content).toBe("''");
+        expect(area.position).toBe('absolute');
+        expect([almeno(area.height), almeno(area.width)]).toStrictEqual([44, 44]);
+        expect(alTocco(regole, link).position).toBe('relative');
+        expect(alTocco(regole, `${link}::after`, false)).toStrictEqual({});
+        expect(alTocco(regole, link, false)).toStrictEqual({});
+        // Il Breadcrumb: l'area da 44 di larghezza e 26 px oltre il testo in altezza dal bundle, nessuna regola del rimedio.
+        const briciola = alTocco(bundleCss, '.zr-breadcrumb a::after');
+        expect([briciola.content, briciola.position, briciola.top, briciola.bottom, briciola.width]).toStrictEqual(["''", 'absolute', '-12px', '-14px', 'max(100%, 44px)']);
+        expect(alTocco(regole, '.zr-breadcrumb a::after')).toStrictEqual({});
+        // Le stesse dichiarazioni di .zr-link del design system.
+        expect(alTocco(regole, '.zr-record-meta a::after')).toStrictEqual(alTocco(bundleCss, '.zr-link::after'));
+    });
+
+    // Voce 4724 (richiesta 397, disposizione A, zr-pm-70 05/12): col mouse il bundle nasconde il responsabile della DealCard sotto il «⋯»
+    // (r. 983) e al tocco gli fa posto (r. 982). Il rimedio dà al mouse la disposizione del tocco, con un selettore più forte di quello che
+    // nasconde: le regole del rimedio arrivano prima del bundle nello strato zeiras. Il passaggio e il fuoco veri a 1280 px sono nelle righe
+    // DC di uat-cornice. Quando il design system porta la 397 il primo controllo diventa rosso e il rimedio si toglie.
+    it('col mouse il responsabile della DealCard resta in vista accanto al «⋯», al passaggio e col fuoco (voce 4724 · A)', () => {
+        const nasconde = '@media (hover: hover) { .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar { opacity: 0; } }';
+        const fa = '@media (hover: none) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } }';
+        const pulito = bundleCss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+        expect([pulito.includes(nasconde), pulito.includes(fa)]).toStrictEqual([true, true]);
+        const peso = (selettore: string) => [(selettore.match(/#/g) ?? []).length, (selettore.match(/\.[\w-]+|:(?!is\()[\w-]+/g) ?? []).length];
+        const mostra = '.zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar';
+        expect(regole).toContain(`@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } ${mostra} { opacity: 1; } }`);
+        const [, forte] = peso(mostra);
+        const [, debole] = peso('.zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar');
+        expect(forte).toBeGreaterThan(debole);
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

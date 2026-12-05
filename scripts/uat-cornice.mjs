@@ -3149,6 +3149,63 @@ async function campiSpenti(page) {
     scrivi(altri.fuori.startsWith('1 ') && !altri.fuori.endsWith('not-allowed') && altri.utilita.startsWith('1 ') && altri.casella.startsWith('0 ') ? '✅' : '❌', 'CS.6', 'fuori da un fieldset spento l\'input resta acceso, la classe di utilità del modulo vince, e la casella del design system resta trasparente sopra il suo segno (#4703)', `fuori ${altri.fuori}, utilità ${altri.utilita}, casella ${altri.casella}`);
 }
 
+// SL (dalla v5.33.0, voce #4710, richiesta 393 di zr-crm): un campo di Field in sola lettura si vede diverso da uno acceso, senza
+// sembrare spento. Lo script mette nella pagina, col CSS del pacchetto, un input in `.zr-input` e una textarea in `.zr-field` con
+// readonly, gli stessi accesi e gli stessi con disabled. SL.1: fondo surface-sunken, bordo line, cursore auto, opacità 1. SL.2: il
+// Tab porta il fuoco al campo in sola lettura, con l'anello (outline 2px) e il bordo del fuoco. SL.3: accesi come prima, spenti
+// con lo stesso fondo incassato (R7, dalla v5.33.0).
+async function campiInSolaLettura(page) {
+    const visto = await page.evaluate(() => {
+        const campi = (attr) => `<div class="zr-field"><div class="zr-input"><input${attr} value="ABC-001"></div></div><div class="zr-field"><textarea${attr}>testo</textarea></div>`;
+        const scatola = document.createElement('div');
+        scatola.innerHTML = `<button type="button" data-sl="prima">prima</button><div data-sl="sola">${campi(' readonly')}</div><div data-sl="accesi">${campi('')}</div><div data-sl="spenti">${campi(' disabled')}</div>`;
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        const colore = (nome) => { const p = document.createElement('i'); p.style.color = `var(--${nome})`; scatola.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+        const stile = (el) => { const c = getComputedStyle(el); return { fondo: c.backgroundColor, bordo: c.borderTopColor, cursore: c.cursor, opacita: c.opacity }; };
+        const gruppo = (nome) => [...scatola.querySelectorAll(`[data-sl="${nome}"] input, [data-sl="${nome}"] textarea`)].map(stile);
+        return { sola: gruppo('sola'), accesi: gruppo('accesi'), spenti: gruppo('spenti'), sunken: colore('surface-sunken'), line: colore('line'), raised: colore('surface-raised'), strong: colore('line-strong'), focus: colore('focus') };
+    });
+    await page.focus('[data-sl="prima"]');
+    await page.keyboard.press('Tab');
+    const fuoco = await page.evaluate(() => {
+        const a = document.activeElement;
+        const c = getComputedStyle(a);
+        return { dentro: a.matches('[data-sl="sola"] input[readonly]'), anello: `${c.outlineStyle} ${c.outlineWidth}`, bordo: c.borderTopColor };
+    });
+    await page.evaluate(() => document.querySelector('[data-sl="prima"]')?.parentElement?.remove());
+    const sola = visto.sola.length === 2 && visto.sola.every((c) => c.fondo === visto.sunken && c.bordo === visto.line && c.cursore === 'auto' && c.opacita === '1');
+    scrivi(sola ? '✅' : '❌', 'SL.1', 'un input e una textarea in sola lettura hanno il fondo surface-sunken, il bordo line, il cursore auto e il testo pieno (#4710, richiesta 393)', JSON.stringify(visto.sola));
+    scrivi(fuoco.dentro && fuoco.anello === 'solid 2px' && fuoco.bordo === visto.focus ? '✅' : '❌', 'SL.2', 'il Tab porta il fuoco al campo in sola lettura, con l\'anello e il bordo del fuoco (#4710)', JSON.stringify(fuoco));
+    const accesi = visto.accesi.every((c) => c.fondo === visto.raised && c.bordo === visto.strong && c.opacita === '1');
+    const spenti = visto.spenti.every((c) => c.fondo === visto.sunken && c.opacita === '0.5' && c.cursore === 'not-allowed');
+    scrivi(accesi && spenti ? '✅' : '❌', 'SL.3', 'i campi accesi non cambiano; quelli spenti (R7) hanno opacità .5, cursore not-allowed e, dalla v5.33.0, il fondo surface-sunken (#4710, zr-pm-70 04/12)', JSON.stringify({ accesi: visto.accesi, spenti: visto.spenti }));
+}
+
+// DV (dalla v5.33.0, voce #4709, richiesta 394 di zr-project): un Dialog senza children non mostra un corpo vuoto fra la testata e le
+// azioni. Lo script mette nella pagina, col CSS del pacchetto, due dialoghi come li rende il bundle, uno col corpo vuoto e uno con un
+// paragrafo, a 390 e a 1280 px. DV.1: il corpo vuoto è alto 0. DV.2: quello con contenuto ha il padding del design system.
+async function dialogoVuoto(page) {
+    const misura = () => page.evaluate(() => {
+        const dialogo = (corpo) => `<div class="zr-scrim is-inline"><div class="zr-dialog" role="dialog" aria-label="prova"><header class="zr-dialog-head"><h2>Titolo</h2></header><p class="zr-dialog-desc">Descrizione</p><div class="zr-dialog-body">${corpo}</div><footer class="zr-dialog-foot"><button type="button" class="zr-btn">Ok</button></footer></div></div>`;
+        const scatola = document.createElement('div');
+        scatola.innerHTML = dialogo('') + dialogo('<p>contenuto</p>');
+        (document.querySelector('main') ?? document.body).appendChild(scatola);
+        const corpi = [...scatola.querySelectorAll('.zr-dialog-body')];
+        const pad = document.createElement('i'); pad.style.paddingTop = 'var(--space-5)'; scatola.appendChild(pad);
+        const esito = { vuoto: corpi[0].getBoundingClientRect().height, pieno: corpi[1].getBoundingClientRect().height, padding: getComputedStyle(corpi[1]).paddingTop, atteso: getComputedStyle(pad).paddingTop };
+        scatola.remove();
+        return esito;
+    });
+    const prima = page.viewportSize();
+    const stretto = await misura();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const largo = await misura();
+    if (prima) await page.setViewportSize(prima);
+    scrivi(stretto.vuoto === 0 && largo.vuoto === 0 ? '✅' : '❌', 'DV.1', 'un Dialog senza children non mostra il corpo: alto 0 a 390 e a 1280 px (#4709, richiesta 394)', `390: ${stretto.vuoto}; 1280: ${largo.vuoto}`);
+    const pieno = (m) => m.pieno > 0 && m.padding === m.atteso;
+    scrivi(pieno(stretto) && pieno(largo) ? '✅' : '❌', 'DV.2', 'un Dialog con contenuto mostra il corpo col padding --space-5, come prima (#4709)', `390: ${stretto.pieno} ${stretto.padding}; 1280: ${largo.pieno} ${largo.padding}; atteso ${stretto.atteso}`);
+}
+
 async function ilCliente(page, larghezza) {
     const id = larghezza > 720 ? 'CL' : 'CL390';
     const campo = await page.evaluate(() => {
@@ -3272,10 +3329,12 @@ async function azioniNelCassetto(page, apri) {
  * ordina (R5); AT.4 lo Switch (242); AT.5 il campo della ricerca (298); AT.6 12 px fra le righe delle azioni che vanno a capo, nella
  * SectionCard e nell'ActivityTimeline (273); AT.7 anche nella testa del pannello delle notifiche, a 320 px col testo al 200% (R6);
  * AT.8 12 px fra le azioni del DetailPanel e la ✕ (305); AT.9 a 320 px col testo al 200% il contesto del DetailPanel va a capo e si
- * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4).
+ * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4). Dalla v5.33.0 RL.1 e
+ * RL.2 a 390 px: il link del meta di RecordHeader (rimedio R12) e uno del Breadcrumb (dal bundle) si prendono a 18 px dal centro (voce #3952, richiesta 396);
+ * DC.1 e DC.2 a 1280 px col mouse e col fuoco da Tab il responsabile della DealCard resta in vista accanto al «⋯» (rimedio R13, voce #4724, richiesta 397).
  */
 async function alTocco(page, apri) {
-    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9'];
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2'];
     if (!dispositivoNuovo) {
         for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
     } else {
@@ -3371,6 +3430,34 @@ async function alTocco(page, apri) {
         const storia = await fraLeRighe(telefono, `${dentro} .zr-tl-actions`);
         scrivi(dodici(scheda) && dodici(storia) ? '✅' : '❌', 'AT.6', 'al tocco le azioni che vanno a capo hanno 12 px fra le righe, nella SectionCard e nell\'ActivityTimeline (richiesta 273)',
             `SectionCard ${scheda ?? 'su una riga'} px, ActivityTimeline ${storia ?? 'su una riga'} px`);
+
+        // RL.1 e RL.2 (voce #3952, richiesta 396): il link del meta di RecordHeader e quelli del Breadcrumb, come li rende il bundle
+        // (senza .zr-link), messi nella pagina col CSS del pacchetto. Il dito tocca 18 px sotto il centro, fuori dai 18 px del testo
+        // e dentro i 44 dell'area; la riga resta alta come senza l'area.
+        await telefono.evaluate((s) => {
+            const scatola = document.createElement('div');
+            scatola.dataset.uat = 'link-al-tocco';
+            scatola.style.padding = '40px 16px';
+            scatola.innerHTML = '<nav class="zr-breadcrumb" aria-label="Percorso"><ol><li><a href="#rl-crm">CRM</a></li><li><a href="#rl-aziende">Aziende</a></li><li><span aria-current="page">Rossi</span></li></ol></nav>'
+                + '<ul class="zr-record-meta"><li><a href="#rl-email">mario@rossi.it</a></li><li>Milano</li></ul>';
+            // Lo spazio fra le due righe dal CSSOM: con la CSP di tutti un attributo style scritto nell'HTML non vale, e le due aree si toccavano.
+            const spazio = document.createElement('div');
+            spazio.style.height = '40px';
+            scatola.querySelector('.zr-record-meta').before(spazio);
+            document.querySelector(s).prepend(scatola);
+        }, dentro);
+        for (const [id, link, nome] of [['RL.1', '[data-uat="link-al-tocco"] .zr-record-meta a', 'il link del meta di RecordHeader'], ['RL.2', '[data-uat="link-al-tocco"] .zr-breadcrumb li:nth-child(2) a', 'un link del Breadcrumb']]) {
+            const punto = await riquadro(telefono, link);
+            const riga = await telefono.evaluate((l) => { const li = document.querySelector(l).closest('li'); return Math.round(li.getBoundingClientRect().height); }, link);
+            const preso = await colpito(telefono, link, punto.x, punto.y + 18);
+            await telefono.touchscreen.tap(punto.x, punto.y + 18);
+            await pausa(300);
+            const arrivato = await telefono.evaluate(() => location.hash);
+            const atteso = await telefono.evaluate((l) => document.querySelector(l).getAttribute('href'), link);
+            scrivi(preso && arrivato === atteso && punto.area >= 44 && riga <= 20 ? '✅' : '❌', id, `a 390 px al tocco ${nome} si prende a 18 px dal centro, dentro i suoi 44 px, e la riga resta alta come il testo (#3952, richiesta 396)`,
+                `il punto sul link: ${preso}, indirizzo: «${arrivato}», area ${punto.area} px, riga ${riga} px`);
+        }
+        writeFileSync(join(cartella, 'al-tocco-link-390.png'), await telefono.screenshot());
         await telefono.context().close();
 
         // AT.7 e AT.9: a 320 px col testo al 200%.
@@ -3404,6 +3491,45 @@ async function alTocco(page, apri) {
     });
     await page.screenshot({ path: join(cartella, 'al-tocco-1280.png'), fullPage: true });
     scrivi(largo.righe === 1 && !largo.coarse ? '✅' : '❌', 'AT.10', 'a 1280 px col mouse e il testo al 100% un contesto lungo del DetailPanel resta su una riga, come nel design system (R4 della v5.5.0)', JSON.stringify(largo));
+
+    // DC.1 e DC.2 (voce #4724, richiesta 397, rimedio R13): una DealCard con le azioni e il responsabile, come la rende il bundle, messa
+    // nella pagina col CSS del pacchetto. A 1280 px col mouse sopra la carta, e poi col fuoco da Tab, il «⋯» si vede e il responsabile
+    // resta in vista, senza toccarlo.
+    await page.evaluate((s) => {
+        const carta = document.createElement('article');
+        carta.tabIndex = 0;
+        carta.dataset.uat = 'carta-col-responsabile';
+        carta.className = 'zr-card zr-deal has-actions';
+        carta.innerHTML = '<button type="button" tabindex="-1" class="zr-card-actions" aria-label="Azioni" aria-haspopup="menu" aria-expanded="false">⋯</button>'
+            + '<div class="zr-deal-top"><span class="zr-deal-company">UAT Azienda con un nome lungo</span><span class="zr-avatar zr-avatar-sm" role="img" aria-label="UAT Responsabile">UR</span></div>'
+            + '<h4 class="zr-card-title">UAT Trattativa</h4>';
+        const scatola = document.createElement('div');
+        scatola.style.width = '280px';
+        scatola.style.padding = '24px';
+        scatola.append(carta);
+        document.querySelector(s).prepend(scatola);
+    }, '[data-uat="al-tocco"]');
+    const carta = '[data-uat="carta-col-responsabile"]';
+    const visto = () => page.evaluate((c) => {
+        const tondo = document.querySelector(`${c} .zr-avatar`).getBoundingClientRect();
+        const menu = document.querySelector(`${c} .zr-card-actions`).getBoundingClientRect();
+        const sopra = tondo.left < menu.right && menu.left < tondo.right && tondo.top < menu.bottom && menu.top < tondo.bottom;
+
+        return { responsabile: getComputedStyle(document.querySelector(`${c} .zr-avatar`)).opacity, menu: getComputedStyle(document.querySelector(`${c} .zr-card-actions`)).opacity, sopra, fuoco: document.activeElement?.dataset?.uat ?? document.activeElement?.tagName };
+    }, carta);
+    await page.locator(carta).scrollIntoViewIfNeeded();
+    await page.hover(`${carta} .zr-card-title`);
+    await pausa(300);
+    const colMouse = await visto();
+    scrivi(colMouse.responsabile === '1' && colMouse.menu === '1' && !colMouse.sopra ? '✅' : '❌', 'DC.1', 'a 1280 px col mouse sulla DealCard il «⋯» si vede e il responsabile resta in vista accanto, non sotto (R13, richiesta 397)', JSON.stringify(colMouse));
+    await page.mouse.move(1, 1);
+    // Il fuoco parte dalla scatola appena prima della carta: il Tab dopo va alla carta.
+    await page.evaluate((c) => { const scatola = document.querySelector(c).parentElement; scatola.tabIndex = -1; scatola.focus(); }, carta);
+    await page.keyboard.press('Tab');
+    await pausa(300);
+    const colFuoco = await visto();
+    await page.screenshot({ path: join(cartella, 'carta-col-responsabile-1280.png'), clip: await page.locator(carta).boundingBox() });
+    scrivi(colFuoco.fuoco === 'carta-col-responsabile' && colFuoco.responsabile === '1' && colFuoco.menu === '1' && !colFuoco.sopra ? '✅' : '❌', 'DC.2', 'a 1280 px la DealCard si raggiunge con Tab e col fuoco il «⋯» si vede e il responsabile resta in vista accanto (R13)', JSON.stringify(colFuoco));
 }
 
 async function a390(page, apri, diGoogle, errori, csp) {
@@ -3416,6 +3542,8 @@ async function a390(page, apri, diGoogle, errori, csp) {
     await controllaAxe(page, 'A390.1', 'a 390 px, a pannelli chiusi');
     await menoMovimento(page);
     await campiSpenti(page);
+    await campiInSolaLettura(page);
+    await dialogoVuoto(page);
     if (!colCliente) {
         await ricerca(page, false);
         await tornaAllaPagina();

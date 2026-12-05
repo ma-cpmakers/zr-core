@@ -11,7 +11,9 @@
  * richiesta 247 (v5.12.0), e dalla v5.31.0 (voce #4385, la revisione della v5.5.0 e le righe AT di uat-cornice) quattro nuovi,
  * finché il design system non porta la richiesta 364. Dalla v5.32.4 (voce #4693, decisione 674136c8 di zr-pm-a6) R7, i campi spenti,
  * finché il design system non porta la richiesta 392; dalla voce #4703 anche i chip del ToggleGroup spenti e gli input senza .zr-input
- * dentro un fieldset spento.
+ * dentro un fieldset spento. Dalla v5.33.0 (voci #4710 e #4709, zr-pm-70 04/12) R10, i campi in sola lettura, finché il design system
+ * non porta la richiesta 393, e R11, il corpo vuoto del Dialog, finché non porta la 394; e R12 (voce #3952), i collegamenti di
+ * RecordHeader e Breadcrumb da 44 px al tocco, finché non porta la 396.
  */
 
 /*
@@ -38,8 +40,9 @@
 
 /* R7: il design system dà lo stile spento a pulsanti, caselle e interruttori (opacità .5, cursore not-allowed), non ai campi: un input,
  * una select o una textarea con disabled, o dentro un fieldset con disabled (l'assistenza in sola lettura, #3397), sembrava acceso.
- * Lo stesso trattamento, e l'icona del campo spento con lui. Il selettore con :disabled è più forte di `.zr-select select`, che dà il pointer. */
-:is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; }
+ * Lo stesso trattamento, e l'icona del campo spento con lui. Il selettore con :disabled è più forte di `.zr-select select`, che dà il pointer.
+ * Dalla v5.33.0 (zr-pm-70 04/12, Lista, Inizio e Scadenza di zr-board) anche il fondo incassato del chip spento (R8) e della sola lettura (R10). */
+:is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }
 :is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }
 
 /* R8 (voce #4703, zr-pm-a6 04/12, casi di zr-board): un chip del ToggleGroup spento ha già opacità e cursore dal design system, ma se
@@ -50,3 +53,26 @@
  * tipi di testo: caselle, radio e colori del design system hanno l'input trasparente sopra, e il campo della ricerca chiuso anche.
  * Una classe di utilità del modulo, fuori da @layer zeiras, vince comunque. */
 fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }
+
+/* R10 (voce #4710, richiesta 393, il «Codice» del catalogo di zr-crm): un campo con readOnly si vedeva acceso, e chi lo guardava provava a
+ * scriverci. Fondo dei campi spenti, bordo tenue, cursore del testo; il testo resta pieno, perché si legge e si copia (ink su surface-sunken
+ * è AA in chiaro e in scuro), e il campo prende il fuoco col suo anello: col fuoco il bordo è quello del design system. Un campo spento
+ * (:disabled, anche in un fieldset spento) resta quello di R7. */
+:is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }
+:is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }
+
+/* R11 (voce #4709, richiesta 394, segnalato da zr-project): un Dialog senza children rende lo stesso .zr-dialog-body, un riquadro vuoto
+ * di circa 75 px fra testata e azioni a 390 px. Il corpo vuoto non si mostra; quello con contenuto non cambia. */
+.zr-dialog-body:empty { display: none; }
+
+/* R12 (voce #3952, richiesta 396, sì di zr-pm-70 04/12): il collegamento del meta di RecordHeader (l'email) il design system lo rende
+ * senza .zr-link, e al tocco si prendeva sui 18 px del testo. Le stesse regole di .zr-link (richiesta 248): l'area da 44×44 è un
+ * ::after, quindi l'aspetto e l'altezza della riga non cambiano; col mouse niente. I link del Breadcrumb l'area al tocco l'hanno già
+ * dal design system. */
+@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }
+
+/* R13 (voce #4724, richiesta 397, disposizione A, sì di zr-pm-70 05/12, da zr-crm): col mouse, al passaggio o col fuoco sulla DealCard,
+ * il «⋯» prendeva il posto del responsabile, che spariva (opacità 0) ed Esc non lo ridava (WCAG 1.4.13). Col mouse la carta prende la
+ * disposizione che ha già al tocco: la riga in alto lascia il posto al «⋯» e il responsabile resta in vista accanto. Il bundle la
+ * nasconde con un selettore che vale quanto questo e che arriva dopo nello strato: `.zr-avatar` ripetuto lo rende più forte. */
+@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }
