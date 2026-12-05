@@ -27,7 +27,7 @@ jobs:
     # l'ultima patch della minore, «minima» la più bassa che composer.json accetta. Un giro rosso non ferma gli altri: si vedono
     # tutti, e il verde è di tutti. Le voci stanno fra apici: senza, YAML legge 0.10 come il numero 0.1.
     name: ci (zr-auth ${{ matrix.zr-auth }}, ${{ matrix.patch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

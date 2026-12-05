@@ -2204,7 +2204,7 @@ function comandiCheRigeneranoEConfrontano(): array
 it('in ci.yml il passo che rigenera e confronta sta in un job che ferma la CI: lo stesso file con `continue-on-error`, con un `if:` o con un `needs:` sul job del passo, anche scritti fra virgolette, con uno `shell:` sul passo, con un `defaults:` sul job o sul file, o col job che non si trova non è sano (sprint 27 · T5.1; lettura della PR #60, R5)', function (string $comando) {
     $ci = (string) file_get_contents(__DIR__.'/../../.github/workflows/ci.yml');
     $riga = "        run: {$comando}\n";
-    $job = "    runs-on: ubuntu-latest\n";
+    $job = "    runs-on: ubuntu-24.04\n";
     // Uno `shell:` che copre l'uscita del comando: lo script del passo gira, e come finisce non conta.
     $shell = 'shell: sh -c "sh {0} || true"'."\n";
     $forme = [
