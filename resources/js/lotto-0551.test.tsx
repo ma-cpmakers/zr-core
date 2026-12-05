@@ -7,7 +7,7 @@ import { Button, DataTable, Dialog } from './zeiras/componenti';
 // righe che si aprono col clic ha una fermata del Tab per riga; se la prima cella ha il link che apre il record, la fermata è il
 // link (col suo anello) e la riga esce dal giro; senza link resta la riga, con Invio che la apre. Richiesta 407 (voce 4723): il
 // Dialog destructive è un alertdialog descritto dalla domanda, e all'apertura il fuoco va sull'azione che non distrugge, mai sulla
-// «×» né sull'azione distruttiva. jsdom non disegna: getClientRects vuoto per tutti, e qui ogni elemento conta come visibile.
+// «×» né sull'azione distruttiva. happy-dom non disegna: getClientRects vuoto per tutti, e qui ogni elemento conta come visibile.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -96,29 +96,29 @@ describe('richiesta 407: Dialog destructive', () => {
         act(async () => radice.render(<Dialog open title="Eliminare il progetto?" onClose={() => {}} footer={piede} {...extra} />));
     const dialogo = () => document.querySelector('.zr-dialog')!;
 
-    it('A1: è un alertdialog descritto dalla domanda', async () => {
+    it('lotto 0551: è un alertdialog descritto dalla domanda', async () => {
         await apri({ destructive: true, description: 'Le schede restano nel cestino per 30 giorni.' });
         expect(dialogo().getAttribute('role')).toBe('alertdialog');
         const descrizione = document.getElementById(dialogo().getAttribute('aria-describedby')!);
         expect(descrizione?.textContent).toBe('Le schede restano nel cestino per 30 giorni.');
     });
 
-    it('A1: senza description lo descrive il corpo', async () => {
+    it('lotto 0551: senza description lo descrive il corpo', async () => {
         await apri({ destructive: true, children: <p>Non si torna indietro.</p> });
         expect(document.getElementById(dialogo().getAttribute('aria-describedby')!)?.textContent).toBe('Non si torna indietro.');
     });
 
-    it('A2: il fuoco va su Annulla, non sulla «×» né su Elimina', async () => {
+    it('A1: il fuoco va su Annulla, non sulla «×» né su Elimina', async () => {
         await apri({ destructive: true });
         expect(document.activeElement?.textContent).toBe('Annulla');
     });
 
-    it('A2: senza un\'azione che non distrugge il fuoco resta sul dialogo', async () => {
+    it('A1: senza un\'azione che non distrugge il fuoco resta sul dialogo', async () => {
         await apri({ destructive: true, footer: <Button variant="danger">Elimina</Button> });
         expect(document.activeElement).toBe(dialogo());
     });
 
-    it('A2: data-autofocus vince', async () => {
+    it('A1: data-autofocus vince', async () => {
         await apri({ destructive: true, children: <input data-autofocus aria-label="Nome del progetto" /> });
         expect(document.activeElement?.getAttribute('aria-label')).toBe('Nome del progetto');
     });
