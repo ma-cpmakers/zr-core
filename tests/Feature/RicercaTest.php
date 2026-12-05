@@ -505,7 +505,8 @@ it('POST /cornice/ricerca dice di quale workspace sono i risultati: lo slug del 
     'la pagina da cui si cerca è di un altro workspace' => [WORKSPACE_DELLA_RICERCA, 'cornice/ricerca', [], ['Referer' => 'https://board.zeiras.com/w/uat-vendite']],
 ]);
 
-it('una GET /cornice/ricerca?q=, quella delle versioni fino alla v1.7.0, non ha più una rotta: 405, con la sessione e senza, e il backoffice non si chiama (sprint 18 · T1.3)', function (bool $conLaSessione) {
+it('una GET /cornice/ricerca?q=, quella delle versioni fino alla v1.7.0, non ha più una rotta: 405, o 404 col ripiego delle pagine d\'errore (v5.38.0), con la sessione e senza, e il backoffice non si chiama (sprint 18 · T1.3)', function (bool $conLaSessione, bool $ripiego) {
+    config(['zr-core.errori.ripiego' => $ripiego]);
     if ($conLaSessione) {
         sessioneAMano(WORKSPACE_DELLA_RICERCA);
     }
@@ -514,13 +515,16 @@ it('una GET /cornice/ricerca?q=, quella delle versioni fino alla v1.7.0, non ha 
 
     $risposta = test()->getJson('cornice/ricerca?q=uat');
 
-    $risposta->assertStatus(405);
+    $risposta->assertStatus($ripiego ? 404 : 405);
     expect($risposta->json('data'))->toBeNull();
     Gettone::assenteDa($risposta);
     Http::assertNothingSent();
 })->with([
     'con la sessione' => [true],
     'senza sessione' => [false],
+])->with([
+    'col ripiego del pacchetto' => [true],
+    'col ripiego spento' => [false],
 ]);
 
 it('la ricerca è una rotta sola, POST cornice/ricerca: nel gruppo `web` come le altre della cornice (sessione e CSRF), con la guardia di zr-auth e senza il blocco della sessione (sprint 18 · T1.4)', function () {

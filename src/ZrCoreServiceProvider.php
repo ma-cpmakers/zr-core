@@ -60,7 +60,8 @@ class ZrCoreServiceProvider extends ServiceProvider
                 return;
             }
             $ripiegoGuardato = true;
-            if (! config('zr-core.errori.ripiego', true)) {
+            // Una configurazione che non si legge non ferma la pagina: senza ripiego, come prima della v5.38.0.
+            if (! rescue(fn () => config('zr-core.errori.ripiego', true), false, false)) {
                 return;
             }
             foreach (Route::getRoutes()->getRoutes() as $rotta) {

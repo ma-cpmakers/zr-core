@@ -311,7 +311,7 @@ it('il 503 della manutenzione è la pagina minima, con Retry-After e l\'hash nel
 /** La rotta di ripiego del pacchetto, se c'è dopo la prima richiesta. */
 function ripiegoDelPacchetto(): ?Illuminate\Routing\Route
 {
-    return Route::getRoutes()->getByName('zr-core.ripiego');
+    return collect(Route::getRoutes()->getRoutes())->first(fn (Illuminate\Routing\Route $rotta) => $rotta->getName() === 'zr-core.ripiego');
 }
 
 it('senza un ripiego del modulo il pacchetto aggiunge il suo: chi non è entrato riceve la pagina minima del 404, non l\'ingresso', function () {
@@ -343,7 +343,7 @@ it('il ripiego del pacchetto non passa dalla guardia di zr-auth né dal CSRF, e 
 
     expect(ripiegoDelPacchetto()?->excludedMiddleware())->toContain(ConGettone::class)
         ->and(ripiegoDelPacchetto()?->excludedMiddleware())->toContain(PreventRequestForgery::class)
-        ->and(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->toContain(StartSession::class)
+        ->and(collect(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->contains(fn ($voce) => is_string($voce) && is_a($voce, StartSession::class, true)))->toBeTrue()
         ->and(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->not->toContain(ConGettone::class);
 });
 
