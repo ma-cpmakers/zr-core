@@ -130,6 +130,29 @@ function lingueDellaCornice(): array
 }
 
 /**
+ * I testi di una lingua su un livello solo: dalla `v5.41.0` (richiesta 398) i file di inglese e spagnolo portano i testi della
+ * `DataTable` in un gruppo, `DataTable`, e le guardie che leggono ogni testo li vedono come `DataTable.<chiave>`.
+ *
+ * @param  array<string, mixed>  $testi
+ * @return array<string, string>
+ */
+function testiPiatti(array $testi): array
+{
+    $piatti = [];
+    foreach ($testi as $chiave => $testo) {
+        if (is_array($testo)) {
+            foreach ($testo as $sotto => $valore) {
+                $piatti["{$chiave}.{$sotto}"] = (string) $valore;
+            }
+        } else {
+            $piatti[$chiave] = (string) $testo;
+        }
+    }
+
+    return $piatti;
+}
+
+/**
  * Cosa non torna fra i due file di ogni lingua (sprint 30 · T1.9): i testi della cornice stanno in resources/lingue, le frasi
  * delle notifiche — le chiavi `notificationTitle.<tipo>`, `notificationTitleWhoWhat.<tipo>`, `notificationTitleWho.<tipo>` e,
  * dallo sprint 34 · T2, le tre della riga sotto il titolo, `notificationUnder.<quale>`, e dalla v4.16.0 i titoli per esito,
@@ -1862,9 +1885,15 @@ it('il testo della riga della DataTable che si apre anche con Spazio sta in reso
         ->and(['it' => $rimedi['it']['openRow'] ?? null, 'es' => $rimedi['es']['openRow'] ?? null, 'en' => $rimedi['en']['openRow'] ?? null])->toBe(['it' => 'Invio o Spazio per aprire', 'es' => 'Pulsa Intro o Espacio para abrir', 'en' => 'Press Enter or Space to open']);
 
     $bundle = File::get(__DIR__.'/../../resources/zeiras/bundle.js');
-    // Quando il design system porta la 382 il suo testo di partenza cambia: questo caso diventa rosso, e il rimedio si toglie.
-    foreach ($rimedi as $delCodice) {
-        expect($bundle)->toContain("openRow: '{$delCodice['openRowPrima']}'");
+    // Quando il design system porta la 382 il suo testo di partenza cambia: questo caso diventa rosso, e il rimedio si toglie. Dalla
+    // v5.41.0 (richiesta 398) nel bundle c'è solo quello italiano: inglese e spagnolo stanno nei file delle lingue, in DataTable.openRow.
+    $lingue = fileDelleLingue('');
+    foreach ($rimedi as $codice => $delCodice) {
+        if ($codice === 'it') {
+            expect($bundle)->toContain("openRow: '{$delCodice['openRowPrima']}'");
+        } else {
+            expect($lingue[$codice]['DataTable']['openRow'] ?? null)->toBe($delCodice['openRowPrima']);
+        }
     }
 });
 
@@ -2006,7 +2035,7 @@ it('nessun testo dell\'interfaccia è scritto nel codice TS/TSX di zr-core (T5.4
     // Voce #3537 · AC 4: e «Annulla» del Toast di turno, in resources/lingue/toast. Voce #3813 · T5.4: e i testi del campo file, in
     // resources/lingue/campo-file. Richiesta 382 (v5.16.0): e il testo della riga della DataTable, in resources/lingue/rimedi.
     // Voce #4716 (v5.38.0): e i testi delle pagine d'errore, in resources/lingue/errori.
-    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map('array_values', [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
+    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map(fn (array $t): array => array_values(testiPiatti($t)), [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
 
     $scritti = [];
     foreach (fileDelCodice() as $file) {
@@ -2094,6 +2123,7 @@ function testiCheNonDiconoModuli(array $lingue): array
 
     $trovati = [];
     foreach ($lingue as $codice => $testi) {
+        $testi = testiPiatti($testi);
         if (! array_key_exists($codice, $parole)) {
             $trovati[] = "{$codice}: nessuna parola da cercare per questa lingua";
         }
