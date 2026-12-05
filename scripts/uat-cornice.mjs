@@ -3330,7 +3330,8 @@ async function azioniNelCassetto(page, apri) {
  * SectionCard e nell'ActivityTimeline (273); AT.7 anche nella testa del pannello delle notifiche, a 320 px col testo al 200% (R6);
  * AT.8 12 px fra le azioni del DetailPanel e la ✕ (305); AT.9 a 320 px col testo al 200% il contesto del DetailPanel va a capo e si
  * legge intero (302); AT.10 a 1280 px col mouse e il testo al 100% un contesto lungo resta su una riga (R4). Dalla v5.33.0 RL.1 e
- * RL.2 a 390 px: il link del meta di RecordHeader (rimedio R12) e uno del Breadcrumb (dal bundle) si prendono a 18 px dal centro (voce #3952, richiesta 396).
+ * RL.2 a 390 px: il link del meta di RecordHeader (rimedio R12) e uno del Breadcrumb (dal bundle) si prendono a 18 px dal centro (voce #3952, richiesta 396);
+ * DC.1 e DC.2 a 1280 px col mouse e col fuoco da Tab il responsabile della DealCard resta in vista accanto al «⋯» (rimedio R13, voce #4724, richiesta 397).
  */
 async function alTocco(page, apri) {
     const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2'];
@@ -3490,6 +3491,45 @@ async function alTocco(page, apri) {
     });
     await page.screenshot({ path: join(cartella, 'al-tocco-1280.png'), fullPage: true });
     scrivi(largo.righe === 1 && !largo.coarse ? '✅' : '❌', 'AT.10', 'a 1280 px col mouse e il testo al 100% un contesto lungo del DetailPanel resta su una riga, come nel design system (R4 della v5.5.0)', JSON.stringify(largo));
+
+    // DC.1 e DC.2 (voce #4724, richiesta 397, rimedio R13): una DealCard con le azioni e il responsabile, come la rende il bundle, messa
+    // nella pagina col CSS del pacchetto. A 1280 px col mouse sopra la carta, e poi col fuoco da Tab, il «⋯» si vede e il responsabile
+    // resta in vista, senza toccarlo.
+    await page.evaluate((s) => {
+        const carta = document.createElement('article');
+        carta.tabIndex = 0;
+        carta.dataset.uat = 'carta-col-responsabile';
+        carta.className = 'zr-card zr-deal has-actions';
+        carta.innerHTML = '<button type="button" tabindex="-1" class="zr-card-actions" aria-label="Azioni" aria-haspopup="menu" aria-expanded="false">⋯</button>'
+            + '<div class="zr-deal-top"><span class="zr-deal-company">UAT Azienda con un nome lungo</span><span class="zr-avatar zr-avatar-sm" role="img" aria-label="UAT Responsabile">UR</span></div>'
+            + '<h4 class="zr-card-title">UAT Trattativa</h4>';
+        const scatola = document.createElement('div');
+        scatola.style.width = '280px';
+        scatola.style.padding = '24px';
+        scatola.append(carta);
+        document.querySelector(s).prepend(scatola);
+    }, '[data-uat="al-tocco"]');
+    const carta = '[data-uat="carta-col-responsabile"]';
+    const visto = () => page.evaluate((c) => {
+        const tondo = document.querySelector(`${c} .zr-avatar`).getBoundingClientRect();
+        const menu = document.querySelector(`${c} .zr-card-actions`).getBoundingClientRect();
+        const sopra = tondo.left < menu.right && menu.left < tondo.right && tondo.top < menu.bottom && menu.top < tondo.bottom;
+
+        return { responsabile: getComputedStyle(document.querySelector(`${c} .zr-avatar`)).opacity, menu: getComputedStyle(document.querySelector(`${c} .zr-card-actions`)).opacity, sopra, fuoco: document.activeElement?.dataset?.uat ?? document.activeElement?.tagName };
+    }, carta);
+    await page.locator(carta).scrollIntoViewIfNeeded();
+    await page.hover(`${carta} .zr-card-title`);
+    await pausa(300);
+    const colMouse = await visto();
+    scrivi(colMouse.responsabile === '1' && colMouse.menu === '1' && !colMouse.sopra ? '✅' : '❌', 'DC.1', 'a 1280 px col mouse sulla DealCard il «⋯» si vede e il responsabile resta in vista accanto, non sotto (R13, richiesta 397)', JSON.stringify(colMouse));
+    await page.mouse.move(1, 1);
+    // Il fuoco parte dalla scatola appena prima della carta: il Tab dopo va alla carta.
+    await page.evaluate((c) => { const scatola = document.querySelector(c).parentElement; scatola.tabIndex = -1; scatola.focus(); }, carta);
+    await page.keyboard.press('Tab');
+    await pausa(300);
+    const colFuoco = await visto();
+    await page.screenshot({ path: join(cartella, 'carta-col-responsabile-1280.png'), clip: await page.locator(carta).boundingBox() });
+    scrivi(colFuoco.fuoco === 'carta-col-responsabile' && colFuoco.responsabile === '1' && colFuoco.menu === '1' && !colFuoco.sopra ? '✅' : '❌', 'DC.2', 'a 1280 px la DealCard si raggiunge con Tab e col fuoco il «⋯» si vede e il responsabile resta in vista accanto (R13)', JSON.stringify(colFuoco));
 }
 
 async function a390(page, apri, diGoogle, errori, csp) {

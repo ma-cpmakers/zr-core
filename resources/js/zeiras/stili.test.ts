@@ -310,6 +310,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled, :focus-visible) { border-color: var(--line); }',
             '.zr-dialog-body:empty { display: none; }',
             '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
+            '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
         ].join(' '));
     });
 
@@ -412,6 +413,23 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(alTocco(regole, '.zr-breadcrumb a::after')).toStrictEqual({});
         // Le stesse dichiarazioni di .zr-link del design system.
         expect(alTocco(regole, '.zr-record-meta a::after')).toStrictEqual(alTocco(bundleCss, '.zr-link::after'));
+    });
+
+    // Voce 4724 (richiesta 397, disposizione A, zr-pm-70 05/12): col mouse il bundle nasconde il responsabile della DealCard sotto il «⋯»
+    // (r. 983) e al tocco gli fa posto (r. 982). Il rimedio dà al mouse la disposizione del tocco, con un selettore più forte di quello che
+    // nasconde: le regole del rimedio arrivano prima del bundle nello strato zeiras. Il passaggio e il fuoco veri a 1280 px sono nelle righe
+    // DC di uat-cornice. Quando il design system porta la 397 il primo controllo diventa rosso e il rimedio si toglie.
+    it('col mouse il responsabile della DealCard resta in vista accanto al «⋯», al passaggio e col fuoco (voce 4724 · A)', () => {
+        const nasconde = '@media (hover: hover) { .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar { opacity: 0; } }';
+        const fa = '@media (hover: none) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } }';
+        const pulito = bundleCss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+        expect([pulito.includes(nasconde), pulito.includes(fa)]).toStrictEqual([true, true]);
+        const peso = (selettore: string) => [(selettore.match(/#/g) ?? []).length, (selettore.match(/\.[\w-]+|:(?!is\()[\w-]+/g) ?? []).length];
+        const mostra = '.zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar';
+        expect(regole).toContain(`@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } ${mostra} { opacity: 1; } }`);
+        const [, forte] = peso(mostra);
+        const [, debole] = peso('.zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar');
+        expect(forte).toBeGreaterThan(debole);
     });
 
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {

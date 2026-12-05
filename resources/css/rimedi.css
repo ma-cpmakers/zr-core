@@ -70,3 +70,9 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
  * ::after, quindi l'aspetto e l'altezza della riga non cambiano; col mouse niente. I link del Breadcrumb l'area al tocco l'hanno già
  * dal design system. */
 @media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }
+
+/* R13 (voce #4724, richiesta 397, disposizione A, sì di zr-pm-70 05/12, da zr-crm): col mouse, al passaggio o col fuoco sulla DealCard,
+ * il «⋯» prendeva il posto del responsabile, che spariva (opacità 0) ed Esc non lo ridava (WCAG 1.4.13). Col mouse la carta prende la
+ * disposizione che ha già al tocco: la riga in alto lascia il posto al «⋯» e il responsabile resta in vista accanto. Il bundle la
+ * nasconde con un selettore che vale quanto questo e che arriva dopo nello strato: `.zr-avatar` ripetuto lo rende più forte. */
+@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }
