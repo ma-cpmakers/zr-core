@@ -10,8 +10,8 @@ import avvisiSpagnoli from '../lingue/avvisi/es.json';
 import avvisiItaliani from '../lingue/avvisi/it.json';
 import clienteInglese from '../lingue/cliente/en.json';
 import clienteItaliano from '../lingue/cliente/it.json';
-import inglese from '../lingue/en.json';
-import spagnolo from '../lingue/es.json';
+import fileInglese from '../lingue/en.json';
+import fileSpagnolo from '../lingue/es.json';
 import italiano from '../lingue/it.json';
 import toastSpagnolo from '../lingue/toast/es.json';
 
@@ -1180,6 +1180,11 @@ describe('nel JS d\'ingresso le lingue della cornice sono il solo italiano: ingl
     /** I testi che solo quella lingua ha, fra quelli di più di dieci caratteri: con spazi, così non sono nomi. */
     const soloDi = (dellaLingua: Record<string, string>, ...altre: Record<string, string>[]) =>
         Object.values(dellaLingua).filter((testo) => testo.length > 10 && testo.includes(' ') && altre.every((altra) => !Object.values(altra).includes(testo)));
+    // Dalla `v5.41.0` (richiesta 398) i file di inglese e spagnolo hanno anche i testi della DataTable, sotto `DataTable`: contano
+    // come gli altri, e nemmeno loro stanno nell'ingresso.
+    const testiDi = (file: object): Record<string, string> =>
+        Object.fromEntries(Object.entries(file).flatMap(([chiave, testo]) => (typeof testo === 'string' ? [[chiave, testo]] : Object.entries(testo as Record<string, string>).map(([sua, suo]) => [`${chiave}.${sua}`, suo]))));
+    const [inglese, spagnolo] = [testiDi(fileInglese), testiDi(fileSpagnolo)];
     const soloItaliani = soloDi(italiano, inglese, spagnolo);
     // v5.12.0 (#4112, richiesta 295): un testo che l'`AppShell` porta già da sé, nelle tre lingue, entra col suo modulo, non coi
     // file delle lingue di zr-core: «You can search {sources}.» e «Aquí puedes buscar {sources}.», che la cornice ripete nei suoi file

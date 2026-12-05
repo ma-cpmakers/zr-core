@@ -31,8 +31,10 @@ const deiFile: Record<string, object> = { en: inglese, es: spagnolo };
 /** I testi della cornice che solo quella lingua ha. */
 const soloDi = (dellaLingua: Record<string, string>, ...altre: Record<string, string>[]) =>
     Object.values(dellaLingua).filter((testo) => testo.length > 3 && altre.every((altra) => !Object.values(altra).includes(testo)));
-const soloItaliani = soloDi(italiano, inglese, spagnolo);
-const soloInglesi = soloDi(inglese, italiano, spagnolo);
+/** I soli testi di un file delle lingue, senza quelli della DataTable (un oggetto, dalla `v5.41.0`). */
+const soloTesti = (file: object) => Object.fromEntries(Object.entries(file).filter(([, testo]) => typeof testo === 'string')) as Record<string, string>;
+const soloItaliani = soloDi(italiano, soloTesti(inglese), soloTesti(spagnolo));
+const soloInglesi = soloDi(soloTesti(inglese), italiano, soloTesti(spagnolo));
 
 let contenitore: HTMLDivElement;
 let radice: Root;

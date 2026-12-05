@@ -73,5 +73,24 @@
     "searchSource.bookings.bookings.prenotazione": "bookings",
     "searchSource.bookings.bookings.calendario": "calendars",
     "privacy": "Privacy notice",
-    "privacyUrl": "https://zeiras.com/en/privacy/"
+    "privacyUrl": "https://zeiras.com/en/privacy/",
+    "DataTable": {
+        "selected": "{n} selected",
+        "selectedOne": "{n} selected",
+        "deselect": "Deselect",
+        "selectAll": "Select all",
+        "selectRow": "Select row",
+        "selectRowName": "Select {name}",
+        "range": "{from}–{to} of {total}",
+        "prev": "Previous page",
+        "next": "Next page",
+        "emptyTitle": "No results",
+        "emptyText": "Try changing the filters.",
+        "sortBy": "Sort by",
+        "sortNone": "Original order",
+        "ascending": "{col}, ascending",
+        "descending": "{col}, descending",
+        "more": "Show more",
+        "openRow": "Press Enter to open"
+    }
 }

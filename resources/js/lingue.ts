@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import italiano from '../lingue/it.json';
-import type { AppShellLabels } from '../zeiras/index';
+import type { AppShellLabels, DataTableLabels } from '../zeiras/index';
 import type { IdDiProdotto, TipoDellaRicerca, TipoDiRisorsa, VoceDelRegistro } from './registro';
 
 // Le lingue della cornice (resources/lingue): un file per lingua, e il nome del file è il codice. Una lingua nuova è un file in
@@ -92,6 +92,10 @@ export type TestiDellaCornice = Required<
  * Non stanno coi testi della cornice perché servono solo a pannello aperto: la cornice le carica allora (`caricaFrasi`), e chi
  * mostra le notifiche in una pagina sua le ha da `./frasi`.
  */
+/** I testi propri dei componenti del design system che la cornice dà alla pagina (`LabelsProvider texts`): oggi la DataTable. */
+export type TestiDeiComponenti = Readonly<{ DataTable?: Readonly<DataTableLabels> }>;
+const NESSUN_TESTO: TestiDeiComponenti = Object.freeze({});
+
 export type FrasiDelleNotifiche = {
     /**
      * Il titolo di una notifica di quel tipo, col tipo dell'evento com'è nel backoffice (`notificationTitle.com.zeiras.board.scheda.creata`).
@@ -177,6 +181,7 @@ export function caricaLingue(file: Record<string, Partial<TestiDellaCornice>>, a
     // I testi già composti, per file: il pannello delle notifiche li chiede per ogni notifica, a ogni render. Le lingue che
     // zr-core non ha stanno tutte sotto la stessa chiave, la vuota: ciò che arriva come lingua non fa crescere l'elenco.
     const composti = new Map<string, Readonly<TestiDellaCornice>>();
+    const dellaTabella = new Map<string, TestiDeiComponenti>();
     // L'inglese di questo elenco, se ne ha il file; altrimenti quello della cornice, quando è arrivato.
     const ripiego = () => (perCodice.has(DEL_RIPIEGO) ? arrivati.get(DEL_RIPIEGO) : inglese);
     const pronta = (lingua: string) => {
@@ -236,6 +241,26 @@ export function caricaLingue(file: Record<string, Partial<TestiDellaCornice>>, a
             return testi;
         },
         /**
+         * I testi della DataTable per il `LabelsProvider` che la cornice mette attorno alla pagina (`texts`, dalla `v5.41.0`,
+         * richiesta 398): il design system porta solo l'italiano, le altre lingue stanno nel file della lingua, sotto `DataTable`,
+         * e arrivano con lui, senza richieste in più. Quelli del file di `testi(lingua)`: per l'italiano, e per una lingua non
+         * ancora pronta, nessuno (`{}`: la tabella resta nell'italiano del design system). Lo stesso oggetto a ogni chiamata, congelato:
+         * un oggetto nuovo a ogni disegno rifarebbe i testi di ogni componente sotto.
+         */
+        testiDellaTabella(lingua: string): TestiDeiComponenti {
+            const file = pronta(lingua) ? (fileDi(lingua) ?? '') : DELL_INGRESSO;
+            if (file === DELL_INGRESSO) {
+                return NESSUN_TESTO;
+            }
+            if (!dellaTabella.has(file)) {
+                const scelti = (arrivati.get(file) ?? ripiego()) as { DataTable?: unknown } | undefined;
+                const testi = scelti?.DataTable;
+                dellaTabella.set(file, testi && typeof testi === 'object' ? Object.freeze({ DataTable: Object.freeze({ ...(testi as DataTableLabels) }) }) : NESSUN_TESTO);
+            }
+
+            return dellaTabella.get(file)!;
+        },
+        /**
          * La lingua di `testi(lingua)` quando è pronta: il codice del suo file, della lingua base, o dell'inglese. Date e ore si
          * scrivono con `Intl` in questa lingua, mai in quella del browser, e un codice che `Intl` rifiuta (`it_IT`) non gli
          * arriva. Non aspetta che la lingua arrivi.
@@ -269,7 +294,7 @@ const ATTESA_DELLE_LINGUE = 10_000;
 /** L'indirizzo di ogni file delle lingue a richiesta, per percorso (`'../lingue/es.json'`): tutte tranne l'italiano. Esportato per `./prove`. */
 export const indirizziDelleLingue = import.meta.glob<string>(['../lingue/*.json', '!../lingue/it.json'], { query: '?url&no-inline', import: 'default', eager: true });
 
-export const { lingue, testi, linguaDeiTesti, pronta: linguaPronta, carica: caricaLaLingua } = caricaLingue(
+export const { lingue, testi, testiDellaTabella, linguaDeiTesti, pronta: linguaPronta, carica: caricaLaLingua } = caricaLingue(
     { '../lingue/it.json': italiano },
     Object.fromEntries(
         Object.entries(indirizziDelleLingue).map(([percorso, indirizzo]) => [

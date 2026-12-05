@@ -1007,8 +1007,10 @@ describe('rigaDellaNotifica', () => {
         ['com.zeiras.workspace.membro.modificato', { it: [null, 'Giulia Bianchi ha cambiato il ruolo di un membro'], en: [null, 'Giulia Bianchi changed a member\'s role'], es: [null, 'Giulia Bianchi ha cambiado el rol de un miembro'] }],
         ['com.zeiras.workspace.membro.eliminato', { it: [null, 'Giulia Bianchi ha tolto una persona dal workspace'], en: [null, 'Giulia Bianchi removed someone from the workspace'], es: [null, 'Giulia Bianchi ha quitado a una persona del workspace'] }],
     ];
+    /** I soli testi di un file delle lingue, senza quelli della DataTable (un oggetto, dalla `v5.41.0`). */
+    const soloTesti = (file: object) => Object.fromEntries(Object.entries(file).filter(([, testo]) => typeof testo === 'string')) as Record<string, string>;
     /** I testi e le frasi delle notifiche di ogni lingua, insieme: i due file che ha in resources/lingue. */
-    const lingueDiPartenza: [Lingua, Record<string, string>][] = [['it', { ...italiano, ...frasiItaliane }], ['en', { ...inglese, ...frasiInglesi }], ['es', { ...spagnolo, ...frasiSpagnole }]];
+    const lingueDiPartenza: [Lingua, Record<string, string>][] = [['it', { ...italiano, ...frasiItaliane }], ['en', { ...soloTesti(inglese), ...frasiInglesi }], ['es', { ...soloTesti(spagnolo), ...frasiSpagnole }]];
     /** Le due frasi di `com.zeiras.app.modificata`, con «Giulia Bianchi»: il posto di `{what}` lo prende il nome del modulo nella lingua. */
     const diUnModulo: Record<Lingua, [conIlModulo: (modulo: string) => string, soloChi: string]> = {
         it: [(modulo) => `Giulia Bianchi ha attivato o disattivato il modulo «${modulo}»`, 'Giulia Bianchi ha attivato o disattivato un modulo'],
