@@ -228,12 +228,16 @@ export function caricaLingue(file: Record<string, Partial<TestiDellaCornice>>, a
                 return pronti;
             }
 
+            // Chiave per chiave, solo quelle dell'ingresso: il file della lingua, se no l'inglese, se no l'italiano. Mai il file
+            // intero, che porta anche ciò che non è della cornice (`DataTable`, dalla `v5.41.0`).
             const scelti = arrivati.get(file) || {};
-            const testi = { ...dellIngresso, ...ripiego() };
+            const base = ripiego() || {};
+            const testi = { ...dellIngresso };
             for (const chiave of Object.keys(dellIngresso) as (keyof TestiDellaCornice)[]) {
-                const testo = scelti[chiave];
-                if (typeof testo === 'string' && testo.trim()) {
-                    testi[chiave] = testo;
+                for (const testo of [base[chiave], scelti[chiave]]) {
+                    if (typeof testo === 'string' && testo.trim()) {
+                        testi[chiave] = testo;
+                    }
                 }
             }
             composti.set(file, Object.freeze(testi));

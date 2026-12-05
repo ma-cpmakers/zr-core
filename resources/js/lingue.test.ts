@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import avvisiInglesi from '../lingue/avvisi/en.json';
 import avvisiSpagnoli from '../lingue/avvisi/es.json';
 import avvisiItaliani from '../lingue/avvisi/it.json';
-import inglese from '../lingue/en.json';
-import spagnolo from '../lingue/es.json';
+import fileInglese from '../lingue/en.json';
+import fileSpagnolo from '../lingue/es.json';
 import italiano from '../lingue/it.json';
 import frasiInglesi from '../lingue/notifiche/en.json';
 import frasiSpagnole from '../lingue/notifiche/es.json';
@@ -22,6 +22,10 @@ import { fontiDellaRicerca, registro, type RisorsaDelProdotto, type TipoDellaRic
 // deciso prima che il design system lo porti) e che nessuna lingua sia elencata nel codice lo prova tests/Feature/LingueTest.php.
 
 /** I tipi di risorsa del registro, `<voce>.<tipo>`, nel suo ordine: le chiavi dei loro nomi nelle lingue. */
+// I testi della cornice di una lingua: il suo file senza i testi dei componenti (`DataTable`, dalla `v5.41.0`), che vanno al
+// `LabelsProvider` e non sono di `testi(lingua)`.
+const { DataTable: tabellaInglese, ...inglese } = fileInglese;
+const { DataTable: tabellaSpagnola, ...spagnolo } = fileSpagnolo;
 const tipiDelRegistro = registro.flatMap((voce) => (voce.risorse ?? []).map((risorsa) => `${voce.id}.${risorsa.tipo}`));
 /** I codici che il registro dà alle chiavi di `contesto`, `<voce>.<tipo>.<chiave>.<codice>`: le chiavi dei loro testi nei testi del pezzo della ricerca (dalla `v3.9.0`), con `searchContext.` davanti. */
 const codiciDelRegistro = registro.flatMap((voce) =>
@@ -94,6 +98,14 @@ describe('le lingue della cornice', () => {
         expect(testi('it')).toStrictEqual(italiano);
         expect(testi('es')).toStrictEqual(spagnolo);
         expect(testi('en')).toStrictEqual(inglese);
+    });
+
+    it('i testi della DataTable stanno nel file della lingua ma non nei testi della cornice, nemmeno per una lingua che prende l\'inglese (v5.41.0, richiesta 398)', () => {
+        expect(Object.keys(tabellaInglese).length).toBeGreaterThan(0);
+        expect(Object.keys(tabellaSpagnola).length).toBe(Object.keys(tabellaInglese).length);
+        for (const lingua of ['it', 'es', 'en', 'zz']) {
+            expect(testi(lingua)).not.toHaveProperty('DataTable');
+        }
     });
 
     it('una lingua nuova si aggiunge con un file in resources/lingue, senza toccare il codice (T5.3)', () => {
