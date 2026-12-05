@@ -3,7 +3,7 @@
 Data: 05/12/2026 · da: zr-core · per: zr-pm-70 · origine: zr-pm-70 04/12, il 404 nudo di Laravel su project.zeiras.com.
 Seconda stesura, con le risposte di zr-pm-70 del 05/12: tre righe per modulo nella guida (sì), CSS in linea ridotto dai
 token al posto del CSS pubblicato (no ai 123 KB), ripiego con due condizioni (sì), v5.38.0 l'11/12 (sì).
-**I testi del §1 li legge zr-pm prima del codice.**
+**I testi del §1 sono approvati da zr-pm-70 (05/12), col titolo del 503 corretto: «Servizio non disponibile», perché di solito è giù un modulo o un servizio, non tutta Zeiras.**
 
 ## Cosa cambia per chi apre un indirizzo sbagliato
 
@@ -30,7 +30,7 @@ Un titolo (cosa è successo), una frase (perché, e cosa fare), un pulsante. 500
 | 419 | la pagina è rimasta aperta troppo | La pagina è scaduta | È rimasta aperta a lungo senza essere usata. Riprova: se avevi scritto qualcosa, potresti doverlo riscrivere. | Riprova |
 | 429 | troppe richieste in poco tempo | Troppe richieste | Sono arrivate troppe richieste in poco tempo. Aspetta un minuto e riprova. | Riprova |
 | 500 | un guasto nostro | Qualcosa non ha funzionato | Il problema è nostro, non di quello che hai fatto. Riprova fra qualche minuto. | Riprova |
-| 503 | manutenzione, o il backoffice non risponde | Zeiras non è disponibile | Stiamo facendo manutenzione, oppure un servizio non risponde. Riprova fra qualche minuto. | Riprova |
+| 503 | manutenzione, o il backoffice non risponde | Servizio non disponibile | Stiamo facendo manutenzione, oppure un servizio non risponde. Riprova fra qualche minuto. | Riprova |
 
 | Stato | Title (en) | Sentence (en) | Button |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Un titolo (cosa è successo), una frase (perché, e cosa fare), un pulsante. 500
 | 419 | This page has expired | It was left open for a long time without being used. Try again: if you had typed something, you may need to type it again. | Try again |
 | 429 | Too many requests | Too many requests arrived in a short time. Wait a minute and try again. | Try again |
 | 500 | Something went wrong | The problem is on our side, not with what you did. Try again in a few minutes. | Try again |
-| 503 | Zeiras is unavailable | We're doing maintenance, or a service isn't responding. Try again in a few minutes. | Try again |
+| 503 | Service unavailable | We're doing maintenance, or a service isn't responding. Try again in a few minutes. | Try again |
 
 | Estado | Título (es) | Frase (es) | Botón |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Un titolo (cosa è successo), una frase (perché, e cosa fare), un pulsante. 500
 | 419 | La página ha caducado | Ha estado abierta mucho tiempo sin usarse. Reintenta: si habías escrito algo, puede que tengas que volver a escribirlo. | Reintentar |
 | 429 | Demasiadas solicitudes | Han llegado demasiadas solicitudes en poco tiempo. Espera un minuto y vuelve a intentarlo. | Reintentar |
 | 500 | Algo no ha funcionado | El problema es nuestro, no de lo que has hecho. Vuelve a intentarlo en unos minutos. | Reintentar |
-| 503 | Zeiras no está disponible | Estamos haciendo mantenimiento, o un servicio no responde. Vuelve a intentarlo en unos minutos. | Reintentar |
+| 503 | Servicio no disponible | Estamos haciendo mantenimiento, o un servicio no responde. Vuelve a intentarlo en unos minutos. | Reintentar |
 
 I testi stanno in `resources/lingue/errori/{it,es,en}.json`; la CI controlla che ogni lingua li abbia tutti (come le frasi
 delle notifiche). Dove va il pulsante: «Torna alla Dashboard» all'indirizzo di zr-home del registro (`/w/<slug>` del
