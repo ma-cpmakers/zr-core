@@ -652,7 +652,7 @@ it('«Riprova» e la visita intera di Inertia non portano a un\'altra origine ne
 
     expect(PaginaMinima::stessaPagina($richiesta))->toBe('/altro.example/x')
         ->and(PaginaMinima::dati(429, $richiesta)['indirizzo'])->toBe('/altro.example/x');
-})->with(['/\\altro.example/x', '\\\\altro.example/x', '/\\/altro.example/x', '//\\altro.example/x', "/\t/altro.example/x", "\n//altro.example/x", "/\r\\altro.example/x"]);
+})->with(['/\\altro.example/x', '\\\\altro.example/x', '/\\/altro.example/x', '//\\altro.example/x', "/\t/altro.example/x", "/\n/altro.example/x", "/\r\\altro.example/x"]);
 
 it('un invio dalla scheda ferma di un\'altra persona non riceve la cornice di chi è entrato, ma la pagina minima (R20)', function (?string $impronta) {
     Http::fake();
