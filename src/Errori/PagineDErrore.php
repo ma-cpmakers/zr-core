@@ -27,7 +27,7 @@ use Zeiras\Core\Http\IntestazioniSicurezza;
 /**
  * Le pagine d'errore di Zeiras (voce #4716, dalla `v5.38.0`): il provider registra `rendi` fra i `renderable` del gestore delle
  * eccezioni. Risponde con la pagina minima solo a una richiesta che non vuole JSON, per gli stati di PaginaMinima::STATI — il 500
- * solo con `app.debug` spento —, e mai per uno stato di cui il modulo ha la sua vista (`errors/<stato>.blade.php` in una delle
+ * solo con `app.debug` spento —, e mai per uno stato di cui il modulo ha la sua vista (`errors/<stato>`, `errors/4xx`, `errors/5xx`, in una delle
  * `view.paths`). Le `render` del modulo, registrate prima, rispondono prima; un `respond` passa dopo e vince. Le eccezioni che
  * Laravel risolve da sé (validazione, autenticazione, una risposta già pronta) restano sue. Con la sessione, e se il modulo
  * l'ha chiesto con conLaCornice, la pagina la disegna il modulo dentro la sua cornice; senza, o se il disegno non riesce, è la
@@ -100,10 +100,10 @@ final class PagineDErrore
             }
 
             $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);
-            if ($colLaCornice === null && $richiesta->header('X-Inertia') !== null && ($richiesta->isMethod('GET') || $richiesta->isMethod('HEAD'))) {
-                // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro, senza l'hash del suo stile: si torna alla
-                // stessa pagina con una visita intera, che riceve la pagina minima.
-                return new Response('', 409, ['X-Inertia-Location' => $richiesta->getRequestUri()]);
+            if ($colLaCornice === null && $richiesta->header('X-Inertia') !== null) {
+                // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro, senza l'hash del suo stile: una visita intera
+                // verso l'indirizzo di «Riprova» (la stessa pagina per un GET), che riceve la pagina minima, o la pagina di prima.
+                return new Response('', 409, ['X-Inertia-Location' => PaginaMinima::dati($stato, $richiesta)['indirizzo']]);
             }
             $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta);
             // Retry-After del 429 e del 503 della manutenzione, come li darebbe Laravel.
@@ -171,7 +171,12 @@ final class PagineDErrore
             return null;
         }
 
-        return $risposta instanceof Response ? $risposta->setStatusCode($stato) : null;
+        if (! $risposta instanceof Response) {
+            return null;
+        }
+
+        // Lo stato dell'errore, ma non su un rimando o sul 409 di Inertia (la versione cambiata) del middleware del modulo.
+        return $risposta->isRedirection() || $risposta->headers->has('X-Inertia-Location') ? $risposta : $risposta->setStatusCode($stato);
     }
 
     /**

@@ -3480,7 +3480,8 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   sviluppo resta la pagina di Laravel col guasto), e mai la validazione, l'autenticazione o una risposta già pronta, che Laravel
   risolve da sé.
 - **Chi ha già le sue pagine le tiene.** Una vista `errors/<stato>` del modulo, o `errors/4xx` e `errors/5xx`, con ogni
-  estensione delle viste, vince per quello stato, come la cerca Laravel; le `render` di
+  estensione delle viste, vince per quello stato (la `4xx` e la `5xx` le rende il pacchetto: Laravel per questi sei stati ha
+  sempre la sua e non arriverebbe a quelle del modulo); le `render` di
   `bootstrap/app.php` rispondono prima del pacchetto, e un `respond` (come `Inertia::handleExceptionsUsing`) passa dopo e vince.
   Il pacchetto prende solo gli stati che il modulo non copre, e chi vuole JSON (anche per lo `shouldRenderJsonWhen` del
   modulo, come le rotte `api/*`) riceve il JSON di Laravel.
@@ -3505,9 +3506,10 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
   dell'origine nascono prima che lui giri, e senza di lui la pagina non avrebbe `share`, `version` e `rootView`. La closure si
-  usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima. Una visita di Inertia
-  (GET con `X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso la stessa pagina: la visita
-  intera che segue ha la pagina minima, che nel riquadro di Inertia non avrebbe il suo stile.
+  usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima. Una richiesta di Inertia
+  (`X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso l'indirizzo di «Riprova»: la visita
+  intera che segue ha la pagina minima, che nel riquadro di Inertia non avrebbe il suo stile. Lo stato dell'errore non va su
+  un rimando né sul `409` che il middleware di Inertia dà quando la versione è cambiata.
 
 ```php
 // app/Providers/AppServiceProvider.php, nel boot()

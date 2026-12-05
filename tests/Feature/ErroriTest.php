@@ -540,6 +540,7 @@ it('un 403, un 404 o un 429 del backoffice arrivato fin qui è la pagina del suo
 })->with([403, 404, 429]);
 
 it('una visita di Inertia senza conLaCornice torna alla stessa pagina con una visita intera, non la pagina minima nel riquadro (R6)', function (bool $sessione) {
+    conLeIntestazioni();
     senzaVisteDelModulo();
     rotteDegliErrori();
     if ($sessione) {
@@ -550,7 +551,7 @@ it('una visita di Inertia senza conLaCornice torna alla stessa pagina con una vi
 
     $risposta->assertStatus(409)->assertHeader('X-Inertia-Location', '/errore/404?pagina=2');
     expect($risposta->getContent())->toBe('')
-        ->and(cspDi($risposta))->not->toContain(PaginaMinima::hash());
+        ->and(cspDi($risposta))->toContain('style-src')->not->toContain(PaginaMinima::hash());
 })->with(['con la sessione' => [true], 'senza' => [false]]);
 
 it('lo shouldRenderJsonWhen del modulo vale: le sue rotte api ricevono il JSON di Laravel (R5)', function () {
@@ -611,3 +612,43 @@ it('il ripiego dà 405 con Allow se l\'indirizzo ha una rotta per un altro verbo
     $opzioni->assertOk();
     expect($opzioni->headers->get('Allow'))->toBe('GET,HEAD');
 });
+
+it('un invio di Inertia senza conLaCornice va con una visita intera alla pagina di prima, non alla pagina minima nel riquadro (R12)', function () {
+    senzaVisteDelModulo();
+    Route::post('/errore/{stato}', fn (int $stato) => abort($stato));
+
+    $risposta = $this->post('/errore/419', [], ['X-Inertia' => 'true', 'Referer' => 'http://localhost/progetti/nuovo']);
+
+    $risposta->assertStatus(409)->assertHeader('X-Inertia-Location', 'http://localhost/progetti/nuovo');
+});
+
+it('«Riprova» non porta mai a un\'altra origine: un indirizzo che comincia con due barre ne ha una sola (R13)', function () {
+    $dati = PaginaMinima::dati(429, Request::create('http://localhost//altro.example/x?y=1'));
+
+    expect($dati['indirizzo'])->toBe('/altro.example/x?y=1');
+});
+
+it('il 409 del middleware del modulo (la versione di Inertia cambiata) e un rimando non prendono lo stato dell\'errore (R11)', function (string $forma) {
+    rotteDegliErrori();
+    senzaVisteDelModulo();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    app()->instance('zr-core.prova.forma', $forma);
+    PagineDErrore::conLaCornice(fn () => response('<!DOCTYPE html><p>cornice del modulo</p>'), ErroriCambioDiVersione::class);
+
+    $risposta = $this->get('/errore/403', ['X-Inertia' => 'true']);
+
+    $forma === '409'
+        ? $risposta->assertStatus(409)->assertHeader('X-Inertia-Location', '/errore/403')
+        : $risposta->assertRedirect('/altrove');
+})->with(['409', 'rimando']);
+
+/** Come HandleInertiaRequests con una versione cambiata: risponde da sé, senza chiamare il disegno. */
+final class ErroriCambioDiVersione
+{
+    public function handle(Request $richiesta, Closure $avanti): Response
+    {
+        return app('zr-core.prova.forma') === '409'
+            ? new Illuminate\Http\Response('', 409, ['X-Inertia-Location' => $richiesta->getRequestUri()])
+            : redirect('/altrove');
+    }
+}

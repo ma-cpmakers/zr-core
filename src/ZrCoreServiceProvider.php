@@ -9,6 +9,7 @@ use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Events\Routing;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
@@ -127,7 +128,8 @@ class ZrCoreServiceProvider extends ServiceProvider
                 $verbi = [...$verbi, ...$rotta->methods()];
             }
         }
-        $verbi = array_values(array_unique($verbi));
+        // Nell'ordine di Laravel.
+        $verbi = array_values(array_intersect(Router::$verbs, $verbi));
         if ($verbi === []) {
             abort(404);
         }

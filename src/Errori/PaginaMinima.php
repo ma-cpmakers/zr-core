@@ -153,7 +153,8 @@ final class PaginaMinima
     {
         if ($richiesta->isMethod('GET') || $richiesta->isMethod('HEAD')) {
             // Relativo: l'host della richiesta può non essere ancora passato da HostFidati (il 503 della manutenzione viene prima).
-            return $richiesta->getRequestUri();
+            // Una barra sola davanti: `//altro.example/x` sarebbe un indirizzo di un'altra origine.
+            return '/'.ltrim($richiesta->getRequestUri(), '/');
         }
 
         $prima = $richiesta->headers->get('referer');
