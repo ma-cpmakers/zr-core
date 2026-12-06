@@ -12,7 +12,7 @@
     { id: 'crm', label: 'CRM', icon: 'users', tone: 'sky' },
     { id: 'bookings', label: 'Bookings', icon: 'calendar', tone: 'sky' },
     { id: 'flow', label: 'Finanze', icon: 'euro', tone: 'pine' },
-    { id: 'project', label: 'Project', icon: 'gantt', tone: 'tang', soon: true }, /* Project, «Presto» finché project.zeiras.com non è online (zr-pm-a6, 30 nov) */
+    { id: 'project', label: 'Project', icon: 'gantt', tone: 'tang' }, /* Project è online dal 4 dic: senza «Presto» (richiesta 418) */
     { id: 'reports', label: 'Report', icon: 'chart', tone: 'citrus', soon: true },
     { id: 'automations', label: 'Automazioni', icon: 'bolt', tone: 'plum', soon: true },
     { id: 'content', label: 'Contenuti', icon: 'sparkle', tone: 'coral', soon: true }
