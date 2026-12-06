@@ -154,7 +154,7 @@ export interface GruppoDiVoci {
 export interface CorniceProps {
     /** I dati della parte server: `Cornice::dati()`. */
     dati: DatiDellaCornice;
-    /** Il prodotto aperto, un id del registro (`pm`, `crm`, `bookings`…). Senza, la pagina è di app.zeiras.com e il menu Moduli è esteso. */
+    /** Il prodotto aperto, un id del registro (`pm`, `crm`, `bookings`…), o `home` per le pagine del modulo Home (dalla `v5.53.0`). Senza, la pagina è di app.zeiras.com e il menu Moduli è esteso. */
     product?: string | undefined;
     /** Le voci del prodotto aperto. */
     nav?: GruppoDiVoci[] | undefined;
@@ -541,8 +541,10 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const fontiUnite = useMemo(() => elencoDelleFonti(lingua, fonti), [lingua, quali]);
     // Un prodotto che il registro non ha, o la Dashboard, è una pagina di app.zeiras.com: menu esteso.
     // Home è un modulo anche lei (dalla `v5.53.0`, #4832): con `product: 'home'` il modulo aperto è la voce della Dashboard, che nel
-    // selettore della barra si chiama «Home»; senza `product` la Dashboard resta quella di sempre.
-    const aperto = product === 'home' ? dashboard : prodottoDelRegistro(product);
+    // selettore della barra si chiama «Home»; senza `product` la Dashboard resta quella di sempre. Non nella cornice ridotta, dove
+    // la Dashboard col suo link è la sola strada verso l'accettazione, né per l'ospite, a cui Home non apre: lì `'home'` vale come
+    // nessun prodotto (R1 e R3 della revisione).
+    const aperto = product === 'home' && !ridotta && !dati.ospite ? dashboard : prodottoDelRegistro(product);
     const prodotti = {
         group: t.products,
         products: true,

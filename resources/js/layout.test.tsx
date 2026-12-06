@@ -2393,10 +2393,28 @@ describe('la barra del modulo Home (voce 4832)', () => {
         expect(voci).toContain('Board');
     });
 
-    it('T1.1 · in spagnolo e in inglese il nome è Home, il gruppo nella lingua della pagina', async () => {
-        await visita({ ...dati, lingua: 'es' }, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
+    it.each([['es', 'Módulos'], ['en', 'Modules']] as const)('T1.1 · in «%s» il nome è Home e il gruppo «%s», nella lingua della pagina', async (lingua, gruppo) => {
+        await visita({ ...dati, lingua }, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
         expect(nomeNelSelettore()).toBe('Home');
-        expect(uno('.zr-product-switch')?.textContent).toContain('Módulos');
+        expect(uno('.zr-product-switch')?.textContent).toContain(gruppo);
+    });
+
+    it('T1.2 · nella cornice ridotta `product: \'home\'` vale come nessun prodotto: la Dashboard, col suo link, è la strada verso l\'accettazione (R1 della revisione)', async () => {
+        await visita({ ...dati, accettazione_richiesta: true }, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
+        const ridotta = () => tutti('.zr-nav a.zr-nav-item').map((voce) => [voce.querySelector('.zr-nav-label')?.textContent, voce.getAttribute('href')]);
+        const conHome = ridotta();
+        await visita({ ...dati, accettazione_richiesta: true }, <PaginaCheDa cose={{ nav: navDiHome }} />);
+        expect(conHome).toStrictEqual(ridotta());
+        expect(conHome.map(([nome]) => nome)).not.toContain('Home');
+    });
+
+    it('T1.2 · all\'ospite `product: \'home\'` non mette Home nel menu Moduli: vale come nessun prodotto (R3 della revisione)', async () => {
+        const ospite = { ...dati, ospite: true as const };
+        await visita(ospite, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
+        const conHome = document.body.innerHTML.includes('zr-product-switch');
+        const nomi = tutti('.zr-nav-label').map((voce) => voce.textContent);
+        expect(conHome).toBe(false);
+        expect(nomi).not.toContain('Home');
     });
 
     it('T1.2 · senza `product` la barra è quella di sempre: nessun selettore del modulo, la Dashboard nel menu Moduli della barra', async () => {
@@ -2421,7 +2439,7 @@ describe('la barra del modulo Home (voce 4832)', () => {
         expect(impostazioni()).toStrictEqual([['Impostazioni', 'https://app.zeiras.com/impostazioni/preferenze']]);
     });
 
-    it('T1.4 · con `product: \'home\'` la barra ha gli stessi gruppi di un altro modulo: la cornice non aggiunge né toglie niente', async () => {
+    it('T1.4 · con `product: \'home\'` la barra ha gli stessi gruppi di un altro modulo: la cornice non aggiunge né toglie niente (la sezione «Assistenti» non la riempie, con nessun prodotto)', async () => {
         await visita(dati, <PaginaCheDa cose={{ nav: navDiHome, product: 'pm' }} />);
         const diUnModulo = titoliDellaBarra();
         await visita(dati, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
