@@ -19,8 +19,18 @@ const pezzi = import.meta.glob<FrasiDelleNotifiche>('../lingue/notifiche/*.json'
 const { pronte, carica } = frasiARichiesta(pezzi, pezzi['../lingue/notifiche/en.json'] as () => Promise<FrasiDelleNotifiche>);
 const NESSUNA: Readonly<FrasiDelleNotifiche> = Object.freeze({});
 const linguaDellaPagina = typeof document === 'undefined' ? '' : document.documentElement.lang;
+// Un pezzo che non risponde non ferma la pagina: dopo `ATTESA_DELLA_LINGUA` il modulo finisce lo stesso, coi titoli di ripiego, e
+// le frasi arrivano quando arrivano (R2 della revisione della `v5.55.0`). Come per i file della campanella, 10 secondi.
+const ATTESA_DELLA_LINGUA = 10_000;
+let attesa: ReturnType<typeof setTimeout> | undefined;
 
-await carica(linguaDellaPagina).catch(() => undefined);
+await Promise.race([
+    carica(linguaDellaPagina),
+    new Promise<void>((finita) => {
+        attesa = setTimeout(finita, ATTESA_DELLA_LINGUA);
+    }),
+]).catch(() => undefined);
+clearTimeout(attesa);
 
 /**
  * Un esito com'è nella parte server della cornice (`NotificheDellaCornice`): un testo di lettere minuscole e `_`, da 1 a 40; ogni
@@ -30,23 +40,27 @@ await carica(linguaDellaPagina).catch(() => undefined);
 const inForma = (esito: unknown): string | undefined => (typeof esito === 'string' && /^[a-z_]{1,40}$/.test(esito) ? esito : undefined);
 
 /**
- * Le frasi di una lingua, se sono arrivate: altrimenti la chiede, e intanto dà quelle della lingua della pagina. Una lingua che
- * zr-core non ha è l'inglese.
+ * Le frasi di una lingua, se sono arrivate, con quella lingua: altrimenti la chiede, e intanto dà quelle della lingua della pagina
+ * con la lingua della pagina, perché date, ripiego e nome del prodotto della riga siano nella stessa lingua della frase (R7 della
+ * revisione della `v5.55.0`). Una lingua che zr-core non ha è l'inglese.
  */
-function frasi(lingua: string): Readonly<FrasiDelleNotifiche> {
+function frasi(lingua: string): readonly [Readonly<FrasiDelleNotifiche>, string] {
     const arrivate = pronte(lingua) ?? frasiPronte(lingua);
     if (arrivate !== undefined) {
-        return arrivate;
+        return [arrivate, lingua];
     }
     carica(lingua).catch(() => undefined);
+    const dellaPagina = pronte(linguaDellaPagina) ?? frasiPronte(linguaDellaPagina);
 
-    return pronte(linguaDellaPagina) ?? frasiPronte(linguaDellaPagina) ?? NESSUNA;
+    return dellaPagina === undefined ? [NESSUNA, lingua] : [dellaPagina, linguaDellaPagina];
 }
 
 /**
  * Chiede le frasi di una lingua, per una pagina che cambia lingua senza ricaricarsi (dalla `v5.55.0`): la promessa si compie
  * quando i titoli di quella lingua sono pronti, e allora la pagina si ridisegna. Se non arrivano si compie lo stesso, e i titoli
- * restano nella lingua della pagina; alla chiamata dopo si richiedono.
+ * restano nella lingua della pagina; alla chiamata dopo si richiedono, ma in Chrome un `import()` fallito resta fallito finché
+ * la pagina non si ricarica (R2). Serve anche a una pagina la cui lingua non è quella di `<html lang>`, e al rendering sul server,
+ * dove `<html lang>` non c'è: si attende prima di disegnare (R1 e R3).
  */
 export function caricaFrasiDellaLingua(lingua: string): Promise<void> {
     return carica(lingua).then(
@@ -62,7 +76,9 @@ export function caricaFrasiDellaLingua(lingua: string): Promise<void> {
  * l'esito della cosa (`esito`, quello di `dati.esito` di un Gate deciso), e allora il titolo dice com'è stata decisa.
  */
 export function titoloDellaNotifica(tipo: unknown, lingua: string, esito?: unknown): string {
-    return titoloConLeFrasi(frasi(lingua), tipo, lingua, inForma(esito));
+    const [queste, della] = frasi(lingua);
+
+    return titoloConLeFrasi(queste, tipo, della, inForma(esito));
 }
 
 /**
@@ -75,5 +91,7 @@ export function titoloDellaNotifica(tipo: unknown, lingua: string, esito?: unkno
  */
 export function rigaDellaNotifica(notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: unknown; esito?: unknown; dati?: unknown }, lingua: string): { titolo: string; sotto?: string } {
     // La notifica com'è nel backoffice ha l'esito in `dati`; quella della parte server della cornice, in `esito`.
-    return rigaConLeFrasi(frasi(lingua), { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito) }, lingua);
+    const [queste, della] = frasi(lingua);
+
+    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito) }, della);
 }

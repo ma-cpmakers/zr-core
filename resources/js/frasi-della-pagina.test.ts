@@ -78,12 +78,59 @@ describe('le frasi della lingua della pagina, e solo quelle, prima del primo dis
         expect(titoloDellaNotifica('com.zeiras.uat.sconosciuto', 'es')).not.toBe('');
     });
 
-    // T1.5 · deve fallire se: un modulo che le usa oggi non compila. Le firme sono quelle della v5.54.0.
-    it('le quattro funzioni hanno le firme di prima (T1.5)', async () => {
-        const frasi = await import('./frasi');
-        const titolo: (tipo: unknown, lingua: string, esito?: unknown) => string = frasi.titoloDellaNotifica;
-        const riga: (notifica: { tipo?: unknown }, lingua: string) => { titolo: string; sotto?: string } = frasi.rigaDellaNotifica;
+    // R7 della revisione della v5.55.0 · deve fallire se: mentre la lingua nuova si carica la frase è della lingua della pagina e la
+    // data è già nella lingua nuova («Nuova prenotazione, mié 4 dic…»).
+    it('mentre la lingua nuova si carica, la data nella frase è nella lingua della pagina, come la frase (R7)', async () => {
+        document.documentElement.lang = 'it';
+        const { caricaFrasiDellaLingua, rigaDellaNotifica } = await import('./frasi');
+        const notifica = { tipo: 'bookings.prenotazione.creata', quando: { il: '2026-12-02T10:00:00Z', fuso: 'Europe/Rome' } };
+        const inItaliano = rigaDellaNotifica(notifica, 'it').titolo;
 
-        expect([typeof titolo, typeof riga, typeof frasi.risorsaDellaNotifica, typeof frasi.destinazioneDellaNotifica]).toStrictEqual(['function', 'function', 'function', 'function']);
+        expect(inItaliano).toContain('mer');
+        expect(rigaDellaNotifica(notifica, 'es').titolo).toBe(inItaliano);
+        await caricaFrasiDellaLingua('es');
+        expect(rigaDellaNotifica(notifica, 'es').titolo).toContain('mié');
+    });
+
+    // R2 della revisione della v5.55.0 · deve fallire se: un pezzo della lingua che non risponde ferma il modulo, e la pagina.
+    it('un pezzo della lingua della pagina che non risponde non ferma il modulo: dopo 10 secondi le funzioni ci sono, coi titoli di ripiego (R2)', async () => {
+        document.documentElement.lang = 'es';
+        vi.doMock('../lingue/notifiche/es.json', () => new Promise(() => undefined));
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            let finito = false;
+            const modulo = import('./frasi').then((caricato) => {
+                finito = true;
+
+                return caricato;
+            });
+            // Il modulo si carica con letture vere (non coi timer finti): si aspetta, a giri veri del ciclo degli eventi, che arrivi
+            // all'`await` in cima e metta il suo timer; poi si fanno passare i 10 secondi.
+            const fino = Date.now() + 20_000;
+            while (vi.getTimerCount() === 0 && !finito && Date.now() < fino) {
+                await new Promise((giro) => setImmediate(giro));
+            }
+            await vi.advanceTimersByTimeAsync(10_000);
+            const { titoloDellaNotifica } = await modulo;
+
+            expect(titoloDellaNotifica(TIPO, 'es')).not.toBe('');
+            expect(titoloDellaNotifica(TIPO, 'es')).not.toContain(TIPO);
+        } finally {
+            vi.useRealTimers();
+        }
+    }, 30_000);
+
+    // T1.5 · deve fallire se: un modulo che le usa oggi non compila. Le firme sono quelle della v5.54.0, tutte intere: `tsc` le
+    // confronta nei due versi (R9 della revisione della v5.55.0); le altre due sono le funzioni stesse del pezzo della campanella.
+    it('le quattro funzioni hanno le firme di prima (T1.5)', async () => {
+        type Uguali<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+        type TitoloDellaV554 = (tipo: unknown, lingua: string, esito?: unknown) => string;
+        type RigaDellaV554 = (notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: unknown; esito?: unknown; dati?: unknown }, lingua: string) => { titolo: string; sotto?: string };
+        const frasi = await import('./frasi');
+        const campanella = await import('./campanella');
+        const stesseFirme: [Uguali<typeof frasi.titoloDellaNotifica, TitoloDellaV554>, Uguali<typeof frasi.rigaDellaNotifica, RigaDellaV554>] = [true, true];
+
+        expect(stesseFirme).toStrictEqual([true, true]);
+        expect([frasi.risorsaDellaNotifica, frasi.destinazioneDellaNotifica]).toStrictEqual([campanella.risorsaDellaNotifica, campanella.destinazioneDellaNotifica]);
     });
 });
