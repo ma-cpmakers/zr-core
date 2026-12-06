@@ -34,7 +34,7 @@ final class AssistentiDellaCornice
 
             if ($di[0] !== null && is_array($cache) && ($cache['di'] ?? null) === $di && is_string($cache['il'] ?? null)
                 && Segno::negliUltimi($cache['il'], self::SECONDI) && is_array($cache['data'] ?? null)) {
-                return new JsonResponse(['data' => $cache['data']]);
+                return new JsonResponse(['data' => $cache['data'], 'workspace' => $di[1]]);
             }
 
             $il = Segno::orologio();
@@ -60,7 +60,7 @@ final class AssistentiDellaCornice
                 session()->put(self::CACHE, ['di' => $di, 'il' => $il, 'data' => $data]);
             }
 
-            return new JsonResponse(['data' => $data]);
+            return new JsonResponse(['data' => $data, 'workspace' => $di[1]]);
         });
     }
 }

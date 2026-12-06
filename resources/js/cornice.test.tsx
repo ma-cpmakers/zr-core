@@ -22,6 +22,11 @@ import { aSchermo, chiediLaRicerca } from './servizi';
 import { Zeiras } from './zeiras';
 import * as componenti from './zeiras/componenti';
 
+// La sezione «Assistenti» (dalla v5.57.0, voce 4797) ha i suoi casi in assistenti-a-richiesta.test.tsx e assistenti-indirizzi.test.tsx.
+// Dalla revisione (R7) ogni cornice di un modulo richiede lo stato al montaggio, e la risposta di un caso arriverebbe nella `fetch`
+// finta del caso dopo: qui il pezzo non chiama la rotta.
+vi.mock('./assistenti', () => ({ sezioneDellAssistente: async () => null }));
+
 // Sprint 1 · T6 (voce #1255), riscritto nello sprint 2 · T4 (voce #1256). La `Cornice` resa in un DOM finto coi dati della parte
 // server (`Cornice::dati()`): il menu Moduli dal registro incrociato con lo stato dei prodotti nel workspace, il pulsante del
 // prodotto aperto, i testi della lingua dei dati, persona e workspace dove li mette il design system, e dove portano account e

@@ -250,7 +250,7 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  *
  * v5.57.0: 22.534, 264 in più (la misura + 20): la sezione «Assistenti» della barra (voce 4797, sì di zr-pm-70 06/12, entro i
  * 300 B), lo scheletro che ne tiene lo spazio, l'assistente di ogni modulo dal registro e la richiesta del pezzo degli
- * assistenti col suo foglio di stile. 22.514 misurati.
+ * assistenti col suo foglio di stile. 22.514 misurati, 22.520 coi rilievi della revisione.
  */
 const TETTO_DELL_INGRESSO = 22_534;
 /**

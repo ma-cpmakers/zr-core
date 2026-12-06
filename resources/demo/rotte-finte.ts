@@ -421,7 +421,7 @@ export function rotteFinte(slugDellaSessione: () => string | undefined, istante?
         if (percorso === '/cornice/assistenti' && ['attivo', 'spento', 'sospeso'].includes(statoDellAssistente ?? '')) {
             await new Promise((fatto) => setTimeout(fatto, 400));
 
-            return json({ data: [{ agente: 'zed', stato: statoDellAssistente }] });
+            return json({ data: [{ agente: 'zed', stato: statoDellAssistente }], workspace: slugDellaSessione() });
         }
         // Come la parte server dalla `v2.6.0` (`StessaPersona`, sprint 40 · T3): le quattro rotte guardano di chi è la richiesta
         // prima di ogni loro controllo. Lo dice l'intestazione `Persona` — l'email passata da `encodeURIComponent`: così la

@@ -618,7 +618,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         for (const stato of ['attivo', 'spento', 'sospeso']) {
             vi.resetModules();
             await rotte(false, `?assistente=${stato}`);
-            expect(await rispostaDi('/cornice/assistenti')).toEqual({ stato: 200, corpo: { data: [{ agente: 'zed', stato }] } });
+            expect(await rispostaDi('/cornice/assistenti')).toEqual({ stato: 200, corpo: { data: [{ agente: 'zed', stato }], workspace: 'uat-marketing' } });
         }
         for (const query of ['', '?assistente=acceso']) {
             vi.resetModules();

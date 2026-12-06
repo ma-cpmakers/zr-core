@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { moduli as assistentiDeiModuli } from '../registro/assistenti.json';
+import assistentiDeiModuli from '../registro/assistenti-dei-moduli.json';
 import type { AccountAction, AssistantId, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
 import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, registro, type IdDiProdotto } from './registro';
@@ -207,6 +207,8 @@ export interface CorniceProps {
 
 /** La Dashboard: il registro la porta sempre, per prima. */
 const dashboard = registro.find((voce) => voce.id === 'home')!;
+/** Gli assistenti che in questa pagina hanno avuto una sezione, per workspace («zed uat-ws»): solo lì lo scheletro ne tiene lo spazio. */
+const conSezione = new Set<string>();
 
 /** Le pagine di account, azienda e notifiche: stanno su app.zeiras.com, l'indirizzo della Dashboard. */
 export const pagineDiApp: Record<Exclude<AccountAction, 'logout'> | 'notifiche', string> = {
@@ -554,12 +556,17 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const [sezione, setSezione] = useState<{ di: string; nodo: ReactNode }>();
     useLayoutEffect(() => {
         let vale = !!diChi;
-        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga)).catch(() => null).then((nodo) => vale && setSezione({ di: diChi, nodo }));
+        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga)).catch(() => null).then((nodo) => {
+            conSezione[nodo ? 'add' : 'delete'](`${agente} ${dati.workspace.slug}`);
+            vale && setSezione({ di: diChi, nodo });
+        });
 
         return () => void (vale = false);
     }, [diChi]);
     // Lo scheletro è un gruppo vuoto, alto quanto il titolo e una riga (resources/css/rimedi.css): niente voci né testi da contare.
-    const assistenti = !agente ? undefined : sezione && sezione.di === diChi ? sezione.nodo || undefined : <div className="zr-nav-group is-assistants" aria-hidden="true" />;
+    // Solo se l'ultima risposta di questa pagina, per lo stesso assistente e lo stesso workspace, era una sezione (R2 della
+    // revisione): dove non c'è niente da mostrare la barra non si accorcia a ogni pagina.
+    const assistenti = !agente ? undefined : sezione && sezione.di === diChi ? sezione.nodo || undefined : conSezione.has(`${agente} ${dati.workspace.slug}`) ? <div className="zr-nav-group is-assistants" aria-hidden="true" /> : undefined;
     const prodotti = {
         group: t.products,
         products: true,

@@ -39,7 +39,7 @@ it('GET /cornice/assistenti legge assistenti.attivazioni.elenca col gettone del 
         ['agente' => 'zed', 'stato' => 'attivo'],
         ['agente' => 'ivy', 'stato' => 'spento'],
         ['agente' => 'kai', 'stato' => 'sospeso'],
-    ]])->getContent();
+    ], 'workspace' => 'uat-marketing'])->getContent();
     expect($corpo)->not->toContain('segno-');
     Http::assertSentCount(1);
 });
@@ -53,17 +53,18 @@ it('una seconda richiesta entro 60 secondi, della stessa persona e nello stesso 
         return Http::response(['data' => [attivazione('zed', $volte === 1 ? 'spento' : 'attivo')], 'successivo' => null]);
     });
 
-    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'spento']]]);
+    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'spento']], 'workspace' => 'uat-marketing']);
     $this->travel(59)->seconds();
-    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'spento']]]);
+    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'spento']], 'workspace' => 'uat-marketing']);
     expect($volte)->toBe(1);
 
     $this->travel(2)->seconds();
-    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']]]);
+    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']], 'workspace' => 'uat-marketing']);
     expect($volte)->toBe(2);
 
     sessioneAMano(['id' => 'uat-ws-2', 'nome' => 'UAT Vendite', 'slug' => 'uat-vendite']);
-    assistenti()->assertOk();
+    // La risposta dice di quale workspace è (R1 della revisione della v5.57.0): il browser scarta quella di un altro.
+    assistenti()->assertOk()->assertJsonPath('workspace', 'uat-vendite');
     expect($volte)->toBe(3);
 });
 
@@ -88,7 +89,7 @@ it('una risposta del backoffice che non è una lista di /v1 è un guasto: 503 `b
     });
 
     assistenti()->assertStatus(503)->assertJsonPath('errore', 'backoffice_non_risponde');
-    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']]]);
+    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']], 'workspace' => 'uat-marketing']);
 })->with([
     'senza data' => [['successivo' => null]],
     'data un oggetto' => [['data' => ['agente' => 'zed', 'stato' => 'attivo']]],
