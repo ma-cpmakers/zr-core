@@ -150,8 +150,9 @@ export function leggi(bundle) {
 // Dalla `v5.34.0` (voce #4562, Decisione 30799 di zr-pm-a6) anche otto componenti che un modulo usa solo in alcune pagine: il CSS
 // del primo carico scende di circa 5 KB con gzip. I loro blocchi si dividono regola per regola (`REGOLA_PER_REGOLA`): sotto i loro
 // commenti il bundle ha anche regole d'altri. Quelli di prima restano interi, com'erano: i blocchi degli assistenti nominano più
-// componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione.
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu'];
+// componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione;
+// dalla `v5.49.0` il ColumnsMenu (voce #4800) e dalla `v5.51.0` lo ShareDialog (voce #4613).
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'ShareDialog'];
 export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
@@ -249,9 +250,11 @@ export function dividiIlCss(css) {
     // FilterBar e della DataTable, sotto RichTextField il Calendar a 720 px, sotto AgendaGrid il RadioGroup per chi chiede meno
     // movimento). Una regola — una riga, o un `@media` su più righe — è del componente del commento se nomina una classe coi suoi
     // prefissi (quelli della prima regola sotto il commento: `zr-reorder`, `zr-input` e `zr-datefield`…); se no è di un altro
-    // componente a parte di cui nomina i prefissi, e va nel suo CSS; se no, se tutti i suoi prefissi li usano anche regole fuori
-    // dai componenti a parte, resta in zeiras.css, al suo posto; se no resta nel componente del commento, come prima. Una regola
-    // senza classi (`@keyframes`) resta nel componente del commento.
+    // componente a parte di cui nomina i prefissi, e va nel suo CSS; se no resta in zeiras.css, al suo posto. Fino alla `v5.50.0`
+    // restava in zeiras.css solo se tutti i suoi prefissi li usavano anche regole fuori dai componenti a parte, e se no andava nel
+    // componente del commento: dal lotto 0561 (voce #4613) sotto il commento dello ShareDialog c'è `.zr-kbd`, che il `Menu` usa e
+    // che nessun'altra regola nomina, e il `Menu` avrebbe importato il CSS dello ShareDialog. In zeiras.css una regola c'è sempre.
+    // Una regola senza classi (`@keyframes`) resta nel componente del commento.
     const prefissiDi = (testo) => new Set(classiIn([testo]).map((classe) => /^zr-[a-z]+/.exec(classe)?.[0]).filter(Boolean));
     const prefissi = Object.fromEntries(STILI_A_PARTE.map((nome) => {
         const [inizio, fine] = regioni[nome];
@@ -259,9 +262,8 @@ export function dividiIlCss(css) {
 
         return [nome, prefissiDi(prima ?? '')];
     }));
-    // I prefissi delle righe che non stanno sotto il commento di nessun componente a parte: una regola fatta solo di quelli è d'altri.
+    // Le righe sotto il commento di un componente a parte, e quelle fuori con le loro classi.
     const dentro = new Set(STILI_A_PARTE.flatMap((nome) => Array.from({ length: regioni[nome][1] - regioni[nome][0] }, (_vuoto, passo) => regioni[nome][0] + passo)));
-    const diFuori = prefissiDi(righe.filter((_riga, indice) => !dentro.has(indice)).join('\n'));
     const fuori = righe.flatMap((riga, indice) => (dentro.has(indice) ? [] : [[indice, new Set(classiIn([riga]))]]));
     for (const nome of STILI_A_PARTE) {
         const [inizio, fine] = regioni[nome];
@@ -291,7 +293,7 @@ export function dividiIlCss(css) {
             const di = suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
                 ? nome
                 : STILI_A_PARTE.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
-                    ?? ([...suoi].every((prefisso) => diFuori.has(prefisso)) ? undefined : nome);
+                    ?? undefined;
             if (di !== undefined) for (let questa = indice; questa <= ultima; questa += 1) indici[di].push(questa);
             indice = ultima + 1;
         }

@@ -22,6 +22,7 @@ import { Toast } from './Toast';
 import { Dialog } from './Dialog';
 import { SHARE_TEXTS } from './SHARE_TEXTS';
 import { copyText } from './interni/copyText';
+import '../../css/zeiras/ShareDialog.css';
 
   function ShareDialog(p) {
     var id = useId('shr'), C = useLabels(), L = useCompLabels(SHARE_TEXTS, p.labels, 'ShareDialog');
