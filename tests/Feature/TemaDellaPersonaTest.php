@@ -97,7 +97,8 @@ it('dalla cache della cornice la pagina dopo ha lo stesso tema, senza rileggere 
 
 it('una cache scritta da una versione senza tema non vale: la pagina dopo rilegge io.mostra e ha il tema (#4820 T1.3)', function () {
     sessioneAMano(marketing());
-    backofficeDiChiHaAccettato(['/v1/io' => ioMostraColTema('scuro')]);
+    // I workspace in una pagina sola, che risponde a ogni lettura: qui le letture sono due.
+    backofficeDiChiHaAccettato(['/v1/io' => ioMostraColTema('scuro'), '/v1/io/workspace' => ['data' => [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-b']], 'successivo' => null]]);
 
     Cornice::dati();
     $cache = session('zr-core.cache-della-cornice');
