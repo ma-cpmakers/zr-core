@@ -92,9 +92,9 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
  * nome corto e le altre colonne restano come prima. Sotto i 720 px il bundle lo dà già a ogni cella. */
 .zr-table .zr-td-first { overflow-wrap: anywhere; }
 /* R16 (voce #4797, sì di zr-pm-70 06/12): lo scheletro della sezione «Assistenti», che la cornice mette finché il pezzo degli
- * assistenti non risponde, è un gruppo vuoto alto quanto la sezione con un assistente: il titolo (la sua riga e il suo margine), i 2 px
+ * assistenti non risponde, è un gruppo vuoto alto quanto la sezione con un assistente: il titolo (la sua riga e il suo margine), i 2 px del gap
  * fra titolo e riga della .zr-nav-group e la riga da 44 px. Lo mette solo dove l'ultima risposta della pagina era una sezione. La barra non salta quando la sezione arriva. */
-.zr-nav-group.is-assistants:empty { min-height: calc(var(--space-4) + var(--space-1) + 2px + 44px); }
+.zr-nav-group.is-assistants:empty { min-height: calc(var(--space-4) + var(--space-1) + 46px); }
 /* R17 (voce #4797, R6 della revisione): la riga di un assistente senza link (attivo, finché il registro non ha l'indirizzo della
  * sua scheda; o spento, dove il link è solo «Attiva») non ha lo sfondo né la mano al passaggio, che promettono un clic. */
 .zr-asst:not(:has(a.zr-asst-label)) { cursor: default; }
