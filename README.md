@@ -446,7 +446,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 62,6 KB | 21,7 KB | 86,5 KB | 20,2 KB |
 | la cornice e due componenti per nome | 73,6 KB | 25,0 KB | 86,6 KB | 20,2 KB |
-| la stessa cornice, dall'ingresso di sempre | 367,2 KB | 118,0 KB | 86,1 KB | 20,0 KB |
+| la stessa cornice, dall'ingresso di sempre | 382,3 KB | 123,3 KB | 86,1 KB | 20,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -569,7 +569,8 @@ la `DataTable` nella lingua della pagina, coi suoi testi inglese e spagnolo nei 
 design system attorno alla pagina (#4735, richiesta 398); i file dell'inglese e dello spagnolo salgono a 1.213 e 1.364 byte,
 la misura più 20. Dalla `v5.49.0` salgono a 1.278 e 1.436 byte, la misura più 20: i testi del selettore «Colonne» della
 `DataTable` (#4800, richiesta 421). Dalla `v5.54.0` a 1.307 e 1.465, la misura più 20: il nome della casella dell'unica
-colonna visibile (#4816, richiesta 423).
+colonna visibile (#4816, richiesta 423). Dalla `v5.56.0` a 1.604 e 1.803, la misura più 20: i testi del `TreeTable` (#4614,
+richiesta 390).
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.108 byte la campanella (2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -626,7 +627,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 178,2 KB | 29,4 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 183,9 KB | 30,1 KB | 5,7 KB | 2,0 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 130,3 KB | 22,1 KB | 5,7 KB | 2,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -866,6 +867,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.53.0` | la barra del modulo Home (voce #4832, zr-home #4808 B, zr-pm-70 06/12): `product: 'home'` accettato dal layout e da `useCornice` («Moduli › Home», il testo `home` nelle tre lingue), la prop `settings: { label, href }` al posto di «Impostazioni»; nella cornice ridotta e per l'ospite `'home'` vale come nessun prodotto; +26 B d'ingresso (22.250 misurati, tetto 22.270); minore: si aggiunge, non rompe |
 | `v5.54.0` | dal design system `ds-1796578572-ec94` (lotto 0562, voci #4816 #4817 #4819; richieste 423-425): nel selettore «Colonne» della `DataTable` la casella dell'unica colonna visibile, che non si può togliere, dice perché è spenta («Azienda, l'unica visibile», il testo `colOnlyName` in italiano, inglese e spagnolo; 423); sotto i 720 px la riga «Seleziona tutti» è alta al più 36 px e al tocco la sua casella si prende su 44×44 (424); le regole di `SavedViewsMenu` stanno in un blocco loro del bundle ed escono da `zeiras.css`: il suo CSS è un file suo, `resources/css/zeiras/SavedViewsMenu.css`, che il suo modulo importa, come quelli di `ShareDialog` e `ColumnsMenu` (425). `zeiras.css` minificato resta dov'è (121.294 → 121.330 B, +3 con gzip: le righe della 424 al posto di quelle di `SavedViewsMenu`); i file dell'inglese e dello spagnolo salgono a 1.307 e 1.465 byte di tetto, la misura più 20; l'ingresso della cornice resta sotto il suo tetto. Nessuna prop cambiata, niente da fare per chi aggiorna. |
 | `v5.55.0` | le frasi delle notifiche di `…/resources/js/frasi` nella sola lingua della pagina (#4833, zr-pm-70 06/12): ogni lingua è un pezzo a richiesta, e quello di `<html lang>` arriva prima del primo disegno; l'ingresso scende da 10.932 a 6.691 byte con gzip, più il pezzo della lingua (circa 2,4 KB): il primo disegno scende di circa 1,8 KB. Nuova `caricaFrasiDellaLingua(lingua)` per una pagina che cambia lingua senza ricaricarsi, o la cui lingua non è quella di `<html lang>`, e per il rendering sul server: si attende prima di disegnare. Le firme delle quattro funzioni restano: i moduli che si caricano le frasi da sé (zr-home, Preferenze e Disiscrizione) possono tornare a queste |
+| `v5.56.0` | dal design system `ds-1796591285-101c` (lotto 0563, voce #4614, richiesta 390, Decisione 31497): il `TreeTable`, la tabella ad albero (`role="treegrid"`, rientri, rami che si aprono e si chiudono, celle che si scrivono con `onEdit`, righe che si spostano con `onMove`, col pulsante «Sposta» o Alt+Maiusc+frecce); i dati li tiene la pagina. Il suo CSS sta in un file suo, `resources/css/zeiras/TreeTable.css`, e arriva col modulo: il CSS del primo carico non cambia. I suoi testi: l'italiano dal design system, inglese e spagnolo nel file della lingua della cornice, sotto `TreeTable`, e la pagina dentro la cornice li ha col `LabelsProvider`, come la `DataTable`; i file di inglese e spagnolo salgono a 1.604 e 1.803 byte con gzip, la misura più 20. Il tetto dell'ingresso non cambia. Niente da fare per chi aggiorna: chi usa il `TreeTable` lo importa per nome |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

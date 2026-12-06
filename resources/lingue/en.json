@@ -100,5 +100,26 @@
         "colUp": "Move up: {col}",
         "colDown": "Move down: {col}",
         "colMoved": "{col}: position {n} of {total}"
+    },
+    "TreeTable": {
+        "expand": "Expand {name}",
+        "collapse": "Collapse {name}",
+        "handle": "Move {name}",
+        "up": "Move up",
+        "down": "Move down",
+        "indent": "Indent",
+        "outdent": "Outdent",
+        "moved": "{name}: level {level}, position {n} of {total}",
+        "cantMove": "It can't be moved here.",
+        "isFirst": "It's already the first.",
+        "isLast": "It's already the last.",
+        "noPrev": "There's no row above to indent under.",
+        "isTop": "It's already at the top level.",
+        "tooDeep": "You can't go deeper than level {max} here.",
+        "inClosed": " It's in the collapsed branch {name}.",
+        "moveCol": "Move",
+        "empty": "No rows.",
+        "hint": "Up and down arrows move between rows, right and left expand and collapse branches, Enter edits the cell.",
+        "hintMove": " Alt+Shift+arrows moves the row."
     }
 }

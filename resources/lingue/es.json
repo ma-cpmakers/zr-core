@@ -100,5 +100,26 @@
         "colUp": "Subir: {col}",
         "colDown": "Bajar: {col}",
         "colMoved": "{col}: posición {n} de {total}"
+    },
+    "TreeTable": {
+        "expand": "Abrir la rama {name}",
+        "collapse": "Cerrar la rama {name}",
+        "handle": "Mover {name}",
+        "up": "Subir",
+        "down": "Bajar",
+        "indent": "Aplicar sangría",
+        "outdent": "Quitar sangría",
+        "moved": "{name}: nivel {level}, posición {n} de {total}",
+        "cantMove": "No se puede mover aquí.",
+        "isFirst": "Ya es la primera.",
+        "isLast": "Ya es la última.",
+        "noPrev": "No hay ninguna fila encima bajo la que sangrarla.",
+        "isTop": "Ya está en el primer nivel.",
+        "tooDeep": "Aquí no se pasa del nivel {max}.",
+        "inClosed": " Está en la rama cerrada {name}.",
+        "moveCol": "Mover",
+        "empty": "No hay filas.",
+        "hint": "Flechas arriba y abajo para moverse entre las filas, derecha e izquierda para abrir y cerrar las ramas, Intro para escribir en la celda.",
+        "hintMove": " Alt+Mayús+flechas mueve la fila."
     }
 }
