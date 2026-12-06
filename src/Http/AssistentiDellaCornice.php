@@ -3,6 +3,8 @@
 namespace Zeiras\Core\Http;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 use Zeiras\Auth\Api;
 use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
@@ -43,6 +45,15 @@ final class AssistentiDellaCornice
                 $elenco = Api::workspace()->get('/v1/assistenti/attivazioni')['data'] ?? null;
             } catch (ErroreApi $errore) {
                 return Accettazione::rispostaA($errore, StessaPersona::chiRisponde());
+            } catch (BackofficeNonRisponde $errore) {
+                throw $errore;
+            } catch (Throwable $errore) {
+                // Mai un 500 a un modulo (zr-pm-70, 06/12): una lettura che fallisce per un altro motivo — il backoffice finto di
+                // zr-auth che non conosce il metodo, per esempio — è un elenco vuoto, la sezione non compare, e l'errore va nel log.
+                // Non resta nella sessione: la pagina dopo richiede.
+                Log::warning(sprintf('zr-core, GET /cornice/assistenti: la lettura degli assistenti non è riuscita (%s): elenco vuoto', get_debug_type($errore)));
+
+                return new JsonResponse(['data' => [], 'workspace' => $di[1]]);
             }
 
             if (! is_array($elenco) || ! array_is_list($elenco)) {

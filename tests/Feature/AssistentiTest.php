@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Zeiras\Auth\Testing\Gettone;
 
@@ -94,3 +95,21 @@ it('una risposta del backoffice che non è una lista di /v1 è un guasto: 503 `b
     'senza data' => [['successivo' => null]],
     'data un oggetto' => [['data' => ['agente' => 'zed', 'stato' => 'attivo']]],
 ]);
+
+it('una lettura che fallisce per un altro motivo (il backoffice finto di zr-auth che non conosce il metodo) non è mai un 500: elenco vuoto col workspace, una riga nel log, e non resta nella sessione (#4797, zr-pm-70 06/12)', function () {
+    sessioneAMano(WORKSPACE_DEGLI_ASSISTENTI);
+    Log::spy();
+    $volte = 0;
+    Http::fake(function () use (&$volte) {
+        if (++$volte === 1) {
+            throw new LogicException('RichiestaSconosciuta: assistenti.attivazioni.elenca');
+        }
+
+        return Http::response(['data' => [attivazione('zed', 'attivo')], 'successivo' => null]);
+    });
+
+    assistenti()->assertOk()->assertExactJson(['data' => [], 'workspace' => 'uat-marketing']);
+    Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $riga): bool => str_contains($riga, 'GET /cornice/assistenti') && str_contains($riga, 'LogicException'));
+    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']], 'workspace' => 'uat-marketing']);
+    expect($volte)->toBe(2);
+});
