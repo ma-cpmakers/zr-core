@@ -2659,6 +2659,12 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   senza, «Crea» nella lingua), le azioni in topbar (`actions`), l'area senza margine (`flush`) e, dalla `v5.53.0`, il
   modulo aperto (`product`) e la voce delle impostazioni (`settings`). Ciò che dà vince sulle
   props del layout finché la pagina è montata, e sparisce quando se ne va.
+  Nessuna voce attiva si dice con `null`, dal layout (`active={null}`) o dalla pagina (`useCornice({ active: null })`): `null` è un
+  valore, e quello della pagina vince anche su una voce data dal layout; ciò che la pagina non dà, o dà `undefined`, resta
+  del layout. Le funzioni possono essere nuove a ogni render. Una chiamata sola per pagina, nella pagina o nel suo
+  involucro, non in tutti e due: due chiamate non si sommano (ognuna sostituisce tutto ciò che ha dato l'altra, e quando
+  una si smonta sparisce anche quello dell'altra). Il tipo di ciò che accetta è `CorniceDellaPagina`. Dove la cornice non
+  c'è (senza dati, o fuori dal layout) non fa niente.
 - **Il modulo Home** (dalla `v5.53.0`, voce #4832): anche il modulo aperto (`product`) e la voce delle impostazioni
   (`settings`) si danno dal layout o con `useCornice`. Con `product: 'home'` il selettore della barra dice «Moduli › Home» e
   sotto ci sono le voci di `nav` della pagina; nel menu Moduli Home c'è una volta sola, aperta. Senza `product` (la
@@ -2667,12 +2673,6 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   `useCornice({ product: 'home', nav, settings: { label: 'Impostazioni Home', href: '/w/acme/impostazioni/generali' } })`;
   senza, la voce porta a `/impostazioni/preferenze` di app.zeiras.com. Il blocco degli assistenti resta della cornice:
   la pagina non lo mette in `nav`.
-  Nessuna voce attiva si dice con `null`, dal layout (`active={null}`) o dalla pagina (`useCornice({ active: null })`): `null` è un
-  valore, e quello della pagina vince anche su una voce data dal layout; ciò che la pagina non dà, o dà `undefined`, resta
-  del layout. Le funzioni possono essere nuove a ogni render. Una chiamata sola per pagina, nella pagina o nel suo
-  involucro, non in tutti e due: due chiamate non si sommano (ognuna sostituisce tutto ciò che ha dato l'altra, e quando
-  una si smonta sparisce anche quello dell'altra). Il tipo di ciò che accetta è `CorniceDellaPagina`. Dove la cornice non
-  c'è (senza dati, o fuori dal layout) non fa niente.
 - **Ciò che dà la pagina** arriva alla cornice subito dopo il suo montaggio, prima che il browser disegni: un effetto di
   montaggio della pagina trova l'area ancora com'era (col margine, anche se la pagina dà `flush`), e chi la misura lo fa
   con un `ResizeObserver`. Con l'SSR di Inertia gli effetti non girano: l'HTML del server esce senza ciò che dà
