@@ -335,6 +335,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
             '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
             '.zr-table .zr-td-first { overflow-wrap: anywhere; }',
+            '.zr-nav-group.is-assistants:empty { min-height: calc(16px + var(--space-1) + 44px); }',
         ].join(' '));
     });
 

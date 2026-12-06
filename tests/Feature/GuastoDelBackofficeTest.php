@@ -16,7 +16,7 @@ use Zeiras\Core\Http\GuastoDelBackoffice;
 /** Il workspace della sessione per le rotte del membro; quelle del cliente entrano senza. */
 const WORKSPACE_DEL_GUASTO = ['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat-marketing'];
 
-/** Le sette rotte JSON della cornice che chiamano il backoffice: la richiesta e se la sessione ha un workspace. */
+/** Le otto rotte JSON della cornice che chiamano il backoffice: la richiesta e se la sessione ha un workspace. */
 function rotteColBackoffice(): array
 {
     return [
@@ -27,6 +27,7 @@ function rotteColBackoffice(): array
         'POST /cornice/notifiche/letture' => ['POST /cornice/notifiche/letture', true],
         'POST /cornice/cliente/notifiche/letture' => ['POST /cornice/cliente/notifiche/letture', false],
         'POST /cornice/ricerca' => ['POST /cornice/ricerca', true],
+        'GET /cornice/assistenti' => ['GET /cornice/assistenti', true],
     ];
 }
 
@@ -43,6 +44,7 @@ function chiediColGuasto(string $rotta, bool $conWorkspace): TestResponse
         'POST /cornice/notifiche/letture' => test()->postJson('cornice/notifiche/letture', lettureFinoA('2026-10-08T10:00:00.000Z')),
         'POST /cornice/cliente/notifiche/letture' => test()->postJson('cornice/cliente/notifiche/letture', ['fino_a' => '2026-10-08T10:00:00.000Z']),
         'POST /cornice/ricerca' => test()->postJson('cornice/ricerca', ['q' => 'UAT']),
+        'GET /cornice/assistenti' => test()->getJson('cornice/assistenti'),
     });
 }
 
@@ -70,7 +72,7 @@ function unAvvisoPer(string $rotta): void
     Log::shouldNotHaveReceived('error');
 }
 
-it('col backoffice che non risponde ognuna delle sette rotte JSON della cornice risponde 503 `backoffice_non_risponde`, senza dati e senza istanti, l\'eccezione non arriva al gestore del frontend e il log ha una riga `warning` con la rotta e il tipo, senza il messaggio (#4456 · T1.1, T1.4)', function (string $rotta, bool $conWorkspace, Closure $guasto) {
+it('col backoffice che non risponde ognuna delle otto rotte JSON della cornice risponde 503 `backoffice_non_risponde`, senza dati e senza istanti, l\'eccezione non arriva al gestore del frontend e il log ha una riga `warning` con la rotta e il tipo, senza il messaggio (#4456 · T1.1, T1.4)', function (string $rotta, bool $conWorkspace, Closure $guasto) {
     Exceptions::fake();
     Log::spy();
     Http::fake(['*' => $guasto()]);

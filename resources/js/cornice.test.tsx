@@ -7658,7 +7658,8 @@ describe('chi non ha accettato i documenti legali', () => {
         // Di nuovo in A, coi dati di prima.
         await mostra(laPagina(diPrima(diSempre)));
         expect(diSempreInPagina()).toStrictEqual([true, '7', null]);
-        expect(fetchFinto).toHaveBeenCalledTimes(1);
+        // La chiamata degli assistenti del modulo (dalla v5.57.0, voce 4797) non conta: qui conta la rotta del segnale.
+        expect((fetchFinto.mock.calls as unknown[][]).filter(([indirizzo]) => indirizzo !== '/cornice/assistenti')).toHaveLength(1);
     });
 
     // T5.8 (A8), l'avviso per il lettore di schermo. Ciò che la cornice ha detto nel suo `role="status"` nascosto — il numero
