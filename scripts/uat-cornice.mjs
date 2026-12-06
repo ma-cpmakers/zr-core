@@ -3608,7 +3608,9 @@ async function ilCliente(page, larghezza) {
  * prova «UAT azione») a 320 px col testo al 200% non stanno nella barra e vanno in cima al cassetto. AZ.1 l'azione è nel
  * cassetto, non nella barra, e la pagina non scorre di lato, con campanella e profilo dentro la finestra; AZ.2 aperto il cassetto,
  * un clic sull'azione fa ciò che fa (il segno nella pagina) e chiude il cassetto; AZ.3 a 390 px col testo al 100% l'azione è
- * nella barra, come prima.
+ * nella barra, come prima. Dalla v5.53.1 (#4806) i tre si provano solo dove l'azione c'è: la pagina si apre prima a 390 px col
+ * testo al 100%, e se lì la barra non ha «UAT azione» (la pagina del percorso non chiama `useCornice` con `actions`) AZ.1-AZ.3
+ * sono ➖, non ❌; dove c'è restano provati come prima.
  */
 async function azioniNelCassetto(page, apri) {
     const dove = () => page.evaluate(() => {
@@ -3622,6 +3624,18 @@ async function azioniNelCassetto(page, apri) {
             profilo: dentro('.zr-shell .zr-avatar-btn'),
         };
     });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await apri(indirizzo);
+    await page.waitForSelector('.zr-shell', { timeout: 15000 });
+    await pausa(800);
+    const a390 = await dove();
+    if (a390.dove === 'assente') {
+        const perche = 'la pagina non ha l\'azione del modulo «UAT azione» (a 390 px col testo al 100% la barra non la porta)';
+        scrivi('➖', 'AZ.1', 'a 320 px col testo al 200% l\'azione del modulo sta nel cassetto (#4095, richiesta 283)', perche);
+        scrivi('➖', 'AZ.2', 'a 320 px col testo al 200%, dal cassetto aperto, il clic sull\'azione fa ciò che fa (#4095, richiesta 283)', perche);
+        scrivi('➖', 'AZ.3', 'a 390 px col testo al 100% l\'azione del modulo sta nella barra, come prima (#4095)', perche);
+        return;
+    }
     await page.setViewportSize({ width: 320, height: 800 });
     await apri(indirizzo);
     await page.waitForSelector('.zr-shell', { timeout: 15000 });
@@ -3653,7 +3667,6 @@ async function azioniNelCassetto(page, apri) {
     await apri(indirizzo);
     await page.waitForSelector('.zr-shell', { timeout: 15000 });
     await pausa(800);
-    const a390 = await dove();
     scrivi(a390.dove === 'barra' ? '✅' : '❌', 'AZ.3', 'a 390 px col testo al 100% l\'azione del modulo sta nella barra, come prima (#4095)', `azione: ${a390.dove}`);
 }
 
