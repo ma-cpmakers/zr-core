@@ -36,7 +36,7 @@ const generato = moduli.get(FILE_DEL_MODULO)!;
 const RITOCCATO = `${generato}// ritoccato a mano\n`;
 const generatoAParte = moduli.get(FILE_A_PARTE)!;
 const cssGenerati = CSS_GENERATI.map((percorso) => readFileSync(delRepo(percorso), 'utf8'));
-// Dalla `v5.34.0` (voce #4562) sedici: zeiras.css, bundle.css e i quattordici dei componenti a parte.
+// Dalla `v5.34.0` (voce #4562) sedici, dalla `v5.49.0` diciotto: zeiras.css, bundle.css e i sedici dei componenti a parte.
 const scrittiTutti = /^scritti (\d+) moduli in resources\/js\/zeiras \(\d+ nomi esportati da componenti\.js\) e 18 CSS\n$/;
 
 /** Lancia il comando nella copia, da una cartella che non è la sua: uscita, ciò che scrive e ciò che dice. */

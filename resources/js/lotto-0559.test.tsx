@@ -56,15 +56,31 @@ const apri = () => act(() => pulsante().click());
 
 describe('richiesta 421: ColumnsMenu e visibleColumns della DataTable (voce 4800)', () => {
     it('T1.1: una colonna obbligatoria è spuntata e spenta, si sente «Nome, obbligatoria», e si vede anche se la pagina la omette', () => {
-        act(() => radice.render(<Pagina log={[]} iniziali={['citta']} />));
+        const log: string[][] = [];
+        act(() => radice.render(<Pagina log={log} iniziali={['citta']} />));
         apri();
         expect(pannello().hidden).toBe(false);
         expect(casella('nome').checked).toBe(true);
         expect(casella('nome').getAttribute('aria-disabled')).toBe('true');
+        // aria-disabled e non disabled: la casella resta nel giro del Tab (R3 della revisione).
+        expect(casella('nome').hasAttribute('disabled')).toBe(false);
         expect(casella('nome').getAttribute('aria-label')).toBe('Nome, obbligatoria');
         expect(intestazioni()).toStrictEqual(['Nome', 'Città']);
         act(() => casella('nome').click());
+        // Il clic sulla casella obbligatoria non chiede niente alla pagina (R1 della revisione: la DataTable la rimetterebbe da sé).
+        expect(log).toStrictEqual([]);
         expect(intestazioni()).toContain('Nome');
+    });
+
+    it('T1.2: anche «Sposta» non cambia l\'ordine finché la pagina non ridà le chiavi (R2 della revisione)', () => {
+        const log: string[][] = [];
+        act(() => radice.render(<Pagina log={log} ridà={false} />));
+        apri();
+        act(() => sposta('email', 'down').click());
+        expect(log).toStrictEqual([['nome', 'citta', 'email']]);
+        expect(intestazioni()).toStrictEqual(['Nome', 'Email', 'Città']);
+        expect([...pannello().querySelectorAll('[data-col]')].map((li) => li.getAttribute('data-col'))).toStrictEqual(['nome', 'email', 'citta']);
+        expect(vivo()).toBe('');
     });
 
     it('T1.2: lo stato lo tiene la pagina: onChange dà le chiavi nuove, niente cambia finché la pagina non le ridà, niente si salva', () => {
@@ -93,7 +109,10 @@ describe('richiesta 421: ColumnsMenu e visibleColumns della DataTable (voce 4800
         expect(log).toStrictEqual([['nome', 'citta', 'email']]);
         expect(intestazioni()).toStrictEqual(['Nome', 'Città', 'Email']);
         expect(vivo()).toBe('Email: posizione 3 di 3');
+        // In fondo il fuoco passa a «Sposta su» della stessa colonna (R3 della revisione).
+        expect(document.activeElement).toBe(sposta('email', 'up'));
         expect(sposta('nome', 'up').getAttribute('aria-disabled')).toBe('true');
+        expect(sposta('nome', 'up').hasAttribute('disabled')).toBe(false);
         casella('email').focus();
         act(() => { casella('email').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
         expect(pannello().hidden).toBe(true);
