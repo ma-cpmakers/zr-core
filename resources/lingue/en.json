@@ -91,6 +91,12 @@
         "ascending": "{col}, ascending",
         "descending": "{col}, descending",
         "more": "Show more",
-        "openRow": "Press Enter to open"
+        "openRow": "Press Enter to open",
+        "columns": "Columns",
+        "colRequired": "required",
+        "colRequiredName": "{col}, required",
+        "colUp": "Move up: {col}",
+        "colDown": "Move down: {col}",
+        "colMoved": "{col}: position {n} of {total}"
     }
 }

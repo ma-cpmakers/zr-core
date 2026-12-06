@@ -85,6 +85,7 @@ export { Skeleton } from './Skeleton';
 export { PageHeader } from './PageHeader';
 export { DATATABLE_LABELS } from './DATATABLE_LABELS';
 export { DataTable } from './DataTable';
+export { ColumnsMenu } from './ColumnsMenu';
 export { FilterBar } from './FilterBar';
 export { REORDER_LABELS } from './REORDER_LABELS';
 export { ReorderList } from './ReorderList';

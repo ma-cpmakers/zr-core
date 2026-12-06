@@ -899,6 +899,21 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-reorder-item.is-dragging .zr-reorder-handle { cursor: grabbing; color: var(--ink); }
 @media (pointer: coarse) { .zr-reorder-handle { width: 44px; height: 44px; } .zr-reorder-moves { gap: var(--space-3); } } /* le aree di tocco dei due pulsanti non si sovrappongono (revisione 1, R6) */
 @media (prefers-reduced-motion: reduce) { .zr-reorder.is-dragging .zr-reorder-item { transition: none; } }
+/* ColumnsMenu, «Colonne» (richiesta 421): il pannello sotto il pulsante, allineato a destra; lo script lo sposta quanto serve per stare nella finestra */
+.zr-colmenu { position: relative; display: inline-flex; }
+.zr-colmenu-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.zr-colmenu-pop { position: absolute; z-index: var(--z-dropdown); top: 100%; right: 0; margin: var(--space-1) 0; box-sizing: border-box; width: max-content; min-width: min(16rem, calc(100vw - 2 * var(--space-2))); max-width: calc(100vw - 2 * var(--space-2)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); }
+.zr-colmenu-pop[hidden] { display: none; }
+.zr-colmenu-list { list-style: none; margin: 0; padding: 0; }
+.zr-colmenu-item { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-1) 0 var(--space-2); border-radius: var(--radius-sm); }
+.zr-colmenu-item .zr-check { flex: 1; min-width: 0; padding: var(--space-1) 0; }
+.zr-colmenu-item .zr-check > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.zr-colmenu-req { display: inline-block; white-space: nowrap; overflow-wrap: normal; margin-left: var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); } /* «obbligatoria» accanto al nome; il lettore di schermo lo sente dal nome della casella */
+.zr-colmenu-item:not(.is-off) + .zr-colmenu-item.is-off { margin-top: var(--space-1); border-top: 1px solid var(--line); border-radius: 0; } /* le colonne nascoste sotto quelle che si vedono, separate */
+.zr-colmenu-moves { display: flex; gap: var(--space-1); flex: none; }
+.zr-colmenu-moves .zr-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.zr-colmenu-item .zr-check input[aria-disabled="true"], .zr-colmenu-item .zr-check input[aria-disabled="true"] ~ * { cursor: not-allowed; } .zr-colmenu-item .zr-check input[aria-disabled="true"] ~ * { opacity: .5; } /* la casella che non si toglie (obbligatoria, o l'ultima che si vede) si vede spenta e resta nel giro del Tab (revisione del lotto 0559, R2 e R4) */
+@media (pointer: coarse) { .zr-colmenu-item { min-height: 44px; } .zr-colmenu-moves { gap: var(--space-3); } } /* al tocco righe alte un dito e le aree dei due pulsanti che non si coprono, come ReorderList */
 .zr-table-sortbar, .zr-table-selectall { display: none; }
 .zr-cell-person { display: inline-flex; align-items: center; gap: var(--space-3); }
 .zr-cell-person > span:last-child { display: flex; flex-direction: column; }
