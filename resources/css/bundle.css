@@ -1126,6 +1126,20 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-menu-reason { margin: 0; padding: 0 var(--space-3) var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); } /* il perché di una voce spenta, sotto la voce (richiesta 83) */
 .zr-menu-item.is-danger, .zr-menu-item.is-danger .zr-icon { color: var(--danger); }
 .zr-menu-sep { flex: none; height: 1px; margin: var(--space-1) 0; background: var(--line); } /* nel menu con lo scroll il separatore non si schiaccia (216) */
+.zr-menu-group { display: flex; flex-direction: column; flex: none; }
+.zr-menu > *, .zr-menu-group > * { flex-shrink: 0; } /* nel menu che scorre (max-height) le voci non si schiacciano una sull'altra (420, testo al 200%) */ /* gruppi con l'intestazione (420) */
+.zr-menu-heading { padding: var(--space-2) var(--space-3) var(--space-1); font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.zr-menu-item.is-note { color: var(--ink-muted); font-weight: 400; cursor: default; }
+.zr-menu-item.is-note:hover:not(:focus-visible) { background: transparent; }
+.zr-menu-item.is-clip .zr-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zr-menu-item:has(> .zr-menu-meta) { flex-wrap: wrap; row-gap: 0; padding-block: var(--space-1); } /* il nome tiene almeno 8em: se non ci stanno tutti e due, la nota va sotto, a destra (420, testo al 200%) */
+.zr-menu-item:has(> .zr-menu-meta) .zr-menu-label { flex: 1 1 8em; }
+.zr-menu-meta { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; color: var(--ink-muted); }
+.zr-menu-label { overflow-wrap: anywhere; } /* una parola lunga va a capo e non allarga il menu (420) */
+.zr-svm { display: inline-flex; }
+.zr-svm-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.zr-svm-menu { width: 320px; } /* i nomi lunghi si accorciano con «…»; il Menu la stringe sotto la finestra (420) */
+.zr-svm-fail { margin-top: var(--space-2); }
 .zr-kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 0 var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-muted); background: var(--surface); }
 
 /* ---------- DetailPanel ---------- */
