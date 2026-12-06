@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -1891,6 +1891,87 @@
         !count ? h('li', { className: 'zr-mention-empty', role: 'option', 'aria-disabled': true }, L.empty) : null) : null),
       p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
         : p.hint !== false ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint || L.hint) : null);
+  }
+
+  /* ---------- Combobox: una voce da un elenco lungo, cercando, con le voci in gruppi (richiesta 412) ---------- */
+  var COMBOBOX_LABELS = { results: 'Voci', empty: 'Nessun risultato per «{q}»', countOne: '1 risultato', countMany: '{n} risultati', clear: 'Togli la scelta', placeholder: 'Cerca o scegli', chosen: 'scelta' };
+  var COMBOBOX_TEXTS = { it: COMBOBOX_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
+    en: { results: 'Options', empty: 'No results for “{q}”', countOne: '1 result', countMany: '{n} results', clear: 'Clear the choice', placeholder: 'Search or choose', chosen: 'selected' },
+    es: { results: 'Opciones', empty: 'Ningún resultado para «{q}»', countOne: '1 resultado', countMany: '{n} resultados', clear: 'Quitar la elección', placeholder: 'Busca o elige', chosen: 'elegida' } };
+  function comboFold(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); } /* maiuscole e accenti non contano: «perche» trova «Perché» */
+  function comboOpt(o) { return typeof o === 'string' ? { value: o, label: o } : o; }
+  function Combobox(p) {
+    var id = useId('cmb');
+    var L = useCompLabels(COMBOBOX_TEXTS, p.labels, 'Combobox');
+    /* options: voci { value, label, sub?, keywords? } e gruppi { label, options: [voci] }; le voci senza gruppo stanno dove sono */
+    var groups = [], all = [];
+    (p.options || []).forEach(function (o) {
+      if (o && o.options) { var it = o.options.map(comboOpt); groups.push({ label: o.label, items: it }); all = all.concat(it); }
+      else { var g = groups[groups.length - 1]; if (!g || g.label != null) groups.push(g = { label: null, items: [] }); o = comboOpt(o); g.items.push(o); all.push(o); }
+    });
+    var ctrl = p.value !== undefined;
+    var vs = useState(p.defaultValue != null ? p.defaultValue : null), value = ctrl ? p.value : vs[0];
+    var last = useRef(null); /* la voce scelta resta col suo nome anche quando le options (dal server, filter={false}) non la contengono più */
+    var chosen = null; [].concat(all, p.selectedOption ? [comboOpt(p.selectedOption)] : [], last.current ? [last.current] : []).forEach(function (o) { if (!chosen && value != null && String(o.value) === String(value)) chosen = o; });
+    var ts = useState(null), typed = ts[0]; /* null: il campo mostra la voce scelta; una stringa: si sta cercando */
+    var os = useState(false), open = os[0] && !p.disabled;
+    var as = useState(-1);
+    var q = typed != null ? comboFold(typed.trim()) : '';
+    var shown = [], flat = [];
+    groups.forEach(function (g) {
+      var items = p.filter === false || !q ? g.items : g.items.filter(function (o) { return comboFold([o.label].concat(o.keywords || []).join(' ')).indexOf(q) >= 0; });
+      if (items.length) { shown.push({ label: g.label, items: items, start: flat.length }); flat = flat.concat(items); }
+    });
+    var active = flat.length && as[0] >= 0 ? Math.min(as[0], flat.length - 1) : -1;
+    var ci = chosen ? flat.indexOf(chosen) : -1;
+    useEffect(function () { var el = open && active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [open, active]);
+    function show(at) { os[1](true); as[1](at); }
+    function query(t) { ts[1](t); if (p.onQuery) p.onQuery(t); } /* onQuery(testo) mentre si scrive, onQuery(null) quando la ricerca finisce: per cercare sul server */
+    function close() { if (typed != null) query(null); os[1](false); as[1](-1); } /* una ricerca lasciata a metà non sceglie niente: torna la voce scelta */
+    function pick(o) { last.current = o || null; if (!ctrl) vs[1](o ? o.value : null); close(); if (p.onChange) p.onChange(o ? o.value : null, o || null); }
+    function onKey(e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); var down = e.key === 'ArrowDown', n = flat.length;
+        if (!open) { show(ci >= 0 ? ci : down ? 0 : n - 1); return; }
+        if (n) as[1](active < 0 ? (down ? 0 : n - 1) : down ? (active + 1) % n : (active - 1 + n) % n);
+      } else if (e.key === 'Enter') { if (open && active >= 0) { e.preventDefault(); pick(flat[active]); } }
+      else if (e.key === 'Escape') { if (open || typed != null) { e.preventDefault(); e.stopPropagation(); close(); } } /* Esc chiude l'elenco, non il dialogo intorno */
+    }
+    var live = open && typed != null ? (flat.length ? (flat.length === 1 ? L.countOne : tpl(L.countMany, { n: flat.length })) : tpl(L.empty, { q: typed.trim() })) : '';
+    var desc = p.error || p.hint ? id + '-d' : undefined, lid = p.label ? id + '-lb' : undefined;
+    var canClear = chosen && !p.disabled && p.clearable !== false;
+    return h('div', { className: cx('zr-field', 'zr-combo', p.error && 'is-error', p.className) },
+      p.label ? h('label', { id: lid, htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      h('div', { className: 'zr-combo-anchor' },
+        h('div', { className: cx('zr-input', 'has-icon', 'zr-combo-box', canClear && 'has-clear') },
+          h(Icon, { name: 'search', size: 16 }),
+          h('input', { id: id, type: 'text', value: typed != null ? typed : chosen ? chosen.label : '', placeholder: p.placeholder || L.placeholder, autoComplete: 'off', role: 'combobox', 'aria-label': lid ? undefined : L.results,
+            disabled: p.disabled, required: p.required,
+            'aria-expanded': open && flat.length > 0, 'aria-controls': open && flat.length ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
+            'aria-activedescendant': open && active >= 0 ? id + '-o' + active : undefined,
+            onChange: function (e) { query(e.target.value); os[1](true); as[1](0); }, onKeyDown: onKey,
+            onFocus: function (e) { if (chosen && typed == null) e.target.select(); }, /* con una voce scelta la prima lettera sostituisce il nome, non gli si aggiunge */
+            onClick: function (e) { if (!open) { show(ci); if (chosen && typed == null) e.target.select(); } else if (typed == null) close(); }, /* il clic apre senza voce attiva (Invio non sceglie da solo) e, senza ricerca in corso, richiude */
+            onBlur: close }),
+          canClear ? h('button', { type: 'button', className: 'zr-combo-x', 'aria-label': L.clear, onClick: function () { pick(null); document.getElementById(id).focus(); } }, h(Icon, { name: 'close', size: 14 })) : null,
+          h('span', { className: 'zr-combo-chev', 'aria-hidden': true }, h(Icon, { name: 'chevronDown', size: 16 }))),
+        open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
+          flat.length ? h('div', { id: id + '-l', role: 'listbox', 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
+            shown.map(function (g, gi) {
+              var opts = g.items.map(function (o, k) {
+                var i = g.start + k;
+                return h('div', { key: String(o.value), id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-combo-opt', i === active && 'is-active', o === chosen && 'is-chosen'),
+                  onClick: function () { pick(o); }, onMouseMove: function () { if (active !== i) as[1](i); } },
+                  h('span', { className: 'zr-combo-opt-text' }, o.label, o === chosen ? h('span', { className: 'zr-visually-hidden' }, ', ' + L.chosen) : null, o.sub ? h('span', { className: 'zr-combo-opt-sub' }, o.sub) : null),
+                  o === chosen ? h(Icon, { name: 'check', size: 16 }) : null);
+              });
+              return g.label == null ? h(React.Fragment, { key: 'g' + gi }, opts) /* i titoli dei gruppi non si scelgono: role="group" col nome, fuori dalle frecce */
+                : h('div', { key: 'g' + gi, role: 'group', 'aria-labelledby': id + '-g' + gi, className: 'zr-combo-group' }, h('div', { id: id + '-g' + gi, role: 'presentation', className: 'zr-combo-head' }, g.label), opts);
+            })) : h('p', { className: 'zr-combo-empty' }, tpl(L.empty, { q: (typed || '').trim() }))) : null),
+      p.name ? h('input', { type: 'hidden', name: p.name, value: value == null ? '' : value }) : null,
+      h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, live),
+      p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
+        : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null);
   }
 
   function Checkbox(p) {
@@ -5089,7 +5170,7 @@
     KanbanCard: KanbanCard, KanbanColumn: KanbanColumn, KanbanBoard: KanbanBoard, AddList: AddList, KANBAN_TEXTS: KANBAN_TEXTS, KANBAN_HEAD_LABELS: KANBAN_HEAD_LABELS,
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb,
-    ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
+    ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
     PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER

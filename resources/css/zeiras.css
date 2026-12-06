@@ -1071,6 +1071,30 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-logo-b3 { fill: var(--citrus); }
 .zr-site-logo { display: inline-flex; align-items: center; color: var(--ink); }
 
+/* Combobox: una voce da un elenco lungo, cercando, con le voci in gruppi (richiesta 412) */
+.zr-combo-anchor { position: relative; }
+.zr-combo-box input { padding-right: calc(var(--space-3) + 16px + var(--space-2)); text-overflow: ellipsis; }
+.zr-combo-box.has-clear input { padding-right: calc(var(--space-3) + 16px + var(--space-2) + 28px); }
+.zr-combo-chev { position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%); display: inline-grid; color: var(--ink-muted); pointer-events: none; }
+.zr-combo-x { position: absolute; right: calc(var(--space-3) + 16px + var(--space-1)); top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.zr-combo-x:hover { background: var(--surface-sunken); color: var(--ink); }
+.zr-combo-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.zr-combo-pop { position: absolute; z-index: var(--z-dropdown); left: 0; right: 0; top: 100%; margin-top: var(--space-1); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); }
+.zr-combo-list { max-height: 320px; overflow: auto; padding: var(--space-1); }
+.zr-combo-head { padding: var(--space-2) var(--space-2) var(--space-1); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
+.zr-combo-group + .zr-combo-group, .zr-combo-opt + .zr-combo-group, .zr-combo-group + .zr-combo-opt { border-top: 1px solid var(--line); margin-top: var(--space-1); }
+.zr-combo-opt { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: var(--space-1-5) var(--space-2); box-sizing: border-box; border-radius: var(--radius-md); font-size: 14px; line-height: 20px; color: var(--ink); cursor: pointer; }
+.zr-combo-opt.is-active { background: var(--surface-sunken); box-shadow: inset 2px 0 0 var(--pine); } /* l'opzione attiva col filo, come la ricerca dell'AppShell: lo sfondo da solo non arriva a 3:1 */
+@media (forced-colors: active) { .zr-combo-opt.is-active { outline: 2px solid Highlight; outline-offset: -2px; } }
+.zr-combo-opt.is-chosen { font-weight: 600; }
+.zr-combo-opt > .zr-icon { flex: none; color: var(--pine); }
+.zr-combo-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.zr-combo-opt-sub { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ink-muted); }
+.zr-combo-empty { margin: 0; padding: var(--space-3); font-size: 13px; line-height: 18px; color: var(--ink-muted); overflow-wrap: anywhere; }
+@media (pointer: coarse), (max-width: 719px) { .zr-combo-opt { min-height: 44px; } .zr-combo-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-combo-box.has-clear input { padding-right: calc(var(--space-3) + 16px + var(--space-2) + 44px); } .zr-combo-x { right: calc(var(--space-3) + 16px + var(--space-2) + 9px); } } /* al tocco e sotto i 720 px ogni voce e «Togli la scelta» si prendono su 44 px; l'area della × non copre la freccia */
+@media (min-width: 720px) { .zr-combo-pop { min-width: min(20rem, 100vw - 2 * var(--space-4)); } } /* in una FilterBar il campo è stretto: l'elenco non va a capo parola per parola */
+@media (max-width: 719px) { .zr-combo-pop { position: static; box-shadow: none; } .zr-combo-list { max-height: 50vh; } } /* stretto l'elenco sta nel flusso della pagina, come MentionField: niente popup sopra la tastiera */
+
 /* AppShell · «Il mio spazio» nel selettore (zr-account, 5 nov 2026) */
 .zr-ws-me { width: 32px; height: 32px; flex: none; }
 .zr-appt-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
