@@ -74,6 +74,9 @@ const colloSpazio = argomenti.includes('--spazio') && argomenti.splice(argomenti
 // Prima del tag zr-core la lancia su `layout.html?barra=1`, che ha la visita lenta («UAT alla Corta lenta»); su una pagina del
 // modulo con `--barra` si clicca il primo collegamento interno della pagina, e la barra si vede solo se la risposta tarda.
 const conLaBarra = argomenti.includes('--barra') && argomenti.splice(argomenti.indexOf('--barra'), 1).length > 0;
+// --assistente (dalla v5.57.0, voce #4797): la barra del modulo ha la sezione «Assistenti», e girano le righe AS. Prima del tag
+// zr-core la lancia su `layout.html?assistente=attivo` e `layout.html?assistente=spento`, in italiano, spagnolo e inglese.
+const colLAssistente = argomenti.includes('--assistente') && argomenti.splice(argomenti.indexOf('--assistente'), 1).length > 0;
 // --tocco (dalla v4.35.2, richiesta 293): la pagina ha una `DealPipeline`, e girano le righe TC col dito, in un telefono emulato
 // (390 × 844, `hasTouch` e `isMobile`, in un contesto suo; con UAT_PAGE sono ➖). Prima del tag zr-core la lancia
 // su `layout.html?lavagna=1`; su una pagina del modulo sposta una carta davvero, quindi solo su dati di prova.
@@ -2519,6 +2522,10 @@ async function uat(page, apri) {
         await barraDiInertia(page, csp);
         await tornaAllaPagina();
     }
+    if (colLAssistente) {
+        await sezioneDegliAssistenti(page);
+        await tornaAllaPagina();
+    }
     if (colDito) {
         await carteColDito();
         await schedeColDito();
@@ -3163,6 +3170,48 @@ async function schedeColDito() {
         scrivi('❌', 'TK.3', 'una scheda per il bordo', '');
     }
     await page.context().close();
+}
+
+// AS (dalla v5.57.0, voce #4797): la sezione «Assistenti» della barra, con `--assistente`; lo stato lo dice `?assistente=` della
+// pagina. AS.1 attivo: un gruppo col suo titolo, l'avatar, il nome, il mestiere e il punto dello stato, senza clic né «Attiva»
+// finché il registro non ha gli indirizzi; AS.2 non attivo: nessuna sezione e nessun «Attiva»; AS.3 attivo: finché la risposta
+// non arriva c'è lo scheletro, alto quanto la sezione (± 2 px), e le voci del modulo sopra non si spostano.
+async function sezioneDegliAssistenti(page) {
+    const stato = new URL(page.url()).searchParams.get('assistente');
+    await page.reload();
+    const scheletro = await page.waitForSelector('.zr-nav-group.is-assistants[aria-hidden="true"]', { timeout: 3000 }).then(
+        (gruppo) => gruppo.evaluate((nodo) => ({ alto: nodo.getBoundingClientRect().height, sopra: nodo.previousElementSibling?.getBoundingClientRect().top ?? null })),
+        () => null,
+    );
+    await page.waitForTimeout(1500);
+    const sezione = await page.evaluate(() => {
+        const gruppo = document.querySelector('.zr-nav-group.is-assistants:not([aria-hidden])');
+        if (!gruppo) return null;
+        const titolo = document.getElementById(gruppo.getAttribute('aria-labelledby') ?? '');
+        return {
+            ruolo: gruppo.getAttribute('role'),
+            titolo: titolo?.textContent?.trim() ?? '',
+            nome: gruppo.querySelector('.zr-asst-name')?.textContent?.trim() ?? '',
+            mestiere: gruppo.querySelector('.zr-asst-label small')?.textContent?.trim() ?? '',
+            avatar: !!gruppo.querySelector('.zr-asst-open > *'),
+            punto: !!gruppo.querySelector('.zr-asst-dot'),
+            link: gruppo.querySelectorAll('a').length,
+            alto: gruppo.getBoundingClientRect().height,
+            sopra: gruppo.previousElementSibling?.getBoundingClientRect().top ?? null,
+        };
+    });
+    if (stato === 'attivo') {
+        const ok = sezione && sezione.ruolo === 'group' && sezione.titolo && sezione.nome === 'Zed' && sezione.mestiere && sezione.avatar && sezione.punto && sezione.link === 0;
+        scrivi(ok ? '✅' : '❌', 'AS.1', 'con l\'assistente attivo la barra ha la sezione col titolo, l\'avatar, il nome, il mestiere e il punto dello stato, senza clic', sezione ? JSON.stringify(sezione) : 'nessuna sezione');
+        scrivi('➖', 'AS.2', 'con l\'assistente non attivo e senza indirizzo nel registro non c\'è la sezione né «Attiva»', 'la pagina ha l\'assistente attivo');
+        const ok3 = scheletro && sezione && Math.abs(scheletro.alto - sezione.alto) <= 2 && scheletro.sopra === sezione.sopra;
+        scrivi(ok3 ? '✅' : '❌', 'AS.3', 'finché la risposta non arriva lo scheletro tiene lo spazio della sezione, e le voci sopra non si spostano', `scheletro ${scheletro ? `${scheletro.alto} px, voce sopra a ${scheletro.sopra}` : 'non visto'}; sezione ${sezione ? `${sezione.alto} px, voce sopra a ${sezione.sopra}` : 'assente'}`);
+    } else {
+        scrivi('➖', 'AS.1', 'con l\'assistente attivo la barra ha la sezione col titolo, l\'avatar, il nome, il mestiere e il punto dello stato, senza clic', `la pagina ha l'assistente ${stato}`);
+        const attiva = await page.locator('.zr-sidebar .zr-btn, nav .zr-btn').filter({ hasText: /Attiva|Activar|Activate/ }).count();
+        scrivi(!sezione && !attiva ? '✅' : '❌', 'AS.2', 'con l\'assistente non attivo e senza indirizzo nel registro non c\'è la sezione né «Attiva»', `sezione ${sezione ? JSON.stringify(sezione) : 'assente'}; «Attiva» ${attiva}`);
+        scrivi('➖', 'AS.3', 'finché la risposta non arriva lo scheletro tiene lo spazio della sezione, e le voci sopra non si spostano', `scheletro ${scheletro ? 'visto' : 'non visto'}; con l'assistente ${stato} la sezione sparisce, come deciso`);
+    }
 }
 
 // AV (dalla v4.33.0, #3535): la barra d'avanzamento di Inertia dal pacchetto, con `--barra`. Durante una visita lenta: AV.1 la barra
