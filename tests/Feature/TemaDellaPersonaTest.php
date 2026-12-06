@@ -71,6 +71,21 @@ it('con la lettura di io.mostra fallita Cornice::tema() dà system, senza riprov
     '403 accettazione_richiesta' => [fn () => accettazioneRichiesta()],
 ]);
 
+it('letto il tema, se la sessione passa a un altro workspace o a un\'altra persona Cornice::tema() dà system, senza chiamate (#4820 T1.2)', function (Closure $dopo) {
+    sessioneAMano(marketing());
+    backofficeDiChiHaAccettato(['/v1/io' => ioMostraColTema('scuro')]);
+    Cornice::lingua();
+    expect(Cornice::tema())->toBe('dark');
+
+    $dopo();
+
+    expect(Cornice::tema())->toBe('system')
+        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(1);
+})->with([
+    'un altro workspace' => [fn () => sessioneAMano(vendite())],
+    'un\'altra persona' => [fn () => sessioneAMano(marketing(), 'en', ['id' => 'uat-bea'])],
+]);
+
 it('un tema che io.mostra dà per un\'altra persona non vale (#4820 T1.2)', function () {
     sessioneAMano(marketing());
     $io = ioMostraColTema('scuro');

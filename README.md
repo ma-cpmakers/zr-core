@@ -59,8 +59,12 @@ valori sono quelli che il design system ha già (Decisione di zr-pm-cc del 13/11
 **La scelta della persona** (dalla `v5.52.0`, voce #4820): `Cornice::tema()` la dà già nella forma di `data-theme` — `dark` per
 «scuro», `light` per «chiaro», `system` per «sistema» e per ogni altra cosa —, da `utente.tema` della lettura di io.mostra che la
 richiesta ha già fatto per i dati della cornice: nessuna chiamata in più al backoffice, e il valore vale anche dalla cache della
-cornice. Senza quella lettura, o con la lettura fallita, dà `system`. Il modulo lo scrive nella vista radice, che si rende dopo i
-dati, così la pagina nasce col suo tema e senza un lampo chiaro: `<html data-theme="{{ \Zeiras\Core\Cornice::tema() }}">`.
+cornice. Senza quella lettura, o con la lettura fallita, dà `system`. Vale dopo `Cornice::lingua()` (il middleware della lingua)
+o `Cornice::dati()` nella stessa richiesta: nella cornice in due dati, alla prima visita, `subito` non legge io.mostra, e senza
+`lingua()` prima della vista il tema è `system`. Vale nelle pagine di un workspace (in quelle di chi è solo cliente e senza
+workspace è `system`), e dopo una scrittura a /v1 della stessa richiesta, che toglie la lettura, è di nuovo `system`. Il modulo lo
+scrive nella vista radice, così la pagina nasce col suo tema e senza un lampo chiaro:
+`<html data-theme="{{ \Zeiras\Core\Cornice::tema() }}">`. Non è `dati()['tema']`, che sono i colori del workspace.
 
 **Meno movimento** (dalla `v4.32.0`, #3534): chi chiede al sistema meno movimento (`prefers-reduced-motion: reduce`) non ha
 transizioni in nessuna pagina che carica il CSS del pacchetto. La regola sta in `resources/css/movimento.css`, che `bundle.css`
