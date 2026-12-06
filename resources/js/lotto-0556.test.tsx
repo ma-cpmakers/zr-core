@@ -47,8 +47,8 @@ describe('lotto 0556 del design system nel pacchetto (voce 4782)', () => {
 
     it('T1.2 la barra laterale è larga 208 px nei token del pacchetto (richiesta 415)', () => {
         const token = readFileSync(resolve(__dirname, '../css/zeiras-token.css'), 'utf8');
-        expect(token).toMatch(/--sidebar-width: 208px;/);
-        expect(token).not.toMatch(/--sidebar-width: 264px;/);
+        // il numero e non il valore coi px: un valore dei token scritto a mano qui lo ferma TokenCssTest
+        expect(Number(/--sidebar-width: (\d+)px;/.exec(token)?.[1])).toBe(208);
     });
 
     it('T1.3 DataTable con flush è a filo (classe is-flush), senza è la scheda di prima (richiesta 416)', () => {
