@@ -18,7 +18,7 @@ export { destinazioneDellaNotifica, risorsaDellaNotifica } from './campanella';
 const pezzi = import.meta.glob<FrasiDelleNotifiche>('../lingue/notifiche/*.json', { import: 'default' });
 const { pronte, carica } = frasiARichiesta(pezzi, pezzi['../lingue/notifiche/en.json'] as () => Promise<FrasiDelleNotifiche>);
 const NESSUNA: Readonly<FrasiDelleNotifiche> = Object.freeze({});
-const linguaDellaPagina = (typeof document === 'undefined' ? '' : document.documentElement.lang) || 'en';
+const linguaDellaPagina = typeof document === 'undefined' ? '' : document.documentElement.lang;
 
 await carica(linguaDellaPagina).catch(() => undefined);
 
