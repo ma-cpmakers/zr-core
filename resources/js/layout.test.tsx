@@ -2367,3 +2367,64 @@ describe('la cornice in due dati, sotto il layout', () => {
         expect(uno('#uat-pagina-a')).not.toBeNull();
     });
 });
+
+// Voce #4832 (v5.53.0, zr-home-cd #4808 B, zr-pm-70 06/12): Home è un modulo nella barra. `product: 'home'` dal layout o da
+// `useCornice`, e la voce delle impostazioni del modulo con `settings`.
+describe('la barra del modulo Home (#4832)', () => {
+    const navDiHome: GruppoDiVoci[] = [{ group: 'Home', items: [{ id: 'persone', label: 'Persone', icon: 'users', href: '/w/acme-marketing/persone' }] }];
+    const impostazioniDiHome = { label: 'Impostazioni Home', href: '/w/acme-marketing/impostazioni/generali' };
+    const nomeNelSelettore = () => uno('.zr-product-switch .zr-product-name')?.textContent ?? null;
+    const vociDelMenuModuli = () => tutti('.zr-product-menu a.zr-nav-item').map((voce) => voce.querySelector('.zr-nav-label')?.textContent);
+    const impostazioni = () => tutti('.zr-side-foot a.zr-nav-item').map((voce) => [voce.querySelector('.zr-nav-label')?.textContent ?? voce.textContent, voce.getAttribute('href')]);
+    const titoliDellaBarra = () => tutti('.zr-nav .zr-nav-title').map((titolo) => titolo.textContent);
+
+    it.each([
+        ['dal layout', (pagina: CorniceDellaPagina) => visita(dati, <PaginaCheDa cose={pagina} />, { product: 'home' })],
+        ['da useCornice', (pagina: CorniceDellaPagina) => visita(dati, <PaginaCheDa cose={{ ...pagina, product: 'home' }} />)],
+    ])('T1.1 · con `product: \'home\'` %s il selettore dice «Moduli › Home», sotto le voci della pagina, e nel menu Moduli Home una volta sola', async (_, mostraHome) => {
+        await mostraHome({ nav: navDiHome });
+
+        expect(nomeNelSelettore()).toBe('Home');
+        expect(uno('.zr-product-switch')?.textContent).toContain('Moduli');
+        expect(tutti('.zr-nav a.zr-nav-item').map((voce) => voce.querySelector('.zr-nav-label')?.textContent)).toContain('Persone');
+        await clic(uno('.zr-product-switch'));
+        const voci = vociDelMenuModuli();
+        expect(voci.filter((voce) => voce === 'Home' || voce === 'Dashboard')).toStrictEqual(['Home']);
+        expect(voci).toContain('Board');
+    });
+
+    it('T1.1 · in spagnolo e in inglese il nome è Home, il gruppo nella lingua della pagina', async () => {
+        await visita({ ...dati, lingua: 'es' }, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
+        expect(nomeNelSelettore()).toBe('Home');
+        expect(uno('.zr-product-switch')?.textContent).toContain('Módulos');
+    });
+
+    it('T1.2 · senza `product` la barra è quella di sempre: nessun selettore del modulo, la Dashboard nel menu Moduli della barra', async () => {
+        await visita(dati, <PaginaCheDa cose={{}} />);
+
+        expect(uno('.zr-product-switch')).toBeNull();
+        const voci = tutti('.zr-nav .zr-nav-group a.zr-nav-item').map((voce) => voce.querySelector('.zr-nav-label')?.textContent);
+        expect(voci[0]).toBe('Dashboard');
+        expect(voci).not.toContain('Home');
+    });
+
+    it.each([
+        ['dal layout', () => visita(dati, <PaginaCheDa cose={{ product: 'home' }} />, { settings: impostazioniDiHome })],
+        ['da useCornice', () => visita(dati, <PaginaCheDa cose={{ product: 'home', settings: impostazioniDiHome }} />)],
+    ])('T1.3 · `settings` %s sostituisce «Impostazioni» in fondo alla barra: una voce sola, col testo e l\'indirizzo dati', async (_, mostraHome) => {
+        await mostraHome();
+        expect(impostazioni()).toStrictEqual([['Impostazioni Home', '/w/acme-marketing/impostazioni/generali']]);
+    });
+
+    it('T1.3 · senza `settings` resta la voce di sempre, anche con `product: \'home\'`', async () => {
+        await visita(dati, <PaginaCheDa cose={{ product: 'home' }} />);
+        expect(impostazioni()).toStrictEqual([['Impostazioni', 'https://app.zeiras.com/impostazioni/preferenze']]);
+    });
+
+    it('T1.4 · con `product: \'home\'` la barra ha gli stessi gruppi di un altro modulo: la cornice non aggiunge né toglie niente', async () => {
+        await visita(dati, <PaginaCheDa cose={{ nav: navDiHome, product: 'pm' }} />);
+        const diUnModulo = titoliDellaBarra();
+        await visita(dati, <PaginaCheDa cose={{ nav: navDiHome, product: 'home' }} />);
+        expect(titoliDellaBarra()).toStrictEqual(diUnModulo);
+    });
+});
