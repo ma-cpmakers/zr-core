@@ -907,19 +907,19 @@ it('il README dice come si usa il layout della cornice, una cosa per punto (spri
 })->with([
     // Di ogni punto la frase intera, dal grassetto: le stesse parole con un «non» davanti non passano.
     '(a) LayoutDellaCornice in un componente a livello di modulo, dato a createInertiaApp' => ['Il layout', ['**Il layout** del frontend rende `LayoutDellaCornice` ed è un componente a livello di modulo, dato a `createInertiaApp({ layout })`'], ['ed è un componente', 'e non è un componente']],
-    '(b) useCornice con le sette cose che accetta' => ['La pagina', ['**La pagina** dà alla cornice montata ciò che sa solo lei, con `useCornice`', '`nav`', '`active`', '`onNavigate`', '`create`', '`createLabel`', '`actions`', '`flush`'], ['dà alla cornice montata', 'non dà alla cornice montata']],
+    '(b) useCornice con le nove cose che accetta' => ['La pagina', ['**La pagina** dà alla cornice montata ciò che sa solo lei, con `useCornice`', '`nav`', '`active`', '`onNavigate`', '`create`', '`createLabel`', '`actions`', '`flush`', '`product`', '`settings`'], ['dà alla cornice montata', 'non dà alla cornice montata']],
     '(c) il percorso si dà dal layout' => ['Il percorso', ['**Il percorso** (`crumbs`, `onCrumb`) si dà dal layout, non con `useCornice`'], ['si dà dal layout', 'non si dà dal layout']],
     '(d) una <Cornice> rimasta in una pagina fa due cornici' => ['Una `<Cornice>` rimasta in una pagina', ['**Una `<Cornice>` rimasta in una pagina** sotto il layout fa due cornici'], ['fa due cornici', 'non fa due cornici']],
     '(e) le voci con un indirizzo sono link veri: la pagina si ricarica' => ['Le voci con un indirizzo', ['**Le voci con un indirizzo** (la Dashboard, i prodotti, «Impostazioni» in fondo alla barra) sono link veri: il browser ricarica la pagina'], ['sono link veri', 'non sono link veri']],
     '(f) senza dati la barra minima è provvisoria, un pezzo a richiesta, e costa 126 byte (sprint 68 · T1.7; patch v2.24.1)' => ['Senza dati: la barra minima', ['**È provvisoria**: il design system non ha ancora la sua barra minima', '**Senza dati: la barra minima**, provvisoria (dalla `v2.24.0`)', '(`barra`, 460 byte con gzip)', 'Costa 126 byte con gzip nel JS d\'ingresso di chi usa il layout con React fuori'], ['È provvisoria', 'Non è provvisoria']],
 ]);
 
-it('le sette cose che il README dice di useCornice sono quelle che accetta nel codice (sprint 9 · T3.3; sprint 74 · T6.1)', function () {
+it('le nove cose che il README dice di useCornice sono quelle che accetta nel codice (sprint 9 · T3.3; sprint 74 · T6.1; voce 4832)', function () {
     $layout = (string) file_get_contents(__DIR__.'/../../resources/js/layout.tsx');
     preg_match('/^const nomiDellaPagina = \[([^\]]*)\] as const;$/m', $layout, $elenco);
     preg_match_all('/\'(\w+)\'/', $elenco[1] ?? '', $nomi);
 
-    expect($nomi[1])->toBe(['nav', 'active', 'onNavigate', 'create', 'createLabel', 'actions', 'flush']);
+    expect($nomi[1])->toBe(['nav', 'active', 'onNavigate', 'create', 'createLabel', 'actions', 'flush', 'product', 'settings']);
 });
 
 // Sprint 68 · T2 (voce #2115): una pagina che è insieme la rotta di `entra()` e quella della richiesta rimandata.
@@ -5681,7 +5681,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso scende a ciò che l'ingresso pesa a fine sprint.
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` 17.478, con le righe delle destinazioni nel pezzo della campanella (Decisione 16181).
     // Patch v3.2.3 (voce #2544): 17.495, il modulo spento che non si mostra a chi non può attivarlo (Decisioni 16812 e 16828).
-    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.244 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
+    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.270 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
     // v4.26.0 (sì di zr-pm-07 del 07/11): +238 byte, i lotti 0522 e 0523 del design system, coi rimedi delle righe 4 e 136 tolti.
     'i pesi: i 238 byte della v4.26.0' => ['pesi', 'Dalla `v4.26.0` sono 238 byte in più, la misura più 20 (sì di zr-pm-07 del 07/11): il lotto 0522 del design system porta il `Dialog`'],
     // v4.25.0 (Decisione 22468 di zr-pm): +40 byte, «Il mio spazio» nella cornice dei membri, coi testi nel pezzo degli avvisi.

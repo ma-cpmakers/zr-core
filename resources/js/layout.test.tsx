@@ -2368,9 +2368,9 @@ describe('la cornice in due dati, sotto il layout', () => {
     });
 });
 
-// Voce #4832 (v5.53.0, zr-home-cd #4808 B, zr-pm-70 06/12): Home è un modulo nella barra. `product: 'home'` dal layout o da
+// Voce 4832 (v5.53.0, zr-home-cd #4808 B, zr-pm-70 06/12): Home è un modulo nella barra. `product: 'home'` dal layout o da
 // `useCornice`, e la voce delle impostazioni del modulo con `settings`.
-describe('la barra del modulo Home (#4832)', () => {
+describe('la barra del modulo Home (voce 4832)', () => {
     const navDiHome: GruppoDiVoci[] = [{ group: 'Home', items: [{ id: 'persone', label: 'Persone', icon: 'users', href: '/w/acme-marketing/persone' }] }];
     const impostazioniDiHome = { label: 'Impostazioni Home', href: '/w/acme-marketing/impostazioni/generali' };
     const nomeNelSelettore = () => uno('.zr-product-switch .zr-product-name')?.textContent ?? null;
