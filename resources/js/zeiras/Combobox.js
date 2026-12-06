@@ -13,6 +13,7 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { COMBOBOX_LABELS } from './COMBOBOX_LABELS';
 import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/Combobox.css';
 
   var COMBOBOX_TEXTS = { it: COMBOBOX_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
     en: { results: 'Options', empty: 'No results for “{q}”', countOne: '1 result', countMany: '{n} results', clear: 'Clear the choice', placeholder: 'Search or choose', chosen: 'selected' },

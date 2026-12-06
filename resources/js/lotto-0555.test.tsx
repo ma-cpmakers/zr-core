@@ -69,7 +69,11 @@ describe('richiesta 412: Combobox', () => {
     it('C3: i gruppi sono role="group" col nome del titolo, le frecce li saltano e Invio sceglie', async () => {
         const scelte: Scelte = { log: [] };
         await act(async () => radice.render(<Campo scelte={scelte} />));
+        expect(contenitore.querySelector('[aria-live]')).not.toBeNull();
+        expect(vivo()).toBe('');
         await scrivi('a');
+        expect(vivo()).toBe('4 risultati');
+        expect(document.getElementById(campo().getAttribute('aria-activedescendant')!)?.textContent).toBe('Scheda creata');
         const gruppi = [...contenitore.querySelectorAll('[role="group"]')];
         expect(gruppi.map((g) => document.getElementById(g.getAttribute('aria-labelledby')!)?.textContent)).toEqual(['Board', 'CRM']);
         await tasto('ArrowDown');
@@ -83,12 +87,16 @@ describe('richiesta 412: Combobox', () => {
         expect(opzioni()).toHaveLength(0);
     });
 
-    it('C4: Esc a metà ricerca non sceglie e il campo torna alla voce scelta', async () => {
+    it('C4: Esc a metà ricerca non sceglie, non arriva al dialogo intorno e il campo torna alla voce scelta', async () => {
         const scelte: Scelte = { log: [] };
         await act(async () => radice.render(<Campo scelte={scelte} iniziale="b1" />));
         expect(campo().value).toBe('Scheda creata');
+        const fuori = vi.fn();
+        document.body.addEventListener('keydown', fuori); // sopra la radice di React, come un Dialog intorno
         await scrivi('tratt');
         await tasto('Escape');
+        document.body.removeEventListener('keydown', fuori);
+        expect(fuori).not.toHaveBeenCalled();
         expect(scelte.log).toEqual([]);
         expect(campo().value).toBe('Scheda creata');
         expect(opzioni()).toHaveLength(0);
