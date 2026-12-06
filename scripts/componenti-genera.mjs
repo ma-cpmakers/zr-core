@@ -152,7 +152,7 @@ export function leggi(bundle) {
 // commenti il bundle ha anche regole d'altri. Quelli di prima restano interi, com'erano: i blocchi degli assistenti nominano più
 // componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione;
 // dalla `v5.49.0` il ColumnsMenu (voce #4800) e dalla `v5.51.0` lo ShareDialog (voce #4613).
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'ShareDialog'];
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog'];
 export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;

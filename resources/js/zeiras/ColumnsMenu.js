@@ -73,7 +73,7 @@ import '../../css/zeiras/ColumnsMenu.css';
       }
       return h('li', { key: c.key, 'data-col': c.key, className: cx('zr-colmenu-item', !on && 'is-off') },
         h(Checkbox, { label: h('span', null, nm, req ? h('span', { className: 'zr-colmenu-req', 'aria-hidden': true }, L.colRequired) : null),
-          'aria-label': req ? fill(L.colRequiredName, '{col}', nm) : undefined, checked: on, 'aria-disabled': req || sola ? true : undefined, onChange: function () { toggle(c); } }), /* aria-disabled e non disabled: la casella resta nel giro del Tab e il lettore di schermo sente «obbligatoria» (R4); il clic non la cambia, perché checked è della pagina */
+          'aria-label': req ? fill(L.colRequiredName, '{col}', nm) : sola ? fill(L.colOnlyName, '{col}', nm) : undefined, checked: on, /* l'unica visibile dice perché non si spegne (richiesta 423) */ 'aria-disabled': req || sola ? true : undefined, onChange: function () { toggle(c); } }), /* aria-disabled e non disabled: la casella resta nel giro del Tab e il lettore di schermo sente «obbligatoria» (R4); il clic non la cambia, perché checked è della pagina */
         on && keys.length > 1 ? h('div', { className: 'zr-colmenu-moves' }, mv('up'), mv('down')) : null);
     }
     return h('div', { ref: wrap, className: cx('zr-colmenu', p.className), onKeyDown: shut,
