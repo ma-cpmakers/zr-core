@@ -1,21 +1,26 @@
-import inglesi from '../lingue/notifiche/en.json';
-import { frasiDiOgniLingua, rigaConLeFrasi, titoloConLeFrasi } from './campanella';
+import { frasiARichiesta, frasiPronte, rigaConLeFrasi, titoloConLeFrasi } from './campanella';
 import type { FrasiDelleNotifiche } from './lingue';
 
 export { destinazioneDellaNotifica, risorsaDellaNotifica } from './campanella';
 
 // Le notifiche in una pagina che non è il pannello della cornice (zr-home, la pagina di tutte le notifiche): gli stessi titoli
-// e le stesse righe, subito, senza aspettare niente. Per questo qui le frasi di tutte le lingue sono importate per intero; la
-// cornice non passa da questo modulo e le sue le carica quando si apre la campanella (`caricaFrasi`), così un'app che non usa
-// queste funzioni non porta le frasi nel JS d'ingresso. Le lingue si compongono alla prima chiamata. I file sono gli stessi
-// che carica la cornice, ma lei ne ha solo l'indirizzo e li chiede con `fetch`: per la build quelli sono file a sé. Dalla
-// `v2.0.0` questo è l'ingresso delle tre funzioni per le pagine: i due ingressi del pacchetto non le riesportano, perché ciò
-// che compone le righe (`./campanella`) resti fuori dal JS d'ingresso di chi non le usa. Dalla `v3.0.0` è anche l'ingresso di
-// `destinazioneDellaNotifica`, che i due ingressi non esportano più: le righe del registro che legge stanno nel pezzo della
-// campanella.
+// e le stesse righe, subito, al primo disegno. Dalla `v2.0.0` questo è l'ingresso delle funzioni per le pagine: i due ingressi del
+// pacchetto non le riesportano, perché ciò che compone le righe (`./campanella`) resti fuori dal JS d'ingresso di chi non le usa.
+// Dalla `v3.0.0` è anche l'ingresso di `destinazioneDellaNotifica`, che i due ingressi non esportano più.
+//
+// Voce #4833 (zr-pm-70, 06/12): fino alla `v5.54.0` qui c'erano le frasi di tutte e tre le lingue, nel JS della pagina. Adesso ogni
+// lingua è un pezzo a sé (`import()`), e prima che il modulo finisca (un `await` in cima) arriva quella della pagina, `<html lang>`:
+// chi importa queste funzioni le trova già pronte, e al primo disegno i titoli sono scritti, senza aspettare niente. Le altre
+// lingue arrivano solo se la pagina ne chiede una (`caricaFrasiDellaLingua`); finché non arriva, i titoli restano nella lingua
+// della pagina. Le frasi che la cornice ha già (la campanella aperta in quella lingua, o `frasiInMemoria` nei casi di vitest) si
+// prendono da lei. Un pezzo che non arriva lascia i titoli di ripiego della cornice: il codice del tipo non si mostra mai.
 
-const file = import.meta.glob<FrasiDelleNotifiche>('../lingue/notifiche/*.json', { eager: true, import: 'default' });
-let diOgniLingua: ((lingua: string) => Readonly<FrasiDelleNotifiche>) | undefined;
+const pezzi = import.meta.glob<FrasiDelleNotifiche>('../lingue/notifiche/*.json', { import: 'default' });
+const { pronte, carica } = frasiARichiesta(pezzi, pezzi['../lingue/notifiche/en.json'] as () => Promise<FrasiDelleNotifiche>);
+const NESSUNA: Readonly<FrasiDelleNotifiche> = Object.freeze({});
+const linguaDellaPagina = (typeof document === 'undefined' ? '' : document.documentElement.lang) || 'en';
+
+await carica(linguaDellaPagina).catch(() => undefined);
 
 /**
  * Un esito com'è nella parte server della cornice (`NotificheDellaCornice`): un testo di lettere minuscole e `_`, da 1 a 40; ogni
@@ -24,11 +29,30 @@ let diOgniLingua: ((lingua: string) => Readonly<FrasiDelleNotifiche>) | undefine
  */
 const inForma = (esito: unknown): string | undefined => (typeof esito === 'string' && /^[a-z_]{1,40}$/.test(esito) ? esito : undefined);
 
-/** Le frasi di una lingua: quelle che non ha, e quelle di una lingua che zr-core non ha, sono in inglese. */
+/**
+ * Le frasi di una lingua, se sono arrivate: altrimenti la chiede, e intanto dà quelle della lingua della pagina. Una lingua che
+ * zr-core non ha è l'inglese.
+ */
 function frasi(lingua: string): Readonly<FrasiDelleNotifiche> {
-    diOgniLingua ??= frasiDiOgniLingua(file, inglesi);
+    const arrivate = pronte(lingua) ?? frasiPronte(lingua);
+    if (arrivate !== undefined) {
+        return arrivate;
+    }
+    carica(lingua).catch(() => undefined);
 
-    return diOgniLingua(lingua);
+    return pronte(linguaDellaPagina) ?? frasiPronte(linguaDellaPagina) ?? NESSUNA;
+}
+
+/**
+ * Chiede le frasi di una lingua, per una pagina che cambia lingua senza ricaricarsi (dalla `v5.55.0`): la promessa si compie
+ * quando i titoli di quella lingua sono pronti, e allora la pagina si ridisegna. Se non arrivano si compie lo stesso, e i titoli
+ * restano nella lingua della pagina; alla chiamata dopo si richiedono.
+ */
+export function caricaFrasiDellaLingua(lingua: string): Promise<void> {
+    return carica(lingua).then(
+        () => undefined,
+        () => undefined,
+    );
 }
 
 /**

@@ -266,7 +266,10 @@ const TETTI_DELLE_LINGUE = { en: 1_307, es: 1_465 };
  */
 const DELLA_CAMPANELLA = '{when}';
 /** Le tre funzioni per chi mostra le notifiche in una pagina sua: dalla `v2.0.0` si importano da `resources/js/frasi`. */
-const PER_LE_PAGINE = ['destinazioneDellaNotifica', 'rigaDellaNotifica', 'risorsaDellaNotifica', 'titoloDellaNotifica'];
+const PER_LE_PAGINE = ['caricaFrasiDellaLingua', 'destinazioneDellaNotifica', 'rigaDellaNotifica', 'risorsaDellaNotifica', 'titoloDellaNotifica'];
+/** Voce 4833: il JS d'ingresso delle frasi fino alla v5.54.0, con le tre lingue dentro, con gzip; e il tetto dalla v5.55.0, la misura + 20. */
+const FRASI_FINO_ALLA_V5_54 = 10_932;
+const TETTO_DELLE_FRASI = 6_639;
 /** Ciò che nel codice costruito c'è solo nelle righe delle destinazioni delle notifiche: il tipo di una pipeline nuova (dalla `v3.0.0`). */
 const DELLE_DESTINAZIONI = 'com.zeiras.crm.pipeline.creata';
 /** Ciò che nel codice costruito c'è solo nel pezzo della ricerca: l'indirizzo della sua rotta (dalla `v2.8.0`). */
@@ -1114,12 +1117,25 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(volte(costruito().js, DELLA_CAMPANELLA)).toBe(0);
     });
 
-    it('`resources/js/frasi` esporta le funzioni per le pagine, e solo quelle (dalla v3.0.0 quattro, con `destinazioneDellaNotifica`), con le frasi di ogni lingua (sprint 33 · T1.1; sprint 70 · T1.3)', () => {
+    it('`resources/js/frasi` esporta le funzioni per le pagine, e solo quelle (dalla v3.0.0 quattro, con `destinazioneDellaNotifica`; dalla v5.55.0 cinque, con `caricaFrasiDellaLingua`) (sprint 33 · T1.1; sprint 70 · T1.3; voce 4833)', () => {
         expect(ingressoDelleFrasi.esporta).toStrictEqual(PER_LE_PAGINE);
-        // v4.20.0 (lettura della PR, R2): le letture stanno nel pezzo della campanella e prendono il trasporto da `chiamate.ts`,
-        // non da `servizi.ts`, che porterebbe qui il pezzo della ricerca: l'ingresso delle frasi non ha pezzi a richiesta.
-        expect(ingressoDelleFrasi.pezzi).toStrictEqual([]);
-        expect(Object.values(FRASI).filter((frase) => !ingressoDelleFrasi.js.includes(frase))).toStrictEqual([]);
+    });
+
+    // Voce #4833 · T1.1 (zr-pm-70, 06/12): fino alla v5.54.0 l'ingresso delle frasi portava le frasi delle tre lingue nel JS della
+    // pagina. Dalla v5.55.0 ogni lingua è un pezzo a richiesta, e la pagina scarica quello della sua lingua. Deve fallire se il JS
+    // della pagina porta ancora le frasi di più lingue.
+    it('il JS d\'ingresso delle frasi non porta le frasi di nessuna lingua: ognuna è un pezzo a richiesta, con le sue frasi e niente delle altre (voce 4833 · T1.1)', () => {
+        expect(Object.values(FRASI).filter((frase) => ingressoDelleFrasi.js.includes(frase))).toStrictEqual([]);
+        const conLeFrasi = ingressoDelleFrasi.pezzi.filter((pezzo) => Object.values(FRASI).some((frase) => pezzo.includes(frase)));
+        expect(conLeFrasi.map((pezzo) => Object.entries(FRASI).filter(([, frase]) => pezzo.includes(frase)).map(([lingua]) => lingua)).sort()).toStrictEqual([['en'], ['es'], ['it']]);
+    });
+
+    // Voce #4833 · T1.4: il tetto è la misura più 20. Deve fallire se il peso non scende di almeno 4 kB con gzip rispetto alla v5.54.0
+    // (10.932 B misurati con la stessa build, le tre lingue dentro): il JS che la pagina importa, senza il pezzo della sua lingua, che
+    // arriva a richiesta (circa 2,4 kB) come i file delle frasi della cornice.
+    it(`il JS d'ingresso delle frasi pesa, con gzip, al più ${TETTO_DELLE_FRASI} byte: almeno 4 kB meno dei ${FRASI_FINO_ALLA_V5_54} della v5.54.0 (voce 4833 · T1.4)`, () => {
+        expect(gzip(ingressoDelleFrasi.js)).toBeLessThanOrEqual(TETTO_DELLE_FRASI);
+        expect(FRASI_FINO_ALLA_V5_54 - TETTO_DELLE_FRASI).toBeGreaterThanOrEqual(4_000);
     });
 });
 
