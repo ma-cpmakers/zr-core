@@ -91,6 +91,8 @@ export { SavedViewsMenu } from './SavedViewsMenu';
 export { FilterBar } from './FilterBar';
 export { SHARE_TEXTS } from './SHARE_TEXTS';
 export { ShareDialog } from './ShareDialog';
+export { TREETABLE_LABELS } from './TREETABLE_LABELS';
+export { TreeTable } from './TreeTable';
 export { REORDER_LABELS } from './REORDER_LABELS';
 export { ReorderList } from './ReorderList';
 export { LineChart } from './LineChart';
