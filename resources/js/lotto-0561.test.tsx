@@ -27,6 +27,7 @@ afterEach(() => {
 const cose: ShareThing[] = [{ id: 'piano', title: 'Il piano del progetto', description: 'Fasi e scadenze' }];
 const links: ShareLink[] = [
     { id: 7, title: 'Il piano del progetto', who: 'anyone', expires: '2026-12-31', code: true, status: 'active', url: 'https://example.test/s/7' },
+    { id: 6, title: 'Il piano del progetto', who: 'members', status: 'revoked', revoked: true },
 ];
 
 const dialogo = () => document.querySelector<HTMLElement>('[role="dialog"]');
@@ -34,7 +35,7 @@ const pulsanti = () => [...(dialogo()?.querySelectorAll<HTMLButtonElement>('butt
 const pulsante = (testo: string) => pulsanti().find((b) => b.textContent?.trim() === testo);
 
 describe('lotto 0561 · ShareDialog (richiesta 426)', () => {
-    it('T426.1 aperto: le sezioni Cosa si condivide, Link e Link attivi con il numero degli attivi', () => {
+    it('T426.1 aperto: le sezioni Cosa si condivide, Link e Link attivi col numero dei soli attivi (uno su due)', () => {
         act(() => radice.render(<ShareDialog open things={cose} links={links} today="2026-12-06" onCreate={() => 8} />));
         const testo = dialogo()?.textContent ?? '';
         expect(testo).toContain('Cosa si condivide');
@@ -52,10 +53,11 @@ describe('lotto 0561 · ShareDialog (richiesta 426)', () => {
         expect(req.thing).toBe('piano');
         expect(req.who).toBe('members');
         expect(req.expires).toBeNull();
+        expect(req.code).toBe(false);
     });
 
     it('T426.3 chi non gestisce: il testo al posto del modulo, nessun «Crea il link» spento', () => {
-        act(() => radice.render(<ShareDialog open things={cose} links={links} canCreate={false} today="2026-12-06" />));
+        act(() => radice.render(<ShareDialog open things={cose} links={links} canCreate={false} today="2026-12-06" onCreate={vi.fn()} />));
         expect(dialogo()?.textContent).toContain('Solo chi gestisce può creare un link.');
         expect(pulsante('Crea il link')).toBeUndefined();
     });
@@ -65,12 +67,12 @@ describe('lotto 0561 · ShareDialog (richiesta 426)', () => {
         expect(dialogo()).toBeNull();
     });
 
-    it('T426.5 nella lingua dell\'app: inglese e spagnolo da SHARE_TEXTS, con le stesse chiavi dell\'italiano', () => {
+    it('T426.5 nella lingua dell\'app, dalla sola lang del LabelsProvider: inglese e spagnolo da SHARE_TEXTS, con le stesse chiavi dell\'italiano', () => {
         const chiavi = Object.keys(SHARE_TEXTS.it).sort();
         expect(Object.keys(SHARE_TEXTS.en).sort()).toEqual(chiavi);
         expect(Object.keys(SHARE_TEXTS.es).sort()).toEqual(chiavi);
         act(() => radice.render(
-            <LabelsProvider lang="es" texts={{ ShareDialog: SHARE_TEXTS.es }}>
+            <LabelsProvider lang="es">
                 <ShareDialog open things={cose} links={[]} today="2026-12-06" onCreate={() => 8} />
             </LabelsProvider>,
         ));
