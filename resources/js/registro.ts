@@ -106,6 +106,11 @@ export interface VoceDelRegistro {
      */
     in_arrivo: boolean;
     /**
+     * Modulo a pagamento (dalla `v5.46.0`, richiesta 417): la voce del menu Moduli ha il segno Plus accanto al nome, e il lettore
+     * di schermo sente «Project, Plus». Solo dove è vero; gli altri non hanno il campo.
+     */
+    plus?: boolean;
+    /**
      * Le risorse della voce che la ricerca mostra: un risultato di un tipo che non è qui non si mostra. Quelle di `home` non sono
      * di un modulo: il membro del workspace, che si apre in app.
      */

@@ -308,8 +308,8 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['fonti', 'icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'risorse', 'tono'],
             // Voce 3569: anche Finanze ha `notifiche`, i due avvisi.
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'tono'],
-            // Voce 4626: e Project, con la menzione in un commento del piano.
-            ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'tono'],
+            // Voce 4626: e Project, con la menzione in un commento del piano; dalla `v5.46.0` (voce 4782, richiesta 417) anche `plus`.
+            ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'plus', 'presto', 'tono'],
             ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
@@ -321,6 +321,8 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
         ])
         // «Presto» come nell'anteprima dell'AppShell: provvisorio, finché non si sa quali prodotti sono disponibili.
         ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['reports', 'automations', 'content'])
+        // Dalla `v5.46.0` (voce 4782, richiesta 417): il solo modulo a pagamento è Project, e il segno Plus lo porta lui solo.
+        ->and(array_column($voci, 'plus', 'id'))->toBe(['project' => true])
         // Le risorse di Project Management che la ricerca mostra, col tipo del contratto (ricerca.crea) e con le rotte di
         // zr-board: la scheda si apre nel pannello della sua board, e la sua seconda riga sono board e lista; la board ha la sua
         // pagina; la cartella no, sta con le altre sulla pagina del workspace, e il suo percorso è vuoto. Icone: `file` per la
@@ -517,6 +519,8 @@ it('il tipo `VoceDelRegistro` di registro.ts dichiara `in_arrivo`, un sì o un n
         'indirizzo' => 'string',
         'presto' => 'boolean',
         'in_arrivo' => 'boolean',
+        // Dalla `v5.46.0` (voce 4782, richiesta 417): il modulo a pagamento, col segno Plus nel menu Moduli.
+        'plus?' => 'boolean',
         'risorse?' => 'RisorsaDelProdotto[]',
         // Sprint 74 · T2 (voce 2549): i tipi delle risorse di resources/registro/ricerca.json, per l'invito della ricerca.
         'fonti?' => 'string[]',

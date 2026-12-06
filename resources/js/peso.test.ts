@@ -234,7 +234,7 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  *
  * v5.46.0: 21.847, 238 in più (la misura + 20): il lotto 0556 del design system, l'aderenza di Project (richieste 414-417,
  * voce 4782): il PageHeader col percorso, la barra laterale a 208 px, la DataTable a filo, il segno Plus nel menu Moduli.
- * Sì di zr-pm-70 (06/12). 21.827 misurati.
+ * Sì di zr-pm-70 (06/12). 21.827 misurati col lotto, 21.846 con `plus` di Project nel registro (+19, nel margine; sì di zr-pm-70 06/12).
  */
 const TETTO_DELL_INGRESSO = 21_847;
 /**
