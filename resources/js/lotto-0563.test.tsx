@@ -99,6 +99,35 @@ describe('richiesta 390: il TreeTable è un albero per il lettore di schermo, co
         expect([...contenitore.querySelectorAll('tr[data-tt]')].map((riga) => riga.getAttribute('aria-level'))).toStrictEqual(['1', '2']);
     });
 
+    it('con onEdit la colonna editable è un InlineEdit, senza è testo; con onMove ogni riga ha la maniglia «Sposta», senza no (T1.1)', async () => {
+        const colonne = [{ key: 'nome', label: 'Nome', editable: true }];
+        await mostra(<TreeTable label="Piano" columns={colonne} rows={righe} onEdit={() => {}} onMove={() => {}} />, 'it');
+        expect(contenitore.querySelectorAll('.zr-inline-edit')).toHaveLength(2);
+        expect([...contenitore.querySelectorAll('.zr-tt-handle')].map((m) => m.getAttribute('aria-label'))).toStrictEqual(
+            ['Fase 1', 'Analisi'].map((nome) => TREETABLE_LABELS.handle.replace('{name}', nome)),
+        );
+        await mostra(<TreeTable label="Piano" columns={colonne} rows={righe} />, 'it');
+        expect(contenitore.querySelectorAll('.zr-inline-edit, .zr-tt-handle')).toHaveLength(0);
+        expect(contenitore.textContent).toContain('Analisi');
+    });
+
+    it('il ramo si chiude con Freccia sinistra e si riapre con Freccia destra, e la riga dice aria-expanded (T1.2)', async () => {
+        await mostra(albero, 'it');
+        const fase = () => contenitore.querySelector('tr[data-tt="1"]') as HTMLElement;
+        const premi = async (key: string) => {
+            fase().focus();
+            await act(async () => { fase().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); });
+        };
+        expect(fase().getAttribute('aria-expanded')).toBe('true');
+        expect(contenitore.querySelector('tr[data-tt="2"]')).not.toBeNull();
+        await premi('ArrowLeft');
+        expect(fase().getAttribute('aria-expanded')).toBe('false');
+        expect(contenitore.querySelector('tr[data-tt="2"]')).toBeNull();
+        await premi('ArrowRight');
+        expect(fase().getAttribute('aria-expanded')).toBe('true');
+        expect(contenitore.querySelector('tr[data-tt="2"]')).not.toBeNull();
+    });
+
     it('le regole .zr-tt stanno in resources/css/zeiras/TreeTable.css, che il modulo importa, e non nel CSS del primo carico', () => {
         const css = (percorso: string) => readFileSync(resolve(__dirname, percorso), 'utf8');
         expect(css('../css/zeiras/TreeTable.css')).toMatch(/\.zr-tt\b/);
