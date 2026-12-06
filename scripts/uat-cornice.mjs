@@ -3175,14 +3175,12 @@ async function schedeColDito() {
 // AS (dalla v5.57.0, voce #4797): la sezione «Assistenti» della barra, con `--assistente`; lo stato lo dice `?assistente=` della
 // pagina. AS.1 attivo: un gruppo col suo titolo, l'avatar, il nome, il mestiere e il punto dello stato, senza clic né «Attiva»
 // finché il registro non ha gli indirizzi; AS.2 non attivo: nessuna sezione e nessun «Attiva»; AS.3 attivo: finché la risposta
-// non arriva c'è lo scheletro, alto quanto la sezione (± 2 px), e le voci del modulo sopra non si spostano.
+// non arriva c'è lo scheletro, alto quanto la sezione (± 2 px), e le voci del modulo sopra non si spostano. Lo scheletro c'è solo
+// dalla seconda pagina dello stesso workspace in cui la sezione c'era (R2 della revisione della v5.57.0): AS.3 lo misura alla
+// visita «UAT alla Corta», con un MutationObserver messo prima del clic, perché la risposta può arrivare nel giro di pochi ms.
 async function sezioneDegliAssistenti(page) {
     const stato = new URL(page.url()).searchParams.get('assistente');
     await page.reload();
-    const scheletro = await page.waitForSelector('.zr-nav-group.is-assistants[aria-hidden="true"]', { timeout: 3000 }).then(
-        (gruppo) => gruppo.evaluate((nodo) => ({ alto: nodo.getBoundingClientRect().height, sopra: nodo.previousElementSibling?.getBoundingClientRect().top ?? null })),
-        () => null,
-    );
     await page.waitForTimeout(1500);
     const sezione = await page.evaluate(() => {
         const gruppo = document.querySelector('.zr-nav-group.is-assistants:not([aria-hidden])');
@@ -3204,13 +3202,32 @@ async function sezioneDegliAssistenti(page) {
         const ok = sezione && sezione.ruolo === 'group' && sezione.titolo && sezione.nome === 'Zed' && sezione.mestiere && sezione.avatar && sezione.punto && sezione.link === 0;
         scrivi(ok ? '✅' : '❌', 'AS.1', 'con l\'assistente attivo la barra ha la sezione col titolo, l\'avatar, il nome, il mestiere e il punto dello stato, senza clic', sezione ? JSON.stringify(sezione) : 'nessuna sezione');
         scrivi('➖', 'AS.2', 'con l\'assistente non attivo e senza indirizzo nel registro non c\'è la sezione né «Attiva»', 'la pagina ha l\'assistente attivo');
-        const ok3 = scheletro && sezione && Math.abs(scheletro.alto - sezione.alto) <= 2 && scheletro.sopra === sezione.sopra;
-        scrivi(ok3 ? '✅' : '❌', 'AS.3', 'finché la risposta non arriva lo scheletro tiene lo spazio della sezione, e le voci sopra non si spostano', `scheletro ${scheletro ? `${scheletro.alto} px, voce sopra a ${scheletro.sopra}` : 'non visto'}; sezione ${sezione ? `${sezione.alto} px, voce sopra a ${sezione.sopra}` : 'assente'}`);
+        await page.evaluate(() => {
+            window.__uatScheletro = null;
+            window.__uatSparita = false;
+            const guarda = () => {
+                const nodo = document.querySelector('.zr-nav-group.is-assistants[aria-hidden="true"]');
+                if (nodo && !window.__uatScheletro) window.__uatScheletro = { alto: nodo.getBoundingClientRect().height, sopra: nodo.previousElementSibling?.getBoundingClientRect().top ?? null };
+                if (!document.querySelector('.zr-nav-group.is-assistants')) window.__uatSparita = true;
+            };
+            new MutationObserver(guarda).observe(document.body, { childList: true, subtree: true });
+        });
+        await page.locator('[data-uat="vai-corta"]').first().click();
+        await page.waitForTimeout(1500);
+        const { scheletro, sparita, sopraDopo } = await page.evaluate(() => ({
+            scheletro: window.__uatScheletro,
+            sparita: window.__uatSparita,
+            sopraDopo: document.querySelector('.zr-nav-group.is-assistants:not([aria-hidden])')?.previousElementSibling?.getBoundingClientRect().top ?? null,
+        }));
+        // Nella pagina di prova la cornice resta montata fra le visite: la sezione non sparisce e lo scheletro non serve. Con un
+        // layout che si rimonta lo scheletro c'è, e allora tiene l'altezza della sezione.
+        const ok3 = sezione && (scheletro ? Math.abs(scheletro.alto - sezione.alto) <= 2 && scheletro.sopra === sezione.sopra : !sparita && sopraDopo === sezione.sopra);
+        scrivi(ok3 ? '✅' : '❌', 'AS.3', 'finché la risposta non arriva lo scheletro tiene lo spazio della sezione, e le voci sopra non si spostano', `alla Corta: ${scheletro ? `scheletro ${scheletro.alto} px, voce sopra a ${scheletro.sopra}` : `nessuno scheletro, sezione ${sparita ? 'sparita' : 'sempre in vista'}, voce sopra a ${sopraDopo}`}; sezione ${sezione ? `${sezione.alto} px, voce sopra a ${sezione.sopra}` : 'assente'}`);
     } else {
         scrivi('➖', 'AS.1', 'con l\'assistente attivo la barra ha la sezione col titolo, l\'avatar, il nome, il mestiere e il punto dello stato, senza clic', `la pagina ha l'assistente ${stato}`);
         const attiva = await page.locator('.zr-sidebar .zr-btn, nav .zr-btn').filter({ hasText: /Attiva|Activar|Activate/ }).count();
         scrivi(!sezione && !attiva ? '✅' : '❌', 'AS.2', 'con l\'assistente non attivo e senza indirizzo nel registro non c\'è la sezione né «Attiva»', `sezione ${sezione ? JSON.stringify(sezione) : 'assente'}; «Attiva» ${attiva}`);
-        scrivi('➖', 'AS.3', 'finché la risposta non arriva lo scheletro tiene lo spazio della sezione, e le voci sopra non si spostano', `scheletro ${scheletro ? 'visto' : 'non visto'}; con l'assistente ${stato} la sezione sparisce, come deciso`);
+        scrivi('➖', 'AS.3', 'finché la risposta non arriva lo scheletro tiene lo spazio della sezione, e le voci sopra non si spostano', `con l'assistente ${stato} la sezione non c'è, e senza sezione nella pagina di prima non c'è lo scheletro (R2)`);
     }
 }
 
