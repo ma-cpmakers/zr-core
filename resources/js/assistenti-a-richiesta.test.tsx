@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Cornice } from './cornice';
 import type { DatiDellaCornice } from './index';
 
-// v5.57.0 (voce #4797, Decisioni di zr-pm-70 del 06/12): nella barra di un modulo la sezione «Assistenti» col suo assistente,
+// v5.57.0 (voce voce 4797, Decisioni di zr-pm-70 del 06/12): nella barra di un modulo la sezione «Assistenti» col suo assistente,
 // quello che il registro gli dà, e lo stato letto da GET /cornice/assistenti nel pezzo degli assistenti. Attivo: nome e mestiere,
 // senza clic finché il registro non ha l'indirizzo della scheda, e senza il pulsante della conversazione. Non attivo: niente,
 // finché il registro non ha l'indirizzo di «Attiva». Finché il pezzo non risponde, uno scheletro tiene lo spazio. Lo stato si
@@ -51,7 +51,7 @@ const finoAllaRisposta = async () => {
 };
 const sezione = () => contenitore.querySelector('.zr-nav-group.is-assistants');
 
-describe('la sezione «Assistenti» della cornice (#4797)', () => {
+describe('la sezione «Assistenti» della cornice (voce 4797)', () => {
     it('in Bookings, con Ivy attiva, la sezione dice «Assistenti», Ivy e «Segreteria», senza clic e senza il pulsante della conversazione (T2.1)', async () => {
         await mostra('uat-ws-1', 'bookings');
         await finoAllaRisposta();
