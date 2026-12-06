@@ -557,8 +557,10 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     useLayoutEffect(() => {
         let vale = !!diChi;
         diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga)).catch(() => null).then((nodo) => {
+            // Senza sezione, e senza lo scheletro da togliere, la barra non cambia: niente stato nuovo.
+            const scheletro = conSezione.has(`${agente} ${dati.workspace.slug}`);
             conSezione[nodo ? 'add' : 'delete'](`${agente} ${dati.workspace.slug}`);
-            vale && setSezione({ di: diChi, nodo });
+            vale && (nodo || scheletro) && setSezione({ di: diChi, nodo });
         });
 
         return () => void (vale = false);
