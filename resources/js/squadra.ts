@@ -22,11 +22,8 @@ export interface AssistenteDellaSquadra extends Profilo {
     name: string;
     role: string;
     /** La lingua dei testi: quella chiesta, o l'inglese per una lingua che zr-core non ha. */
-    lang: Lingua;
+    lang: string;
 }
-
-/** Le lingue dei testi degli assistenti. */
-export type Lingua = 'it' | 'en' | 'es';
 
 /** I codici della squadra, nell'ordine del design (congelati: chi installa non li cambia per gli altri). */
 export const SQUADRA: readonly AssistantId[] = Object.freeze(['zed', 'kai', 'ivy', 'dex', 'rio'] as const);
@@ -35,10 +32,12 @@ const profili = import.meta.glob<Record<string, Profilo>>('../lingue/assistenti/
 const mestieri = import.meta.glob<Record<string, string>>('../lingue/assistenti/*.json', { import: 'default' });
 
 /** La lingua dei testi: le prime due lettere, se zr-core ha quella lingua; altrimenti l'inglese. */
-const linguaDi = (lingua: string): Lingua => {
-    const corta = lingua.slice(0, 2).toLowerCase();
+// Le lingue non si elencano nel codice (una lingua nuova è solo un file): il ripiego è il file dell'inglese, e la lingua il suo nome.
+const DELL_INGLESE = '../lingue/assistenti/profili/en.json';
+const linguaDi = (lingua: string) => {
+    const file = `../lingue/assistenti/profili/${lingua.slice(0, 2).toLowerCase()}.json`;
 
-    return `../lingue/assistenti/profili/${corta}.json` in profili ? (corta as Lingua) : 'en';
+    return (file in profili ? file : DELL_INGLESE).slice(-7, -5);
 };
 
 /**
