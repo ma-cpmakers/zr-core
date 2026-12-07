@@ -325,6 +325,11 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-step-n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: var(--space-2); }
 .zr-step h3, .zr-audience h3, .zr-price h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-step p, .zr-audience p { margin: 0; color: var(--ink-muted); }
+.zr-steps.is-app { gap: var(--space-4); }
+.zr-steps.is-app .zr-step { padding: var(--space-4-5); border-radius: 16px; background: var(--surface-raised); box-shadow: var(--shadow-card); min-width: 0; } /* variante dei moduli (richiesta 435); raggio 16 dal mockup del benvenuto di Finanze, fuori scala: non c'è un token a 16 (radius-lg 12, radius-xl 20) */
+.zr-steps.is-app .zr-step-n { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--pine); font-family: var(--font-sans); font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: 600; margin-bottom: 0; }
+.zr-steps.is-app .zr-step h3 { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: 700; overflow-wrap: anywhere; }
+.zr-steps.is-app .zr-step p { font-size: var(--text-body); line-height: var(--text-body--line-height); overflow-wrap: anywhere; }
 
 .zr-audience { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
 .zr-audience li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-5) var(--space-5) 0; border-bottom: 1px solid var(--line); }
@@ -438,13 +443,9 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-secnav-item.is-current { background: var(--surface-sunken); color: var(--ink); font-weight: 600; }
 .zr-secnav-item:focus-visible { outline: var(--border-ring) solid var(--focus); outline-offset: var(--border-ring); }
 @media (forced-colors: active) { .zr-secnav-item.is-current:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } } /* coi colori forzati lo sfondo della voce aperta si azzera: un contorno, come la voce attiva del menu */
-@media (max-width: 719.98px) { /* sotto i 720 px ogni gruppo è una riga che scorre di lato; il bordo destro sfuma (maschera, non un colore: chiaro e scuro) e dopo l'ultima voce resta lo spazio della sfumatura */
+@media (max-width: 719.98px) { /* sotto i 720 px le voci di ogni gruppo stanno in fila e vanno a capo: tutte visibili, niente riga che scorre di lato (correzione della 432, zr-pm-70 07/12); un nome più lungo della riga va a capo dentro la sua voce */
   .zr-secnav { width: 100%; }
-  .zr-secnav-list { flex-direction: row; overflow-x: auto; scrollbar-width: none; scroll-padding: var(--space-1); padding-right: var(--space-6); mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-6)), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-6)), transparent); }
-  .zr-secnav-list::-webkit-scrollbar { display: none; }
-  .zr-secnav-list > li { flex: none; }
-  .zr-secnav-item { white-space: nowrap; overflow-wrap: normal; }
-  .zr-secnav-item:focus-visible { outline-offset: calc(-1 * var(--border-ring)); } /* dentro la riga che scorre: l'anello fuori dalla voce sarebbe tagliato */
+  .zr-secnav-list { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); } /* 8 px: l'anello del fuoco (4 px) non tocca la voce accanto */
 }
 @media (max-width: 960px) {
   .zr-sectors { grid-template-columns: 1fr 1fr; }
