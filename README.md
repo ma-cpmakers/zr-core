@@ -3634,7 +3634,7 @@ const ivy = await assistenteDellaSquadra('ivy', 'it');
   spagnolo li traduce zr-core.
 - I testi stanno in `resources/lingue/assistenti/profili/<lingua>.json`, il mestiere in `resources/lingue/assistenti/<lingua>.json`.
   Ogni lingua della barra ha i suoi profili, ognuno coi cinque assistenti e tutti i testi: lo controlla la CI.
-- L'ingresso pesa 689 byte con gzip, i testi di una lingua circa 1,1 KB.
+- L'ingresso pesa 710 byte con gzip, i testi di una lingua circa 1,1 KB.
 
 ## Il logo
 

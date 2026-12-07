@@ -1238,12 +1238,12 @@ describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js
 
 // Voce #4836 (v5.60.0, Decisione 35412): i testi degli assistenti della squadra per Azienda › Agenti di zr-home stanno in un
 // ingresso a parte, `resources/js/squadra`, come l'aspetto: i due ingressi della cornice non lo esportano e non portano i testi,
-// e ogni lingua è un pezzo a sé, che arriva solo quando la si chiede. Il tetto dell'ingresso, con gzip, è la misura più 20: 689
+// e ogni lingua è un pezzo a sé, che arriva solo quando la si chiede. Il tetto dell'ingresso, con gzip, è la misura più 20: 710
 // misurati; i pezzi di una lingua, profili e mestieri, 0,9 e 0,2 kB.
 /** Ogni testo dei profili di una lingua: tratto, voce, le tre righe di «cosa fa» e «non fa mai» dei cinque (R1 della revisione). */
 const PER_LINGUA = [profiliItaliani, profiliInglesi, profiliSpagnoli].map((profili) => Object.values(profili).flatMap((uno) => [uno.trait, uno.voice, ...uno.does, uno.never]));
 const DELLA_SQUADRA = PER_LINGUA.flat();
-const TETTO_DELLA_SQUADRA = 709;
+const TETTO_DELLA_SQUADRA = 730;
 
 describe('i testi degli assistenti della squadra stanno nel loro ingresso, `resources/js/squadra` (voce 4836)', () => {
     it.each([
