@@ -556,6 +556,13 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-radio-card input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .zr-radio-card-title { font-weight: 600; }
 .zr-radio-card.is-disabled, .zr-radio-group:disabled .zr-radio-card { opacity: .5; cursor: not-allowed; }
+/* RadioGroup variant="card" con indicator: il pallino della forma di base a sinistra del titolo, sulla sua prima riga, e la descrizione sotto il titolo (richiesta 428) */
+.zr-radio-card.has-indicator { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); row-gap: 2px; align-items: start; }
+.zr-radio-card.has-indicator > .zr-radio-dot { grid-column: 1; grid-row: 1; }
+.zr-radio-card.has-indicator > .zr-radio-card-title, .zr-radio-card.has-indicator > .zr-radio-hint { grid-column: 2; }
+.zr-radio-card input:checked + .zr-radio-dot { border-color: var(--pine); }
+.zr-radio-card input:checked + .zr-radio-dot::after { transform: scale(1); }
+@media (forced-colors: active) { .zr-radio-card input:checked + .zr-radio-dot { border-color: Highlight; } .zr-radio-card input:checked + .zr-radio-dot::after { forced-color-adjust: none; background: Highlight; } }
 /* ColorPicker (richiesta 104): radio nativi dietro pallini da 24 px, ognuno su un'area da 44 */
 .zr-color-picker { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; gap: var(--space-1-5); }
 .zr-color-picker > legend { padding: 0; margin-bottom: var(--space-1-5); }
