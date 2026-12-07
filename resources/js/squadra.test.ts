@@ -56,10 +56,19 @@ describe('i testi degli assistenti della squadra (voce 4836)', () => {
         expect((await assistenteDellaSquadra('kai', 'es-ES'))?.lang).toBe('es');
     });
 
-    it('T1.3: una lingua che zr-core non ha è inglese', async () => {
+    it.each(['de', 'pt-BR', ''])('T1.3: «%s», una lingua che zr-core non ha, è inglese', async (lingua) => {
         const inglese = await assistenteDellaSquadra('dex', 'en');
         expect(inglese?.lang).toBe('en');
-        await expect(assistenteDellaSquadra('dex', 'de')).resolves.toStrictEqual(inglese);
+        await expect(assistenteDellaSquadra('dex', lingua)).resolves.toStrictEqual(inglese);
+    });
+
+    it('T1.3: la lingua si legge dalle prime due lettere, maiuscole o no', async () => {
+        expect((await assistenteDellaSquadra('zed', 'IT'))?.role).toBe('Project manager');
+        expect((await assistenteDellaSquadra('zed', 'IT'))?.lang).toBe('it');
+    });
+
+    it('T1.3: la squadra è congelata', () => {
+        expect(Object.isFrozen(SQUADRA)).toBe(true);
     });
 
     it.each(['lex', 'ari', 'pm', 'Zed', '__proto__', 'toString', ''])('T1.3: «%s» non è nella squadra: null', async (codice) => {

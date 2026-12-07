@@ -1240,7 +1240,9 @@ describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js
 // ingresso a parte, `resources/js/squadra`, come l'aspetto: i due ingressi della cornice non lo esportano e non portano i testi,
 // e ogni lingua è un pezzo a sé, che arriva solo quando la si chiede. Il tetto dell'ingresso, con gzip, è la misura più 20: 689
 // misurati; i pezzi di una lingua, profili e mestieri, 0,9 e 0,2 kB.
-const DELLA_SQUADRA = [profiliItaliani, profiliInglesi, profiliSpagnoli].map((profili) => profili.zed.never);
+/** Ogni testo dei profili di una lingua: tratto, voce, le tre righe di «cosa fa» e «non fa mai» dei cinque (R1 della revisione). */
+const PER_LINGUA = [profiliItaliani, profiliInglesi, profiliSpagnoli].map((profili) => Object.values(profili).flatMap((uno) => [uno.trait, uno.voice, ...uno.does, uno.never]));
+const DELLA_SQUADRA = PER_LINGUA.flat();
 const TETTO_DELLA_SQUADRA = 709;
 
 describe('i testi degli assistenti della squadra stanno nel loro ingresso, `resources/js/squadra` (voce 4836)', () => {
@@ -1257,10 +1259,11 @@ describe('i testi degli assistenti della squadra stanno nel loro ingresso, `reso
 
     it(`T1.3: esporta la funzione e la squadra, ogni lingua in un pezzo a richiesta suo, e l'ingresso pesa con gzip al più ${TETTO_DELLA_SQUADRA} byte`, () => {
         expect(ingressoDellaSquadra.esporta).toStrictEqual(['SQUADRA', 'assistenteDellaSquadra']);
-        expect(DELLA_SQUADRA.every((testo) => testo !== '')).toBe(true);
+        expect(PER_LINGUA.map((testi) => testi.length)).toStrictEqual([30, 30, 30]);
         expect(DELLA_SQUADRA.filter((testo) => ingressoDellaSquadra.js.includes(testo))).toStrictEqual([]);
-        expect(DELLA_SQUADRA.map((testo) => ingressoDellaSquadra.pezzi.filter((pezzo) => pezzo.includes(testo)).length)).toStrictEqual([1, 1, 1]);
-        expect(ingressoDellaSquadra.pezzi.filter((pezzo) => DELLA_SQUADRA.filter((testo) => pezzo.includes(testo)).length > 1)).toStrictEqual([]);
+        // Ogni lingua ha un pezzo solo coi suoi testi, tutti, e nessun pezzo porta testi di due lingue.
+        expect(PER_LINGUA.map((testi) => ingressoDellaSquadra.pezzi.filter((pezzo) => testi.every((testo) => pezzo.includes(testo))).length)).toStrictEqual([1, 1, 1]);
+        expect(ingressoDellaSquadra.pezzi.filter((pezzo) => PER_LINGUA.filter((testi) => testi.some((testo) => pezzo.includes(testo))).length > 1)).toStrictEqual([]);
         expect(gzip(ingressoDellaSquadra.js)).toBeLessThanOrEqual(TETTO_DELLA_SQUADRA);
     });
 });

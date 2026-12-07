@@ -22,17 +22,23 @@ export interface AssistenteDellaSquadra extends Profilo {
     name: string;
     role: string;
     /** La lingua dei testi: quella chiesta, o l'inglese per una lingua che zr-core non ha. */
-    lang: string;
+    lang: Lingua;
 }
+
+/** Le lingue dei testi degli assistenti. */
+export type Lingua = 'it' | 'en' | 'es';
+
+/** I codici della squadra, nell'ordine del design (congelati: chi installa non li cambia per gli altri). */
+export const SQUADRA: readonly AssistantId[] = Object.freeze(['zed', 'kai', 'ivy', 'dex', 'rio'] as const);
 
 const profili = import.meta.glob<Record<string, Profilo>>('../lingue/assistenti/profili/*.json', { import: 'default' });
 const mestieri = import.meta.glob<Record<string, string>>('../lingue/assistenti/*.json', { import: 'default' });
 
 /** La lingua dei testi: le prime due lettere, se zr-core ha quella lingua; altrimenti l'inglese. */
-const linguaDi = (lingua: string) => {
+const linguaDi = (lingua: string): Lingua => {
     const corta = lingua.slice(0, 2).toLowerCase();
 
-    return `../lingue/assistenti/profili/${corta}.json` in profili ? corta : 'en';
+    return `../lingue/assistenti/profili/${corta}.json` in profili ? (corta as Lingua) : 'en';
 };
 
 /**
@@ -40,15 +46,14 @@ const linguaDi = (lingua: string) => {
  * `es`; un'altra è inglese), o null per un codice che non è nella squadra. Carica i testi di quella lingua sola.
  */
 export async function assistenteDellaSquadra(codice: string, lingua: string): Promise<AssistenteDellaSquadra | null> {
+    // Un codice fuori dalla squadra non scarica niente (R3 della revisione): Lex e Ari restano fuori anche coi loro testi.
+    if (!(SQUADRA as readonly string[]).includes(codice)) return null;
     const lang = linguaDi(lingua);
     const [testi, ruoli] = await Promise.all([profili[`../lingue/assistenti/profili/${lang}.json`]!(), mestieri[`../lingue/assistenti/${lang}.json`]!()]);
     const profilo = Object.hasOwn(testi, codice) ? testi[codice] : undefined;
     const ruolo = Object.hasOwn(ruoli, codice) ? ruoli[codice] : undefined;
-    if (!profilo || !ruolo || !Object.hasOwn(ASSISTANTS, codice)) return null;
+    if (!profilo || !ruolo) return null;
     const code = codice as AssistantId;
 
     return { code, name: ASSISTANTS[code].name, role: ruolo, ...profilo, does: [...profilo.does] as Profilo['does'], lang };
 }
-
-/** I codici della squadra, nell'ordine del design. */
-export const SQUADRA: readonly AssistantId[] = ['zed', 'kai', 'ivy', 'dex', 'rio'];
