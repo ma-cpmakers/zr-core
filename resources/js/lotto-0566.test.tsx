@@ -38,8 +38,8 @@ const series = [
     { name: 'Ideale', data: [20, 15, 10, 5, 0], dashed: true },
     { name: 'Restanti', data: [20, 18, 12, null, null] },
 ];
-const disegna = (props: { mini?: boolean; mark?: number; ariaLabel?: string }) =>
-    act(async () => radice.render(<LineChart labels={labels} series={series} {...props} />));
+const disegna = (props: { mini?: boolean; mark?: number; ariaLabel?: string }, dati = series) =>
+    act(async () => radice.render(<LineChart labels={labels} series={dati} {...props} />));
 const svg = () => contenitore.querySelector('svg')!;
 const punti = () => contenitore.querySelectorAll('circle').length;
 
@@ -65,10 +65,17 @@ describe('lotto 0566 · il LineChart mini e il punto di oggi (richiesta 430)', (
 
     it('T1.3 con mini e mark il nome dice i valori del punto, dopo ariaLabel', async () => {
         await disegna({ mini: true, mark: 2, ariaLabel: 'Burndown' });
-        const nome = contenitore.querySelector('[aria-label]')!.getAttribute('aria-label')!;
+        const nome = svg().getAttribute('aria-label')!;
         expect(nome.startsWith('Burndown')).toBe(true);
         expect(nome).toContain('Mer');
         expect(nome).toContain('Ideale 10');
         expect(nome).toContain('Restanti 12');
+    });
+
+    it('T1.4 con mini la scala parte da zero anche se i valori sono tutti alti: il punto di 50 su 70 sta nella metà alta', async () => {
+        await disegna({ mini: true, mark: 0 }, [{ name: 'Restanti', data: [50, 60, 70, 70, 70] }]);
+        const punto = [...contenitore.querySelectorAll('circle')].find((c) => c.closest('.zr-mark') ?? c.classList.contains('zr-mark'));
+        expect(punto).toBeDefined();
+        expect(Number(punto!.getAttribute('cy'))).toBeLessThan(30);
     });
 });
