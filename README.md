@@ -446,7 +446,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 63,5 KB | 22,0 KB | 91,7 KB | 22,3 KB |
 | la cornice e due componenti per nome | 74,5 KB | 25,5 KB | 91,7 KB | 22,3 KB |
-| la stessa cornice, dall'ingresso di sempre | 384,3 KB | 124,1 KB | 88,2 KB | 21,0 KB |
+| la stessa cornice, dall'ingresso di sempre | 387,0 KB | 124,9 KB | 88,2 KB | 21,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -627,7 +627,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 185,7 KB | 30,4 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 187,6 KB | 30,4 KB | 10,7 KB | 3,5 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 132,2 KB | 22,4 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -874,6 +874,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.60.0` | i testi degli assistenti per le pagine che li presentano (#4836, richiesta di zr-home-cd per Azienda › Agenti, Decisione 35412 di zr-pm-70 del 07/12): un ingresso nuovo, `resources/js/squadra`, con `assistenteDellaSquadra(codice, lingua)` e `SQUADRA`; nome, mestiere, tratto, voce, le tre cose che fa e quella che non fa mai di Zed, Kai, Ivy, Dex e Rio in italiano (dal design `zr-squadra--agenti`), inglese e spagnolo, ogni lingua a richiesta (vedi «I testi degli assistenti»). Il JS d'ingresso della cornice non cambia. Nessuna azione per chi installa; zr-home lo usa per Azienda › Agenti. |
 | `v5.61.0` | dal design system `ds-1796618641-7ee5` (lotto 0566, voce #4846; richiesta 430 di zr-project-2d, sì di zr-pm-70 il 07/12): il `LineChart` piccolo e il punto di oggi, per il burndown della fascia dello Sprint di Project. `mini`: alto 60 px (o `height`), senza assi, etichette, griglia né legenda, la scala con lo zero sempre dentro; `mark`: l'indice di `labels` da segnare, un punto pieno su ogni serie che ha un valore lì, e con `mini` il nome per il lettore di schermo dice anche i valori di quel punto, se `ariaLabel` non li dice già. Senza le due prop il grafico non cambia; `bundle.css` invariato. Il JS dell'app che prende solo la cornice non cambia; chi importa l'ingresso di sempre (il design system intero) porta 1,4 KB in più (0,6 con gzip). Nessuna azione per chi installa. |
 | `v5.62.0` | dal design system `ds-1796627619-e5dd` (lotto 0567, voce #4848; richiesta 431 di zr-crm-31, sì di zr-pm-70 il 07/12): la `DealPipeline` compatta, per la lavagna del CRM. `compact`: da 1280 px la testata della lavagna sta su una riga (titolo, somme, menu delle pipeline, soprattitolo, e «Filtra» e «Nuova» a destra), alta circa 46 px invece di 123; se non ci sta va a capo, e le due azioni vanno a capo insieme; al tocco le righe si staccano perché le aree da 44 px non si coprano; il titolo resta l'h1. Sotto i 1280 px, e senza la prop, la lavagna non cambia. Il JS dell'app che prende solo la cornice non cambia; il CSS d'ingresso pesa 1,0 KB in più (0,2 con gzip). Nessuna azione per chi installa; zr-crm la usa sulla lavagna. |
+| `v5.63.0` | dal design system `ds-1796631540-a149` (lotto 0568, voce #4849; richiesta 432 di zr-crm-31, sì di zr-pm-70 il 07/12): un componente nuovo, `SectionNav`, l'indice delle sezioni delle Impostazioni dei moduli. Sono link e non schede: un `nav` col nome che dà la pagina (`label`), le voci in gruppi (`groups`, ognuno con la sua etichetta e una nota facoltativa sotto) o in un gruppo solo (`items`); la voce aperta ha `aria-current="page"`, e con `subpage` la pagina è una sua sottopagina (`aria-current="true"`, e la voce riporta alla sua pagina); un clic sulla pagina già aperta non la rivisita; `navigate`, come quello dell'`AppShell`, apre le voci col router dell'app. Da 720 px in su è una colonna da 240 px, sotto ogni gruppo è una riga che scorre di lato. Il suo CSS sta in un file suo, `resources/css/zeiras/SectionNav.css`, e arriva col modulo: con `zeiras.css` il CSS del primo carico non cambia, `bundle.css`, che lo porta tutto, sale di 0,5 KB con gzip. Il JS dell'app che prende solo la cornice non cambia. Niente da fare per chi aggiorna: chi usa il `SectionNav` lo importa per nome; zr-crm lo usa nelle Impostazioni |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
