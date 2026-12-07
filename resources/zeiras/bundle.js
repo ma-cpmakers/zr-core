@@ -392,7 +392,7 @@
        e campanella e profilo restano nella finestra; tornano nella barra quando ci stanno di nuovo (richiesta 283) */
     var topRef = useRef(null), sideActRef = useRef(null), actOut = useRef(null), sideSnap = useRef(null); /* lo spazio della barra quando le azioni sono uscite */
     var actSideSt = useState(false), actSide = actSideSt[0], setActSide = actSideSt[1];
-    var hasActions = !!p.actions, noSearch = p.search === false; /* prima dell'effetto, che lo ha fra le dipendenze */
+    var hasActions = !!p.actions, noSearch = p.search === false, noBell = p.bell === false; /* bell={false}: niente campanella né pannello (richiesta 437) */ /* prima dell'effetto, che lo ha fra le dipendenze */
     React.useLayoutEffect(function () {
       var top = topRef.current; if (!top || typeof window === 'undefined' || !window.matchMedia) return;
       if (!hasActions) { setActSide(false); return; }
@@ -417,6 +417,7 @@
       return function () { if (ro) ro.disconnect(); if (mq.removeEventListener) mq.removeEventListener('change', fit); else mq.removeListener(fit); };
     }, [hasActions, actSide, noSearch, !!current]);
     useEffect(function () { if (!hasCreate) setCreateAt(null); }, [hasCreate]);
+    useEffect(function () { if (noBell && pop === 'notif') setPop(null); }, [noBell, pop]); /* la campanella che sparisce col pannello aperto lo chiude: Esc e onNotificationsClose non restano appesi (richiesta 437, R1) */
 
     /* un Esc già gestito da altri, o dato con un <dialog> del browser aperto sopra, non chiude anche il cassetto (richiesta 136) */
     useEffect(function () { if (!drawer) return; function k(e) { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.zr-scrim, dialog:modal') && !pop) setDrawer(false); } document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); }; }, [drawer, pop]);
@@ -714,13 +715,13 @@
           showPanel ? h('div', { className: 'zr-search-panel', role: 'group', 'aria-label': L.searchResults, onKeyDown: function (e) { if (e.key === 'Escape' && e.target === e.currentTarget) { e.preventDefault(); e.stopPropagation(); if (inputRef.current) inputRef.current.focus(); setPop(null); } } /* Esc dal pannello: si chiude e il fuoco torna al campo (richiesta 131) */ }, panelBody) : null),
         h('div', { className: 'zr-top-actions' },
           actSide ? null : (p.actions || null),
-          h('button', { ref: bellRef, type: 'button', className: cx('zr-btn zr-btn-ghost zr-btn-md zr-btn-icon zr-bell', pop === 'notif' && 'is-active'), 'aria-label': L.notifications + (unread ? ', ' + unreadText + ' ' + (unread === 1 ? L.unreadOne : L.unread) : ''),
+          noBell ? null : h('button', { ref: bellRef, type: 'button', className: cx('zr-btn zr-btn-ghost zr-btn-md zr-btn-icon zr-bell', pop === 'notif' && 'is-active'), 'aria-label': L.notifications + (unread ? ', ' + unreadText + ' ' + (unread === 1 ? L.unreadOne : L.unread) : ''),
             'aria-expanded': pop === 'notif' ? 'true' : 'false', 'aria-controls': pop === 'notif' ? sid + '-notif' : undefined /* solo quando il pannello c'è (richiesta 286) */,
             onClick: function () { var next = pop === 'notif' ? null : 'notif'; setPop(next); if (next && p.onNotificationsOpen) p.onNotificationsOpen(); } },
             h(Icon, { name: 'bell', size: 18 }), unread ? h('span', { className: cx('zr-bell-count', unreadText.length > 2 && 'is-wide'), 'aria-hidden': 'true' }, unreadText) : null),
           h('button', { ref: avatarRef, type: 'button', className: 'zr-avatar-btn', 'aria-label': L.account + ': ' + user, 'aria-haspopup': 'menu', 'aria-expanded': pop === 'profile' ? 'true' : 'false',
             onClick: function () { setPop(pop === 'profile' ? null : 'profile'); } }, h(Avatar, { name: user, src: p.userPhoto })),
-          notifPanel,
+          noBell ? null : notifPanel,
           h('div', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }, live[0]), /* l'avviso letto ad alta voce, sempre montato (richiesta 14), o il numero sceso (richiesta 56) */
           pop === 'profile' ? h(Menu, { anchor: avatarRef.current, inline: true, label: L.account, items: profileItems, className: 'zr-profile-menu',
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
