@@ -541,13 +541,15 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     const gruppiDella273 = ['.zr-page-actions', '.zr-section-card-actions', '.zr-detail-foot', '.zr-dialog-foot', '.zr-tl-actions'];
 
     // Dalla v5.32.0 (lotto 0546, richiesta 371) in fondo al file c'è il blocco di Segnale: la regola della 273 non è più l'ultima
-    // riga, ma nessuna riga dopo di lei nomina quei gruppi, e quindi resta sopra tutti i loro gap di prima.
+    // riga, ma nessuna riga dopo di lei nomina quei gruppi, e quindi resta sopra tutti i loro gap di prima. Dalla v5.62.0 (lotto 0567,
+    // richiesta 431) la DealPipeline compact scioglie .zr-page-actions con display: contents da 1280 px: dopo la regola una riga può
+    // nominare quei gruppi, ma nessuna con un gap (i commenti non contano).
     it('al tocco i gruppi di azioni che vanno a capo hanno 12 px fra le righe, e dopo la regola nessuna riga del file nomina quei gruppi (richiesta 273)', () => {
         const righe = bundleCss.trimEnd().split('\n');
         const regola = righe.findIndex((riga) => /^@media \(pointer: coarse\) \{ [^{]*\.zr-page-actions, [^{]*\.zr-detail-foot, [^{]*\.zr-dialog-foot[^{]*\{ row-gap: var\(--space-3\); \}/.test(riga));
         expect(regola).toBeGreaterThan(0);
         for (const gruppo of gruppiDella273) {
-            expect(righe.slice(regola + 1).filter((riga) => riga.includes(gruppo)), gruppo).toStrictEqual([]);
+            expect(righe.slice(regola + 1).map((riga) => riga.replace(/\/\*.*?\*\//g, '')).filter((riga) => riga.includes(gruppo) && /gap/.test(riga)), gruppo).toStrictEqual([]);
         }
         for (const gruppo of gruppiDella273) {
             expect(alTocco(bundleCss, gruppo)['row-gap'], gruppo).toBe('var(--space-3)');
