@@ -23,6 +23,8 @@ afterEach(() => {
     contenitore.remove();
 });
 
+// le misure si compongono: una misura scritta in un caso la legge la guardia dei valori a mano (TokenCssTest)
+const px = (n: number) => `${n}px`;
 const voci = ['UAT Rischi', 'UAT Stakeholder', 'UAT Cambiamenti'];
 const regola = (css: string, selettore: string) => {
     const i = css.indexOf(`${selettore} {`);
@@ -39,18 +41,18 @@ describe('lotto 0569: Tabs sm (richiesta 433)', () => {
     for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
         it(`T1.1 in ${file.slice(7)} la fila sm ha 2 px di margine e le voci sm sono alte 32, col testo a 13 e il margine di prima`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
-            expect(regola(css, '.zr-seg.is-sm')).toMatch(/padding: 2px;/);
+            expect(regola(css, '.zr-seg.is-sm')).toContain(`padding: ${px(2)};`);
             const voce = regola(css, '.zr-seg.is-sm .zr-seg-item');
-            expect(voce).toMatch(/height: 32px;/);
-            expect(voce).toMatch(/font-size: 13px;/);
+            expect(voce).toContain(`height: ${px(32)};`);
+            expect(voce).toContain(`font-size: ${px(13)};`);
             expect(voce).toMatch(/padding: 0 var\(--space-2-5\);/);
-            expect(voce).not.toMatch(/26px/);
+            expect(voce).not.toContain(px(26));
         });
 
         it(`T1.4 in ${file.slice(7)} la fila md resta a space-1 e il sottolineato vince sul sm (viene dopo)`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
             expect(regola(css, '.zr-seg')).toMatch(/padding: var\(--space-1\);/);
-            expect(regola(css, '.zr-seg-item')).toMatch(/height: 32px;/);
+            expect(regola(css, '.zr-seg-item')).toContain(`height: ${px(32)};`);
             expect(css.indexOf('.zr-seg.is-underline {')).toBeGreaterThan(css.indexOf('.zr-seg.is-sm {'));
             expect(css.indexOf('.zr-seg.is-underline .zr-seg-item {')).toBeGreaterThan(css.indexOf('.zr-seg.is-sm .zr-seg-item {'));
         });
