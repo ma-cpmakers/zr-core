@@ -2686,14 +2686,19 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
 - **La pagina** dà alla cornice montata ciò che sa solo lei, con `useCornice`: le voci del prodotto (`nav`), la voce attiva
   (`active`), `onNavigate`, le voci del menu «+» (`create`) e il suo nome (`createLabel`, dalla `v3.6.0`: «Nuovo nel CRM»;
   senza, «Crea» nella lingua), le azioni in topbar (`actions`), l'area senza margine (`flush`) e, dalla `v5.53.0`, il
-  modulo aperto (`product`) e la voce delle impostazioni (`settings`). Ciò che dà vince sulle
-  props del layout finché la pagina è montata, e sparisce quando se ne va.
+  modulo aperto (`product`) e la voce delle impostazioni (`settings`), e dalla `v5.68.0` la vetrina di un modulo spento
+  (`vetrina`). Ciò che dà vince sulle props del layout finché la pagina è montata, e sparisce quando se ne va.
   Nessuna voce attiva si dice con `null`, dal layout (`active={null}`) o dalla pagina (`useCornice({ active: null })`): `null` è un
   valore, e quello della pagina vince anche su una voce data dal layout; ciò che la pagina non dà, o dà `undefined`, resta
   del layout. Le funzioni possono essere nuove a ogni render. Una chiamata sola per pagina, nella pagina o nel suo
   involucro, non in tutti e due: due chiamate non si sommano (ognuna sostituisce tutto ciò che ha dato l'altra, e quando
   una si smonta sparisce anche quello dell'altra). Il tipo di ciò che accetta è `CorniceDellaPagina`. Dove la cornice non
   c'è (senza dati, o fuori dal layout) non fa niente.
+- **La vetrina di un modulo spento** (dalla `v5.68.0`, voce #4865, richiesta 437): con `vetrina` (dal layout, dalla `<Cornice>`
+  o con `useCornice`) la cornice non ha né ricerca né campanella: niente campo nella barra in alto, Ctrl/Cmd+K non apre
+  niente, niente pulsante delle notifiche né pannello. Senza i loro gestori non chiama le rotte delle notifiche, non chiede le
+  frasi né il pezzo della ricerca. Il resto (menu Moduli, profilo, «+», azioni) resta quello che la pagina dà. Senza, la
+  cornice di sempre.
 - **Il modulo Home** (dalla `v5.53.0`, voce #4832): anche il modulo aperto (`product`) e la voce delle impostazioni
   (`settings`) si danno dal layout o con `useCornice`. Con `product: 'home'` il selettore della barra dice «Moduli › Home» e
   sotto ci sono le voci di `nav` della pagina; nel menu Moduli Home c'è una volta sola, aperta. Senza `product` (la
