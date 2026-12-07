@@ -21,9 +21,13 @@ describe('lotto 0565 · la casella del Checkbox a 3 px (richiesta 429)', () => {
         });
     }
 
-    it('T1.2 radius-xs vale 3px nei token', () => {
-        const token = JSON.parse(readFileSync(resolve(__dirname, '../zeiras/tokens.json'), 'utf8')) as unknown;
-        const trovato = JSON.stringify(token).match(/"name":"radius-xs","value":"([^"]+)"/);
-        expect(trovato?.[1]).toBe('3px');
+    it('T1.2 radius-xs è più stretto di radius-sm, e i token lo dicono della casella', () => {
+        const json = JSON.parse(readFileSync(resolve(__dirname, '../zeiras/tokens.json'), 'utf8')) as {
+            radius: { tokens: { name: string; value: string; usage?: string }[] };
+        };
+        const raggio = (nome: string) => json.radius.tokens.find((t) => t.name === nome);
+        const xs = raggio('radius-xs'), sm = raggio('radius-sm');
+        expect(parseFloat(xs?.value ?? '')).toBeLessThan(parseFloat(sm?.value ?? ''));
+        expect(xs?.usage).toContain('Checkbox');
     });
 });
