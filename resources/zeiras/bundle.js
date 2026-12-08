@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -122,6 +122,24 @@
     return h('button', Object.assign({ type: 'button' }, rest, {
       className: cx('zr-btn', 'zr-btn-' + v, 'zr-btn-' + s, !p.children && 'zr-btn-icon', p.busy && 'is-busy', p.className)
     }), p.busy ? h('span', { className: 'zr-btn-spin', 'aria-hidden': true }) : p.icon ? h(Icon, { name: p.icon, size: s === 'sm' ? 16 : 18 }) : null, p.children ? h('span', null, p.children) : null);
+  }
+
+  /* ---------- Disclosure: un <details> aperto da un pulsante con l'aspetto del Button (richiesta 451) ---------- */
+  /* il summary porta le classi e gli stati del Button (variant, size, icon) e la freccia che gira; Invio e Spazio aprono e chiudono (lo fa il summary da sé), Esc dentro il details lo chiude e rende il fuoco al pulsante */
+  function Disclosure(p) {
+    var v = p.variant || 'secondary', s = p.size || 'md', ref = useRef(null);
+    function onKey(e) {
+      var d = ref.current;
+      if (e.key !== 'Escape' || e.defaultPrevented || !d || !d.open) return;
+      e.preventDefault(); e.stopPropagation(); d.open = false; /* Esc chiude il più interno: non arriva al Dialog che lo contiene */
+      if (d.firstElementChild) d.firstElementChild.focus();
+    }
+    return h('details', { ref: ref, className: cx('zr-disclosure', p.className), open: p.defaultOpen ? true : undefined, onKeyDown: onKey,
+      onToggle: p.onToggle ? function (e) { p.onToggle(e.currentTarget.open); } : undefined },
+      h('summary', { className: cx('zr-btn', 'zr-btn-' + v, 'zr-btn-' + s, 'zr-disclosure-btn') },
+        p.icon ? h(Icon, { name: p.icon, size: s === 'sm' ? 16 : 18 }) : null, h('span', null, p.summary),
+        h(Icon, { name: 'chevronDown', size: s === 'sm' ? 14 : 16, className: 'zr-disclosure-chev' })),
+      h('div', { className: 'zr-disclosure-body' }, p.children));
   }
 
   /* ---------- Label ---------- */
@@ -5931,7 +5949,7 @@
   }
 
   window.Zeiras = Object.assign(window.Zeiras || {}, {
-    Logo: Logo, Button: Button, Label: Label, Avatar: Avatar, AvatarStack: AvatarStack, Icon: Icon,
+    Logo: Logo, Button: Button, Disclosure: Disclosure, Label: Label, Avatar: Avatar, AvatarStack: AvatarStack, Icon: Icon,
     AppShell: AppShell, DashboardHome: DashboardHome, ProductTile: ProductTile, ProjectFolder: ProjectFolder,
     KanbanCard: KanbanCard, KanbanColumn: KanbanColumn, KanbanBoard: KanbanBoard, AddList: AddList, KANBAN_TEXTS: KANBAN_TEXTS, KANBAN_HEAD_LABELS: KANBAN_HEAD_LABELS,
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,

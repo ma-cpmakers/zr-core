@@ -446,7 +446,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 63,5 KB | 22,0 KB | 91,7 KB | 22,3 KB |
 | la cornice e due componenti per nome | 74,5 KB | 25,5 KB | 91,7 KB | 22,3 KB |
-| la stessa cornice, dall'ingresso di sempre | 388,5 KB | 124,9 KB | 88,2 KB | 21,0 KB |
+| la stessa cornice, dall'ingresso di sempre | 389,2 KB | 125,5 KB | 88,2 KB | 21,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -888,6 +888,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.74.0` | dal design system `ds-1796743796-64f7` (lotto 0579, voce #4928; richiesta 440 di Project, sì di zr-pm-70 l'08/12): quando il modulo aperto ha `plus` (Project), il segno Plus sta dopo il nome anche nel pulsante del modulo in cima alla barra e in quello della barra in alto sotto i 1024 px, e il lettore di schermo lo legge dopo una virgola come nel menu Moduli («Project, Plus»); nella barra in alto stretta il nome che non ci sta si accorcia con «…» e il segno resta. Senza `plus` i due pulsanti restano com'erano. Nessuna prop dell'`AppShell` cambia: niente da fare nei moduli. |
 | `v5.75.0` | dal design system `ds-1796746514-6614` (lotto 0580, voce #4963; richiesta 449 di zr-board, sì di zr-pm-70 l'08/12): sotto i 720 px il percorso dell'`AppShell` sta su una riga. Le voci di mezzo si accorciano per prime con «…», ognuna al più 10em e almeno 2,5em; la pagina corrente prende lo spazio che resta e si accorcia solo per ultima. Il nome intero resta al lettore di schermo e nel `title` di ogni voce; al tocco l'area da 44 px delle voci resta. Da 720 px niente cambia. Nessuna prop dell'`AppShell` cambia: niente da fare nei moduli. |
 | `v5.76.0` | dal design system `ds-1796747926-cbbf` (lotto 0581, voce #4965; richiesta 450 di zr-crm, sì di zr-pm-70 l'08/12): il `PageHeader` prende `type` (un testo, o `{ label, icon, tone }`) e `status` (con `statusTone`), e li mostra accanto al titolo come il `RecordHeader`, con gli stessi `Label` e `StatusLabel`, fuori dall'`h1`: il nome della pagina resta il titolo. Senza le due prop la testata è quella di prima. Prop nuove e facoltative: niente da fare nei moduli che non le usano. |
+| `v5.77.0` | dal design system `ds-1796749046-43a0` (lotto 0582, voce #4966; richiesta 451 di zr-project, sì di zr-pm-70 l'08/12): un componente nuovo, `Disclosure`, un `<details>` aperto da un pulsante con l'aspetto e gli stati del `Button` (`summary`, `variant`, `size`, `icon`, `defaultOpen`, `onToggle`). Invio e Spazio aprono e chiudono; Esc, sul pulsante o nel contenuto, chiude e rende il fuoco al pulsante, e non chiude anche il `Dialog` che lo contiene. I suoi stili stanno in `resources/css/zeiras/Disclosure.css`, che il modulo del componente importa: fuori dal CSS del primo carico (Decisione 30799). Niente cambia per chi non lo usa. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

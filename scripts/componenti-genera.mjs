@@ -154,7 +154,7 @@ export function leggi(bundle) {
 // dalla `v5.49.0` il ColumnsMenu (voce #4800), dalla `v5.51.0` lo ShareDialog (voce #4613), dalla `v5.54.0` il SavedViewsMenu
 // (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle), dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390)
 // e dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432).
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav'];
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure'];
 export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
