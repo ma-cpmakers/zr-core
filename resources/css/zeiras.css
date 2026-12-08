@@ -1148,6 +1148,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-record-meta, .zr-record-meta :is(li, a) { min-width: 0; overflow-wrap: anywhere; }
 .zr-record-meta li { align-items: baseline; } .zr-record-meta li > svg { align-self: flex-start; margin-top: 4px; margin-top: calc(.5lh - 7px); } /* l'icona accanto alla prima riga del contatto, anche quando va a capo */
 .zr-record-type { gap: var(--space-1); } .zr-record-gap { word-spacing: var(--space-1); } /* il tipo con la sua icona, prima dello stato e staccato da lui da uno spazio di testo, come il nome (richiesta 402) */
+.zr-page-title { display: block; min-width: 0; } .zr-page-head .zr-page-title > h1 { display: inline; } .zr-page-title > h1::after { content: " "; word-spacing: 2px; } .zr-page-title > h1 > .zr-page-count { margin-inline-start: var(--space-2); } .zr-page-title > .zr-label, .zr-page-title > h1 > .zr-page-count { vertical-align: calc(.36em + (var(--text-display--line-height) - var(--text-heading-1--line-height)) / 2); } .zr-page-head.is-object .zr-page-title > .zr-label, .zr-page-head.is-object .zr-page-title > h1 > .zr-page-count { vertical-align: .36em; } @media (max-width: 720px) { .zr-page-title > .zr-label, .zr-page-title > h1 > .zr-page-count { vertical-align: .36em; } } /* PageHeader con type o status: il titolo come testo, il tipo e lo stato dopo la sua ultima parola come nel RecordHeader (sotto solo se accanto non ci stanno); il numero staccato e centrato come nel titolo senza; a 44 di riga (display) tutti e due salgono di metà della differenza con i 34 di heading-1 (richiesta 450) */
 .zr-record-toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-5); transform: translateX(-50%); max-width: calc(100vw - 2 * var(--space-4)); } /* la conferma di «Copia link» in basso al centro, dentro la finestra anche a 320 px */
 @media (pointer: fine) {
   .zr-crumbbar { padding-top: var(--space-1); }
@@ -1246,7 +1247,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   .zr-board-head.is-compact { padding-top: var(--space-1-5); padding-bottom: var(--space-1-5); }
   .zr-board-head.is-compact .zr-page-head { flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: var(--space-3); row-gap: var(--space-1); padding-bottom: 0; }
   .zr-board-head.is-compact :is(.zr-page-head-text, .zr-page-actions) { display: contents; }
-  .zr-board-head.is-compact .zr-page-head h1 { order: 1; min-width: 0; }
+  .zr-board-head.is-compact .zr-page-head h1 { order: 1; min-width: 0; } .zr-board-head.is-compact .zr-page-title { order: 1; min-width: 0; } .zr-board-head.is-compact .zr-page-title > .zr-label, .zr-board-head.is-compact .zr-page-title > h1 > .zr-page-count { vertical-align: .36em; } /* col tipo o lo stato il titolo sta nel suo contenitore (richiesta 450) */
   .zr-board-head.is-compact .zr-page-head p { order: 2; }
   .zr-board-head.is-compact .zr-deal-pipeline { order: 3; }
   .zr-board-head.is-compact .zr-page-head .zr-overline { order: 4; }

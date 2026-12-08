@@ -1,7 +1,8 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 54 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 55 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import { h } from './h';
 import { MODULES_NAV } from '../MODULES_NAV';
 import { APPSHELL_LABELS } from '../APPSHELL_LABELS';
 import { useEffect } from './useEffect';
@@ -10,6 +11,8 @@ import { useEffect } from './useEffect';
   /* i dialoghi e i pannelli visibili fuori dalle azioni del cassetto (richiesta 283) */
   var SIDE_DLG = '[role="dialog"], [role="alertdialog"], dialog[open], .zr-scrim, .zr-detail';
   function sideShown(side) { return Array.prototype.filter.call(document.querySelectorAll(SIDE_DLG), function (x) { return !x.contains(side) && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden'; }); }
+  /* il numero accanto a un nome: si vede da solo, il lettore di schermo lo sente staccato e col suo nome (richieste 12, 70, 35) */
+  function countParts(n, cls, label) { return [h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (label || n)), h('span', { key: 'cn', className: cls, 'aria-hidden': true }, n)]; }
   function capCount(n) { return n != null && n !== '' && Number(n) > 99 ? '99+' : n; } /* nella barra e nella testata un numero oltre 99 si vede «99+», come la campanella; il lettore di schermo sente il numero vero (richiesta 257) */
   var DEFAULT_NAV = [MODULES_NAV];
   /* la frase delle fonti a zero risultati nella lingua dell'app, se labels.searchSources non la dà (richiesta 295) */
@@ -26,4 +29,4 @@ import { useEffect } from './useEffect';
     }, [open]);
   }
 
-export { DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, listOf, sideShown, useOutside };
+export { DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, countParts, listOf, sideShown, useOutside };

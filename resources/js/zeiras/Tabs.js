@@ -7,7 +7,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { countParts } from './interni/countParts';
+import { countParts } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
 import { Menu } from './Menu';
