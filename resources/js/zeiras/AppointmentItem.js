@@ -7,6 +7,7 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { StatusLabel } from './StatusLabel';
+import '../../css/zeiras/AppointmentItem.css';
 
   /* AppointmentItem: la riga di un appuntamento (Bookings, Il mio spazio). Testi già scritti dal modulo nella sua lingua. */
   function AppointmentItem(p) {

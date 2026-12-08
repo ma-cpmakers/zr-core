@@ -12,6 +12,7 @@ import { pad2 } from './interni/pad2';
 import { localTodayIso, tOfIso } from './interni/tOfIso';
 import { AGENDA_LABELS } from './AGENDA_LABELS';
 import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/AgendaGrid.css';
 
   var AGENDA_TEXTS = { it: AGENDA_LABELS,
     en: { instructions: 'Up and down arrows for the time, left and right for the day; Enter picks an hour from there, Esc clears the marker.', allDay: 'All day', marker: '{day}, {time}' },

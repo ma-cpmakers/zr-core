@@ -1,0 +1,21 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di ReorderList di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/ReorderList.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* ReorderList: un elenco che si riordina trascinando la maniglia, o con «Sposta su» e «Sposta giù» (richiesta 25) */
+.zr-reorder { list-style: none; margin: 0; padding: 0; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.zr-reorder-item { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-3); background: var(--surface-raised); border-bottom: 1px solid var(--line); box-sizing: border-box; }
+.zr-reorder-item:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; } .zr-reorder-item:last-child { border-bottom: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.zr-reorder-handle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; color: var(--ink-muted); cursor: grab; touch-action: none; }
+.zr-reorder-body { flex: 1; min-width: 0; }
+.zr-reorder-label { font-size: 14px; line-height: 20px; color: var(--ink); }
+.zr-reorder-desc { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.zr-reorder-moves { display: flex; gap: var(--space-1); flex: none; }
+.zr-reorder-moves .zr-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.zr-reorder.is-disabled .zr-reorder-handle { cursor: not-allowed; } /* la lista ferma (disabled) non si trascina (richiesta 289) */
+.zr-reorder.is-dragging { user-select: none; }
+.zr-reorder.is-dragging .zr-reorder-item { transition: transform .15s ease; }
+.zr-reorder .zr-reorder-item.is-dragging { z-index: 1; transition: none; border-radius: var(--radius-sm-md); box-shadow: var(--shadow-lift); cursor: grabbing; }
+.zr-reorder-item.is-dragging .zr-reorder-handle { cursor: grabbing; color: var(--ink); }
+@media (pointer: coarse) { .zr-reorder-handle { width: 44px; height: 44px; } .zr-reorder-moves { gap: var(--space-3); } } /* le aree di tocco dei due pulsanti non si sovrappongono (revisione 1, R6) */
+@media (prefers-reduced-motion: reduce) { .zr-reorder.is-dragging .zr-reorder-item { transition: none; } }
+}

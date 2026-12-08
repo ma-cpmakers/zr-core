@@ -1,0 +1,40 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di InlineEdit di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/InlineEdit.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* InlineEdit (142) */
+.zr-inline-edit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; color: var(--ink); }
+.zr-inline-edit.is-editing { align-items: stretch; }
+.zr-inline-edit.is-body { font-size: 14px; line-height: 20px; }
+.zr-inline-edit.is-title { font-size: 18px; line-height: 26px; font-weight: 600; }
+.zr-inline-edit-view { display: inline-flex; align-items: center; gap: var(--space-1-5); max-width: 100%; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)); padding: var(--space-1) var(--space-1-5); border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; text-align: left; cursor: text; }
+.zr-inline-edit-view .zr-icon { flex: none; color: var(--ink-muted); }
+.zr-inline-edit-view:hover:not(:disabled) { background: var(--surface-sunken); }
+.zr-inline-edit-view:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.zr-inline-edit-view:disabled { cursor: default; }
+.zr-inline-edit-view.is-empty .zr-inline-edit-text { color: var(--ink-muted); font-weight: 400; }
+.zr-inline-edit-text { min-width: 0; overflow-wrap: anywhere; }
+.zr-inline-edit-row { display: flex; align-items: center; gap: var(--space-3); max-width: 100%; min-width: 0; } /* actions accanto alla vista (richiesta 192) */
+.zr-inline-edit-actions { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); }
+.zr-inline-edit.is-multiline .zr-inline-edit-text, .zr-inline-edit.is-multiline .zr-inline-edit-value { white-space: pre-line; }
+.zr-inline-edit-label { margin-bottom: var(--space-1-5); } /* l'etichetta che si vede (richiesta 388): fra lei e il valore lo spazio di Field, oltre il margine negativo della vista e del campo */
+.zr-inline-edit-value { min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1-5)); padding: var(--space-1) var(--space-1-5); border: 1px solid transparent; } /* readOnly: il valore come testo, allineato al testo della vista che si modifica (richiesta 388) */
+.zr-inline-edit-value.is-empty { color: var(--ink-muted); font-weight: 400; }
+.zr-inline-edit-field { width: 100%; box-sizing: border-box; margin: calc(-1 * var(--space-1) - 1px) 0; padding: var(--space-1) var(--space-1-5); border: 1px solid var(--focus); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); font: inherit; outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .zr-inline-edit-field { font-size: max(1em, 16px); } } /* al tocco almeno 16 px, come Field, e mai sotto il testo intorno (richiesta 247) */
+textarea.zr-inline-edit-field { resize: vertical; }
+.zr-inline-edit-select { position: relative; display: flex; align-items: center; } /* as="select" (richiesta 184) */
+.zr-inline-edit-select > .zr-icon { position: absolute; right: var(--space-1-5); color: var(--ink-muted); pointer-events: none; }
+select.zr-inline-edit-field { appearance: none; padding-right: calc(var(--space-1-5) + 16px + var(--space-1)); cursor: pointer; }
+@media (pointer: coarse) { select.zr-inline-edit-field { min-height: 44px; } }
+.zr-inline-edit-field[aria-busy="true"] { color: var(--ink-muted); }
+.zr-inline-edit.is-error .zr-inline-edit-field { border-color: var(--danger); outline-color: var(--danger); }
+.zr-inline-edit .zr-field-msg { margin-top: var(--space-1-5); }
+.zr-inline-edit-keys { margin: 0; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ink-muted); }
+.zr-inline-edit.is-editing:not(.is-error) .zr-inline-edit-keys { margin-top: var(--space-1-5); }
+.zr-inline-edit-status { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.zr-inline-edit-status:empty { display: none; }
+.zr-inline-edit-status.is-saved { color: var(--success); }
+@media (pointer: coarse) { .zr-inline-edit-view { min-height: 44px; } }
+@media (pointer: coarse) { .zr-inline-edit-view { margin-block: 0; min-width: 44px; } .zr-inline-edit { min-width: min(44px, 100%); } } /* al tocco il valore si prende su 44×44: niente margini negativi sopra e sotto (con un campo subito sotto restava 36) e largo almeno 44 anche corto, senza coprire quello accanto (richiesta 353) */
+@media (pointer: coarse) { .zr-inline-edit-value { display: flex; align-items: center; box-sizing: border-box; min-height: 44px; margin-block: 0; } .zr-inline-edit:not(.is-editing) > .zr-inline-edit-label { margin-bottom: calc(var(--space-1-5) - var(--space-1)); } } /* al tocco la sola lettura come la vista accanto (44 px, senza margini negativi sopra e sotto), e fra etichetta e riquadro sempre 6 px (richiesta 388) */
+}

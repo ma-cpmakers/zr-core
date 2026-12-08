@@ -15,6 +15,7 @@ import { RICH_TEXT_LABELS } from './RICH_TEXT_LABELS';
 import { rtEsc, rtHref } from './interni/rtEsc';
 import { richTextClean } from './richTextClean';
 import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/RichTextField.css';
 
   var RICH_TEXT_TEXTS = { it: RICH_TEXT_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
     en: { toolbar: 'Formatting', bold: 'Bold', italic: 'Italic', heading: 'Heading', bulleted: 'Bulleted list', numbered: 'Numbered list',

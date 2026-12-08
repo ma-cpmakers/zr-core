@@ -10,6 +10,7 @@ import { useId } from './AppShell';
 import { CARD_COLORS } from './CARD_COLORS';
 import { CARD_COLOR_TEXTS, cardColorOf } from './interni/CARD_COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/ColorPicker.css';
 
   function CardColorPicker(p) {
     var id = useId('ccl');

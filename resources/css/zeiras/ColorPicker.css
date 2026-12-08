@@ -1,0 +1,21 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di ColorPicker di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/ColorPicker.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* ColorPicker (richiesta 104): radio nativi dietro pallini da 24 px, ognuno su un'area da 44 */
+.zr-color-picker { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; gap: var(--space-1-5); }
+.zr-color-picker > legend { padding: 0; margin-bottom: var(--space-1-5); }
+.zr-color-list { display: flex; flex-wrap: wrap; margin: calc(-1 * var(--space-2-5)) 0 calc(-1 * var(--space-2-5)) calc(-1 * var(--space-2-5)); } /* i pallini allineati alla legenda; a destra niente, la pagina non scorre di lato */
+.zr-color { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.zr-color input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.zr-color-dot { box-sizing: border-box; display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); border: 1px solid transparent; }
+.zr-color-dot.is-pine { color: var(--on-pine); } .zr-color-dot.is-citrus { color: var(--on-citrus); } .zr-color-dot.is-coral { color: var(--on-coral); } .zr-color-dot:is(.is-sky, .is-plum, .is-tang, .is-neutral) { color: var(--surface-raised); } .zr-color-dot.is-none, .zr-card-color-picker .zr-color-dot { color: var(--ink); } /* la spunta del colore scelto, leggibile su ogni tono in chiaro e in scuro; coi colori forzati prende il colore del testo (richiesta 266) */
+.zr-color-dot.is-pine { background: var(--pine); } .zr-color-dot.is-citrus { background: var(--citrus); } .zr-color-dot.is-coral { background: var(--coral); } .zr-color-dot.is-sky { background: var(--sky); } .zr-color-dot.is-plum { background: var(--plum); } .zr-color-dot.is-tang { background: var(--tang); } .zr-color-dot.is-neutral { background: var(--ink-muted); }
+.zr-color-dot.is-none { border: var(--border-strong) dashed var(--line-strong); }
+.zr-color-dot.is-card-rose { background: var(--card-rose); } .zr-color-dot.is-card-peach { background: var(--card-peach); } .zr-color-dot.is-card-sand { background: var(--card-sand); } .zr-color-dot.is-card-lemon { background: var(--card-lemon); } .zr-color-dot.is-card-lime { background: var(--card-lime); } .zr-color-dot.is-card-mint { background: var(--card-mint); } .zr-color-dot.is-card-sage { background: var(--card-sage); } .zr-color-dot.is-card-aqua { background: var(--card-aqua); } .zr-color-dot.is-card-azure { background: var(--card-azure); } .zr-color-dot.is-card-lavender { background: var(--card-lavender); } .zr-color-dot.is-card-lilac { background: var(--card-lilac); } .zr-color-dot.is-card-stone { background: var(--card-stone); }
+.zr-card-color-picker .zr-color-dot:not(.is-none) { border-color: var(--line-strong); } @media (forced-colors: active) { .zr-card-color-picker .zr-color-dot:not(.is-none) { forced-color-adjust: none; } } /* coi colori forzati i 12 campioni restano diversi (revisione del lotto 0528, R5) */ /* i colori chiari sul fondo chiaro: il bordo dice dov'è il campione (richiesta 297) */
+.zr-color input:checked + .zr-color-dot { box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--ink); }
+.zr-color input:focus-visible + .zr-color-dot { outline: 2px solid var(--focus); outline-offset: 6px; }
+.zr-color-picker.is-error .zr-color-dot.is-none { border-color: var(--danger); }
+.zr-color-picker:disabled .zr-color { opacity: .5; cursor: not-allowed; }
+@media (forced-colors: active) { .zr-color input:checked + .zr-color-dot { outline: 2px solid Highlight; outline-offset: 2px; } }
+}

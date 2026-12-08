@@ -3164,7 +3164,7 @@ async function campiInSolaLettura(page) {
         const colore = (nome) => { const p = document.createElement('i'); p.style.color = `var(--${nome})`; scatola.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
         const stile = (el) => { const c = getComputedStyle(el); return { fondo: c.backgroundColor, bordo: c.borderTopColor, cursore: c.cursor, opacita: c.opacity }; };
         const gruppo = (nome) => [...scatola.querySelectorAll(`[data-sl="${nome}"] input, [data-sl="${nome}"] textarea`)].map(stile);
-        return { sola: gruppo('sola'), accesi: gruppo('accesi'), spenti: gruppo('spenti'), sunken: colore('surface-sunken'), line: colore('line'), raised: colore('surface-raised'), strong: colore('line-strong'), focus: colore('focus') };
+        return { sola: gruppo('sola'), accesi: gruppo('accesi'), spenti: gruppo('spenti'), sunken: colore('surface-sunken'), raised: colore('surface-raised'), strong: colore('line-strong'), focus: colore('focus') };
     });
     await page.focus('[data-sl="prima"]');
     await page.keyboard.press('Tab');
