@@ -2,6 +2,9 @@
 
 namespace Zeiras\Core;
 
+use Illuminate\Http\Client\Events\ConnectionFailed;
+use Illuminate\Http\Client\Events\ResponseReceived;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +29,20 @@ class ZrCoreServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/cornice.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'zr-core');
 
+        // La cache dei dati della cornice (voce #4715) si toglie a ogni modifica mandata al backoffice — una richiesta che non è GET
+        // o HEAD, anche se la risposta non arriva (ConnectionFailed: il backoffice può averla applicata) — e a ogni 401 o 403 che
+        // il backoffice dà: la pagina dopo rilegge. Una richiesta a un altro indirizzo non la tocca.
+        Event::listen(ResponseReceived::class, function (ResponseReceived $evento): void {
+            if (self::alBackoffice($evento->request->url()) && (! in_array($evento->request->method(), ['GET', 'HEAD'], true) || in_array($evento->response->status(), [401, 403], true))) {
+                Cornice::dimentica();
+            }
+        });
+        Event::listen(ConnectionFailed::class, function (ConnectionFailed $evento): void {
+            if (self::alBackoffice($evento->request->url()) && ! in_array($evento->request->method(), ['GET', 'HEAD'], true)) {
+                Cornice::dimentica();
+            }
+        });
+
         // Gli indirizzi dei file della build: senza `ASSET_URL` Laravel li scrive con la radice della richiesta (l'header
         // `Host`, o `X-Forwarded-Host` se il frontend si fida dei proxy), e chi manda un host suo lo ritrova nel documento.
         // Qui `@vite` scrive il solo percorso; con `ASSET_URL` l'indirizzo resta intero, perché non viene dalla richiesta. Un
@@ -46,5 +63,26 @@ class ZrCoreServiceProvider extends ServiceProvider
         // La configurazione ha un tag suo, e non `laravel-assets`: lì un `--force` a ogni aggiornamento riscriverebbe le
         // sorgenti che il modulo ha aggiunto alla CSP.
         $this->publishes([__DIR__.'/../config/zr-core.php' => config_path('zr-core.php')], 'zr-core-config');
+    }
+
+    /**
+     * Se l'indirizzo è del backoffice (`zr-auth.api`): schema, host e porta confrontati dopo `parse_url`, host senza maiuscole e
+     * porta 443 come quella di https, poi il percorso come inizio.
+     */
+    private static function alBackoffice(string $indirizzo): bool
+    {
+        $forma = function (string $url): ?array {
+            $parti = parse_url($url);
+            if (! is_array($parti) || ! isset($parti['scheme'], $parti['host'])) {
+                return null;
+            }
+            $schema = strtolower($parti['scheme']);
+
+            return [$schema, strtolower($parti['host']), $parti['port'] ?? ($schema === 'https' ? 443 : 80), rtrim($parti['path'] ?? '', '/').'/'];
+        };
+        $api = $forma((string) config('zr-auth.api'));
+        $questo = $forma($indirizzo);
+
+        return $api !== null && $questo !== null && array_slice($api, 0, 3) === array_slice($questo, 0, 3) && str_starts_with($questo[3], $api[3]);
     }
 }

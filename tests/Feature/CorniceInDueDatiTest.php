@@ -635,9 +635,10 @@ it('la lettura della pagina vale per una richiesta rimandata sola: una seconda C
     Carbon::setTestNow(Carbon::parse('2026-10-14 13:30:01.000000', 'UTC'));
     Cornice::dopo();
     richiestaNuova();
-    Carbon::setTestNow(Carbon::parse('2026-10-14 13:30:02.000000', 'UTC'));
+    // Dalla `v5.37.0` (#4715) la rimandata mette le letture nella cache per un minuto: qui il minuto è passato.
+    Carbon::setTestNow(Carbon::parse('2026-10-14 13:31:02.000000', 'UTC'));
 
-    expect(((array) Cornice::dopo())['aggiornati_il'] ?? null)->toBe('2026-10-14T13:30:02.000000Z')
+    expect(((array) Cornice::dopo())['aggiornati_il'] ?? null)->toBe('2026-10-14T13:31:02.000000Z')
         ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2);
 });
 
@@ -695,8 +696,10 @@ it('se fra la pagina e la sua richiesta rimandata un\'altra lettura porta avanti
     Carbon::setTestNow(Carbon::parse('2026-10-14 13:30:02.000000', 'UTC'));
     $dopo = (array) Cornice::dopo();
 
-    expect($dopo['aggiornati_il'] ?? null)->toBe('2026-10-14T13:30:02.000000Z')
-        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(3);
+    // Dalla `v5.37.0` (#4715) la lettura dell'altra scheda è nella cache, ed è quella ricordata per la lingua: Cornice::dopo() dà
+    // quella, non la lettura più vecchia della pagina, e io.mostra non si rilegge.
+    expect($dopo['aggiornati_il'] ?? null)->toBe('2026-10-14T13:30:01.000000Z')
+        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2);
 });
 
 it('se la lettura di io.mostra della pagina fallisce, la richiesta rimandata la rifà: Cornice::dopo() non riusa un errore (sprint 54 · T1.6)', function (Closure $errore) {
@@ -753,8 +756,9 @@ it('la lettura tenuta per la richiesta rimandata esce dalla sessione all\'uscita
     Cornice::dopo();
     expect(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2);
 
-    // L'uscita.
+    // L'uscita, passato il minuto della cache (dalla `v5.37.0`, #4715): la pagina rilegge io.mostra e la tiene per la rimandata.
     richiestaNuova();
+    Carbon::setTestNow(Carbon::parse('2026-10-14 13:31:30.000000', 'UTC'));
     Cornice::lingua();
     expect(session()->has('zr-core.io-mostra-rimandata'))->toBeTrue();
     Sessione::chiudi();
