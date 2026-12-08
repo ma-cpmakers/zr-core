@@ -1683,6 +1683,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
 .zr-stat-foot { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta (al 200% usciva già prima del lotto) */
 .zr-stat-sub { flex: 1 1 100%; min-width: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; } /* il sottotitolo sotto il numero (richiesta 438): una riga sua, prima della variazione; va a capo e non allarga la carta */
+@media (max-width: 720px) { .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; } .zr-stat-row { order: -1; margin-left: 0; justify-content: flex-start; } .zr-stat-top, .zr-stat-foot, .zr-stat-sub { flex: none; } } /* al telefono (richiesta 454) il numero in alto a sinistra e l'etichetta sotto, uguale in ogni tessera, come gli indicatori di Project; il sottotitolo e la variazione sotto l'etichetta. L'ordine di lettura resta etichetta, poi numero */
 /* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
 .zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
 .zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
