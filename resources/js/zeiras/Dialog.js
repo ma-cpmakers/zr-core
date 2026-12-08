@@ -23,6 +23,8 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
     var id = useId('dlg'), C = useLabels(), ref = useRef(null), last = useRef(p); last.current = p;
     useEffect(function () {
       if (!p.open) return;
+      /* un dialogo distruttivo senza description non ha descrizione: in sviluppo lo si dice in console (richiesta 409); process manca fuori da una build */
+      if (p.destructive && !p.description) try { if (process.env.NODE_ENV !== 'production') console.warn('Dialog destructive senza description: dai sempre la domanda come description'); } catch (e) {}
       function k(e) { if (e.key === 'Escape' && p.onClose) p.onClose(); }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
     }, [p.open]);
@@ -107,8 +109,8 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
     if (!p.open) return null;
     /* size="sm": una domanda sì/no resta piccola e al centro anche al telefono (richiesta 53) */
     return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', p.size === 'sm' && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
-      /* destructive: alertdialog, con la domanda (description, o il corpo se manca) come descrizione (richiesta 407) */
-      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.destructive ? id + (p.description ? '-d' : '-b') : undefined, onKeyDown: trap },
+      /* destructive: alertdialog, con la domanda (description) come descrizione (richiesta 407); senza description niente aria-describedby, non il corpo coi suoi campi (richiesta 409) */
+      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.destructive && p.description ? id + '-d' : undefined, onKeyDown: trap },
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { id: id + '-d', className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children),

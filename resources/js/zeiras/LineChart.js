@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { useId } from './AppShell';
 import { Axes, ChartTooltip, Legend, PAD, useWidth } from './interni/niceMax';
 import { yScale } from './interni/niceStep';
 import { compact } from './interni/compact';
@@ -12,6 +13,7 @@ import { compact } from './interni/compact';
   function LineChart(p) {
     var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240;
     var tt = useState(null), tip = tt[0], setTip = tt[1];
+    var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc');
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
     var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
@@ -27,8 +29,8 @@ import { compact } from './interni/compact';
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
-        h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true }),
+        h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', 'aria-describedby': desc ? did : undefined, onMouseMove: move, onMouseLeave: function () { setTip(null); } },
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true, onCut: ds[1] }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: PAD.t, y2: PAD.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;
@@ -45,6 +47,7 @@ import { compact } from './interni/compact';
               tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
               tip && tv != null ? h('circle', { cx: xAt(tip.i), cy: yAt(tv), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
           })),
+        desc ? h('span', { id: did, hidden: true }, desc) : null,
         h(ChartTooltip, { data: tip })));
   }
 

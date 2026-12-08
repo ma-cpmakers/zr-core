@@ -98,11 +98,13 @@ import '../../css/zeiras/InlineEdit.css';
       else if (e.key === 'Enter' && (!p.multiline || e.ctrlKey || e.metaKey)) { e.preventDefault(); save(true); }
     }
     var size = p.size === 'title' ? 'title' : 'body';
+    /* truncate: su una riga con «…», il valore intero nel title per chi passa sopra; il lettore di schermo legge già il nome intero (richiesta 400). Non vale con multiline */
+    var trunc = !!p.truncate && !p.multiline, tip = trunc && value ? String(shown(value)) : undefined;
     var errId = id + '-e', keysId = id + '-k';
     var body;
     if (ro) {
       /* readOnly: un valore che in questa pagina non si modifica, con l'aspetto degli altri (richiesta 388): testo, non un pulsante; vuoto e senza placeholder, «—» si vede e il lettore di schermo sente «valore non indicato», come nella DealCard (richiesta 259) */
-      body = h('span', { className: cx('zr-inline-edit-value', !value && 'is-empty') }, value ? (p.view ? p.view(value) : shown(value)) : p.placeholder ? p.placeholder
+      body = h('span', { className: cx('zr-inline-edit-value', !value && 'is-empty'), title: tip }, value ? (p.view ? p.view(value) : shown(value)) : p.placeholder ? p.placeholder
         : [h('span', { key: 'd', 'aria-hidden': true }, '—'), h('span', { key: 't', className: 'zr-visually-hidden' }, L.none)]);
       if (p.actions) body = h('div', { className: 'zr-inline-edit-row' }, body, h('span', { className: 'zr-inline-edit-actions' }, p.actions));
     } else if (editing) {
@@ -122,7 +124,7 @@ import '../../css/zeiras/InlineEdit.css';
     } else {
       body = h('button', { ref: viewRef, id: p.showLabel ? id + '-v' : undefined, type: 'button', className: cx('zr-inline-edit-view', !value && 'is-empty'), disabled: p.disabled, onClick: start,
         'aria-label': L.edit + ': ' + p.label + ', ' + (value ? shown(value) : p.placeholder || L.empty) }, /* a valore vuoto il nome porta anche il testo che si vede (richiesta 282) */
-        h('span', { className: 'zr-inline-edit-text' }, value && p.view ? p.view(value) : shown(value) || p.placeholder || L.empty), p.disabled ? null : h(Icon, { name: 'edit', size: 14 }));
+        h('span', { className: 'zr-inline-edit-text', title: tip }, value && p.view ? p.view(value) : shown(value) || p.placeholder || L.empty), p.disabled ? null : h(Icon, { name: 'edit', size: 14 }));
       /* view: come si vede il valore dentro il pulsante; actions: accanto, fuori dal clic che apre il campo (un link, «Chiama») (richiesta 192) */
       if (p.actions) body = h('div', { className: 'zr-inline-edit-row' }, body, h('span', { className: 'zr-inline-edit-actions' }, p.actions));
     }
@@ -130,8 +132,8 @@ import '../../css/zeiras/InlineEdit.css';
     var lab = p.showLabel ? h('label', { id: id + '-l', htmlFor: ro ? undefined : editing ? id : id + '-v', className: 'zr-field-label zr-inline-edit-label',
         onMouseDown: editing && !ro ? function (e) { e.preventDefault(); } : undefined }, p.label)
       : ro ? h('span', { className: 'zr-visually-hidden' }, p.label + ' ') : null; /* sola lettura senza showLabel: il nome lo sente il lettore di schermo */
-    if (ro) return h('div', { className: cx('zr-inline-edit', 'is-' + size, 'is-readonly', p.multiline && 'is-multiline', p.className) }, lab, body);
-    return h('div', { className: cx('zr-inline-edit', 'is-' + size, editing && 'is-editing', stato === 'error' && 'is-error', p.multiline && 'is-multiline', p.className) },
+    if (ro) return h('div', { className: cx('zr-inline-edit', 'is-' + size, 'is-readonly', p.multiline && 'is-multiline', trunc && 'is-truncate', p.className) }, lab, body);
+    return h('div', { className: cx('zr-inline-edit', 'is-' + size, editing && 'is-editing', stato === 'error' && 'is-error', p.multiline && 'is-multiline', trunc && 'is-truncate', p.className) },
       lab, body,
       editing && stato === 'error' ? h('p', { id: errId, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), msg) : null,
       editing ? h('p', { id: keysId, className: 'zr-inline-edit-keys' }, p.multiline ? L.keysMultiline : L.keys) : null,

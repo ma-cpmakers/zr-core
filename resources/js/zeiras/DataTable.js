@@ -29,7 +29,9 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
       Array.prototype.forEach.call(body.current.rows, function (tr) {
         if (!tr.classList.contains('is-clickable')) return;
         var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
-        if (link) tr.removeAttribute('tabindex'); else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+        /* la riga che ha il fuoco e smette di essere una fermata lo passa al suo link: mai al body, che rimanderebbe in cima alla pagina (richiesta 408) */
+        if (link) { var conFuoco = tr === tr.ownerDocument.activeElement; tr.removeAttribute('tabindex'); if (conFuoco) link.focus(); }
+        else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
       });
     };
     React.useLayoutEffect(syncRowStops);
@@ -51,6 +53,7 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
     function setSel(n) { if (!selOwn) se[1](n); if (p.onSelect) p.onSelect(n); }
     var pg = useState(0), page = pg[0], setPage = pg[1];
     var more = !!p.onMore; /* con onMore le righe arrivano a blocchi: si mostrano tutte, niente pagine */
+    var showRange = p.showRange !== false; /* «1–N di T» nel piè: false quando lo mostra la StatusBar (richiesta 403) */
     var size = p.pageSize || 8, from = more ? 0 : page * size;
     var sorted = rows.slice();
     if (sort && !sortOwn) {
@@ -99,11 +102,11 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first') }, c.render ? c.render(r) : r[c.key]); }));
           }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
-      more && rows.length ? h('div', { className: 'zr-pager' }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
-        h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))),
+      more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
+        showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
         rows.length < total ? h(Button, { variant: 'secondary', size: 'sm', busy: p.loadingMore, onClick: p.onMore }, L.more) : null) :
-      pages > 1 ? h('div', { className: 'zr-pager' },
-        h('span', null, fill(fill(fill(L.range, '{from}', num(page * size + 1)), '{to}', num(Math.min(sorted.length, page * size + size))), '{total}', num(sorted.length))),
+      pages > 1 ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') },
+        showRange ? h('span', null, fill(fill(fill(L.range, '{from}', num(page * size + 1)), '{to}', num(Math.min(sorted.length, page * size + size))), '{total}', num(sorted.length))) : null,
         h('div', null,
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevronLeft', 'aria-label': L.prev, disabled: page === 0, onClick: function () { setPage(page - 1); } }),
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevron', 'aria-label': L.next, disabled: page >= pages - 1, onClick: function () { setPage(page + 1); } }))) : null);

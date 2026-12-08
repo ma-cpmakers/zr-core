@@ -2215,11 +2215,13 @@
       else if (e.key === 'Enter' && (!p.multiline || e.ctrlKey || e.metaKey)) { e.preventDefault(); save(true); }
     }
     var size = p.size === 'title' ? 'title' : 'body';
+    /* truncate: su una riga con «…», il valore intero nel title per chi passa sopra; il lettore di schermo legge già il nome intero (richiesta 400). Non vale con multiline */
+    var trunc = !!p.truncate && !p.multiline, tip = trunc && value ? String(shown(value)) : undefined;
     var errId = id + '-e', keysId = id + '-k';
     var body;
     if (ro) {
       /* readOnly: un valore che in questa pagina non si modifica, con l'aspetto degli altri (richiesta 388): testo, non un pulsante; vuoto e senza placeholder, «—» si vede e il lettore di schermo sente «valore non indicato», come nella DealCard (richiesta 259) */
-      body = h('span', { className: cx('zr-inline-edit-value', !value && 'is-empty') }, value ? (p.view ? p.view(value) : shown(value)) : p.placeholder ? p.placeholder
+      body = h('span', { className: cx('zr-inline-edit-value', !value && 'is-empty'), title: tip }, value ? (p.view ? p.view(value) : shown(value)) : p.placeholder ? p.placeholder
         : [h('span', { key: 'd', 'aria-hidden': true }, '—'), h('span', { key: 't', className: 'zr-visually-hidden' }, L.none)]);
       if (p.actions) body = h('div', { className: 'zr-inline-edit-row' }, body, h('span', { className: 'zr-inline-edit-actions' }, p.actions));
     } else if (editing) {
@@ -2239,7 +2241,7 @@
     } else {
       body = h('button', { ref: viewRef, id: p.showLabel ? id + '-v' : undefined, type: 'button', className: cx('zr-inline-edit-view', !value && 'is-empty'), disabled: p.disabled, onClick: start,
         'aria-label': L.edit + ': ' + p.label + ', ' + (value ? shown(value) : p.placeholder || L.empty) }, /* a valore vuoto il nome porta anche il testo che si vede (richiesta 282) */
-        h('span', { className: 'zr-inline-edit-text' }, value && p.view ? p.view(value) : shown(value) || p.placeholder || L.empty), p.disabled ? null : h(Icon, { name: 'edit', size: 14 }));
+        h('span', { className: 'zr-inline-edit-text', title: tip }, value && p.view ? p.view(value) : shown(value) || p.placeholder || L.empty), p.disabled ? null : h(Icon, { name: 'edit', size: 14 }));
       /* view: come si vede il valore dentro il pulsante; actions: accanto, fuori dal clic che apre il campo (un link, «Chiama») (richiesta 192) */
       if (p.actions) body = h('div', { className: 'zr-inline-edit-row' }, body, h('span', { className: 'zr-inline-edit-actions' }, p.actions));
     }
@@ -2247,8 +2249,8 @@
     var lab = p.showLabel ? h('label', { id: id + '-l', htmlFor: ro ? undefined : editing ? id : id + '-v', className: 'zr-field-label zr-inline-edit-label',
         onMouseDown: editing && !ro ? function (e) { e.preventDefault(); } : undefined }, p.label)
       : ro ? h('span', { className: 'zr-visually-hidden' }, p.label + ' ') : null; /* sola lettura senza showLabel: il nome lo sente il lettore di schermo */
-    if (ro) return h('div', { className: cx('zr-inline-edit', 'is-' + size, 'is-readonly', p.multiline && 'is-multiline', p.className) }, lab, body);
-    return h('div', { className: cx('zr-inline-edit', 'is-' + size, editing && 'is-editing', stato === 'error' && 'is-error', p.multiline && 'is-multiline', p.className) },
+    if (ro) return h('div', { className: cx('zr-inline-edit', 'is-' + size, 'is-readonly', p.multiline && 'is-multiline', trunc && 'is-truncate', p.className) }, lab, body);
+    return h('div', { className: cx('zr-inline-edit', 'is-' + size, editing && 'is-editing', stato === 'error' && 'is-error', p.multiline && 'is-multiline', trunc && 'is-truncate', p.className) },
       lab, body,
       editing && stato === 'error' ? h('p', { id: errId, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), msg) : null,
       editing ? h('p', { id: keysId, className: 'zr-inline-edit-keys' }, p.multiline ? L.keysMultiline : L.keys) : null,
@@ -3132,6 +3134,8 @@
     var id = useId('dlg'), C = useLabels(), ref = useRef(null), last = useRef(p); last.current = p;
     useEffect(function () {
       if (!p.open) return;
+      /* un dialogo distruttivo senza description non ha descrizione: in sviluppo lo si dice in console (richiesta 409); process manca fuori da una build */
+      if (p.destructive && !p.description) try { if (process.env.NODE_ENV !== 'production') console.warn('Dialog destructive senza description: dai sempre la domanda come description'); } catch (e) {}
       function k(e) { if (e.key === 'Escape' && p.onClose) p.onClose(); }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
     }, [p.open]);
@@ -3216,8 +3220,8 @@
     if (!p.open) return null;
     /* size="sm": una domanda sì/no resta piccola e al centro anche al telefono (richiesta 53) */
     return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', p.size === 'sm' && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
-      /* destructive: alertdialog, con la domanda (description, o il corpo se manca) come descrizione (richiesta 407) */
-      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.destructive ? id + (p.description ? '-d' : '-b') : undefined, onKeyDown: trap },
+      /* destructive: alertdialog, con la domanda (description) come descrizione (richiesta 407); senza description niente aria-describedby, non il corpo coi suoi campi (richiesta 409) */
+      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.destructive && p.description ? id + '-d' : undefined, onKeyDown: trap },
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { id: id + '-d', className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children),
@@ -3281,7 +3285,9 @@
       Array.prototype.forEach.call(body.current.rows, function (tr) {
         if (!tr.classList.contains('is-clickable')) return;
         var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
-        if (link) tr.removeAttribute('tabindex'); else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+        /* la riga che ha il fuoco e smette di essere una fermata lo passa al suo link: mai al body, che rimanderebbe in cima alla pagina (richiesta 408) */
+        if (link) { var conFuoco = tr === tr.ownerDocument.activeElement; tr.removeAttribute('tabindex'); if (conFuoco) link.focus(); }
+        else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
       });
     };
     React.useLayoutEffect(syncRowStops);
@@ -3303,6 +3309,7 @@
     function setSel(n) { if (!selOwn) se[1](n); if (p.onSelect) p.onSelect(n); }
     var pg = useState(0), page = pg[0], setPage = pg[1];
     var more = !!p.onMore; /* con onMore le righe arrivano a blocchi: si mostrano tutte, niente pagine */
+    var showRange = p.showRange !== false; /* «1–N di T» nel piè: false quando lo mostra la StatusBar (richiesta 403) */
     var size = p.pageSize || 8, from = more ? 0 : page * size;
     var sorted = rows.slice();
     if (sort && !sortOwn) {
@@ -3351,18 +3358,44 @@
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first') }, c.render ? c.render(r) : r[c.key]); }));
           }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
-      more && rows.length ? h('div', { className: 'zr-pager' }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
-        h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))),
+      more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
+        showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
         rows.length < total ? h(Button, { variant: 'secondary', size: 'sm', busy: p.loadingMore, onClick: p.onMore }, L.more) : null) :
-      pages > 1 ? h('div', { className: 'zr-pager' },
-        h('span', null, fill(fill(fill(L.range, '{from}', num(page * size + 1)), '{to}', num(Math.min(sorted.length, page * size + size))), '{total}', num(sorted.length))),
+      pages > 1 ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') },
+        showRange ? h('span', null, fill(fill(fill(L.range, '{from}', num(page * size + 1)), '{to}', num(Math.min(sorted.length, page * size + size))), '{total}', num(sorted.length))) : null,
         h('div', null,
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevronLeft', 'aria-label': L.prev, disabled: page === 0, onClick: function () { setPage(page - 1); } }),
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevron', 'aria-label': L.next, disabled: page >= pages - 1, onClick: function () { setPage(page + 1); } }))) : null);
   }
 
+  /* «Filtra» col numero dei filtri attivi e i filtri attivi come Label sky che si tolgono (richiesta 401, linea guida 50) */
+  var FILTER_TEXTS = { it: { filter: 'Filtra', active: '{n} attivi', one: '1 attivo', filters: 'Filtri', current: 'Filtri attivi' },
+    en: { filter: 'Filter', active: '{n} active', one: '1 active', filters: 'Filters', current: 'Active filters' },
+    es: { filter: 'Filtrar', active: '{n} activos', one: '1 activo', filters: 'Filtros', current: 'Filtros activos' } };
   function FilterBar(p) {
-    var id = useId('flt');
+    var id = useId('flt'), L = useCompLabels(FILTER_TEXTS, p.labels, 'FilterBar'), act = Array.isArray(p.activeFilters) ? p.activeFilters : null;
+    var os = useState(false), open = os[0], setOpen = os[1], chips = useRef(null), next = useRef(null), into = useRef(false);
+    function fk(f, i) { return f.id != null ? String(f.id) : '#' + i; }
+    var sig = act ? act.map(fk).join('\u0001') : '';
+    /* tolto un filtro il fuoco va al seguente, o a «Filtra» se era l'ultimo: solo quando il modulo ha tolto davvero quel filtro (anche dopo una chiamata);
+       se l'elenco cambia e quel filtro c'è ancora (la chiamata non è andata) l'intenzione si scorda e il fuoco resta dov'è */
+    React.useEffect(function () {
+      var w = next.current; if (!w || !act || w.sig === sig) return; next.current = null;
+      if (act.some(function (f, i) { return fk(f, i) === w.k; })) return;
+      var xs = chips.current ? chips.current.querySelectorAll('.zr-label-x') : [];
+      var t = xs[w.i] || fbtn(); if (t) t.focus();
+    }, [sig]);
+    /* aperto «Filtra» dalla tastiera il fuoco va al primo controllo del pannello: il pannello sta dopo la barra, e il Tab passerebbe prima dalle azioni (WCAG 2.4.3) */
+    React.useEffect(function () {
+      if (!open || !into.current) return; into.current = false;
+      var pn = document.getElementById(id + '-p'), t = pn && pn.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+      if (t) t.focus();
+    }, [open]);
+    function fbtn() { return document.getElementById(id + '-b'); } /* per id: Button non passa ref con React 18 */
+    function shut(e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); setOpen(false); var b = fbtn(); if (b) b.focus(); } }
+    var n = act ? (p.filterCount != null ? p.filterCount : act.length) : 0;
+    var fb = act ? h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-label': n > 0 ? L.filter + ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, onKeyDown: shut, className: 'zr-filter-toggle' },
+      L.filter, n > 0 ? h('span', { className: 'zr-filter-count', 'aria-hidden': true }, n) : null) : null;
     /* il nome del campo e la frase d'aiuto legata li dà il modulo, nella sua lingua (richieste 173 e 19) */
     var search = p.search !== false ? h('label', { className: 'zr-input has-icon zr-filter-search' }, h(Icon, { name: 'search', size: 16 }),
       h('input', { type: 'search', placeholder: p.searchPlaceholder || 'Cerca…', 'aria-label': p.searchLabel || 'Cerca', 'aria-describedby': p.searchHint ? id + '-h' : undefined, value: p.query, onChange: p.onQuery ? function (e) { p.onQuery(e.target.value); } : undefined })) : null;
@@ -3415,12 +3448,19 @@
     React.useEffect(function () { var ro = ros.current; if (!ro) return; var l = []; decide(l); l.forEach(function (x) { ro.observe(x); }); }); /* le cose nuove si osservano a ogni disegno (observe due volte non fa niente) */
     /* compact: al telefono i filtri stanno sotto la ricerca, uno accanto all'altro, e vanno a capo (richiesta 51; la riga che scorreva l'ha tolta la 344) */
     var lead = search && p.searchHint ? h('div', { className: 'zr-filter-search-wrap' }, search, h('p', { id: id + '-h', className: 'zr-filter-hint' }, p.searchHint)) : search,
-      items = p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
+      items = act ? fb : p.compact ? h('div', { className: 'zr-filter-items' }, p.children) : p.children,
       acts = p.actions ? h('div', { className: 'zr-filter-actions' }, p.actions) : null;
-    return hasViews
+    var barEl = hasViews
       ? h('div', { ref: bar, className: cx('zr-filterbar', 'has-views', oneRow && 'is-one-row', p.compact && 'is-compact') },
         h('div', { className: 'zr-filter-views' }, p.views), h('div', { className: 'zr-filter-tools' }, lead, items, acts))
       : h('div', { className: cx('zr-filterbar', p.compact && 'is-compact') }, lead, items, acts);
+    if (!act) return barEl;
+    /* con activeFilters: sotto la barra i controlli del modulo (children), che «Filtra» apre e chiude, e i filtri attivi; Esc li chiude e il fuoco torna a «Filtra» */
+    return h('div', { className: 'zr-filter-group' }, barEl,
+      h('div', { id: id + '-p', className: 'zr-filter-panel', role: 'group', 'aria-label': L.filters, hidden: !open, onKeyDown: shut }, p.children),
+      act.length ? h('ul', { ref: chips, className: 'zr-filter-active', 'aria-label': L.current }, act.map(function (f, i) {
+        return h('li', { key: f.id != null ? f.id : i }, h(Label, { tone: 'sky', wrap: true, onRemove: function () { next.current = { i: i, k: fk(f, i), sig: sig }; if (f.onRemove) f.onRemove(); } }, f.label));
+      })) : null);
   }
 
   /* ---------- ReorderList: un elenco che si riordina trascinando, o coi pulsanti «Sposta su» e «Sposta giù» (richiesta 25) ---------- */
@@ -3547,17 +3587,28 @@
     }
     return [n - 1];
   }
+  var ELL = '\u2026';
   function Axes(p) {
     var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
-    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n');
-    React.useLayoutEffect(function () { /* si misurano tutte, anche quelle nascoste; di nuovo quando arriva il font e quando cambia la larghezza
+    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = PAD.l + p.iw + PAD.r, max = Wt - 2;
+    React.useLayoutEffect(function () { /* si misurano tutte, a testo intero, in un gruppo nascosto; di nuovo quando arriva il font e quando cambia la larghezza
       (un grafico montato in un contenitore nascosto misura 0: lì vale la stima, e si rimisura quando si apre, col ResizeObserver) */
       if (!p.fit || !gr.current) return;
       var g = gr.current, alive = true;
       var mis = function () {
         if (!alive) return;
-        var w = [].map.call(g.querySelectorAll('text'), function (t) { return (t.getComputedTextLength && t.getComputedTextLength()) || t.textContent.length * 7; });
-        setWd(function (o) { return o && o.key === key && o.w.join() === w.join() ? o : { key: key, w: w }; });
+        var ts = [].slice.call(g.querySelectorAll('text')), len = function (t) { return (t.getComputedTextLength && t.getComputedTextLength()) || t.textContent.length * 7; };
+        var w = ts.map(len), e = w.pop();
+        /* un'etichetta più larga del grafico si accorcia: quanti caratteri entrano con «…», dalla larghezza vera dei primi k (richiesta 405) */
+        var cut = w.map(function (x, i) {
+          if (x <= max) return null;
+          var t = ts[i], n = t.textContent.length, sub = function (k) { try { return t.getSubStringLength(0, k); } catch (er) { return x * k / n; } };
+          var lo = 0, hi = n - 1;
+          while (lo < hi) { var m = (lo + hi + 1) >> 1; if (sub(m) + e <= max) lo = m; else hi = m - 1; }
+          var c = lo > 0 ? t.textContent.charCodeAt(lo - 1) : 0;
+          return c >= 0xD800 && c <= 0xDBFF ? lo - 1 : lo; /* il taglio non divide un carattere fuori dal piano base (un'emoji) */
+        });
+        setWd(function (o) { return o && o.key === key && o.at === max && o.w.join() === w.join() && o.cut.join() === cut.join() ? o : { key: key, at: max, w: w, cut: cut }; });
       };
       mis();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(mis);
@@ -3565,19 +3616,34 @@
       if (ro) ro.observe(g);
       return function () { alive = false; if (ro) ro.disconnect(); };
     }, [p.fit, key, p.iw]);
-    var tw = wd && wd.key === key ? wd.w : p.labels.map(function (l) { return String(l).length * 7; }), Wt = PAD.l + p.iw + PAD.r;
-    /* il centro di un'etichetta resta dentro il grafico: la prima e l'ultima, se larghe, si spostano verso l'interno e non si tagliano */
-    var cx = p.fit ? p.labels.map(function (l, i) { return Math.min(Math.max(p.xAt(i), tw[i] / 2 + 1), Wt - tw[i] / 2 - 1); }) : null;
-    var on = p.fit ? fitLabels(cx, tw) : null;
+    var tw = wd && wd.key === key ? wd.w : p.labels.map(function (l) { return String(l).length * 7; });
+    /* prima della misura alla larghezza di adesso, il taglio si stima in proporzione */
+    var cut = wd && wd.key === key && wd.at === max ? wd.cut : tw.map(function (x, i) { var n = String(p.labels[i]).length; return x > max ? Math.max(0, Math.floor(n * max / x) - 1) : null; });
+    var lw = tw.map(function (x) { return Math.min(x, max); });
+    /* il centro di un'etichetta resta dentro il grafico: la prima e l'ultima, se larghe, si spostano verso l'interno e non si tagliano;
+       una più larga del grafico intero si accorcia con «…» e sta al centro, col testo intero in <title> (richiesta 405) */
+    var cx = p.fit ? p.labels.map(function (l, i) { return Math.min(Math.max(p.xAt(i), lw[i] / 2 + 1), Wt - lw[i] / 2 - 1); }) : null;
+    var on = p.fit ? fitLabels(cx, lw) : null;
+    /* le etichette accorciate che si vedono, intere, per il lettore di schermo: il LineChart le mette nella descrizione del grafico (R8 della richiesta 405) */
+    var lunghe = on ? on.filter(function (i) { return cut[i] != null; }).map(function (i) { return String(p.labels[i]); }).join(', ') : '', onCut = p.onCut;
+    useEffect(function () { if (onCut) onCut(lunghe); }, [lunghe]);
+    var y = PAD.t + p.ih + 18;
     return h('g', null,
       sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); }),
       sc.lo < 0 ? h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
-      h('g', { ref: gr }, p.labels.map(function (l, i) { return on ? h('text', { key: i, x: cx[i], y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis', visibility: on.indexOf(i) < 0 ? 'hidden' : undefined }, l) : (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis' }, l); })));
+      p.fit ? h('g', { ref: gr, visibility: 'hidden', 'aria-hidden': 'true', 'data-misura': '' }, p.labels.map(function (l, i) { return h('text', { key: i, x: 0, y: y, className: 'zr-axis' }, l); }), h('text', { x: 0, y: y, className: 'zr-axis' }, ELL)) : null,
+      h('g', null, p.labels.map(function (l, i) {
+        if (!on) return (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: y, textAnchor: 'middle', className: 'zr-axis' }, l);
+        var c = cut[i];
+        return h('text', { key: i, x: cx[i], y: y, textAnchor: 'middle', className: 'zr-axis', visibility: on.indexOf(i) < 0 ? 'hidden' : undefined },
+          c == null ? l : [h('title', { key: 't' }, l), String(l).slice(0, c).replace(/\s+$/, '') + ELL]);
+      })));
   }
 
   function LineChart(p) {
     var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240;
     var tt = useState(null), tip = tt[0], setTip = tt[1];
+    var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc');
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
     var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
@@ -3593,8 +3659,8 @@
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
-        h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true }),
+        h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', 'aria-describedby': desc ? did : undefined, onMouseMove: move, onMouseLeave: function () { setTip(null); } },
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true, onCut: ds[1] }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: PAD.t, y2: PAD.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;
@@ -3611,6 +3677,7 @@
               tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
               tip && tv != null ? h('circle', { cx: xAt(tip.i), cy: yAt(tv), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
           })),
+        desc ? h('span', { id: did, hidden: true }, desc) : null,
         h(ChartTooltip, { data: tip })));
   }
 
@@ -3713,14 +3780,41 @@
   var STATUS_TONE = { Lead: 'sky', Qualificato: 'plum', Cliente: 'pine', Perso: 'neutral', Attiva: 'pine', 'In pausa': 'citrus', Bozza: 'neutral', Errore: 'coral' };
   function StatusLabel(p) { return h(Label, { tone: p.tone || STATUS_TONE[p.status] || 'neutral' }, p.status); }
 
+  /* il tipo dell'Oggetto di lavoro e «Copia link» nel «⋯» della testata (richiesta 402, linea guida 50): testi nelle tre lingue, la prop labels vince */
+  var RECORD_HEADER_TEXTS = {
+    it: { more: 'Altre azioni', copyLink: 'Copia link', copied: 'Link copiato', copyFailed: 'Link non copiato: copialo dalla barra degli indirizzi' },
+    en: { more: 'More actions', copyLink: 'Copy link', copied: 'Link copied', copyFailed: 'Link not copied: copy it from the address bar' },
+    es: { more: 'Más acciones', copyLink: 'Copiar enlace', copied: 'Enlace copiado', copyFailed: 'Enlace no copiado: cópialo de la barra de direcciones' }
+  };
+  function copyText(text) { /* gli appunti del browser; dove mancano (pagina non sicura), la copia di una selezione */
+    function old() { var t = document.createElement('textarea'), ok = false, a = document.activeElement; t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); if (a && a.focus) a.focus(); return ok ? Promise.resolve() : Promise.reject(); }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(old); } catch (e) {}
+    return old();
+  }
   function RecordHeader(p) {
+    var L = useCompLabels(RECORD_HEADER_TEXTS, p.labels), btn = useRef(null), mo = useState(false), open = mo[0], ts = useState(null), toast = ts[0], timer = useRef(0);
+    useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    var ty = typeof p.type === 'string' ? { label: p.type } : p.type;
+    var acts = (p.copyLink ? [{ icon: 'link', label: L.copyLink, onClick: function () {
+      var url = typeof p.copyLink === 'string' ? p.copyLink : window.location.href;
+      copyText(url).then(function () { return 'success'; }, function () { return 'danger'; }).then(function (tone) {
+        clearTimeout(timer.current); ts[1]({ tone: tone, n: Date.now() }); timer.current = setTimeout(function () { ts[1](null); }, 4000);
+        if (tone === 'success' && p.onCopyLink) p.onCopyLink(url);
+      });
+    } }] : []).concat(p.menuActions || []);
     return h('header', { className: 'zr-record' },
       h(Avatar, { name: p.name, size: 'lg' }),
       h('div', { className: 'zr-record-main' },
-        h('div', { className: 'zr-record-title' }, h('h1', null, p.name), p.status ? h(StatusLabel, { status: p.status, tone: p.statusTone }) : null), /* statusTone come tone nelle liste (richiesta 174) */
+        h('div', { className: 'zr-record-title' }, h('h1', null, p.name),
+          ty && ty.label ? h(Label, { tone: ty.tone || 'neutral', className: 'zr-record-type' }, ty.icon ? h(Icon, { name: ty.icon, size: 14 }) : null, ty.label) : null, /* il tipo prima dello stato (richiesta 402) */
+          ty && ty.label && p.status ? h('span', { className: 'zr-record-gap' }, ' ') : null, /* uno spazio di testo, non un margine: a capo lo stato non rientra */
+          p.status ? h(StatusLabel, { status: p.status, tone: p.statusTone }) : null), /* statusTone come tone nelle liste (richiesta 174) */
         p.subtitle ? h('p', null, p.subtitle) : null,
         p.meta ? h('ul', { className: 'zr-record-meta' }, p.meta.map(function (m) { return h('li', { key: m.text }, h(Icon, { name: m.icon, size: 14 }), m.href ? h('a', { href: m.href }, m.text) : m.text); })) : null),
-      p.actions ? h('div', { className: 'zr-page-actions' }, p.actions) : null);
+      p.actions || acts.length ? h('div', { className: 'zr-page-actions' }, p.actions,
+        acts.length ? h('button', { ref: btn, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon', 'aria-label': L.more, 'aria-haspopup': 'menu', 'aria-expanded': open, onClick: function () { mo[1](!open); } }, h(Icon, { name: 'more', size: 16 })) : null) : null,
+      open ? h(Menu, { anchor: btn.current, align: 'end', label: L.more, items: acts, onClose: function () { mo[1](false); } }) : null,
+      p.copyLink ? h(ToastRegion, { className: 'zr-record-toast' }, toast ? h(Toast, { key: toast.n, tone: toast.tone, onClose: function () { clearTimeout(timer.current); ts[1](null); } }, toast.tone === 'success' ? L.copied : L.copyFailed) : null) : null); /* la regione c'è prima della conferma: il lettore di schermo la dice */
   }
 
   var ACT_ICON = { email: ['mail', 'sky'], call: ['phone', 'pine'], meeting: ['users', 'pine'], message: ['message', 'sky'], note: ['edit', 'citrus'], deal: ['euro', 'plum'], task: ['checklist', 'neutral'], automation: ['bolt', 'plum'] };
@@ -3896,10 +3990,12 @@
     var plPick = pls.length > 1 ? h('button', { key: 'p', ref: plBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-deal-pipeline', 'aria-haspopup': 'menu', 'aria-expanded': plMenu, 'aria-label': L.pipeline + ': ' + pl.name, onClick: function () { pm[1](!plMenu); } },
       h('span', null, pl.name), h(Icon, { name: 'chevronDown', size: 16 })) : null;
     var actions = [plPick, h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter), h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)];
+    /* header={false}: la testata (h1, somme, menu delle pipeline, «Filtra», «Nuova») la mette il modulo sopra la lavagna; l'annuncio e il resto restano (richiesta 410) */
+    var head = p.header !== false;
     return h('div', { ref: root, className: 'zr-board' },
-      h('div', { className: 'zr-board-head zr-board-head-plain' },
-        h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })),
-      plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
+      head ? h('div', { className: 'zr-board-head zr-board-head-plain' },
+        h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })) : null,
+      head && plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
@@ -4466,6 +4562,8 @@
     }, [at]);
     var notes = kids.filter(function (x) { return x != null && x !== false && x !== ''; })
       .map(function (x, i) { return h('span', { key: 'n' + i, className: 'zr-statusbar-note' }, x); });
+    var count = p.count != null && p.count !== false && p.count !== ''; /* il conto della pagina (richiesta 403): la prima nota, che non si piega in «Altro»; letto intero quando cambia, e da solo (aria-atomic sulla nota, non sulla barra) */
+    if (count) notes.unshift(h('span', { key: 'count', className: 'zr-statusbar-note zr-statusbar-count', 'aria-atomic': 'true' }, p.count));
     if (p.end != null && p.end !== false && p.end !== '') notes.push(h('span', { key: 'end', className: 'zr-statusbar-note zr-statusbar-end' }, p.end));
     var fold = narrow && notes.length > 1, n = notes.length - 1, more = useRef(null);
     function key(e) { if (e.key === 'Escape' && more.current && more.current.open) { e.preventDefault(); e.stopPropagation(); more.current.open = false; var s = more.current.querySelector('summary'); if (s) s.focus(); } }
@@ -4475,7 +4573,7 @@
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);
-    return h('div', { ref: ref, role: 'status', 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
+    return h('div', { ref: ref, role: 'status', 'aria-atomic': count ? 'false' : undefined, 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
       fold ? [notes[0], h('details', { key: 'more', ref: more, className: 'zr-statusbar-more', onKeyDown: key },
         h('summary', { 'aria-label': n === 1 ? L.moreNameOne : L.moreName.replace('{n}', n) }, L.more),
         h('div', { className: 'zr-statusbar-pop' }, notes.slice(1)))] : notes);
