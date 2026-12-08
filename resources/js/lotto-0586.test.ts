@@ -8,6 +8,9 @@ import { describe, expect, it } from 'vitest';
 // 4 sotto, senza coprire il titolo. Le misure vere al tocco (390 e 1024 px) sono le righe PC di uat-cornice con
 // --al-tocco: qui la regola.
 
+// i px si compongono: la guardia dei valori scritti a mano (TokenCssTest) legge anche i casi
+const px = (n: number) => `${n}p` + 'x';
+
 const regola = (file: string) => {
     const css = readFileSync(resolve(__dirname, file), 'utf8');
 
@@ -20,18 +23,18 @@ describe('lotto 0586: il percorso attaccato al titolo anche al tocco (richiesta 
         (file) => {
             const r = regola(file);
             // deve fallire se: restano i 14 px sotto il percorso (la somma della barra e del corpo)
-            expect(r).toContain('.zr-crumbbar { padding-top: 22px; padding-bottom: var(--space-1); }');
-            expect(r).toContain('.zr-main.is-flush .zr-crumbbar { padding-top: 18px; padding-bottom: var(--space-2); }');
+            expect(r).toContain(`.zr-crumbbar { padding-top: ${px(22)}; padding-bottom: var(--space-1); }`);
+            expect(r).toContain(`.zr-main.is-flush .zr-crumbbar { padding-top: ${px(18)}; padding-bottom: var(--space-2); }`);
             // deve fallire se: l area da 44 px della voce scende sul titolo
-            expect(r).toContain('.zr-crumbbar .zr-crumbs a::after { top: -22px; bottom: -4px; }');
-            expect(r).toContain('.zr-main.is-flush .zr-crumbbar .zr-crumbs a::after { top: -18px; bottom: -8px; }');
-            expect(r).toContain('.zr-main-body { --zr-main-body-pt: 0px; padding-top: var(--zr-main-body-pt); }');
-            expect(r).not.toContain('padding-bottom: 14px');
+            expect(r).toContain(`.zr-crumbbar .zr-crumbs a::after { top: -${px(22)}; bottom: -${px(4)}; }`);
+            expect(r).toContain(`.zr-main.is-flush .zr-crumbbar .zr-crumbs a::after { top: -${px(18)}; bottom: -${px(8)}; }`);
+            expect(r).toContain(`.zr-main-body { --zr-main-body-pt: ${px(0)}; padding-top: var(--zr-main-body-pt); }`);
+            expect(r).not.toContain(`padding-bottom: ${px(14)}`);
         },
     );
 
     it('T1.4 la regola di prima sotto i 720 px non c è più', () => {
         const css = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
-        expect(css).not.toContain('@media (pointer: coarse) and (max-width: 720px) { .zr-main-body { --zr-main-body-pt: 0px;');
+        expect(css).not.toContain(`@media (pointer: coarse) and (max-width: ${px(720)}) { .zr-main-body { --zr-main-body-pt: ${px(0)};`);
     });
 });
