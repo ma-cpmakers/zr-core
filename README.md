@@ -821,6 +821,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.33.1` | il bordo del campo in sola lettura torna a 3:1 (zr-bookings, decisione di zr-pm-70 del 5/12): nella `v5.33.0` il rimedio R10 gli dava `--line`, 1,21:1 contro la superficie, sotto il 3:1 di WCAG 1.4.11 (il campo «5» dei posti in «Slot aperto» di Bookings). Ora tiene il bordo del design system, `--line-strong`: 3,26:1 su `--surface`, 3,41:1 su `--surface-raised` e 3,03:1 su `--surface-sunken` in chiaro, 5,05, 4,61 e 4,31 in scuro; il fondo `--surface-sunken`, il cursore e il fuoco non cambiano. Il contrasto lo misurano vitest dai token e la riga SL.4 di `uat-cornice` in Chromium, anche coi colori forzati. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`, e chi è alla `v5.33.0` passa alla `v5.33.1`. |
 | `v5.34.0` | il CSS del primo carico più leggero (#4562, Decisione di zr-pm 30799): `zeiras.css` lascia fuori gli stili di `DateField`, `RichTextField`, `Calendar`, `AgendaGrid`, `ReorderList`, `AppointmentItem`, `ColorPicker` e `InlineEdit`, che arrivano in `resources/css/zeiras/<Nome>.css` col modulo che li usa (`DateField` porta anche `Calendar.css`, `CardColorPicker` porta `ColorPicker.css`). Nell'app di prova il CSS d'ingresso con `zeiras.css` scende di 3.629 byte con gzip (da 24.768 a 21.139). Niente da fare per i moduli: con `zeiras.css` ogni componente arriva coi suoi stili da qualunque posto lo si prenda, e con `bundle.css` non cambia niente; chi misura il CSS nella sua build riscrive la soglia alla misura più 20. Il JS d'ingresso della sola cornice non cambia. |
 | `v5.35.0` | il tema del workspace su tutto il portale e la funzione che dice se si legge bene (#4701 e #4700, per #4627 di zr-home; decisioni di zr-pm d9e24bce e 4963cb92). `Cornice::dati()` dà `tema` (`{ sfondo, principale }`, `#rrggbb` o `null`) dal workspace della sessione, e la cornice lo mette sui token di `<html>` con le derivazioni di `aspettoPubblico`, nel modo della persona (`data-theme`) e solo se si legge bene; se no restano i token di sempre, e `<html>` lo dice con `data-tema-del-workspace`. `siLeggeBene(sfondo, principale, tema)` in JS (ingresso `resources/js/aspetto`) e `Contrasto::siLeggeBene()` e `Contrasto::sotto()` in PHP, con la stessa regola e gli stessi casi. Il pezzo del tema è a richiesta (tetto 3.153 byte con gzip); il JS d'ingresso della sola cornice sale di 72 byte. Righe TW di `uat-cornice` con `--tema`. **zr-home** usa `siLeggeBene` nelle impostazioni del workspace; **tutti i moduli** non scrivono niente: il tema arriva con la cornice, e un colore scritto a mano al posto di un token ora stona col tema del workspace. Si aggiorna con `composer update zeiras/zr-core`. |
+| `v5.36.0` | `blob:` in `img-src` per una pagina con nome (`csp_pagine`), mai dal modulo né in un'altra direttiva: le immagini in linea della pagina pubblica `/s` di zr-project (#4711, voce #4625 di zr-project, decisione c6775159 di zr-pm-70). Allarga le intestazioni comuni: minore, con l'annuncio e la revisione di sicurezza prima del tag |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3671,6 +3672,19 @@ l'invio: se l'host che riceve il modulo rimanda a un altro host, anche quello va
 ```php
 'csp_pagine' => [
     'consegna_assistenza' => ['form-action' => ['https://board.example.com', 'https://crm.example.com']],
+],
+```
+
+**`blob:` in `img-src` per una pagina sola** (dalla `v5.36.0`, voce #4711). Un insieme di `csp_pagine` aggiunge a `img-src`
+anche `blob:`, scritto esattamente così: è la pagina che si scarica da sé le immagini e le mostra come blob:, come la pagina
+pubblica di un documento condiviso di zr-project, che le chiede con un POST perché il gettone non vada nell'indirizzo. Esce
+dopo `'self'`, con le origini, nell'ordine in cui è dichiarato. Le altre pagine restano senza. In `csp`, per sempre, `blob:` è scartato con un avviso nel log, e
+così in ogni altra direttiva, anche di una pagina; le forme vicine (`data:`, `blob:https://…`, `BLOB:`, `'blob:'`) restano
+scartate dovunque.
+
+```php
+'csp_pagine' => [
+    'documento_condiviso' => ['img-src' => ['blob:']],
 ],
 ```
 

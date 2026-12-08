@@ -37,7 +37,8 @@ const AGGIUNTE_DI_TURNSTILE = ['script-src' => ['https://challenges.cloudflare.c
 
 /**
  * Ciò che un modulo o una pagina NON possono aggiungere: ogni riga, da sola, è scartata e lascia la CSP com'è. Sono le 55
- * righe con cui la forma è stata provata prima di scriverla, così come sono.
+ * righe con cui la forma è stata provata prima di scriverla, così come sono; dalla v5.36.0 la decima è blob: in connect-src, non
+ * più in img-src, dove lo aggiunge una pagina con nome (#4711: i suoi casi sono in fondo).
  *
  * @return array<string, array{0: mixed, 1: mixed}> direttiva e sorgente, sotto un nome che nel log si legge
  */
@@ -46,7 +47,7 @@ function aggiunteNonAmmesse(): array
     $righe = [
         ['script-src', "'unsafe-inline'"], ['script-src', "'unsafe-eval'"], ['style-src', "'unsafe-inline'"], ['script-src', "'unsafe-hashes'"],
         ['script-src', "'strict-dynamic'"], ['script-src', "'nonce-abc'"], ['script-src', "'none'"],
-        ['script-src', 'https:'], ['script-src', 'http:'], ['img-src', 'data:'], ['img-src', 'blob:'], ['script-src', '*'],
+        ['script-src', 'https:'], ['script-src', 'http:'], ['img-src', 'data:'], ['connect-src', 'blob:'], ['script-src', '*'],
         ['script-src', 'https://*.example.com'], ['script-src', 'http://example.com'], ['connect-src', 'wss://example.com'],
         ['script-src', 'https://example.com/percorso'], ['script-src', 'https://example.com/'], ['script-src', 'HTTPS://EXAMPLE.COM'],
         ['script-src', 'https://utente@example.com'], ['script-src', 'https://localhost'], ['script-src', 'example.com'],
@@ -1128,4 +1129,100 @@ it('in form-action di una pagina entrano solo \'self\' e le origini https:// scr
     'data' => 'data:',
     'un indirizzo IP' => 'https://10.0.0.5',
     'maiuscole' => 'HTTPS://BOARD.EXAMPLE.COM',
+]);
+
+// Voce #4711 (v5.36.0; zr-project #4625, decisione c6775159 di zr-pm-70). `blob:` entra in `img-src` di una pagina sola, quella
+// che chiede il suo insieme per nome: la pagina pubblica /s di zr-project scarica le immagini in linea con un POST (il gettone
+// sta nel frammento e viaggia solo nel corpo) e le mostra come blob:. Mai dal modulo per sempre, mai in un'altra direttiva, e
+// solo scritto così: le forme vicine restano scartate come prima.
+
+/** L'insieme della pagina pubblica di un documento condiviso, come lo scriverà config/zr-core.php di zr-project. */
+const AGGIUNTE_DEL_DOCUMENTO_CONDIVISO = ['img-src' => ['blob:']];
+
+it('una pagina con nome allarga img-src a blob:, dopo \'self\', con le origini nell\'ordine dichiarato, una volta sola (#4711 · T1.1)', function () {
+    [$csp, $scartate] = IntestazioniSicurezza::componi([], AGGIUNTE_DEL_DOCUMENTO_CONDIVISO);
+    [$conOrigine, $scartateConOrigine] = IntestazioniSicurezza::componi(['img-src' => ['https://cdn.example.com']], ['img-src' => ['blob:', 'https://cdn.example.com', 'blob:']]);
+
+    expect($csp)->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' blob:"))
+        ->and($scartate)->toBe([])
+        ->and($conOrigine)->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' https://cdn.example.com blob:"))
+        ->and($scartateConOrigine)->toBe([])
+        ->and(IntestazioniSicurezza::componi([], ['img-src' => ['blob:', 'https://nuova.example.com']])[0])
+        ->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' blob: https://nuova.example.com"));
+});
+
+it('dal middleware blob: arriva solo sulla risposta della pagina che chiede il suo insieme; le altre, anche quella che chiede un altro insieme, restano com\'erano e senza avvisi (#4711 · T1.1, T1.5)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    config(['zr-core.csp' => AGGIUNTE_DI_HOME, 'zr-core.csp_pagine' => ['turnstile' => AGGIUNTE_DI_TURNSTILE, 'documento_condiviso' => AGGIUNTE_DEL_DOCUMENTO_CONDIVISO]]);
+    Route::get('/prova/condiviso', function () {
+        IntestazioniSicurezza::perLaPagina('documento_condiviso');
+
+        return 'documento condiviso';
+    });
+
+    expect($this->get('/prova/condiviso')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("img-src 'self'", "img-src 'self' blob:", CSP_DI_HOME)])
+        ->and($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME])
+        ->and($this->get('/prova/registrati')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME_CON_TURNSTILE])
+        ->and(avvisiNelLog())->toBe([]);
+});
+
+it('il modulo non allarga img-src a blob: per sempre: è scartato col suo motivo, la CSP resta quella di prima e il log lo dice a ogni risposta (#4711 · T1.2)', function () {
+    [$csp, $scartate] = IntestazioniSicurezza::componi(AGGIUNTE_DEL_DOCUMENTO_CONDIVISO);
+    [$conHome, $scartateConHome] = IntestazioniSicurezza::componi([...AGGIUNTE_DI_HOME, 'img-src' => ['https://cdn.example.com', 'blob:']], AGGIUNTE_DI_TURNSTILE);
+
+    expect($csp)->toBe(CSP_DI_TUTTI)
+        ->and($scartate)->toBe(['modulo, img-src: blob: entra solo in img-src di una pagina con nome'])
+        ->and($conHome)->toBe(str_replace("img-src 'self'", "img-src 'self' https://cdn.example.com", CSP_DI_HOME_CON_TURNSTILE))
+        ->and($scartateConHome)->toBe(['modulo, img-src: blob: entra solo in img-src di una pagina con nome']);
+
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    config(['zr-core.csp' => [...AGGIUNTE_DI_HOME, ...AGGIUNTE_DEL_DOCUMENTO_CONDIVISO], 'zr-core.csp_pagine' => ['turnstile' => AGGIUNTE_DI_TURNSTILE]]);
+
+    expect($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME])
+        ->and($this->get('/prova/registrati')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME_CON_TURNSTILE])
+        ->and(avvisiNelLog())->toHaveCount(2)
+        ->and(avvisiNelLog()[0])->toContain('modulo, img-src: blob: entra solo in img-src di una pagina con nome')
+        ->and(avvisiNelLog()[1])->toBe(avvisiNelLog()[0]);
+});
+
+it('blob: dato da una pagina a una direttiva che non è img-src è scartato col suo motivo, e la CSP resta quella di tutti (#4711 · T1.3)', function (string $direttiva) {
+    [$csp, $scartate] = IntestazioniSicurezza::componi([], [$direttiva => ['blob:']]);
+    [$conImmagini, $scartateConImmagini] = IntestazioniSicurezza::componi([], [$direttiva => ['blob:'], 'img-src' => ['blob:']]);
+
+    expect($csp)->toBe(CSP_DI_TUTTI)
+        ->and($scartate)->toBe(['pagina, '.$direttiva.': blob: entra solo in img-src di una pagina con nome'])
+        ->and($conImmagini)->toBe(cspDiTuttiCon("img-src 'self'", "img-src 'self' blob:"))
+        ->and($scartateConImmagini)->toBe(['pagina, '.$direttiva.': blob: entra solo in img-src di una pagina con nome']);
+})->with(['script-src', 'style-src', 'font-src', 'connect-src', 'frame-src', 'form-action']);
+
+it('blob: dato a una direttiva che nessuno allarga è scartato, dal modulo e dalla pagina (#4711 · T1.3)', function (string $direttiva) {
+    foreach ([[[$direttiva => ['blob:']], []], [[], [$direttiva => ['blob:']]]] as [$delModulo, $dellaPagina]) {
+        [$csp, $scartate] = IntestazioniSicurezza::componi($delModulo, $dellaPagina);
+        expect($csp)->toBe(CSP_DI_TUTTI)->and($scartate)->toHaveCount(1);
+    }
+})->with(['default-src', 'object-src', 'base-uri', 'frame-ancestors', 'worker-src']);
+
+it('in img-src di una pagina le forme vicine a blob: restano scartate e la CSP resta quella di tutti (#4711 · T1.4)', function (string $sorgente) {
+    [$csp, $scartate] = IntestazioniSicurezza::componi([], ['img-src' => [$sorgente]]);
+
+    expect($csp)->toBe(CSP_DI_TUTTI)
+        ->and($scartate)->toHaveCount(1)
+        ->and($scartate[0])->toStartWith('pagina, img-src: sorgente non ammessa «');
+})->with([
+    'data' => 'data:',
+    'blob con un\'origine' => 'blob:https://cdn.example.com',
+    'BLOB in maiuscolo' => 'BLOB:',
+    'blob fra apici' => "'blob:'",
+    'blob senza i due punti' => 'blob',
+    'uno schema intero' => 'https:',
+    'uno spazio davanti' => ' blob:',
+    'uno spazio in fondo' => 'blob: ',
+    'blob con due sorgenti' => "blob: 'self'",
+    'mediastream' => 'mediastream:',
+    'filesystem' => 'filesystem:',
 ]);

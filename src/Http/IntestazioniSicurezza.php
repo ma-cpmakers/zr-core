@@ -20,6 +20,8 @@ use Throwable;
  * direttive: non tolgono niente e non toccano le altre. Una pagina, e lei sola, aggiunge sorgenti anche a `form-action`: la
  * pagina che manda il suo modulo a un altro host lo dichiara per sé, e le altre restano a `'self'`. Una sorgente è `'self'`
  * oppure un'origine `https://` scritta per intero. Tutto il resto è scartato, mai aggiustato: il ramo sicuro è la CSP più stretta.
+ * Un'eccezione sola, dalla v5.36.0: `blob:`, scritto così, in `img-src` di una pagina con nome — le immagini che la pagina si
+ * scarica da sé e mostra come blob:. Dal modulo, o in un'altra direttiva, è scartato come il resto.
  *
  * `frame-src` nella CSP di tutti non c'è: finché nessuno la scrive le cornici seguono `default-src`, e dalla prima sorgente
  * vale solo ciò che è scritto lì — chi incornicia anche la propria origine scrive anche `'self'`. La classe non lo aggiunge
@@ -44,6 +46,9 @@ final class IntestazioniSicurezza
 
     /** Le direttive a cui aggiunge sorgenti solo una pagina, chiesta per nome: mai il modulo per sempre (dalla v4.24.0). */
     private const SOLO_PER_UNA_PAGINA = ['form-action'];
+
+    /** La sola sorgente che non è un'origine e che una pagina, lei sola, aggiunge a `img-src`: le immagini fatte nella pagina (dalla v5.36.0). */
+    private const BLOB = 'blob:';
 
     /** L'attributo della richiesta su cui una pagina scrive il nome del suo insieme di sorgenti (perLaPagina). */
     private const PAGINA = 'zr-core.csp-pagina';
@@ -229,6 +234,12 @@ final class IntestazioniSicurezza
                     foreach ($sorgenti as $sorgente) {
                         if (! is_string($sorgente)) {
                             $scartate[] = $dove.'una sorgente non è un testo ('.get_debug_type($sorgente).')';
+                        } elseif ($sorgente === self::BLOB) {
+                            if ($diChi === 'pagina' && $nome === 'img-src') {
+                                $direttive[$nome][] = $sorgente;
+                            } else {
+                                $scartate[] = $dove.'blob: entra solo in img-src di una pagina con nome';
+                            }
                         } elseif (! self::ammessa($sorgente)) {
                             $scartate[] = $dove.'sorgente non ammessa «'.self::ritaglio($sorgente).'»';
                         } else {
