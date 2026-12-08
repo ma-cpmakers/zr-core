@@ -4,6 +4,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Zeiras\Auth\Errori\BackofficeNonRisponde;
@@ -23,6 +25,7 @@ use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Errori\PagineDErrore;
 use Zeiras\Core\Http\IntestazioniSicurezza;
+use Zeiras\Core\Http\SessioneSoloSeCEra;
 
 /*
  * Voce #4716 (v5.38.0): la pagina d'errore minima, la vista `zr-core::errori.pagina` coi dati di PaginaMinima. Senza
@@ -397,7 +400,7 @@ it('senza un ripiego del modulo il pacchetto aggiunge il suo: chi non è entrato
     $risposta->assertNotFound();
     expect($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('en')['404.title']).'</h1>')
         ->and(ripiegoDelPacchetto()?->isFallback)->toBeTrue()
-        ->and(ripiegoDelPacchetto()?->gatherMiddleware())->toContain('web')
+        ->and(ripiegoDelPacchetto()?->gatherMiddleware())->toContain(EncryptCookies::class)
         ->and(ripiegoDelPacchetto()?->methods())->toContain('POST');
     Http::assertNothingSent();
 });
@@ -410,14 +413,54 @@ it('un POST, un PUT o un DELETE verso un indirizzo che non c\'è danno 404, non 
     $this->call($verbo, '/normale/che-non-c-e')->assertNotFound();
 })->with(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-it('il ripiego del pacchetto non passa dalla guardia di zr-auth né dal CSRF, e tiene la sessione del gruppo web', function () {
+it('il ripiego del pacchetto non passa dalla guardia di zr-auth né dal CSRF, e tiene la sessione del gruppo web al suo posto', function () {
     rotteDegliErrori();
     $this->get('/indirizzo/che-non-c-e');
 
     expect(ripiegoDelPacchetto()?->excludedMiddleware())->toContain(ConGettone::class)
         ->and(ripiegoDelPacchetto()?->excludedMiddleware())->toContain(PreventRequestForgery::class)
         ->and(collect(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->contains(fn ($voce) => is_string($voce) && is_a($voce, StartSession::class, true)))->toBeTrue()
-        ->and(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->not->toContain(ConGettone::class);
+        ->and(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()))->not->toContain(ConGettone::class)
+        ->and(array_values(array_filter(app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()), fn ($voce) => is_string($voce) && is_a($voce, StartSession::class, true))))->toBe([SessioneSoloSeCEra::class])
+        ->and(array_search(SessioneSoloSeCEra::class, app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()), true))
+        ->toBeLessThan(array_search(ShareErrorsFromSession::class, app('router')->gatherRouteMiddleware(ripiegoDelPacchetto()), true));
+});
+
+/** Ciò che lo store di prova (driver `array`) tiene dopo la richiesta. */
+function sessioniNelloStore(): array
+{
+    return (fn () => $this->storage)->call(app('session')->driver()->getHandler());
+}
+
+it('a un indirizzo che non c\'è, senza il cookie della sessione, il ripiego non apre una sessione: nessun cookie, niente nello store (#4970)', function (string $verbo, ?string $valore) {
+    Http::fake();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+
+    $cookie = $valore === null ? [] : [config('session.cookie') => $valore];
+    $risposta = $this->withUnencryptedCookies($cookie)->call($verbo, '/indirizzo/che-non-c-e', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => 'en']);
+
+    $risposta->assertNotFound()->assertCookieMissing(config('session.cookie'));
+    expect($risposta->headers->getCookies())->toBe([])
+        ->and($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('en')['404.title']).'</h1>')
+        ->and(app('session')->driver()->isStarted())->toBeFalse()
+        ->and(sessioniNelloStore())->toBe([]);
+    Http::assertNothingSent();
+})->with([
+    'GET senza cookie' => ['GET', null],
+    'POST senza cookie' => ['POST', null],
+    'un cookie della sessione che non si decifra' => ['GET', 'non-cifrato'],
+]);
+
+it('con il cookie della sessione il ripiego la riprende come il gruppo web: la risposta rimanda il cookie (#4970)', function () {
+    Http::fake();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+
+    $risposta = $this->withCookie(config('session.cookie'), Str::random(40))->get('/indirizzo/che-non-c-e');
+
+    $risposta->assertNotFound()->assertCookie(config('session.cookie'));
+    expect(app('session')->driver()->isStarted())->toBeTrue();
 });
 
 it('un ripiego del modulo vince: il pacchetto non aggiunge il suo', function (string $forma) {

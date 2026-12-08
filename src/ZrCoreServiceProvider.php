@@ -10,6 +10,7 @@ use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Events\Routing;
 use Illuminate\Routing\Router;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
@@ -20,6 +21,7 @@ use Throwable;
 use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Core\Errori\PagineDErrore;
+use Zeiras\Core\Http\SessioneSoloSeCEra;
 
 /**
  * Il punto d'ingresso di zr-core nell'app che lo installa: Laravel lo trova da solo (extra.laravel.providers nel
@@ -72,7 +74,13 @@ class ZrCoreServiceProvider extends ServiceProvider
                     return;
                 }
             }
-            Route::middleware('web')
+            // Il gruppo `web` del modulo, con la sessione che riparte solo se la richiesta ne porta una (voce #4970): un 404 di chi
+            // non ha il cookie non apre una sessione nello store.
+            $gruppo = array_map(
+                fn (mixed $voce) => is_string($voce) && is_a(explode(':', $voce, 2)[0], StartSession::class, true) ? SessioneSoloSeCEra::class : $voce,
+                app('router')->resolveMiddleware(['web']),
+            );
+            Route::middleware($gruppo)
                 ->withoutMiddleware([ConGettone::class, SoloDallaPersona::class, PreventRequestForgery::class])
                 ->any('{zrCoreRipiego}', fn (Request $richiesta) => self::ripiego($richiesta))
                 ->where('zrCoreRipiego', '.*')
