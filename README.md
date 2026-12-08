@@ -880,6 +880,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.66.0` | dal design system `ds-1796639047-dd31` (lotti 0572 e 0573, voce #4853; richiesta 435 di zr-cashflow, sì di zr-pm-70 il 07/12). (1) `StepList` con `variant="app"`: i passi come riquadri dei moduli (`surface-raised` con l'ombra della carta) e il numero semplice in pine, della misura dell'etichetta, senza quadrato, per il benvenuto di Finanze; senza la prop, o con `"site"`, la forma della landing resta com'era. (2) La correzione della 432: sotto i 720 px le voci della `SectionNav` vanno a capo, tutte visibili, invece di stare su una riga che scorre di lato con la sfumatura; il codice dello scorrimento esce dal modulo (−1,2 KB nell'ingresso di sempre, senza gzip). Nei moduli: `variant="app"` dove la `StepList` sta dentro l'app; niente da fare per la `SectionNav`. |
 | `v5.67.0` | dal design system `ds-1796645043-b586` (lotto 0574, voce #4862; richiesta 436 di zr-crm, sì di zr-pm-70 il 07/12): la `DealPipeline` con `sums="head"` porta sotto il titolo di ogni colonna il numero delle trattative, la percentuale della fase (`DealStage.percent`, da 0 a 100, mostrata arrotondata: «12 · 30%») e il totale della fase, e in fondo alla colonna resta solo il ponderato; il lettore di schermo sente numero, probabilità e totale una volta, in una frase. `KanbanColumn` ha per questo una prop nuova, `meta`, una riga sotto il titolo: con `meta` e senza `limit` il numero non sta più di fianco al titolo. Senza la prop (`sums="foot"`, predefinita) la lavagna resta com'era. Nel CRM: `sums="head"` e `percent` sulle fasi dove la lavagna segue il mockup unico; negli altri moduli niente da fare. |
 | `v5.68.0` | dal design system `ds-1796649218-ee59` (lotto 0575, voce #4865; richiesta 437 di zr-project, sì di zr-pm-70 il 07/12): la vetrina di un modulo spento. Con `vetrina` (dal layout, dalla `<Cornice>` o con `useCornice`) la cornice non ha né ricerca né campanella: niente campo nella barra in alto, Ctrl/Cmd+K non apre niente, niente pulsante delle notifiche né pannello, e la cornice non chiama le rotte delle notifiche né chiede le frasi o il pezzo della ricerca. Per questo l'`AppShell` ha una prop nuova, `bell`: con `false` niente campanella. Senza le due prop la cornice resta com'era. Il JS d'ingresso della sola cornice sale di 70 byte con gzip (22.584 misurati). In Project: `vetrina` sulla pagina del modulo spento; negli altri moduli niente da fare. |
+| `v5.69.0` | la lettura degli importi scritti nei campi (#4954, da zr-project #4947, Decisione di zr-pm-70 dell'08/12): un ingresso nuovo, `resources/js/importi`, con `centesimi(scritto, lingua)`, `leggiNumero` e `daScrivere`. In italiano e in spagnolo «1.500», «1.500 €» e «€ 1.500» sono 150000 centesimi e «1.500,50» 150050, in inglese «1,500» è 150000; vuoto è `null`, e ciò che non è un importo da zero in su con al più due decimali è `NaN` (vedi «Gli importi scritti»). Il JS d'ingresso della cornice non cambia. Nei moduli con campi importo (Project, CRM, Finanze, Bookings): la lettura del campo passa da `centesimi`, e la copia propria si toglie. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3648,6 +3649,33 @@ const ivy = await assistenteDellaSquadra('ivy', 'it');
 - I testi stanno in `resources/lingue/assistenti/profili/<lingua>.json`, il mestiere in `resources/lingue/assistenti/<lingua>.json`.
   Ogni lingua della barra ha i suoi profili, ognuno coi cinque assistenti e tutti i testi: lo controlla la CI.
 - L'ingresso pesa 710 byte con gzip, i testi di una lingua circa 1,1 KB.
+
+## Gli importi scritti
+
+Dalla `v5.69.0` (#4954) un importo che la persona scrive in un campo si legge con la funzione del pacchetto, nella lingua della
+pagina: in Project «1.500» in italiano diventava 1,50 (#4947). L'ingresso è a parte, `resources/js/importi`, come quello della
+squadra: i due ingressi della cornice non lo portano.
+
+```ts
+import { centesimi, daScrivere } from '../../vendor/zeiras/zr-core/resources/js/importi';
+
+const lingua = document.documentElement.lang;
+const valore = centesimi(campo.value, lingua);          // «1.500,50» in italiano → 150050
+if (Number.isNaN(valore)) mostraErrore();               // null: il campo è vuoto
+campo.value = daScrivere(importo.centesimi / 100, lingua); // «1500,5»: si rilegge uguale
+```
+
+- `centesimi(scritto, lingua)` dà un intero in centesimi. In italiano e in spagnolo «1.500», «1.500 €» e «€ 1.500» sono 150000,
+  «1.500,50» è 150050; in inglese «1,500» è 150000 e «1,500.50» 150050. La virgola o il punto da soli coi decimali valgono in ogni
+  lingua («10,5» e «10.5» sono 1050); un punto o una virgola con tre cifre dopo sono le migliaia solo se sono quelle della lingua.
+- Vuoto, o di soli spazi, è `null`. Ciò che non è un importo da zero in su con al più due decimali è `NaN`: «1,500» in italiano,
+  «1.500» in inglese, tre decimali, uno spazio o un simbolo fra le cifre, il meno, un testo, un numero oltre gli interi sicuri, una
+  lingua che `Intl` non accetta. La funzione non lancia.
+- Il simbolo della valuta (€, $, £…) si salta solo all'inizio o alla fine.
+- Il campo non è `type="number"`: il browser leggerebbe «1.500» come uno e mezzo prima della funzione. `inputMode="decimal"` va bene.
+- `leggiNumero(testo, lingua)` è la lettura di un numero senza i limiti di un importo; `daScrivere(numero, lingua)` lo scrive senza
+  migliaia e coi decimali della lingua, così che `leggiNumero` lo rilegga uguale.
+- L'ingresso pesa circa 590 byte con gzip.
 
 ## Il logo
 

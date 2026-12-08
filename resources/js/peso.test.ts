@@ -445,6 +445,7 @@ let ingressoDiSempre: Costruito;
 let ingressoDelleFrasi: Costruito;
 let ingressoDellAspetto: Costruito;
 let ingressoDellaSquadra: Costruito;
+let ingressoDegliImporti: Costruito;
 let dalBundle: Costruito;
 let dalModulo: Costruito;
 let conIDatiDiEsempio: Costruito;
@@ -506,6 +507,7 @@ beforeAll(async () => {
     ingressoDelleFrasi = await ingresso('resources/js/frasi.ts');
     ingressoDellAspetto = await ingresso('resources/js/aspetto.tsx');
     ingressoDellaSquadra = await ingresso('resources/js/squadra.ts');
+    ingressoDegliImporti = await ingresso('resources/js/importi.ts');
     ingressoDegliErrori = await ingresso('resources/js/errori.tsx');
     dalBundle = await appCheImporta(DAL_BUNDLE);
     dalModulo = await appCheImporta(DAL_MODULO);
@@ -1269,6 +1271,30 @@ describe('i testi degli assistenti della squadra stanno nel loro ingresso, `reso
         expect(PER_LINGUA.map((testi) => ingressoDellaSquadra.pezzi.filter((pezzo) => testi.every((testo) => pezzo.includes(testo))).length)).toStrictEqual([1, 1, 1]);
         expect(ingressoDellaSquadra.pezzi.filter((pezzo) => PER_LINGUA.filter((testi) => testi.some((testo) => pezzo.includes(testo))).length > 1)).toStrictEqual([]);
         expect(gzip(ingressoDellaSquadra.js)).toBeLessThanOrEqual(TETTO_DELLA_SQUADRA);
+    });
+});
+
+// Voce #4954 (v5.69.0, Decisione di zr-pm-70 dell'08/12): la lettura degli importi scritti sta in un ingresso a parte,
+// `resources/js/importi`, come la squadra: i due ingressi della cornice non la esportano e non la portano. Il tetto dell'ingresso,
+// con gzip, è la misura più 20: 586 misurati.
+const TETTO_DEGLI_IMPORTI = 606;
+
+describe('la lettura degli importi sta nel suo ingresso, `resources/js/importi` (voce 4954)', () => {
+    it.each([
+        ['l\'ingresso per le app', () => ingressoPerLeApp],
+        ['l\'ingresso di sempre', () => ingressoDiSempre],
+        ['l\'app che prende solo la cornice', () => soloCornice],
+        ['l\'app dall\'ingresso di sempre', () => diSempre],
+    ])('%s non esporta le funzioni e non le porta', (_nome, costruito) => {
+        expect(costruito().esporta).not.toEqual(expect.arrayContaining(['centesimi']));
+        expect(costruito().js).not.toContain('11111.5');
+        expect(costruito().aRichiesta.filter((pezzo) => pezzo.includes('11111.5'))).toStrictEqual([]);
+    });
+
+    it(`esporta le tre funzioni, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DEGLI_IMPORTI} byte`, () => {
+        expect(ingressoDegliImporti.esporta).toStrictEqual(['centesimi', 'daScrivere', 'leggiNumero']);
+        expect(ingressoDegliImporti.pezzi).toStrictEqual([]);
+        expect(gzip(ingressoDegliImporti.js)).toBeLessThanOrEqual(TETTO_DEGLI_IMPORTI);
     });
 });
 
