@@ -247,6 +247,7 @@ export declare function InlineEdit(props: { label: string; value: string | null 
   /** Se la Promise è rifiutata con un Error, il suo message è l'errore mostrato */ onSave?: (v: string) => void | Promise<unknown>;
   placeholder?: string; multiline?: boolean; rows?: number;
   /** Il tipo del campo (la tastiera giusta al tocco); non con multiline (richiesta 184) */ type?: 'text' | 'email' | 'tel' | 'url' | 'number' | 'date';
+  /** La tastiera al tocco senza cambiare il tipo del campo: "decimal" per un importo, che non può essere type="number"; non con as="select" (richiesta 447) */ inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
   /** "select": la scelta fra options, che salva appena scelta; in vista il nome dell'opzione (richiesta 184) */ as?: 'input' | 'select'; options?: (string | { value: string; label: string; disabled?: boolean })[];
   /** Come si vede un valore in vista (una data nel formato del modulo); il campo ha il valore com'è */ format?: (v: string) => string;
   required?: boolean; validate?: (v: string) => string | null | undefined; maxLength?: number; trim?: boolean; size?: 'body' | 'title'; disabled?: boolean;
