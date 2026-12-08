@@ -3141,7 +3141,10 @@
       var box = ref.current, origin = from.current && from.current.el;
       if (!origin || !document.contains(origin)) origin = box.contains(document.activeElement) ? null : document.activeElement; /* un dialogo che ne sostituisce un altro: il pulsante di quello è uscito, e il fuoco è già tornato alla pagina */
       if (!box.contains(document.activeElement)) {
-        var t = box.querySelector('[data-autofocus]:not(:disabled)') || Array.prototype.find.call(box.querySelectorAll(FOCUSABLE), function (el) { return el.getClientRects().length > 0; }) || box;
+        var seen = function (el) { return el.getClientRects().length > 0; }, foot = Array.prototype.find.call(box.children, function (c) { return c.classList.contains('zr-dialog-foot'); });
+        /* destructive (richiesta 407): la conferma di un'azione distruttiva apre sull'azione che non distrugge, il primo elemento del piede che non è variant="danger" (Annulla, «Non chiudere»); mai sulla «×» né sull'azione distruttiva: senza un'altra azione, il dialogo stesso */
+        var t = box.querySelector('[data-autofocus]:not(:disabled)') || (last.current.destructive ? (foot && Array.prototype.find.call(foot.querySelectorAll(FOCUSABLE), function (el) { return seen(el) && !el.classList.contains('zr-btn-danger'); })) || box
+          : Array.prototype.find.call(box.querySelectorAll(FOCUSABLE), seen) || box);
         try { t.focus({ preventScroll: true }); } catch (e) {}
       }
       return function () {
@@ -3210,10 +3213,11 @@
     if (!p.open) return null;
     /* size="sm": una domanda sì/no resta piccola e al centro anche al telefono (richiesta 53) */
     return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', p.size === 'sm' && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
-      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: 'dialog', 'aria-modal': true, 'aria-labelledby': id, onKeyDown: trap },
+      /* destructive: alertdialog, con la domanda (description, o il corpo se manca) come descrizione (richiesta 407) */
+      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.destructive ? id + (p.description ? '-d' : '-b') : undefined, onKeyDown: trap },
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
-        p.description ? h('p', { className: 'zr-dialog-desc' }, p.description) : null,
-        h('div', { className: 'zr-dialog-body' }, p.children),
+        p.description ? h('p', { id: id + '-d', className: 'zr-dialog-desc' }, p.description) : null,
+        h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children),
         p.footer ? h('footer', { className: 'zr-dialog-foot' }, p.footer) : null,
         /* i Toast del dialogo aperto (prop toast) stanno qui: dentro il modale, che il lettore di schermo legge, e nel giro del Tab dopo il piede;
            la regione aria-live c'è sempre, anche vuota, perché un Toast che ci entra si annunci (richieste 356 e 269) */
@@ -3266,7 +3270,26 @@
   function fuoriDallaRiga(e) { var t = e.target, tr = e.currentTarget, c = t && t.closest ? t.closest(ROW_CONTROLS) : null; return !t || !tr.contains(t) || !!(c && c !== tr && tr.contains(c)); }
   function DataTable(p) {
     var cols = p.columns || [], rows = p.rows || [], tid = useId('tbl');
-    var pressoDaControllo = useRef(false); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
+    var body = useRef(null), pressoDaControllo = useRef(false);
+    /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
+       che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
+       Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
+       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2) */
+    var syncRowStops = function () {
+      if (!body.current || !p.onRowClick) return;
+      Array.prototype.forEach.call(body.current.rows, function (tr) {
+        if (!tr.classList.contains('is-clickable')) return;
+        var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
+        if (link) tr.removeAttribute('tabindex'); else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+      });
+    };
+    React.useLayoutEffect(syncRowStops);
+    React.useEffect(function () {
+      if (!body.current || !p.onRowClick || typeof MutationObserver === 'undefined') return;
+      var mo = new MutationObserver(syncRowStops);
+      mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
+      return function () { mo.disconnect(); };
+    }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     var L = useCompLabels(DATATABLE_TEXTS, p.labels);
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
@@ -3316,7 +3339,7 @@
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
                 c.sortable === false ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
-          h('tbody', null, shown.length ? shown.map(function (r, i) {
+          h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
             var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
             /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */

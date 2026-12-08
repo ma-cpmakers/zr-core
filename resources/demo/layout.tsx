@@ -177,6 +177,7 @@ function Lunga({ visita }: Props) {
             {(scelti.get('lavagna') === '1' || scelti.get('lavagna') === 'margine') && <LavagnaDelDesignSystem margine={scelti.get('lavagna') === 'margine'} />}
             {scelti.get('lavagna') === 'board' && <BoardDelDesignSystem />}
             {scelti.get('tocco') === '1' && <ComandiAlTocco />}
+            {scelti.get('fermate') === '1' && <FermateDelTab />}
             {Array.from({ length: 60 }, (_, riga) => <p key={riga}>UAT riga {riga + 1}</p>)}
             <Collegamenti />
         </>
@@ -288,6 +289,43 @@ function ComandiAlTocco() {
             >
                 <p>UAT dettaglio</p>
             </Zeiras.DetailPanel>
+        </section>
+    );
+}
+
+/**
+ * Con `?fermate=1` (dalla `v5.40.0`, voci 4722 e 4723, lotto 0551), per le righe FD della UAT (`--fermate`): una `DataTable` con
+ * `onRowClick` e il link nella prima cella (una fermata del Tab per riga, sul link, richiesta 406), una senza link (la riga è la
+ * fermata, Invio la apre), e un `Dialog` `destructive` con «UAT Elimina» `danger` e «UAT Annulla» (il fuoco su Annulla, richiesta
+ * 407). «UAT aperta» dice l'ultima riga aperta o l'ultimo link seguito.
+ */
+function FermateDelTab() {
+    const [aperta, setAperta] = useState('');
+    const [conferma, setConferma] = useState(false);
+    type Riga = { id: number; nome: string };
+    const righe: Riga[] = ['Anna', 'Bruno', 'Carla'].map((nome, riga) => ({ id: riga + 1, nome: `UAT ${nome}` }));
+    const link = (riga: Riga) => (
+        <a href={`#uat-riga-${riga.id}`} onClick={(evento) => { evento.preventDefault(); setAperta(`link ${riga.nome}`); }}>{riga.nome}</a>
+    );
+
+    return (
+        <section data-uat="fermate">
+            <div data-uat="con-link">
+                <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome', render: link }, { key: 'id', label: 'UAT Numero' }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
+            </div>
+            <div data-uat="senza-link">
+                <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome' }, { key: 'id', label: 'UAT Numero' }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
+            </div>
+            <p>UAT aperta: <output data-uat="aperta">{aperta}</output></p>
+            <button type="button" data-uat="apre-distruttivo" onClick={() => setConferma(true)}>UAT elimina il progetto</button>
+            <Zeiras.Dialog
+                open={conferma}
+                destructive
+                title="UAT Eliminare il progetto?"
+                description="UAT Il progetto e le sue schede spariscono."
+                onClose={() => setConferma(false)}
+                footer={<><Zeiras.Button variant="danger" onClick={() => setConferma(false)}>UAT Elimina</Zeiras.Button><Zeiras.Button variant="secondary" onClick={() => setConferma(false)}>UAT Annulla</Zeiras.Button></>}
+            />
         </section>
     );
 }

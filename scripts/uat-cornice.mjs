@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --errori | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --errori | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -38,6 +38,8 @@
  * Dalla v5.8.0 le righe AZ guardano le azioni del modulo nel cassetto a 320 px col testo al 200% (#4095, richiesta 283).
  * Dalla v5.31.0 con `--al-tocco` girano solo le righe AT: col dito vero, i comandi del design system che al tocco si prendono su
  * 44 px o stanno a 12 px fra loro (richieste 242, 272, 273, 298, 302, 304 e 305), su `layout.html?tocco=1` (#4385).
+ * Dalla v5.40.0 con `--fermate` girano solo le righe FD: le fermate del Tab nelle righe della DataTable (richiesta 406) e il fuoco
+ * del Dialog distruttivo (richiesta 407), su `layout.html?fermate=1` (voci #4722 e #4723).
  *
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
  */
@@ -102,6 +104,9 @@ const colErrori = argomenti.includes('--errori') && argomenti.splice(argomenti.i
 // --al-tocco (dalla v5.31.0, voce 4385, R1 della revisione della v5.5.0): solo le righe AT, in un tablet e in un telefono emulati
 // (`hasTouch` e `isMobile`, in contesti loro; con UAT_PAGE sono ➖), su `layout.html?tocco=1`. Prima del tag zr-core la lancia lì.
 const colAlTocco = argomenti.includes('--al-tocco') && argomenti.splice(argomenti.indexOf('--al-tocco'), 1).length > 0;
+// --fermate (dalla v5.40.0, voci #4722 e #4723, lotto 0551): solo le righe FD, a 390 e a 1280 px, su `layout.html?fermate=1`.
+// Prima del tag zr-core la lancia lì, in italiano.
+const colFermate = argomenti.includes('--fermate') && argomenti.splice(argomenti.indexOf('--fermate'), 1).length > 0;
 /** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
 let dispositivoNuovo;
 // --tema <applicato|illeggibile> (dalla v5.35.0, voce #4701): il workspace ha un tema (`layout.html?principale=…&sfondo=…`, con
@@ -2292,6 +2297,83 @@ async function accessibilitaDellaCornice(page, apri) {
     scrivi(visti.size && !deboli.length ? '✅' : '❌', 'AC.4', 'a 1280 px ogni fermata del Tab nella cornice ha l\'anello di fuoco almeno a 3:1 sul fondo', deboli.length ? deboli.slice(0, 8).map((a) => `${a.nome}: ${a.anello} ${a.rapporto}:1`).join('; ') : `${visti.size} fermate`);
 }
 
+/**
+ * FD (dalla v5.40.0, voci #4722 e #4723, lotto 0551), su `layout.html?fermate=1` con `--fermate`, a 390 e a 1280 px. FD.1 nella
+ * DataTable con `onRowClick` e il link nella prima cella il Tab si ferma una volta per riga, sul link, con l'anello, e Invio segue il
+ * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.3 il
+ * Dialog `destructive` è un `alertdialog` e all'apertura il fuoco è su «UAT Annulla», non sulla ✕ né su «UAT Elimina» (richiesta 407).
+ * Il Tab parte da un pulsante messo dalla prova subito prima della tabella, e tolto dopo, e passa i comandi dell'ordinamento della
+ * testata (a 390 px il select, a 1280 i pulsanti delle colonne): le fermate contate sono quelle nel corpo della tabella.
+ */
+async function fermateDelTab(page, apri) {
+    const descrivi = () => page.evaluate(() => {
+        const e = document.activeElement;
+        const stile = e ? getComputedStyle(e) : null;
+        const cella = e?.tagName === 'TR' ? e.querySelector('td') : null;
+        const anello = Boolean(stile && ((stile.outlineStyle !== 'none' && parseFloat(stile.outlineWidth) > 0)
+            || stile.boxShadow !== 'none' || (cella && getComputedStyle(cella).boxShadow !== 'none')));
+        return { corpo: Boolean(e?.closest('tbody')), tag: e?.tagName ?? '', testo: (e?.textContent ?? '').trim().slice(0, 40), anello, tabella: e?.closest('[data-uat]')?.dataset.uat ?? '' };
+    });
+    const daPrima = async (dove) => {
+        await page.evaluate((dove) => {
+            document.querySelector('[data-uat="uat-partenza"]')?.remove();
+            const partenza = document.createElement('button');
+            partenza.type = 'button';
+            partenza.textContent = 'UAT partenza';
+            partenza.dataset.uat = 'uat-partenza';
+            const tabella = document.querySelector(dove);
+            tabella.parentNode.insertBefore(partenza, tabella);
+            partenza.focus();
+        }, dove);
+        // Oltre la testata: al più quattro fermate prima del corpo (le due colonne ordinabili, o il select a 390 px).
+        for (let volta = 0; volta < 5; volta += 1) {
+            await page.keyboard.press('Tab');
+            if ((await descrivi()).corpo) return;
+        }
+    };
+    const aperta = () => page.locator('[data-uat="aperta"]').textContent();
+    for (const larghezza of [390, 1280]) {
+        await page.setViewportSize({ width: larghezza, height: 900 });
+        await apri(indirizzo);
+        await page.waitForSelector('[data-uat="fermate"] [data-uat="con-link"] tbody tr', { timeout: 15000 });
+
+        await daPrima('[data-uat="con-link"]');
+        const viste = [await descrivi()];
+        for (let volta = 0; volta < 2; volta += 1) {
+            await page.keyboard.press('Tab');
+            viste.push(await descrivi());
+        }
+        const sulLink = viste.every((v, riga) => v.tag === 'A' && v.tabella === 'con-link' && v.testo === `UAT ${['Anna', 'Bruno', 'Carla'][riga]}` && v.anello);
+        await daPrima('[data-uat="con-link"]');
+        await page.keyboard.press('Enter');
+        const dopoInvio = (await aperta()).trim();
+        scrivi(sulLink && dopoInvio === 'link UAT Anna' ? '✅' : '❌', 'FD.1', `a ${larghezza} px nella DataTable col link il Tab si ferma una volta per riga, sul link con l'anello, e Invio segue il link (richiesta 406)`,
+            `${viste.map((v) => `${v.tag} «${v.testo}» anello ${v.anello}`).join(' · ')}; dopo Invio «${dopoInvio}»`);
+
+        await daPrima('[data-uat="senza-link"]');
+        const riga = await descrivi();
+        await page.keyboard.press('Enter');
+        const dopoRiga = (await aperta()).trim();
+        scrivi(riga.tag === 'TR' && riga.tabella === 'senza-link' && riga.anello && dopoRiga === 'riga UAT Anna' ? '✅' : '❌', 'FD.2',
+            `a ${larghezza} px nella DataTable senza link la riga è la fermata, con l'anello, e Invio la apre`,
+            `${riga.tag} «${riga.testo}» anello ${riga.anello}; dopo Invio «${dopoRiga}»`);
+        await page.evaluate(() => document.querySelector('[data-uat="uat-partenza"]')?.remove());
+        await page.screenshot({ path: join(cartella, `fermate-${larghezza}.png`), fullPage: true });
+
+        await page.click('[data-uat="apre-distruttivo"]');
+        await page.waitForSelector('[role="alertdialog"], [role="dialog"]', { timeout: 5000 });
+        await page.waitForTimeout(300);
+        const dialogo = await page.evaluate(() => ({
+            ruolo: document.querySelector('[role="alertdialog"], [role="dialog"]')?.getAttribute('role') ?? '',
+            fuoco: (document.activeElement?.textContent ?? '').trim() || document.activeElement?.getAttribute('aria-label') || document.activeElement?.tagName,
+        }));
+        await page.screenshot({ path: join(cartella, `fermate-distruttivo-${larghezza}.png`) });
+        scrivi(dialogo.ruolo === 'alertdialog' && dialogo.fuoco === 'UAT Annulla' ? '✅' : '❌', 'FD.3',
+            `a ${larghezza} px il Dialog distruttivo è un alertdialog col fuoco su «UAT Annulla» (richiesta 407)`, `ruolo ${dialogo.ruolo}, fuoco su «${dialogo.fuoco}»`);
+        await page.keyboard.press('Escape');
+    }
+}
+
 async function uat(page, apri) {
     const errori = [];
     const diGoogle = [];
@@ -2344,6 +2426,12 @@ async function uat(page, apri) {
         // Il «Failed to load resource … status of 404» del documento della minima non è un errore della pagina (lo dice ER.1).
         const veri = errori.filter((testo) => !(documentiDErrore.includes(testo)));
         scrivi(veri.length ? '❌' : '✅', 'E.1', 'nessun errore in console', veri.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colFermate) {
+        await fermateDelTab(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
     }
     if (colAlTocco) {

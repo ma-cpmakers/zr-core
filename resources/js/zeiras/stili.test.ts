@@ -423,7 +423,8 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     // Voce 4709 (richiesta 394, zr-project, zr-pm-70 04/12): un Dialog senza children rendeva un corpo vuoto di circa 75 px a 390 px.
     // L'altezza a 390 e a 1280 px si misura in Chromium (righe DV di uat-cornice).
     it('il corpo vuoto di un Dialog non si mostra; quello con contenuto tiene il padding del design system (voce 4709 · T1.1, T1.2)', () => {
-        expect(bundleJs).toContain("h('div', { className: 'zr-dialog-body' }, p.children)");
+        // dalla v5.40.0 (lotto 0551, richiesta 407) il corpo ha l'id che aria-describedby del Dialog destructive nomina: c'è ancora sempre
+        expect(bundleJs).toContain("h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children)");
         expect(bundleCss).toContain('.zr-dialog-body { padding: var(--space-5);');
         expect(regole).toContain('.zr-dialog-body:empty { display: none; }');
         expect(regole.match(/\.zr-dialog-body[^{]*\{/g)).toStrictEqual(['.zr-dialog-body:empty {']);
