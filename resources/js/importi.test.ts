@@ -35,6 +35,7 @@ describe('centesimi: un importo scritto, letto con la lingua (voce 4954)', () =>
         ['1,500.50', 'en', 150050],
         ['$1,500', 'en', 150000],
         ['1,234,567.89', 'en', 123456789],
+        ['84533960516214.99', 'en', 8453396051621499],
         ['10.5', 'en', 1050],
     ])('A3: «%s» in %s → %i centesimi', (scritto, lingua, attesi) => {
         expect(centesimi(scritto, lingua)).toBe(attesi);
@@ -60,6 +61,17 @@ describe('centesimi: un importo scritto, letto con la lingua (voce 4954)', () =>
         ['1e3', 'en'],
         ['0x10', 'en'],
         ['99999999999999999999', 'it'],
+        // Revisione: le migliaia coi decimali devono essere quelle della lingua, tre decimali a zero sono tre decimali, il primo
+        // gruppo non comincia con lo zero, e il simbolo della valuta è uno solo.
+        ['1,500.50', 'it'],
+        ['1,500.00', 'it'],
+        ['1,234,567', 'it'],
+        ['1.500,00', 'en'],
+        ['0,000', 'it'],
+        ['0.000', 'en'],
+        ['000.000', 'it'],
+        ['0.500,50', 'it'],
+        ['€1.500€', 'it'],
     ])('A4: «%s» in %s è un errore (NaN)', (scritto, lingua) => {
         expect(centesimi(scritto, lingua)).toBeNaN();
     });
@@ -67,6 +79,7 @@ describe('centesimi: un importo scritto, letto con la lingua (voce 4954)', () =>
     it('A4: una lingua che Intl non accetta è un errore, e la funzione non lancia', () => {
         expect(centesimi('1.500', '')).toBeNaN();
         expect(centesimi('1.500', 'not a language')).toBeNaN();
+        expect(centesimi('10', 'xx')).toBeNaN();
     });
 });
 

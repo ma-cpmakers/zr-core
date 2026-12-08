@@ -30,7 +30,7 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
   `peso.test.ts` (la misura + 20). Dalla `v5.60.0` (#4836) anche i testi degli assistenti per Azienda › Agenti di zr-home,
   `resources/js/squadra` (`assistenteDellaSquadra`, `SQUADRA`; testi in `resources/lingue/assistenti/profili/`, ogni lingua a richiesta), tetto 730 B
   con gzip in `peso.test.ts` (la misura + 20). Dalla `v5.69.0` (#4954) anche la lettura degli importi scritti nei campi, `resources/js/importi`
-  (`centesimi`, `leggiNumero`, `daScrivere`), tetto 606 B con gzip in `peso.test.ts` (la misura + 20). I font, dalla `v3.15.0`,
+  (`centesimi`, `leggiNumero`, `daScrivere`), tetto 690 B con gzip in `peso.test.ts` (la misura + 20). I font, dalla `v3.15.0`,
   arrivano dal pacchetto e non da Google Fonts (#2945): i woff2 e le licenze OFL in `resources/fonts/`, le `@font-face` in
   `resources/css/font.css`, che `resources/css/bundle.css` e `zeiras.css` importano al posto dell'`@import` di Google; la CSP di
   tutti ha `font-src 'self'`. Dalla `v4.0.0` Google è fuori dalla CSP di tutti (#2946, maggiore: stringe). Dalla `v4.32.0` (#3534) i due importano, sotto i

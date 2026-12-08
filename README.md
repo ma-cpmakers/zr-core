@@ -3667,15 +3667,20 @@ campo.value = daScrivere(importo.centesimi / 100, lingua); // «1500,5»: si ril
 
 - `centesimi(scritto, lingua)` dà un intero in centesimi. In italiano e in spagnolo «1.500», «1.500 €» e «€ 1.500» sono 150000,
   «1.500,50» è 150050; in inglese «1,500» è 150000 e «1,500.50» 150050. La virgola o il punto da soli coi decimali valgono in ogni
-  lingua («10,5» e «10.5» sono 1050); un punto o una virgola con tre cifre dopo sono le migliaia solo se sono quelle della lingua.
+  lingua («10,5» e «10.5» sono 1050); un punto o una virgola con tre cifre dopo sono le migliaia solo se sono quelle della lingua, e
+  con le migliaia e i decimali insieme le migliaia devono essere quelle della lingua («1,500.50» in italiano è un errore).
 - Vuoto, o di soli spazi, è `null`. Ciò che non è un importo da zero in su con al più due decimali è `NaN`: «1,500» in italiano,
-  «1.500» in inglese, tre decimali, uno spazio o un simbolo fra le cifre, il meno, un testo, un numero oltre gli interi sicuri, una
-  lingua che `Intl` non accetta. La funzione non lancia.
-- Il simbolo della valuta (€, $, £…) si salta solo all'inizio o alla fine.
+  «1.500» in inglese, tre decimali (anche «0,000»), uno spazio o un simbolo fra le cifre, il meno, un testo, un numero oltre gli
+  interi sicuri, una lingua che `Intl` non conosce (`''`, `xx`). Il conto si fa sulle cifre, non in virgola mobile. La funzione
+  non lancia.
+- Un simbolo di valuta (€, $, £…) si salta all'inizio o alla fine, uno solo: «€1.500€» è un errore. Le sigle («EUR») no.
+- Le lingue sono quelle con le migliaia scritte col punto o con la virgola, come italiano, inglese e spagnolo: in una lingua con
+  le migliaia scritte in un altro modo (lo spazio del francese, l'apostrofo dello svizzero tedesco) un importo con le migliaia è
+  un errore, non un numero sbagliato.
 - Il campo non è `type="number"`: il browser leggerebbe «1.500» come uno e mezzo prima della funzione. `inputMode="decimal"` va bene.
-- `leggiNumero(testo, lingua)` è la lettura di un numero senza i limiti di un importo; `daScrivere(numero, lingua)` lo scrive senza
-  migliaia e coi decimali della lingua, così che `leggiNumero` lo rilegga uguale.
-- L'ingresso pesa circa 590 byte con gzip.
+- `leggiNumero(testo, lingua)` è la stessa lettura senza i limiti di un importo; `daScrivere(numero, lingua)` scrive il numero
+  senza migliaia e coi decimali della lingua: un importo del server in centesimi, diviso per 100, si rilegge uguale.
+- L'ingresso pesa circa 670 byte con gzip.
 
 ## Il logo
 

@@ -1276,8 +1276,8 @@ describe('i testi degli assistenti della squadra stanno nel loro ingresso, `reso
 
 // Voce #4954 (v5.69.0, Decisione di zr-pm-70 dell'08/12): la lettura degli importi scritti sta in un ingresso a parte,
 // `resources/js/importi`, come la squadra: i due ingressi della cornice non la esportano e non la portano. Il tetto dell'ingresso,
-// con gzip, è la misura più 20: 586 misurati.
-const TETTO_DEGLI_IMPORTI = 606;
+// con gzip, è la misura più 20: 670 misurati (586 prima dei rilievi della revisione).
+const TETTO_DEGLI_IMPORTI = 690;
 
 describe('la lettura degli importi sta nel suo ingresso, `resources/js/importi` (voce 4954)', () => {
     it.each([
