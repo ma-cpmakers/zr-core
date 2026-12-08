@@ -101,6 +101,11 @@ const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomen
 const colAlTocco = argomenti.includes('--al-tocco') && argomenti.splice(argomenti.indexOf('--al-tocco'), 1).length > 0;
 /** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
 let dispositivoNuovo;
+// --tema <applicato|illeggibile> (dalla v5.35.0, voce #4701): il workspace ha un tema (`layout.html?principale=…&sfondo=…`, con
+// `&theme=dark` la persona in scuro), e le righe TW dicono se la cornice lo mette sui token di <html> come atteso, se i testi si
+// leggono, e se lo ricalcola quando la persona cambia modo. Prima del tag zr-core la lancia con un principale che si legge, uno che
+// non si legge, e uno sfondo scuro in scuro e in chiaro.
+const temaAtteso = opzione('--tema', undefined);
 const colAccessibilita = argomenti.includes('--accessibilita') && argomenti.splice(argomenti.indexOf('--accessibilita'), 1).length > 0;
 const cartella = opzione('--cartella', undefined) ?? mkdtempSync(join(tmpdir(), 'uat-cornice-'));
 const [indirizzo] = argomenti;
@@ -2250,6 +2255,9 @@ async function uat(page, apri) {
     if (colTemaScuro) {
         await temaScuro(page);
     }
+    if (temaAtteso) {
+        await temaDelWorkspace(page, temaAtteso);
+    }
     if (conLaBarra) {
         await barraDiInertia(page, csp);
         await tornaAllaPagina();
@@ -2958,6 +2966,55 @@ async function barraDiInertia(page, csp) {
     }));
     const inConsole = csp.blocchi.filter((blocco) => /style-src/.test(blocco));
     scrivi(dopo.violazioni.length === 0 && dopo.stili === 0 && inConsole.length === 0 ? '✅' : '❌', 'AV.2', 'nessun <style> della barra nella pagina e nessuna violazione di style-src', `violazioni durante la visita ${dopo.violazioni.length}${dopo.violazioni.length ? `: ${dopo.violazioni.slice(0, 3).join(' | ')}` : ''}; in console ${inConsole.length}; <style> della barra ${dopo.stili}`);
+}
+
+// TW (dalla v5.35.0, voce #4701; #4627 di zr-home): il tema del workspace sui token di <html>. TW.1: `data-tema-del-workspace` è
+// quello atteso. TW.2: applicato, `--pine` è il principale dell'indirizzo; illeggibile, su <html> non c'è nessuna variabile scritta
+// e restano i token. TW.3: l'inchiostro sulla superficie e il testo sul principale si leggono (4,5:1). TW.4: con l'altro modo e poi
+// di nuovo col suo, la cornice ricalcola e torna allo stesso stato.
+async function temaDelWorkspace(page, atteso) {
+    const principale = new URL(page.url()).searchParams.get('principale');
+    const leggi = () => page.evaluate(() => {
+        const radice = document.documentElement;
+        const sonda = document.createElement('span');
+        document.body.appendChild(sonda);
+        const colore = (proprieta, token) => {
+            sonda.style[proprieta] = `var(${token})`;
+            const valore = getComputedStyle(sonda)[proprieta];
+            sonda.style[proprieta] = '';
+            return valore;
+        };
+        const esito = {
+            stato: radice.getAttribute('data-tema-del-workspace'),
+            scritte: [...radice.style].filter((nome) => nome.startsWith('--')),
+            pine: colore('color', '--pine'), ink: colore('color', '--ink'), surface: colore('color', '--surface'), onPine: colore('color', '--on-pine'),
+            modo: radice.getAttribute('data-theme'),
+        };
+        sonda.remove();
+        return esito;
+    });
+    const rgb = (testo) => (testo.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
+    const luce = (testo) => {
+        const [r, g, b] = rgb(testo).map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const rapporto = (a, b) => {
+        const [x, y] = [luce(a), luce(b)].sort((p, q) => p - q);
+        return Math.round(((y + 0.05) / (x + 0.05)) * 100) / 100;
+    };
+    const esadecimale = (testo) => `#${rgb(testo).map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+    const prima = await leggi();
+    scrivi(prima.stato === atteso ? '✅' : '❌', 'TW.1', `il tema del workspace è ${atteso} (#4701)`, `data-tema-del-workspace ${prima.stato ?? 'assente'}, data-theme ${prima.modo ?? 'assente'}`);
+    const giusto = atteso === 'applicato' ? principale !== null && esadecimale(prima.pine) === `#${principale.toLowerCase()}` && prima.scritte.length > 0 : prima.scritte.length === 0;
+    scrivi(giusto ? '✅' : '❌', 'TW.2', atteso === 'applicato' ? 'il principale del workspace è il --pine della cornice (#4701)' : 'nessuna variabile del tema su <html>: restano i token di sempre (#4701, T1.2)', `--pine ${esadecimale(prima.pine)}, principale ${principale ?? '—'}, variabili scritte ${prima.scritte.length}`);
+    const [testo, sulPrincipale] = [rapporto(prima.ink, prima.surface), rapporto(prima.onPine, prima.pine)];
+    scrivi(testo >= 4.5 && sulPrincipale >= 4.5 ? '✅' : '❌', 'TW.3', 'l\'inchiostro sulla superficie e il testo sul principale si leggono, almeno 4,5:1 (#4701)', `inchiostro ${testo}:1, sul principale ${sulPrincipale}:1`);
+    await page.evaluate((modo) => document.documentElement.setAttribute('data-theme', modo === 'dark' ? 'light' : 'dark'), prima.modo);
+    const altro = await leggi();
+    await page.evaluate((modo) => (modo === null ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', modo)), prima.modo);
+    const dopo = await leggi();
+    const uguale = dopo.stato === prima.stato && dopo.pine === prima.pine && dopo.surface === prima.surface && dopo.scritte.join() === prima.scritte.join();
+    scrivi(uguale && altro.stato !== null ? '✅' : '❌', 'TW.4', 'con l\'altro modo la cornice ricalcola il tema, e col suo torna com\'era (#4701, T1.3)', `altro modo ${altro.modo}: ${altro.stato}, --surface ${esadecimale(altro.surface)}; di nuovo ${dopo.modo ?? 'assente'}: ${dopo.stato}, --surface ${esadecimale(dopo.surface)}`);
 }
 
 // TS (dalla v4.36.0, #3757): il tema scuro dal CSS del pacchetto, con `--scuro`. Un fondo è scuro quando la sua luminanza è sotto

@@ -424,9 +424,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 59,5 KB | 20,6 KB | 78,0 KB | 17,1 KB |
-| la cornice e due componenti per nome | 70,0 KB | 23,9 KB | 78,0 KB | 17,1 KB |
-| la stessa cornice, dall'ingresso di sempre | 314,8 KB | 100,9 KB | 77,5 KB | 16,9 KB |
+| solo la cornice, dall'ingresso per le app | 59,5 KB | 20,6 KB | 86,5 KB | 20,2 KB |
+| la cornice e due componenti per nome | 70,0 KB | 23,9 KB | 86,5 KB | 20,2 KB |
+| la stessa cornice, dall'ingresso di sempre | 314,8 KB | 100,9 KB | 86,0 KB | 20,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -455,9 +455,11 @@ con cui Vite carica i pezzi a richiesta (circa 0,7 KB con gzip): un'app che ha g
 Il nono, dalla `v4.35.2`, è il pezzo del tocco (circa 1,2 KB con gzip): le carte della `DealPipeline` trascinate col dito (vedi
 «Le carte della DealPipeline col dito», sotto), che il pezzo dei rimedi chiede solo quando in pagina entra una lavagna. Dalla
 `v4.36.0` anche le schede della `KanbanBoard` (vedi «Le schede della KanbanBoard col dito»). Dalla `v5.16.0` non c'è più: le
-carte e le schede col dito le porta il design system (lotto 0536, voce #4164).
+carte e le schede col dito le porta il design system (lotto 0536, voce #4164). Il decimo, dalla `v5.35.0`, è il pezzo del tema
+del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
+quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.186 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.258 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -539,7 +541,10 @@ menu» (#4095, richiesta 283; sì di zr-pm-a0, 21/11). Dalla `v5.31.0` sale di 1
 si aprono in una scheda nuova col testo comune `newTab` in tre lingue (richiesta 287, +169) e il numero oltre 99 è «99+» (richiesta 257,
 +31), dal lotto 0545 (#4384; sì di zr-pm-a0, 25/11). Dalla `v5.32.0` sale di 84, alla misura più 20: Project nel registro dei
 moduli, col suo nome e la sua icona (#4579, +22, Decisione di zr-pm 31004), e i lotti 0546 e 0547 del design system (+62). I
-file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20.
+file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20. Dalla `v5.35.0` sale di 72, alla misura più
+20: la riga che chiede il pezzo del tema del workspace solo coi dati che lo portano, e lo toglie (#4701); le derivazioni e i due
+temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più 20). Col principale del workspace gli stati
+restano quelli del design system: «Fatto» non prende il colore del tema.
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.108 byte la campanella (2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -815,6 +820,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.33.0` | `InlineEdit` con l'etichetta che si vede e il valore in sola lettura, dal design system `ds-1796037354-fbcf` (lotto 0549, voce #4601, richiesta 388, da zr-project): con `showLabel` il `label` sta sopra il valore, come in `Field` (in modifica è la `label` del campo, in vista un clic sull'etichetta apre il campo); con `readOnly` il valore è testo e non un pulsante, allineato ai valori che si modificano accanto anche al tocco, con `format`, `view` e `actions`, e vuoto mostra `placeholder` o «—», che il lettore di schermo legge «valore non indicato» (testo `none`, in tre lingue); `readOnly` che arriva col campo aperto lo chiude senza salvare. Senza le due prop `InlineEdit` è come prima. **zr-project** mette `showLabel` e `readOnly` nella Scheda di progetto e nella Governance al posto delle classi interne `zr-field`, `zr-field-label`, `zr-field-msg`; per gli altri niente. Con la stessa versione (voce #4554) `ingressoAmmesso(url)`, la regola di `Ingresso::ammesso` di zr-auth (v0.12.171) per il browser: vero solo per una pagina di zr-home; un modulo che a un 401 JSON segue il campo `ingresso` lo controlla prima con questa funzione (README, «La pagina d'ingresso ammessa»). Il JS d'ingresso della sola cornice non cambia. Nei rimedi (voci #4710 e #4709, richieste 393 e 394): i campi di `Field` in sola lettura col fondo incassato e il testo pieno, i campi spenti col fondo incassato come il chip spento, e il `Dialog` senza `children` senza il corpo vuoto; e (voce #3952, richiesta 396) il collegamento del meta di `RecordHeader` da 44 px al tocco, senza cambiare la riga, come già quelli del `Breadcrumb`; **zr-crm** e **zr-project** non devono fare niente, e un modulo che allargava a mano quei collegamenti può togliere la sua regola; e (voce #4724, richiesta 397) col mouse il responsabile della `DealCard` resta in vista accanto al «⋯», al passaggio e col fuoco, come al tocco: **zr-crm** non deve fare niente. |
 | `v5.33.1` | il bordo del campo in sola lettura torna a 3:1 (zr-bookings, decisione di zr-pm-70 del 5/12): nella `v5.33.0` il rimedio R10 gli dava `--line`, 1,21:1 contro la superficie, sotto il 3:1 di WCAG 1.4.11 (il campo «5» dei posti in «Slot aperto» di Bookings). Ora tiene il bordo del design system, `--line-strong`: 3,26:1 su `--surface`, 3,41:1 su `--surface-raised` e 3,03:1 su `--surface-sunken` in chiaro, 5,05, 4,61 e 4,31 in scuro; il fondo `--surface-sunken`, il cursore e il fuoco non cambiano. Il contrasto lo misurano vitest dai token e la riga SL.4 di `uat-cornice` in Chromium, anche coi colori forzati. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`, e chi è alla `v5.33.0` passa alla `v5.33.1`. |
 | `v5.34.0` | il CSS del primo carico più leggero (#4562, Decisione di zr-pm 30799): `zeiras.css` lascia fuori gli stili di `DateField`, `RichTextField`, `Calendar`, `AgendaGrid`, `ReorderList`, `AppointmentItem`, `ColorPicker` e `InlineEdit`, che arrivano in `resources/css/zeiras/<Nome>.css` col modulo che li usa (`DateField` porta anche `Calendar.css`, `CardColorPicker` porta `ColorPicker.css`). Nell'app di prova il CSS d'ingresso con `zeiras.css` scende di 3.629 byte con gzip (da 24.768 a 21.139). Niente da fare per i moduli: con `zeiras.css` ogni componente arriva coi suoi stili da qualunque posto lo si prenda, e con `bundle.css` non cambia niente; chi misura il CSS nella sua build riscrive la soglia alla misura più 20. Il JS d'ingresso della sola cornice non cambia. |
+| `v5.35.0` | il tema del workspace su tutto il portale e la funzione che dice se si legge bene (#4701 e #4700, per #4627 di zr-home; decisioni di zr-pm d9e24bce e 4963cb92). `Cornice::dati()` dà `tema` (`{ sfondo, principale }`, `#rrggbb` o `null`) dal workspace della sessione, e la cornice lo mette sui token di `<html>` con le derivazioni di `aspettoPubblico`, nel modo della persona (`data-theme`) e solo se si legge bene; se no restano i token di sempre, e `<html>` lo dice con `data-tema-del-workspace`. `siLeggeBene(sfondo, principale, tema)` in JS (ingresso `resources/js/aspetto`) e `Contrasto::siLeggeBene()` e `Contrasto::sotto()` in PHP, con la stessa regola e gli stessi casi. Il pezzo del tema è a richiesta (tetto 3.153 byte con gzip); il JS d'ingresso della sola cornice sale di 72 byte. Righe TW di `uat-cornice` con `--tema`. **zr-home** usa `siLeggeBene` nelle impostazioni del workspace; **tutti i moduli** non scrivono niente: il tema arriva con la cornice, e un colore scritto a mano al posto di un token ora stona col tema del workspace. Si aggiorna con `composer update zeiras/zr-core`. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3386,7 +3392,8 @@ tema chiaro senza colori). Sono colori liberi, fuori dai token, e il design syst
 l'eccezione di Luciano del 23/11 (richiesta 342) vale per le pagine pubbliche, non per le pagine di un modulo né per la cornice. I
 componenti del design system li prendono da soli, perché diventano le variabili dei token sul contenitore della pagina. Stanno in
 un ingresso loro, come le frasi delle notifiche: i due ingressi della cornice non li portano, e un'app che non li usa non li ha
-nella build.
+nella build. Dalla `v5.35.0` il tema del workspace vale anche nella cornice e nelle pagine dei moduli (un solo tema per
+workspace, decisione di Luciano dell'01/12): vedi «Il tema del workspace», sotto.
 
 ```tsx
 import { PaginaPubblica, aspettoPubblico } from '../../vendor/zeiras/zr-core/resources/js/aspetto';
@@ -3414,13 +3421,50 @@ import { PaginaPubblica, aspettoPubblico } from '../../vendor/zeiras/zr-core/res
   sfondo sta sopra 4,5:1. Il modulo lo usa per non salvare un aspetto illeggibile; la pagina pubblica lo mostra comunque.
 - **`rapportoDiContrasto(a, b)`** è il calcolo di WCAG 2.x, da 1 a 21, su due colori `#rrggbb` (un'altra forma è un errore detto,
   `RangeError`). In PHP è `Zeiras\Core\Aspetto\Contrasto::rapporto()`, con gli stessi casi (`InvalidArgumentException`): la
-  parte server del modulo lo usa per i controlli suoi (il principale sullo sfondo a 4,5:1, per esempio). La regola intera di
-  `leggibile` sta solo nel browser, e un aspetto che il server accetta può non essere leggibile: lo dice la pagina che lo salva.
+  parte server del modulo lo usa per i controlli suoi (il principale sullo sfondo a 4,5:1, per esempio).
+- **`siLeggeBene(sfondo, principale, tema = 'chiaro')`** (dalla #4700) dice sì o no per una coppia sfondo/principale, prima di
+  salvarla: è `leggibile` di `aspettoPubblico`, con le stesse soglie (i testi a 4,5:1, i segni a 3:1). In PHP è
+  `Contrasto::siLeggeBene($sfondo, $principale, $tema)`, con la stessa regola intera, e `Contrasto::sotto(...)` dà le stesse
+  ragioni di `sotto`: il server rifiuta ciò che il browser segna, e niente di più. I casi sono una tabella sola,
+  `tests/aspetto/casi.json` (`esiti`), che leggono vitest e Pest.
+
+```php
+use Zeiras\Core\Aspetto\Contrasto;
+
+if (! Contrasto::siLeggeBene($sfondo, $principale)) {
+    // Contrasto::sotto($sfondo, $principale) dice quali testi non arrivano a 4,5:1
+}
+```
+
 - **Il selettore del colore** lo fa il modulo, finché il design system non ha il suo (richiesta 343).
 - La pagina di prova è `pubblica.html` (`?tema=scuro&sfondo=1a1a2e&principale=ff8fa3`, i colori senza il cancelletto), e
   `scripts/uat-cornice.mjs --pubblica` la misura a 1280 e 390 px (righe PB.0-PB.7): il pulsante primario, il link, l'orario
   scelto, il servizio scelto fra più, la casella spuntata, il fuoco, i testi e l'errore di un campo, le variabili solo sul
   contenitore.
+
+## Il tema del workspace
+
+Dalla `v5.35.0` (#4701, per #4627 di zr-home) il tema che l'amministratore sceglie per il workspace vale su tutto il portale: un
+solo tema per workspace, con un contrasto leggibile, mentre chiaro e scuro restano di ogni persona (decisioni di zr-pm d9e24bce
+e 4963cb92). Il modulo non scrive niente: lo fa la cornice.
+
+- **I dati.** `Cornice::dati()` legge il `tema` del workspace della sessione nella riga di io.workspace.elenca che legge già
+  (forma della bozza #4699 di zr-backoffice: `null`, o `nome`, `sfondo` e `principale`) e lo dà dopo `non_lette`, come `tema`:
+  `{ sfondo, principale }`, ognuno `#rrggbb` in minuscolo o `null`, almeno uno dei due. Esce solo il tema `personalizzato`
+  (i temi pronti aspettano la loro voce, #4702); il tema di un altro workspace, un colore in un'altra forma o un valore che non
+  è un testo non escono, e la cornice resta com'è.
+- **La cornice** chiede il pezzo del tema solo coi dati che lo portano, e lui mette sui token di `<html>` le variabili che il
+  tema cambia, con le derivazioni di `aspettoPubblico` (sopra): l'`AppShell`, la pagina dentro e ciò che un dialogo apre sul
+  `body` le prendono da lì. Un altro workspace senza tema, o la cornice smontata, le tolgono.
+- **Chiaro e scuro** sono quelli di `data-theme` su `<html>`, che il modulo scrive dalla scelta della persona (`dark`, o
+  `system` col sistema scuro): il tema non lo cambia, e quando cambia lo ricalcola. Lo sfondo scelto vale solo nel suo modo,
+  quello i cui testi ci si leggono sopra; nell'altro resta lo sfondo dei token, e del tema vale il principale.
+- **Ciò che non si legge bene** (sotto AA: i testi a 4,5:1, i segni a 3:1, la regola di `siLeggeBene`) non si applica: restano i
+  token di sempre, e `<html>` lo dice con `data-tema-del-workspace="illeggibile"` (`applicato` quando il tema c'è). La pagina
+  delle impostazioni del modulo usa `siLeggeBene` per non salvarlo.
+- **La prova in Chromium** sono le righe TW di `uat-cornice` con `--tema applicato` o `--tema illeggibile`, su `layout.html` con
+  `?principale=…` (e `&sfondo=…`, i colori senza il cancelletto; `&theme=dark` per la persona in scuro): lo stato su `<html>`, il
+  principale che diventa `--pine`, i testi a 4,5:1 e il ricalcolo quando la persona cambia modo.
 
 ## Il logo
 

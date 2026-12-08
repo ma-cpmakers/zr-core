@@ -296,6 +296,40 @@ it('un workspace col colore scelto, uno dei cinque toni, lo porta dopo lo slug; 
     'un numero' => [3, []],
 ]);
 
+// v5.35.0 · voce #4701 (bozza #4699 di zr-backoffice, #4627 di zr-home). io.workspace.elenca dà a ogni workspace il suo `tema`:
+// null, o il nome del tema con lo sfondo e il principale. Del solo workspace della sessione esce `tema`, dopo le non lette, se è
+// il tema personalizzato coi suoi colori #rrggbb (in minuscolo) e almeno uno dei due: i temi pronti aspettano la loro voce. Il
+// tema di un altro workspace e ogni altra forma non escono, e la cornice resta com'è (T1.4). Nessuna lettura in più.
+it('il tema personalizzato del workspace della sessione esce in `tema` dopo le non lette; quello di un altro workspace, null, un tema pronto e un colore che non è #rrggbb no (#4701 T1.1, T1.4)', function (mixed $tema, int $posto, array $atteso) {
+    sessioneAMano(marketing());
+    $righe = [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-a'], [...workspaceAlPosto(1), 'ruolo' => 'membro', 'azienda_id' => 'az-a']];
+    $righe[$posto]['tema'] = $tema;
+    backoffice([
+        '/v1/io/aziende' => ['data' => [['id' => 'az-a', 'nome' => 'UAT az-a']], 'successivo' => null],
+        '/v1/io/workspace' => ['data' => $righe, 'successivo' => null],
+    ]);
+
+    $dati = Cornice::dati();
+    $dopo = array_slice(array_keys($dati), array_search('non_lette', array_keys($dati), true) + 1, 1);
+
+    expect(array_intersect_key($dati, ['tema' => true]))->toBe($atteso)
+        ->and($dopo === ['tema'])->toBe($atteso !== [])
+        ->and(richiesteA('/v1/io/workspace'))->toHaveCount(1);
+})->with([
+    'i due colori' => [['nome' => 'personalizzato', 'sfondo' => '#101820', 'principale' => '#4dd0e1'], 0, ['tema' => ['sfondo' => '#101820', 'principale' => '#4dd0e1']]],
+    'il solo principale, in maiuscolo' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => '#6A1B9A'], 0, ['tema' => ['sfondo' => null, 'principale' => '#6a1b9a']]],
+    'il solo sfondo' => [['nome' => 'personalizzato', 'sfondo' => '#ffffff', 'principale' => null], 0, ['tema' => ['sfondo' => '#ffffff', 'principale' => null]]],
+    'di un altro workspace' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => '#6a1b9a'], 1, []],
+    'null' => [null, 0, []],
+    'senza colori' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => null], 0, []],
+    'un tema pronto' => [['nome' => 'pino', 'sfondo' => '#ffffff', 'principale' => '#0e5e4e'], 0, []],
+    'senza nome' => [['sfondo' => null, 'principale' => '#6a1b9a'], 0, []],
+    'un colore corto' => [['nome' => 'personalizzato', 'sfondo' => '#fff', 'principale' => '#6a1b9a'], 0, []],
+    'un colore con altro dopo' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => "#6a1b9a\n"], 0, []],
+    'un colore che non è un testo' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => 6953882], 0, []],
+    'un testo' => ['personalizzato', 0, []],
+]);
+
 // Sprint 19 · T1 (voce #1669). Ogni azienda dice se la persona può crearvi un workspace (`nuovo_workspace`): la cornice lo
 // ricava dal `ruolo` che io.workspace.elenca dà riga per riga, dentro la stessa azienda. Aprono solo `proprietario` e
 // `amministratore`, i ruoli a cui il backoffice lascia creare un workspace (io.workspace.crea): ogni altro valore, anche uno

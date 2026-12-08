@@ -164,5 +164,224 @@
             "sfondo": "#1a1a2e",
             "principale": "#ffd166"
         }
-    ]
+    ],
+    "esiti": [
+        {
+            "tema": "chiaro",
+            "sfondo": null,
+            "principale": null,
+            "sotto": []
+        },
+        {
+            "tema": "scuro",
+            "sfondo": null,
+            "principale": null,
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#ffffff",
+            "principale": "#6a1b9a",
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#fdf6e3",
+            "principale": "#b58900",
+            "sotto": [
+                "--pine su --surface",
+                "--pine su --pine-soft"
+            ]
+        },
+        {
+            "tema": "scuro",
+            "sfondo": "#1a1a2e",
+            "principale": "#e94560",
+            "sotto": [
+                "--pine su --surface",
+                "--pine su --pine-soft",
+                "--on-pine su --pine"
+            ]
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#1a1a2e",
+            "principale": "#ffd166",
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#808080",
+            "principale": "#000000",
+            "sotto": [
+                "--danger su --surface",
+                "--warning su --surface",
+                "--info su --surface",
+                "--success su --surface",
+                "--coral su --surface",
+                "--sky su --surface",
+                "--citrus-ink su --surface",
+                "--tang-text su --surface",
+                "--plum su --surface",
+                "--indigo su --surface",
+                "--rose su --surface",
+                "--pine su --pine-soft",
+                "--ink su --pine-soft"
+            ]
+        },
+        {
+            "tema": "scuro",
+            "sfondo": "#f0f0f0",
+            "principale": "#004d40",
+            "sotto": []
+        },
+        {
+            "tema": "scuro",
+            "sfondo": null,
+            "principale": "#777777",
+            "sotto": [
+                "--pine su --surface",
+                "--pine su --pine-soft",
+                "--on-pine su --pine",
+                "--on-pine su --pine-hover"
+            ]
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#ffeeee",
+            "principale": null,
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#f0c0c0",
+            "principale": "#000000",
+            "sotto": [
+                "--danger su --surface",
+                "--info su --surface",
+                "--coral su --surface",
+                "--sky su --surface",
+                "--tang-text su --surface",
+                "--plum su --surface",
+                "--indigo su --surface",
+                "--rose su --surface"
+            ]
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#8a8a8a",
+            "principale": "#000000",
+            "sotto": [
+                "--danger su --surface",
+                "--warning su --surface",
+                "--info su --surface",
+                "--success su --surface",
+                "--coral su --surface",
+                "--sky su --surface",
+                "--citrus-ink su --surface",
+                "--tang-text su --surface",
+                "--plum su --surface",
+                "--indigo su --surface",
+                "--rose su --surface",
+                "--ink su --pine-soft"
+            ]
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#028ed7",
+            "principale": "#130201",
+            "sotto": [
+                "--danger su --surface",
+                "--warning su --surface",
+                "--info su --surface",
+                "--success su --surface",
+                "--coral su --surface",
+                "--sky su --surface",
+                "--citrus-ink su --surface",
+                "--tang-text su --surface",
+                "--plum su --surface",
+                "--indigo su --surface",
+                "--rose su --surface",
+                "--ink su --pine-soft"
+            ]
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#ffffff",
+            "principale": "#767676",
+            "sotto": [
+                "--pine su --pine-soft"
+            ]
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#fffaf0",
+            "principale": "#1565c0",
+            "sotto": []
+        },
+        {
+            "tema": "scuro",
+            "sfondo": "#101820",
+            "principale": "#4dd0e1",
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#fff",
+            "principale": null,
+            "sotto": [
+                "sfondo"
+            ]
+        },
+        {
+            "tema": "scuro",
+            "sfondo": null,
+            "principale": "white",
+            "sotto": [
+                "principale"
+            ]
+        },
+        {
+            "tema": "scuro",
+            "sfondo": "#ffffff",
+            "principale": "#0e5e4e",
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#000000",
+            "principale": "#ffffff",
+            "sotto": []
+        },
+        {
+            "tema": "chiaro",
+            "sfondo": "#ffffff",
+            "principale": "#ffff00",
+            "sotto": [
+                "--pine su --surface",
+                "--pine su --pine-soft"
+            ]
+        },
+        {
+            "tema": "scuro",
+            "sfondo": "#202020",
+            "principale": "#303030",
+            "sotto": [
+                "--pine su --surface",
+                "--pine su --pine-soft"
+            ]
+        }
+    ],
+    "tema_del_workspace": {
+        "principale": "#6a1b9a",
+        "principale_illeggibile": "#b58900",
+        "chiaro": {
+            "sfondo": "#ffffff",
+            "principale": "#6a1b9a"
+        },
+        "scuro": {
+            "sfondo": "#101820",
+            "principale": "#4dd0e1"
+        }
+    }
 }

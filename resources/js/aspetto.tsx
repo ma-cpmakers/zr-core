@@ -138,6 +138,9 @@ export function aspettoPubblico(aspetto: AspettoPubblico | null): VariabiliDellA
         '--ink-muted': rapportoSicuro(muted, superficie) >= TESTO ? muted : ink,
         '--focus': sopra(superficie, [delTema('focus'), dellAltro('focus'), ink], SEGNO),
         '--line-strong': sopra(superficie, [delTema('line-strong'), dellAltro('line-strong'), ink], SEGNO),
+        // gli stati restano quelli del design system: `--success` rimanda a `--pine`, e col principale del workspace «Fatto»
+        // prenderebbe il suo colore (voce 4702, zr-pm-70 04/12)
+        ...(principale === null ? {} : { '--success': delTema('success'), '--success-soft': delTema('success-soft') }),
     });
 
     const coppie: [string, string][] = [
@@ -158,6 +161,15 @@ export function aspettoPubblico(aspetto: AspettoPubblico | null): VariabiliDellA
     ];
 
     return { dataTheme, variabili, leggibile: sotto.length === 0, sotto };
+}
+
+/**
+ * Sì o no: la pagina con questo sfondo e questo principale si legge bene (voce #4700, #4627 di zr-home). È `leggibile` di
+ * `aspettoPubblico`, con le stesse soglie (i testi a 4,5:1, i segni a 3:1): serve a chi fa scegliere i colori, prima di salvarli.
+ * In PHP è `Zeiras\Core\Aspetto\Contrasto::siLeggeBene()`, coi casi di `tests/aspetto/casi.json`.
+ */
+export function siLeggeBene(sfondo: string | null, principale: string | null, tema: AspettoPubblico['tema'] = 'chiaro'): boolean {
+    return aspettoPubblico({ tema, sfondo, principale }).leggibile;
 }
 
 /**
