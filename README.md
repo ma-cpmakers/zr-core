@@ -446,7 +446,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 63,5 KB | 22,0 KB | 91,7 KB | 22,3 KB |
 | la cornice e due componenti per nome | 74,5 KB | 25,5 KB | 91,7 KB | 22,3 KB |
-| la stessa cornice, dall'ingresso di sempre | 389,2 KB | 125,5 KB | 88,2 KB | 21,0 KB |
+| la stessa cornice, dall'ingresso di sempre | 390,2 KB | 125,5 KB | 88,2 KB | 21,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -627,7 +627,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 191,3 KB | 30,8 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 192,1 KB | 30,8 KB | 10,7 KB | 3,5 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 136,5 KB | 22,7 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -890,6 +890,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.76.0` | dal design system `ds-1796747926-cbbf` (lotto 0581, voce #4965; richiesta 450 di zr-crm, sì di zr-pm-70 l'08/12): il `PageHeader` prende `type` (un testo, o `{ label, icon, tone }`) e `status` (con `statusTone`), e li mostra accanto al titolo come il `RecordHeader`, con gli stessi `Label` e `StatusLabel`, fuori dall'`h1`: il nome della pagina resta il titolo. Senza le due prop la testata è quella di prima. Prop nuove e facoltative: niente da fare nei moduli che non le usano. |
 | `v5.77.0` | dal design system `ds-1796749046-43a0` (lotto 0582, voce #4966; richiesta 451 di zr-project, sì di zr-pm-70 l'08/12): un componente nuovo, `Disclosure`, un `<details>` aperto da un pulsante con l'aspetto e gli stati del `Button` (`summary`, `variant`, `size`, `icon`, `defaultOpen`, `onToggle`). Invio e Spazio aprono e chiudono; Esc, sul pulsante o nel contenuto, chiude e rende il fuoco al pulsante, e non chiude anche il `Dialog` che lo contiene. I suoi stili stanno in `resources/css/zeiras/Disclosure.css`, che il modulo del componente importa: fuori dal CSS del primo carico (Decisione 30799). Niente cambia per chi non lo usa. |
 | `v5.78.0` | dal design system `ds-1796749899-b92b` (lotto 0583, voce #4968; richiesta 452 di zr-crm, sì di zr-pm-70 l'08/12): il `Menu` a scelta multipla. Con `multiple` le voci con `checked` sono `menuitemcheckbox` invece di `menuitemradio`, e nel menu «Colonne» il lettore di schermo dice caselle da spuntare e non una scelta sola; il segno, le frecce, Esc e il clic che sceglie e chiude sono quelli di prima. Senza la prop niente cambia. Nessun cambio richiesto ai moduli: chi ha un menu a scelta multipla aggiunge `multiple`. |
+| `v5.79.0` | dal design system `ds-1796750774-ddf6` (lotto 0584, voce #4969; richiesta 453 di zr-bookings, sì di zr-pm-70 l'08/12): il pannello di «Filtra» della `FilterBar` come nel design dei Contatti. Con `activeFilters` i controlli del modulo stanno in un pannello non modale sotto «Filtra», largo 340 px, coi campi in colonna e in fondo «Azzera» (`onClear`, che toglie i filtri) e «Mostra» (`showLabel`, per esempio «Mostra 12 contatti»), che lo chiude. Esc e «Mostra» lo chiudono e rendono il fuoco a «Filtra»; un clic fuori lo chiude, e il fuoco torna a «Filtra» se non è andato a un altro comando. Bookings, all'aggiornamento, toglie il suo `Filtra`. Senza `activeFilters` niente cambia |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
