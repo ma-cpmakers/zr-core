@@ -445,8 +445,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 63,5 KB | 22,0 KB | 91,7 KB | 22,3 KB |
-| la cornice e due componenti per nome | 74,5 KB | 25,5 KB | 91,7 KB | 22,3 KB |
-| la stessa cornice, dall'ingresso di sempre | 390,2 KB | 125,5 KB | 88,2 KB | 21,0 KB |
+| la cornice e due componenti per nome | 75,5 KB | 25,5 KB | 91,7 KB | 22,3 KB |
+| la stessa cornice, dall'ingresso di sempre | 390,7 KB | 125,5 KB | 88,2 KB | 21,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -627,8 +627,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 192,3 KB | 31,3 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 137,1 KB | 23,2 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 193,5 KB | 31,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 138,3 KB | 23,2 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -894,6 +894,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.80.0` | dal design system `ds-1796751448-b0c0` (lotto 0585, voce #4971; richiesta 454 di zr-project, sì di zr-pm-70 l'08/12): la `StatCard` al telefono come gli indicatori di Project. Fino a 720 px di finestra il numero sta in alto a sinistra e l'etichetta sotto, nello stesso posto in ogni tessera (prima il numero era a destra, accanto all'etichetta corta o sotto se lunga); l'andamento accanto al numero, il sottotitolo e la variazione sotto l'etichetta; il lettore di schermo legge ancora prima l'etichetta e poi il numero. Sopra i 720 px niente cambia. Una regola CSS, nessuna prop nuova: nei moduli niente da fare. |
 | `v5.81.0` | i sei tipi di evento delle viste salvate degli elenchi (voce #4980; zr-backoffice-8f, #4804 e #4976): `com.zeiras.crm.vista.creata`, `.modificata` ed `.eliminata` (pila del 9/12) e `com.zeiras.board.vista_elenco.creata`, `.modificata` ed `.eliminata` (uscita del 14/12) stanno fra i tipi che non arrivano alla campanella, perché il backoffice non ne fa notifiche: una vista salvata è una preferenza e non avvisa i colleghi. Nessun titolo nuovo, niente da fare nei moduli. Esce quando il contratto pubblicato porta i sei tipi: prima `scripts/tipi-del-contratto.mjs` non dà 0. |
 | `v5.82.0` | dal design system `ds-1796752816-3b09` (lotto 0586, voce #4924; richiesta 439 di zr-project, sì di zr-pm-70 l'08/12): al tocco il percorso della cornice sta attaccato sopra il titolo della pagina come col mouse, 4 px sopra la cima del corpo (8 con `flush`; prima 14, 16 sopra i 720 px) e dallo stesso bordo sinistro del titolo. L'area da 44 px di ogni voce si prende 22 px sopra il percorso e 4 sotto, e un tocco sul titolo non apre più una voce; col mouse e senza percorso niente cambia. Caso `lotto-0586`; righe PC.1-PC.3 di `uat-cornice` con `--al-tocco`, a 390 e 1024 px. Niente da fare nei moduli oltre all'aggiornamento. |
+| `v5.83.0` | dal design system `ds-1796754976-0700` (lotto 0587, voce #4994; richiesta 455 di zr-project, sì di zr-pm-70 l'08/12): quando una `DataTable` è più larga del suo riquadro, sopra i 720 px, l'ultima colonna senza titolo visibile (il «⋯» delle azioni di riga) resta ferma sul bordo destro mentre le altre scorrono di lato; finché sotto passa altro ha lo sfondo della riga, anche al passaggio e selezionata, e un bordo a sinistra. Una tabella che ci sta resta com'era; sotto i 720 px niente cambia. Caso `lotto-0587`. Niente da fare nei moduli: il margine tolto alle celle dell'elenco Progetti si può togliere. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
