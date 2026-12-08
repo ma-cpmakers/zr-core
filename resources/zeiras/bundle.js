@@ -3507,12 +3507,48 @@
   }
 
   var PAD = { l: 44, r: 12, t: 12, b: 28 };
+  var GAP = 8; /* lo spazio minimo fra due etichette dell'asse X, = --space-2 (un SVG misurato in JS non legge il token senza getComputedStyle; richiesta 395) */
+  /* Le etichette dell'asse X che si vedono, dalla loro larghezza vera: tutte se ci stanno, altrimenti una ogni k, sempre la prima e
+     l'ultima (le penultime lasciano il posto all'ultima), mai due che si toccano; se nemmeno la prima e l'ultima ci stanno insieme, resta
+     l'ultima, il periodo più vicino (richiesta 395) */
+  function fitLabels(xs, ws) {
+    var n = xs.length, ok = function (a, b) { return xs[b] - xs[a] >= (ws[a] + ws[b]) / 2 + GAP; };
+    if (n < 3) return n === 2 && !ok(0, 1) ? [1] : xs.map(function (x, i) { return i; });
+    for (var k = 1; k < n; k++) {
+      var on = [];
+      for (var i = 0; i < n - 1; i += k) on.push(i);
+      while (on.length > 1 && !ok(on[on.length - 1], n - 1)) on.pop();
+      on.push(n - 1);
+      if (on.every(function (a, j) { return !j || ok(on[j - 1], a); })) return on;
+    }
+    return [n - 1];
+  }
   function Axes(p) {
     var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n');
+    React.useLayoutEffect(function () { /* si misurano tutte, anche quelle nascoste; di nuovo quando arriva il font e quando cambia la larghezza
+      (un grafico montato in un contenitore nascosto misura 0: lì vale la stima, e si rimisura quando si apre, col ResizeObserver) */
+      if (!p.fit || !gr.current) return;
+      var g = gr.current, alive = true;
+      var mis = function () {
+        if (!alive) return;
+        var w = [].map.call(g.querySelectorAll('text'), function (t) { return (t.getComputedTextLength && t.getComputedTextLength()) || t.textContent.length * 7; });
+        setWd(function (o) { return o && o.key === key && o.w.join() === w.join() ? o : { key: key, w: w }; });
+      };
+      mis();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(mis);
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(mis) : null; /* si apre il contenitore nascosto: si rimisura */
+      if (ro) ro.observe(g);
+      return function () { alive = false; if (ro) ro.disconnect(); };
+    }, [p.fit, key, p.iw]);
+    var tw = wd && wd.key === key ? wd.w : p.labels.map(function (l) { return String(l).length * 7; }), Wt = PAD.l + p.iw + PAD.r;
+    /* il centro di un'etichetta resta dentro il grafico: la prima e l'ultima, se larghe, si spostano verso l'interno e non si tagliano */
+    var cx = p.fit ? p.labels.map(function (l, i) { return Math.min(Math.max(p.xAt(i), tw[i] / 2 + 1), Wt - tw[i] / 2 - 1); }) : null;
+    var on = p.fit ? fitLabels(cx, tw) : null;
     return h('g', null,
       sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); }),
       sc.lo < 0 ? h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
-      p.labels.map(function (l, i) { return (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis' }, l); }));
+      h('g', { ref: gr }, p.labels.map(function (l, i) { return on ? h('text', { key: i, x: cx[i], y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis', visibility: on.indexOf(i) < 0 ? 'hidden' : undefined }, l) : (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: PAD.t + p.ih + 18, textAnchor: 'middle', className: 'zr-axis' }, l); })));
   }
 
   function LineChart(p) {
@@ -3525,7 +3561,6 @@
     var xAt = function (i) { return PAD.l + (labels.length > 1 ? iw * i / (labels.length - 1) : iw / 2); };
     var yAt = function (v) { return PAD.t + ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     var base = yAt(Math.max(sc.lo, 0)); /* l'area si chiude sullo zero, o sul fondo se l'asse parte da zero */
-    var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 64)));
     function move(e) {
       var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
       var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - PAD.l) / iw * (labels.length - 1))));
@@ -3535,7 +3570,7 @@
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a linee', onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: PAD.t, y2: PAD.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;
