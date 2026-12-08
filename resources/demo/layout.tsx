@@ -178,6 +178,7 @@ function Lunga({ visita }: Props) {
             {scelti.get('lavagna') === 'board' && <BoardDelDesignSystem />}
             {scelti.get('tocco') === '1' && <ComandiAlTocco />}
             {scelti.get('fermate') === '1' && <FermateDelTab />}
+            {scelti.get('azioni') === '1' && <AzioniDellaTabella />}
             {Array.from({ length: 60 }, (_, riga) => <p key={riga}>UAT riga {riga + 1}</p>)}
             <Collegamenti />
         </>
@@ -289,6 +290,30 @@ function ComandiAlTocco() {
             >
                 <p>UAT dettaglio</p>
             </Zeiras.DetailPanel>
+        </section>
+    );
+}
+
+/**
+ * Con `?azioni=1` (dalla `v5.83.0`, voce 4994, lotto 0587), per le righe TA della UAT (`--azioni`): una `DataTable` con otto colonne
+ * da 160 px e la colonna delle azioni di riga (l'ultima, senza titolo visibile) in un riquadro da 600 px, più larga del riquadro, e
+ * la stessa con due colonne, che ci sta (richiesta 455).
+ */
+function AzioniDellaTabella() {
+    type Riga = { id: number; nome: string };
+    const righe: Riga[] = ['Anna', 'Bruno', 'Carla'].map((nome, riga) => ({ id: riga + 1, nome: `UAT ${nome}` }));
+    const azione = (riga: Riga) => <Zeiras.Button size="sm" variant="ghost" icon="more" aria-label={`UAT azioni di ${riga.nome}`} />;
+    const altre = Array.from({ length: 7 }, (_, colonna) => ({ key: `c${colonna}`, label: `UAT Colonna ${colonna + 1}`, minWidth: '160px', render: () => `UAT valore ${colonna + 1}` }));
+    const ultima = { key: 'azioni', label: '', srLabel: 'UAT Azioni', render: azione };
+
+    return (
+        <section data-uat="azioni">
+            <div data-uat="azioni-larga" style={{ width: '600px' }}>
+                <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome', minWidth: '160px' }, ...altre, ultima]} rows={righe} />
+            </div>
+            <div data-uat="azioni-stretta" style={{ width: '600px' }}>
+                <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome' }, ultima]} rows={righe} />
+            </div>
         </section>
     );
 }
