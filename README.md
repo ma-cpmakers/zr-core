@@ -627,8 +627,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 192,1 KB | 30,8 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 136,5 KB | 22,7 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 192,3 KB | 31,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 137,1 KB | 23,2 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -891,6 +891,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.77.0` | dal design system `ds-1796749046-43a0` (lotto 0582, voce #4966; richiesta 451 di zr-project, sì di zr-pm-70 l'08/12): un componente nuovo, `Disclosure`, un `<details>` aperto da un pulsante con l'aspetto e gli stati del `Button` (`summary`, `variant`, `size`, `icon`, `defaultOpen`, `onToggle`). Invio e Spazio aprono e chiudono; Esc, sul pulsante o nel contenuto, chiude e rende il fuoco al pulsante, e non chiude anche il `Dialog` che lo contiene. I suoi stili stanno in `resources/css/zeiras/Disclosure.css`, che il modulo del componente importa: fuori dal CSS del primo carico (Decisione 30799). Niente cambia per chi non lo usa. |
 | `v5.78.0` | dal design system `ds-1796749899-b92b` (lotto 0583, voce #4968; richiesta 452 di zr-crm, sì di zr-pm-70 l'08/12): il `Menu` a scelta multipla. Con `multiple` le voci con `checked` sono `menuitemcheckbox` invece di `menuitemradio`, e nel menu «Colonne» il lettore di schermo dice caselle da spuntare e non una scelta sola; il segno, le frecce, Esc e il clic che sceglie e chiude sono quelli di prima. Senza la prop niente cambia. Nessun cambio richiesto ai moduli: chi ha un menu a scelta multipla aggiunge `multiple`. |
 | `v5.79.0` | dal design system `ds-1796750774-ddf6` (lotto 0584, voce #4969; richiesta 453 di zr-bookings, sì di zr-pm-70 l'08/12): il pannello di «Filtra» della `FilterBar` come nel design dei Contatti. Con `activeFilters` i controlli del modulo stanno in un pannello non modale sotto «Filtra», largo 340 px, coi campi in colonna e in fondo «Azzera» (`onClear`, che toglie i filtri) e «Mostra» (`showLabel`, per esempio «Mostra 12 contatti»), che lo chiude. Esc e «Mostra» lo chiudono e rendono il fuoco a «Filtra»; un clic fuori lo chiude, e il fuoco torna a «Filtra» se non è andato a un altro comando. Bookings, all'aggiornamento, toglie il suo `Filtra`. Senza `activeFilters` niente cambia |
+| `v5.80.0` | dal design system `ds-1796751448-b0c0` (lotto 0585, voce #4971; richiesta 454 di zr-project, sì di zr-pm-70 l'08/12): la `StatCard` al telefono come gli indicatori di Project. Fino a 720 px di finestra il numero sta in alto a sinistra e l'etichetta sotto, nello stesso posto in ogni tessera (prima il numero era a destra, accanto all'etichetta corta o sotto se lunga); l'andamento accanto al numero, il sottotitolo e la variazione sotto l'etichetta; il lettore di schermo legge ancora prima l'etichetta e poi il numero. Sopra i 720 px niente cambia. Una regola CSS, nessuna prop nuova: nei moduli niente da fare. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
