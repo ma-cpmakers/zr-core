@@ -480,7 +480,8 @@ it('con il cookie della sessione il ripiego la riprende come il gruppo web: la r
     $risposta = $this->withCookie(config('session.cookie'), Str::random(40))->get('/indirizzo/che-non-c-e');
 
     $risposta->assertNotFound()->assertCookie(config('session.cookie'));
-    expect(app('session')->driver()->isStarted())->toBeTrue();
+    // Store::save() a fine richiesta rimette `started` a false: la prova è la sessione salvata nello store.
+    expect(sessioniNelloStore())->not->toBe([]);
 });
 
 it('un ripiego del modulo vince: il pacchetto non aggiunge il suo', function (string $forma) {
