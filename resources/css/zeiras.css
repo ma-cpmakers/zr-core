@@ -1207,6 +1207,10 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* il segno Plus nella voce di un modulo a pagamento, subito dopo il nome (richiesta 417): il nome non si allarga, lo spazio che resta lo prende il segno */
 .zr-nav-item > .zr-nav-label:has(+ .zr-nav-plus) { flex: 0 1 auto; }
 .zr-nav-plus { display: inline-flex; flex: 1 0 auto; }
+/* il segno Plus nel pulsante del modulo aperto e in quello della barra in alto (richiesta 440): dopo il nome, sulla sua riga, non si stringe */
+.zr-product-name > .zr-nav-plus { flex: none; margin-inline-start: var(--space-2); vertical-align: -3px; }
+.zr-top-menu > .zr-nav-plus { flex: none; }
+.zr-top-menu:has(> .zr-nav-plus) { min-width: 0; flex-shrink: 1; } .zr-top-menu > .zr-top-product:has(+ .zr-nav-plus) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* nella barra stretta si accorcia il nome con «…», il segno resta */
 .zr-plus-state { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
 .zr-plus-state-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plus-soft); color: var(--plus); }
 .zr-plus-state-text { flex: 1 1 16rem; min-width: 0; }
