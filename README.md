@@ -823,6 +823,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.35.0` | il tema del workspace su tutto il portale e la funzione che dice se si legge bene (#4701 e #4700, per #4627 di zr-home; decisioni di zr-pm d9e24bce e 4963cb92). `Cornice::dati()` dà `tema` (`{ sfondo, principale }`, `#rrggbb` o `null`) dal workspace della sessione, e la cornice lo mette sui token di `<html>` con le derivazioni di `aspettoPubblico`, nel modo della persona (`data-theme`) e solo se si legge bene; se no restano i token di sempre, e `<html>` lo dice con `data-tema-del-workspace`. `siLeggeBene(sfondo, principale, tema)` in JS (ingresso `resources/js/aspetto`) e `Contrasto::siLeggeBene()` e `Contrasto::sotto()` in PHP, con la stessa regola e gli stessi casi. Il pezzo del tema è a richiesta (tetto 3.153 byte con gzip); il JS d'ingresso della sola cornice sale di 72 byte. Righe TW di `uat-cornice` con `--tema`. **zr-home** usa `siLeggeBene` nelle impostazioni del workspace; **tutti i moduli** non scrivono niente: il tema arriva con la cornice, e un colore scritto a mano al posto di un token ora stona col tema del workspace. Si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.36.0` | `blob:` in `img-src` per una pagina con nome (`csp_pagine`), mai dal modulo né in un'altra direttiva: le immagini in linea della pagina pubblica `/s` di zr-project (#4711, voce #4625 di zr-project, decisione c6775159 di zr-pm-70). Allarga le intestazioni comuni: minore, con l'annuncio e la revisione di sicurezza prima del tag |
 | `v5.37.0` | i dati della cornice in cache nella sessione per 60 secondi (#4715, per #4684 di zr-project, zr-pm-70 04/12): due pagine di fila della stessa persona nello stesso workspace e nello stesso accesso non rifanno le quattro letture (`/v1/app`, `/v1/io`, `/v1/io/workspace`, `/v1/io/aziende`). La cache si toglie da sé al cambio di workspace, a un accesso nuovo, all'uscita, a ogni modifica mandata al backoffice (una richiesta che non è GET o HEAD) e a ogni 401 o 403 del backoffice; una modifica che non passa da `/v1` la toglie il frontend con `Cornice::dimentica()`. Due `dati()` nella stessa richiesta rileggono ancora tutto. I permessi li decide sempre l'API: la cache serve solo a mostrare. Da sapere per chi aggiorna: per al più 60 secondi una pagina che mostra solo dati del modulo, senza chiamare `/v1`, non verifica più il gettone attraverso la cornice (un gettone revocato da un altro dispositivo si vede alla prima chiamata del modulo, o allo scadere della cache); e una modifica fatta mentre un'altra richiesta della stessa sessione è in volo può mostrarsi dopo al più 60 secondi. |
+| `v5.38.0` | le pagine d'errore di Zeiras nel pacchetto (#4716, zr-pm-70 04/12; testi approvati, Decisione 33521): 403, 404, 419, 429, 500 e 503 con titolo, frase e pulsante nella lingua della persona; con la sessione nella cornice del modulo (`PagineDErrore::conLaCornice` e `PaginaDErrore` dall'ingresso `resources/js/errori`), senza in una pagina minima col segno di Zeiras e lo stile in linea, col suo hash in `style-src` solo su quella risposta. Una rotta di ripiego di tutti i verbi, solo se il modulo non ne ha una (`zr-core.errori.ripiego`). Chi ha già le sue pagine o il suo ripiego li tiene. Allarga le intestazioni per una risposta: minore, con l'annuncio e la revisione di sicurezza prima del tag |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3468,6 +3469,73 @@ e 4963cb92). Il modulo non scrive niente: lo fa la cornice.
   `?principale=…` (e `&sfondo=…`, i colori senza il cancelletto; `&theme=dark` per la persona in scuro): lo stato su `<html>`, il
   principale che diventa `--pine`, i testi a 4,5:1 e il ricalcolo quando la persona cambia modo.
 
+## Le pagine d'errore
+
+Dalla `v5.38.0` (#4716, zr-pm-70 04/12) le pagine d'errore di un modulo sono di Zeiras: 403, 404, 419, 429, 500 e 503 hanno un
+titolo, una frase che dice cosa fare e un pulsante, nella lingua della persona. Con la sessione la pagina sta dentro la cornice
+del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella di Laravel.
+
+- **Chi risponde.** Il provider aggiunge un `renderable` al gestore delle eccezioni, `PagineDErrore::rendi`. Prende solo le
+  richieste che non vogliono JSON (le API restano come sono), solo quei sei stati, il 500 solo con `app.debug` spento (in
+  sviluppo resta la pagina di Laravel col guasto), e mai la validazione, l'autenticazione o una risposta già pronta, che Laravel
+  risolve da sé.
+- **Chi ha già le sue pagine le tiene.** Una vista `errors/<stato>` del modulo, o `errors/4xx` e `errors/5xx`, con ogni
+  estensione delle viste, vince per quello stato (la `4xx` e la `5xx` le rende il pacchetto: Laravel per questi sei stati ha
+  sempre la sua e non arriverebbe a quelle del modulo); le `render` di
+  `bootstrap/app.php` rispondono prima del pacchetto, e un `respond` (come `Inertia::handleExceptionsUsing`) passa dopo e vince.
+  Il pacchetto prende solo gli stati che il modulo non copre, e chi vuole JSON (anche per lo `shouldRenderJsonWhen` del
+  modulo, come le rotte `api/*`) riceve il JSON di Laravel.
+- **Il backoffice.** `BackofficeNonRisponde`, o un `ErroreApi` da 500 in su, arrivati fin qui sono il 503 col `Retry-After` che
+  il backoffice dà, senza cornice (la cornice lo chiederebbe di nuovo al backoffice); un `ErroreApi` 403, 404 o 429 è la pagina
+  del suo stato. Gli altri restano un 500. Il timeout del blocco della sessione resta il 503 di zr-auth.
+- **Il pulsante.** 404 e 403 portano alla Dashboard («Torna alla Dashboard»); gli altri a «Riprova»: la stessa pagina per un
+  GET (l'indirizzo relativo), la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
+  e ogni lingua li ha tutti.
+- **La pagina minima** è la vista `zr-core::errori.pagina`: un solo `<style>` in linea, generato dai token in
+  `resources/errori/pagina.css` (`npm run errori`, nella CI con `--controlla`; 2.038 byte, 860 con gzip), chiaro e scuro da
+  `prefers-color-scheme`, i caratteri di sistema dopo il nome del font dei token, il segno di Zeiras in linea, niente script,
+  niente attributi `style`, nessun file da chiedere. Non chiama il backoffice: la lingua è quella della sessione se c'è, se no
+  `Accept-Language`, se no l'italiano.
+- **La CSP.** Sulla sola risposta della pagina minima `style-src` riceve in più l'hash `'sha256-…'` di quel `<style>`, calcolato
+  dal file: niente `'unsafe-inline'`, nessuna altra direttiva e nessun'altra risposta cambia. Vale anche per il 503 di
+  `artisan down`, che passa dalle intestazioni di sicurezza registrate prima dei middleware globali.
+- **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
+  `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
+  tetto, con gzip, è 2.455 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
+  del suo provider con la closure che rende la pagina. Le props le prepara il pacchetto (`stato`, `testi` con `titolo`, `testo`
+  e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
+  risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
+  dell'origine nascono prima che lui giri, e senza di lui la pagina non avrebbe `share`, `version` e `rootView`. La closure si
+  usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima. Una richiesta di Inertia
+  (`X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso la stessa pagina (per un invio, l'indirizzo di «Riprova»): la visita
+  intera che segue ha la pagina minima, che nel riquadro di Inertia non avrebbe il suo stile. Lo stato dell'errore non va su
+  un rimando né sul `409` che il middleware di Inertia dà quando la versione è cambiata.
+
+```php
+// app/Providers/AppServiceProvider.php, nel boot()
+PagineDErrore::conLaCornice(fn (array $props) => Inertia::render('ZrErrore', $props), HandleInertiaRequests::class);
+```
+
+```tsx
+// resources/js/app.tsx: la pagina ZrErrore è quella del pacchetto, sotto il layout della cornice
+import { PaginaDErrore } from '../../vendor/zeiras/zr-core/resources/js/errori';
+
+resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
+```
+
+- **La rotta di ripiego.** Un indirizzo che non corrisponde a nessuna rotta fallisce prima della sessione, e la pagina non
+  saprebbe chi è la persona. Per questo il pacchetto registra, nel gruppo `web`, una rotta di ripiego di tutti i verbi
+  (`zr-core.ripiego`) che risponde 404: un POST verso un indirizzo che non c'è è 404, non 405; uno verso un indirizzo che ha una
+  rotta per un altro verbo resta 405 con `Allow`, e OPTIONS la risposta vuota con `Allow`, come senza ripiego. La aggiunge al primo `Routing`,
+  quando le rotte del modulo sono tutte caricate (anche dalla cache), e solo se nessuna è già di ripiego: un `Route::fallback`
+  o un `Route::any(…)->fallback()` del modulo resta il solo. Si spegne con `zr-core.errori.ripiego` a `false` nel
+  `config/zr-core.php` del modulo.
+- **Le prove in un browser.** Prima del tag zr-core lancia `scripts/uat-cornice.mjs --errori` sull'origine di `servi-demo`
+  (righe ER): la pagina minima (`/errore/<stato>?lingua=<l>`, con la CSP di tutti più l'hash) e quella con la cornice
+  (`layout.html?pagina=errore&stato=<n>&lingua=<l>`), per i sei stati, in chiaro e in scuro, a 390 e 1280 px, in italiano,
+  inglese e spagnolo: lo stato della risposta, titolo e pulsante nella lingua chiesta, nessuna violazione della CSP, axe
+  senza violazioni, titolo, testo e pulsante a 4,5:1, l'anello del fuoco del pulsante a 3:1, niente scorrimento di lato.
+
 ## Il logo
 
 I cinque file del logo di Zeiras stanno nel pacchetto, in `resources/zeiras/logos/`: sono copie del gruppo Logos del design
@@ -3556,7 +3624,8 @@ Prima dei globali, e non nel gruppo `web`: così le intestazioni le hanno anche 
 risposte d'errore e il 503 della manutenzione. Una classe del frontend con lo stesso compito si cancella: ne resta una.
 Con la CSP le pagine che Laravel dà da sé cambiano aspetto, non stato: le pagine d'errore di Laravel — 404, 419, 500,
 503 — escono senza stile, perché lo portano in un `<style>` in linea, e `/up` senza i suoi font e il suo script, che
-vengono da altre origini. Un modulo che le vuole con lo stile le rende con le sue viste e i suoi file.
+vengono da altre origini. Un modulo che le vuole con lo stile le rende con le sue viste e i suoi file. Dalla `v5.38.0` quelle di 403, 404, 419, 429, 500 e 503 le
+dà il pacchetto, con lo stile e il suo hash nella CSP di quella risposta sola (vedi «Le pagine d'errore»).
 
 Su ogni risposta che passa dai middleware di Laravel la classe scrive cinque intestazioni: quattro al posto di ciò che la
 risposta aveva, e la CSP accanto a quella che la risposta porta già, se ne porta una:

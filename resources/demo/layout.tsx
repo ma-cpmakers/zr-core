@@ -4,7 +4,11 @@ import '../css/zeiras-token.css';
 import { createInertiaApp, http, router } from '@inertiajs/react';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import type { DatiDellaCornice, GruppoDiVoci } from '../js/cornice';
+import { PaginaDErrore } from '../js/errori';
 import { LayoutDellaCornice, useCornice, type LayoutDellaCorniceProps } from '../js/layout';
+import erroriEn from '../lingue/errori/en.json';
+import erroriEs from '../lingue/errori/es.json';
+import erroriIt from '../lingue/errori/it.json';
 import { Zeiras } from '../js/zeiras';
 import { chiaveDellaSessione, clientFinto, colSegno, conIlSegnoDellaLingua, conLaSessione, fermaIlSegno, istanteDellaLettura, lettura, sessioneFinta } from './parte-server-finta';
 import type { Entrata } from './parte-server-finta';
@@ -395,6 +399,25 @@ function Percorso({ visita }: Props) {
     );
 }
 
+// v5.38.0 (voce #4716): la pagina d'errore con la cornice, `PaginaDErrore` come il modulo la mette nel `resolve` sotto il nome
+// `ZrErrore`, con le props che le prepara `PagineDErrore::conLaCornice`: lo stato di `?stato=` (senza, 404), i testi nella lingua
+// della persona e l'indirizzo del pulsante (la Dashboard per 404 e 403, se no la stessa pagina). Righe ER di uat-cornice.
+const testiDegliErrori: Record<string, Record<string, string>> = { it: erroriIt, en: erroriEn, es: erroriEs };
+
+function Errore() {
+    const stato = Number(scelti.get('stato') ?? '404');
+    const testi: Record<string, string> = testiDegliErrori[(scelti.get('lingua') ?? 'it').split('-')[0] ?? 'it'] ?? erroriIt;
+    const versoLaDashboard = stato === 403 || stato === 404;
+
+    return (
+        <PaginaDErrore
+            stato={stato}
+            testi={{ titolo: testi[`${stato}.title`] ?? '', testo: testi[`${stato}.text`] ?? '', azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'] ?? '' }}
+            indirizzo={versoLaDashboard ? 'https://app.zeiras.com/w/uat-marketing' : window.location.href}
+        />
+    );
+}
+
 // Il percorso viene dai dati del «server»: Inertia lo dà al layout mentre lo rende, prima che la pagina si monti. La prima voce
 // ha un indirizzo di questa origine: un clic semplice passa da `naviga`, con un modificatore resta del browser (#2722).
 Percorso.layout = (props: Props) => ({ crumbs: [{ label: props.cornice?.workspace.nome ?? '', href: indirizzoDi('lunga') }, { label: props.cartella ?? '' }] });
@@ -530,7 +553,7 @@ const ricerca = { nome: 'UAT Ricerca', slug: 'uat-ricerca' };
  */
 const entrata = sessioneFinta({ sessione: diUnAltra, backoffice: delBackofficeDiUnAltra }, ricerca, 'es');
 
-const pagine = { lunga: Lunga, corta: Corta, 'altro-workspace': AltroWorkspace, 'senza-dati': SenzaDati, percorso: Percorso, 'nessuna-attiva': NessunaAttiva, 'due-dati': DueDati };
+const pagine = { lunga: Lunga, corta: Corta, 'altro-workspace': AltroWorkspace, 'senza-dati': SenzaDati, percorso: Percorso, 'nessuna-attiva': NessunaAttiva, 'due-dati': DueDati, errore: Errore };
 type Nome = keyof typeof pagine;
 
 const propsDi: Record<Nome, Props> = {
@@ -540,6 +563,7 @@ const propsDi: Record<Nome, Props> = {
     'senza-dati': { cornice: null },
     percorso: { cornice: marketing, cartella: 'UAT Q4' },
     'nessuna-attiva': { cornice: marketing },
+    errore: { cornice: marketing },
     'due-dati': { cornice: null, subito: altraPersona ? { ...diUnAltra, workspace: marketing.workspace } : { lingua: marketing.lingua, persona: marketing.persona, workspace: marketing.workspace } },
 };
 

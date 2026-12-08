@@ -1,0 +1,16 @@
+{
+    "404.title": "Page not found",
+    "404.text": "The address is wrong, or what you were looking for has been deleted. Start again from the Dashboard.",
+    "403.title": "You don't have access to this page",
+    "403.text": "Your role in this workspace doesn't allow it. If you need it, ask the workspace administrator for access.",
+    "419.title": "This page has expired",
+    "419.text": "It was left open for a long time without being used. Try again: if you had typed something, you may need to type it again.",
+    "429.title": "Too many requests",
+    "429.text": "Too many requests arrived in a short time. Wait a minute and try again.",
+    "500.title": "Something went wrong",
+    "500.text": "The problem is on our side, not with what you did. Try again in a few minutes.",
+    "503.title": "Service unavailable",
+    "503.text": "We're doing maintenance, or a service isn't responding. Try again in a few minutes.",
+    "backToDashboard": "Back to the Dashboard",
+    "retry": "Try again"
+}

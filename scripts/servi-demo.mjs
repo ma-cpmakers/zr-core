@@ -14,7 +14,13 @@
  * c'è il precarico del file della sua lingua, o dell'inglese per una lingua che zr-core non ha (fino alla `v4.30.0`
  * anche quello dell'inglese accanto all'altra lingua), preso dal manifest della build con la stessa regola (in italiano
  * nessuno). Con `&precarico=0` la pagina ha la lingua e non i precarichi: è il modulo senza la riga.
+ *
+ * Dalla `v5.38.0` (voce #4716) `/errore/<stato>` è la pagina d'errore minima com'è resa in un modulo: la vista
+ * `resources/views/errori/pagina.blade.php` coi dati di `PaginaMinima::dati()` (il CSS di `resources/errori/pagina.css`, i due
+ * segni del design system, i testi di `resources/lingue/errori` nella lingua di `?lingua=`, l'italiano senza), e la CSP di tutti
+ * con l'hash di quel CSS in `style-src`, come la scrive `IntestazioniSicurezza` per la sola risposta della pagina minima.
  */
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
@@ -53,6 +59,37 @@ function nellaLingua(pagina, lingua, conIlPrecarico) {
     return pagina.replace(/<html lang="[^"]*">/, `<html lang="${lingua}">`).replace(/(\s*)<script type="module"/, `${precarichi.map((riga) => `$1${riga}`).join('')}$1<script type="module"`);
 }
 
+const STATI_DELLA_PAGINA_MINIMA = ['403', '404', '419', '429', '500', '503'];
+const VERSO_LA_DASHBOARD = ['403', '404'];
+const DASHBOARD = JSON.parse(readFileSync(join(radice, 'resources/registro/prodotti.json'), 'utf8')).prodotti.find((voce) => voce.id === 'home').indirizzo;
+const testoHtml = (testo) => testo.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+const segno = (file, classe) => readFileSync(join(radice, 'resources/zeiras/logos', file), 'utf8').trim().replace(/^<svg /, `<svg class="${classe}" `);
+
+/** La pagina d'errore minima di uno stato, come la rende la vista del pacchetto, e la CSP della sua risposta. */
+function paginaMinima(stato, lingua, indirizzo) {
+    const css = readFileSync(join(radice, 'resources/errori/pagina.css'), 'utf8');
+    const sua = ['it', 'en', 'es'].includes(lingua) ? lingua : 'it';
+    const testi = JSON.parse(readFileSync(join(radice, `resources/lingue/errori/${sua}.json`), 'utf8'));
+    const versoLaDashboard = VERSO_LA_DASHBOARD.includes(stato);
+    const dati = {
+        lingua: sua,
+        titolo: testi[`${stato}.title`],
+        testo: testi[`${stato}.text`],
+        azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'],
+        indirizzo: versoLaDashboard ? DASHBOARD : indirizzo,
+        css,
+        segnoChiaro: segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
+        segnoScuro: segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
+    };
+    const pagina = readFileSync(join(radice, 'resources/views/errori/pagina.blade.php'), 'utf8')
+        .replace(/^\{\{--[\s\S]*?--\}\}\n/, '')
+        .replace(/\{!! \$(\w+) !!\}/g, (_, nome) => dati[nome])
+        .replace(/\{\{ \$(\w+) \}\}/g, (_, nome) => testoHtml(dati[nome]));
+    const hash = `'sha256-${createHash('sha256').update(css).digest('base64')}'`;
+
+    return { pagina, csp: csp?.replace("; style-src 'self'", `; style-src 'self' ${hash}`) };
+}
+
 if (!existsSync(join(cartella, 'index.html'))) {
     console.error('manca dist/demo: prima `npm run demo`');
     process.exit(1);
@@ -68,6 +105,13 @@ createServer((richiesta, risposta) => {
         percorso = decodeURIComponent(percorso);
     } catch {
         risposta.writeHead(400).end();
+        return;
+    }
+    const errore = percorso.match(/^\/errore\/(\d{3})$/);
+    if (errore && STATI_DELLA_PAGINA_MINIMA.includes(errore[1])) {
+        const { pagina, csp: suaCsp } = paginaMinima(errore[1], domanda.get('lingua') ?? 'it', `http://${richiesta.headers.host}${richiesta.url}`);
+        risposta.writeHead(Number(errore[1]), { 'Content-Type': 'text/html; charset=UTF-8', ...(suaCsp ? { 'Content-Security-Policy': suaCsp } : {}) });
+        risposta.end(pagina);
         return;
     }
     let file = normalize(join(cartella, percorso));

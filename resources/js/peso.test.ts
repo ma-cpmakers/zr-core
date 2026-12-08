@@ -376,6 +376,8 @@ function pesiNelReadme(nome: string): number[] {
 /** Un'app che prende il layout della cornice (sprint 68 · T1): quella che, senza dati, chiede la barra minima. */
 let conIlLayout: Costruito;
 let soloCornice: Costruito;
+/** L'ingresso delle pagine d'errore con la cornice, `resources/js/errori` (voce 4716). */
+let ingressoDegliErrori: Costruito;
 let coiDatiDentro: Costruito;
 let coiSegniSenzaSideEffects: Costruito;
 let senzaSegniSenzaSideEffects: Costruito;
@@ -446,6 +448,7 @@ beforeAll(async () => {
     ingressoDiSempre = await ingresso('resources/js/index.ts');
     ingressoDelleFrasi = await ingresso('resources/js/frasi.ts');
     ingressoDellAspetto = await ingresso('resources/js/aspetto.tsx');
+    ingressoDegliErrori = await ingresso('resources/js/errori.tsx');
     dalBundle = await appCheImporta(DAL_BUNDLE);
     dalModulo = await appCheImporta(DAL_MODULO);
     // Sprint 71 · T1.1 (voce #2433): la cornice nell'ingresso e una pagina a richiesta con MentionField, preso dal suo modulo o
@@ -1119,6 +1122,34 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
         expect(ingressoDellAspetto.pezzi).toStrictEqual([]);
         expect(ingressoDellAspetto.js).toContain(DELL_ASPETTO);
         expect(gzip(ingressoDellAspetto.js)).toBeLessThanOrEqual(TETTO_DELL_ASPETTO);
+    });
+});
+
+// Voce #4716 (v5.38.0): la pagina d'errore con la cornice, `PaginaDErrore`, è un ingresso a parte, `resources/js/errori`, come
+// l'aspetto: i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto.
+// Il suo tetto, con gzip, è la misura più 20: 2.435 byte, quasi tutti dell'`Icon` del design system che l'`EmptyState` porta.
+const PER_GLI_ERRORI = ['PaginaDErrore', 'default'];
+/** Ciò che nel codice costruito c'è solo nel pezzo degli errori: l'icona dei due stati del guasto. */
+const DEGLI_ERRORI = '503: "alert"';
+const TETTO_DEGLI_ERRORI = 2_455;
+
+describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js/errori` (voce 4716)', () => {
+    it.each([
+        ['l\'ingresso per le app', () => ingressoPerLeApp],
+        ['l\'ingresso di sempre', () => ingressoDiSempre],
+        ['l\'app che prende solo la cornice', () => soloCornice],
+        ['l\'app dall\'ingresso di sempre', () => diSempre],
+    ])('%s non la esporta e non la porta, né nel JS d\'ingresso né in un pezzo a richiesta', (_nome, costruito) => {
+        expect(costruito().esporta).not.toContain('PaginaDErrore');
+        expect(costruito().js).not.toContain(DEGLI_ERRORI);
+        expect(costruito().aRichiesta.filter((testo) => testo.includes(DEGLI_ERRORI))).toStrictEqual([]);
+    });
+
+    it(`esporta la pagina e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DEGLI_ERRORI} byte`, () => {
+        expect([...ingressoDegliErrori.esporta].sort()).toStrictEqual(PER_GLI_ERRORI);
+        expect(ingressoDegliErrori.pezzi).toStrictEqual([]);
+        expect(ingressoDegliErrori.js).toContain(DEGLI_ERRORI);
+        expect(gzip(ingressoDegliErrori.js)).toBeLessThanOrEqual(TETTO_DEGLI_ERRORI);
     });
 });
 

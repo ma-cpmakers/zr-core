@@ -2193,6 +2193,8 @@ function comandiCheRigeneranoEConfrontano(): array
         'la favicon' => ['npm run favicon -- --controlla'],
         'i componenti del design system' => ['npm run componenti -- --controlla'],
         'le variabili dei token' => ['npm run token -- --controlla'],
+        // Voce #4716: il CSS in linea della pagina d'errore minima, col suo hash nella CSP di quella risposta.
+        'il CSS della pagina d\'errore minima' => ['npm run errori -- --controlla'],
     ];
 }
 
@@ -2265,6 +2267,15 @@ it('la CI rigenera in memoria le variabili dei token e le confronta col file, do
 
     expect(difettiDelPassoCheLancia('npm run token -- --controlla', $ci))->toBe([])
         ->and($package['scripts']['token'] ?? null)->toBe('node scripts/token-css.mjs');
+});
+
+it('la CI rigenera in memoria il CSS della pagina d\'errore minima e lo confronta col file, dopo npm ci; lo script è di questo repo (voce #4716)', function () {
+    $ci = (string) file_get_contents(__DIR__.'/../../.github/workflows/ci.yml');
+    $package = json_decode((string) file_get_contents(__DIR__.'/../../package.json'), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(difettiDelPassoCheLancia('npm run errori -- --controlla', $ci))->toBe([])
+        ->and($package['scripts']['errori'] ?? null)->toBe('node scripts/errori-css.mjs')
+        ->and((string) file_get_contents(__DIR__.'/../../resources/errori/pagina.css'))->toStartWith('/* Generato da scripts/errori-css.mjs');
 });
 
 // Sprint 16 · T2 (voce #1472). Il pacchetto porta la sua configurazione, `config/zr-core.php`: è lì che un modulo scrive le
@@ -5799,7 +5810,8 @@ it('«Salta al contenuto» non ha un foglio di stile suo e non ritocca il design
     // Voce #3536: dalla `v5.0.0` il tema di Tailwind 4 coi nomi dei token, che `npm run token` genera.
     // Voce #4088: dalla `v5.6.0` gli stili dei quattro componenti degli assistenti, divisi da bundle.css come quelli di MentionField.
     // Voce #4562: dalla `v5.34.0` quelli di otto componenti a pagina.
-    expect($css)->toBe(['resources/css/assistenza.css', 'resources/css/avanzamento.css', 'resources/css/bundle.css', 'resources/css/cliente.css', 'resources/css/font.css', 'resources/css/movimento.css', 'resources/css/rimedi.css', 'resources/css/zeiras-tailwind.css', 'resources/css/zeiras-token.css', 'resources/css/zeiras.css', 'resources/css/zeiras/AddressField.css', 'resources/css/zeiras/AgendaGrid.css', 'resources/css/zeiras/AppointmentItem.css', 'resources/css/zeiras/AssistantAvatar.css', 'resources/css/zeiras/AssistantNav.css', 'resources/css/zeiras/AssistantPanel.css', 'resources/css/zeiras/AssistantSession.css', 'resources/css/zeiras/Calendar.css', 'resources/css/zeiras/ColorPicker.css', 'resources/css/zeiras/DateField.css', 'resources/css/zeiras/InlineEdit.css', 'resources/css/zeiras/MentionField.css', 'resources/css/zeiras/ReorderList.css', 'resources/css/zeiras/RichTextField.css', 'resources/zeiras/bundle.css'])
+    // Voce #4716: dalla `v5.38.0` il CSS della pagina d'errore minima, generato dai token, che la pagina porta in linea.
+    expect($css)->toBe(['resources/css/assistenza.css', 'resources/css/avanzamento.css', 'resources/css/bundle.css', 'resources/css/cliente.css', 'resources/css/font.css', 'resources/css/movimento.css', 'resources/css/rimedi.css', 'resources/css/zeiras-tailwind.css', 'resources/css/zeiras-token.css', 'resources/css/zeiras.css', 'resources/css/zeiras/AddressField.css', 'resources/css/zeiras/AgendaGrid.css', 'resources/css/zeiras/AppointmentItem.css', 'resources/css/zeiras/AssistantAvatar.css', 'resources/css/zeiras/AssistantNav.css', 'resources/css/zeiras/AssistantPanel.css', 'resources/css/zeiras/AssistantSession.css', 'resources/css/zeiras/Calendar.css', 'resources/css/zeiras/ColorPicker.css', 'resources/css/zeiras/DateField.css', 'resources/css/zeiras/InlineEdit.css', 'resources/css/zeiras/MentionField.css', 'resources/css/zeiras/ReorderList.css', 'resources/css/zeiras/RichTextField.css', 'resources/errori/pagina.css', 'resources/zeiras/bundle.css'])
         ->and(substr_count((string) file_get_contents(__DIR__.'/../../resources/zeiras/bundle.css'), '.zr-visually-hidden {'))->toBe(1)
         ->and(file_exists(__DIR__.'/../../resources/js/salto.tsx'))->toBe(false)
         ->and(str_contains($cornice, 'SaltaAlContenuto'))->toBe(false)

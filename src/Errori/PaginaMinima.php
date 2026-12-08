@@ -1,0 +1,197 @@
+<?php
+
+namespace Zeiras\Core\Errori;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Throwable;
+use Zeiras\Auth\Sessione;
+use Zeiras\Core\Registro;
+
+/**
+ * La pagina d'errore minima di Zeiras (voce #4716, dalla `v5.38.0`): la vista `zr-core::errori.pagina` coi suoi dati. È la
+ * pagina di chi non ha la sessione, del modulo in manutenzione e del backoffice che non risponde: non chiama il backoffice, non
+ * ha JavaScript e non chiede file. Il testo è quello di `resources/lingue/errori/`, nella lingua della sessione se c'è, se no in
+ * quella che il browser preferisce fra quelle di Zeiras, se no in italiano. Il pulsante: «Torna alla Dashboard» per 404 e 403,
+ * alla Dashboard di zr-home del registro (`/w/<slug>` del workspace della sessione, la radice senza); «Riprova» per gli altri
+ * stati, alla stessa pagina se la richiesta era un GET, se no alla pagina di prima se è della stessa origine, se no alla
+ * Dashboard.
+ *
+ * @internal La usa il pacchetto quando risponde a un errore: non è per chi installa il pacchetto.
+ */
+final class PaginaMinima
+{
+    /** Gli stati che hanno una pagina di Zeiras. */
+    public const STATI = [403, 404, 419, 429, 500, 503];
+
+    /** Gli stati il cui pulsante porta alla Dashboard: riprovare non serve. */
+    private const VERSO_LA_DASHBOARD = [403, 404];
+
+    /** La lingua quando né la sessione né il browser ne dicono una di Zeiras. */
+    private const LINGUA_DI_RIPIEGO = 'it';
+
+    private const CARTELLA = __DIR__.'/../../resources';
+
+    /** @var array<string, array<string, string>> i testi già letti, per lingua */
+    private static array $testi = [];
+
+    private static ?string $css = null;
+
+    /** La risposta della pagina minima per quello stato, nella lingua della richiesta. */
+    public static function risposta(int $stato, Request $richiesta): Response
+    {
+        return new Response(view()->file(self::CARTELLA.'/views/errori/pagina.blade.php', self::dati($stato, $richiesta))->render(), $stato, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    /**
+     * I dati della vista: lingua, titolo, frase, testo e indirizzo del pulsante, il CSS e i due segni.
+     *
+     * @return array{lingua: string, titolo: string, testo: string, azione: string, indirizzo: string, css: string, segnoChiaro: string, segnoScuro: string}
+     */
+    public static function dati(int $stato, Request $richiesta): array
+    {
+        $stato = in_array($stato, self::STATI, true) ? $stato : 500;
+        $lingua = self::lingua($richiesta);
+        $testi = self::testi($lingua);
+        $dashboard = self::dashboard();
+        $versoLaDashboard = in_array($stato, self::VERSO_LA_DASHBOARD, true);
+
+        return [
+            'lingua' => $lingua,
+            'titolo' => $testi[$stato.'.title'],
+            'testo' => $testi[$stato.'.text'],
+            'azione' => $testi[$versoLaDashboard ? 'backToDashboard' : 'retry'],
+            'indirizzo' => $versoLaDashboard ? $dashboard : self::riprova($richiesta, $dashboard),
+            'css' => self::css(),
+            'segnoChiaro' => self::segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
+            'segnoScuro' => self::segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
+        ];
+    }
+
+    /** Il CSS della pagina, com'è nel file e nello `<style>`. */
+    public static function css(): string
+    {
+        return self::$css ??= (string) file_get_contents(self::CARTELLA.'/errori/pagina.css');
+    }
+
+    /** L'hash del CSS della pagina per `style-src` della sua CSP: `'sha256-…'`, calcolato dal file. */
+    public static function hash(): string
+    {
+        return "'sha256-".base64_encode(hash('sha256', self::css(), true))."'";
+    }
+
+    /**
+     * Le lingue che hanno i testi delle pagine d'errore, quella di ripiego per prima.
+     *
+     * @return list<string>
+     */
+    public static function lingue(): array
+    {
+        $lingue = array_map(fn (string $percorso) => basename($percorso, '.json'), glob(self::CARTELLA.'/lingue/errori/*.json') ?: []);
+
+        return array_values(array_unique([self::LINGUA_DI_RIPIEGO, ...$lingue]));
+    }
+
+    /** La lingua della pagina: quella della sessione se è di Zeiras, se no la preferita del browser fra quelle, se no l'italiano. */
+    public static function lingua(Request $richiesta): string
+    {
+        $lingue = self::lingue();
+
+        try {
+            $dellaSessione = Sessione::utente()['lingua'] ?? null;
+        } catch (Throwable) {
+            // Una pagina d'errore non diventa un altro errore: senza una sessione leggibile vale il browser.
+            $dellaSessione = null;
+        }
+
+        if (is_string($dellaSessione)) {
+            $primaria = strtolower(strtok(str_replace('_', '-', $dellaSessione), '-') ?: '');
+            if (in_array($primaria, $lingue, true)) {
+                return $primaria;
+            }
+        }
+
+        $preferita = $richiesta->getPreferredLanguage($lingue);
+
+        return is_string($preferita) && in_array($preferita, $lingue, true) ? $preferita : self::LINGUA_DI_RIPIEGO;
+    }
+
+    /**
+     * I testi delle pagine d'errore in quella lingua.
+     *
+     * @return array<string, string>
+     */
+    private static function testi(string $lingua): array
+    {
+        /** @var array<string, string> $testi */
+        $testi = self::$testi[$lingua] ??= json_decode((string) file_get_contents(self::CARTELLA.'/lingue/errori/'.$lingua.'.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        return $testi;
+    }
+
+    /** La Dashboard di zr-home: nel workspace della sessione se c'è, se no la radice di zr-home. */
+    private static function dashboard(): string
+    {
+        $home = '/';
+        foreach (Registro::voci() as $voce) {
+            if ($voce['id'] === 'home' && is_string($voce['indirizzo'])) {
+                $home = $voce['indirizzo'];
+            }
+        }
+
+        try {
+            $slug = Sessione::workspace()['slug'] ?? null;
+        } catch (Throwable) {
+            $slug = null;
+        }
+
+        return is_string($slug) && $slug !== '' ? rtrim($home, '/').'/w/'.rawurlencode($slug) : $home;
+    }
+
+    /**
+     * La pagina della richiesta, relativa e con una barra sola davanti: `//altro.example/x` sarebbe un'altra origine, e anche
+     * `/\altro.example/x`, che il browser legge come `//` (R21).
+     */
+    public static function stessaPagina(Request $richiesta): string
+    {
+        // Tab e a capo il browser li toglie dall'indirizzo prima di leggerlo: `/<tab>/altro.example` sarebbe `//altro.example`.
+        return '/'.ltrim(str_replace(["\t", "\n", "\r"], '', $richiesta->getRequestUri()), '/\\');
+    }
+
+    /** Dove porta «Riprova»: la stessa pagina per un GET, la pagina di prima della stessa origine, la Dashboard. */
+    private static function riprova(Request $richiesta, string $dashboard): string
+    {
+        if ($richiesta->isMethod('GET') || $richiesta->isMethod('HEAD')) {
+            // Relativo: l'host della richiesta può non essere ancora passato da HostFidati (il 503 della manutenzione viene prima).
+            return self::stessaPagina($richiesta);
+        }
+
+        $prima = $richiesta->headers->get('referer');
+        if (is_string($prima) && self::origine($prima) === $richiesta->getSchemeAndHttpHost()) {
+            return $prima;
+        }
+
+        return $dashboard;
+    }
+
+    /** L'origine di un indirizzo assoluto (`https://host[:porta]`), null se non ne ha una. */
+    private static function origine(string $indirizzo): ?string
+    {
+        $parti = parse_url($indirizzo);
+        if (! is_array($parti) || ! isset($parti['scheme'], $parti['host']) || ! in_array(strtolower($parti['scheme']), ['http', 'https'], true)) {
+            return null;
+        }
+        $schema = strtolower($parti['scheme']);
+        $porta = isset($parti['port']) && $parti['port'] !== ($schema === 'https' ? 443 : 80) ? ':'.$parti['port'] : '';
+
+        return $schema.'://'.strtolower($parti['host']).$porta;
+    }
+
+    /** Un segno di Zeiras del design system, in linea, con la classe che lo mostra nel suo tema. */
+    private static function segno(string $file, string $classe): string
+    {
+        $svg = trim((string) file_get_contents(self::CARTELLA.'/zeiras/logos/'.$file));
+
+        return preg_replace('/^<svg /', '<svg class="'.$classe.'" ', $svg, 1) ?? $svg;
+    }
+}

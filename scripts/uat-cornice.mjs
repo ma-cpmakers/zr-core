@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --errori | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -93,6 +93,9 @@ const colRipiego = argomenti.includes('--ripiego') && argomenti.splice(argomenti
 // --pubblica (dalla v5.16.0, #4225): la pagina è quella dell'aspetto pubblico, senza la cornice: girano le righe PB (axe compreso),
 // la CSP ed E.1. Prima del tag zr-core la lancia su `pubblica.html` in chiaro e in scuro, coi colori del workspace nell'indirizzo.
 const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomenti.indexOf('--pubblica'), 1).length > 0;
+// --errori (dalla v5.38.0, voce #4716): solo le righe ER, le pagine d'errore minima e con la cornice; <indirizzo> è l'origine di
+// `servi-demo` (della pagina conta solo l'origine). Prima del tag zr-core la lancia lì.
+const colErrori = argomenti.includes('--errori') && argomenti.splice(argomenti.indexOf('--errori'), 1).length > 0;
 // --accessibilita (#3862): solo le righe AC, la cornice a 320 px col testo al 200% coi pannelli aperti, a 1280 px col testo al
 // 200%, e il contrasto non testuale dei campi e dell'anello di fuoco. Si lancia su `layout.html`, `staff.html` e `cliente.html`
 // (con `--cliente`), in italiano, spagnolo e inglese; un ❌ già chiesto al design system porta il numero della richiesta.
@@ -1765,6 +1768,125 @@ async function paginaPubblica(page, apri) {
 }
 
 /**
+ * ER (dalla v5.38.0, voce #4716): le pagine d'errore di Zeiras, su <indirizzo> che è l'origine delle pagine di prova servite da
+ * `servi-demo`: la minima (`/errore/<stato>?lingua=<l>`, senza sessione: la vista del pacchetto con l'hash del suo stile nella CSP)
+ * e quella con la cornice (`layout.html?pagina=errore&stato=<n>&lingua=<l>`, `PaginaDErrore` nel layout; `&theme=dark` in scuro).
+ * Per i sei stati, in chiaro e in scuro, a 390 e a 1280 px, in italiano, inglese e spagnolo: ER.1 lo stato della risposta (la
+ * minima) e il titolo e il pulsante nella lingua chiesta; ER.2 nessuna violazione della CSP; ER.3 axe senza violazioni (la pagina
+ * intera, anche il contenuto); ER.4 titolo, testo e pulsante a 4,5:1 sul loro sfondo; ER.5 l'anello del fuoco del pulsante, preso
+ * col Tab, si vede (contorno o ombra) a 3:1 sullo sfondo; ER.6 niente scorrimento di lato. Una riga per pagina, lingua e controllo,
+ * coi casi che non tornano. La console di Chromium dà «Failed to load resource … status of 404» per il documento stesso della
+ * minima: non è un errore della pagina, e E.1 non lo conta.
+ */
+const STATI_D_ERRORE = [403, 404, 419, 429, 500, 503];
+const documentiDErrore = [];
+async function pagineDErrore(page) {
+    const origine = new URL(indirizzo).origin;
+    const lingue = Object.fromEntries(['it', 'en', 'es'].map((l) => [l, JSON.parse(readFileSync(new URL(`../resources/lingue/errori/${l}.json`, import.meta.url), 'utf8'))]));
+    await page.addInitScript(() => {
+        window.__uatViolazioni = [];
+        document.addEventListener('securitypolicyviolation', (evento) => window.__uatViolazioni.push(`${evento.violatedDirective} ${evento.blockedURI}`));
+    });
+    page.on('console', (m) => m.type() === 'error' && /status of \d{3}/.test(m.text()) && /\/errore\/\d{3}/.test(m.location().url) && documentiDErrore.push(m.text()));
+    const esiti = new Map();
+    const annota = (tipo, lingua, id, buono, caso, prova) => {
+        const chiave = `${tipo}|${lingua}|${id}`;
+        const esito = esiti.get(chiave) ?? { casi: 0, falliti: [] };
+        esito.casi += 1;
+        if (!buono) esito.falliti.push(`${caso}: ${prova}`);
+        esiti.set(chiave, esito);
+    };
+    for (const lingua of ['it', 'en', 'es']) {
+        for (const tipo of ['minima', 'cornice']) {
+            for (const tema of ['light', 'dark']) {
+                await page.emulateMedia({ colorScheme: tema });
+                for (const [larghezza, altezza] of [[390, 844], [1280, 800]]) {
+                    await page.setViewportSize({ width: larghezza, height: altezza });
+                    for (const stato of STATI_D_ERRORE) {
+                        const dove = tipo === 'minima'
+                            ? `${origine}/errore/${stato}?lingua=${lingua}`
+                            : `${origine}/layout.html?pagina=errore&stato=${stato}&lingua=${lingua}${tema === 'dark' ? '&theme=dark' : ''}`;
+                        const caso = `${stato} ${tema} ${larghezza}`;
+                        const risposta = await page.goto(dove, { waitUntil: 'networkidle' });
+                        const titolo = tipo === 'minima' ? '.zr-errore-titolo' : 'main h1';
+                        const pulsante = tipo === 'minima' ? '.zr-errore-azione' : 'main .zr-btn-primary';
+                        await page.waitForSelector(pulsante, { timeout: 15000 });
+                        await pausa(200);
+                        const testi = lingue[lingua];
+                        const visti = await page.evaluate(([t, p]) => ({ titolo: document.querySelector(t)?.textContent?.trim(), azione: document.querySelector(p)?.textContent?.trim(), lang: document.documentElement.lang }), [titolo, pulsante]);
+                        const attesa = testi[[403, 404].includes(stato) ? 'backToDashboard' : 'retry'];
+                        const codice = risposta?.status();
+                        annota(tipo, lingua, 'ER.1', visti.titolo === testi[`${stato}.title`] && visti.azione === attesa && (tipo !== 'minima' || (codice === stato && visti.lang === lingua)), caso, `${codice} «${visti.titolo}» «${visti.azione}» lang=${visti.lang}`);
+                        // Il fuoco sul pulsante col Tab, perché l'anello è quello di :focus-visible.
+                        for (let volta = 0; volta < 40; volta += 1) {
+                            await page.keyboard.press('Tab');
+                            if (await page.evaluate((p) => document.activeElement === document.querySelector(p), pulsante)) break;
+                        }
+                        const misura = await page.evaluate(([t, p]) => {
+                            const rgba = (testo) => {
+                                const numeri = (testo.match(/[\d.]+/g) ?? []).map(Number);
+                                return numeri.length >= 3 ? [...numeri.slice(0, 3), numeri.length > 3 ? numeri[3] : 1] : null;
+                            };
+                            const sfondoDi = (elemento) => {
+                                for (let e = elemento; e; e = e.parentElement) {
+                                    const c = rgba(getComputedStyle(e).backgroundColor);
+                                    if (c && c[3] > 0) return c;
+                                }
+                                return matchMedia('(prefers-color-scheme: dark)').matches && getComputedStyle(document.documentElement).colorScheme.includes('dark') ? [0, 0, 0, 1] : [255, 255, 255, 1];
+                            };
+                            const luce = (colore) => {
+                                const [r, g, b] = colore.slice(0, 3).map((canale) => {
+                                    const c = canale / 255;
+                                    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                                });
+                                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                            };
+                            const rapporto = (a, b) => {
+                                if (!a || !b) return 0;
+                                const [x, y] = [luce(a), luce(b)].sort((m, n) => m - n);
+                                return Math.round(((y + 0.05) / (x + 0.05)) * 100) / 100;
+                            };
+                            const h1 = document.querySelector(t);
+                            const frase = h1?.parentElement?.querySelector('p') ?? null;
+                            const azione = document.querySelector(p);
+                            const fondoAzione = sfondoDi(azione.parentElement);
+                            const stile = getComputedStyle(azione);
+                            const ombra = stile.boxShadow !== 'none' ? rgba(stile.boxShadow) : null;
+                            const contorno = stile.outlineStyle !== 'none' && parseFloat(stile.outlineWidth) > 0 ? rgba(stile.outlineColor) : null;
+                            return {
+                                fuoco: document.activeElement === azione,
+                                titolo: rapporto(rgba(getComputedStyle(h1).color), sfondoDi(h1)),
+                                testo: frase ? rapporto(rgba(getComputedStyle(frase).color), sfondoDi(frase)) : 0,
+                                pulsante: rapporto(rgba(stile.color), sfondoDi(azione)),
+                                anello: Math.max(contorno ? rapporto(contorno, fondoAzione) : 0, ombra ? rapporto(ombra, fondoAzione) : 0),
+                                comeAnello: contorno ? `contorno ${stile.outlineWidth} ${stile.outlineColor}` : (ombra ? `ombra ${stile.boxShadow}` : 'nessuno'),
+                                violazioni: window.__uatViolazioni ?? [],
+                                largo: document.documentElement.scrollWidth,
+                            };
+                        }, [titolo, pulsante]);
+                        annota(tipo, lingua, 'ER.2', misura.violazioni.length === 0 && (tipo !== 'minima' || !!risposta?.headers()['content-security-policy']), caso, misura.violazioni.join(' | ') || 'risposta senza CSP');
+                        const { cornice, pagina: delContenuto } = await violazioni(page);
+                        const tutte = [...cornice, ...delContenuto];
+                        annota(tipo, lingua, 'ER.3', tutte.length === 0, caso, tutte.join(', '));
+                        annota(tipo, lingua, 'ER.4', misura.titolo >= 4.5 && misura.testo >= 4.5 && misura.pulsante >= 4.5, caso, `titolo ${misura.titolo}:1, testo ${misura.testo}:1, pulsante ${misura.pulsante}:1`);
+                        annota(tipo, lingua, 'ER.5', misura.fuoco && misura.anello >= 3, caso, `fuoco ${misura.fuoco}, ${misura.comeAnello}, ${misura.anello}:1`);
+                        annota(tipo, lingua, 'ER.6', misura.largo <= larghezza, caso, `scrollWidth ${misura.largo}`);
+                        if (lingua === 'it' || stato === 404) {
+                            await page.screenshot({ path: join(cartella, `errore-${tipo}-${stato}-${lingua}-${tema}-${larghezza}.png`), fullPage: true });
+                        }
+                    }
+                }
+            }
+        }
+    }
+    const nomi = { 'ER.1': 'lo stato della risposta, il titolo e il pulsante nella lingua chiesta', 'ER.2': 'nessuna violazione della CSP', 'ER.3': 'axe senza violazioni', 'ER.4': 'titolo, testo e pulsante a 4,5:1', 'ER.5': "l'anello del fuoco del pulsante si vede a 3:1", 'ER.6': 'niente scorrimento di lato' };
+    for (const [chiave, { casi, falliti }] of esiti) {
+        const [tipo, lingua, id] = chiave.split('|');
+        scrivi(falliti.length ? '❌' : '✅', id, `pagina d'errore ${tipo}, ${lingua}: ${nomi[id]}`, falliti.length ? falliti.slice(0, 4).join(' · ') : `${casi} casi (sei stati, chiaro e scuro, 390 e 1280 px)`);
+    }
+}
+
+/**
  * SC (dalla voce 4258, richiesta 344): nessuna fila scorre di lato, sulla pagina di prova `schede.html`. SC.1 a 320, 390 e 720 px
  * nessun elemento delle file scorre, la pagina non è più larga della finestra e nessun comando esce dal suo riquadro; SC.2 a 320 e
  * 390 px le schede che non entrano sono un pulsante con la scelta e il contatore, due schede corte restano schede, a 720 e a
@@ -2214,6 +2336,14 @@ async function uat(page, apri) {
         await paginaPubblica(page, apri);
         cspSenzaBlocchi(csp.politica, csp.blocchi);
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colErrori) {
+        await pagineDErrore(page);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        // Il «Failed to load resource … status of 404» del documento della minima non è un errore della pagina (lo dice ER.1).
+        const veri = errori.filter((testo) => !(documentiDErrore.includes(testo)));
+        scrivi(veri.length ? '❌' : '✅', 'E.1', 'nessun errore in console', veri.slice(0, 5).join(' | '));
         return;
     }
     if (colAlTocco) {

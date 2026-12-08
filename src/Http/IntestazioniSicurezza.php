@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+use Zeiras\Core\Errori\PaginaMinima;
 
 /**
  * Le intestazioni di sicurezza dei frontend di Zeiras, su ogni risposta che passa dai middleware di Laravel: solo HTTPS per un
@@ -53,6 +54,9 @@ final class IntestazioniSicurezza
     /** L'attributo della richiesta su cui una pagina scrive il nome del suo insieme di sorgenti (perLaPagina). */
     private const PAGINA = 'zr-core.csp-pagina';
 
+    /** L'attributo della richiesta con cui la pagina d'errore minima chiede l'hash del suo stile (perLaPaginaMinima, dalla v5.38.0). */
+    private const PAGINA_MINIMA = 'zr-core.csp-pagina-minima';
+
     /**
      * La politica più stretta, che esce al posto di una CSP della risposta che non si può mandare: il browser non carica e non
      * esegue niente, non manda moduli, non lascia incorniciare la pagina, e `sandbox` senza permessi toglie il resto. Che cosa
@@ -85,6 +89,7 @@ final class IntestazioniSicurezza
 
         try {
             [$csp, $scartate] = self::dellaRisposta();
+            $csp = self::conLoStileDellaPaginaMinima($csp, $risposta);
         } catch (Throwable $errore) {
             // Dell'errore solo il nome della classe: il suo messaggio può portare qualunque cosa.
             [$csp, $scartate] = [self::CSP, ['la CSP non si è composta ('.get_debug_type($errore).'): esce quella di tutti']];
@@ -193,6 +198,32 @@ final class IntestazioniSicurezza
     public static function perLaPagina(string $nome): void
     {
         request()->attributes->set(self::PAGINA, $nome);
+    }
+
+    /**
+     * La risposta a questa richiesta è la pagina d'errore minima (voce 4716, dalla v5.38.0): la sua CSP ammette in `style-src`
+     * l'hash del suo `<style>` in linea, e nient'altro. Lo chiama il pacchetto, non il modulo.
+     *
+     * @internal
+     */
+    public static function perLaPaginaMinima(): void
+    {
+        request()->attributes->set(self::PAGINA_MINIMA, true);
+    }
+
+    /**
+     * L'hash dello stile della pagina minima in `style-src`, dopo `'self'`: solo se la richiesta lo ha chiesto (perLaPaginaMinima)
+     * e la risposta porta proprio quel `<style>`. Una risposta che il modulo ha messo al posto della pagina minima (un `respond`
+     * dopo il renderable) non lo riceve.
+     */
+    private static function conLoStileDellaPaginaMinima(string $csp, Response $risposta): string
+    {
+        if (request()->attributes->get(self::PAGINA_MINIMA) !== true
+            || ! str_contains((string) $risposta->getContent(), '<style>'.PaginaMinima::css().'</style>')) {
+            return $csp;
+        }
+
+        return str_replace("; style-src 'self'", "; style-src 'self' ".PaginaMinima::hash(), $csp);
     }
 
     /**

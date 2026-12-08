@@ -1,0 +1,42 @@
+// Le pagine d'errore (voce #4716, v5.38.0): i testi stanno in resources/lingue/errori, un file per lingua. Ogni lingua li ha tutti,
+// come le frasi delle notifiche: la pagina minima li legge in PHP e `PaginaDErrore` li riceve già nella lingua, senza ripiego.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const lingue = join(__dirname, '../lingue');
+const leggi = (file: string): Record<string, unknown> => JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+const codici = (cartella: string) => readdirSync(cartella).filter((nome) => nome.endsWith('.json')).map((nome) => nome.slice(0, -5)).sort();
+
+const STATI = ['404', '403', '419', '429', '500', '503'];
+const CHIAVI = [...STATI.flatMap((stato) => [`${stato}.title`, `${stato}.text`]), 'backToDashboard', 'retry'].sort();
+
+describe('i testi delle pagine d\'errore (voce 4716)', () => {
+    it('ci sono nelle stesse lingue della cornice, e almeno in italiano, inglese e spagnolo', () => {
+        expect(codici(join(lingue, 'errori'))).toStrictEqual(codici(lingue));
+        expect(codici(join(lingue, 'errori'))).toEqual(expect.arrayContaining(['it', 'en', 'es']));
+    });
+
+    it.each(codici(join(lingue, 'errori')))('%s ha un titolo e una frase per ognuno dei sei stati e i due pulsanti, non vuoti, e niente altro', (codice) => {
+        const testi = leggi(join(lingue, 'errori', `${codice}.json`));
+
+        expect(Object.keys(testi).sort()).toStrictEqual(CHIAVI);
+        expect(Object.values(testi).filter((testo) => typeof testo !== 'string' || testo.trim() === '')).toStrictEqual([]);
+    });
+
+    it.each(codici(join(lingue, 'errori')))('%s: «Riprova» ha le stesse parole del `retry` della cornice, e il titolo di uno stato non è quello di un altro', (codice) => {
+        const testi = leggi(join(lingue, 'errori', `${codice}.json`));
+
+        expect(testi.retry).toBe(leggi(join(lingue, `${codice}.json`)).retry);
+        expect(new Set(STATI.map((stato) => testi[`${stato}.title`])).size).toBe(STATI.length);
+    });
+
+    it('in italiano i testi sono quelli approvati da zr-pm-70 (Decisione 33521): il 503 è «Servizio non disponibile»', () => {
+        const testi = leggi(join(lingue, 'errori', 'it.json'));
+
+        expect(STATI.map((stato) => testi[`${stato}.title`])).toStrictEqual([
+            'Pagina non trovata', 'Non hai accesso a questa pagina', 'La pagina è scaduta', 'Troppe richieste', 'Qualcosa non ha funzionato', 'Servizio non disponibile',
+        ]);
+        expect([testi.backToDashboard, testi.retry]).toStrictEqual(['Torna alla Dashboard', 'Riprova']);
+    });
+});
