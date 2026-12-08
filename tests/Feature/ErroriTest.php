@@ -452,6 +452,26 @@ it('a un indirizzo che non c\'è, senza il cookie della sessione, il ripiego non
     'un cookie della sessione che non si decifra' => ['GET', 'non-cifrato'],
 ]);
 
+it('un cookie della sessione che non è un id di sessione non apre una sessione, anche fuori dalla cifratura (#4970, R2)', function (string $valore) {
+    Http::fake();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    EncryptCookies::except(config('session.cookie'));
+    try {
+        $risposta = $this->withUnencryptedCookies([config('session.cookie') => $valore])->get('/indirizzo/che-non-c-e');
+    } finally {
+        EncryptCookies::flushState();
+    }
+
+    $risposta->assertNotFound()->assertCookieMissing(config('session.cookie'));
+    expect(app('session')->driver()->isStarted())->toBeFalse()
+        ->and(sessioniNelloStore())->toBe([]);
+})->with([
+    'corto' => ['abc'],
+    'quaranta caratteri non alfanumerici' => [str_repeat('a', 39).'-'],
+    'quarantuno' => [str_repeat('a', 41)],
+]);
+
 it('con il cookie della sessione il ripiego la riprende come il gruppo web: la risposta rimanda il cookie (#4970)', function () {
     Http::fake();
     senzaVisteDelModulo();

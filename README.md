@@ -3623,7 +3623,8 @@ resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
   `config/zr-core.php` del modulo. Dalla `v5.71.0` (#4970) la rotta di ripiego riprende la sessione solo se la richiesta porta
   il cookie della sessione: a chi non l'ha (chi non è mai entrato, o un programma che prova indirizzi) la pagina minima del 404
   arriva senza aprire una sessione, quindi senza cookie nella risposta e senza niente scritto nello store. Al posto di
-  `StartSession`, nello stesso punto del gruppo `web`, c'è `Zeiras\Core\Http\SessioneSoloSeCEra`.
+  `StartSession`, nello stesso punto del gruppo `web`, c'è `Zeiras\Core\Http\SessioneSoloSeCEra`, che prende il posto anche di una
+  sottoclasse di `StartSession` messa dal modulo nel gruppo `web`, e riconosce solo un id di sessione (40 lettere e cifre).
 - **Le prove in un browser.** Prima del tag zr-core lancia `scripts/uat-cornice.mjs --errori` sull'origine di `servi-demo`
   (righe ER): la pagina minima (`/errore/<stato>?lingua=<l>`, con la CSP di tutti più l'hash) e quella con la cornice
   (`layout.html?pagina=errore&stato=<n>&lingua=<l>`), per i sei stati, in chiaro e in scuro, a 390 e 1280 px, in italiano,
