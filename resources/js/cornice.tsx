@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { AccountAction, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
-import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, useLinguaPronta, type TestiDellaCornice } from './lingue';
+import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, registro, type IdDiProdotto } from './registro';
 import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicerca, mostra, ricerca as laRicerca, segno, type NotificaDellaCornice, type RisultatoDellaRicerca } from './servizi';
 import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
-import { AppShell, Button } from './zeiras/componenti';
+import { AppShell, Button, LabelsProvider } from './zeiras/componenti';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
 // chiede. `caricaFrasi` chiede prima il pezzo e poi, a lui, le frasi di una lingua; `frasiPronte` le dà se pezzo e frasi sono
@@ -1044,7 +1044,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 // Nello stato ridotto la zona viva delle notifiche si svuota: ciò che aveva detto del numero non resta lì (sprint 25 · T5.8).
                 notificationsNotice: ridotta ? '' : undefined,
                 flush: sopraLaPagina ? undefined : pagina.flush,
-                children: <>{sopraLaPagina}{pagina.children}</>,
+                // La pagina ha i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`): sempre lo stesso
+                // elemento, con i testi o senza, perché la pagina non si rimonti quando la lingua arriva.
+                children: <>{sopraLaPagina}<LabelsProvider texts={testiDellaTabella(lingua)}>{pagina.children}</LabelsProvider></>,
             })}
             nav={voci}
             email={persona.email}

@@ -20,6 +20,42 @@ use Illuminate\Support\Facades\File;
 // `acceptanceTitle`, `acceptanceText` e `acceptanceAction` per l'avviso sopra la pagina, `acceptanceOff` per campanella e ricerca
 // spente —, e nessuno nomina un documento né una versione: quali mancano lo sa la pagina dell'accettazione, non la cornice.
 
+/** @return list<string> le chiavi di `DataTableLabels` in index.d.ts */
+function chiaviDiDataTableLabels(): array
+{
+    // Come `AppShellLabels`: l'interfaccia sta su una riga, e i commenti hanno «{n}» dentro.
+    preg_match('/^export interface DataTableLabels \{(.*)\}\s*$/m', File::get(__DIR__.'/../../resources/zeiras/index.d.ts'), $trovato);
+    preg_match_all('/(\w+)\?: string/', $trovato[1] ?? '', $chiavi);
+
+    return $chiavi[1];
+}
+
+/**
+ * Dalla `v5.41.0` (richiesta 398, voce 4735) i testi della DataTable stanno nelle lingue che non sono l'italiano, sotto
+ * «DataTable»: un oggetto con le chiavi di `DataTableLabels`, nessuna vuota. L'italiano li ha dal design system.
+ *
+ * @return list<string>
+ */
+function problemiDellaTabella(string $codice, mixed $tabella): array
+{
+    if (! is_array($tabella)) {
+        return ["$codice: «DataTable» non ha i testi della DataTable"];
+    }
+    $problemi = [];
+    foreach (array_diff(chiaviDiDataTableLabels(), array_keys($tabella)) as $chiave) {
+        $problemi[] = "$codice: manca «DataTable.{$chiave}»";
+    }
+    foreach ($tabella as $chiave => $testo) {
+        if (! in_array($chiave, chiaviDiDataTableLabels(), true)) {
+            $problemi[] = "$codice: «DataTable.{$chiave}» non è un testo della DataTable";
+        } elseif (! is_string($testo) || trim($testo) === '') {
+            $problemi[] = "$codice: «DataTable.{$chiave}» è vuoto";
+        }
+    }
+
+    return $problemi;
+}
+
 /** @return list<string> le chiavi di `AppShellLabels` in index.d.ts, nel loro ordine */
 function chiaviDiAppShellLabels(): array
 {
@@ -91,6 +127,29 @@ function lingueDellaCornice(): array
     }
 
     return $lingue;
+}
+
+/**
+ * I testi di una lingua su un livello solo: dalla `v5.41.0` (richiesta 398) i file di inglese e spagnolo portano i testi della
+ * `DataTable` in un gruppo, `DataTable`, e le guardie che leggono ogni testo li vedono come `DataTable.<chiave>`.
+ *
+ * @param  array<string, mixed>  $testi
+ * @return array<string, string>
+ */
+function testiPiatti(array $testi): array
+{
+    $piatti = [];
+    foreach ($testi as $chiave => $testo) {
+        if (is_array($testo)) {
+            foreach ($testo as $sotto => $valore) {
+                $piatti["{$chiave}.{$sotto}"] = (string) $valore;
+            }
+        } else {
+            $piatti[$chiave] = (string) $testo;
+        }
+    }
+
+    return $piatti;
 }
 
 /**
@@ -1010,6 +1069,12 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
     // Ogni lingua, anche una aggiunta: dalla `v4.31.0` (voce 3530) la cornice chiede il solo file della lingua, senza l'inglese.
     foreach (array_unique(['it', 'es', 'en', ...array_keys($lingue)]) as $codice) {
         $testi = $lingue[$codice] ?? [];
+        // Ogni lingua che non è l'italiano ha i testi della DataTable (revisione della v5.41.0, R2): senza, la tabella sarebbe in
+        // italiano e non nel ripiego inglese.
+        if ($codice !== 'it') {
+            $problemi = [...$problemi, ...problemiDellaTabella($codice, $testi['DataTable'] ?? null)];
+            unset($testi['DataTable']);
+        }
         foreach (array_diff($chiavi, array_keys($testi)) as $chiave) {
             $problemi[] = "$codice: manca «{$chiave}»";
         }
@@ -1822,9 +1887,15 @@ it('il testo della riga della DataTable che si apre anche con Spazio sta in reso
         ->and(['it' => $rimedi['it']['openRow'] ?? null, 'es' => $rimedi['es']['openRow'] ?? null, 'en' => $rimedi['en']['openRow'] ?? null])->toBe(['it' => 'Invio o Spazio per aprire', 'es' => 'Pulsa Intro o Espacio para abrir', 'en' => 'Press Enter or Space to open']);
 
     $bundle = File::get(__DIR__.'/../../resources/zeiras/bundle.js');
-    // Quando il design system porta la 382 il suo testo di partenza cambia: questo caso diventa rosso, e il rimedio si toglie.
-    foreach ($rimedi as $delCodice) {
-        expect($bundle)->toContain("openRow: '{$delCodice['openRowPrima']}'");
+    // Quando il design system porta la 382 il suo testo di partenza cambia: questo caso diventa rosso, e il rimedio si toglie. Dalla
+    // v5.41.0 (richiesta 398) nel bundle c'è solo quello italiano: inglese e spagnolo stanno nei file delle lingue, in DataTable.openRow.
+    $lingue = fileDelleLingue('');
+    foreach ($rimedi as $codice => $delCodice) {
+        if ($codice === 'it') {
+            expect($bundle)->toContain("openRow: '{$delCodice['openRowPrima']}'");
+        } else {
+            expect($lingue[$codice]['DataTable']['openRow'] ?? null)->toBe($delCodice['openRowPrima']);
+        }
     }
 });
 
@@ -1966,7 +2037,7 @@ it('nessun testo dell\'interfaccia è scritto nel codice TS/TSX di zr-core (T5.4
     // Voce #3537 · AC 4: e «Annulla» del Toast di turno, in resources/lingue/toast. Voce #3813 · T5.4: e i testi del campo file, in
     // resources/lingue/campo-file. Richiesta 382 (v5.16.0): e il testo della riga della DataTable, in resources/lingue/rimedi.
     // Voce #4716 (v5.38.0): e i testi delle pagine d'errore, in resources/lingue/errori.
-    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map('array_values', [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
+    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map(fn (array $t): array => array_values(testiPiatti($t)), [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
 
     $scritti = [];
     foreach (fileDelCodice() as $file) {
@@ -2054,6 +2125,7 @@ function testiCheNonDiconoModuli(array $lingue): array
 
     $trovati = [];
     foreach ($lingue as $codice => $testi) {
+        $testi = testiPiatti($testi);
         if (! array_key_exists($codice, $parole)) {
             $trovati[] = "{$codice}: nessuna parola da cercare per questa lingua";
         }
@@ -2358,4 +2430,31 @@ it('ogni lingua della cornice ha la voce dell\'informativa privacy e la sua pagi
             'es' => 'https://zeiras.com/es/privacidad/',
             'en' => 'https://zeiras.com/en/privacy/',
         ]);
+});
+
+it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di DataTableLabels, nessuna vuota, e in ognuna (v5.41.0, richiesta 398, voce 4735)', function () {
+    $lingue = lingueDellaCornice();
+
+    expect(chiaviDiDataTableLabels())->toContain('selectAll', 'openRow')
+        ->and(array_keys($lingue['en']['DataTable']))->toEqualCanonicalizing(chiaviDiDataTableLabels())
+        ->and(array_keys($lingue['es']['DataTable']))->toEqualCanonicalizing(chiaviDiDataTableLabels())
+        ->and($lingue['it'])->not->toHaveKey('DataTable')
+        ->and(problemiDelleLingue($lingue))->toBe([]);
+
+    $lingue['it']['DataTable'] = $lingue['en']['DataTable'];
+    unset($lingue['en']['DataTable']['selectAll']);
+    $lingue['en']['DataTable']['ciao'] = 'Hello';
+    $lingue['es']['DataTable']['next'] = ' ';
+    $lingue['fr'] = [...$lingue['en'], 'DataTable' => 'Tableau'];
+    $lingue['pt'] = array_diff_key($lingue['en'], ['DataTable' => true]);
+
+    expect(problemiDelleLingue($lingue))->toEqualCanonicalizing([
+        'it: «DataTable» non è un testo della cornice',
+        'it: «DataTable» è vuoto',
+        'en: manca «DataTable.selectAll»',
+        'en: «DataTable.ciao» non è un testo della DataTable',
+        'es: «DataTable.next» è vuoto',
+        'fr: «DataTable» non ha i testi della DataTable',
+        'pt: «DataTable» non ha i testi della DataTable',
+    ]);
 });

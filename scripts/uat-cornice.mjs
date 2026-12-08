@@ -40,6 +40,8 @@
  * 44 px o stanno a 12 px fra loro (richieste 242, 272, 273, 298, 302, 304 e 305), su `layout.html?tocco=1` (#4385).
  * Dalla v5.40.0 con `--fermate` girano solo le righe FD: le fermate del Tab nelle righe della DataTable (richiesta 406) e il fuoco
  * del Dialog distruttivo (richiesta 407), su `layout.html?fermate=1` (voci #4722 e #4723).
+ * Dalla v5.41.0 con `--testi-tabella` girano solo le righe TT: i testi della DataTable nella lingua della pagina (richiesta 398), su
+ * `layout.html?tocco=1&lingua=<l>` (voce #4735).
  *
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
  */
@@ -107,6 +109,9 @@ const colAlTocco = argomenti.includes('--al-tocco') && argomenti.splice(argoment
 // --fermate (dalla v5.40.0, voci #4722 e #4723, lotto 0551): solo le righe FD, a 390 e a 1280 px, su `layout.html?fermate=1`.
 // Prima del tag zr-core la lancia lì, in italiano.
 const colFermate = argomenti.includes('--fermate') && argomenti.splice(argomenti.indexOf('--fermate'), 1).length > 0;
+// --testi-tabella (dalla v5.41.0, voce #4735 · T1.2, richiesta 398): solo le righe TT, a 1280 e a 390 px, su
+// `layout.html?tocco=1&lingua=<l>`. Prima del tag zr-core la lancia lì, in italiano, spagnolo e inglese.
+const colTestiTabella = argomenti.includes('--testi-tabella') && argomenti.splice(argomenti.indexOf('--testi-tabella'), 1).length > 0;
 /** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
 let dispositivoNuovo;
 // --tema <applicato|illeggibile> (dalla v5.35.0, voce #4701): il workspace ha un tema (`layout.html?principale=…&sfondo=…`, con
@@ -2298,6 +2303,34 @@ async function accessibilitaDellaCornice(page, apri) {
 }
 
 /**
+ * TT (dalla v5.41.0, voce #4735 · T1.2, richiesta 398), su `layout.html?tocco=1&lingua=<l>` con `--testi-tabella`, a 1280 e a 390 px:
+ * TT.1 la casella che sceglie tutte le righe della DataTable ha il nome della lingua della pagina («Seleziona tutti», «Select all»,
+ * «Seleccionar todos»); TT.2 nei nomi e nei testi della tabella non c'è il testo di un'altra lingua né una chiave (`selectAll`).
+ * La lingua è il parametro `lingua` dell'indirizzo (senza: l'italiano).
+ */
+async function testiDellaTabella(page, apri) {
+    const tutte = { it: 'Seleziona tutti', en: 'Select all', es: 'Seleccionar todos' };
+    await apri(indirizzo);
+    const lingua = new URL(indirizzo).searchParams.get('lingua') ?? 'it';
+    const atteso = tutte[lingua];
+    const altri = Object.entries(tutte).filter(([l]) => l !== lingua).map(([, testo]) => testo);
+    for (const larghezza of [1280, 390]) {
+        await page.setViewportSize({ width: larghezza, height: 900 });
+        await page.waitForSelector('[data-uat="al-tocco"] table', { timeout: 15000 });
+        const { nomi, testo } = await page.evaluate(() => {
+            const sezione = document.querySelector('[data-uat="al-tocco"]');
+            const nome = (e) => (e.getAttribute('aria-label') ?? e.labels?.[0]?.textContent ?? e.closest('label')?.textContent ?? '').trim();
+            const visibili = [...sezione.querySelectorAll('input[type="checkbox"]')].filter((e) => e.closest('label, th, td, div')?.getClientRects().length);
+
+            return { nomi: visibili.map(nome), testo: [sezione.innerText, ...[...sezione.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label'))].join(' | ') };
+        });
+        scrivi(nomi.includes(atteso) ? '✅' : '❌', 'TT.1', `a ${larghezza} px in «${lingua}» la casella che sceglie tutte le righe della DataTable si chiama «${atteso}» (richiesta 398)`, `nomi delle caselle: ${nomi.slice(0, 4).join(' · ')}`);
+        const estranei = [...altri.filter((t) => testo.includes(t)), ...(/\bselect(All|Row|RowName)\b/.test(testo) ? ['una chiave'] : [])];
+        scrivi(estranei.length ? '❌' : '✅', 'TT.2', `a ${larghezza} px in «${lingua}» nella DataTable nessun testo di un'altra lingua né una chiave`, estranei.join(' · '));
+    }
+}
+
+/**
  * FD (dalla v5.40.0, voci #4722 e #4723, lotto 0551), su `layout.html?fermate=1` con `--fermate`, a 390 e a 1280 px. FD.1 nella
  * DataTable con `onRowClick` e il link nella prima cella il Tab si ferma una volta per riga, sul link, con l'anello, e Invio segue il
  * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.3 il
@@ -2426,6 +2459,12 @@ async function uat(page, apri) {
         // Il «Failed to load resource … status of 404» del documento della minima non è un errore della pagina (lo dice ER.1).
         const veri = errori.filter((testo) => !(documentiDErrore.includes(testo)));
         scrivi(veri.length ? '❌' : '✅', 'E.1', 'nessun errore in console', veri.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colTestiTabella) {
+        await testiDellaTabella(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
     }
     if (colFermate) {

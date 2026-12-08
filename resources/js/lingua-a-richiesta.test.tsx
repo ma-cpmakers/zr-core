@@ -31,8 +31,10 @@ const deiFile: Record<string, object> = { en: inglese, es: spagnolo };
 /** I testi della cornice che solo quella lingua ha. */
 const soloDi = (dellaLingua: Record<string, string>, ...altre: Record<string, string>[]) =>
     Object.values(dellaLingua).filter((testo) => testo.length > 3 && altre.every((altra) => !Object.values(altra).includes(testo)));
-const soloItaliani = soloDi(italiano, inglese, spagnolo);
-const soloInglesi = soloDi(inglese, italiano, spagnolo);
+/** I soli testi di un file delle lingue, senza quelli della DataTable (un oggetto, dalla `v5.41.0`). */
+const soloTesti = (file: object) => Object.fromEntries(Object.entries(file).filter(([, testo]) => typeof testo === 'string')) as Record<string, string>;
+const soloItaliani = soloDi(italiano, soloTesti(inglese), soloTesti(spagnolo));
+const soloInglesi = soloDi(soloTesti(inglese), italiano, soloTesti(spagnolo));
 
 let contenitore: HTMLDivElement;
 let radice: Root;
@@ -225,6 +227,28 @@ describe('la cornice non si disegna in un\'altra lingua (sprint 106 · T2)', () 
 
         expect(inUnAltraLingua(soloItaliani, soloInglesi)).toStrictEqual([]);
         expect(mostrati.some((una) => una.includes(spagnolo.skipToContent) || una.includes(spagnolo.logout))).toBe(true);
+    });
+
+    it('senza dati la DataTable della pagina è nella lingua del documento quando arriva, mai in italiano (v5.41.0, revisione R1, richiesta 398)', async () => {
+        const { LayoutDellaCornice } = await import('./index');
+        const { DataTable } = await import('./zeiras/componenti');
+        const { Fragment, useEffect } = await import('react');
+        const righe = [{ id: 1, nome: 'Alfa' }];
+        document.documentElement.lang = 'es';
+        let montata = 0;
+        const Conta = () => {
+            useEffect(() => {
+                montata += 1;
+            }, []);
+            return null;
+        };
+
+        await mostra(createElement(LayoutDellaCornice, { onLogout: () => {} }, createElement(Fragment, null, createElement(Conta), createElement(DataTable, { columns: [{ key: 'nome', label: 'Nome' }], rows: righe, selectable: true }))));
+        await act(() => vi.dynamicImportSettled());
+        await arrivano('es', 'en');
+        await act(() => vi.dynamicImportSettled());
+
+        expect([visibile().includes('Seleccionar todos'), visibile().includes('Seleziona tutti'), visibile().includes('Select all'), montata]).toStrictEqual([true, false, false, 1]);
     });
 
     it('con `<html lang="es">` lo spagnolo, e lui solo, si chiede quando il JS d\'ingresso è eseguito, prima di ogni render (T2.5; voce 3530 · 1)', async () => {

@@ -73,5 +73,24 @@
     "searchSource.bookings.bookings.prenotazione": "reservas",
     "searchSource.bookings.bookings.calendario": "calendarios",
     "privacy": "Política de privacidad",
-    "privacyUrl": "https://zeiras.com/es/privacidad/"
+    "privacyUrl": "https://zeiras.com/es/privacidad/",
+    "DataTable": {
+        "selected": "{n} seleccionados",
+        "selectedOne": "{n} seleccionado",
+        "deselect": "Deseleccionar",
+        "selectAll": "Seleccionar todos",
+        "selectRow": "Seleccionar fila",
+        "selectRowName": "Seleccionar {name}",
+        "range": "{from}–{to} de {total}",
+        "prev": "Página anterior",
+        "next": "Página siguiente",
+        "emptyTitle": "Sin resultados",
+        "emptyText": "Prueba a cambiar los filtros.",
+        "sortBy": "Ordenar por",
+        "sortNone": "Orden inicial",
+        "ascending": "{col}, ascendente",
+        "descending": "{col}, descendente",
+        "more": "Mostrar más",
+        "openRow": "Pulsa Intro para abrir"
+    }
 }

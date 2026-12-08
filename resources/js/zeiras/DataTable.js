@@ -39,7 +39,7 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
       mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
       return function () { mo.disconnect(); };
     }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
-    var L = useCompLabels(DATATABLE_TEXTS, p.labels);
+    var L = useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable');
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
     var num = nf ? function (v) { return nf.format(v); } : fmtNum;

@@ -3076,17 +3076,20 @@
   function labelsLang(l) { var k = String(l || '').toLowerCase().split('-')[0]; return Object.prototype.hasOwnProperty.call(COMMON_LABELS, k) ? k : null; }
   function pageLabels(dichiarata) { var l = typeof document !== 'undefined' && document.documentElement.lang; return COMMON_LABELS[labelsLang(l)] || (l || dichiarata ? COMMON_LABELS.en : COMMON_LABELS.it); } /* una lingua dichiarata che non c'è cade sull'inglese, come la cornice; nessuna lingua: l'italiano di sempre */
   function useLabels() { return React.useContext(labelsContext()) || pageLabels(); }
-  /* i testi propri di un componente (InlineEdit, DataTable, AgendaGrid) nella stessa lingua dei testi comuni; la prop labels vince sempre (richiesta 205) */
-  function useCompLabels(texts, own) { var C = useLabels(); return Object.assign({}, texts[C.lang] || texts.it, own || {}); }
+  /* i testi propri di un componente (InlineEdit, DataTable, AgendaGrid) nella stessa lingua dei testi comuni; la prop labels vince sempre (richiesta 205).
+     Con name, sopra quelli del componente valgono i testi che l'app dà nel LabelsProvider (texts[name], richiesta 398): un componente che non porta le altre lingue le riceve dall'app */
+  function useCompLabels(texts, own, name) { var C = useLabels(), t = name && C.texts && C.texts[name]; return Object.assign({}, texts[C.lang] || texts.it, t || {}, own || {}); }
+  function senzaVuoti(o, da) { if (da) Object.keys(da).forEach(function (k) { if (da[k] != null) o[k] = da[k]; }); return o; } /* un testo null o undefined manca: resta quello di sotto (revisione del lotto 0552, R1) */
   function LabelsProvider(p) {
     var up = React.useContext(labelsContext()), l = p.labels || {};
-    var base = p.lang ? COMMON_LABELS[labelsLang(p.lang)] || up || pageLabels(true) : up || (p.labels ? pageLabels() : null); /* solo testi: la lingua di <html lang>, riletta a ogni disegno */
+    var base = p.lang ? COMMON_LABELS[labelsLang(p.lang)] || up || pageLabels(true) : up || (p.labels || p.texts ? pageLabels() : null); /* solo testi: la lingua di <html lang>, riletta a ogni disegno */
     var value = React.useMemo(function () {
       if (!base) return null; /* niente lingua e niente testi: i componenti leggono <html lang> */
-      var o = Object.assign({}, base);
+      var o = Object.assign({}, base), su = up && up.lang === o.lang ? up.texts : null, t = p.texts || {}; /* i testi propri di sopra valgono solo nella stessa lingua */
       Object.keys(l).forEach(function (k) { if (l[k] != null) o[k] = l[k]; });
+      if (su || p.texts) { o.texts = Object.assign({}, su); Object.keys(t).forEach(function (k) { o.texts[k] = senzaVuoti(Object.assign({}, su && su[k]), t[k]); }); } /* per componente, testo per testo: quelli di qui vincono */
       return o;
-    }, [base, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
+    }, [base, up, p.texts, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
     return h(labelsContext().Provider, { value: value }, p.children);
   }
 
@@ -3261,9 +3264,7 @@
 
   /* ---------- Data ---------- */
   var DATATABLE_LABELS = { selected: '{n} selezionati', selectedOne: '{n} selezionato', deselect: 'Deseleziona', selectAll: 'Seleziona tutti', selectRow: 'Seleziona riga', selectRowName: 'Seleziona {name}', range: '{from}–{to} di {total}', prev: 'Pagina precedente', next: 'Pagina successiva', emptyTitle: 'Nessun risultato', emptyText: 'Prova a cambiare i filtri.', sortBy: 'Ordina per', sortNone: 'Ordine iniziale', ascending: '{col}, crescente', descending: '{col}, decrescente', more: 'Mostra altri', openRow: 'Invio per aprire' };
-  var DATATABLE_TEXTS = { it: DATATABLE_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina (richiesta 205) */
-    en: { selected: '{n} selected', selectedOne: '{n} selected', deselect: 'Deselect', selectAll: 'Select all', selectRow: 'Select row', selectRowName: 'Select {name}', range: '{from}–{to} of {total}', prev: 'Previous page', next: 'Next page', emptyTitle: 'No results', emptyText: 'Try changing the filters.', sortBy: 'Sort by', sortNone: 'Original order', ascending: '{col}, ascending', descending: '{col}, descending', more: 'Show more', openRow: 'Press Enter to open' },
-    es: { selected: '{n} seleccionados', selectedOne: '{n} seleccionado', deselect: 'Deseleccionar', selectAll: 'Seleccionar todos', selectRow: 'Seleccionar fila', selectRowName: 'Seleccionar {name}', range: '{from}–{to} de {total}', prev: 'Página anterior', next: 'Página siguiente', emptyTitle: 'Sin resultados', emptyText: 'Prueba a cambiar los filtros.', sortBy: 'Ordenar por', sortNone: 'Orden inicial', ascending: '{col}, ascendente', descending: '{col}, descendente', more: 'Mostrar más', openRow: 'Pulsa Intro para abrir' } };
+  var DATATABLE_TEXTS = { it: DATATABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.DataTable o labels (richiesta 398); senza, l'italiano */
   /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
   var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
   /* vero quando l'evento nasce da un controllo dentro la riga, o da fuori dalla riga nella pagina (un portale) */
@@ -3290,7 +3291,7 @@
       mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
       return function () { mo.disconnect(); };
     }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
-    var L = useCompLabels(DATATABLE_TEXTS, p.labels);
+    var L = useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable');
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
     var num = nf ? function (v) { return nf.format(v); } : fmtNum;

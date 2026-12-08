@@ -1,8 +1,8 @@
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useReducer, useState } from 'react';
 import { Cornice, type CorniceProps, type DatiDellaCornice, type DatiDopo, type DatiSubito } from './cornice';
-import { testi, useLinguaPronta } from './lingue';
+import { testi, testiDellaTabella, useLinguaPronta } from './lingue';
 import { segno } from './servizi';
-import { Button, Logo } from './zeiras/componenti';
+import { Button, LabelsProvider, Logo } from './zeiras/componenti';
 
 // Il layout della cornice per i frontend con Inertia. Il modulo lo rende dal suo layout (un componente a livello di modulo,
 // dato a `createInertiaApp({ layout })`) e la cornice resta montata mentre la pagina cambia: il testo scritto nella ricerca, il
@@ -171,8 +171,9 @@ function SenzaDati({ children, ...barra }: Pick<CorniceProps, 'nav' | 'active' |
             {/* I testi che alla lingua del documento mancano sono in inglese, come nella cornice. */}
             {Barra && lingua !== undefined && <Barra h={createElement} Button={Button} Logo={Logo} t={testi(lingua)} {...barra} />}
             {/* Dalla `v5.30.0` (#4464) la pagina sta in un `main` anche qui, come nella cornice intera (`main.zr-main`): da subito,
-                con la barra e senza. */}
-            <main>{children}</main>
+                con la barra e senza. Dalla `v5.41.0` (richiesta 398) coi testi della DataTable nella lingua del documento, come
+                nella cornice: sempre lo stesso elemento, perché la pagina non si rimonti quando la lingua arriva. */}
+            <main><LabelsProvider texts={testiDellaTabella(lingua ?? document.documentElement.lang)}>{children}</LabelsProvider></main>
         </>
     );
 }

@@ -7574,7 +7574,8 @@ describe('chi non ha accettato i documenti legali', () => {
                 frammento: dato.type === Fragment,
                 figli: dato.props.children.length,
                 senzaAvviso: dato.props.children[0] === null,
-                laPagina: dato.props.children[1] === pagina,
+                // Dalla `v5.41.0` (richiesta 398) il secondo figlio dà alla pagina i testi della DataTable: la pagina è il suo figlio.
+                laPagina: (dato.props.children[1] as ReactElement<{ children: unknown }>).props.children === pagina,
                 montaggi: montata.mock.calls.length,
             };
         };

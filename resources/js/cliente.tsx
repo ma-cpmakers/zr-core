@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Rea
 import type { MenuItem, ShellCrumb, ShellNotification } from '../zeiras/index';
 import { chiama, mostra } from './chiamate';
 import { ilPezzoDegliAvvisi, nelSelettore, pagineDiApp, piuRecente, senzaUndefined, vocePrivacy, type DatiDellaCornice, type GruppoDiVoci, type WorkspaceDeiDati } from './cornice';
-import { campanella, chiediLaCampanella, DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, nomePulito, testi, useLinguaPronta, type TestiDellaCornice } from './lingue';
+import { campanella, chiediLaCampanella, DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, nomePulito, testi, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { nelWorkspace, prodottoDelRegistro, registro } from './registro';
 import type { NotificaDellaCornice } from './servizi';
-import { AppShell } from './zeiras/componenti';
+import { AppShell, LabelsProvider } from './zeiras/componenti';
 import inglese from '../lingue/cliente/en.json';
 
 // La cornice del cliente (dalla `v4.13.0`, voce #3319, Decisione 21687 di zr-pm-07, da zr-home #3317): l'`AppShell` del design
@@ -280,7 +280,8 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, onLogo
             {...(dati.accettazione_richiesta ? {} : { onNotificationsOpen: carica, onRetryNotifications: carica, onOpenNotification: apri, ...(finoA && !dati.assistenza && { onMarkAllRead: segnaTutte }) })}
             labels={{ ...t, ...dello }}
         >
-            {children}
+            {/* i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`) */}
+            <LabelsProvider texts={testiDellaTabella(lingua)}>{children}</LabelsProvider>
         </AppShell>
     );
 

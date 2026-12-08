@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { AppShellLabels, MenuItem, ShellCrumb, ShellSearchResult } from '../zeiras/index';
 import { vocePrivacy, type GruppoDiVoci } from './cornice';
-import { DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, testi, useLinguaPronta, type TestiDellaCornice } from './lingue';
-import { AppShell } from './zeiras/componenti';
+import { DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, testi, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
+import { AppShell, LabelsProvider } from './zeiras/componenti';
 import inglese from '../lingue/staff/en.json';
 
 // La cornice dello staff (dalla `v3.16.0`, voce #2944, Decisioni 19872 e 19904): l'`AppShell` del design system per chi lavora in
@@ -186,7 +186,8 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
             navigate={naviga}
             labels={{ ...t, ...dello }}
         >
-            {children}
+            {/* i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`) */}
+            <LabelsProvider texts={testiDellaTabella(lingua)}>{children}</LabelsProvider>
         </AppShell>
     );
 }

@@ -7,15 +7,17 @@ import { h } from './interni/h';
 import { COMMON_LABELS } from './COMMON_LABELS';
 import { labelsContext, labelsLang, pageLabels } from './interni/labelsCtx';
 
+  function senzaVuoti(o, da) { if (da) Object.keys(da).forEach(function (k) { if (da[k] != null) o[k] = da[k]; }); return o; } /* un testo null o undefined manca: resta quello di sotto (revisione del lotto 0552, R1) */
   function LabelsProvider(p) {
     var up = React.useContext(labelsContext()), l = p.labels || {};
-    var base = p.lang ? COMMON_LABELS[labelsLang(p.lang)] || up || pageLabels(true) : up || (p.labels ? pageLabels() : null); /* solo testi: la lingua di <html lang>, riletta a ogni disegno */
+    var base = p.lang ? COMMON_LABELS[labelsLang(p.lang)] || up || pageLabels(true) : up || (p.labels || p.texts ? pageLabels() : null); /* solo testi: la lingua di <html lang>, riletta a ogni disegno */
     var value = React.useMemo(function () {
       if (!base) return null; /* niente lingua e niente testi: i componenti leggono <html lang> */
-      var o = Object.assign({}, base);
+      var o = Object.assign({}, base), su = up && up.lang === o.lang ? up.texts : null, t = p.texts || {}; /* i testi propri di sopra valgono solo nella stessa lingua */
       Object.keys(l).forEach(function (k) { if (l[k] != null) o[k] = l[k]; });
+      if (su || p.texts) { o.texts = Object.assign({}, su); Object.keys(t).forEach(function (k) { o.texts[k] = senzaVuoti(Object.assign({}, su && su[k]), t[k]); }); } /* per componente, testo per testo: quelli di qui vincono */
       return o;
-    }, [base, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
+    }, [base, up, p.texts, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
     return h(labelsContext().Provider, { value: value }, p.children);
   }
 
