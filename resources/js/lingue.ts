@@ -35,6 +35,8 @@ export type TestiDellaCornice = Required<
     products: string;
     /** Il nome della Dashboard, la prima voce del menu Moduli. */
     dashboard: string;
+    /** Il nome di Home nel selettore della barra, quando è il modulo aperto (`product: 'home'`, dalla `v5.53.0`, #4832). */
+    home: string;
     /**
      * Il singolare di `unread`, che è dell'`AppShell` e ha solo il plurale: con una sola non letta la campanella dice «1 non letta».
      * Le forme sono due, e quale vale lo decide la cornice («è una sola?»): una lingua con più forme di plurale non entra con un
