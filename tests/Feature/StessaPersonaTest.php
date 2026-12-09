@@ -96,12 +96,12 @@ it('ogni rotta della cornice, letta dal router, a una richiesta di un\'altra per
     // Dalla `v2.23.0` di chi è la pagina lo dice l'impronta, non l'email: la pagina di Ada porta quella di Ada.
     $intestazioni += [Persona::INTESTAZIONE => improntaDi('uat-ada')];
 
-    // Le sette di oggi ci sono tutte: un elenco vuoto non proverebbe niente. Dalla `v4.23.0` anche le tre del cliente.
+    // Le sette di oggi ci sono tutte: un elenco vuoto non proverebbe niente. Dalla `v4.23.0` anche le tre del cliente, dalla `v5.57.0` gli assistenti.
     expect(array_map(fn (array $rotta) => implode(' ', $rotta), rotteDellaCorniceDalRouter()))->toEqualCanonicalizing([
-        'GET cornice/notifiche', 'POST cornice/notifiche/letture', 'PATCH cornice/notifiche/uat-n3/lettura', 'POST cornice/ricerca',
+        'GET cornice/notifiche', 'POST cornice/notifiche/letture', 'PATCH cornice/notifiche/uat-n3/lettura', 'POST cornice/ricerca', 'GET cornice/assistenti',
         'GET cornice/cliente/notifiche', 'POST cornice/cliente/notifiche/letture', 'PATCH cornice/cliente/notifiche/uat-n3/lettura',
     ])->and(array_map(fn (array $rotta) => implode(' ', $rotta), rotteDellaCorniceDalRouter(true)))->toEqualCanonicalizing([
-        'GET cornice/notifiche', 'POST cornice/notifiche/letture', 'PATCH cornice/notifiche/uat-n3/lettura', 'POST cornice/ricerca',
+        'GET cornice/notifiche', 'POST cornice/notifiche/letture', 'PATCH cornice/notifiche/uat-n3/lettura', 'POST cornice/ricerca', 'GET cornice/assistenti',
     ])->and(rotteCheNonRispondono(409, $diGrace, $corpo, $intestazioni))->toBe([]);
     Http::assertNothingSent();
 

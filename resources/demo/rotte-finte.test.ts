@@ -614,6 +614,19 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         return [stato, (corpo.data as { altre?: unknown } | undefined)?.altre];
     };
 
+    it('con `?assistente=attivo` (o `spento`, `sospeso`) GET /cornice/assistenti dà lo Zed di Project Management in quello stato, nella forma della parte server; senza, o con un altro valore, un 404 e la barra non ha la sezione (v5.57.0, voce #4797)', async () => {
+        for (const stato of ['attivo', 'spento', 'sospeso']) {
+            vi.resetModules();
+            await rotte(false, `?assistente=${stato}`);
+            expect(await rispostaDi('/cornice/assistenti')).toEqual({ stato: 200, corpo: { data: [{ agente: 'zed', stato }], workspace: 'uat-marketing' } });
+        }
+        for (const query of ['', '?assistente=acceso']) {
+            vi.resetModules();
+            await rotte(false, query);
+            expect((await rispostaDi('/cornice/assistenti')).stato).toBe(404);
+        }
+    });
+
     it('con ?altre=1 la prima «Segna tutte come lette» dice altre: true e lascia non letta la più recente; la seconda dice altre: false e le segna tutte (sprint 12 · T4.5)', async () => {
         await rotte(false, '?altre=1');
         expect(await lette()).toEqual([false, false, true, true]);

@@ -1846,6 +1846,16 @@ it('i testi dei due avvisi stanno in resources/lingue/avvisi, un file per ogni l
         ->and(array_filter(array_map(fn (array $delCodice): array => array_values(array_intersect(chiaviDegliAvvisi(), array_keys($delCodice))), $testi)))->toBe([]);
 });
 
+it('i testi della sezione «Assistenti» stanno in resources/lingue/assistenti, un file per ogni lingua dei testi con lo stesso nome, ognuno col titolo, «Attiva», «Attiva {name}» e il mestiere di ognuno dei cinque assistenti, nessuno vuoto (voce #4797, R5 della revisione della v5.57.0)', function () {
+    $assistenti = fileDelleLingue('assistenti/');
+    $chiavi = ['group', 'zed', 'kai', 'ivy', 'dex', 'rio', 'activate', 'activateName'];
+
+    expect(array_keys($assistenti))->toEqualCanonicalizing(array_keys(fileDelleLingue('')))
+        ->and(array_map(fn (array $delCodice): array => array_keys($delCodice), $assistenti))->toBe(array_fill_keys(array_keys($assistenti), $chiavi))
+        ->and(array_filter(array_map(fn (array $delCodice): array => array_keys(array_filter($delCodice, fn (mixed $testo): bool => ! is_string($testo) || trim($testo) === '')), $assistenti)))->toBe([])
+        ->and(array_filter($assistenti, fn (array $delCodice): bool => ! str_contains((string) $delCodice['activateName'], '{name}')))->toBe([]);
+});
+
 it('i testi della cornice dello staff stanno in resources/lingue/staff, un file per ogni lingua dei testi con lo stesso nome e le stesse chiavi (revisione dello sprint 93, R5)', function () {
     $staff = fileDelleLingue('staff/');
     $chiavi = array_keys($staff['en'] ?? []);
@@ -2054,8 +2064,9 @@ it('nessun testo dell\'interfaccia è scritto nel codice TS/TSX di zr-core (T5.4
     // (R1): e quelli della cornice dello staff, in resources/lingue/staff. Sprint 110 · T2.5: e quelli della cornice del cliente.
     // Voce #3537 · AC 4: e «Annulla» del Toast di turno, in resources/lingue/toast. Voce #3813 · T5.4: e i testi del campo file, in
     // resources/lingue/campo-file. Richiesta 382 (v5.16.0): e il testo della riga della DataTable, in resources/lingue/rimedi.
-    // Voce #4716 (v5.38.0): e i testi delle pagine d'errore, in resources/lingue/errori.
-    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map(fn (array $t): array => array_values(testiPiatti($t)), [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
+    // Voce #4716 (v5.38.0): e i testi delle pagine d'errore, in resources/lingue/errori. Voce #4797 (v5.57.0, R5 della revisione): e
+    // quelli della sezione «Assistenti», in resources/lingue/assistenti.
+    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map(fn (array $t): array => array_values(testiPiatti($t)), [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('assistenti/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
 
     $scritti = [];
     foreach (fileDelCodice() as $file) {

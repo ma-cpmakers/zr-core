@@ -1,0 +1,10 @@
+{
+    "group": "Asistentes",
+    "zed": "Project manager",
+    "kai": "Comercial",
+    "ivy": "Secretaría",
+    "dex": "Administración",
+    "rio": "Marketing",
+    "activate": "Activar",
+    "activateName": "Activar a {name}"
+}

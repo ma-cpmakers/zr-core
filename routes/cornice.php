@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
+use Zeiras\Core\Http\AssistentiDellaCornice;
 use Zeiras\Core\Http\ConWorkspace;
 use Zeiras\Core\Http\FotoDellaCornice;
 use Zeiras\Core\Http\NotificheDellaCornice;
@@ -33,6 +34,8 @@ Route::middleware(['web', StessaPersona::class, ConWorkspace::class])->withoutMi
         ->block(NotificheDellaCornice::tenutaDelBlocco(), Sessione::BLOCCO_ATTESA);
     Route::patch('notifiche/{notifica}/lettura', [NotificheDellaCornice::class, 'lettura'])->where('notifica', NotificheDellaCornice::ID);
     Route::post('ricerca', [RicercaDellaCornice::class, 'cerca']);
+    // Dalla v5.57.0 (#4797) gli assistenti del workspace, per la sezione «Assistenti» della barra: solo codice e stato.
+    Route::get('assistenti', [AssistentiDellaCornice::class, 'elenco']);
 });
 
 // Dalla v4.23.0 (#3398) le notifiche da cliente, per la cornice di chi è solo cliente (`CorniceDelCliente`): le stesse tre rotte
