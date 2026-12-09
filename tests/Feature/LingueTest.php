@@ -31,26 +31,37 @@ function chiaviDiDataTableLabels(): array
     return $chiavi[1];
 }
 
+/** @return list<string> le chiavi di `TreeTableLabels` in index.d.ts (`v5.56.0`, richiesta 390): un `Partial<Record<…>>` su una riga */
+function chiaviDiTreeTableLabels(): array
+{
+    preg_match('/^export type TreeTableLabels = Partial<Record<(.*?), string>>;$/m', File::get(__DIR__.'/../../resources/zeiras/index.d.ts'), $trovato);
+    preg_match_all("/'(\\w+)'/", $trovato[1] ?? '', $chiavi);
+
+    return $chiavi[1];
+}
+
 /**
  * Dalla `v5.41.0` (richiesta 398, voce 4735) i testi della DataTable stanno nelle lingue che non sono l'italiano, sotto
- * «DataTable»: un oggetto con le chiavi di `DataTableLabels`, nessuna vuota. L'italiano li ha dal design system.
+ * «DataTable»: un oggetto con le chiavi di `DataTableLabels`, nessuna vuota. L'italiano li ha dal design system. Dalla `v5.56.0`
+ * (richiesta 390, voce 4614) lo stesso per il TreeTable, sotto «TreeTable», con le chiavi di `TreeTableLabels`.
  *
  * @return list<string>
  */
-function problemiDellaTabella(string $codice, mixed $tabella): array
+function problemiDellaTabella(string $codice, mixed $tabella, string $gruppo = 'DataTable'): array
 {
     if (! is_array($tabella)) {
-        return ["$codice: «DataTable» non ha i testi della DataTable"];
+        return ["$codice: «{$gruppo}» non ha i testi della {$gruppo}"];
     }
+    $chiavi = $gruppo === 'TreeTable' ? chiaviDiTreeTableLabels() : chiaviDiDataTableLabels();
     $problemi = [];
-    foreach (array_diff(chiaviDiDataTableLabels(), array_keys($tabella)) as $chiave) {
-        $problemi[] = "$codice: manca «DataTable.{$chiave}»";
+    foreach (array_diff($chiavi, array_keys($tabella)) as $chiave) {
+        $problemi[] = "$codice: manca «{$gruppo}.{$chiave}»";
     }
     foreach ($tabella as $chiave => $testo) {
-        if (! in_array($chiave, chiaviDiDataTableLabels(), true)) {
-            $problemi[] = "$codice: «DataTable.{$chiave}» non è un testo della DataTable";
+        if (! in_array($chiave, $chiavi, true)) {
+            $problemi[] = "$codice: «{$gruppo}.{$chiave}» non è un testo della {$gruppo}";
         } elseif (! is_string($testo) || trim($testo) === '') {
-            $problemi[] = "$codice: «DataTable.{$chiave}» è vuoto";
+            $problemi[] = "$codice: «{$gruppo}.{$chiave}» è vuoto";
         }
     }
 
@@ -1073,8 +1084,10 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
         // Ogni lingua che non è l'italiano ha i testi della DataTable (revisione della v5.41.0, R2): senza, la tabella sarebbe in
         // italiano e non nel ripiego inglese.
         if ($codice !== 'it') {
-            $problemi = [...$problemi, ...problemiDellaTabella($codice, $testi['DataTable'] ?? null)];
-            unset($testi['DataTable']);
+            foreach (['DataTable', 'TreeTable'] as $gruppo) {
+                $problemi = [...$problemi, ...problemiDellaTabella($codice, $testi[$gruppo] ?? null, $gruppo)];
+                unset($testi[$gruppo]);
+            }
         }
         foreach (array_diff($chiavi, array_keys($testi)) as $chiave) {
             $problemi[] = "$codice: manca «{$chiave}»";
@@ -2461,5 +2474,29 @@ it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, c
         'es: «DataTable.next» è vuoto',
         'fr: «DataTable» non ha i testi della DataTable',
         'pt: «DataTable» non ha i testi della DataTable',
+    ]);
+});
+
+it('i testi del TreeTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di TreeTableLabels, nessuna vuota, e in ognuna (v5.56.0, richiesta 390, voce 4614)', function () {
+    $lingue = lingueDellaCornice();
+
+    expect(chiaviDiTreeTableLabels())->toHaveCount(19)->toContain('expand', 'hint', 'hintMove')
+        ->and(array_keys($lingue['en']['TreeTable']))->toEqualCanonicalizing(chiaviDiTreeTableLabels())
+        ->and(array_keys($lingue['es']['TreeTable']))->toEqualCanonicalizing(chiaviDiTreeTableLabels())
+        ->and($lingue['it'])->not->toHaveKey('TreeTable')
+        // Le due frasi che si attaccano a un'altra cominciano con uno spazio, come in italiano.
+        ->and([$lingue['en']['TreeTable']['inClosed'][0], $lingue['es']['TreeTable']['hintMove'][0]])->toBe([' ', ' '])
+        ->and(problemiDelleLingue($lingue))->toBe([]);
+
+    unset($lingue['en']['TreeTable']['expand']);
+    $lingue['en']['TreeTable']['ciao'] = 'Hello';
+    $lingue['es']['TreeTable']['hint'] = ' ';
+    $lingue['pt'] = array_diff_key($lingue['en'], ['TreeTable' => true]);
+
+    expect(problemiDelleLingue($lingue))->toEqualCanonicalizing([
+        'en: manca «TreeTable.expand»',
+        'en: «TreeTable.ciao» non è un testo della TreeTable',
+        'es: «TreeTable.hint» è vuoto',
+        'pt: «TreeTable» non ha i testi della TreeTable',
     ]);
 });

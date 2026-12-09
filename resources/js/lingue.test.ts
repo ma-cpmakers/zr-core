@@ -22,10 +22,10 @@ import { fontiDellaRicerca, registro, type RisorsaDelProdotto, type TipoDellaRic
 // deciso prima che il design system lo porti) e che nessuna lingua sia elencata nel codice lo prova tests/Feature/LingueTest.php.
 
 /** I tipi di risorsa del registro, `<voce>.<tipo>`, nel suo ordine: le chiavi dei loro nomi nelle lingue. */
-// I testi della cornice di una lingua: il suo file senza i testi dei componenti (`DataTable`, dalla `v5.41.0`), che vanno al
+// I testi della cornice di una lingua: il suo file senza i testi dei componenti (`DataTable` dalla `v5.41.0`, `TreeTable` dalla `v5.56.0`), che vanno al
 // `LabelsProvider` e non sono di `testi(lingua)`.
-const { DataTable: tabellaInglese, ...inglese } = fileInglese;
-const { DataTable: tabellaSpagnola, ...spagnolo } = fileSpagnolo;
+const { DataTable: tabellaInglese, TreeTable: alberoInglese, ...inglese } = fileInglese;
+const { DataTable: tabellaSpagnola, TreeTable: alberoSpagnolo, ...spagnolo } = fileSpagnolo;
 const tipiDelRegistro = registro.flatMap((voce) => (voce.risorse ?? []).map((risorsa) => `${voce.id}.${risorsa.tipo}`));
 /** I codici che il registro dà alle chiavi di `contesto`, `<voce>.<tipo>.<chiave>.<codice>`: le chiavi dei loro testi nei testi del pezzo della ricerca (dalla `v3.9.0`), con `searchContext.` davanti. */
 const codiciDelRegistro = registro.flatMap((voce) =>
@@ -103,8 +103,11 @@ describe('le lingue della cornice', () => {
     it('i testi della DataTable stanno nel file della lingua ma non nei testi della cornice, nemmeno per una lingua che prende l\'inglese (v5.41.0, richiesta 398)', () => {
         expect(Object.keys(tabellaInglese).length).toBeGreaterThan(0);
         expect(Object.keys(tabellaSpagnola).length).toBe(Object.keys(tabellaInglese).length);
+        expect(Object.keys(alberoSpagnolo)).toStrictEqual(Object.keys(alberoInglese));
         for (const lingua of ['it', 'es', 'en', 'zz']) {
             expect(testi(lingua)).not.toHaveProperty('DataTable');
+            // Dalla v5.56.0 (richiesta 390) anche quelli del TreeTable.
+            expect(testi(lingua)).not.toHaveProperty('TreeTable');
         }
     });
 

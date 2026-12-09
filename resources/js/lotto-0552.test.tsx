@@ -98,7 +98,10 @@ describe('richiesta 398: la DataTable nella lingua della cornice (voce 4735 · T
         const una = lingue.testiDellaTabella('es');
         expect(una?.DataTable?.selectAll).toBe(SELEZIONA_TUTTI.es);
         expect(lingue.testiDellaTabella('es-ES')).toBe(una);
-        expect([una, lingue.testiDellaTabella('en')]).toStrictEqual([{ DataTable: spagnolo.DataTable }, { DataTable: inglese.DataTable }]);
+        expect([una, lingue.testiDellaTabella('en')]).toStrictEqual([
+            { DataTable: spagnolo.DataTable, TreeTable: spagnolo.TreeTable },
+            { DataTable: inglese.DataTable, TreeTable: inglese.TreeTable },
+        ]);
         expect(Object.isFrozen(una)).toBe(true);
         expect(lingue.testiDellaTabella('de')?.DataTable?.selectAll).toBe(SELEZIONA_TUTTI.en);
         expect(lingue.testiDellaTabella('it')).toStrictEqual({});
