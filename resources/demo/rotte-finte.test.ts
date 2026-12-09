@@ -1,6 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import inglese from '../lingue/notifiche/en.json';
 
+/**
+ * Voce 4833: dalla `v5.55.0` `../js/frasi` ha pronte al primo disegno le sole frasi della lingua della pagina; i casi che guardano
+ * i titoli in più lingue le chiedono tutte, come una pagina che cambia lingua (`caricaFrasiDellaLingua`).
+ */
+async function conLeFrasi() {
+    const frasi = await import('../js/frasi');
+    await Promise.all(['it', 'en', 'es'].map((lingua) => frasi.caricaFrasiDellaLingua(lingua)));
+
+    return frasi;
+}
+
 // Sprint 11 · T3 (voce #1458). Le rotte finte delle pagine di prova rispondono nella forma della parte server, e la parte server
 // dice quando: l'elenco delle notifiche quando ha cominciato a leggerlo (`aggiornati_il`), «segna tutte come lette» quando le ha
 // segnate (`segnate_il`). La pagina di prova del layout dà alle rotte l'orologio dei suoi dati. Se una rotta non dicesse il suo
@@ -266,7 +277,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         ['es', [{ titolo: '\u{2068}Marta Rossi\u{2069} ha modificado la tarjeta «\u{2068}UAT Preparare il lancio\u{2069}»' }, { titolo: '\u{2068}Bruno Neri\u{2069} ha eliminado una tarjeta' }, { titolo: 'Tarjeta modificada', sotto: 'UAT Rivedere il piano editoriale' }]],
     ])('con `?frasi=1` ci sono tre notifiche di Project Management, e nella lingua "%s" la prima dice chi e che cosa, la seconda solo chi, la terza il titolo col nome sotto (sprint 29 · T3.1)', async (lingua, righe) => {
         await rotte(false, '?frasi=1');
-        const { rigaDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica } = await conLeFrasi();
 
         const { corpo } = await rispostaDi('/cornice/notifiche');
         const notifiche = corpo.data as { id: string; app: string | null; tipo?: string; letta: boolean; autore_nome: string | null; risorsa_nome: string | null; ids: Record<string, string> }[];
@@ -286,7 +297,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
     // azione in `creata_il`, e le chiavi di allora (dalla `v2.1.0` sono undici, con `azioni` e `board_nome`: quelle di `?conto=1`).
     it('con `?accorpata=1` in cima all\'elenco c\'è una notifica che racconta più azioni, da leggere: in `creata_il` ha l\'istante dell\'ultima, due minuti fa, sopra quella di cinque minuti fa, e non porta `ultima_azione_il`, `azioni` né `board` (sprint 32 · T3.1, T3.4)', async () => {
         await rotte(false, '?accorpata=1');
-        const { rigaDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica } = await conLeFrasi();
 
         const notifiche = (await rispostaDi('/cornice/notifiche')).corpo.data as { id: string; creata_il: string; letta: boolean; tipo?: string }[];
         const [prima, seconda] = notifiche;
@@ -302,7 +313,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
     // prima restano com'erano. Sono come le dà la parte server dalla `v2.1.0`: undici chiavi.
     it('con `?conto=1` in cima all\'elenco ci sono cinque notifiche con `azioni` e `board_nome`: il conto e la board, la sola board, il solo conto, il nome della cosa quando chi ha fatto non c\'è, e una board con un U+202E nel nome, che esce pulito (sprint 34 · T2.1, T2.2, T2.3, T2.4)', async () => {
         await rotte(false, '?conto=1');
-        const { rigaDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica } = await conLeFrasi();
         const isolato = (nome: string) => `\u{2068}${nome}\u{2069}`;
 
         const notifiche = ((await rispostaDi('/cornice/notifiche')).corpo.data as { id: string; letta: boolean; tipo?: string }[]).slice(0, 5);
@@ -385,7 +396,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         const { corpo } = await rispostaDi('/cornice/notifiche');
         const notifiche = corpo.data as { id: string; app: string | null; tipo?: string; letta: boolean; autore_nome: string | null; risorsa_nome: string | null; ids: Record<string, string> }[];
         const { destinazioneDellaNotifica } = await import('../js/frasi');
-        const { rigaDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica } = await conLeFrasi();
         const isolato = (nome: string) => `\u{2068}${nome}\u{2069}`;
 
         expect(notifiche.slice(-2).map(({ id, app, tipo, letta, autore_nome, risorsa_nome, ids }) => [id, app, tipo, letta, autore_nome, risorsa_nome, ids])).toEqual([
@@ -412,7 +423,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
     // portano anche il nome, e lo hanno nel titolo; un'attività senza nome e un contatto restano con la frase con solo chi.
     it('con `?opportunita=1&chi=1` l\'azienda e l\'opportunità assegnate hanno il nome nel titolo, nelle tre lingue; il contatto e l\'attività senza nome hanno la frase con solo chi, e il nome di un contatto, se arrivasse, non entra nel titolo (sprint 34 · T3.1, T3.2, T3.3)', async () => {
         await rotte(false, '?opportunita=1&chi=1');
-        const { rigaDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica } = await conLeFrasi();
 
         const notifiche = (await rispostaDi('/cornice/notifiche')).corpo.data as { id: string; tipo?: string; risorsa_nome?: string | null }[];
         const [contatto, azienda, opportunita, attivita] = ['uat-o6', 'uat-o7', 'uat-o8', 'uat-o9'].map((id) => notifiche.find((notifica) => notifica.id === id) ?? {});
@@ -438,7 +449,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
     // un'opportunità col nome, un contatto e un'attività eliminata, di cui il backoffice non dà il nome, e un'azienda senza nome.
     it('con `?nomi_crm=1` in cima all\'elenco ci sono cinque notifiche del CRM con chi ha fatto: l\'azienda e l\'opportunità col nome lo hanno nel titolo, nelle tre lingue, e sotto niente; il contatto, l\'attività eliminata e l\'azienda senza nome hanno la frase con solo chi (sprint 32 · T4.1, T4.2)', async () => {
         await rotte(false, '?nomi_crm=1');
-        const { rigaDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica } = await conLeFrasi();
 
         const notifiche = (await rispostaDi('/cornice/notifiche')).corpo.data as { id: string; letta: boolean; app?: string | null; tipo?: string; risorsa_nome?: string | null; ids?: Record<string, string> }[];
         const [azienda, opportunita, contatto, eliminata, senzaNome, sesta] = notifiche;
@@ -495,7 +506,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
 
         const { corpo } = await rispostaDi('/cornice/notifiche');
         const notifiche = (corpo.data as { id: string; app: string | null; tipo?: string; quando?: unknown; ids: Record<string, string> }[]).slice(0, 4);
-        const { destinazioneDellaNotifica, rigaDellaNotifica } = await import('../js/frasi');
+        const { destinazioneDellaNotifica, rigaDellaNotifica } = await conLeFrasi();
         const { frasiInMemoria } = await import('../js/prove');
         await frasiInMemoria();
         const senzaIsolanti = (testo: string) => testo.replace(/[\u2068\u2069]/g, '');
@@ -516,7 +527,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
 
         const { corpo } = await rispostaDi('/cornice/notifiche');
         const notifiche = corpo.data as { id: string; app: string | null; tipo?: string; letta: boolean; autore_nome: string | null; risorsa_nome: string | null; ids: Record<string, string> }[];
-        const { destinazioneDellaNotifica, rigaDellaNotifica, titoloDellaNotifica } = await import('../js/frasi');
+        const { destinazioneDellaNotifica, rigaDellaNotifica, titoloDellaNotifica } = await conLeFrasi();
         const ultima = notifiche.at(-1)!;
 
         expect([ultima.id, ultima.app, ultima.tipo, ultima.letta, ultima.autore_nome, ultima.risorsa_nome, ultima.ids]).toEqual(['uat-r1', 'crm', 'crm.preventivo.richiesta', true, null, null, { id: 'uat-preventivo-1' }]);
@@ -532,7 +543,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
 
         const { corpo } = await rispostaDi('/cornice/notifiche');
         const notifiche = corpo.data as { id: string; app: string | null; tipo?: string; letta: boolean; autore_nome: string | null; risorsa_nome: string | null; ids: Record<string, string> }[];
-        const { destinazioneDellaNotifica, rigaDellaNotifica, titoloDellaNotifica } = await import('../js/frasi');
+        const { destinazioneDellaNotifica, rigaDellaNotifica, titoloDellaNotifica } = await conLeFrasi();
         const ultime = notifiche.slice(-2);
 
         expect(ultime.map((n) => [n.id, n.app, n.tipo, n.letta, n.autore_nome, n.risorsa_nome, n.ids])).toEqual([
@@ -556,7 +567,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         const { corpo } = await rispostaDi('/cornice/notifiche');
         const notifiche = corpo.data as { id: string; app: string | null; tipo?: string; letta: boolean; autore_nome: string | null; risorsa_nome: string | null; per_me: boolean | null; ids: Record<string, string> }[];
         const { destinazioneDellaNotifica } = await import('../js/frasi');
-        const { rigaDellaNotifica, titoloDellaNotifica } = await import('../js/frasi');
+        const { rigaDellaNotifica, titoloDellaNotifica } = await conLeFrasi();
         const ultima = notifiche.at(-1)!;
 
         expect([ultima.id, ultima.app, ultima.tipo, ultima.letta, ultima.autore_nome, ultima.risorsa_nome, ultima.per_me, ultima.ids]).toEqual(['uat-d1', 'crm', 'crm.acquisto.scoperto', true, conChi ? 'Giulia Bianchi' : null, conChi ? 'UAT Pacchetto 10 lezioni' : null, conChi ? true : null, { persona_id: 'uat-persona-1' }]);
