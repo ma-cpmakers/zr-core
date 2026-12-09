@@ -151,16 +151,16 @@ export function leggi(bundle) {
 // del primo carico scende di circa 5 KB con gzip. I loro blocchi si dividono regola per regola (`REGOLA_PER_REGOLA`): sotto i loro
 // commenti il bundle ha anche regole d'altri. Quelli di prima restano interi, com'erano: i blocchi degli assistenti nominano più
 // componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione.
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox'];
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu'];
 export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
 
 // Dalla `v3.3.0` (sprint 75, voce 2570): gli stili di ogni componente di `STILI_A_PARTE` escono anche da resources/zeiras/bundle.css,
 // così un'app che li prende dai loro moduli a richiesta non li porta nel CSS del primo carico. Nel bundle gli stili di un
-// componente cominciano con una riga «/* <Nome>» (seguita da uno spazio, dai due punti o dalla chiusura del commento) e finiscono
+// componente cominciano con una riga «/* <Nome>» (seguita da uno spazio, dai due punti, da una virgola o dalla chiusura del commento) e finiscono
 // prima della riga che comincia il commento seguente, o a fine file.
-const INIZIO_DEGLI_STILI = (nome) => new RegExp(`^/\\* ${nome}(?:[ :]|\\*/)`);
+const INIZIO_DEGLI_STILI = (nome) => new RegExp(`^/\\* ${nome}(?:[ :,]|\\*/)`);
 const CLASSE = /\.(zr-[\w-]+)/g;
 const classiIn = (righe) => [...new Set([...righe.join('\n').matchAll(CLASSE)].map((trovata) => trovata[1]))];
 const GENERATO_DAL_CSS = (cheCosa) => `/* Generato da scripts/componenti.mjs: non si ritocca a mano. ${cheCosa} A un riallineamento si rigenera con \`npm run componenti\`. */`;

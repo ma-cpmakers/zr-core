@@ -23,8 +23,9 @@ use Illuminate\Support\Facades\File;
 /** @return list<string> le chiavi di `DataTableLabels` in index.d.ts */
 function chiaviDiDataTableLabels(): array
 {
-    // Come `AppShellLabels`: l'interfaccia sta su una riga, e i commenti hanno «{n}» dentro.
-    preg_match('/^export interface DataTableLabels \{(.*)\}\s*$/m', File::get(__DIR__.'/../../resources/zeiras/index.d.ts'), $trovato);
+    // Come `AppShellLabels`, e i commenti hanno «{n}» dentro; dalla `v5.49.0` (richiesta 421) l'interfaccia sta su due righe:
+    // si legge fino alla prima graffa che chiude una riga.
+    preg_match('/^export interface DataTableLabels \{(.*?)\}\s*$/ms', File::get(__DIR__.'/../../resources/zeiras/index.d.ts'), $trovato);
     preg_match_all('/(\w+)\?: string/', $trovato[1] ?? '', $chiavi);
 
     return $chiavi[1];

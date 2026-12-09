@@ -15,10 +15,11 @@ import { Field } from './Field';
 import { Checkbox } from './Checkbox';
 import { useCompLabels } from './interni/useCompLabels';
 import { EmptyState } from './EmptyState';
-import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
+import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
+import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
 
   function DataTable(p) {
-    var cols = p.columns || [], rows = p.rows || [], tid = useId('tbl');
+    var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
     var body = useRef(null), pressoDaControllo = useRef(false);
     /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
@@ -57,7 +58,7 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
     var size = p.pageSize || 8, from = more ? 0 : page * size;
     var sorted = rows.slice();
     if (sort && !sortOwn) {
-      var c = cols.find(function (x) { return x.key === sort.key; });
+      var c = tutte.find(function (x) { return x.key === sort.key; }); /* anche una colonna nascosta ordina col suo sortValue */
       var get = (c && c.sortValue) || function (r) { return r[sort.key]; };
       sorted.sort(function (a, b) { var x = get(a), y = get(b); var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
     }
@@ -72,6 +73,7 @@ import { DATATABLE_TEXTS, fuoriDallaRiga } from './interni/DATATABLE_TEXTS';
     function rowLabel(r) { var n = p.rowName ? p.rowName(r) : null; return (n || n === 0) && !(p.labels && p.labels.selectRow && !p.labels.selectRowName) ? fill(L.selectRowName, '{name}', String(n)) : L.selectRow; } /* «Seleziona Mario Rossi»: il lettore di schermo distingue le righe (richiesta 213) */
     function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n); }
     var sortCols = cols.filter(function (c) { return c.sortable !== false; });
+    if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && c.sortable !== false; }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
