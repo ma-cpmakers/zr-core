@@ -492,7 +492,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 14px; cursor: pointer; position: relative; }
 .zr-check input { position: absolute; left: -3px; top: 50%; opacity: 0; width: 24px; height: 24px; margin: -12px 0 0; cursor: pointer; } /* si prende su 24×24 (richiesta 97) */
 @media (pointer: coarse) { .zr-check { min-height: 44px; } } /* al tocco la riga è alta quanto un dito (richiesta 183) */
-.zr-check-box { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: var(--radius-sm); border: var(--border-strong, 1.5px) solid var(--line-strong); background: var(--surface-raised); color: transparent; box-sizing: border-box; flex: none; }
+.zr-check-box { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: var(--radius-xs); border: var(--border-strong, 1.5px) solid var(--line-strong); background: var(--surface-raised); color: transparent; box-sizing: border-box; flex: none; }
 .zr-check input:checked + .zr-check-box, .zr-check input:indeterminate + .zr-check-box { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
 .zr-check input:focus-visible + .zr-check-box { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-check input:disabled, .zr-check input:disabled ~ * { cursor: not-allowed; } .zr-check input:disabled ~ * { opacity: .5; } /* una casella spenta si vede spenta, come Switch e Radio (richiesta 215) */
