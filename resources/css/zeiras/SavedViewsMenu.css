@@ -1,0 +1,9 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di SavedViewsMenu di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/SavedViewsMenu.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* SavedViewsMenu, «Viste salvate» (richiesta 420; blocco suo, richiesta 425) */
+.zr-svm { display: inline-flex; }
+.zr-svm-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.zr-svm-menu { width: 320px; } /* i nomi lunghi si accorciano con «…»; il Menu la stringe sotto la finestra (420) */
+.zr-svm-fail { margin-top: var(--space-2); }
+}

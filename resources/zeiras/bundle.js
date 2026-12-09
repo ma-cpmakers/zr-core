@@ -3355,7 +3355,7 @@
 
   /* ---------- Data ---------- */
   var DATATABLE_LABELS = { selected: '{n} selezionati', selectedOne: '{n} selezionato', deselect: 'Deseleziona', selectAll: 'Seleziona tutti', selectRow: 'Seleziona riga', selectRowName: 'Seleziona {name}', range: '{from}–{to} di {total}', prev: 'Pagina precedente', next: 'Pagina successiva', emptyTitle: 'Nessun risultato', emptyText: 'Prova a cambiare i filtri.', sortBy: 'Ordina per', sortNone: 'Ordine iniziale', ascending: '{col}, crescente', descending: '{col}, decrescente', more: 'Mostra altri', openRow: 'Invio per aprire',
-    columns: 'Colonne', colRequired: 'obbligatoria', colRequiredName: '{col}, obbligatoria', colUp: 'Sposta su: {col}', colDown: 'Sposta giù: {col}', colMoved: '{col}: posizione {n} di {total}' }; /* le ultime sei: «Colonne», ColumnsMenu (richiesta 421) */
+    columns: 'Colonne', colRequired: 'obbligatoria', colRequiredName: '{col}, obbligatoria', colOnlyName: '{col}, l\'unica visibile', colUp: 'Sposta su: {col}', colDown: 'Sposta giù: {col}', colMoved: '{col}: posizione {n} di {total}' }; /* le ultime sette: «Colonne», ColumnsMenu (richiesta 421; colOnlyName, il nome dell'unica colonna visibile, richiesta 423) */
   var DATATABLE_TEXTS = { it: DATATABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.DataTable o labels (richiesta 398); senza, l'italiano */
   /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
   var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
@@ -3526,7 +3526,7 @@
       }
       return h('li', { key: c.key, 'data-col': c.key, className: cx('zr-colmenu-item', !on && 'is-off') },
         h(Checkbox, { label: h('span', null, nm, req ? h('span', { className: 'zr-colmenu-req', 'aria-hidden': true }, L.colRequired) : null),
-          'aria-label': req ? fill(L.colRequiredName, '{col}', nm) : undefined, checked: on, 'aria-disabled': req || sola ? true : undefined, onChange: function () { toggle(c); } }), /* aria-disabled e non disabled: la casella resta nel giro del Tab e il lettore di schermo sente «obbligatoria» (R4); il clic non la cambia, perché checked è della pagina */
+          'aria-label': req ? fill(L.colRequiredName, '{col}', nm) : sola ? fill(L.colOnlyName, '{col}', nm) : undefined, checked: on, /* l'unica visibile dice perché non si spegne (richiesta 423) */ 'aria-disabled': req || sola ? true : undefined, onChange: function () { toggle(c); } }), /* aria-disabled e non disabled: la casella resta nel giro del Tab e il lettore di schermo sente «obbligatoria» (R4); il clic non la cambia, perché checked è della pagina */
         on && keys.length > 1 ? h('div', { className: 'zr-colmenu-moves' }, mv('up'), mv('down')) : null);
     }
     return h('div', { ref: wrap, className: cx('zr-colmenu', p.className), onKeyDown: shut,

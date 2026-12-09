@@ -16,6 +16,7 @@ import { useCompLabels } from './interni/useCompLabels';
 import { Dialog } from './Dialog';
 import { SAVEDVIEWS_TEXTS } from './SAVEDVIEWS_TEXTS';
 import { Menu } from './Menu';
+import '../../css/zeiras/SavedViewsMenu.css';
 
   function SavedViewsMenu(p) {
     var id = useId('svm'), L = useCompLabels(SAVEDVIEWS_TEXTS, p.labels, 'SavedViewsMenu'), views = Array.isArray(p.views) ? p.views : [];
