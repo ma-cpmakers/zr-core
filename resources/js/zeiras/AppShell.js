@@ -102,7 +102,7 @@ import { PlusMark } from './PlusMark';
     function go(it, e) { if (it.soon || it.inactive) { if (e) e.preventDefault(); return; } /* «Presto» e «Non attivo» non portano da nessuna parte, nemmeno con un href (richiesta 239) */ var to = it.href && !blank(it) && spa(e) ? e.currentTarget.href : null; if ((!it.href || to) && e) e.preventDefault(); setOpen(false); setDrawer(false); setPop(null); if (p.onNavigate) p.onNavigate(it.id); if (to) p.navigate(to); }
     /* plus: il segno Plus accanto al nome della voce di un modulo a pagamento, col nome «Plus» per il lettore di schermo dopo una virgola (richiesta 417) */
     function plus(it) { return it.plus ? h('span', { className: 'zr-nav-plus' }, h('span', { className: 'zr-visually-hidden' }, ', '), h(PlusMark, null)) : null; }
-    function item(it) {
+    function item(it, i, all, inProducts) { /* inProducts: la voce sta nel menu Moduli esteso, su una riga col nome intero nel title del nome (richiesta 419) */
       var isActive = it.id === active;
       return h('a', {
         key: it.id, href: it.soon || it.inactive ? '#' : it.href || '#', className: cx('zr-nav-item', isActive && 'is-active', (it.soon || it.inactive) && 'is-soon', it.inactive && 'is-inactive', it.off && 'is-off'), /* inactive: si comporta come «Presto», col suo testo (richiesta 239) */
@@ -111,7 +111,7 @@ import { PlusMark } from './PlusMark';
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
-        h('span', { className: 'zr-nav-label' }, it.label), plus(it),
+        h('span', { className: 'zr-nav-label', title: inProducts ? it.label : undefined }, it.label), plus(it),
         blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
         it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : null,
         it.count ? countParts(capCount(it.count), 'zr-count', it.countLabel || it.count) : null);
@@ -196,7 +196,7 @@ import { PlusMark } from './PlusMark';
           onClick: function (e) { if (!it.href || it.soon || it.inactive) e.preventDefault(); if (isCur) { setOpen(false); return; } go(it, e); }
         },
           h(Icon, { name: it.icon, size: 18 }),
-          h('span', { className: 'zr-nav-label' }, it.label), plus(it),
+          h('span', { className: 'zr-nav-label', title: it.label /* il nome intero al passaggio del mouse sul nome, non sulla voce: il lettore di schermo non lo sente due volte (richiesta 419, R1 della revisione) */ }, it.label), plus(it),
           blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
           it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : isCur ? h(Icon, { name: 'check', size: 16 }) : null);
       }).reduce(function (acc, el, i) { acc.push(el); var it = prodGroup.items[i]; if (it.home && i < prodGroup.items.length - 1) acc.push(h('div', { key: 'sep', className: 'zr-product-sep', role: 'separator' })); return acc; }, [])) : null) : null;
@@ -349,7 +349,7 @@ import { PlusMark } from './PlusMark';
           groups.map(function (g) {
             return h('div', { key: g.group, className: cx('zr-nav-group', (g.products || (g.group === 'Prodotti' || g.group === 'Moduli')) && 'is-products') },
               h('div', { className: 'zr-nav-title' }, g.group),
-              g.items.map(item));
+              g.items.map(function (it, i, all) { return item(it, i, all, !!(g.products || g.group === 'Prodotti' || g.group === 'Moduli')); }));
           }), p.assistantNav || null),
         h('div', { ref: footRef, className: cx('zr-side-foot', behind && 'is-dimmed') },
           p.settings === false ? null : item(settingsItem),
