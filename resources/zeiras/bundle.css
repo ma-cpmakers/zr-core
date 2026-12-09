@@ -1130,9 +1130,11 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-menu-item:has(> .zr-menu-meta) .zr-menu-label { flex: 1 1 8em; }
 .zr-menu-meta { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; color: var(--ink-muted); }
 .zr-menu-label { overflow-wrap: anywhere; } /* una parola lunga va a capo e non allarga il menu (420) */
+/* SavedViewsMenu, «Viste salvate» (richiesta 420; blocco suo, richiesta 425) */
 .zr-svm { display: inline-flex; }
 .zr-svm-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .zr-svm-menu { width: 320px; } /* i nomi lunghi si accorciano con «…»; il Menu la stringe sotto la finestra (420) */
+.zr-svm-fail { margin-top: var(--space-2); }
 /* ShareDialog (richiesta 426): sezioni col titolo e il filo sotto, i link in riquadri, le azioni che vanno a capo */
 .zr-share-sec { display: flex; flex-direction: column; gap: var(--space-3); }
 .zr-share-h { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
@@ -1151,7 +1153,6 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-share-done:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* la region c'è da subito ma non si vede finché è vuota (R2) */
 .zr-share-item-title:focus-visible, .zr-share-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
 @media (pointer: coarse) { .zr-share-acts { row-gap: var(--space-3); } } /* al tocco le aree da 44 delle azioni su due righe non si sovrappongono (R5) */
-.zr-svm-fail { margin-top: var(--space-2); }
 .zr-kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 0 var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-muted); background: var(--surface); }
 
 /* ---------- DetailPanel ---------- */
@@ -1313,6 +1314,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (max-width: 720px) {
   .zr-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
   .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+  .zr-table-selectall { padding-block: var(--space-1-5); } /* la riga con la sola casella è alta al più 36 px (richiesta 424) */
   .zr-table, .zr-table tbody, .zr-table tr, .zr-table td { display: block; width: 100%; box-sizing: border-box; }
   .zr-table tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
   .zr-table td { padding: 2px 0; border: 0; text-align: left; min-width: 0; overflow-wrap: anywhere; }
@@ -1325,6 +1327,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-table.is-sticky-first .zr-td-check { min-width: 0; } /* nelle schede lo stesso rientro con e senza stickyFirst */
 }
 @media (pointer: coarse) and (max-width: 720px) { .zr-table td.zr-td-check .zr-check::after { left: auto; right: calc(1px - var(--space-3)); transform: translateY(-50%); } .zr-table tr.is-clickable > td:not(.zr-td-check):active { -webkit-tap-highlight-color: transparent; } } /* nelle schede la cella della casella è larga quanto la casella (18 px): l'area da 44×44 della 272 non si centra, finisce 1 px prima del nome (nel margine) e va a sinistra nel padding della riga, e le celle di una riga che si apre hanno una regola :active (senza effetto visibile), che per Chromium le fa bersagli del tocco: senza, il browser sposta sulla casella un tocco fino a 10 px dalla sua area (touch adjustment), e il tocco sul nome spunta la riga invece di aprirla (richiesta 357) */
+@media (pointer: coarse) and (max-width: 720px) { .zr-table-selectall .zr-check { min-height: 0; } .zr-table-selectall .zr-check::after { content: ''; position: absolute; left: -13px; top: calc(-1 * var(--space-1-5)); width: 44px; height: 44px; } } /* al tocco la riga resta bassa e la casella di «Seleziona tutti» si prende su 44×44, dal bordo alto della riga in giù: il contenitore taglia ciò che sporge sopra quando la riga è la prima (revisione del lotto 0562, R1), e sotto sporge meno del padding della prima scheda, che non tocca l'area della sua casella (R3) (richiesta 424) */
 
 /* ---------- AppShell: workspace, ricerca, notifiche, profilo, percorso ---------- */
 .zr-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -96,6 +96,7 @@
         "columns": "Columnas",
         "colRequired": "obligatoria",
         "colRequiredName": "{col}, obligatoria",
+        "colOnlyName": "{col}, la única columna visible",
         "colUp": "Subir: {col}",
         "colDown": "Bajar: {col}",
         "colMoved": "{col}: posición {n} de {total}"

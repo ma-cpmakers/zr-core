@@ -31,7 +31,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'ShareDialog']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -69,6 +69,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             Combobox: expect.arrayContaining(['zr-combo-anchor', 'zr-combo-pop']),
             // Dalla `v5.49.0` (voce #4800, Decisione 30799).
             ColumnsMenu: expect.arrayContaining(['zr-colmenu', 'zr-colmenu-pop']),
+            // Dalla `v5.54.0` (voce #4819, richiesta 425) quelli del SavedViewsMenu.
+            SavedViewsMenu: expect.arrayContaining(['zr-svm', 'zr-svm-menu', 'zr-svm-toggle']),
             // Dalla `v5.51.0` (voce #4613, Decisione 30799).
             ShareDialog: expect.arrayContaining(['zr-share-sec', 'zr-share-h']),
         });
@@ -106,7 +108,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dalla `v5.34.0` (voce #4562) gli otto componenti a parte e CardColorPicker (le classi di ColorPicker); DateField sta in
         // `interni/DATE_FIELD_TEXTS.js`, che importa anche gli stili del Calendar che apre. La FilterBar no: le sue regole stavano
         // sotto il commento di ReorderList, e restano in zeiras.css.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'InlineEdit.js', 'MentionField.js', 'ReorderList.js', 'RichTextField.js', 'ShareDialog.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'InlineEdit.js', 'MentionField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'ShareDialog.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);

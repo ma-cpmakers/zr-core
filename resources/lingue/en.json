@@ -96,6 +96,7 @@
         "columns": "Columns",
         "colRequired": "required",
         "colRequiredName": "{col}, required",
+        "colOnlyName": "{col}, the only visible column",
         "colUp": "Move up: {col}",
         "colDown": "Move down: {col}",
         "colMoved": "{col}: position {n} of {total}"
