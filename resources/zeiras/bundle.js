@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -1732,9 +1732,9 @@
 
   /* ---------- Form ---------- */
   function Field(p) {
-    var id = useId('fld');
+    var gid = useId('fld'), id = p.id || gid; /* l'id di chi lo usa va sul controllo e sull'etichetta insieme */
     var as = p.as || (p.options ? 'select' : 'input');
-    var rest = omit(p, ['label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter']);
+    var rest = omit(p, ['id', 'label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter']);
     var desc = p.error || p.hint ? id + '-d' : undefined;
     /* counter: quanti caratteri (per code point, come il server) su quanti, da una soglia in su; al limite lo si annuncia (richiesta 55) */
     var cnt = p.counter && p.counter.max ? p.counter : null;
@@ -3538,6 +3538,88 @@
         h('p', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said)));
   }
 
+  /* ---------- SavedViewsMenu: «Viste salvate» degli elenchi (richiesta 420) ---------- */
+  /* controllato: le viste ({ id, name, own, shared, owner, editable }), la vista attiva e le funzioni le dà la pagina; il menu chiede e non salva niente da sé.
+     Nel Menu: «Le mie viste», «Condivise» (quelle che altri hanno condiviso, col nome di chi l'ha fatta), un filo e le azioni: «Salva vista con questi filtri…»,
+     e sulla vista attiva che la pagina dice modificabile (editable) «Rinomina…», «Condividi nel workspace» o «Non condividere più» (solo sulle mie), «Elimina…».
+     Salva e Rinomina in un dialogo piccolo col campo Nome; Elimina in una conferma col fuoco su Annulla (richiesta 407) */
+  var SAVEDVIEWS_TEXTS = {
+    it: { button: 'Viste salvate', mine: 'Le mie viste', shared: 'Condivise', none: 'Nessuna vista salvata', sharedMark: 'condivisa', ownShared: '{view}, condivisa', byOwner: '{view}, di {owner}',
+      save: 'Salva vista con questi filtri…', rename: 'Rinomina…', share: 'Condividi nel workspace', unshare: 'Non condividere più', remove: 'Elimina…',
+      saveTitle: 'Salva vista', renameTitle: 'Rinomina vista', name: 'Nome', submit: 'Salva', cancel: 'Annulla', empty: 'Scrivi un nome.', taken: 'C’è già una vista con questo nome.',
+      failed: 'Non è stato possibile salvare. Riprova.', removeTitle: 'Eliminare la vista «{view}»?', removeText: 'Si elimina solo la vista: i dati dell’elenco restano.', removeConfirm: 'Elimina', removeFailed: 'Non è stato possibile eliminare. Riprova.' },
+    en: { button: 'Saved views', mine: 'My views', shared: 'Shared', none: 'No saved views', sharedMark: 'shared', ownShared: '{view}, shared', byOwner: '{view}, by {owner}',
+      save: 'Save view with these filters…', rename: 'Rename…', share: 'Share with workspace', unshare: 'Stop sharing', remove: 'Delete…',
+      saveTitle: 'Save view', renameTitle: 'Rename view', name: 'Name', submit: 'Save', cancel: 'Cancel', empty: 'Enter a name.', taken: 'A view with this name already exists.',
+      failed: 'Couldn’t save. Try again.', removeTitle: 'Delete the view “{view}”?', removeText: 'Only the view is deleted: the list data stays.', removeConfirm: 'Delete', removeFailed: 'Couldn’t delete. Try again.' },
+    es: { button: 'Vistas guardadas', mine: 'Mis vistas', shared: 'Compartidas', none: 'No hay vistas guardadas', sharedMark: 'compartida', ownShared: '{view}, compartida', byOwner: '{view}, de {owner}',
+      save: 'Guardar vista con estos filtros…', rename: 'Cambiar nombre…', share: 'Compartir en el workspace', unshare: 'Dejar de compartir', remove: 'Eliminar…',
+      saveTitle: 'Guardar vista', renameTitle: 'Cambiar nombre de la vista', name: 'Nombre', submit: 'Guardar', cancel: 'Cancelar', empty: 'Escribe un nombre.', taken: 'Ya hay una vista con este nombre.',
+      failed: 'No se ha podido guardar. Inténtalo de nuevo.', removeTitle: '¿Eliminar la vista «{view}»?', removeText: 'Solo se elimina la vista: los datos de la lista se quedan.', removeConfirm: 'Eliminar', removeFailed: 'No se ha podido eliminar. Inténtalo de nuevo.' } };
+  function SavedViewsMenu(p) {
+    var id = useId('svm'), L = useCompLabels(SAVEDVIEWS_TEXTS, p.labels, 'SavedViewsMenu'), views = Array.isArray(p.views) ? p.views : [];
+    var os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), dlg = ds[0], setDlg = ds[1], cur = useRef(null); cur.current = dlg;
+    var ns = useState(''), name = ns[0], setName = ns[1], es = useState(''), err = es[0], setErr = es[1], fs = useState(''), fail = fs[0], setFail = fs[1], bs = useState(false), busy = bs[0], setBusy = bs[1], wip = useRef(false); wip.current = busy;
+    var tick = useState(0), bump = tick[1];
+    function fill(t, k, v) { return t.replace(k, function () { return v; }); }
+    function eq(a, b) { return a != null && b != null && String(a) === String(b); } /* «2» e 2 sono la stessa vista */
+    function same(a, b) { return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); }
+    function btn() { return document.getElementById(id + '-b'); } /* per id: Button non passa ref con React 18 */
+    function field() { return document.getElementById(id + '-n'); }
+    var mine = views.filter(function (v) { return v.own; }), others = views.filter(function (v) { return !v.own && v.shared; }); /* una vista di altri non condivisa non si mostra */
+    var act = null; views.forEach(function (v) { if (eq(v.id, p.activeId) && (v.own || v.shared)) act = v; });
+    function pick(v) {
+      return { label: v.name, clip: true, checked: eq(v.id, p.activeId), meta: v.own ? (v.shared ? L.sharedMark : null) : v.owner || null,
+        ariaLabel: !v.own && v.owner ? fill(fill(L.byOwner, '{view}', v.name), '{owner}', v.owner) : v.own && v.shared ? fill(L.ownShared, '{view}', v.name) : undefined, onClick: function () { if (p.onSelect) p.onSelect(v.id); } };
+    }
+    function ask(kind, v) { setErr(''); setFail(''); setBusy(false); setName(kind === 'rename' ? v.name : ''); setDlg({ kind: kind, view: v }); }
+    var items = [];
+    if (mine.length) items = items.concat([{ heading: L.mine }], mine.map(pick));
+    if (others.length) items = items.concat([{ heading: L.shared }], others.map(pick));
+    if (!mine.length && !others.length) items.push({ label: L.none, note: true });
+    var acts = [];
+    if (p.onSave) acts.push({ icon: 'plus', label: L.save, onClick: function () { ask('save', null); } });
+    if (act && act.editable) {
+      if (p.onRename) acts.push({ icon: 'edit', label: L.rename, onClick: function () { ask('rename', act); } });
+      if (act.own && p.onShare) acts.push({ icon: act.shared ? 'users' : 'share', label: act.shared ? L.unshare : L.share, onClick: function () { p.onShare(act.id, !act.shared); } });
+      if (p.onDelete) acts.push({ icon: 'trash', label: L.remove, danger: true, onClick: function () { ask('remove', act); } });
+    }
+    if (acts.length) items = items.concat([{ sep: true }], acts);
+    /* il nome attuale selezionato all'apertura di «Rinomina…»; un nome che non va: il fuoco al campo */
+    useEffect(function () { var f = dlg && dlg.kind === 'rename' && field(); if (f && document.activeElement === f) f.select(); }, [dlg]);
+    useEffect(function () { var f = err && field(); if (f) f.focus(); }, [err, tick[0]]);
+    function wait(fn, msg) {
+      var r; try { r = fn(); } catch (e) { r = Promise.reject(e); } /* anche un errore lanciato subito dà il messaggio */
+      if (!(r && typeof r.then === 'function')) { setDlg(null); return; }
+      var tok = dlg; setBusy(true); setFail('');
+      r.then(function () { if (cur.current === tok) { setBusy(false); setDlg(null); } }, function () { if (cur.current === tok) { setBusy(false); setFail(msg); } });
+    }
+    function submit(e) {
+      if (e) e.preventDefault(); if (busy || !dlg) return;
+      var t = name.trim(), v = dlg.view, group = v && !v.own ? others : mine;
+      if (!t) { setErr(L.empty); bump(function (n) { return n + 1; }); return; }
+      if (group.some(function (x) { return (!v || !eq(x.id, v.id)) && same(x.name, t); })) { setErr(L.taken); bump(function (n) { return n + 1; }); return; }
+      wait(function () { return dlg.kind === 'rename' ? p.onRename(v.id, t) : p.onSave(t); }, L.failed);
+    }
+    function close() { if (wip.current) return; setDlg(null); } /* in attesa della risposta il dialogo resta: l'esito, o l'errore, si deve vedere */
+    var anchor = open ? btn() : null, isRemove = dlg && dlg.kind === 'remove';
+    var alert = fail ? h('p', { className: 'zr-field-msg is-error zr-svm-fail', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), fail) : null;
+    return h('div', { className: cx('zr-svm', p.className) },
+      h(Button, { id: id + '-b', variant: 'secondary', icon: 'star', 'aria-haspopup': 'menu', 'aria-expanded': open, className: 'zr-svm-toggle', onClick: function () { setOpen(!open); } },
+        h(React.Fragment, null, L.button, h(Icon, { name: 'chevronDown', size: 14 }))), /* un figlio solo: Button lo mette in uno span */
+      open && anchor ? h(Menu, { anchor: anchor, align: 'end', label: L.button, className: 'zr-svm-menu', items: items, onClose: function () { setOpen(false); } }) : null,
+      dlg ? h(Dialog, { open: true, size: 'sm', onClose: close, destructive: isRemove || undefined,
+        title: isRemove ? fill(L.removeTitle, '{view}', dlg.view.name) : dlg.kind === 'rename' ? L.renameTitle : L.saveTitle,
+        description: isRemove ? L.removeText : undefined,
+        footer: h(React.Fragment, null,
+          h(Button, { variant: 'secondary', onClick: close }, L.cancel),
+          isRemove ? h(Button, { variant: 'danger', busy: busy, onClick: function () { if (!busy) wait(function () { return p.onDelete(dlg.view.id); }, L.removeFailed); } }, L.removeConfirm)
+            : h(Button, { type: 'submit', form: id + '-f', busy: busy }, L.submit)) },
+        isRemove ? alert : h('form', { id: id + '-f', noValidate: true, onSubmit: submit },
+          h(Field, { id: id + '-n', label: L.name, value: name, error: err || undefined, 'data-autofocus': true, autoComplete: 'off', maxLength: p.maxLength || 120,
+            onChange: function (e) { setName(e.target.value); if (err) setErr(''); } }), alert)) : null);
+  }
+
   /* «Filtra» col numero dei filtri attivi e i filtri attivi come Label sky che si tolgono (richiesta 401, linea guida 50) */
   var FILTER_TEXTS = { it: { filter: 'Filtra', active: '{n} attivi', one: '1 attivo', filters: 'Filtri', current: 'Filtri attivi' },
     en: { filter: 'Filter', active: '{n} active', one: '1 active', filters: 'Filters', current: 'Active filters' },
@@ -4441,12 +4523,13 @@
     function back() { var q = last.current, rf = q.returnFocus, t = rf && rf.current !== undefined ? rf.current : rf; if (!(t && t.focus && document.contains(t))) t = q.anchor; if (t && t.focus && document.contains(t)) t.focus(); }
     /* misurato (le righe del perché, richiesta 83; la testa): sotto se ci sta, altrimenti sopra se ci sta, altrimenti dal lato con più spazio, alto quanto quel lato e con lo scroll; dentro la finestra a 8 px dai bordi, anche col pulsante fuori vista o una voce lunga (richiesta 216) */
     React.useLayoutEffect(function () { var m = ref.current; if (p.inline || !m || (p.anchor && !document.contains(p.anchor))) return; r = anchorRect(); /* un pulsante uscito dalla pagina non sposta il menu */ vw = window.innerWidth || 1024; vh = window.innerHeight || 768; /* misurato dopo il commit: un pulsante spostato nello stesso disegno porta il menu con sé (richiesta 219) */ var st = m.scrollTop, cs = getComputedStyle(m); m.style.maxHeight = ''; m.style.overflowY = ''; m.style.maxWidth = ''; m.style.left = '0px'; /* misurato a sinistra: la larghezza non dipende da dov'era */
-      var b = m.getBoundingClientRect(); if (b.width > vw - 16) { m.style.maxWidth = Math.max(vw - 16 - (b.width - parseFloat(cs.width)), 0) + 'px'; b = m.getBoundingClientRect(); } /* il max-width del CSS non conta padding e bordo */
+      var box = function () { return { width: m.offsetWidth, height: m.offsetHeight }; }; /* la scatola senza la scala dell'animazione d'apertura: getBoundingClientRect la misura rimpicciolita */
+      var b = box(); if (b.width > vw - 16) { m.style.maxWidth = Math.max(vw - 16 - (b.width - parseFloat(cs.width)), 0) + 'px'; b = box(); } /* il max-width del CSS non conta padding e bordo */
       var hgt = b.height, lo = Math.max(8, r.bottom + 6), hi = Math.min(vh - 8, r.top - 6), below = vh - 8 - lo, above = hi - 8;
       if (hgt <= below) m.style.top = lo + 'px';
       else if (hgt <= above) m.style.top = hi - hgt + 'px';
       else { var dn = below >= above, room = Math.max(dn ? below : above, 0); m.style.maxHeight = Math.max(room - (hgt - parseFloat(cs.height)), 0) + 'px'; m.style.overflowY = 'auto'; m.style.top = (dn ? lo : 8) + 'px'; m.scrollTop = st; }
-      var bw = m.getBoundingClientRect().width; /* dopo lo scroll: la barra classica allarga il menu */
+      var bw = box().width; /* dopo lo scroll: la barra classica allarga il menu */
       m.style.left = Math.max(8, Math.min(p.align === 'end' ? r.right - bw : r.left, vw - bw - 8)) + 'px';
     });
     function move(e) {
@@ -4459,16 +4542,31 @@
     }
     return h('div', { ref: ref, className: cx('zr-menu', p.className), role: 'menu', 'aria-label': p.label, style: p.inline ? null : { top: top, left: left }, onKeyDown: move },
       p.head ? h('div', { className: 'zr-menu-head', role: 'presentation' }, p.head) : null,
-      items.map(function (it, i) {
+      grouped(items.map(function (it, i) {
+        if (it.heading) return { head: it.heading, i: i };
         if (it.sep) return h('div', { key: 'sep' + i, className: 'zr-menu-sep', role: 'separator' });
+        /* una riga che informa (note: «Nessuna vista salvata»): raggiungibile con le frecce, non si sceglie (richiesta 420) */
+        if (it.note) return h('div', { key: i, role: 'menuitem', tabIndex: -1, 'aria-disabled': true, className: 'zr-menu-item is-note' }, h('span', { className: 'zr-menu-label' }, it.label));
         /* spenta col perché: resta raggiungibile con le frecce e dice perché non si può, a vista e al lettore (richiesta 83) */
         var why = it.disabled && it.reason, wid = why ? mid + '-r' + i : undefined;
         var pick = typeof it.checked === 'boolean'; /* una scelta fra più (la pipeline, la vista): menuitemradio con aria-checked e il segno (richiesta 1) */
-        var item = h('button', { key: i, type: 'button', role: pick ? 'menuitemradio' : 'menuitem', 'aria-checked': pick ? it.checked : undefined, className: cx('zr-menu-item', it.danger && 'is-danger', why && 'is-disabled'), disabled: it.disabled && !why, 'aria-disabled': why ? true : undefined, 'aria-describedby': wid,
+        var item = h('button', { key: i, type: 'button', role: pick ? 'menuitemradio' : 'menuitem', 'aria-checked': pick ? it.checked : undefined, className: cx('zr-menu-item', it.danger && 'is-danger', why && 'is-disabled', it.clip && 'is-clip'), disabled: it.disabled && !why, 'aria-disabled': why ? true : undefined, 'aria-describedby': wid,
+          'aria-label': it.ariaLabel, title: it.clip ? it.label : undefined, /* clip: una riga sola con «…», il testo intero nel title e nel nome (richiesta 420) */
           onClick: function () { if (why) return; p.onClose && p.onClose(); back(); if (it.onClick) it.onClick(); } },
-          it.icon ? h(Icon, { name: it.icon, size: 16 }) : pick ? (it.checked ? h(Icon, { name: 'check', size: 16 }) : h('span', { className: 'zr-menu-check', 'aria-hidden': true })) : null, h('span', { className: 'zr-menu-label' }, it.label), it.hint ? h('kbd', { className: 'zr-kbd' }, it.hint) : null);
+          it.icon ? h(Icon, { name: it.icon, size: 16 }) : pick ? (it.checked ? h(Icon, { name: 'check', size: 16 }) : h('span', { className: 'zr-menu-check', 'aria-hidden': true })) : null, h('span', { className: 'zr-menu-label' }, it.label), it.meta ? h('span', { className: 'zr-menu-meta' }, it.meta) : null, it.hint ? h('kbd', { className: 'zr-kbd' }, it.hint) : null);
         return why ? [item, h('p', { key: 'r' + i, id: wid, className: 'zr-menu-reason', 'aria-hidden': true }, it.reason)] : item;
-      }));
+      })));
+    /* heading: l'intestazione di un gruppo, fino al filo o all'intestazione dopo; il gruppo ha il suo nome (role="group"), le frecce la saltano (richiesta 420) */
+    function grouped(list) {
+      var out = [], g = null;
+      list.forEach(function (x) {
+        if (x && x.head !== undefined) { g = { i: x.i, head: x.head, kids: [] }; out.push(g); return; }
+        if (x && x.props && x.props.role === 'separator') g = null;
+        if (g) g.kids.push(x); else out.push(x);
+      });
+      return out.map(function (x) { return x && x.kids ? h('div', { key: 'g' + x.i, role: 'group', 'aria-labelledby': mid + '-g' + x.i, className: 'zr-menu-group' },
+        h('div', { id: mid + '-g' + x.i, role: 'presentation', className: 'zr-menu-heading' }, x.head), x.kids) : x; });
+    }
   }
 
   /* ---------- Composer (P-15: creazione in linea) ---------- */
@@ -5262,7 +5360,7 @@
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
-    DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
+    DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
     PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });

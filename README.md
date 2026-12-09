@@ -434,9 +434,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 61,5 KB | 21,1 KB | 86,5 KB | 20,2 KB |
-| la cornice e due componenti per nome | 72,8 KB | 25,0 KB | 86,6 KB | 20,2 KB |
-| la stessa cornice, dall'ingresso di sempre | 339,4 KB | 108,7 KB | 86,1 KB | 20,0 KB |
+| solo la cornice, dall'ingresso per le app | 62,6 KB | 21,7 KB | 86,5 KB | 20,2 KB |
+| la cornice e due componenti per nome | 73,6 KB | 25,0 KB | 86,6 KB | 20,2 KB |
+| la stessa cornice, dall'ingresso di sempre | 345,9 KB | 111,0 KB | 86,1 KB | 20,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -469,7 +469,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 21.986 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.244 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -615,8 +615,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 175,5 KB | 29,0 KB | 5,7 KB | 2,0 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 129,4 KB | 22,0 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 176,5 KB | 29,0 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 130,3 KB | 22,0 KB | 5,7 KB | 2,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -849,6 +849,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.47.0` | dal design system `ds-1796528505-f9f1` (lotto 0557, voci #4612 e #4790; richieste 418 e 419): Project non è più «Presto» nel menu Moduli del design system; a 208 px ogni voce del menu Moduli sta su una riga, il nome che non ci sta finisce con «…» e intero si legge al passaggio del mouse (`title`) e dal lettore di schermo. Col testo al 200% il nome va a capo invece di troncarsi e lo stato della voce scende sotto il nome: è lo scostamento dal design, per leggere il nome intero. Il JS d'ingresso sale di 41 byte con gzip (21.888 misurati): tetto 21.908, la misura più 20. Niente da cambiare per chi installa. |
 | `v5.48.0` | dal design system `ds-1796536214-a4ab` (lotto 0558, voce #4796; richiesta 422): il selettore «Azienda › workspace» sta in fondo alla barra laterale, fra le voci e «Impostazioni», e non più sotto il logo; col Tab si passa dalle voci al selettore e poi a «Impostazioni». L'elenco dei workspace si apre verso l'alto, alto quanto lo spazio che si vede sopra il selettore. Nessuna prop cambia: chi installa aggiorna e basta. |
 | `v5.49.0` | dal design system `ds-1796542560-585f` (lotto 0559, voce #4800; richiesta 421, il mockup unico del CRM): un componente nuovo, `ColumnsMenu`, il pulsante «Colonne» che apre il pannello delle colonne di una `DataTable`: una casella per colonna per mostrarla o nasconderla, «Sposta su» e «Sposta giù» per l'ordine, annunciato al lettore di schermo; le colonne con `required` restano spuntate e non si tolgono. È controllato: lo stato lo tiene la pagina, `onChange` dà le chiavi nuove e la `DataTable` le riceve con la prop nuova `visibleColumns` (senza, tutte le colonne, come prima); niente si salva dentro il componente. Testi in italiano, inglese e spagnolo nella lingua della pagina. Il suo CSS arriva col suo modulo, `resources/css/zeiras/ColumnsMenu.css` (Decisione 30799): `zeiras.css` e l'ingresso della cornice non crescono; crescono `bundle.css` (+1,6 KB, +0,7 KB con gzip), l'ingresso di sempre, per chi prende `window.Zeiras` (+4,8 KB, +1,6 KB con gzip), e i file dell'inglese e dello spagnolo (1.258 e 1.416 byte con gzip, tetti 1.278 e 1.436). Cresce anche chi prende la `DataTable` per nome, senza usare `visibleColumns`: +1,0 KB, +0,7 KB con gzip (la riga «la cornice e due componenti per nome» della tabella dei pesi). Nessuna prop cambiata, niente da fare per chi aggiorna. |
+| `v5.50.0` | dal design system `ds-1796550241-d2e8` (lotto 0560, voce #4799; richiesta 420, il mockup unico del CRM): un componente nuovo, `SavedViewsMenu`, il menu «Viste salvate» di un elenco: «Le mie viste» e «Condivise» (col nome di chi l'ha fatta), «Nessuna vista salvata» quando non ce ne sono, e le azioni «Salva vista con questi filtri…», «Rinomina…», «Condividi nel workspace» o «Non condividere più», «Elimina…» con la conferma. È controllato: le viste, la vista attiva e le funzioni le dà la pagina, e niente si salva dentro il componente; una funzione che rende una Promise tiene il dialogo aperto finché non risponde, e un rifiuto lo lascia aperto con l'errore. Testi in italiano, inglese e spagnolo nella lingua della pagina. Il `Menu` impara i gruppi con l'intestazione (`heading`), le righe che informano (`note`), il nome su una riga con «…» e il testo intero nel `title` (`clip`), una colonna a destra (`meta`) e `ariaLabel`; `Field` mette la sua prop `id` sul controllo e sull'etichetta insieme. Crescono l'ingresso della cornice (+1,1 KB, +0,6 KB con gzip: il `Menu` che la cornice usa; tetto 22.244 byte), `bundle.css` e `zeiras.css` (+1,0 e +0,9 KB) e l'ingresso di sempre, per chi prende `window.Zeiras` (+6,5 KB, +2,3 KB con gzip). Nessuna prop cambiata, niente da fare per chi aggiorna; si vede in ogni menu della cornice (profilo, «+», Moduli) che il `Menu` si misura senza la scala dell'animazione d'apertura (`offsetWidth` e `offsetHeight`), che le sue voci non si stringono (`.zr-menu > *`) e che un nome senza spazi va a capo dentro la parola (`overflow-wrap: anywhere`). Cresce anche la riga «la cornice e due componenti per nome» (da 72,8 a 73,6 KB). Le quattro regole `.zr-svm*` del `SavedViewsMenu` restano in `zeiras.css`, circa 0,3 KB, e non in un CSS suo come quelli di `Combobox` e `ColumnsMenu`: il design system le tiene nel blocco del `Menu`. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
