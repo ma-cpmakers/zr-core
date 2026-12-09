@@ -1048,7 +1048,7 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
     $prodotti ??= idDeiProdotti();
     $chiavi = [
         // `unreadOne` e `mainContent` erano testi di zr-core; dalla `v4.17.0` sono anche dell'`AppShell` (righe 13 e 30), e vengono da lì.
-        ...array_diff(chiaviDiAppShellLabels(), testiDellAppShellCheLaCorniceNonUsa()), 'products', 'dashboard', 'notificationTitle', 'markingAllRead', 'markRestRead', 'unreadNone',
+        ...array_diff(chiaviDiAppShellLabels(), testiDellAppShellCheLaCorniceNonUsa()), 'products', 'dashboard', 'home', 'notificationTitle', 'markingAllRead', 'markRestRead', 'unreadNone',
         ...chiaviDegliAvvisi(), 'skipToContent',
         // Voce 3753 (dalla `v4.35.0`): la voce del menu del profilo che apre l'informativa privacy, e la sua pagina su zeiras.com.
         'privacy', 'privacyUrl',

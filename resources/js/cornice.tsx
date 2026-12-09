@@ -154,7 +154,7 @@ export interface GruppoDiVoci {
 export interface CorniceProps {
     /** I dati della parte server: `Cornice::dati()`. */
     dati: DatiDellaCornice;
-    /** Il prodotto aperto, un id del registro (`pm`, `crm`, `bookings`…). Senza, la pagina è di app.zeiras.com e il menu Moduli è esteso. */
+    /** Il prodotto aperto, un id del registro (`pm`, `crm`, `bookings`…), o `home` per le pagine del modulo Home (dalla `v5.53.0`). Senza, la pagina è di app.zeiras.com e il menu Moduli è esteso. */
     product?: string | undefined;
     /** Le voci del prodotto aperto. */
     nav?: GruppoDiVoci[] | undefined;
@@ -195,6 +195,12 @@ export interface CorniceProps {
      * non c'è. Senza, la cornice è quella di sempre. Il selettore c'è solo se il workspace dei dati sta in un'azienda, come prima.
      */
     spazio?: { href: string } | undefined;
+    /**
+     * La voce delle impostazioni in fondo alla barra laterale, anche nel cassetto (dalla `v5.53.0`, #4832): il testo e l'indirizzo
+     * di quelle del modulo (Home: «Impostazioni Home» → `/w/{slug}/impostazioni/generali`), al posto di «Impostazioni» →
+     * `/impostazioni/preferenze` di app.zeiras.com. Sempre una voce sola. Senza, quella di sempre.
+     */
+    settings?: { label: string; href: string } | undefined;
     children?: ReactNode;
 }
 
@@ -453,7 +459,7 @@ function NellaSuaLingua(props: CorniceProps & { dati: DatiDellaCornice; chi: Pic
 const lui = (questi: DatiDellaCornice) => [questi.persona.email, questi.persona.impronta] + '';
 
 /** La cornice di una persona: `dati` sono quelli che valgono (sopra), `chi` dice il nome e la lingua di adesso. */
-function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], active, onLogout, naviga = (indirizzo) => location.assign(indirizzo), piano = false, spazio, ...pagina }: CorniceProps & { chi: Pick<DatiDellaCornice, 'lingua' | 'persona'> }) {
+function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], active, onLogout, naviga = (indirizzo) => location.assign(indirizzo), piano = false, spazio, settings, ...pagina }: CorniceProps & { chi: Pick<DatiDellaCornice, 'lingua' | 'persona'> }) {
     // Chi non ha accettato i documenti legali in vigore vede la cornice ridotta. Lo dicono i dati (`accettazione_richiesta`), o
     // lo ha detto una rotta della cornice, col suo 403, mentre la cornice aveva questi dati: il segnale arriva fuori dal render
     // (`loDiceUnaRotta`) e si lega qui ai dati di quel momento, mentre si rende. Vale finché i dati della cornice non sono più
@@ -534,7 +540,11 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // Le stesse fonti, unite, per il pannello senza risultati, che dice che cosa si può cercare (dalla `v5.12.0`, richiesta 295).
     const fontiUnite = useMemo(() => elencoDelleFonti(lingua, fonti), [lingua, quali]);
     // Un prodotto che il registro non ha, o la Dashboard, è una pagina di app.zeiras.com: menu esteso.
-    const aperto = prodottoDelRegistro(product);
+    // Home è un modulo anche lei (dalla `v5.53.0`, #4832): con `product: 'home'` il modulo aperto è la voce della Dashboard, che nel
+    // selettore della barra si chiama «Home»; senza `product` la Dashboard resta quella di sempre. Non nella cornice ridotta, dove
+    // la Dashboard col suo link è la sola strada verso l'accettazione, né per l'ospite, a cui Home non apre: lì `'home'` vale come
+    // nessun prodotto (R1 e R3 della revisione).
+    const aperto = product === 'home' && !ridotta && !dati.ospite ? dashboard : prodottoDelRegistro(product);
     const prodotti = {
         group: t.products,
         products: true,
@@ -556,7 +566,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
 
             return senzaUndefined({
                 id: voce.id,
-                label: nomeDellaVoce(voce, lingua),
+                label: voce === dashboard && aperto === dashboard ? t.home : nomeDellaVoce(voce, lingua),
                 icon: voce.icona,
                 tone: voce.tono,
                 home: voce === dashboard,
@@ -1092,9 +1102,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
             // quanti sono (`searchCount`, dal pezzo della ricerca, che c'è se ci sono risultati), che l'`AppShell` dice nella sua zona
             // viva (dalla `v4.18.0`, richiesta 134).
             labels={avvisoSopraLaPagina
-                ? { ...t, ...dellaRicerca, ...mio?.labels, notificationsError: spenta, searchHint: spenta, searchError: spenta }
-                : { ...t, ...dellaRicerca, ...mio?.labels, ...(risultati.length > 0 && { searchCount: laRicerca!.quantiRisultati(lingua, t) }), markAllRead: sulPulsante }}
-            settingsHref={dashboard.indirizzo + pagineDiApp.settings}
+                ? { ...t, ...dellaRicerca, ...mio?.labels, notificationsError: spenta, searchHint: spenta, searchError: spenta, ...(settings && { settings: settings.label }) }
+                : { ...t, ...dellaRicerca, ...mio?.labels, ...(risultati.length > 0 && { searchCount: laRicerca!.quantiRisultati(lingua, t) }), markAllRead: sulPulsante, ...(settings && { settings: settings.label }) }}
+            settingsHref={settings?.href ?? dashboard.indirizzo + pagineDiApp.settings}
             onAccount={suAccount}
         />
     );

@@ -928,7 +928,9 @@ describe('la Cornice', () => {
         expect(contenitore.textContent).not.toContain(titolo);
     });
 
-    it.each(['board', 'home'])('con product="%s", che non è un prodotto del registro, il menu Moduli resta esteso', async (prodotto) => {
+    // `home` è uscito di qui con la voce #4832 (v5.53.0): Home è un modulo, e con `product: 'home'` la barra ha il selettore
+    // «Moduli › Home» (layout.test.tsx, «la barra del modulo Home»).
+    it.each(['board'])('con product="%s", che non è un prodotto del registro, il menu Moduli resta esteso', async (prodotto) => {
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} product={prodotto} />);
 
         expect(uno('.zr-product-switch')).toBeNull();
