@@ -561,6 +561,8 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 tone: voce.tono,
                 home: voce === dashboard,
                 soon: presto,
+                // Il segno Plus del modulo a pagamento (dalla `v5.46.0`, richiesta 417), dal registro.
+                plus: voce.plus,
                 // Un prodotto «Presto» non porta da nessuna parte; quello aperto, al clic, chiude solo la lista.
                 // Un modulo `disponibile` non è attivo nel workspace: la sua pagina direbbe «non attivo» (403). Chi può attivarlo va a
                 // Impostazioni › Moduli, dove lo attiva (`dati.moduli`, dalla `v2.25.0`: solo per chi amministra); agli altri la voce

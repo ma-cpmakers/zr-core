@@ -266,6 +266,27 @@ describe('la Cornice', () => {
         expect(uno('main')?.textContent).toBe('La pagina');
     });
 
+    // v5.46.0 (voce 4782, richiesta 417, sì di zr-pm-70 06/12): Project è il modulo a pagamento, e la sua voce del menu Moduli ha il
+    // segno Plus accanto al nome, dal campo `plus` del registro; le altre no. Il caso è rosso se il segno manca su Project, o se
+    // compare su un'altra voce (la Dashboard, la Board).
+    it.each([
+        [{ pm: 'attivo', project: 'attivo' }, undefined],
+        [{ pm: 'attivo', project: 'attivo' }, 'pm'],
+        // Anche quando Project è «Presto» per il backoffice: il segno dice che è a pagamento, non che è aperto.
+        [{ pm: 'attivo', project: 'in_arrivo' }, undefined],
+    ] as const)('la voce di Project nel menu Moduli ha il segno Plus e il nome «Project, Plus»; Dashboard e Board no (voce 4782, richiesta 417, %j %s)', async (prodotti, product) => {
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, prodotti }} {...(product ? { product } : {})} onLogout={esciSenzaEffetto}><p>La pagina</p></Cornice>);
+
+        // Dentro un modulo il menu Moduli è quello del pulsante del prodotto; sulla Dashboard sta nella barra.
+        if (product) await clic(uno('.zr-product-switch'));
+        const voci = tutti(product ? '.zr-product-menu .zr-nav-item' : '.zr-nav .zr-nav-group .zr-nav-item');
+        const conSegno = voci.filter((voce) => voce.querySelector('.zr-nav-plus') !== null).map((voce) => voce.querySelector('.zr-nav-label')?.textContent);
+        expect(conSegno).toStrictEqual(['Project']);
+        const project = voci.find((voce) => voce.querySelector('.zr-nav-label')?.textContent === 'Project');
+        expect(project?.textContent?.replace(/\s+/g, ' ')).toMatch(/^Project, Plus/);
+        expect(voci.find((voce) => voce.querySelector('.zr-nav-label')?.textContent === 'Board')?.textContent).not.toMatch(/Plus/);
+    });
+
     // v4.32.0 (voce 3686, decisione di zr-pm-97 12/11): l'ospite zeiras-ospite-1 vedeva sulla Board la Dashboard e sei moduli «Presto»,
     // con app.elenca che gli dava solo `pm`. All'ospite il menu ha i soli moduli `attivo` e il modulo aperto: niente «Presto», del
     // registro o per stato, niente `disponibile` e niente Dashboard. Il caso è rosso se all'ospite compare un modulo che non è suo.
@@ -8705,7 +8726,8 @@ describe('le voci «Presto» escono dal giro del Tab e dicono nome e stato separ
         await conIDati('it', { pm: 'attivo', crm: 'in_arrivo' });
 
         expect(comeSono().slice(0, 3)).toStrictEqual([['Dashboard', null, 'Dashboard'], ['Board', null, 'Board'], ['CRM', '-1', 'CRM, Presto']]);
-        expect(comeSono().slice(3, -1).map(([nome, fermata, etichetta]) => fermata === '-1' && etichetta === `${nome}, Presto`)).toStrictEqual(Array(6).fill(true));
+        // Project ha anche il segno Plus, fra il nome e lo stato (dalla `v5.46.0`, richiesta 417).
+        expect(comeSono().slice(3, -1).map(([nome, fermata, etichetta]) => fermata === '-1' && etichetta === `${nome}${nome === 'Project' ? ', Plus' : ''}, Presto`)).toStrictEqual(Array(6).fill(true));
         expect(comeSono().at(-1)).toStrictEqual(['Impostazioni', null, 'Impostazioni']);
 
         await conIDati('it', { pm: 'attivo', crm: 'attivo' });

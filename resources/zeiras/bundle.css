@@ -855,6 +855,11 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-table tr.is-clickable { cursor: pointer; }
 .zr-table tr.is-clickable:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* la riga che si apre da tastiera ha il suo anello del fuoco (richiesta 258) */
 .zr-table tr.is-clickable > td.zr-td-first a[href]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; } /* il link della prima cella è la fermata della riga che si apre: il suo anello (richiesta 406) */
+/* un link in una cella (il nome che apre il record, un indirizzo): il colore del testo, senza sottolineatura, sottolineato al passaggio e al fuoco; nella prima cella il nome è forte, come nel mockup di Project (richiesta 416). Un pulsante (zr-btn) resta com'è. L'area da 44 al tocco la dà la classe zr-link */
+.zr-table td a[href]:not(.zr-btn) { color: inherit; text-decoration: none; }
+.zr-table td.zr-td-first a[href]:not(.zr-btn) { font-weight: var(--text-heading-3--font-weight); }
+.zr-table td a[href]:not(.zr-btn):is(:hover, :focus-visible) { text-decoration: underline; }
+.zr-table td a[href]:not(.zr-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 @media not all and (max-width: 720px) { .zr-table tr.is-clickable:focus-visible { outline: 0; } .zr-table tr.is-clickable:focus-visible > td { box-shadow: inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table tr.is-clickable:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table tr.is-clickable:focus-visible > td:last-child { box-shadow: inset -2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } } /* sopra i 720 px l'anello lo disegnano le celle: anche quelle ferme di stickyFirst, che coprirebbero quello della riga (revisione del lotto 0534, R4) */
 @media (forced-colors: active) { .zr-table tr.is-clickable:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } } /* coi colori forzati le ombre non si vedono: torna l'anello della riga */
 .zr-td-check { width: 40px; padding-right: 0 !important; }
@@ -1283,7 +1288,10 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-side-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); } /* le azioni del modulo nel cassetto, quando nella barra in alto non ci stanno (richiesta 283) */
 .zr-side-actions > * { flex: none; max-width: 100%; }
 .zr-side-actions.is-measuring { flex-wrap: nowrap; width: max-content; } .zr-side-actions.is-measuring > * { max-width: none; } /* solo dentro la misura dell'AppShell, tolta prima del disegno: la larghezza delle azioni su una riga */
-.zr-brand-v2 > .zr-workspace { padding: 0 var(--space-3); }
+.zr-side > .zr-workspace { padding: 0 var(--space-3); } /* in fondo alla barra, come il selettore (richiesta 415) */
+/* il selettore «Azienda › workspace» in fondo alla barra (richiesta 415): l'elenco si apre verso l'alto, sopra le voci attenuate, e scorre se non ci sta */
+.zr-side > .zr-ws { position: relative; flex: none; }
+.zr-side > .zr-ws > .zr-ws-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-1)); z-index: 2; overflow-y: auto; } /* l'altezza massima la scrive l'AppShell all'apertura: lo spazio sopra il selettore (revisione del lotto 0556, R2) */
 .zr-ws { display: flex; flex-direction: column; gap: var(--space-1); }
 .zr-ws-switch { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color .15s; }
 .zr-ws-switch:hover, .zr-ws.is-open .zr-ws-switch { background: var(--surface-sunken); }
@@ -1293,6 +1301,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-ws-name { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .zr-ws-chev { color: var(--ink-muted); flex: none; transition: transform .15s; }
 .zr-ws.is-open .zr-ws-chev { transform: rotate(180deg); }
+.zr-side > .zr-ws .zr-ws-chev { transform: rotate(180deg); } .zr-side > .zr-ws.is-open .zr-ws-chev { transform: none; } /* in fondo alla barra l'elenco si apre in alto: la freccia punta dove si apre (richiesta 415) */
 .zr-ws-menu { display: flex; flex-direction: column; gap: 2px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-lift); }
 .zr-ws-group { display: flex; flex-direction: column; gap: 2px; }
 .zr-ws-group + .zr-ws-group { margin-top: var(--space-2); }
@@ -1309,9 +1318,8 @@ a.zr-ws-item { text-decoration: none; }
 .zr-search { position: relative; cursor: text; }
 .zr-search-icon { display: inline-flex; color: var(--ink-muted); }
 .zr-search.is-open { box-shadow: inset 0 0 0 1px var(--line-strong); }
-@media not all and (max-width: 720px) { .zr-search { box-shadow: inset 0 0 0 1px var(--line-strong); } } /* sopra i 720 px anche chiuso il campo ha il contorno che ha da aperto: 3,26:1 sulla barra contro 1,05:1 del solo fondo (richiesta 279) */
-@media not all and (max-width: 720px) { @media (forced-colors: active) { .zr-search { outline: 1px solid CanvasText; outline-offset: -1px; } } } /* il complemento esatto di (max-width: 720px), in una sintassi che vale anche prima di Safari 16.4 */
-@media (forced-colors: active) { .zr-search.is-open { outline: 1px solid CanvasText; outline-offset: -1px; } } /* coi colori forzati l'ombra sparisce: un contorno vero (richiesta 279) */
+.zr-search { box-shadow: inset 0 0 0 1px var(--line-strong); } /* anche chiuso il campo ha il contorno che ha da aperto: 3,26:1 sulla barra contro 1,05:1 del solo fondo (richiesta 279); dal lotto 0556 anche sotto i 720 px, dove la ricerca chiusa è la sola lente nel suo riquadro, come nel mockup di Project (richiesta 415) */
+@media (forced-colors: active) { .zr-search { outline: 1px solid CanvasText; outline-offset: -1px; } }
 .zr-search-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-dropdown); width: max(100%, 440px); max-width: calc(100vw - 16px); max-height: min(480px, 70vh); overflow-y: auto; box-sizing: border-box; padding: var(--space-1); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); cursor: default; }
 .zr-search-note { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: var(--space-3); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .zr-search-note strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
@@ -1372,7 +1380,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-main.is-flush .zr-crumbbar { padding-bottom: var(--space-2); }
 .zr-main.is-flush .zr-main-body { --zr-main-body-pt: 0px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 
-@media (pointer: coarse) { .zr-ws-item, .zr-notif-item, .zr-search-item, .zr-menu-item { min-height: 44px; } .zr-bell, .zr-avatar-btn { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; } } /* col dito anche sopra i 1024 px (un tablet in orizzontale): voci dei menu, campanella e profilo a 44 px (richiesta 244) */
+@media (pointer: coarse) { .zr-ws-item, .zr-notif-item, .zr-search-item, .zr-menu-item, .zr-nav-item { min-height: 44px; } .zr-bell, .zr-avatar-btn { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; } } /* col dito anche sopra i 1024 px (un tablet in orizzontale): voci dei menu, campanella e profilo a 44 px (richiesta 244) */
 @media (max-width: 1023px) {
   .zr-ws-item, .zr-notif-item, .zr-search-item, .zr-menu-item { min-height: 44px; }
   .zr-top-menu { min-width: 44px; min-height: 44px; justify-content: center; }
@@ -1397,15 +1405,25 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-notif-item .zr-avatar { width: 32px; height: 32px; flex: none; font-size: 12px; }
 
 
-/* ---------- AppShell: nomi di prodotto interi, su una riga, in ogni lingua (5 ott 2026) ----------
-   Menu Prodotti esteso, pulsante del prodotto aperto, lista che si riapre e barra in alto sotto 1024 px:
-   mai a capo, mai «…». Misure pensate per «Gestión de proyectos», il nome più lungo fino al 21 ott 2026.
-   sidebar-width 264px; pulsante con gap 8px e nome a 14px. Larghezza minima supportata: 360px. */
+/* ---------- AppShell: nomi dei moduli interi, in ogni lingua (5 ott 2026; barra a 208 px dal lotto 0556, richiesta 415) ----------
+   Menu Moduli esteso, pulsante del modulo aperto e lista che si riapre: mai «…». Il nome sta su una riga quando ci sta; quando
+   col nome non ci stanno «Presto», il numero o la ✓, questi vanno sulla riga sotto, a destra, e un nome più largo della barra (il testo
+   al 200%) va a capo invece di uscire. Nella barra in alto sotto 1024 px il nome resta su una riga.
+   sidebar-width 208px; pulsante con gap 8px e nome a 14px. Larghezza minima supportata: 360px. */
 .zr-nav-group.is-products .zr-nav-label,
 .zr-product-menu .zr-nav-label,
-.zr-product-name,
-.zr-top-product { flex: 1 0 auto; min-width: auto; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; }
-.zr-top-product { flex: none; }
+.zr-product-name { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+.zr-nav-group.is-products .zr-nav-item, .zr-product-menu .zr-nav-item { flex-wrap: wrap; }
+.zr-nav-group.is-products .zr-nav-item { column-gap: var(--space-2); padding-right: var(--space-1); } .zr-nav-group.is-products .zr-nav-item > .zr-icon:first-child { margin-right: var(--space-1); } .zr-nav-group.is-products .zr-nav-soon { padding: 0 var(--space-1); } /* 8 px fra il nome e «Presto», 12 fra l'icona e il nome come nelle altre voci: «Automazioni, Presto» e «Automations, Soon» stanno su una riga, con qualche px di margine */
+.zr-nav-group.is-products .zr-nav-label { max-width: calc(100% - 18px - var(--space-3)); } /* il nome resta sulla riga dell'icona: va a capo lui, non l'icona */
+.zr-product-menu .zr-nav-label { max-width: calc(100% - 18px - var(--space-2)); }
+.zr-product-menu .zr-nav-item.is-active > .zr-nav-label { max-width: calc(100% - 34px - 2 * var(--space-2)); } /* la ✓ del modulo aperto resta accanto al nome, che va a capo prima di lei */
+/* col segno Plus (16 px e il suo spazio) il nome va a capo prima del segno, che resta accanto (revisione del lotto 0556, R8) */
+.zr-nav-group.is-products .zr-nav-item > .zr-nav-label:has(+ .zr-nav-plus) { max-width: calc(100% - 34px - var(--space-3) - var(--space-2)); }
+.zr-product-menu .zr-nav-item > .zr-nav-label:has(+ .zr-nav-plus) { max-width: calc(100% - 34px - 2 * var(--space-2)); }
+.zr-product-menu .zr-nav-item.is-active > .zr-nav-label:has(+ .zr-nav-plus) { max-width: calc(100% - 50px - 3 * var(--space-2)); }
+:is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-item > :is(.zr-nav-soon, .zr-count, .zr-icon:last-child) { margin-left: auto; }
+.zr-top-product { flex: none; min-width: auto; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; }
 .zr-product-switch { gap: var(--space-2); }
 .zr-product-name { font-size: 14px; line-height: 20px; }
 .zr-product-menu .zr-nav-item { gap: var(--space-2); }
@@ -1601,6 +1619,9 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 /* il segno e lo stato «Plus» (lotto 0546, richiesta 374) */
 .zr-plus { display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle; color: var(--plus); line-height: 0; }
 .zr-plus .zr-icon { fill: var(--plus-soft); }
+/* il segno Plus nella voce di un modulo a pagamento, subito dopo il nome (richiesta 417): il nome non si allarga, lo spazio che resta lo prende il segno */
+.zr-nav-item > .zr-nav-label:has(+ .zr-nav-plus) { flex: 0 1 auto; }
+.zr-nav-plus { display: inline-flex; flex: 1 0 auto; }
 .zr-plus-state { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
 .zr-plus-state-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plus-soft); color: var(--plus); }
 .zr-plus-state-text { flex: 1 1 16rem; min-width: 0; }
@@ -1629,6 +1650,8 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root :is(h1, h2, h3, .zr-wordmark, .zr-board-title, .zr-section-card-title, .zr-stat-value, .zr-tile-name) { font-variation-settings: "opsz" 48, "wdth" 94; text-wrap: balance; }
 :root .zr-page-head h1 { font-size: var(--text-display); line-height: var(--text-display--line-height); font-weight: var(--text-display--font-weight); letter-spacing: var(--text-display--letter-spacing); }
 @media (max-width: 720px) { :root .zr-page-head h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); } }
+:root .zr-page-head.is-object h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); } /* la pagina di un oggetto: il titolo a 28/34 a ogni larghezza (richiesta 414) */
+.zr-page-crumbs { margin-bottom: var(--space-1); } /* il percorso al posto del soprattitolo, un po' staccato dal titolo (richiesta 414) */
 :root .zr-board-title, :root .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); }
 :root .zr-wordmark { font-size: var(--text-wordmark); line-height: var(--text-wordmark--line-height); font-weight: var(--text-wordmark--font-weight); letter-spacing: var(--text-wordmark--letter-spacing); }
 :root :is(.zr-icon, .zr-brand-icon):not([stroke-width="3"]) { stroke-width: 1.9; } /* i puntini di more restano a 3: sono segmenti di lunghezza zero */
@@ -1645,6 +1668,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root .zr-nav-item.is-soon:hover { color: var(--ink-nav); } /* una voce «Presto» o inattiva non risponde al passaggio */
 :root .zr-nav-item.is-active { background: var(--selected); color: var(--ink); }
 :root .zr-nav-item.is-active .zr-icon { color: var(--pine); }
+:root .zr-nav-item .zr-plus .zr-icon { color: var(--plus); } /* la gemma tiene il colore Plus, anche sulla voce attiva (revisione del lotto 0556, R1) */
 :root .zr-count { background: var(--hover); color: var(--ink-nav); }
 :root .zr-nav-title { color: var(--ink-muted); }
 :root .zr-product-switch { border-radius: var(--radius-md); }
@@ -1691,6 +1715,21 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root .zr-table th { background: transparent; }
 :root .zr-table tbody tr:hover { background: var(--hover); }
 :root .zr-table.is-sticky-first tbody tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); } /* le celle ferme sono opache: il passaggio composto sul fondo della tabella, uguale al resto della riga */
+/* DataTable flush (richiesta 416, aderenza di Project): a tutta larghezza senza scheda (niente bordo, angoli né fondo), l'intestazione grigia a filo, righe da 33 px
+   col mouse e da 44 al tocco; la freccia d'ordinamento solo sulla colonna ordinata, e sulle altre al passaggio o al fuoco (lo stato lo dice aria-sort, come sempre).
+   Sotto i 720 px le righe restano schede, come senza flush. */
+@media (min-width: 721px) { /* sotto i 720 px le righe restano schede, come senza flush (revisione del lotto 0556, R5) */
+  .zr-table-wrap.is-flush { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+  .zr-table-wrap.is-flush .zr-table th { background: var(--surface-sunken); }
+  .zr-table-wrap.is-flush .zr-table.is-sticky-first td:is(.zr-td-first, .zr-td-check) { background: var(--surface); } /* le celle ferme coprono ciò che scorre sotto col fondo della pagina */
+  .zr-table-wrap.is-flush .zr-table.is-sticky-first tr.is-selected > td { background: var(--pine-soft); }
+  .zr-table-wrap.is-flush .zr-table.is-sticky-first tbody tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface); }
+}
+.zr-table-wrap.is-flush .zr-th-sort:not(.is-active) .zr-icon { opacity: 0; }
+.zr-table-wrap.is-flush .zr-table th:hover .zr-th-sort:not(.is-active) .zr-icon, .zr-table-wrap.is-flush .zr-th-sort:not(.is-active):focus-visible .zr-icon { opacity: .5; }
+@media (hover: none) { .zr-table-wrap.is-flush .zr-th-sort:not(.is-active) .zr-icon { opacity: .5; } } /* senza passaggio (al tocco) la freccia si vede a .5: la colonna si riconosce ordinabile (revisione del lotto 0556, R6) */
+@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table td { height: 33px; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 33 */
+@media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table td { height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
 
 /* Grafici: la linea più piena, la griglia leggera (le sfumature vogliono il JS del grafico: fuori da qui). */
 :root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }

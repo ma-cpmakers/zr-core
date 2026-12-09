@@ -6,10 +6,10 @@ import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { useCompLabels } from './interni/useCompLabels';
-import { PLUS_TEXTS } from './interni/PLUS_TEXTS';
+import { PLUS_MARK_TEXTS } from './interni/PLUS_MARK';
 
   function PlusMark(p) {
-    var L = useCompLabels(PLUS_TEXTS, p.labels);
+    var L = useCompLabels(PLUS_MARK_TEXTS, p.labels);
     return h('span', { className: cx('zr-plus', p.className), title: L.plus }, h(Icon, { name: 'gem', size: p.size || 16 }), h('span', { className: 'zr-visually-hidden' }, L.plus));
   }
 

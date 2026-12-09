@@ -443,6 +443,8 @@
     function spa(e) { var a = e && e.currentTarget; return !!(p.navigate && a && a.href && !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && a.protocol === location.protocol && a.host === location.host); }
     function blank(it) { return !!(it.href && (it.target === '_blank' || it.external) && !it.soon && !it.inactive); } /* target: '_blank' o external: la voce si apre in una scheda nuova, anche con la stessa origine, e il clic resta del browser (richiesta 287) */
     function go(it, e) { if (it.soon || it.inactive) { if (e) e.preventDefault(); return; } /* «Presto» e «Non attivo» non portano da nessuna parte, nemmeno con un href (richiesta 239) */ var to = it.href && !blank(it) && spa(e) ? e.currentTarget.href : null; if ((!it.href || to) && e) e.preventDefault(); setOpen(false); setDrawer(false); setPop(null); if (p.onNavigate) p.onNavigate(it.id); if (to) p.navigate(to); }
+    /* plus: il segno Plus accanto al nome della voce di un modulo a pagamento, col nome «Plus» per il lettore di schermo dopo una virgola (richiesta 417) */
+    function plus(it) { return it.plus ? h('span', { className: 'zr-nav-plus' }, h('span', { className: 'zr-visually-hidden' }, ', '), h(PlusMark, null)) : null; }
     function item(it) {
       var isActive = it.id === active;
       return h('a', {
@@ -452,7 +454,7 @@
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
-        h('span', { className: 'zr-nav-label' }, it.label),
+        h('span', { className: 'zr-nav-label' }, it.label), plus(it),
         blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
         it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : null,
         it.count ? countParts(capCount(it.count), 'zr-count', it.countLabel || it.count) : null);
@@ -475,7 +477,8 @@
       e.preventDefault();
       var i = list.indexOf(document.activeElement); var n = e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; if (n) n.focus(); /* Home e Fine: la prima e l'ultima voce (richiesta 48) */
     }
-    useEffect(function () { if (pop === 'ws' && wsRef.current) { var a = wsRef.current.querySelector('.zr-ws-item[aria-current]') || wsRef.current.querySelector('.zr-ws-item'); if (a) a.focus({ preventScroll: true }); } }, [pop]);
+    /* in fondo alla barra l'elenco si apre verso l'alto: alto al più quanto lo spazio sopra il selettore, misurato all'apertura (revisione del lotto 0556, R2), e la voce col fuoco si porta in vista se la barra scorre (richiesta 415) */
+    React.useLayoutEffect(function () { var w = wsRef.current; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m) m.style.maxHeight = Math.max(120, w.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop - 24) + 'px'; if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop]);
     var wsSettings = !!(curWs && (p.workspaceSettingsHref || p.onWorkspaceSettings));
     var personalName = personal ? (personal.label || L.personal) : '';
     var wsSwitch = (companies.length || personal) ? h('div', { ref: wsRef, className: cx('zr-ws', pop === 'ws' && 'is-open'), onKeyDown: wsKeys, onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setPop(function (v) { return v === 'ws' ? null : v; }); } /* il fuoco esce verso un altro elemento: il selettore si chiude (richiesta 48) */ },
@@ -536,7 +539,7 @@
           onClick: function (e) { if (!it.href || it.soon || it.inactive) e.preventDefault(); if (isCur) { setOpen(false); return; } go(it, e); }
         },
           h(Icon, { name: it.icon, size: 18 }),
-          h('span', { className: 'zr-nav-label' }, it.label),
+          h('span', { className: 'zr-nav-label' }, it.label), plus(it),
           blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
           it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : isCur ? h(Icon, { name: 'check', size: 16 }) : null);
       }).reduce(function (acc, el, i) { acc.push(el); var it = prodGroup.items[i]; if (it.home && i < prodGroup.items.length - 1) acc.push(h('div', { key: 'sep', className: 'zr-product-sep', role: 'separator' })); return acc; }, [])) : null) : null;
@@ -681,8 +684,7 @@
           h('div', { className: 'zr-brand-row' },
             h(Logo, { size: 24 }),
             hasCreate ? h(Button, { variant: 'ghost', size: 'sm', icon: 'plus', className: 'zr-create', 'aria-label': p.createLabel || L.create, 'aria-haspopup': 'menu', 'aria-expanded': createAt ? 'true' : 'false',
-              onClick: function (e) { setCreateAt(createAt ? null : e.currentTarget); } }) : null),
-          wsSwitch),
+              onClick: function (e) { setCreateAt(createAt ? null : e.currentTarget); } }) : null)),
         actSide && hasActions ? h('div', { ref: sideActRef, className: 'zr-side-actions', onClickCapture: function (e) { sideSnap.current = sideShown(e.currentTarget); } /* la foto prima che il pulsante apra qualcosa */, onClick: function (e) { var b = e.target.closest && e.target.closest('button, a'), side = e.currentTarget, hp = b && b.getAttribute('aria-haspopup'); if (!b || (hp && hp !== 'false' && hp !== 'dialog')) return; var d = b.closest(SIDE_DLG.replace('dialog[open]', 'dialog')); if (d && side.contains(d)) return; /* un clic dentro un dialogo disegnato in actions (×, Annulla) non chiude il cassetto: il fuoco torna all'azione; il cassetto stesso, che può essere un dialogo, non conta */ var before = sideSnap.current || [], had = b.hasAttribute('aria-expanded'); setTimeout(function () { if (side.querySelector(SIDE_DLG)) return; if (had || b.hasAttribute('aria-expanded')) { /* prima o dopo il clic: un modulo può scriverlo solo da aperto */ var t = document.getElementById(b.getAttribute('aria-controls') || ''); if (t ? side.contains(t) : !sideShown(side).some(function (x) { return before.indexOf(x) < 0; })) return; } setDrawer(false); }, 0); } /* un'azione che apre un dialogo o un pannello chiude il cassetto, che starebbe sopra; restano aperti un menu col suo pulsante (aria-haspopup, non «dialog» né «false»), ciò che si apre o si chiude dentro il cassetto (aria-expanded con aria-controls dentro, o senza aria-controls nessun dialogo o pannello comparso fuori col clic) e un dialogo disegnato dentro actions, che il cassetto chiuso porterebbe via (richiesta 283) */ }, p.actions) : null,
         createAt && hasCreate ? h(Menu, { anchor: createAt, items: p.create, label: p.createLabel || L.create, onClose: function () { setCreateAt(null); } }) : null,
         switcher,
@@ -696,7 +698,8 @@
           p.settings === false ? null : item(settingsItem),
           p.plan === false ? null : h('div', { className: 'zr-plan' },
             h('strong', null, L.planTitle),
-            h('span', null, L.planText)))),
+            h('span', null, L.planText))),
+        wsSwitch), /* il selettore «Azienda › workspace» in fondo alla barra, fuori dal piede che diventa inert quando si apre (richiesta 415) */
       p.assistantNav ? h('div', { className: 'zr-bubble-zone', role: 'status', onClick: slotClick }, p.assistantBubble || null) : null, /* sempre presente con la sezione: il fumetto nuovo si annuncia (306) */
       h('header', { ref: topRef, className: cx('zr-top', noSearch && 'no-search') },
         h('button', { type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-md zr-top-menu', 'aria-label': current ? undefined : (drawer ? L.closeMenu : L.openMenu), 'aria-description': current ? (drawer ? L.closeMenu : L.openMenu) : undefined /* col nome del modulo il nome è quello che si vede, «Apri il menu» la descrizione (richiesta 281) */, 'aria-expanded': drawer ? 'true' : 'false', 'aria-controls': sid + '-side', onClick: function () { setDrawer(!drawer); setPop(null); } },
@@ -3338,10 +3341,13 @@
     }));
   }
 
+  /* crumbs: il percorso sopra il titolo, al posto del soprattitolo; size: 'object', il titolo della pagina di un oggetto a 28/34 (heading-1) (richiesta 414) */
+  var PAGE_HEAD_TEXTS = { it: { crumbs: 'Percorso' }, en: { crumbs: 'Breadcrumb' }, es: { crumbs: 'Ruta' } };
   function PageHeader(p) {
-    return h('div', { className: 'zr-page-head' },
+    var L = useCompLabels(PAGE_HEAD_TEXTS, p.labels, 'PageHeader');
+    return h('div', { className: cx('zr-page-head', p.size === 'object' && 'is-object') },
       h('div', { className: 'zr-page-head-text' },
-        p.overline ? h('span', { className: 'zr-overline' }, p.overline) : null,
+        p.crumbs && p.crumbs.length ? h(Breadcrumb, { items: p.crumbs, label: L.crumbs, className: 'zr-page-crumbs' }) : p.overline ? h('span', { className: 'zr-overline' }, p.overline) : null,
         h('h1', null, p.title, p.count != null ? countParts(p.count > 99 ? '99+' : fmtNum(p.count), 'zr-count zr-page-count', p.countLabel || fmtNum(p.count)) : null),
         p.subtitle ? h('p', null, p.subtitle) : null),
       p.actions ? h('div', { className: 'zr-page-actions' }, p.actions) : null);
@@ -3412,7 +3418,7 @@
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
-    return h('div', { className: 'zr-table-wrap' },
+    return h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush') }, /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([]); } }, L.deselect)) : null,
@@ -4756,8 +4762,10 @@
   var PLUS_TEXTS = { it: PLUS_LABELS,
     en: { plus: 'Plus', region: '{title}: needs the Plus plan', upgrade: 'Upgrade to Plus', ask: 'Ask the owner' },
     es: { plus: 'Plus', region: '{title}: requiere el plan Plus', upgrade: 'Pasar a Plus', ask: 'Pídeselo al propietario' } };
+  /* il segno ha un dizionario suo, la sola parola: chi lo usa (la voce di un modulo nell'AppShell) non porta i testi dello stato (revisione del lotto 0556, R4) */
+  var PLUS_MARK = { plus: 'Plus' }, PLUS_MARK_TEXTS = { it: PLUS_MARK, en: PLUS_MARK, es: PLUS_MARK };
   function PlusMark(p) {
-    var L = useCompLabels(PLUS_TEXTS, p.labels);
+    var L = useCompLabels(PLUS_MARK_TEXTS, p.labels);
     return h('span', { className: cx('zr-plus', p.className), title: L.plus }, h(Icon, { name: 'gem', size: p.size || 16 }), h('span', { className: 'zr-visually-hidden' }, L.plus));
   }
   function PlusState(p) {
