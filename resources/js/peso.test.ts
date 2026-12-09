@@ -256,10 +256,11 @@ const TETTO_DELL_INGRESSO = 22_244;
  */
 const TETTI_DELLE_LINGUE = { en: 1_278, es: 1_436 };
 /**
- * Ciò che nel codice costruito c'è solo dove si compone la riga di una notifica: il posto del nome della cosa in una frase.
- * Le frasi lo hanno anche loro, ma sono file `.json`, non pezzi di codice.
+ * Ciò che nel codice costruito c'è solo dove si compone la riga di una notifica: il posto della data e dell'ora in una frase.
+ * Le frasi lo hanno anche loro, ma sono file `.json`, non pezzi di codice. Fino alla `v5.50.0` era `{what}`, il posto del nome
+ * della cosa: dalla `v5.51.0` lo hanno anche i testi dello ShareDialog del design system (lotto 0561), nell'ingresso di sempre.
  */
-const DELLA_CAMPANELLA = '{what}';
+const DELLA_CAMPANELLA = '{when}';
 /** Le tre funzioni per chi mostra le notifiche in una pagina sua: dalla `v2.0.0` si importano da `resources/js/frasi`. */
 const PER_LE_PAGINE = ['destinazioneDellaNotifica', 'rigaDellaNotifica', 'risorsaDellaNotifica', 'titoloDellaNotifica'];
 /** Ciò che nel codice costruito c'è solo nelle righe delle destinazioni delle notifiche: il tipo di una pipeline nuova (dalla `v3.0.0`). */
