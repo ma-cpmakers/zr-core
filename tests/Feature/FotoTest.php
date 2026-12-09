@@ -236,7 +236,8 @@ it('fra le rotte della cornice la foto è la sola fuori da StessaPersona, e con 
     expect($senza(StessaPersona::class))->toBe(['GET cornice/foto'])
         ->and($senza(ConWorkspace::class))->toBe(['GET cornice/cliente/notifiche', 'POST cornice/cliente/notifiche/letture', 'PATCH cornice/cliente/notifiche/{notifica}/lettura', 'GET cornice/foto'])
         ->and($senza(ConGettone::class))->toBe([])
-        ->and(count($senza(SoloDallaPersona::class)))->toBe(8);
+        // Nove dalla `v5.57.0`: gli assistenti (voce 4797).
+        ->and(count($senza(SoloDallaPersona::class)))->toBe(9);
 
     // Il controllo nei due versi: un'altra rotta della cornice fuori da StessaPersona si vede.
     Route::middleware('web')->get('cornice/scoperta', fn () => 'senza la persona');

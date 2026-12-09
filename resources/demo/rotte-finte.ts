@@ -333,6 +333,9 @@ const daAccettare = new URLSearchParams(window.location.search).get('accettazion
 // per chi è entrato dopo: alla persona che era nella «sessione» quando la pagina si è caricata le rotte rispondono come sempre.
 // Così in una scheda rimasta ferma si vede l'errore di un'altra persona, e non quello di chi la scheda mostra.
 const soloPerLAltra = new URLSearchParams(window.location.search).has('per_altra');
+// Dalla `v5.57.0` (voce #4797): con `?assistente=attivo` (o `spento`, `sospeso`) GET /cornice/assistenti dà lo Zed di Project
+// Management in quello stato, come la parte server, dopo 400 ms (lo scheletro della sezione si vede); senza, un 404.
+const statoDellAssistente = new URLSearchParams(window.location.search).get('assistente');
 
 let partite = 0;
 const inAscolto = new Set<() => void>();
@@ -415,6 +418,11 @@ export function rotteFinte(slugDellaSessione: () => string | undefined, istante?
             inAscolto.forEach((avvisa) => avvisa());
         }
         const json = (corpo: unknown, stato = 200) => new Response(JSON.stringify(corpo), { status: stato, headers: { 'Content-Type': 'application/json' } });
+        if (percorso === '/cornice/assistenti' && ['attivo', 'spento', 'sospeso'].includes(statoDellAssistente ?? '')) {
+            await new Promise((fatto) => setTimeout(fatto, 400));
+
+            return json({ data: [{ agente: 'zed', stato: statoDellAssistente }], workspace: slugDellaSessione() });
+        }
         // Come la parte server dalla `v2.6.0` (`StessaPersona`, sprint 40 · T3): le quattro rotte guardano di chi è la richiesta
         // prima di ogni loro controllo. Lo dice l'intestazione `Persona` — l'email passata da `encodeURIComponent`: così la
         // manda la cornice — o `persona` nel corpo JSON, e valgono tutti e due. Detta e non confrontabile (non un testo, anche

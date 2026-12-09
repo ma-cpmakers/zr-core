@@ -1,6 +1,11 @@
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// La sezione «Assistenti» (dalla v5.57.0, voce 4797) ha i suoi casi in assistenti-a-richiesta.test.tsx e assistenti-indirizzi.test.tsx.
+// Dalla revisione (R7) ogni cornice di un modulo richiede lo stato al montaggio, e la risposta di un caso arriverebbe nella `fetch`
+// finta del caso dopo: qui il pezzo non chiama la rotta.
+vi.mock('../js/assistenti', () => ({ sezioneDellAssistente: async () => null }));
+
 // Sprint 19 · T1 (voce #1669). La pagina di prova della `Cornice` com'è, caricata nel DOM finto con la sua query: sulle aziende
 // che `?aziende=` sceglie, «Nuovo workspace» c'è solo dove la persona può creare un workspace nell'azienda del workspace dei dati,
 // e un clic scrive in console l'indirizzo che la cornice aprirebbe. È ciò che le righe della UAT guardano in un browser: se i

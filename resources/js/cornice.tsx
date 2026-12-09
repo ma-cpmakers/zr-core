@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import type { AccountAction, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
+import assistentiDeiModuli from '../registro/assistenti-dei-moduli.json';
+import type { AccountAction, AssistantId, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
 import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, registro, type IdDiProdotto } from './registro';
 import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicerca, mostra, ricerca as laRicerca, segno, type NotificaDellaCornice, type RisultatoDellaRicerca } from './servizi';
@@ -206,6 +207,8 @@ export interface CorniceProps {
 
 /** La Dashboard: il registro la porta sempre, per prima. */
 const dashboard = registro.find((voce) => voce.id === 'home')!;
+/** Gli assistenti che in questa pagina hanno avuto una sezione, per workspace («zed uat-ws»): solo lì lo scheletro ne tiene lo spazio. */
+const conSezione = new Set<string>();
 
 /** Le pagine di account, azienda e notifiche: stanno su app.zeiras.com, l'indirizzo della Dashboard. */
 export const pagineDiApp: Record<Exclude<AccountAction, 'logout'> | 'notifiche', string> = {
@@ -545,6 +548,27 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // la Dashboard col suo link è la sola strada verso l'accettazione, né per l'ospite, a cui Home non apre: lì `'home'` vale come
     // nessun prodotto (R1 e R3 della revisione).
     const aperto = product === 'home' && !ridotta && !dati.ospite ? dashboard : prodottoDelRegistro(product);
+    // La sezione «Assistenti» (dalla `v5.57.0`, voce #4797): l'assistente del modulo aperto, se il registro gliene dà uno, col suo
+    // stato nel workspace. La fa il pezzo degli assistenti; finché non risponde la sezione è uno scheletro che ne tiene lo spazio,
+    // e la barra non salta quando arriva. Non nella cornice ridotta né per l'ospite.
+    const agente = ridotta || dati.ospite || !aperto ? undefined : (assistentiDeiModuli as Partial<Record<string, AssistantId>>)[aperto.id];
+    const diChi = agente && `${agente} ${dati.workspace.slug} ${lingua}`;
+    const [sezione, setSezione] = useState<{ di: string; nodo: ReactNode }>();
+    useLayoutEffect(() => {
+        let vale = !!diChi;
+        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga)).catch(() => null).then((nodo) => {
+            // Senza sezione, e senza lo scheletro da togliere, la barra non cambia: niente stato nuovo.
+            const scheletro = conSezione.has(`${agente} ${dati.workspace.slug}`);
+            conSezione[nodo ? 'add' : 'delete'](`${agente} ${dati.workspace.slug}`);
+            vale && (nodo || scheletro) && setSezione({ di: diChi, nodo });
+        });
+
+        return () => void (vale = false);
+    }, [diChi]);
+    // Lo scheletro è un gruppo vuoto, alto quanto il titolo e una riga (resources/css/rimedi.css): niente voci né testi da contare.
+    // Solo se l'ultima risposta di questa pagina, per lo stesso assistente e lo stesso workspace, era una sezione (R2 della
+    // revisione): dove non c'è niente da mostrare la barra non si accorcia a ogni pagina.
+    const assistenti = !agente ? undefined : sezione && sezione.di === diChi ? sezione.nodo || undefined : conSezione.has(`${agente} ${dati.workspace.slug}`) ? <div className="zr-nav-group is-assistants" aria-hidden="true" /> : undefined;
     const prodotti = {
         group: t.products,
         products: true,
@@ -1062,6 +1086,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 // Nello stato ridotto la zona viva delle notifiche si svuota: ciò che aveva detto del numero non resta lì (sprint 25 · T5.8).
                 notificationsNotice: ridotta ? '' : undefined,
                 flush: sopraLaPagina ? undefined : pagina.flush,
+                assistantNav: assistenti,
                 // La pagina ha i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`): sempre lo stesso
                 // elemento, con i testi o senza, perché la pagina non si rimonti quando la lingua arriva.
                 children: <>{sopraLaPagina}<LabelsProvider texts={testiDellaTabella(lingua)}>{pagina.children}</LabelsProvider></>,
