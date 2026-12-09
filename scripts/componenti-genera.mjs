@@ -150,8 +150,8 @@ export function leggi(bundle) {
 // Dalla `v5.34.0` (voce #4562, Decisione 30799 di zr-pm-a6) anche otto componenti che un modulo usa solo in alcune pagine: il CSS
 // del primo carico scende di circa 5 KB con gzip. I loro blocchi si dividono regola per regola (`REGOLA_PER_REGOLA`): sotto i loro
 // commenti il bundle ha anche regole d'altri. Quelli di prima restano interi, com'erano: i blocchi degli assistenti nominano più
-// componenti, e le loro regole stanno insieme.
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit'];
+// componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione.
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox'];
 export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
