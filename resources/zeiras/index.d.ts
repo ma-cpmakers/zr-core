@@ -57,7 +57,7 @@ export interface AppShellProps { /** la sezione «Assistenti» del menu, sotto i
 /** Testi di default (italiano) dell'AppShell: base per le traduzioni passate in `labels`. */
 export declare const APPSHELL_LABELS: Required<AppShellLabels>;
 export declare function AppShell(props: AppShellProps): React.ReactElement;
-/** Menu dei moduli di Zeiras, uguale in ogni schermata: Dashboard, Board, CRM, Bookings, Finanze; Project, Report, Automazioni, Contenuti con «Presto». Usalo come primo gruppo di `nav`. */
+/** Menu dei moduli di Zeiras, uguale in ogni schermata: Dashboard, Board, CRM, Bookings, Finanze, Project; Report, Automazioni, Contenuti con «Presto». Usalo come primo gruppo di `nav`. */
 export declare const MODULES_NAV: { group: string; products: true; items: (NavItem & { tone?: Exclude<Tone, 'neutral'>; home?: boolean })[] };
 
 /** Testi fissi della card, tradotti dal consumer (default in italiano). */
