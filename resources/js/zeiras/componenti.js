@@ -89,6 +89,8 @@ export { ColumnsMenu } from './ColumnsMenu';
 export { SAVEDVIEWS_TEXTS } from './SAVEDVIEWS_TEXTS';
 export { SavedViewsMenu } from './SavedViewsMenu';
 export { FilterBar } from './FilterBar';
+export { SHARE_TEXTS } from './SHARE_TEXTS';
+export { ShareDialog } from './ShareDialog';
 export { REORDER_LABELS } from './REORDER_LABELS';
 export { ReorderList } from './ReorderList';
 export { LineChart } from './LineChart';

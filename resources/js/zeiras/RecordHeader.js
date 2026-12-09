@@ -13,7 +13,8 @@ import { useCompLabels } from './interni/useCompLabels';
 import { ToastRegion } from './ToastRegion';
 import { Toast } from './Toast';
 import { StatusLabel } from './StatusLabel';
-import { RECORD_HEADER_TEXTS, copyText } from './interni/RECORD_HEADER_TEXTS';
+import { RECORD_HEADER_TEXTS } from './interni/RECORD_HEADER_TEXTS';
+import { copyText } from './interni/copyText';
 import { Menu } from './Menu';
 
   function RecordHeader(p) {

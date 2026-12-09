@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"StatCard"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -3715,6 +3715,203 @@
       })) : null);
   }
 
+  /* ---------- ShareDialog: il dialogo comune «Condividi» (richiesta 426) ---------- */
+  /* controllato: cosa si può condividere (things), i link che ci sono (links) e le funzioni li dà la pagina; il dialogo chiede e non salva niente da sé.
+     Sezioni: «Cosa si condivide» (cosa vede chi apre il link, e le scelte della cosa), «Link» (chi può aprirlo: i membri, chiunque, una persona; scadenza, codice,
+     le opzioni), «Link attivi · N» (copia, apri a chiunque o solo ai membri, come lo vede l'esterno, revoca annullabile nel Toast, la versione più recente), «Esporta» */
+  var SHARE_TEXTS = {
+    it: { title: 'Condividi', description: 'Scegli cosa condividere e chi può aprirlo: chi ha il link vede solo ciò che scegli, in sola lettura.', rule: 'Regola di partenza: {rule}.',
+      what: 'Cosa si condivide', sees: 'Cosa vede chi apre il link', link: 'Link', active: 'Link attivi · {n}', exportTitle: 'Esporta', who: 'Chi può aprirlo',
+      members: 'Solo i membri del workspace', membersHint: 'Si apre dentro Zeiras, ognuno vede ciò che il suo ruolo permette.', anyone: 'Chiunque abbia il link', anyoneHint: 'Pagina in sola lettura fuori da Zeiras.',
+      person: 'Solo una persona', personHint: 'Link personale: lo apre solo chi ha questa email, con una scadenza sua.', onlyMembers: 'Questo oggetto non può avere un link aperto a tutti.',
+      membersNote: 'Scadenza e codice non servono: chi apre il link ha già un ruolo.', expiry: 'Scadenza', d7: '7 giorni', d30: '30 giorni', d90: '90 giorni', never: 'Nessuna scadenza', pickDate: 'Una data…',
+      expiresOn: 'Scade il', dateEmpty: 'Scegli il giorno della scadenza.', code: 'Chiedi un codice a chi apre il link', anyoneTitle: 'Chiunque riceva questo link può vedere «{what}»', anyoneText: 'In sola lettura, fuori da Zeiras.',
+      email: 'Email della persona', emailError: 'Scrivi l’email della persona, come nome@esempio.it.', personExpiry: 'Scadenza del link personale', personTitle: 'Solo {email} può aprire questo link', somebody: 'la persona indicata',
+      personText: 'In sola lettura, e solo fino alla scadenza.', create: 'Crea il link', cancel: 'Annulla', done: 'Fatto', created: 'Link creato e copiato.', createdNoCopy: 'Link creato: «Copia» lo copia.', createdMore: ' Eccolo qui sotto: «Copia» lo ricopia, «Fatto» chiude.',
+      failed: 'Non è stato possibile creare il link. Riprova.', forAnyone: 'Per chiunque', forMembers: 'Per i membri', forPerson: 'Per {email}', expires: 'Scade il {date}', noExpiry: 'Non scade', codeIs: 'Codice {code}',
+      withCode: 'Con codice', version: 'Versione {n} condivisa', createdBy: 'Creato il {date} da {who}', createdOn: 'Creato il {date}', statusActive: 'Attivo', statusExpired: 'Scaduto', statusRevoked: 'Revocato',
+      copy: 'Copia', copyOf: 'Copia il link {title}', toAnyone: 'Apri a chiunque', toMembers: 'Solo membri', external: 'Apri come lo vede l’esterno', revoke: 'Revoca', revokeOf: 'Revoca {title}', toMembersOf: 'Solo membri: {title}', toAnyoneOf: 'Apri a chiunque: {title}', externalOf: 'Apri come lo vede l’esterno: {title}', updateOf: 'Aggiorna il link: {title}',
+      revoked: 'Link revocato: chi lo apre ora vede che non è più valido.', undo: 'Annulla', undoOf: 'Annulla la revoca di {title}', sep: ' · ', newer: 'C’è una versione più recente (versione {n})', newerText: 'Chi apre il link vede ancora la versione {v}.', update: 'Aggiorna il link',
+      none: 'Nessun link ancora: ne crei uno qui sopra.', noneRead: 'Nessun link ancora.', exportText: 'Un file per te, senza link: «{what}», com’è oggi.', pdf: 'PDF', csv: 'Foglio di calcolo (CSV)', cannot: 'Solo chi gestisce può creare un link.' },
+    en: { title: 'Share', description: 'Choose what to share and who can open it: people with the link see only what you choose, read-only.', rule: 'Default rule: {rule}.',
+      what: 'What is shared', sees: 'What people with the link see', link: 'Link', active: 'Active links · {n}', exportTitle: 'Export', who: 'Who can open it',
+      members: 'Workspace members only', membersHint: 'Opens inside Zeiras; everyone sees what their role allows.', anyone: 'Anyone with the link', anyoneHint: 'Read-only page outside Zeiras.',
+      person: 'One person only', personHint: 'Personal link: only the owner of this email can open it, with its own expiry.', onlyMembers: 'This item can’t have a link open to everyone.',
+      membersNote: 'No expiry or code needed: people who open the link already have a role.', expiry: 'Expiry', d7: '7 days', d30: '30 days', d90: '90 days', never: 'No expiry', pickDate: 'A date…',
+      expiresOn: 'Expires on', dateEmpty: 'Choose the expiry date.', code: 'Ask for a code to open the link', anyoneTitle: 'Anyone who gets this link can see “{what}”', anyoneText: 'Read-only, outside Zeiras.',
+      email: 'Email of the person', emailError: 'Enter the person’s email, like name@example.com.', personExpiry: 'Personal link expiry', personTitle: 'Only {email} can open this link', somebody: 'the person you named',
+      personText: 'Read-only, and only until it expires.', create: 'Create link', cancel: 'Cancel', done: 'Done', created: 'Link created and copied.', createdNoCopy: 'Link created: “Copy” copies it.', createdMore: ' It’s below: “Copy” copies it again, “Done” closes.',
+      failed: 'Couldn’t create the link. Try again.', forAnyone: 'For anyone', forMembers: 'For members', forPerson: 'For {email}', expires: 'Expires {date}', noExpiry: 'No expiry', codeIs: 'Code {code}',
+      withCode: 'With code', version: 'Version {n} shared', createdBy: 'Created {date} by {who}', createdOn: 'Created {date}', statusActive: 'Active', statusExpired: 'Expired', statusRevoked: 'Revoked',
+      copy: 'Copy', copyOf: 'Copy the link {title}', toAnyone: 'Open to anyone', toMembers: 'Members only', external: 'Open as outsiders see it', revoke: 'Revoke', revokeOf: 'Revoke {title}', toMembersOf: 'Members only: {title}', toAnyoneOf: 'Open to anyone: {title}', externalOf: 'Open as outsiders see it: {title}', updateOf: 'Update link: {title}',
+      revoked: 'Link revoked: anyone who opens it now sees it’s no longer valid.', undo: 'Undo', undoOf: 'Undo revoking {title}', sep: ' · ', newer: 'There’s a newer version (version {n})', newerText: 'People with the link still see version {v}.', update: 'Update link',
+      none: 'No links yet: create one above.', noneRead: 'No links yet.', exportText: 'A file for you, no link: “{what}”, as it is today.', pdf: 'PDF', csv: 'Spreadsheet (CSV)', cannot: 'Only managers can create a link.' },
+    es: { title: 'Compartir', description: 'Elige qué compartir y quién puede abrirlo: quien tiene el enlace ve solo lo que eliges, en solo lectura.', rule: 'Regla de partida: {rule}.',
+      what: 'Qué se comparte', sees: 'Qué ve quien abre el enlace', link: 'Enlace', active: 'Enlaces activos · {n}', exportTitle: 'Exportar', who: 'Quién puede abrirlo',
+      members: 'Solo los miembros del workspace', membersHint: 'Se abre dentro de Zeiras; cada uno ve lo que su rol permite.', anyone: 'Cualquiera con el enlace', anyoneHint: 'Página de solo lectura fuera de Zeiras.',
+      person: 'Solo una persona', personHint: 'Enlace personal: solo lo abre quien tiene este email, con su propia caducidad.', onlyMembers: 'Este elemento no puede tener un enlace abierto a todos.',
+      membersNote: 'No hacen falta caducidad ni código: quien abre el enlace ya tiene un rol.', expiry: 'Caducidad', d7: '7 días', d30: '30 días', d90: '90 días', never: 'Sin caducidad', pickDate: 'Una fecha…',
+      expiresOn: 'Caduca el', dateEmpty: 'Elige el día de caducidad.', code: 'Pedir un código a quien abre el enlace', anyoneTitle: 'Cualquiera que reciba este enlace puede ver «{what}»', anyoneText: 'En solo lectura, fuera de Zeiras.',
+      email: 'Email de la persona', emailError: 'Escribe el email de la persona, como nombre@ejemplo.es.', personExpiry: 'Caducidad del enlace personal', personTitle: 'Solo {email} puede abrir este enlace', somebody: 'la persona indicada',
+      personText: 'En solo lectura, y solo hasta que caduque.', create: 'Crear el enlace', cancel: 'Cancelar', done: 'Hecho', created: 'Enlace creado y copiado.', createdNoCopy: 'Enlace creado: «Copiar» lo copia.', createdMore: ' Está aquí debajo: «Copiar» lo vuelve a copiar, «Hecho» cierra.',
+      failed: 'No se ha podido crear el enlace. Inténtalo de nuevo.', forAnyone: 'Para cualquiera', forMembers: 'Para los miembros', forPerson: 'Para {email}', expires: 'Caduca el {date}', noExpiry: 'No caduca', codeIs: 'Código {code}',
+      withCode: 'Con código', version: 'Versión {n} compartida', createdBy: 'Creado el {date} por {who}', createdOn: 'Creado el {date}', statusActive: 'Activo', statusExpired: 'Caducado', statusRevoked: 'Revocado',
+      copy: 'Copiar', copyOf: 'Copiar el enlace {title}', toAnyone: 'Abrir a cualquiera', toMembers: 'Solo miembros', external: 'Abrir como lo ve alguien de fuera', revoke: 'Revocar', revokeOf: 'Revocar {title}', toMembersOf: 'Solo miembros: {title}', toAnyoneOf: 'Abrir a cualquiera: {title}', externalOf: 'Abrir como lo ve alguien de fuera: {title}', updateOf: 'Actualizar el enlace: {title}',
+      revoked: 'Enlace revocado: quien lo abre ahora ve que ya no es válido.', undo: 'Deshacer', undoOf: 'Deshacer la revocación de {title}', sep: ' · ', newer: 'Hay una versión más reciente (versión {n})', newerText: 'Quien abre el enlace sigue viendo la versión {v}.', update: 'Actualizar el enlace',
+      none: 'Aún no hay enlaces: crea uno aquí arriba.', noneRead: 'Aún no hay enlaces.', exportText: 'Un archivo para ti, sin enlace: «{what}», tal como está hoy.', pdf: 'PDF', csv: 'Hoja de cálculo (CSV)', cannot: 'Solo quien gestiona puede crear un enlace.' } };
+  function ShareDialog(p) {
+    var id = useId('shr'), C = useLabels(), L = useCompLabels(SHARE_TEXTS, p.labels, 'ShareDialog');
+    var things = Array.isArray(p.things) ? p.things : [], links = Array.isArray(p.links) ? p.links : [], opts = Array.isArray(p.options) ? p.options : [];
+    var D = Object.assign({ who: 'members', expiry: '30', code: true, personExpiry: '7' }, p.defaults), canCreate = p.canCreate !== false;
+    var whos = ['members'].concat(p.allowPublic !== false ? ['anyone'] : [], p.allowPerson === true ? ['person'] : []);
+    function fill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+    function iso(d) { return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+    var now = new Date(), today = p.today || iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+    function plus(n) { var d = new Date(today + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
+    function day(s) { if (!s) return ''; var d = /^\d{4}-\d\d-\d\d$/.test(s) ? new Date(s + 'T00:00:00Z') : new Date(s); /* i giorni dei dati sono in UTC, come le date della DataTable */
+      try { return new Intl.DateTimeFormat(C.lang || 'it', { day: 'numeric', month: 'long', year: 'numeric', timeZone: /^\d{4}-\d\d-\d\d$/.test(s) ? 'UTC' : undefined }).format(d); } catch (e) { return String(s); } }
+    function initial() { var t = things.filter(function (x) { return x.id === p.defaultThing; })[0] || things[0], ch = {};
+      ((t && t.choices) || []).forEach(function (c) { var o = c.options || []; ch[c.id] = c.defaultValue != null ? c.defaultValue : o[0] ? (typeof o[0] === 'string' ? o[0] : o[0].value) : ''; });
+      var on = {}; opts.forEach(function (o) { on[o.id] = !!o.defaultChecked; });
+      return { thing: t ? t.id : null, choices: ch, who: whos.indexOf(D.who) >= 0 ? D.who : 'members', expiry: D.expiry, date: '', code: !!D.code, email: '', personExpiry: D.personExpiry, personDate: '', on: on }; }
+    var ss = useState(initial), f = ss[0], setF = ss[1], es = useState({}), err = es[0], setErr = es[1], bs = useState(false), busy = bs[0], setBusy = bs[1];
+    var fs = useState(''), fail = fs[0], setFail = fs[1], ns = useState(null), fresh = ns[0], setFresh = ns[1], ts = useState(null), toast = ts[0], setToast = ts[1];
+    var copied = useRef(null), open = useRef(false), tries = useState(0), want = useRef(null), ms = useState(''), msg = ms[0], setMsg = ms[1], em = useState(''), shownEmail = em[0], setShownEmail = em[1];
+    /* la chiusura passa sempre di qui: il Dialog tiene la funzione della sua apertura, e durante l'attesa Esc e la «×» non chiudono (revisione del lotto 0561, B2) */
+    var live = useRef({}); live.current = { busy: busy, onClose: p.onClose, open: p.open };
+    var close = useRef(function () { if (!live.current.busy && live.current.onClose) live.current.onClose(); }).current;
+    /* a ogni apertura si riparte dalla regola di partenza */
+    useEffect(function () { if (p.open && !open.current) { setF(initial()); setErr({}); setFail(''); setFresh(null); setToast(null); setBusy(false); setMsg(''); setShownEmail(''); copied.current = null; want.current = null; } open.current = !!p.open; }, [p.open]);
+    function set(k, v) { setF(function (o) { var n = Object.assign({}, o); n[k] = v; return n; }); if (err[k]) setErr(function (o) { var n = Object.assign({}, o); delete n[k]; return n; }); }
+    var thing = things.filter(function (x) { return x.id === f.thing; })[0] || things[0] || { title: '' };
+    function pickThing(v) { var t = things.filter(function (x) { return x.id === v; })[0], ch = {};
+      ((t && t.choices) || []).forEach(function (c) { var o = c.options || []; ch[c.id] = c.defaultValue != null ? c.defaultValue : o[0] ? (typeof o[0] === 'string' ? o[0] : o[0].value) : ''; });
+      setF(function (o) { return Object.assign({}, o, { thing: v, choices: ch }); }); }
+    function linkOf(lid) { return links.filter(function (l) { return l.id != null && String(l.id) === String(lid); })[0]; }
+    function copy(l) { var r; try { r = p.onCopy ? p.onCopy(l) : l.url ? copyText(l.url) : Promise.reject(); } catch (x) { r = Promise.reject(x); }
+      return r && typeof r.then === 'function' ? r : r === false ? Promise.reject() : Promise.resolve(); }
+    /* il messaggio della creazione: «copiato» solo dopo la copia riuscita; si svuota e si riscrive al giro dopo, così anche la seconda creazione si annuncia (B3, B4) */
+    function say(t) { setMsg(''); setTimeout(function () { if (live.current.open) setMsg(t); }, 60); }
+    /* il link nuovo si copia appena la pagina lo ridà in links, col suo url */
+    useEffect(function () { var l = fresh != null && copied.current !== fresh && linkOf(fresh); if (!l || !p.open) return; copied.current = fresh;
+      copy(l).then(function () { say(L.created + L.createdMore); }, function () { say(L.createdNoCopy); }); }, [fresh, links]);
+    /* un campo che non va: il fuoco al primo */
+    useEffect(function () { var k = ['email', 'date', 'personDate'].filter(function (x) { return err[x]; })[0], el = k && document.getElementById(id + '-' + k);
+      if (el) { el = el.matches('input,button') ? el : el.querySelector('input,button'); if (el) el.focus(); } }, [err, tries[0]]);
+    function days(v, d) { return v === 'never' ? null : v === 'date' ? d || null : plus(parseInt(v, 10) || 30); }
+    function submit(e) {
+      if (e) e.preventDefault(); if (busy || !canCreate || !p.onCreate) return;
+      var bad = {};
+      if (f.who === 'person' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) bad.email = L.emailError;
+      if (f.who === 'anyone' && f.expiry === 'date' && !f.date) bad.date = L.dateEmpty;
+      if (f.who === 'person' && f.personExpiry === 'date' && !f.personDate) bad.personDate = L.dateEmpty;
+      if (Object.keys(bad).length) { setErr(bad); tries[1](function (n) { return n + 1; }); return; }
+      var req = { thing: f.thing, choices: Object.assign({}, f.choices), who: f.who,
+        expires: f.who === 'anyone' ? days(f.expiry, f.date) : f.who === 'person' ? days(f.personExpiry, f.personDate) : null,
+        code: f.who !== 'members' ? f.code : false, email: f.who === 'person' ? f.email.trim() : undefined,
+        options: opts.filter(function (o) { return shown(o) && f.on[o.id]; }).map(function (o) { return o.id; }) };
+      var r; try { r = p.onCreate(req); } catch (x) { r = Promise.reject(x); } /* anche un errore lanciato subito dà il messaggio */
+      setFail(''); setShownEmail(f.email.trim());
+      if (!(r && typeof r.then === 'function')) { if (r != null) setFresh(r); return; }
+      setBusy(true);
+      r.then(function (v) { setBusy(false); if (v != null && live.current.open) setFresh(v); }, function () { setBusy(false); setFail(L.failed); });
+    }
+    function shown(o) { return (!o.only || o.only === f.who) && (!o.things || o.things.indexOf(f.thing) >= 0); }
+    var exp = [{ value: '7', label: L.d7 }, { value: '30', label: L.d30 }, { value: '90', label: L.d90 }];
+    function section(key, title, body) { return h('section', { className: 'zr-share-sec', 'aria-labelledby': id + '-' + key }, h('h3', { id: id + '-' + key, className: 'zr-share-h', tabIndex: key === 'links' ? -1 : undefined }, title), body); }
+    function line(key, k, v) { return h('p', { key: key, className: 'zr-share-line' }, h('strong', null, k), L.sep, v); }
+    /* Cosa si condivide */
+    var what = [things.length > 1 ? h(RadioGroup, { key: 't', label: L.sees, value: f.thing, onChange: pickThing, name: id + '-t',
+        options: things.map(function (t) { return { value: t.id, label: t.title, hint: t.description }; }) }) : line('t', L.sees, thing.title)]
+      .concat((thing.choices || []).map(function (c) { return h(Field, { key: 'c' + c.id, label: c.label, options: c.options || [], value: f.choices[c.id] != null ? f.choices[c.id] : '',
+        onChange: function (e) { var v = e.target.value; setF(function (o) { var ch = Object.assign({}, o.choices); ch[c.id] = v; return Object.assign({}, o, { choices: ch }); }); } }); }));
+    if (thing.description && things.length < 2) what.push(h('p', { key: 'd', className: 'zr-share-muted' }, thing.description));
+    /* Link */
+    var whoNames = { members: [L.members, L.membersHint], anyone: [L.anyone, L.anyoneHint], person: [L.person, L.personHint] };
+    var form = [whos.length > 1 ? h(RadioGroup, { key: 'w', variant: 'card', label: L.who, value: f.who, onChange: function (v) { set('who', v); }, name: id + '-w',
+        options: whos.map(function (w) { return { value: w, label: whoNames[w][0], hint: whoNames[w][1] }; }) })
+      : line('w', L.who, L.members)];
+    if (whos.length < 2) form.push(h('p', { key: 'wh', className: 'zr-share-muted' }, L.membersHint));
+    if (p.allowPublic === false) form.push(h('p', { key: 'wo', className: 'zr-share-muted' }, L.onlyMembers)); /* anche con la persona ammessa (B9) */
+    if (f.who === 'members') form.push(h('p', { key: 'm', className: 'zr-share-muted' }, L.membersNote));
+    if (f.who === 'anyone') form.push(
+      h(Field, { key: 'e', label: L.expiry, value: f.expiry, options: exp.concat([{ value: 'never', label: L.never }, { value: 'date', label: L.pickDate }]), onChange: function (e) { set('expiry', e.target.value); } }),
+      f.expiry === 'date' ? h(DateField, { key: 'ed', id: id + '-date', label: L.expiresOn, min: today, today: today, required: true, value: f.date, error: err.date, onChange: function (v) { set('date', v); } }) : null,
+      h(Switch, { key: 's', label: L.code, checked: f.code, onChange: function (v) { set('code', v); } }));
+    if (f.who === 'person') form.push(
+      h(Field, { key: 'pe', id: id + '-email', type: 'email', autoComplete: 'off', label: L.email, value: f.email, error: err.email, required: true, onChange: function (e) { set('email', e.target.value); }, onBlur: function (e) { setShownEmail(e.target.value.trim()); } }),
+      h(Field, { key: 'px', label: L.personExpiry, value: f.personExpiry, options: exp.concat([{ value: 'date', label: L.pickDate }]), onChange: function (e) { set('personExpiry', e.target.value); } }),
+      f.personExpiry === 'date' ? h(DateField, { key: 'pd', id: id + '-personDate', label: L.expiresOn, min: today, today: today, required: true, value: f.personDate, error: err.personDate, onChange: function (v) { set('personDate', v); } }) : null,
+      h(Switch, { key: 'ps', label: L.code, checked: f.code, onChange: function (v) { set('code', v); } }));
+    opts.forEach(function (o) { if (shown(o)) form.push(h(Checkbox, { key: 'o' + o.id, label: o.label, checked: !!f.on[o.id], onChange: function (e) { var c = e.target.checked; setF(function (x) { var on = Object.assign({}, x.on); on[o.id] = c; return Object.assign({}, x, { on: on }); }); } })); });
+    if (f.who === 'anyone') form.push(h(Alert, { key: 'aa', tone: 'warning', title: fill(L.anyoneTitle, { what: thing.title }) }, L.anyoneText));
+    if (f.who === 'person') form.push(h(Alert, { key: 'ap', tone: 'info', title: fill(L.personTitle, { email: shownEmail || L.somebody }) }, L.personText));
+    if (fail) form.push(h(Alert, { key: 'ko', tone: 'danger' }, fail));
+    /* Link attivi */
+    function stateOf(l) { return l.status || (l.revoked ? 'revoked' : l.expires && String(l.expires).slice(0, 10) < today ? 'expired' : 'active'); }
+    var nActive = links.filter(function (l) { return stateOf(l) === 'active'; }).length;
+    function chip(o) { var x = opts.filter(function (y) { return y.id === o; })[0]; return x ? x.chip || x.label : o; }
+    function whoText(l) { return l.who === 'anyone' ? L.forAnyone : l.who === 'person' ? fill(L.forPerson, { email: l.email || L.somebody }) : L.forMembers; }
+    /* il nome di un link nelle sue azioni: il titolo, e se un altro link ha lo stesso titolo anche per chi è, poi il giorno, poi il posto (revisione del lotto 0561, R1) */
+    var names = {}, steps = [function (l) { return String(l.title); }, function (l) { return l.title + L.sep + whoText(l); }, function (l) { return l.title + L.sep + whoText(l) + (l.createdAt ? L.sep + day(l.createdAt) : ''); }];
+    links.forEach(function (l, i) { var n, k = 0;
+      for (; k < steps.length; k++) { n = steps[k](l); if (!links.some(function (m) { return m !== l && steps[k](m) === n; })) break; }
+      names[String(l.id)] = k === steps.length ? n + L.sep + (i + 1) : n; });
+    links.forEach(function (l, i) { var n = names[String(l.id)]; /* un nome uguale a quello di un altro passo (B12): si aggiunge il posto */
+      if (links.some(function (m) { return m !== l && names[String(m.id)] === n; })) names[String(l.id)] = n + L.sep + (i + 1); });
+    function mark(l, a) { return id + ':' + l.id + ':' + a; }
+    function after(l, a) { want.current = { row: mark(l, 'row'), to: a ? mark(l, a) : null, from: document.activeElement }; }
+    /* il fuoco che va a un altro elemento (non al dialogo stesso, dove lo rimette chi toglie il pulsante) chiude l'attesa (B7) */
+    useEffect(function () { function fi(e) { var w = want.current, t = e.target; if (w && t !== w.from && !(t.classList && t.classList.contains('zr-dialog'))) want.current = null; }
+      document.addEventListener('focusin', fi); return function () { document.removeEventListener('focusin', fi); }; }, []);
+    /* dopo un'azione che toglie il suo pulsante il fuoco va al gemello, o al titolo della riga, o a «Link attivi» (R3) */
+    useEffect(function () { var w = want.current; if (!w) return;
+      function find(v) { return v && [].filter.call(document.querySelectorAll('[data-share]'), function (x) { return x.getAttribute('data-share') === v; })[0]; }
+      var el = find(w.to), ae = document.activeElement;
+      if (!el && ae && ae !== document.body && document.contains(ae) && !(ae.classList && ae.classList.contains('zr-dialog'))) return;
+      want.current = null; el = el || find(w.row) || document.getElementById(id + '-links'); if (el) el.focus(); });
+    var rows = links.map(function (l) {
+      var st = stateOf(l), on = st === 'active', isNew = fresh != null && String(fresh) === String(l.id), tags = [];
+      tags.push(h(Label, { key: 'w', wrap: true, tone: l.who === 'anyone' ? 'citrus' : l.who === 'person' ? 'sky' : 'pine' }, whoText(l)));
+      if (l.expires) tags.push(h(Label, { wrap: true, key: 'x' }, fill(L.expires, { date: day(l.expires) }))); else if (l.who === 'anyone') tags.push(h(Label, { wrap: true, key: 'x' }, L.noExpiry));
+      if (l.code != null && l.code !== false) tags.push(h(Label, { wrap: true, key: 'c' }, l.code === true ? L.withCode : fill(L.codeIs, { code: l.code })));
+      if (l.version != null) tags.push(h(Label, { wrap: true, key: 'v', tone: 'sky' }, fill(L.version, { n: l.version })));
+      (l.options || []).forEach(function (o) { tags.push(h(Label, { wrap: true, key: 'o' + o }, chip(o))); });
+      var acts = [], nm = names[String(l.id)];
+      if (on) {
+        acts.push(h(Button, { key: 'cp', size: 'sm', variant: isNew ? 'primary' : 'ghost', icon: 'link', 'aria-label': fill(L.copyOf, { title: nm }), 'data-share': mark(l, 'cp'), onClick: function () { copy(l).catch(function () {}); } }, L.copy));
+        if (canCreate && p.onChangeWho && l.who === 'anyone') acts.push(h(Button, { key: 'tm', size: 'sm', variant: 'ghost', icon: 'users', 'aria-label': fill(L.toMembersOf, { title: nm }), 'data-share': mark(l, 'tm'), onClick: function () { after(l, 'ta'); p.onChangeWho(l.id, 'members'); } }, L.toMembers));
+        if (canCreate && p.onChangeWho && l.who === 'members' && p.allowPublic !== false) acts.push(h(Button, { key: 'ta', size: 'sm', variant: 'ghost', icon: 'globe', 'aria-label': fill(L.toAnyoneOf, { title: nm }), 'data-share': mark(l, 'ta'), onClick: function () { after(l, 'tm'); p.onChangeWho(l.id, 'anyone'); } }, L.toAnyone));
+        if (p.onOpenExternal && l.who !== 'members') acts.push(h(Button, { key: 'ex', size: 'sm', variant: 'ghost', icon: 'eye', 'aria-label': fill(L.externalOf, { title: nm }), onClick: function () { p.onOpenExternal(l); } }, L.external));
+        if (canCreate && p.onRevoke) acts.push(h(Button, { key: 'rv', size: 'sm', variant: 'ghost', icon: 'trash', 'aria-label': fill(L.revokeOf, { title: nm }), 'data-share': mark(l, 'rv'),
+          onClick: function () { after(l, null); p.onRevoke(l.id); setToast({ id: l.id, k: Date.now(), name: nm }); } }, L.revoke));
+      }
+      var newer = on && l.version != null && l.latestVersion != null && l.latestVersion > l.version;
+      return h('li', { key: l.id, className: cx('zr-share-item', isNew && 'is-new', !on && 'is-off') },
+        h('div', { className: 'zr-share-item-head' }, h('strong', { className: 'zr-share-item-title', tabIndex: -1, 'data-share': mark(l, 'row') }, l.title),
+          h(Label, { tone: on ? 'pine' : 'neutral' }, st === 'revoked' ? L.statusRevoked : st === 'expired' ? L.statusExpired : L.statusActive)),
+        h('div', { className: 'zr-share-tags' }, tags),
+        l.createdAt ? h('p', { className: 'zr-share-muted' }, l.createdBy ? fill(L.createdBy, { date: day(l.createdAt), who: l.createdBy }) : fill(L.createdOn, { date: day(l.createdAt) })) : null,
+        newer ? h(Alert, { tone: 'warning', title: fill(L.newer, { n: l.latestVersion }), action: canCreate && p.onUpdateVersion ? h(Button, { size: 'sm', variant: 'secondary', 'aria-label': fill(L.updateOf, { title: nm }), onClick: function () { after(l, 'cp'); p.onUpdateVersion(l.id); } }, L.update) : null },
+          fill(L.newerText, { v: l.version })) : null,
+        acts.length ? h('div', { className: 'zr-share-acts' }, acts) : null);
+    });
+    /* Esporta */
+    var fmts = (p.onExport && Array.isArray(p.exportFormats) ? p.exportFormats : []).map(function (x) { return typeof x === 'string' ? { id: x, label: L[x] || x } : x; });
+    var toastEl = toast ? h(Toast, { key: toast.k, tone: 'success', actionLabel: p.onRestore ? L.undo : undefined, onAction: function () { if (p.onRestore) { after({ id: toast.id }, 'rv'); p.onRestore(toast.id); } setToast(null); },
+      actionAriaLabel: p.onRestore ? fill(L.undoOf, { title: toast.name }) : undefined, onClose: function () { setToast(null); } }, L.revoked) : null;
+    return h(Dialog, { open: p.open, size: 'lg', title: L.title, description: L.description + (p.rule ? ' ' + fill(L.rule, { rule: p.rule }) : ''), onClose: p.onClose ? close : undefined, toast: toastEl,
+      footer: [h(Button, { key: 'x', variant: 'ghost', onClick: close }, fresh != null ? L.done : L.cancel),
+        canCreate && p.onCreate ? h(Button, { key: 'ok', type: 'submit', form: id + '-f', busy: busy || undefined }, L.create) : null] },
+      section('what', L.what, h('div', { className: 'zr-share-stack' }, what)),
+      canCreate && !p.onCreate ? null : section('link', L.link, canCreate ? h('form', { id: id + '-f', className: 'zr-share-stack', noValidate: true, onSubmit: submit }, form)
+        : h('p', { className: 'zr-share-muted' }, p.cannotCreate || L.cannot)),
+      h('p', { className: 'zr-share-done', role: 'status' }, msg), /* la region c'è da subito, vuota: un messaggio che nasce col suo contenitore molti lettori non lo dicono (R2) */
+      section('links', fill(L.active, { n: nActive }), links.length ? h('ul', { className: 'zr-share-list' }, rows) : h('p', { className: 'zr-share-muted' }, canCreate ? L.none : L.noneRead)),
+      fmts.length ? section('exp', L.exportTitle, h('div', { className: 'zr-share-stack' }, h('p', { className: 'zr-share-muted' }, fill(L.exportText, { what: thing.title })),
+        h('div', { className: 'zr-share-acts' }, fmts.map(function (x) { return h(Button, { key: x.id, size: 'sm', variant: 'secondary', icon: 'download', onClick: function () { p.onExport(x.id, { thing: f.thing, choices: Object.assign({}, f.choices) }); } }, x.label); })))) : null);
+  }
+
   /* ---------- ReorderList: un elenco che si riordina trascinando, o coi pulsanti «Sposta su» e «Sposta giù» (richiesta 25) ---------- */
   var REORDER_LABELS = { up: 'Sposta su', down: 'Sposta giù', moved: '{item}: posizione {n} di {total}' };
   var REORDER_TEXTS = { it: REORDER_LABELS,
@@ -5360,7 +5557,7 @@
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
-    DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
+    DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
     PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });

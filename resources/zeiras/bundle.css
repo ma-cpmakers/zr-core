@@ -1133,6 +1133,24 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-svm { display: inline-flex; }
 .zr-svm-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .zr-svm-menu { width: 320px; } /* i nomi lunghi si accorciano con «…»; il Menu la stringe sotto la finestra (420) */
+/* ShareDialog (richiesta 426): sezioni col titolo e il filo sotto, i link in riquadri, le azioni che vanno a capo */
+.zr-share-sec { display: flex; flex-direction: column; gap: var(--space-3); }
+.zr-share-h { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.zr-share-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.zr-share-line, .zr-share-muted { margin: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.zr-share-line { color: var(--ink); } .zr-share-muted { color: var(--ink-muted); }
+.zr-share-done { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--pine-soft); color: var(--pine); font-size: 14px; line-height: 20px; }
+.zr-share-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.zr-share-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.zr-share-item.is-new { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); }
+.zr-share-item.is-off { background: var(--surface-sunken); }
+.zr-share-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.zr-share-item-title { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; color: var(--ink); }
+.zr-share-tags, .zr-share-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.zr-share-tags .zr-label.is-wrap { overflow-wrap: anywhere; } /* le etichette di un link vanno a capo, un'email senza spazi anche dentro (R4) */
+.zr-share-done:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* la region c'è da subito ma non si vede finché è vuota (R2) */
+.zr-share-item-title:focus-visible, .zr-share-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+@media (pointer: coarse) { .zr-share-acts { row-gap: var(--space-3); } } /* al tocco le aree da 44 delle azioni su due righe non si sovrappongono (R5) */
 .zr-svm-fail { margin-top: var(--space-2); }
 .zr-kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 0 var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-muted); background: var(--surface); }
 
