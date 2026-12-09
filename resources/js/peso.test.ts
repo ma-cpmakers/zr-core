@@ -666,7 +666,11 @@ describe('con zeiras.css gli stili di MentionField e AddressField arrivano col l
     // misurati con le due build (24.768 → 21.139). Deve fallire se un blocco degli otto resta nel CSS d'ingresso.
     it('il CSS d\'ingresso con zeiras.css pesa, con gzip -9, almeno 6.000 byte meno che con bundle.css (voce 4562 · T1.2)', () => {
         expect(gzip(iDueConIlBundle.css) - gzip(iDueConZeirasCss.css)).toBeGreaterThanOrEqual(6_000);
-        expect(iDueConZeirasCss.css).not.toMatch(/\.zr-(?:datefield|rte|cal|agenda|reorder|color-picker|inline-edit-view)\b/);
+        // Dalla v5.44.0 (voce #4624, richiesta 391) il CSS d'ingresso porta il rimedio R14 di rimedi.css, una regola sola sul pulsante
+        // dell'InlineEdit: c'è una volta, e tolta quella degli stili dell'InlineEdit non resta niente.
+        const r14 = /\.zr-inline-edit \.zr-inline-edit-view\s*\{\s*max-width:\s*calc\(100% \+ 2 \* var\(--space-1-5\)\);?\s*\}/g;
+        expect(iDueConZeirasCss.css.match(r14)).toHaveLength(1);
+        expect(iDueConZeirasCss.css.replace(r14, '')).not.toMatch(/\.zr-(?:datefield|rte|cal|agenda|reorder|color-picker|inline-edit-view)\b/);
     });
 
     it.each([

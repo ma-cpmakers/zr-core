@@ -14,6 +14,9 @@
     missingOne: 'Manca un passo: {steps}. Non è obbligatorio: lo completi dopo.', missingMany: 'Mancano {n} passi: {steps}. Non sono obbligatori: li completi dopo.', allDone: 'Hai compilato tutti i passi.',
     choose: 'Scegli…', person: 'Scegli una persona…', anotherPerson: 'Aggiungi un’altra persona…', addTo: 'Aggiungi a «{label}»', chosen: '{label}: scelte', removeFrom: 'Togli {name} da «{label}»',
     add: 'Aggiungi', remove: 'Togli', removeRow: 'Togli: {name}', removeEmpty: 'Togli la riga vuota',
-    cardTitle: 'Completa le informazioni di partenza', cardCount: '{done} di {total}', cardNext: 'Il prossimo passo: {step}.', cardThenOne: 'Poi ne resta uno.', cardThenMany: 'Poi ne restano {n}.', start: 'Comincia', resume: 'Continua' };
+    cardTitle: 'Completa le informazioni di partenza', cardCount: '{done} di {total}', cardNext: 'Il prossimo passo: {step}.', cardThenOne: 'Poi ne resta uno.', cardThenMany: 'Poi ne restano {n}.', start: 'Comincia', resume: 'Continua',
+    preview: 'Anteprima', locked: ', disponibile dopo «{step}»', nextBlocked: 'Completa questo passo per andare avanti.', nextWait: 'Avanti si attiva quando l’operazione è riuscita, anche con errori.',
+    running: 'Operazione in corso…', opOk: 'Operazione completata.', opPartial: 'Completata con errori: li trovi qui sotto.', opFailed: 'Operazione non riuscita.', opFailedRetry: 'Operazione non riuscita. Riprova.',
+    retry: 'Riprova', cancel: 'Annulla', done: 'Fatto', runningLocked: ', non disponibile durante l’operazione', reportLocked: ', la procedura è conclusa' };
 
 export { SETUP_LABELS };

@@ -11,14 +11,9 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { useLabels } from './useLabels';
 import { ToastRegion } from './ToastRegion';
+import { radioChosen } from './interni/radioChosen';
 import { FOCUSABLE } from './interni/FOCUSABLE';
 
-  /* la scelta del gruppo di radio di el: coi campi collegati con form= (RadioNodeList del modulo), o senza <form> le radio con lo stesso nome nel
-     dialogo, fuori dai dialoghi annidati; niente selettori col name, che senza CSS.escape (jsdom) potrebbero lanciare (revisione del lotto 0545, M5) */
-  function radioChosen(el, box) {
-    var g = el.form ? el.form.elements.namedItem(el.name) : Array.prototype.filter.call(box.querySelectorAll('input[type="radio"]'), function (o) { return o.name === el.name && o.closest('.zr-dialog') === box; });
-    return g ? Array.prototype.find.call(g.nodeType ? [g] : g, function (o) { return o.type === 'radio' && o.checked; }) || null : null;
-  }
   function Dialog(p) {
     var id = useId('dlg'), C = useLabels(), ref = useRef(null), last = useRef(p); last.current = p;
     useEffect(function () {
