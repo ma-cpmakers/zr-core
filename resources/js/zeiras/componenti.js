@@ -50,6 +50,8 @@ export { ADDRESS_LABELS } from './ADDRESS_LABELS';
 export { AddressField } from './AddressField';
 export { MENTION_LABELS } from './MENTION_LABELS';
 export { MentionField } from './MentionField';
+export { COMBOBOX_LABELS } from './COMBOBOX_LABELS';
+export { Combobox } from './Combobox';
 export { Checkbox } from './Checkbox';
 export { Switch } from './Switch';
 export { Tabs } from './Tabs';
