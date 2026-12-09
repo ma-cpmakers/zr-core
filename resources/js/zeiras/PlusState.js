@@ -7,9 +7,12 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { useCompLabels } from './interni/useCompLabels';
-import { PLUS_TEXTS } from './interni/PLUS_TEXTS';
+import { PLUS_LABELS } from './PLUS_LABELS';
 import { PlusMark } from './PlusMark';
 
+  var PLUS_TEXTS = { it: PLUS_LABELS,
+    en: { plus: 'Plus', region: '{title}: needs the Plus plan', upgrade: 'Upgrade to Plus', ask: 'Ask the owner' },
+    es: { plus: 'Plus', region: '{title}: requiere el plan Plus', upgrade: 'Pasar a Plus', ask: 'Pídeselo al propietario' } };
   function PlusState(p) {
     var L = useCompLabels(PLUS_TEXTS, p.labels), lvl = p.headingLevel >= 2 && p.headingLevel <= 4 ? p.headingLevel : 3;
     return h('section', { className: cx('zr-plus-state', p.className), role: 'region', 'aria-label': L.region.replace('{title}', p.title) },

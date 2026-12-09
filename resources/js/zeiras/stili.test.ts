@@ -566,10 +566,10 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(forzati).toContain('.zr-toggle.is-on:not(:focus-visible)');
     });
 
-    it('il campo Cerca chiuso sopra i 720 px ha nel design system il contorno del campo aperto, line-strong ad almeno 3:1 sulla barra (richiesta 279)', () => {
+    it('il campo Cerca chiuso ha nel design system il contorno del campo aperto, line-strong ad almeno 3:1 sulla barra (richiesta 279; dal lotto 0556 anche sotto i 720 px)', () => {
         expect(bundleCss).toContain('.zr-search.is-open { box-shadow: inset 0 0 0 1px var(--line-strong); }');
-        expect(bundleCss).toContain('@media not all and (max-width: 720px) { .zr-search { box-shadow: inset 0 0 0 1px var(--line-strong); } }');
-        expect(bundleCss).toContain('@media (forced-colors: active) { .zr-search.is-open { outline: 1px solid CanvasText; outline-offset: -1px; } }');
+        expect(bundleCss).toContain('.zr-search { box-shadow: inset 0 0 0 1px var(--line-strong); }');
+        expect(bundleCss).toContain('@media (forced-colors: active) { .zr-search { outline: 1px solid CanvasText; outline-offset: -1px; } }');
         expect(bundleCss).toMatch(/\.zr-top \{[^}]*background: var\(--surface-raised\)/);
         // Il contrasto si calcola dai token del pacchetto, non da colori scritti qui: almeno 3:1 (WCAG 1.4.11).
         // Nel tema chiaro (il primo :root) e nello scuro (data-theme="dark", dalla #3757).
