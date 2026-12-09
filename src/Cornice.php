@@ -80,6 +80,15 @@ final class Cornice
      */
     private const CACHE = 'zr-core.cache-della-cornice';
 
+    /** Il tema della persona come lo vuole `data-theme` (voce #4820), per ciò che io.mostra dà in `utente.tema`. */
+    private const TEMA_PER_DATA_THEME = ['chiaro' => 'light', 'scuro' => 'dark', 'sistema' => 'system'];
+
+    /** I valori che `tema()` può dare. */
+    private const TEMI = ['light', 'dark', 'system'];
+
+    /** Il tema senza una lettura che lo dica: segue il sistema. */
+    private const TEMA_DI_RIPIEGO = 'system';
+
     /** Per quanti secondi, sull'orologio di questo server, la cache vale: oltre, le quattro letture si rifanno. */
     private const SECONDI_DELLA_CACHE = 60;
 
@@ -659,7 +668,7 @@ final class Cornice
      *                                           nello stesso accesso, con meno di SECONDI_DELLA_CACHE secondi (`dallaCache()`), la lettura è quella, con le altre tre letture
      *                                           in `letti`: niente backoffice e niente `Sessione::aggiorna`, che l'ha già avuta. Una lettura nuova porta `orologio`, l'ora
      *                                           di questo server in cui è cominciata: da lì conta la cache.
-     * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, orologio?: string, letti?: array<string, mixed>}
+     * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string, letti?: array<string, mixed>}
      */
     private static function lettura(array $utente, array $workspace, bool $perIDati): array
     {
@@ -678,7 +687,7 @@ final class Cornice
         // Le letture di una pagina di prima, se hanno meno di SECONDI_DELLA_CACHE secondi: niente backoffice (voce #4715).
         $inCache = self::dallaCache($di);
         if ($inCache !== null) {
-            $lettura = ['di' => $di, 'segno' => $inCache['segno'], 'esito' => $inCache['esito'], 'nei_dati' => $perIDati, 'foto' => $inCache['foto'], 'letti' => $inCache['letti']];
+            $lettura = ['di' => $di, 'segno' => $inCache['segno'], 'esito' => $inCache['esito'], 'nei_dati' => $perIDati, 'foto' => $inCache['foto'], 'tema' => $inCache['tema'], 'letti' => $inCache['letti']];
             request()->attributes->set(self::LETTURA, $lettura);
 
             return $lettura;
@@ -694,21 +703,23 @@ final class Cornice
             self::ricordaLaLingua($io, $segno);
             $esito = $io['notifiche_non_lette'];
             $foto = self::fotoAggiornataIl($io, $di[0]);
+            $tema = self::temaDi($io, $di[0]);
         } catch (BackofficeNonRisponde|ErroreApi $errore) {
             $esito = $errore;
             $foto = null;
+            $tema = self::TEMA_DI_RIPIEGO;
             // Il 403 `accettazione_richiesta` non è un guasto: non lascia un avviso.
             if (! $perIDati && ! Accettazione::richiesta($errore)) {
                 self::avvisa($errore);
             }
         }
 
-        $lettura = ['di' => $di, 'segno' => $segno, 'esito' => $esito, 'nei_dati' => $perIDati, 'foto' => $foto, 'orologio' => $orologio];
+        $lettura = ['di' => $di, 'segno' => $segno, 'esito' => $esito, 'nei_dati' => $perIDati, 'foto' => $foto, 'tema' => $tema, 'orologio' => $orologio];
         request()->attributes->set(self::LETTURA, $lettura);
 
         // La lettura della pagina, se è riuscita, resta per la sua richiesta rimandata; una fallita non resta, e toglie quella di prima.
         if (! $perIDati) {
-            is_int($esito) ? session()->put(self::RIMANDATA, ['di' => $di, 'segno' => $segno, 'esito' => $esito, 'il' => Segno::orologio(), 'foto' => $foto]) : session()->forget(self::RIMANDATA);
+            is_int($esito) ? session()->put(self::RIMANDATA, ['di' => $di, 'segno' => $segno, 'esito' => $esito, 'il' => Segno::orologio(), 'foto' => $foto, 'tema' => $tema]) : session()->forget(self::RIMANDATA);
         }
 
         return $lettura;
@@ -799,7 +810,7 @@ final class Cornice
      * e non è già stata usata: una seconda `dati()` rilegge, come prima della cache). Usarla la consuma per questa richiesta.
      *
      * @param  array{mixed, array<string, mixed>}  $di
-     * @return array{segno: string, esito: int<0, max>, foto: string|null, letti: array<string, mixed>}|null
+     * @return array{segno: string, esito: int<0, max>, foto: string|null, tema: string, letti: array<string, mixed>}|null
      */
     private static function dallaCache(array $di): ?array
     {
@@ -808,20 +819,22 @@ final class Cornice
         if ($di[0] === null || request()->attributes->has(self::CACHE) || ! is_array($cache) || ($cache['di'] ?? null) !== [...$di, self::accessoDellaSessione()]
             || ! is_string($cache['il'] ?? null) || ! Segno::negliUltimi($cache['il'], self::SECONDI_DELLA_CACHE)
             || ! is_string($cache['segno'] ?? null) || ! is_int($cache['esito'] ?? null) || $cache['esito'] < 0 || ! is_array($cache['letti'] ?? null)
-            || ! (($cache['foto'] ?? null) === null || is_string($cache['foto']))) {
+            || ! (($cache['foto'] ?? null) === null || is_string($cache['foto']))
+            // Una cache scritta da una versione di prima della `v5.52.0` non ha il tema: non vale, si rilegge (voce #4820).
+            || ! in_array($cache['tema'] ?? null, self::TEMI, true)) {
             return null;
         }
 
         request()->attributes->set(self::CACHE, true);
 
-        return ['segno' => $cache['segno'], 'esito' => $cache['esito'], 'foto' => $cache['foto'] ?? null, 'letti' => $cache['letti']];
+        return ['segno' => $cache['segno'], 'esito' => $cache['esito'], 'foto' => $cache['foto'] ?? null, 'tema' => $cache['tema'], 'letti' => $cache['letti']];
     }
 
     /**
      * Mette nella cache le letture riuscite di `dati()`, se la lettura di io.mostra è di questa richiesta (non quella della pagina
      * per la sua richiesta rimandata: senza `orologio`) e se in questa richiesta la cache vale ancora: dopo una `dimentica()` no.
      *
-     * @param  array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, orologio?: string, letti?: array<string, mixed>}  $lettura
+     * @param  array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string, letti?: array<string, mixed>}  $lettura
      * @param  array<string, mixed>  $letti
      */
     private static function nellaCache(array $lettura, array $letti): void
@@ -837,6 +850,7 @@ final class Cornice
             'segno' => $lettura['segno'],
             'esito' => $lettura['esito'],
             'foto' => $lettura['foto'],
+            'tema' => $lettura['tema'],
             'letti' => $letti,
         ]);
     }
@@ -851,7 +865,7 @@ final class Cornice
      * La lettura tenuta per la richiesta rimandata, se è della persona e del workspace della sessione; se non lo è più (un
      * cambio di workspace, un'altra persona entrata, nessuna sessione) o non ha la sua forma, la toglie dalla sessione e dà null.
      *
-     * @return array{di: array{0: string, 1: array<string, mixed>}, segno: string, esito: int, il: string, foto: string|null}|null
+     * @return array{di: array{0: string, 1: array<string, mixed>}, segno: string, esito: int, il: string, foto: string|null, tema: string}|null
      */
     private static function tenuta(): ?array
     {
@@ -860,8 +874,11 @@ final class Cornice
 
         if (is_string($id) && is_array($tenuta) && ($tenuta['di'] ?? null) === [$id, Sessione::workspace()] && is_string($tenuta['segno'] ?? null) && is_int($tenuta['esito'] ?? null) && is_string($tenuta['il'] ?? null)
             && (($tenuta['foto'] ?? null) === null || is_string($tenuta['foto']))) {
-            // Una lettura tenuta da una versione di prima della `v4.1.0` non ha `foto`: vale senza foto.
-            return [...$tenuta, 'foto' => $tenuta['foto'] ?? null];
+            // Una lettura tenuta da una versione di prima della `v4.1.0` non ha `foto`: vale senza foto; una di prima della
+            // `v5.52.0` non ha il tema: vale col tema di ripiego (voce #4820).
+            $tema = $tenuta['tema'] ?? null;
+
+            return [...$tenuta, 'foto' => $tenuta['foto'] ?? null, 'tema' => in_array($tema, self::TEMI, true) ? $tema : self::TEMA_DI_RIPIEGO];
         }
 
         session()->forget(self::RIMANDATA);
@@ -883,7 +900,7 @@ final class Cornice
         session()->forget(self::RIMANDATA);
 
         if ($tenuta !== null && ! request()->attributes->has(self::LETTURA) && $tenuta['segno'] === (self::linguaIl()['lingua_il'] ?? null) && Segno::negliUltimi($tenuta['il'], self::SECONDI_DELLA_RIMANDATA)) {
-            request()->attributes->set(self::LETTURA, ['di' => $tenuta['di'], 'segno' => $tenuta['segno'], 'esito' => $tenuta['esito'], 'nei_dati' => false, 'foto' => $tenuta['foto'], 'orologio' => $tenuta['il']]);
+            request()->attributes->set(self::LETTURA, ['di' => $tenuta['di'], 'segno' => $tenuta['segno'], 'esito' => $tenuta['esito'], 'nei_dati' => false, 'foto' => $tenuta['foto'], 'tema' => $tenuta['tema'], 'orologio' => $tenuta['il']]);
         }
     }
 
@@ -1120,6 +1137,39 @@ final class Cornice
         }
 
         return $testi;
+    }
+
+    /**
+     * Il tema scelto dalla persona della sessione (dalla `v5.52.0`, voce #4820), già nella forma dell'attributo `data-theme` di
+     * `<html>`: `light` per «chiaro», `dark` per «scuro», `system` per «sistema» e per ogni altra cosa. Lo prende da `utente.tema`
+     * della lettura di io.mostra che la richiesta ha già fatto per `dati()`, `dopo()` o `lingua()` (anche dalla cache della
+     * cornice o dalla lettura tenuta per la richiesta rimandata), e non chiama mai il backoffice: senza una lettura della persona
+     * e del workspace della sessione, o con la lettura fallita, dà `system`. Un modulo lo chiama nella vista, dopo i dati.
+     */
+    public static function tema(): string
+    {
+        $lettura = request()->attributes->get(self::LETTURA);
+        $id = Sessione::utente()['id'] ?? null;
+
+        if (! is_array($lettura) || $id === null || ($lettura['di'] ?? null) !== [$id, Sessione::workspace()] || ! is_int($lettura['esito'] ?? null)) {
+            return self::TEMA_DI_RIPIEGO;
+        }
+
+        return in_array($lettura['tema'] ?? null, self::TEMI, true) ? $lettura['tema'] : self::TEMA_DI_RIPIEGO;
+    }
+
+    /**
+     * Il tema di io.mostra (`utente.tema`) per `data-theme`, se la risposta è della persona della sessione; altrimenti, o con un
+     * valore che non conosce, quello di ripiego.
+     *
+     * @param  array<string, mixed>  $io  i `data` di io.mostra
+     */
+    private static function temaDi(array $io, mixed $id): string
+    {
+        $chi = $io['utente'] ?? null;
+        $tema = is_array($chi) && $id !== null && ($chi['id'] ?? null) === $id ? ($chi['tema'] ?? null) : null;
+
+        return is_string($tema) && isset(self::TEMA_PER_DATA_THEME[$tema]) ? self::TEMA_PER_DATA_THEME[$tema] : self::TEMA_DI_RIPIEGO;
     }
 
     /**
