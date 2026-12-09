@@ -215,6 +215,7 @@ export interface ChoiceOption { value: string; label: React.ReactNode; hint?: Re
 /** Una scelta fra poche opzioni, tutte in vista: radio nativi in un fieldset (richiesta 89) */
 export declare function RadioGroup(props: { options: (string | ChoiceOption)[]; value?: string | null; defaultValue?: string | null; onChange?: (v: string) => void; label?: React.ReactNode; hint?: React.ReactNode; error?: React.ReactNode; required?: boolean; orientation?: 'vertical' | 'horizontal'; name?: string; disabled?: boolean; 'aria-label'?: string; id?: string; className?: string;
   /** "card": ogni scelta un riquadro col titolo (label) e la descrizione (hint); orientation non vale; senza, il pallino */ variant?: 'card';
+  /** Con variant="card": il pallino della forma di base a sinistra del titolo, coi suoi stati (richiesta 428); predefinito false, la card senza pallino */ indicator?: boolean;
   /** Con variant="card": "grid" mette due riquadri per riga da 480 px in su */ layout?: 'list' | 'grid' }): React.ReactElement;
 /** Il colore di un'opzione o di un workspace, fra i toni (richiesta 104): null = nessun colore */
 export declare const COLOR_NAMES: Record<Tone, string>;
