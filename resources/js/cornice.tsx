@@ -71,6 +71,12 @@ export interface DatiDellaCornice {
      */
     moduli?: string | undefined;
     /**
+     * Dove stanno le persone del workspace (dalla `v5.43.0`, #4767): l'indirizzo di Home › Persone nel workspace dei dati, che la parte
+     * server dà a proprietario, amministratore e membro, non all'ospite. La cornice non lo usa: lo legge il modulo (il CampoPersona di
+     * zr-crm, per «Invita una persona…»).
+     */
+    persone?: string | undefined;
+    /**
      * La persona è ospite del workspace (dalla `v4.32.0`, #3686): la parte server lo ricava dal ruolo, che al browser non arriva.
      * Il menu Moduli ha allora i soli moduli che il backoffice le dà, senza «Presto» e senza la Dashboard, che Home non le apre.
      */

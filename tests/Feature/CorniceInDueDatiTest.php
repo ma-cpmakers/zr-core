@@ -69,7 +69,7 @@ it('Cornice::dopo() dà ciò che Cornice::dati() dà, nello stesso ordine e con 
 
     // Le letture di una Cornice::dati(): una per metodo, e i workspace sulle loro due pagine. dopo() non ne aggiunge.
     expect($dopo)->toBe([...datiAttesi('2026-10-09T21:31:05.123456Z'), 'sessione_il' => '2026-10-09T21:31:05.123456Z', 'lingua_il' => '2026-10-09T21:31:05.123456Z'])
-        ->and(array_keys((array) $dopo))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'aggiornati_il', 'sessione_il', 'lingua_il'])
+        ->and(array_keys((array) $dopo))->toBe(['lingua', 'persona', 'workspace', 'prodotti', 'aziende', 'non_lette', 'persone', 'aggiornati_il', 'sessione_il', 'lingua_il'])
         ->and(((array) $dopo)['workspace'])->toBe(((array) Cornice::subito())['workspace'])
         // Dalla `v4.22.0` anche accessi.corrente.mostra, una volta per accesso, per ultima (sprint 115 · T1.3).
         ->and(array_count_values(percorsiChiamati()))->toBe(['/v1/io' => 1, '/v1/app' => 1, '/v1/io/aziende' => 1, '/v1/io/workspace' => 2, '/v1/accessi/corrente' => 1]);

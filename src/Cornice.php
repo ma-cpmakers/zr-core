@@ -142,7 +142,7 @@ final class Cornice
      * prima di `accettazione_richiesta`. Una risposta che la cornice non sa leggere è BackofficeNonRisponde, mai «non è
      * un'assistenza», e non resta nella sessione: la pagina dopo rilegge.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true}|null
      */
     public static function dati(): ?array
     {
@@ -179,6 +179,7 @@ final class Cornice
             'workspace' => ['nome' => $workspace['nome'], 'slug' => $workspace['slug']],
             ...($letti ?? ['prodotti' => [], 'aziende' => [], 'non_lette' => 0]),
             ...($letti === null ? [] : self::moduli($workspace['slug'])),
+            ...($letti === null ? [] : self::persone($workspace['slug'])),
             ...self::ospite(),
             'aggiornati_il' => $lettura['segno'],
             ...self::assistenza($letti !== null),
@@ -258,7 +259,7 @@ final class Cornice
      * com'è anche la lingua (`conLaLinguaRicordata()`): lingua e segno restano una coppia. Niente se non c'è.
      * Anche in `non_letti`.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
      */
     public static function dopo(): ?array
     {
@@ -990,6 +991,26 @@ final class Cornice
         $moduli = self::inHome($slug, '/impostazioni/moduli');
 
         return $moduli === null ? [] : ['moduli' => $moduli];
+    }
+
+    /**
+     * Dove stanno le persone del workspace (`persone`, dalla `v5.43.0`, voce #4767, per il CampoPersona di zr-crm): l'indirizzo di
+     * Home › Persone (Impostazioni › Persone, la pagina dei membri di zr-home) nel workspace dei dati. La pagina la apre ogni membro
+     * del workspace tranne l'ospite (`delloSlugSenzaOspiti` di zr-home): la chiave c'è se il ruolo della sessione è `proprietario`,
+     * `amministratore` o `membro`, e per ogni altro ruolo, o senza, manca, come `moduli`: la cornice non offre un collegamento che
+     * porterebbe a un rifiuto. Chi può invitare lo decide il backoffice, sulla pagina. Nessuna lettura in più.
+     *
+     * @return array{persone?: string}
+     */
+    private static function persone(string $slug): array
+    {
+        if (! in_array(Sessione::ruolo(), ['proprietario', 'amministratore', 'membro'], true)) {
+            return [];
+        }
+
+        $persone = self::inHome($slug, '/impostazioni/membri');
+
+        return $persone === null ? [] : ['persone' => $persone];
     }
 
     /** Una pagina di zr-home nel workspace con quello slug, dall'indirizzo della voce `home` del registro; null se non ce l'ha. */
