@@ -12,9 +12,9 @@ import { useEffect } from './interni/useEffect';
 
   /* ---------- Form ---------- */
   function Field(p) {
-    var id = useId('fld');
+    var gid = useId('fld'), id = p.id || gid; /* l'id di chi lo usa va sul controllo e sull'etichetta insieme */
     var as = p.as || (p.options ? 'select' : 'input');
-    var rest = omit(p, ['label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter']);
+    var rest = omit(p, ['id', 'label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter']);
     var desc = p.error || p.hint ? id + '-d' : undefined;
     /* counter: quanti caratteri (per code point, come il server) su quanti, da una soglia in su; al limite lo si annuncia (richiesta 55) */
     var cnt = p.counter && p.counter.max ? p.counter : null;
