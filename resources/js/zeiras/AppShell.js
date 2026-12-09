@@ -134,8 +134,8 @@ import { PlusMark } from './PlusMark';
       e.preventDefault();
       var i = list.indexOf(document.activeElement); var n = e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; if (n) n.focus(); /* Home e Fine: la prima e l'ultima voce (richiesta 48) */
     }
-    /* in fondo alla barra l'elenco si apre verso l'alto: alto al più quanto lo spazio sopra il selettore, misurato all'apertura (revisione del lotto 0556, R2), e la voce col fuoco si porta in vista se la barra scorre (richiesta 415) */
-    React.useLayoutEffect(function () { var w = wsRef.current; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m) m.style.maxHeight = Math.max(120, w.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop - 24) + 'px'; if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop]);
+    /* in fondo alla barra l'elenco si apre verso l'alto: alto al più quanto lo spazio sopra il selettore che si vede, misurato all'apertura (revisione del lotto 0556, R2; richiesta 422), e la voce col fuoco si porta in vista se la barra scorre (richiesta 415) */
+    React.useLayoutEffect(function () { var w = wsRef.current; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m) { var sr = s.getBoundingClientRect(), top = Math.max(sr.top, 0) + (parseFloat(getComputedStyle(s).paddingTop) || 0), room = w.getBoundingClientRect().top - top - 8; if (room < 120 && s.scrollTop > 0) { s.scrollTop -= Math.max(0, Math.min(120 - room, Math.min(sr.bottom, window.innerHeight) - w.getBoundingClientRect().bottom)); room = w.getBoundingClientRect().top - top - 8; } m.style.maxHeight = Math.max(120, room) + 'px'; } /* il bordo alto è quello del contenuto della barra, dopo il suo padding (la tacca del telefono nel cassetto); con meno di 120 px sopra il selettore la barra scorre in giù quanto basta, senza portare il selettore fuori dalla barra (revisione del lotto 0558, R2 R3) */ /* lo spazio sopra il selettore che si vede: con la barra che scorre l'elenco non esce dallo schermo (richiesta 422) */ if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop]);
     var wsSettings = !!(curWs && (p.workspaceSettingsHref || p.onWorkspaceSettings));
     var personalName = personal ? (personal.label || L.personal) : '';
     var wsSwitch = (companies.length || personal) ? h('div', { ref: wsRef, className: cx('zr-ws', pop === 'ws' && 'is-open'), onKeyDown: wsKeys, onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setPop(function (v) { return v === 'ws' ? null : v; }); } /* il fuoco esce verso un altro elemento: il selettore si chiude (richiesta 48) */ },
@@ -351,12 +351,12 @@ import { PlusMark } from './PlusMark';
               h('div', { className: 'zr-nav-title' }, g.group),
               g.items.map(function (it, i, all) { return item(it, i, all, !!(g.products || g.group === 'Prodotti' || g.group === 'Moduli')); }));
           }), p.assistantNav || null),
+        wsSwitch, /* il selettore «Azienda › workspace» fra le voci e il piede con «Impostazioni», fuori dal piede che diventa inert quando si apre (richieste 415 e 422) */
         h('div', { ref: footRef, className: cx('zr-side-foot', behind && 'is-dimmed') },
           p.settings === false ? null : item(settingsItem),
           p.plan === false ? null : h('div', { className: 'zr-plan' },
             h('strong', null, L.planTitle),
-            h('span', null, L.planText))),
-        wsSwitch), /* il selettore «Azienda › workspace» in fondo alla barra, fuori dal piede che diventa inert quando si apre (richiesta 415) */
+            h('span', null, L.planText)))),
       p.assistantNav ? h('div', { className: 'zr-bubble-zone', role: 'status', onClick: slotClick }, p.assistantBubble || null) : null, /* sempre presente con la sezione: il fumetto nuovo si annuncia (306) */
       h('header', { ref: topRef, className: cx('zr-top', noSearch && 'no-search') },
         h('button', { type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-md zr-top-menu', 'aria-label': current ? undefined : (drawer ? L.closeMenu : L.openMenu), 'aria-description': current ? (drawer ? L.closeMenu : L.openMenu) : undefined /* col nome del modulo il nome è quello che si vede, «Apri il menu» la descrizione (richiesta 281) */, 'aria-expanded': drawer ? 'true' : 'false', 'aria-controls': sid + '-side', onClick: function () { setDrawer(!drawer); setPop(null); } },
