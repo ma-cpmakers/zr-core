@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import italiano from '../lingue/it.json';
-import type { AppShellLabels, DataTableLabels } from '../zeiras/index';
+import type { AppShellLabels, DataTableLabels, TreeTableLabels } from '../zeiras/index';
 import type { IdDiProdotto, TipoDellaRicerca, TipoDiRisorsa, VoceDelRegistro } from './registro';
 
 // Le lingue della cornice (resources/lingue): un file per lingua, e il nome del file è il codice. Una lingua nuova è un file in
@@ -89,8 +89,11 @@ export type TestiDellaCornice = Required<
     privacyUrl: string;
 };
 
-/** I testi propri dei componenti del design system che la cornice dà alla pagina (`LabelsProvider texts`): oggi la DataTable. */
-export type TestiDeiComponenti = Readonly<{ DataTable?: Readonly<DataTableLabels> }>;
+/**
+ * I testi propri dei componenti del design system che la cornice dà alla pagina (`LabelsProvider texts`): la DataTable e,
+ * dalla `v5.56.0`, il TreeTable (richiesta 390).
+ */
+export type TestiDeiComponenti = Readonly<{ DataTable?: Readonly<DataTableLabels>; TreeTable?: Readonly<TreeTableLabels> }>;
 const NESSUN_TESTO: TestiDeiComponenti = Object.freeze({});
 
 /**
@@ -248,8 +251,8 @@ export function caricaLingue(file: Record<string, Partial<TestiDellaCornice>>, a
             return testi;
         },
         /**
-         * I testi della DataTable per il `LabelsProvider` che la cornice mette attorno alla pagina (`texts`, dalla `v5.41.0`,
-         * richiesta 398): il design system porta solo l'italiano, le altre lingue stanno nel file della lingua, sotto `DataTable`,
+         * I testi della DataTable e del TreeTable per il `LabelsProvider` che la cornice mette attorno alla pagina (`texts`, dalla `v5.41.0`,
+         * richiesta 398): il design system porta solo l'italiano, le altre lingue stanno nel file della lingua, sotto `DataTable` e `TreeTable`,
          * e arrivano con lui, senza richieste in più. Quelli del file di `testi(lingua)`: per l'italiano, e per una lingua non
          * ancora pronta, nessuno (`{}`: la tabella resta nell'italiano del design system). Lo stesso oggetto a ogni chiamata, congelato:
          * un oggetto nuovo a ogni disegno rifarebbe i testi di ogni componente sotto.
@@ -260,9 +263,10 @@ export function caricaLingue(file: Record<string, Partial<TestiDellaCornice>>, a
                 return NESSUN_TESTO;
             }
             if (!dellaTabella.has(file)) {
-                const scelti = (arrivati.get(file) ?? ripiego()) as { DataTable?: unknown } | undefined;
-                const testi = scelti?.DataTable;
-                dellaTabella.set(file, testi && typeof testi === 'object' ? Object.freeze({ DataTable: Object.freeze({ ...(testi as DataTableLabels) }) }) : NESSUN_TESTO);
+                // Ogni gruppo del file che è un oggetto, col nome del componente (i testi della cornice sono stringhe: LingueTest),
+                // congelato al suo posto: è il file arrivato, che nessuno cambia.
+                const gruppi = Object.entries(arrivati.get(file) ?? ripiego() ?? {}).filter(([, testi]) => typeof testi === 'object');
+                dellaTabella.set(file, Object.freeze(Object.fromEntries(gruppi.map(([nome, testi]) => [nome, Object.freeze(testi)]))));
             }
 
             return dellaTabella.get(file)!;

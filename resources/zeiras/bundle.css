@@ -1154,6 +1154,51 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-share-item-title:focus-visible, .zr-share-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
 @media (pointer: coarse) { .zr-share-acts { row-gap: var(--space-3); } } /* al tocco le aree da 44 delle azioni su due righe non si sovrappongono (R5) */
 .zr-kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 0 var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-muted); background: var(--surface); }
+/* TreeTable (richiesta 390): la tabella ad albero. Usa le classi della DataTable (.zr-table-wrap, .zr-table: altezze, bordi, intestazione, schede sotto i 720 px); qui il rientro per livello, il ramo, la maniglia e il segno di dove cade una riga */
+.zr-tt-table th.zr-tt-hd, .zr-tt-table td.zr-tt-hd { width: 1%; padding-inline: var(--space-2) 0; white-space: nowrap; }
+.zr-tt-tree { --tt-step: var(--space-4-5); display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding-inline-start: calc(var(--tt-level, 0) * var(--tt-step)); } /* --tt-step: il passo del rientro, che il trascinamento legge per scegliere il livello di «dopo» */
+.zr-tt-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.zr-tt-err { margin-top: var(--space-1-5); } /* l'errore che dà la pagina, sotto la cella */
+.zr-tt-table td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-end; } /* il valore che si scrive sta a destra come l'intestazione della colonna numerica */
+.zr-tt-toggle, .zr-tt-handle { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; margin-block: -2px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.zr-tt-handle { cursor: grab; touch-action: none; }
+.zr-tt-toggle:hover, .zr-tt-handle:hover, .zr-tt-handle[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
+.zr-tt-toggle:focus-visible, .zr-tt-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.zr-tt-spacer { flex: none; width: 24px; height: 20px; }
+.zr-tt-empty { color: var(--ink-muted); }
+.zr-tt-foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); }
+.zr-tt.is-dragging { user-select: none; cursor: grabbing; } .zr-tt.is-dragging .zr-tt-handle { cursor: grabbing; }
+.zr-table .zr-tt-row.is-strong { background: var(--surface-sunken); font-weight: var(--text-heading-3--font-weight); } .zr-table .zr-tt-row.is-strong:hover { background: linear-gradient(var(--hover), var(--hover)), var(--surface-sunken); } .zr-table .zr-tt-row.is-strong.is-selected { background: var(--pine-soft); } /* strong: un titolo di gruppo (la fase di un piano), sul fondo grigio e in grassetto */
+.zr-tt-row.is-moving > td { background: var(--selected); }
+.zr-tt-row.is-drop-before > td { box-shadow: inset 0 var(--border-ring) 0 var(--pine); }
+.zr-tt-row.is-drop-after > td { box-shadow: inset 0 calc(-1 * var(--border-ring)) 0 var(--pine); }
+.zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-hd { box-shadow: none; } .zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-first { box-shadow: none; background-image: linear-gradient(var(--pine), var(--pine)); background-repeat: no-repeat; background-position: right bottom; background-size: calc(100% - var(--space-4) - var(--tt-drop, 0) * var(--tt-step, var(--space-4-5))) var(--border-ring); } /* «dopo» un ramo intero: la linea parte dal rientro del livello dove la riga cade */
+.zr-tt-row.is-drop-into > td { background: var(--pine-soft); box-shadow: inset 0 var(--border-ring) 0 var(--pine), inset 0 calc(-1 * var(--border-ring)) 0 var(--pine); }
+.zr-tt-row.is-no-drop > td { background: var(--danger-soft); cursor: not-allowed; }
+.zr-tt-row:focus-visible { outline: 0; }
+.zr-tt-row > td:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media not all and (max-width: 720px) { .zr-tt-row:focus-visible > td { box-shadow: inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-tt-row:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-tt-row:focus-visible > td:last-child { box-shadow: inset -2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } } /* sopra i 720 px l'anello della riga lo disegnano le celle, come nella DataTable */
+@media (pointer: coarse) { .zr-tt-tree { align-items: center; } .zr-tt-toggle, .zr-tt-handle { position: relative; } .zr-tt-toggle::after, .zr-tt-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-tt-main { margin-inline-start: var(--space-3); } } /* al tocco ogni comando si prende su 44×44, centrato, e il contenuto sta 12 px più in là: le due aree non si coprono */
+@media (max-width: 720px) {
+  .zr-tt-tree { --tt-step: var(--space-2); padding-inline-start: calc(min(var(--tt-level, 0), 3) * var(--tt-step)); } /* nella scheda il rientro è corto e si ferma al quarto livello: il nome tiene la larghezza */
+  .zr-table.zr-tt-table td.is-right { text-align: left; } .zr-tt-table td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-start; } /* etichetta e valore dallo stesso lato, come negli altri campi della scheda */
+  .zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-first { background-image: none; }
+  .zr-table.zr-tt-table td.zr-tt-hd { float: left; width: auto; margin-right: var(--space-3); padding: 0; } /* nella scheda la maniglia sta a sinistra del nome, come la casella della DataTable: il Tab segue l'ordine di lettura */
+  .zr-tt-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .zr-tt-row.is-drop-before > td, .zr-tt-row.is-drop-after > td, .zr-tt-row.is-drop-into > td { box-shadow: none; } .zr-tt-row.is-no-drop > td, .zr-tt-row.is-drop-into > td, .zr-tt-row.is-moving > td { background: none; } /* nelle schede il segno sta sulla scheda, non su ogni riga di testo */
+  .zr-tt-row.is-moving { background: var(--selected); } .zr-tt-row.is-no-drop { background: var(--danger-soft); } .zr-tt-row.is-drop-into { background: var(--pine-soft); box-shadow: inset 0 var(--border-ring) 0 var(--pine), inset 0 calc(-1 * var(--border-ring)) 0 var(--pine); }
+  .zr-tt-row.is-drop-before { box-shadow: inset 0 var(--border-ring) 0 var(--pine); } .zr-tt-row.is-drop-after { box-shadow: inset 0 calc(-1 * var(--border-ring)) 0 var(--pine); }
+}
+@media (forced-colors: active) {
+  .zr-tt-row:focus-visible, .zr-tt-row > td:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  .zr-tt-row.is-drop-before > td, .zr-tt-row.is-drop-after > td, .zr-tt-row.is-drop-into > td, .zr-tt-row.is-no-drop > td { box-shadow: none; }
+  .zr-tt-row.is-drop-before > td { border-top: var(--border-ring) solid Highlight; } .zr-tt-row.is-drop-after > td { border-bottom: var(--border-ring) solid Highlight; } .zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-first { background-image: none; } /* coi colori forzati gli sfondi e le ombre non ci sono: le linee sono bordi */
+  .zr-tt-row.is-drop-into, .zr-tt-row.is-selected, .zr-tt-row.is-moving { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } .zr-tt-row.is-no-drop { outline: var(--border-ring) dashed GrayText; outline-offset: calc(-1 * var(--border-ring)); }
+  .zr-tt-handle, .zr-tt-toggle { border: 1px solid ButtonBorder; }
+}
+@media (pointer: coarse) { .zr-tt-table td.zr-tt-hd { padding-inline-end: var(--space-1); } } /* al tocco la maniglia e il segno del ramo stanno 20 px lontani: le due aree da 44 non si coprono */
+@media (pointer: coarse) and (max-width: 720px) { .zr-table.zr-tt-table td.zr-tt-hd { margin-right: var(--space-4-5); padding: 0; } }
+@media (forced-colors: active) and (max-width: 720px) { .zr-tt-row.is-drop-before > td { border-top: 0; } .zr-tt-row.is-drop-after > td { border-bottom: 0; } .zr-tt-row.is-drop-before { border-top: var(--border-ring) solid Highlight; } .zr-tt-row.is-drop-after { border-bottom: var(--border-ring) solid Highlight; } } /* nella scheda la linea sta sulla scheda, non su ogni riga di testo */
 
 /* ---------- DetailPanel ---------- */
 .zr-detail { position: fixed; z-index: calc(var(--z-dropdown) - 1); top: var(--topbar-height); right: 0; bottom: 0; width: min(var(--panel-width), 100%); box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface-raised); border-left: 1px solid var(--line); box-shadow: var(--shadow-overlay); }

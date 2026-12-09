@@ -256,9 +256,10 @@ const TETTO_DELL_INGRESSO = 22_270;
  * dell'informativa privacy (voce 3753); dalla `v5.32.0` 998 e 1.127 (978 e 1.107 misurati), col nome di Project (voce 4579,
  * Decisione 31004); dalla `v5.41.0` 1.213 e 1.364 (1.193 e 1.344 misurati), coi testi della DataTable (voce 4735, Decisione 33885);
  * dalla `v5.49.0` 1.278 e 1.436 (1.258 e 1.416 misurati), coi testi del selettore «Colonne» della DataTable (voce 4800, richiesta 421).
- * dalla `v5.54.0` 1.307 e 1.465 (1.287 e 1.445 misurati), col nome della casella dell'unica colonna visibile (voce 4816, richiesta 423).
+ * dalla `v5.54.0` 1.307 e 1.465 (1.287 e 1.445 misurati), col nome della casella dell'unica colonna visibile (voce 4816, richiesta 423);
+ * dalla `v5.56.0` 1.604 e 1.803 (1.584 e 1.783 misurati), coi testi del TreeTable (voce 4614, richiesta 390).
  */
-const TETTI_DELLE_LINGUE = { en: 1_307, es: 1_465 };
+const TETTI_DELLE_LINGUE = { en: 1_604, es: 1_803 };
 /**
  * Ciò che nel codice costruito c'è solo dove si compone la riga di una notifica: il posto della data e dell'ora in una frase.
  * Le frasi lo hanno anche loro, ma sono file `.json`, non pezzi di codice. Fino alla `v5.50.0` era `{what}`, il posto del nome
@@ -873,13 +874,13 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     });
 
     // Sprint 106 · T4.1 (voce 3015): i file delle lingue a richiesta hanno un tetto ciascuno, la misura più 20.
-    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 1.307 e 1.465 byte: la misura della v5.54.0 più 20, col nome dell\'unica colonna visibile della voce 4816, e prima 1.278 e 1.436, la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
+    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 1.604 e 1.803 byte: la misura della v5.56.0 più 20, coi testi del TreeTable della voce 4614, e prima 1.307 e 1.465, la misura della v5.54.0 più 20, col nome dell\'unica colonna visibile della voce 4816, e prima 1.278 e 1.436, la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
         const pesi = Object.fromEntries(Object.entries(soloCornice.lingue).map(([nome, testo]) => [nome.replace(/^assets\/|-[\w-]{8,}\.json$/g, ''), gzip(testo)]));
 
         expect(Object.keys(pesi).sort()).toStrictEqual(['en', 'es']);
         expect(pesi.en).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.en);
         expect(pesi.es).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.es);
-        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 1_307, es: 1_465 });
+        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 1_604, es: 1_803 });
     });
 
     // Sprint 70 · T1.1 (voce #2429): le righe delle destinazioni stanno solo nel pezzo della campanella, che le legge quando un
