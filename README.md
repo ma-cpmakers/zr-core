@@ -435,8 +435,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 61,5 KB | 21,1 KB | 86,5 KB | 20,2 KB |
-| la cornice e due componenti per nome | 71,8 KB | 24,3 KB | 86,6 KB | 20,2 KB |
-| la stessa cornice, dall'ingresso di sempre | 334,6 KB | 107,1 KB | 86,1 KB | 20,0 KB |
+| la cornice e due componenti per nome | 72,8 KB | 25,0 KB | 86,6 KB | 20,2 KB |
+| la stessa cornice, dall'ingresso di sempre | 339,4 KB | 108,7 KB | 86,1 KB | 20,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -557,7 +557,8 @@ temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più
 restano quelli del design system: «Fatto» non prende il colore del tema. Dalla `v5.41.0` sale di 351, alla misura più 20:
 la `DataTable` nella lingua della pagina, coi suoi testi inglese e spagnolo nei file delle lingue e il `LabelsProvider` del
 design system attorno alla pagina (#4735, richiesta 398); i file dell'inglese e dello spagnolo salgono a 1.213 e 1.364 byte,
-la misura più 20.
+la misura più 20. Dalla `v5.49.0` salgono a 1.278 e 1.436 byte, la misura più 20: i testi del selettore «Colonne» della
+`DataTable` (#4800, richiesta 421).
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.108 byte la campanella (2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -614,7 +615,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 173,9 KB | 28,3 KB | 5,7 KB | 2,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 175,5 KB | 29,0 KB | 5,7 KB | 2,0 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 129,4 KB | 22,0 KB | 5,7 KB | 2,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -847,6 +848,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.46.0` | dal design system `ds-1796521217-6e8c` (lotto 0556, voce #4782; richieste 414-417, l'aderenza di Project): `PageHeader` con `crumbs` mostra il percorso sopra il titolo al posto di `overline`, e con `size="object"` il titolo della pagina di un oggetto; la barra laterale dell'`AppShell` è larga 208 px (`--sidebar-width`, prima 264); `DataTable` con `flush` sta a filo, senza scheda, con righe da 33 px col mouse e almeno 44 al tocco; una voce dei moduli con `plus` ha il segno Plus accanto al nome, e il lettore di schermo sente «Project, Plus»; nel registro Project ha `plus: true`, e la cornice lo passa alla sua voce del menu Moduli (sì di zr-pm-70 06/12). Anche sotto i 720 px il campo Cerca chiuso ha il contorno del campo aperto. Il JS d'ingresso sale di 238 byte con gzip: tetto 21.847, la misura del lotto più 20; il segno di Project ne usa 19 (21.846 misurati). Niente da cambiare per chi installa: le prop sono nuove e facoltative; la barra più stretta è per tutti. |
 | `v5.47.0` | dal design system `ds-1796528505-f9f1` (lotto 0557, voci #4612 e #4790; richieste 418 e 419): Project non è più «Presto» nel menu Moduli del design system; a 208 px ogni voce del menu Moduli sta su una riga, il nome che non ci sta finisce con «…» e intero si legge al passaggio del mouse (`title`) e dal lettore di schermo. Col testo al 200% il nome va a capo invece di troncarsi e lo stato della voce scende sotto il nome: è lo scostamento dal design, per leggere il nome intero. Il JS d'ingresso sale di 41 byte con gzip (21.888 misurati): tetto 21.908, la misura più 20. Niente da cambiare per chi installa. |
 | `v5.48.0` | dal design system `ds-1796536214-a4ab` (lotto 0558, voce #4796; richiesta 422): il selettore «Azienda › workspace» sta in fondo alla barra laterale, fra le voci e «Impostazioni», e non più sotto il logo; col Tab si passa dalle voci al selettore e poi a «Impostazioni». L'elenco dei workspace si apre verso l'alto, alto quanto lo spazio che si vede sopra il selettore. Nessuna prop cambia: chi installa aggiorna e basta. |
+| `v5.49.0` | dal design system `ds-1796542560-585f` (lotto 0559, voce #4800; richiesta 421, il mockup unico del CRM): un componente nuovo, `ColumnsMenu`, il pulsante «Colonne» che apre il pannello delle colonne di una `DataTable`: una casella per colonna per mostrarla o nasconderla, «Sposta su» e «Sposta giù» per l'ordine, annunciato al lettore di schermo; le colonne con `required` restano spuntate e non si tolgono. È controllato: lo stato lo tiene la pagina, `onChange` dà le chiavi nuove e la `DataTable` le riceve con la prop nuova `visibleColumns` (senza, tutte le colonne, come prima); niente si salva dentro il componente. Testi in italiano, inglese e spagnolo nella lingua della pagina. Il suo CSS arriva col suo modulo, `resources/css/zeiras/ColumnsMenu.css` (Decisione 30799): `zeiras.css` e l'ingresso della cornice non crescono; crescono `bundle.css` (+1,6 KB, +0,7 KB con gzip), l'ingresso di sempre, per chi prende `window.Zeiras` (+4,8 KB, +1,6 KB con gzip), e i file dell'inglese e dello spagnolo (1.258 e 1.416 byte con gzip, tetti 1.278 e 1.436). Cresce anche chi prende la `DataTable` per nome, senza usare `visibleColumns`: +1,0 KB, +0,7 KB con gzip (la riga «la cornice e due componenti per nome» della tabella dei pesi). Nessuna prop cambiata, niente da fare per chi aggiorna. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

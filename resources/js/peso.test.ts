@@ -248,9 +248,10 @@ const TETTO_DELL_INGRESSO = 21_986;
  * dalla `v4.31.0` 938 e 1.059 (918 e 1.039 misurati), con «Non attivo» del lotto 0527 e ogni testo dell'italiano (voce 3530),
  * e senza i due testi del riquadro del piano; dalla `v4.35.0` 977 e 1.103 (957 e 1.083 misurati), con la voce e l'indirizzo
  * dell'informativa privacy (voce 3753); dalla `v5.32.0` 998 e 1.127 (978 e 1.107 misurati), col nome di Project (voce 4579,
- * Decisione 31004); dalla `v5.41.0` 1.213 e 1.364 (1.193 e 1.344 misurati), coi testi della DataTable (voce 4735, Decisione 33885).
+ * Decisione 31004); dalla `v5.41.0` 1.213 e 1.364 (1.193 e 1.344 misurati), coi testi della DataTable (voce 4735, Decisione 33885);
+ * dalla `v5.49.0` 1.278 e 1.436 (1.258 e 1.416 misurati), coi testi del selettore «Colonne» della DataTable (voce 4800, richiesta 421).
  */
-const TETTI_DELLE_LINGUE = { en: 1_213, es: 1_364 };
+const TETTI_DELLE_LINGUE = { en: 1_278, es: 1_436 };
 /**
  * Ciò che nel codice costruito c'è solo dove si compone la riga di una notifica: il posto del nome della cosa in una frase.
  * Le frasi lo hanno anche loro, ma sono file `.json`, non pezzi di codice.
@@ -845,13 +846,13 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     });
 
     // Sprint 106 · T4.1 (voce 3015): i file delle lingue a richiesta hanno un tetto ciascuno, la misura più 20.
-    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 1.213 e 1.364 byte: la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
+    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 1.278 e 1.436 byte: la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
         const pesi = Object.fromEntries(Object.entries(soloCornice.lingue).map(([nome, testo]) => [nome.replace(/^assets\/|-[\w-]{8,}\.json$/g, ''), gzip(testo)]));
 
         expect(Object.keys(pesi).sort()).toStrictEqual(['en', 'es']);
         expect(pesi.en).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.en);
         expect(pesi.es).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.es);
-        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 1_213, es: 1_364 });
+        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 1_278, es: 1_436 });
     });
 
     // Sprint 70 · T1.1 (voce #2429): le righe delle destinazioni stanno solo nel pezzo della campanella, che le legge quando un
