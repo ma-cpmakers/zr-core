@@ -17,12 +17,18 @@ import { compact } from './interni/compact';
     var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc');
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var iw = W - P.l - P.r, ih = H - P.t - P.b;
+    var ih = H - P.t - P.b;
     var vals = series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []);
     /* mini: da zero (o dal minimo, se sotto zero) al massimo vero, senza tacche da arrotondare: il riquadro è tutto per la linea (richiesta 430) */
     var sc = mini ? (function () { var lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0])); /* lo zero sempre dentro: l'area si chiude lì (revisione del lotto 0566, R1) */ return { lo: lo, hi: hi > lo ? hi : lo + 1 }; })()
       : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28)))); /* al più 6 intervalli, e almeno 28 px fra due tacche */
-    var xAt = function (i) { return P.l + (labels.length > 1 ? iw * i / (labels.length - 1) : iw / 2); };
+    /* il margine sinistro è largo quanto la tacca più larga dell'asse Y più gli 8 px fra la tacca e il grafico (e 1 px d'aria), mai meno di 44:
+       «2.000,00 €» si legge intera (richiesta 448). Prima della misura, che Axes fa sul testo vero, vale la stima di 7 px a carattere */
+    var yk = mini ? '' : sc.ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
+    var yw = mini ? 0 : yws[0] && yws[0].key === yk ? yws[0].w : Math.max.apply(null, sc.ticks.map(function (v) { return String(fmt(v)).length * 7; })); /* mini non ha tacche */
+    var L = mini ? P.l : Math.max(PAD.l, Math.ceil(yw) + 8);
+    var iw = W - L - P.r;
+    var xAt = function (i) { return L + (labels.length > 1 ? iw * i / (labels.length - 1) : iw / 2); };
     var yAt = function (v) { return P.t + ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     var base = yAt(Math.max(sc.lo, 0)); /* l'area si chiude sullo zero, o sul fondo se l'asse parte da zero */
     /* mark: l'indice di labels del punto da segnare (oggi); fuori dai limiti o non intero non segna niente (richiesta 430) */
@@ -35,7 +41,7 @@ import { compact } from './interni/compact';
     }
     function move(e) {
       var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
-      var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - P.l) / iw * (labels.length - 1))));
+      var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - L) / iw * (labels.length - 1))));
       var rows = series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '\u2014' : fmt(s.data[i]) }; });
       setTip(mini ? { i: i, x: xAt(i) + 12, y: H + 4, top: 0, ax: xAt(i), w: W, fit: true, title: labels[i], rows: rows }
         : { i: i, x: Math.min(xAt(i) + 12, W - 170), y: 8, title: labels[i], rows: rows });
@@ -44,7 +50,7 @@ import { compact } from './interni/compact';
       series.length > 1 && !mini ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': name, 'aria-describedby': desc && !mini ? did : undefined, onMouseMove: move, onMouseLeave: function () { setTip(null); } },
-          mini ? null : h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true, onCut: ds[1] }),
+          mini ? null : h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true, onCut: ds[1], l: L, onY: yws[1] }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: P.t, y2: P.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
             var c = s.color || k + 1;

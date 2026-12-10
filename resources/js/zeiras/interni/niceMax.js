@@ -65,7 +65,25 @@ import { useEffect } from './useEffect';
   var ELL = '\u2026';
   function Axes(p) {
     var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
-    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = PAD.l + p.iw + PAD.r, max = Wt - 2;
+    var L = p.l != null ? p.l : PAD.l; /* il margine sinistro: quello del LineChart, largo quanto la tacca più larga (richiesta 448) */
+    var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = L + p.iw + PAD.r, max = Wt - 2;
+    var gy = useRef(null), onY = p.onY, ykey = sc.ticks.map(function (v) { return p.fmt(v); }).join('\n');
+    React.useLayoutEffect(function () { /* la larghezza vera della tacca più larga dell'asse Y, per il margine sinistro (richiesta 448); di nuovo quando arriva
+      il font e quando il grafico si apre da un contenitore nascosto, dove misura 0 e vale la stima */
+      if (!onY || !gy.current) return;
+      var g = gy.current, alive = true;
+      var mis = function () {
+        if (!alive) return;
+        var w = 0;
+        [].forEach.call(g.querySelectorAll('text'), function (t) { w = Math.max(w, (t.getComputedTextLength && t.getComputedTextLength()) || t.textContent.length * 7); });
+        onY(function (o) { return o && o.key === ykey && o.w === w ? o : { key: ykey, w: w }; });
+      };
+      mis();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(mis);
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(mis) : null;
+      if (ro) ro.observe(g);
+      return function () { alive = false; if (ro) ro.disconnect(); };
+    }, [ykey]);
     React.useLayoutEffect(function () { /* si misurano tutte, a testo intero, in un gruppo nascosto; di nuovo quando arriva il font e quando cambia la larghezza
       (un grafico montato in un contenitore nascosto misura 0: lì vale la stima, e si rimisura quando si apre, col ResizeObserver) */
       if (!p.fit || !gr.current) return;
@@ -104,8 +122,8 @@ import { useEffect } from './useEffect';
     useEffect(function () { if (onCut) onCut(lunghe); }, [lunghe]);
     var y = PAD.t + p.ih + 18;
     return h('g', null,
-      sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: PAD.l - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); }),
-      sc.lo < 0 ? h('line', { x1: PAD.l, x2: PAD.l + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
+      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
+      sc.lo < 0 ? h('line', { x1: L, x2: L + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
       p.fit ? h('g', { ref: gr, visibility: 'hidden', 'aria-hidden': 'true', 'data-misura': '' }, p.labels.map(function (l, i) { return h('text', { key: i, x: 0, y: y, className: 'zr-axis' }, l); }), h('text', { x: 0, y: y, className: 'zr-axis' }, ELL)) : null,
       h('g', null, p.labels.map(function (l, i) {
         if (!on) return (p.every && i % p.every) ? null : h('text', { key: i, x: p.xAt(i), y: y, textAnchor: 'middle', className: 'zr-axis' }, l);
