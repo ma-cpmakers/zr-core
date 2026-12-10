@@ -479,7 +479,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.604 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.647 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -627,7 +627,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 189,9 KB | 30,8 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 190,5 KB | 30,8 KB | 10,7 KB | 3,5 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 135,3 KB | 22,7 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -886,6 +886,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.72.0` | dal design system `ds-1796738297-7ecb` (lotto 0576, voce #4955; richiesta 447 di Project, sì di zr-pm-70 l'08/12): `InlineEdit` prende `inputMode` (`decimal`, `numeric`, `tel`, `email`, `url`, `search`, `text`, `none`) e lo passa al campo in modifica come `inputmode`, senza cambiare il tipo: un importo, che non può essere `type="number"`, con `inputMode="decimal"` dà sul telefono la tastiera dei numeri con la virgola. Senza la prop il campo resta com'era; con `as="select"` non arriva alla select. Nessuna prop dell'`AppShell` cambia |
 | `v5.73.0` | dal design system `ds-1796741733-6402` (lotto 0578, voce #4923; richiesta 438 di Project, sì di zr-pm-70 l'08/12): `StatCard` prende `subtitle`, una riga sua sotto il numero e prima della variazione («57 % fatto»), in 12 px col colore del testo secondario; un sottotitolo lungo va a capo e non allarga la carta. Senza la prop la carta resta com'era. Nessuna prop dell'`AppShell` cambia |
 | `v5.74.0` | dal design system `ds-1796743796-64f7` (lotto 0579, voce #4928; richiesta 440 di Project, sì di zr-pm-70 l'08/12): quando il modulo aperto ha `plus` (Project), il segno Plus sta dopo il nome anche nel pulsante del modulo in cima alla barra e in quello della barra in alto sotto i 1024 px, e il lettore di schermo lo legge dopo una virgola come nel menu Moduli («Project, Plus»); nella barra in alto stretta il nome che non ci sta si accorcia con «…» e il segno resta. Senza `plus` i due pulsanti restano com'erano. Nessuna prop dell'`AppShell` cambia: niente da fare nei moduli. |
+| `v5.75.0` | dal design system `ds-1796746514-6614` (lotto 0580, voce #4963; richiesta 449 di zr-board, sì di zr-pm-70 l'08/12): sotto i 720 px il percorso dell'`AppShell` sta su una riga. Le voci di mezzo si accorciano per prime con «…», ognuna al più 10em e almeno 2,5em; la pagina corrente prende lo spazio che resta e si accorcia solo per ultima. Il nome intero resta al lettore di schermo e nel `title` di ogni voce; al tocco l'area da 44 px delle voci resta. Da 720 px niente cambia. Nessuna prop dell'`AppShell` cambia: niente da fare nei moduli. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
