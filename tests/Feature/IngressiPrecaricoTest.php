@@ -326,7 +326,13 @@ it('col resolver di Laravel e un frontend che si fida dei proxy, un `X-Forwarded
         protected function normalizeForwardedPrefix(Request $request): void {}
     });
     Vite::createAssetPathsUsing(null);
-    Route::get('/prova/precarico', fn () => documentoConVite())->middleware(PrecaricoDegliIngressi::class);
+    Route::get('/prova/precarico', function () use ($prefisso) {
+        // Da Symfony 8.2.1 anche `Request::getBaseUrl()` lascia fuori un prefisso che non è un percorso (spazi, `//`): la
+        // radice si dà com'è scritta da un Symfony di prima, che il prefisso lo mette davanti così com'è.
+        URL::forceRootUrl('http://localhost'.$prefisso);
+
+        return documentoConVite();
+    })->middleware(PrecaricoDegliIngressi::class);
 
     $risposta = $this->get('/prova/precarico', ['X-Forwarded-Prefix' => $prefisso])->assertOk();
 
