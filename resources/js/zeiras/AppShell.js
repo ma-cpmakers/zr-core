@@ -183,7 +183,7 @@ import { PlusMark } from './PlusMark';
         onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }
       },
         h('span', { className: cx('zr-iconbox', 'zr-product-icon', 'zr-label-' + (current.tone || 'pine')) }, h(Icon, { name: current.icon, size: 18 })),
-        h('span', { className: 'zr-product-text' }, h('span', { className: 'zr-product-over' }, prodGroup.group), h('span', { className: 'zr-product-name' }, current.label)),
+        h('span', { className: 'zr-product-text' }, h('span', { className: 'zr-product-over' }, prodGroup.group), h('span', { className: 'zr-product-name' }, current.label, plus(current) /* il segno Plus anche nel pulsante del modulo, come nel menu (richiesta 440) */)),
         h(Icon, { name: 'chevronDown', size: 16, className: 'zr-product-chev' })),
       open ? h('div', {
         id: sid + '-products', className: 'zr-product-menu', role: 'group', 'aria-label': prodGroup.group,
@@ -361,7 +361,7 @@ import { PlusMark } from './PlusMark';
       p.assistantNav ? h('div', { className: 'zr-bubble-zone', role: 'status', onClick: slotClick }, p.assistantBubble || null) : null, /* sempre presente con la sezione: il fumetto nuovo si annuncia (306) */
       h('header', { ref: topRef, className: cx('zr-top', noSearch && 'no-search') },
         h('button', { type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-md zr-top-menu', 'aria-label': current ? undefined : (drawer ? L.closeMenu : L.openMenu), 'aria-description': current ? (drawer ? L.closeMenu : L.openMenu) : undefined /* col nome del modulo il nome è quello che si vede, «Apri il menu» la descrizione (richiesta 281) */, 'aria-expanded': drawer ? 'true' : 'false', 'aria-controls': sid + '-side', onClick: function () { setDrawer(!drawer); setPop(null); } },
-          h(Icon, { name: 'menu', size: 20 }), current ? h('span', { className: 'zr-top-product' }, current.label) : null),
+          h(Icon, { name: 'menu', size: 20 }), current ? h('span', { className: 'zr-top-product' }, current.label) : null, current ? plus(current) : null /* richiesta 440 */),
         noSearch ? null : h('div', { ref: searchRef, className: cx('zr-search', showPanel && 'is-open'), onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setPop(function (v) { return v === 'search' ? null : v; }); } /* il fuoco esce dalla ricerca: il pannello si chiude (richieste 7 e 90) */, onMouseDown: function (e) { if (e.target === e.currentTarget || (e.target.closest && e.target.closest('.zr-search-icon'))) { e.preventDefault(); if (inputRef.current) inputRef.current.focus(); setPop('search'); } } /* anche col fuoco già nel campo, chiuso con Esc: il tocco sull'icona lo riapre */ },
           h('span', { className: 'zr-search-icon' }, h(Icon, { name: 'search', size: 18 })),
           h('input', { ref: inputRef, type: 'search', value: q, placeholder: p.searchPlaceholder || L.searchPlaceholder, 'aria-label': L.search, role: 'combobox', 'aria-autocomplete': 'list',

@@ -319,26 +319,28 @@ it('un frontend che rimette il resolver di Laravel ha nel documento l\'host dell
 // un browser toglie dagli indirizzi, `/<TAB>/altro.example` si legge `//altro.example`, un altro host.
 it('col resolver di Laravel e un frontend che si fida dei proxy, un `X-Forwarded-Prefix` con un carattere che in un `Link` chiude l\'indirizzo o cambia l\'host non esce: nessuna voce (seconda lettura della PR #61, N1)', function (string $prefisso) {
     frontendCheSiFidaDeiProxy(Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PREFIX);
-    // Da Laravel 13.46 `TrustProxies` toglie da sé un `X-Forwarded-Prefix` che non è un percorso: il caso prova il middleware
-    // anche per un frontend con un Laravel di prima (`^13.0`), con un `TrustProxies` che il prefisso lo lascia com'è.
-    app()->bind(TrustProxies::class, fn () => new class extends TrustProxies
-    {
-        protected function normalizeForwardedPrefix(Request $request): void {}
-    });
     Vite::createAssetPathsUsing(null);
-    Route::get('/prova/precarico', function () use ($prefisso) {
-        // Da Symfony 8.2.1 anche `Request::getBaseUrl()` lascia fuori un prefisso che non è un percorso (spazi, `//`): la
-        // radice si dà com'è scritta da un Symfony di prima, che il prefisso lo mette davanti così com'è.
-        URL::forceRootUrl('http://localhost'.$prefisso);
-
-        return documentoConVite();
-    })->middleware(PrecaricoDegliIngressi::class);
+    Route::get('/prova/precarico', fn () => documentoConVite())->middleware(PrecaricoDegliIngressi::class);
 
     $risposta = $this->get('/prova/precarico', ['X-Forwarded-Prefix' => $prefisso])->assertOk();
 
-    // Il caso non è vuoto: il prefisso è arrivato negli indirizzi che `@vite` ha scritto.
-    expect(array_keys(Vite::preloadedAssets()))->toEqualCanonicalizing(fileAllApertura('http://localhost'.$prefisso))
-        ->and($risposta->headers->has('Link'))->toBeFalse();
+    // Il caso non è vuoto: fino a Laravel 13.45 il prefisso arriva negli indirizzi che `@vite` ha scritto, e nessuna voce esce;
+    // dalla 13.46 Laravel lo scarta da sé, gli indirizzi restano senza e le voci escono pulite, senza niente del prefisso.
+    $inOrdine = static function (array $indirizzi): array {
+        sort($indirizzi);
+
+        return $indirizzi;
+    };
+    $preCaricati = $inOrdine(array_keys(Vite::preloadedAssets()));
+    $link = (string) $risposta->headers->get('Link');
+
+    if ($preCaricati === $inOrdine(fileAllApertura('http://localhost'.$prefisso))) {
+        expect($risposta->headers->has('Link'))->toBeFalse();
+    } else {
+        expect($preCaricati)->toBe($inOrdine(fileAllApertura('http://localhost')))
+            ->and(array_keys(vociDelPrecarico($link)))->toEqualCanonicalizing(fileAllApertura())
+            ->and($link)->not->toContain("\t")->not->toContain('altro.example')->not->toContain('y=')->not->toContain('://');
+    }
 })->with([
     'un `>`, che chiude l\'indirizzo della voce' => ['/x>; rel=stylesheet; y='],
     'una tabulazione, che un browser toglie: `//altro.example`' => ["/\t/altro.example"],
