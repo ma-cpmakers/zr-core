@@ -50,6 +50,7 @@ export interface AppShellProps { /** la sezione «Assistenti» del menu, sotto i
   settingsHref?: string; labels?: AppShellLabels;
   /** false toglie la voce in fondo alla sidebar (Impostazioni), anche nel cassetto */ settings?: boolean;
   /** false non mostra la ricerca: niente campo nella barra in alto né Ctrl/Cmd+K (per esempio nello spazio cliente, dove non c'è niente da cercare) */ search?: boolean;
+  /** false non mostra la campanella: niente pulsante né pannello delle notifiche (per esempio la vetrina di un modulo spento, con search={false}; richiesta 437) */ bell?: boolean;
   /** Foto della persona per l'avatar del menu del profilo (vedi Avatar.src) */ userPhoto?: string;
   /** 'type' (default): onSearch mentre si scrive; 'submit': onSearch solo a Invio */ searchOn?: 'type' | 'submit';
   /** che cosa la ricerca può trovare, nella lingua dell'app («schede e board», «contatti»…): a zero risultati il pannello lo dice (richiesta 295) */ searchSources?: string[];

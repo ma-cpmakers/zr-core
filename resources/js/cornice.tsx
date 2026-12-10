@@ -202,6 +202,12 @@ export interface CorniceProps {
      * `/impostazioni/preferenze` di app.zeiras.com. Sempre una voce sola. Senza, quella di sempre.
      */
     settings?: { label: string; href: string } | undefined;
+    /**
+     * La vetrina di un modulo spento (dalla `v5.68.0`, voce #4865, richiesta 437): la cornice senza ricerca né campanella — niente
+     * campo, Ctrl/Cmd+K non apre niente, niente pulsante delle notifiche né pannello — e quindi senza le rotte delle notifiche,
+     * le loro frasi e il pezzo della ricerca. Senza, la cornice di sempre.
+     */
+    vetrina?: boolean | undefined;
     children?: ReactNode;
 }
 
@@ -462,7 +468,7 @@ function NellaSuaLingua(props: CorniceProps & { dati: DatiDellaCornice; chi: Pic
 const lui = (questi: DatiDellaCornice) => [questi.persona.email, questi.persona.impronta] + '';
 
 /** La cornice di una persona: `dati` sono quelli che valgono (sopra), `chi` dice il nome e la lingua di adesso. */
-function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], active, onLogout, naviga = (indirizzo) => location.assign(indirizzo), piano = false, spazio, settings, ...pagina }: CorniceProps & { chi: Pick<DatiDellaCornice, 'lingua' | 'persona'> }) {
+function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], active, onLogout, naviga = (indirizzo) => location.assign(indirizzo), piano = false, spazio, settings, vetrina = false, ...pagina }: CorniceProps & { chi: Pick<DatiDellaCornice, 'lingua' | 'persona'> }) {
     // Chi non ha accettato i documenti legali in vigore vede la cornice ridotta. Lo dicono i dati (`accettazione_richiesta`), o
     // lo ha detto una rotta della cornice, col suo 403, mentre la cornice aveva questi dati: il segnale arriva fuori dal render
     // (`loDiceUnaRotta`) e si lega qui ai dati di quel momento, mentre si rende. Vale finché i dati della cornice non sono più
@@ -1076,13 +1082,17 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 product: ridotta ? undefined : aperto?.id,
                 // Senza il numero dei dati, quello delle non lette caricate: lo dà la cornice e non lo conta il design system
                 // dalle righe, che mancano finché non ci sono le frasi della lingua (a pannello chiuso non si chiedono).
-                unreadCount: ridotta ? 0 : nonLette ?? (elenco.length > 0 ? sullaCampanella : undefined),
-                onMarkAllRead: ridotta || dati.assistenza ? undefined : segnaTutteLette,
-                onRetryNotifications: ridotta ? undefined : () => carica(true),
-                onNotificationsOpen: avvisoSopraLaPagina ? undefined : carica,
-                onOpenNotification: ridotta ? undefined : apriNotifica,
-                onAllNotifications: ridotta ? undefined : apriNotifica.bind(0, {} as ShellNotification),
-                onSearch: ridotta ? undefined : cercaParola,
+                unreadCount: vetrina ? undefined : ridotta ? 0 : nonLette ?? (elenco.length > 0 ? sullaCampanella : undefined),
+                onMarkAllRead: ridotta || vetrina || dati.assistenza ? undefined : segnaTutteLette,
+                onRetryNotifications: ridotta || vetrina ? undefined : () => carica(true),
+                onNotificationsOpen: avvisoSopraLaPagina || vetrina ? undefined : carica,
+                onOpenNotification: ridotta || vetrina ? undefined : apriNotifica,
+                onAllNotifications: ridotta || vetrina ? undefined : apriNotifica.bind(0, {} as ShellNotification),
+                onSearch: ridotta || vetrina ? undefined : cercaParola,
+                // La vetrina di un modulo spento (richiesta 437): né ricerca né campanella, e senza i loro gestori qui sopra la
+                // cornice non chiama nessuna delle loro rotte. Senza, le chiavi non arrivano all'`AppShell`, come prima.
+                search: vetrina ? false : undefined,
+                bell: vetrina ? false : undefined,
                 // Nello stato ridotto la zona viva delle notifiche si svuota: ciò che aveva detto del numero non resta lì (sprint 25 · T5.8).
                 notificationsNotice: ridotta ? '' : undefined,
                 flush: sopraLaPagina ? undefined : pagina.flush,
