@@ -479,7 +479,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.534 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.604 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -879,6 +879,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.65.0` | dal design system `ds-1796636080-1247` (lotti 0570 e 0571, voce #4852; richiesta 434 di zr-bookings e zr-crm, sì di zr-pm-70 il 07/12): la `DataTable` con `mobile="list"` diventa sotto i 720 px un elenco compatto, come «Da fare adesso» nel mockup di Bookings. Niente «Ordina per» e niente etichetta sopra ogni cella (il nome della colonna resta al lettore di schermo); il nome in grassetto, l'ultima colonna senza titolo (l'azione) a destra in alto, le altre colonne su una riga sotto il nome, in testo secondario a 13 px, unite da «·» solo fra celle non vuote. Un colore dato dalla pagina a una cella resta. Sopra i 720 px, e senza la prop, niente cambia. Nei moduli: `mobile="list"` sugli elenchi che lo vogliono. |
 | `v5.66.0` | dal design system `ds-1796639047-dd31` (lotti 0572 e 0573, voce #4853; richiesta 435 di zr-cashflow, sì di zr-pm-70 il 07/12). (1) `StepList` con `variant="app"`: i passi come riquadri dei moduli (`surface-raised` con l'ombra della carta) e il numero semplice in pine, della misura dell'etichetta, senza quadrato, per il benvenuto di Finanze; senza la prop, o con `"site"`, la forma della landing resta com'era. (2) La correzione della 432: sotto i 720 px le voci della `SectionNav` vanno a capo, tutte visibili, invece di stare su una riga che scorre di lato con la sfumatura; il codice dello scorrimento esce dal modulo (−1,2 KB nell'ingresso di sempre, senza gzip). Nei moduli: `variant="app"` dove la `StepList` sta dentro l'app; niente da fare per la `SectionNav`. |
 | `v5.67.0` | dal design system `ds-1796645043-b586` (lotto 0574, voce #4862; richiesta 436 di zr-crm, sì di zr-pm-70 il 07/12): la `DealPipeline` con `sums="head"` porta sotto il titolo di ogni colonna il numero delle trattative, la percentuale della fase (`DealStage.percent`, da 0 a 100, mostrata arrotondata: «12 · 30%») e il totale della fase, e in fondo alla colonna resta solo il ponderato; il lettore di schermo sente numero, probabilità e totale una volta, in una frase. `KanbanColumn` ha per questo una prop nuova, `meta`, una riga sotto il titolo: con `meta` e senza `limit` il numero non sta più di fianco al titolo. Senza la prop (`sums="foot"`, predefinita) la lavagna resta com'era. Nel CRM: `sums="head"` e `percent` sulle fasi dove la lavagna segue il mockup unico; negli altri moduli niente da fare. |
+| `v5.68.0` | dal design system `ds-1796649218-ee59` (lotto 0575, voce #4865; richiesta 437 di zr-project, sì di zr-pm-70 il 07/12): la vetrina di un modulo spento. Con `vetrina` (dal layout, dalla `<Cornice>` o con `useCornice`) la cornice non ha né ricerca né campanella: niente campo nella barra in alto, Ctrl/Cmd+K non apre niente, niente pulsante delle notifiche né pannello, e la cornice non chiama le rotte delle notifiche né chiede le frasi o il pezzo della ricerca. Per questo l'`AppShell` ha una prop nuova, `bell`: con `false` niente campanella. Senza le due prop la cornice resta com'era. Il JS d'ingresso della sola cornice sale di 70 byte con gzip (22.584 misurati). In Project: `vetrina` sulla pagina del modulo spento; negli altri moduli niente da fare. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -2686,14 +2687,19 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
 - **La pagina** dà alla cornice montata ciò che sa solo lei, con `useCornice`: le voci del prodotto (`nav`), la voce attiva
   (`active`), `onNavigate`, le voci del menu «+» (`create`) e il suo nome (`createLabel`, dalla `v3.6.0`: «Nuovo nel CRM»;
   senza, «Crea» nella lingua), le azioni in topbar (`actions`), l'area senza margine (`flush`) e, dalla `v5.53.0`, il
-  modulo aperto (`product`) e la voce delle impostazioni (`settings`). Ciò che dà vince sulle
-  props del layout finché la pagina è montata, e sparisce quando se ne va.
+  modulo aperto (`product`) e la voce delle impostazioni (`settings`), e dalla `v5.68.0` la vetrina di un modulo spento
+  (`vetrina`). Ciò che dà vince sulle props del layout finché la pagina è montata, e sparisce quando se ne va.
   Nessuna voce attiva si dice con `null`, dal layout (`active={null}`) o dalla pagina (`useCornice({ active: null })`): `null` è un
   valore, e quello della pagina vince anche su una voce data dal layout; ciò che la pagina non dà, o dà `undefined`, resta
   del layout. Le funzioni possono essere nuove a ogni render. Una chiamata sola per pagina, nella pagina o nel suo
   involucro, non in tutti e due: due chiamate non si sommano (ognuna sostituisce tutto ciò che ha dato l'altra, e quando
   una si smonta sparisce anche quello dell'altra). Il tipo di ciò che accetta è `CorniceDellaPagina`. Dove la cornice non
   c'è (senza dati, o fuori dal layout) non fa niente.
+- **La vetrina di un modulo spento** (dalla `v5.68.0`, voce #4865, richiesta 437): con `vetrina` (dal layout, dalla `<Cornice>`
+  o con `useCornice`) la cornice non ha né ricerca né campanella: niente campo nella barra in alto, Ctrl/Cmd+K non apre
+  niente, niente pulsante delle notifiche né pannello. Senza i loro gestori non chiama le rotte delle notifiche, non chiede le
+  frasi né il pezzo della ricerca. Il resto (menu Moduli, profilo, «+», azioni) resta quello che la pagina dà. Senza, la
+  cornice di sempre.
 - **Il modulo Home** (dalla `v5.53.0`, voce #4832): anche il modulo aperto (`product`) e la voce delle impostazioni
   (`settings`) si danno dal layout o con `useCornice`. Con `product: 'home'` il selettore della barra dice «Moduli › Home» e
   sotto ci sono le voci di `nav` della pagina; nel menu Moduli Home c'è una volta sola, aperta. Senza `product` (la
