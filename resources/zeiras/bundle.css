@@ -1748,6 +1748,19 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root .zr-page-head h1 { font-size: var(--text-display); line-height: var(--text-display--line-height); font-weight: var(--text-display--font-weight); letter-spacing: var(--text-display--letter-spacing); }
 @media (max-width: 720px) { :root .zr-page-head h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); } }
 :root .zr-page-head.is-object h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); } /* la pagina di un oggetto: il titolo a 28/34 a ogni larghezza (richiesta 414) */
+.zr-board-head-acts { display: contents; } /* «Filtra» e «Nuova» della DealPipeline compact: sotto 1280 px come due azioni qualsiasi (richiesta 431) */
+@media (min-width: 1280px) { /* la DealPipeline compact: la testata su una riga, alta 46 (34 del titolo in heading-1 e 6 sopra e sotto); le parti sono quelle di sempre, con «Filtra» e «Nuova» in un contenitore loro (sotto i 1280 px display: contents); i due contenitori del PageHeader si sciolgono e l'ordine lo dà order: titolo, somme, menu delle pipeline, soprattitolo, poi «Filtra» e «Nuova» a destra, in un contenitore loro; se non ci sta va a capo invece di uscire, e le due azioni vanno a capo insieme, sempre a destra (richiesta 431) */
+  .zr-board-head.is-compact { padding-top: var(--space-1-5); padding-bottom: var(--space-1-5); }
+  .zr-board-head.is-compact .zr-page-head { flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: var(--space-3); row-gap: var(--space-1); padding-bottom: 0; }
+  .zr-board-head.is-compact :is(.zr-page-head-text, .zr-page-actions) { display: contents; }
+  .zr-board-head.is-compact .zr-page-head h1 { order: 1; min-width: 0; }
+  .zr-board-head.is-compact .zr-page-head p { order: 2; }
+  .zr-board-head.is-compact .zr-deal-pipeline { order: 3; }
+  .zr-board-head.is-compact .zr-page-head .zr-overline { order: 4; }
+  .zr-board-head.is-compact .zr-board-head-acts { order: 5; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+  @media (pointer: coarse) { .zr-board-head.is-compact .zr-page-head { row-gap: var(--space-3); } } /* a capo al tocco, le aree da 44 px delle due righe non si coprono, come in .zr-page-actions */
+  :root .zr-board-head.is-compact .zr-page-head h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); }
+}
 .zr-page-crumbs { margin-bottom: var(--space-1); } /* il percorso al posto del soprattitolo, un po' staccato dal titolo (richiesta 414) */
 :root .zr-board-title, :root .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); }
 :root .zr-wordmark { font-size: var(--text-wordmark); line-height: var(--text-wordmark--line-height); font-weight: var(--text-wordmark--font-weight); letter-spacing: var(--text-wordmark--letter-spacing); }
