@@ -32,6 +32,13 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-btn-spin { flex: none; box-sizing: border-box; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: zr-spin .8s linear infinite; }
 @keyframes zr-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .zr-btn-spin { animation-duration: 2.4s; } }
+/* Disclosure: il summary di un <details> col Button (richiesta 451); senza il segno del browser, la freccia gira quando è aperto */
+.zr-disclosure > summary { list-style: none; }
+.zr-disclosure > summary::-webkit-details-marker { display: none; }
+.zr-disclosure-chev { flex: none; transition: transform .15s; }
+.zr-disclosure[open] > summary .zr-disclosure-chev { transform: rotate(180deg); }
+.zr-disclosure-body { margin-top: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .zr-disclosure-chev { transition: none; } }
 
 /* Label + tone pairs (shared by avatar and icon boxes) */
 .zr-label { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }

@@ -7,6 +7,7 @@ export { Icon } from './Icon';
 export { BRAND_ICON_NAMES } from './BRAND_ICON_NAMES';
 export { BrandIcon } from './BrandIcon';
 export { Button } from './Button';
+export { Disclosure } from './Disclosure';
 export { Label } from './Label';
 export { Avatar } from './Avatar';
 export { AvatarStack } from './AvatarStack';
