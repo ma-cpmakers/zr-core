@@ -44,7 +44,13 @@
         "platform": {
             "php": "8.4.26"
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-4hy6-m98j-dz9f": "Packagist legge GHSA-5wcm-3v2w-8362 come >=12.45.0|<13.27.0 (tutte le versioni da 12.45): GitHub dice >=12.45.0,<12.68.0 e >=13.0.0,<13.27.0, e zr-core chiede Laravel ^13 da cui la CI installa 13.46.0",
+                "PKSA-8qx3-n5y5-vvnd": "Packagist legge GHSA-78fx-h6xr-vch4 come <11.44.1|>=12|<12.1.1 (tutte le versioni da 12): GitHub dice <10.48.29, >=11.0.0,<11.44.1 e >=12.0.0,<12.1.1"
+            }
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true
