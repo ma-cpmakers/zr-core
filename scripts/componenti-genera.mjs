@@ -152,8 +152,9 @@ export function leggi(bundle) {
 // commenti il bundle ha anche regole d'altri. Quelli di prima restano interi, com'erano: i blocchi degli assistenti nominano più
 // componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione;
 // dalla `v5.49.0` il ColumnsMenu (voce #4800), dalla `v5.51.0` lo ShareDialog (voce #4613), dalla `v5.54.0` il SavedViewsMenu
-// (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle) e dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390).
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable'];
+// (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle), dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390)
+// e dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432).
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav'];
 export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
@@ -161,8 +162,9 @@ const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
 // Dalla `v3.3.0` (sprint 75, voce 2570): gli stili di ogni componente di `STILI_A_PARTE` escono anche da resources/zeiras/bundle.css,
 // così un'app che li prende dai loro moduli a richiesta non li porta nel CSS del primo carico. Nel bundle gli stili di un
 // componente cominciano con una riga «/* <Nome>» (seguita da uno spazio, dai due punti, da una virgola o dalla chiusura del commento) e finiscono
-// prima della riga che comincia il commento seguente, o a fine file.
-const INIZIO_DEGLI_STILI = (nome) => new RegExp(`^/\\* ${nome}(?:[ :,]|\\*/)`);
+// prima della riga che comincia il commento seguente, o a fine file. Dalla `v5.63.0` (voce #4849) la riga può avere i trattini
+// davanti al nome, «/* ---------- SectionNav (…) ---------- */», come la forma del blocco del SectionNav (lotto 0568).
+const INIZIO_DEGLI_STILI = (nome) => new RegExp(`^/\\* (?:-+ )?${nome}(?:[ :,]|\\*/)`);
 const CLASSE = /\.(zr-[\w-]+)/g;
 const classiIn = (righe) => [...new Set([...righe.join('\n').matchAll(CLASSE)].map((trovata) => trovata[1]))];
 const GENERATO_DAL_CSS = (cheCosa) => `/* Generato da scripts/componenti.mjs: non si ritocca a mano. ${cheCosa} A un riallineamento si rigenera con \`npm run componenti\`. */`;
