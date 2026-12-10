@@ -10,7 +10,7 @@ import { h } from './interni/h';
       { title: 'Crea un\'area', text: 'Una per progetto o ambito: lavoro, clienti, casa, studio.', icon: 'folder' },
       { title: 'Organizza la board', text: 'Liste, schede, scadenze e persone. Trascina e il lavoro avanza.', icon: 'board' }
     ];
-    return h('ol', { className: 'zr-steps' }, steps.map(function (s, i) {
+    return h('ol', { className: 'zr-steps' + (p.variant === 'app' ? ' is-app' : '') }, steps.map(function (s, i) {
       return h('li', { key: i, className: 'zr-step' },
         h('span', { className: 'zr-step-n' }, String(i + 1)),
         h('h3', null, s.title),

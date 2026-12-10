@@ -12,12 +12,8 @@
 .zr-secnav-item.is-current { background: var(--surface-sunken); color: var(--ink); font-weight: 600; }
 .zr-secnav-item:focus-visible { outline: var(--border-ring) solid var(--focus); outline-offset: var(--border-ring); }
 @media (forced-colors: active) { .zr-secnav-item.is-current:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } } /* coi colori forzati lo sfondo della voce aperta si azzera: un contorno, come la voce attiva del menu */
-@media (max-width: 719.98px) { /* sotto i 720 px ogni gruppo è una riga che scorre di lato; il bordo destro sfuma (maschera, non un colore: chiaro e scuro) e dopo l'ultima voce resta lo spazio della sfumatura */
+@media (max-width: 719.98px) { /* sotto i 720 px le voci di ogni gruppo stanno in fila e vanno a capo: tutte visibili, niente riga che scorre di lato (correzione della 432, zr-pm-70 07/12); un nome più lungo della riga va a capo dentro la sua voce */
   .zr-secnav { width: 100%; }
-  .zr-secnav-list { flex-direction: row; overflow-x: auto; scrollbar-width: none; scroll-padding: var(--space-1); padding-right: var(--space-6); mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-6)), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-6)), transparent); }
-  .zr-secnav-list::-webkit-scrollbar { display: none; }
-  .zr-secnav-list > li { flex: none; }
-  .zr-secnav-item { white-space: nowrap; overflow-wrap: normal; }
-  .zr-secnav-item:focus-visible { outline-offset: calc(-1 * var(--border-ring)); } /* dentro la riga che scorre: l'anello fuori dalla voce sarebbe tagliato */
+  .zr-secnav-list { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); } /* 8 px: l'anello del fuoco (4 px) non tocca la voce accanto */
 }
 }

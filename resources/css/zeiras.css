@@ -285,6 +285,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-step-n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: var(--space-2); }
 .zr-step h3, .zr-audience h3, .zr-price h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-step p, .zr-audience p { margin: 0; color: var(--ink-muted); }
+.zr-steps.is-app { gap: var(--space-4); }
+.zr-steps.is-app .zr-step { padding: var(--space-4-5); border-radius: 16px; background: var(--surface-raised); box-shadow: var(--shadow-card); min-width: 0; } /* variante dei moduli (richiesta 435); raggio 16 dal mockup del benvenuto di Finanze, fuori scala: non c'è un token a 16 (radius-lg 12, radius-xl 20) */
+.zr-steps.is-app .zr-step-n { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--pine); font-family: var(--font-sans); font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: 600; margin-bottom: 0; }
+.zr-steps.is-app .zr-step h3 { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: 700; overflow-wrap: anywhere; }
+.zr-steps.is-app .zr-step p { font-size: var(--text-body); line-height: var(--text-body--line-height); overflow-wrap: anywhere; }
 
 .zr-audience { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
 .zr-audience li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-5) var(--space-5) 0; border-bottom: 1px solid var(--line); }
