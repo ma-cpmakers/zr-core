@@ -7,8 +7,8 @@ use Illuminate\Testing\TestResponse;
 use Zeiras\Auth\Testing\Gettone;
 
 // v5.57.0 (voce #4797): gli assistenti del workspace per la sezione «Assistenti» della barra. La parte server legge
-// assistenti.attivazioni.elenca col gettone del workspace e dà al browser di ogni assistente solo codice e stato; la risposta
-// resta nella sessione 60 secondi, della persona e del workspace. Il backoffice è Http::fake.
+// assistenti.attivazioni.elenca col gettone del workspace e dà al browser di ogni assistente solo codice e stato; dalla voce
+// #5050 ogni richiesta legge il backoffice, niente resta nella sessione. Il backoffice è Http::fake.
 
 /** Il workspace in cui entra la sessione dei test. */
 const WORKSPACE_DEGLI_ASSISTENTI = ['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat-marketing'];
@@ -45,7 +45,7 @@ it('GET /cornice/assistenti legge assistenti.attivazioni.elenca col gettone del 
     Http::assertSentCount(1);
 });
 
-it('una seconda richiesta entro 60 secondi, della stessa persona e nello stesso workspace, non chiama il backoffice; dopo 60 secondi, o in un altro workspace, lo richiama (#4797 · T1.2)', function () {
+it('ogni richiesta legge il backoffice, anche un secondo dopo: lo stato cambiato in zr-home, su un\'altra sessione, arriva alla richiesta dopo; in un altro workspace la risposta dice quale (#5050 · C.3, R1)', function () {
     sessioneAMano(WORKSPACE_DEGLI_ASSISTENTI);
     $volte = 0;
     Http::fake(function () use (&$volte) {
@@ -55,11 +55,7 @@ it('una seconda richiesta entro 60 secondi, della stessa persona e nello stesso 
     });
 
     assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'spento']], 'workspace' => 'uat-marketing']);
-    $this->travel(59)->seconds();
-    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'spento']], 'workspace' => 'uat-marketing']);
-    expect($volte)->toBe(1);
-
-    $this->travel(2)->seconds();
+    $this->travel(1)->seconds();
     assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']], 'workspace' => 'uat-marketing']);
     expect($volte)->toBe(2);
 

@@ -10,36 +10,25 @@ use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Accettazione;
-use Zeiras\Core\Segno;
 
 /**
  * Gli assistenti del workspace per la sezione «Assistenti» della barra (dalla `v5.57.0`, voce #4797): la parte server legge
  * assistenti.attivazioni.elenca (GET /v1/assistenti/attivazioni) col gettone del workspace della sessione e dà alla cornice
  * di ogni assistente solo il codice e lo stato (`attivo`, `spento`, `sospeso`), niente chiavi né canali. Quale assistente
- * è di un modulo lo dice il registro di zr-core (`resources/registro/assistenti.json`), mai il backoffice. La risposta resta
- * nella sessione per SECONDI secondi, della persona e del workspace: una pagina dopo l'altra non richiama il backoffice.
+ * è di un modulo lo dice il registro di zr-core (`resources/registro/assistenti.json`), mai il backoffice. Ogni richiesta legge
+ * il backoffice (voce #5050, R1 della revisione): «Attiva» e «Disattiva» stanno in zr-home, un'altra origine con un'altra
+ * sessione, e una risposta tenuta qui mostrerebbe lo stato di prima. Le richieste le risparmia la cornice: una per workspace
+ * finché la pagina vive.
  * Un backoffice che non risponde è 503 `backoffice_non_risponde` (GuastoDelBackoffice), mai un elenco vuoto.
  */
 final class AssistentiDellaCornice
 {
-    public const SECONDI = 60;
-
-    private const CACHE = 'zr-core.assistenti-della-cornice';
-
     private const STATI = ['attivo', 'spento', 'sospeso'];
 
     public function elenco(): JsonResponse
     {
         return GuastoDelBackoffice::tieni('GET /cornice/assistenti', function (): JsonResponse {
-            $di = [Sessione::utente()['id'] ?? null, Sessione::workspace()['slug'] ?? null];
-            $cache = session(self::CACHE);
-
-            if ($di[0] !== null && is_array($cache) && ($cache['di'] ?? null) === $di && is_string($cache['il'] ?? null)
-                && Segno::negliUltimi($cache['il'], self::SECONDI) && is_array($cache['data'] ?? null)) {
-                return new JsonResponse(['data' => $cache['data'], 'workspace' => $di[1]]);
-            }
-
-            $il = Segno::orologio();
+            $workspace = Sessione::workspace()['slug'] ?? null;
 
             try {
                 $elenco = Api::workspace()->get('/v1/assistenti/attivazioni')['data'] ?? null;
@@ -50,10 +39,9 @@ final class AssistentiDellaCornice
             } catch (Throwable $errore) {
                 // Mai un 500 a un modulo (zr-pm-70, 06/12): una lettura che fallisce per un altro motivo — il backoffice finto di
                 // zr-auth che non conosce il metodo, per esempio — è un elenco vuoto, la sezione non compare, e l'errore va nel log.
-                // Non resta nella sessione: la pagina dopo richiede.
                 Log::warning(sprintf('zr-core, GET /cornice/assistenti: la lettura degli assistenti non è riuscita (%s): elenco vuoto', get_debug_type($errore)));
 
-                return new JsonResponse(['data' => [], 'workspace' => $di[1]]);
+                return new JsonResponse(['data' => [], 'workspace' => $workspace]);
             }
 
             if (! is_array($elenco) || ! array_is_list($elenco)) {
@@ -67,11 +55,7 @@ final class AssistentiDellaCornice
                 }
             }
 
-            if ($di[0] !== null) {
-                session()->put(self::CACHE, ['di' => $di, 'il' => $il, 'data' => $data]);
-            }
-
-            return new JsonResponse(['data' => $data, 'workspace' => $di[1]]);
+            return new JsonResponse(['data' => $data, 'workspace' => $workspace]);
         });
     }
 }
