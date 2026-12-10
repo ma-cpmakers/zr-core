@@ -1,6 +1,6 @@
 {
-    "_": "I tipi di evento del contratto pubblicato di /v1 (x-eventi di docs.zeiras.com/v1/openapi.json) e quelli che non arrivano mai alla campanella, con la fonte di zr-backoffice-55 su 7b68432d (27/10/2026) su d3e474de (31/10/2026) e, con la fonte di zr-backoffice-66, su 400c8d51 (31/10/2026); le tre aperture di Bookings su 6a67cc74 (03/11/2026), da Apertura::notifica() di zr-backoffice; i due tipi dei documenti del CRM su 6aeb650e (04/11/2026), con la fonte di zr-backoffice-66. L'invito di Bookings su bd078afd (05/11/2026), con la fonte di zr-backoffice-c6. La fattura del CRM su 8e80fafb (06/11/2026), con la fonte di zr-backoffice-ab. I quattordici eventi di Finanze su 6b369c95 (09/11/2026), con la fonte di zr-backoffice-ea. La cancellazione dei dati di Finanze (com.zeiras.flow.dati.cancellati) su 27d335ea (16/11/2026), letta da zr-core nel codice di zr-backoffice. Le tre vetrine di Bookings su d080a3e6 (18/11/2026), dal codice di zr-backoffice (Vetrina::notifica()). I 61 eventi di Project (com.zeiras.project.*) su 8647609a (01/12/2026), con la fonte di zr-backoffice-bb. Altri 10 eventi di Project su ba04db38 (03/12/2026), con la fonte di zr-backoffice-bb. I tre eventi degli stati del CRM (com.zeiras.crm.stato.*) su 9824c544 (04/12/2026): con la fonte di zr-backoffice-0a. Altri 21 eventi di Project su 09e24757 (03/12/2026), con la fonte di zr-backoffice-bb. I tre eventi delle viste del CRM (com.zeiras.crm.vista.*, pila del 9/12) su 12ffd044 (08/12/2026): con la fonte di zr-backoffice-8f. Li leggono LingueTest.php e scripts/tipi-del-contratto.mjs (sprint 79 · T2, voce 2820).",
-    "versione": "12ffd044",
+    "_": "I tipi di evento del contratto pubblicato di /v1 (x-eventi di docs.zeiras.com/v1/openapi.json) e quelli che non arrivano mai alla campanella, con la fonte di zr-backoffice-55 su 7b68432d (27/10/2026) su d3e474de (31/10/2026) e, con la fonte di zr-backoffice-66, su 400c8d51 (31/10/2026); le tre aperture di Bookings su 6a67cc74 (03/11/2026), da Apertura::notifica() di zr-backoffice; i due tipi dei documenti del CRM su 6aeb650e (04/11/2026), con la fonte di zr-backoffice-66. L'invito di Bookings su bd078afd (05/11/2026), con la fonte di zr-backoffice-c6. La fattura del CRM su 8e80fafb (06/11/2026), con la fonte di zr-backoffice-ab. I quattordici eventi di Finanze su 6b369c95 (09/11/2026), con la fonte di zr-backoffice-ea. La cancellazione dei dati di Finanze (com.zeiras.flow.dati.cancellati) su 27d335ea (16/11/2026), letta da zr-core nel codice di zr-backoffice. Le tre vetrine di Bookings su d080a3e6 (18/11/2026), dal codice di zr-backoffice (Vetrina::notifica()). I 61 eventi di Project (com.zeiras.project.*) su 8647609a (01/12/2026), con la fonte di zr-backoffice-bb. Altri 10 eventi di Project su ba04db38 (03/12/2026), con la fonte di zr-backoffice-bb. I tre eventi degli stati del CRM (com.zeiras.crm.stato.*) su 9824c544 (04/12/2026): con la fonte di zr-backoffice-0a. Altri 21 eventi di Project su 09e24757 (03/12/2026), con la fonte di zr-backoffice-bb. Li leggono LingueTest.php e scripts/tipi-del-contratto.mjs (sprint 79 · T2, voce 2820).",
+    "versione": "9824c544",
     "tipi": [
         "com.zeiras.app.modificata",
         "com.zeiras.board.board.creata",
@@ -105,9 +105,6 @@
         "com.zeiras.crm.stato.modificato",
         "com.zeiras.crm.trattativa.creata",
         "com.zeiras.crm.trattativa.modificata",
-        "com.zeiras.crm.vista.creata",
-        "com.zeiras.crm.vista.eliminata",
-        "com.zeiras.crm.vista.modificata",
         "com.zeiras.flow.conto.creato",
         "com.zeiras.flow.conto.eliminato",
         "com.zeiras.flow.conto.modificato",
@@ -400,9 +397,6 @@
         "com.zeiras.project.passaggio.creato": "zr-backoffice-bb su ba04db38 (03/12/2026): come gli altri eventi di Project, sono per le app (eventi.elenca e webhook), coi soli id, e nessuno arriva alla campanella; le notifiche di Project sono i tipi project.* senza com.zeiras. davanti (dalla v5.32.1 di zr-core)",
         "com.zeiras.crm.stato.creato": "zr-backoffice-0a su 9824c544 (04/12/2026): Stato::notifica() è false e Scrittura notifica solo se la risorsa lo fa; il contratto dice «Non fa notifiche ai colleghi» (crm.stati.*, zr-auth v0.12.180)",
         "com.zeiras.crm.stato.eliminato": "zr-backoffice-0a su 9824c544 (04/12/2026): Stato::notifica() è false e Scrittura notifica solo se la risorsa lo fa; il contratto dice «Non fa notifiche ai colleghi» (crm.stati.*, zr-auth v0.12.180)",
-        "com.zeiras.crm.stato.modificato": "zr-backoffice-0a su 9824c544 (04/12/2026): Stato::notifica() è false e Scrittura notifica solo se la risorsa lo fa; il contratto dice «Non fa notifiche ai colleghi» (crm.stati.*, zr-auth v0.12.180)",
-        "com.zeiras.crm.vista.creata": "zr-backoffice su 12ffd044 (pila del 9/12, #4804): Board\\Vista::notifica() è false («Una vista non notifica i colleghi: è una preferenza»); il contratto dice che l'evento «non avvisa i colleghi» (viste.crea|modifica|elimina con modulo crm)",
-        "com.zeiras.crm.vista.modificata": "zr-backoffice su 12ffd044 (pila del 9/12, #4804): Board\\Vista::notifica() è false («Una vista non notifica i colleghi: è una preferenza»); il contratto dice che l'evento «non avvisa i colleghi» (viste.crea|modifica|elimina con modulo crm)",
-        "com.zeiras.crm.vista.eliminata": "zr-backoffice su 12ffd044 (pila del 9/12, #4804): Board\\Vista::notifica() è false («Una vista non notifica i colleghi: è una preferenza»); il contratto dice che l'evento «non avvisa i colleghi» (viste.crea|modifica|elimina con modulo crm)"
+        "com.zeiras.crm.stato.modificato": "zr-backoffice-0a su 9824c544 (04/12/2026): Stato::notifica() è false e Scrittura notifica solo se la risorsa lo fa; il contratto dice «Non fa notifiche ai colleghi» (crm.stati.*, zr-auth v0.12.180)"
     }
 }
