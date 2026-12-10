@@ -319,6 +319,12 @@ it('un frontend che rimette il resolver di Laravel ha nel documento l\'host dell
 // un browser toglie dagli indirizzi, `/<TAB>/altro.example` si legge `//altro.example`, un altro host.
 it('col resolver di Laravel e un frontend che si fida dei proxy, un `X-Forwarded-Prefix` con un carattere che in un `Link` chiude l\'indirizzo o cambia l\'host non esce: nessuna voce (seconda lettura della PR #61, N1)', function (string $prefisso) {
     frontendCheSiFidaDeiProxy(Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PREFIX);
+    // Da Laravel 13.46 `TrustProxies` toglie da sé un `X-Forwarded-Prefix` che non è un percorso: il caso prova il middleware
+    // anche per un frontend con un Laravel di prima (`^13.0`), con un `TrustProxies` che il prefisso lo lascia com'è.
+    app()->bind(TrustProxies::class, fn () => new class extends TrustProxies
+    {
+        protected function normalizeForwardedPrefix(Request $request): void {}
+    });
     Vite::createAssetPathsUsing(null);
     Route::get('/prova/precarico', fn () => documentoConVite())->middleware(PrecaricoDegliIngressi::class);
 
