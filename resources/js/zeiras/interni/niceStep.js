@@ -18,5 +18,6 @@ import { niceMax } from './niceMax';
     for (var i = a; i <= b; i++) ticks.push(+(i * step).toPrecision(12) || 0);
     return { lo: ticks[0], hi: ticks[ticks.length - 1], ticks: ticks };
   }
+  var PADM = { l: 6, r: 6, t: 6, b: 6 }; /* il margine del LineChart mini: quanto basta al tratto e al punto di oggi (r 4,5 + bordo), richiesta 430 */
 
-export { yScale };
+export { PADM, yScale };
