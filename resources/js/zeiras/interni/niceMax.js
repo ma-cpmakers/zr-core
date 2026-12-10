@@ -11,13 +11,13 @@ import { useEffect } from './useEffect';
 
   /* ---------- Charts ---------- */
   function niceMax(v) { if (v <= 0) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i]) return st[i] * e; return 10 * e; }
-  function useWidth() {
+  function useWidth(min) {
     var ref = useRef(null), st = useState(560);
     useEffect(function () {
       if (!ref.current || !window.ResizeObserver) return;
-      var ro = new ResizeObserver(function (en) { st[1](Math.max(200, Math.floor(en[0].contentRect.width))); });
+      var ro = new ResizeObserver(function (en) { st[1](Math.max(min || 200, Math.floor(en[0].contentRect.width))); });
       ro.observe(ref.current); return function () { ro.disconnect(); };
-    }, []);
+    }, [min]); /* il minimo segue mini (revisione del lotto 0566, R4) */
     return [ref, st[0]];
   }
   function Legend(p) {
@@ -26,8 +26,22 @@ import { useEffect } from './useEffect';
     }));
   }
   function ChartTooltip(p) {
-    if (!p.data) return null;
-    return h('div', { className: 'zr-tip', style: { left: p.data.x, top: p.data.y } },
+    var el = useRef(null), d = p.data;
+    /* con data.fit il suggerimento sta dentro il grafico e dentro la finestra: a destra del punto, a sinistra se non ci sta,
+       sotto il grafico e sopra se esce in fondo; poi spostato quanto basta per non uscire dai bordi della finestra (richiesta 430) */
+    React.useLayoutEffect(function () {
+      var t = el.current; if (!t || !d || !d.fit) return;
+      t.style.left = '0px'; /* la misura senza il bordo destro che lo stringe (revisione del lotto 0566, R3) */
+      var w = t.offsetWidth, hh = t.offsetHeight, L = d.ax + 12 + w <= d.w ? d.ax + 12 : d.ax - 12 - w;
+      t.style.left = L + 'px'; t.style.top = d.y + 'px';
+      var r = t.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight, M = 8, dx = 0;
+      if (r.right > vw - M) dx = vw - M - r.right;
+      if (r.left + dx < M) dx = M - r.left;
+      t.style.left = (L + dx) + 'px';
+      if (r.bottom > vh - M && r.top - d.y + d.top - hh - 4 >= M) t.style.top = (d.top - hh - 4) + 'px';
+    });
+    if (!d) return null;
+    return h('div', { ref: el, className: 'zr-tip', style: { left: d.x, top: d.y } },
       h('div', { className: 'zr-tip-title' }, p.data.title),
       p.data.rows.map(function (r) { return h('div', { key: r.name, className: 'zr-tip-row' }, h('span', { className: 'zr-swatch zr-bg-chart-' + r.color }), h('span', null, r.name), h('strong', null, r.value)); }));
   }

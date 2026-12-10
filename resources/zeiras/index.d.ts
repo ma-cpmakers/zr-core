@@ -420,7 +420,9 @@ export interface Series { name: string;
   /** A gradino: orizzontale fino al punto dopo, poi il salto in verticale (vince su LineChart.step) */ step?: boolean }
 /** Con un valore sotto zero l'asse Y parte da un valore tondo sotto il minimo, con lo 0 fra le tacche e la linea dello zero marcata (richiesta 335) */
 export declare function LineChart(props: { labels: string[]; series: Series[]; height?: number; format?: (v: number) => string; area?: boolean; ariaLabel?: string;
-  /** Tutte le serie a gradino (una serie può dire il contrario con Series.step) */ step?: boolean }): React.ReactElement;
+  /** Tutte le serie a gradino (una serie può dire il contrario con Series.step) */ step?: boolean;
+  /** Piccolo (richiesta 430): niente assi, etichette, griglia né legenda, margini ridotti al tratto e al punto; scala da zero (o dal minimo sotto zero) al massimo, lo zero sempre compreso; `height` predefinito 60; il suggerimento al passaggio sta dentro la finestra; con `mark` il nome per il lettore di schermo dice anche i valori di quel punto, se `ariaLabel` non li ha */ mini?: boolean;
+  /** Indice di `labels` del punto da segnare (oggi): un punto pieno su ogni serie che ha un valore lì; fuori dai limiti non segna niente (richiesta 430) */ mark?: number }): React.ReactElement;
 export declare function BarChart(props: { labels: string[]; series: Series[]; height?: number; format?: (v: number) => string; ariaLabel?: string }): React.ReactElement;
 export declare function DonutChart(props: { data: { label: string; value: number; color?: Series['color'] }[]; format?: (v: number) => string; centerValue?: string; centerLabel?: string }): React.ReactElement;
 export declare function Sparkline(props: { data: number[]; width?: number; height?: number; color?: Series['color'] }): React.ReactElement;
