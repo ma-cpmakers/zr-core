@@ -4561,6 +4561,7 @@
       h('div', { className: 'zr-stat-row' },
         h('strong', { className: 'zr-stat-value' }, p.value),
         p.trend ? h(Sparkline, { data: p.trend }) : null),
+      p.subtitle ? h('div', { className: 'zr-stat-sub' }, p.subtitle) : null,
       p.delta != null ? h('div', { className: 'zr-stat-foot' },
         h('span', { className: cx('zr-delta', p.delta === 0 ? 'is-flat' : good ? 'is-good' : 'is-bad') }, h(Icon, { name: up ? 'trendUp' : 'trendDown', size: 14 }), (up ? '+' : '') + String(p.delta).replace('.', ',') + '%'),
         h('span', null, p.deltaLabel || 'vs periodo precedente')) : null);

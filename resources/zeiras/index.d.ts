@@ -434,7 +434,7 @@ export declare function LineChart(props: { labels: string[]; series: Series[]; h
 export declare function BarChart(props: { labels: string[]; series: Series[]; height?: number; format?: (v: number) => string; ariaLabel?: string }): React.ReactElement;
 export declare function DonutChart(props: { data: { label: string; value: number; color?: Series['color'] }[]; format?: (v: number) => string; centerValue?: string; centerLabel?: string }): React.ReactElement;
 export declare function Sparkline(props: { data: number[]; width?: number; height?: number; color?: Series['color'] }): React.ReactElement;
-export declare function StatCard(props: { label: string; value: string; icon?: IconName; delta?: number; deltaLabel?: string; trend?: number[]; invert?: boolean }): React.ReactElement;
+export declare function StatCard(props: { label: string; value: string; subtitle?: string; icon?: IconName; delta?: number; deltaLabel?: string; trend?: number[]; invert?: boolean }): React.ReactElement;
 /** Riquadro di sezione di una pagina: titolo (heading-2) e azioni a destra, contenuto qualsiasi; 'standalone' per un riquadro da solo, come il modulo d'ingresso */
 export declare function SectionCard(props: { title?: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; more?: { label: string; href?: string; onClick?: (e: React.MouseEvent) => void }; children?: React.ReactNode; variant?: 'section' | 'standalone'; headingLevel?: 2 | 3; id?: string; className?: string; 'aria-label'?: string }): React.ReactElement;
 export declare function ChartCard(props: { title: string; subtitle?: string; actions?: React.ReactNode; children?: React.ReactNode;
