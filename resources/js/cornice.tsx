@@ -222,8 +222,9 @@ let giro = 0;
 
 /**
  * Da chiamare quando lo stato degli assistenti del workspace è cambiato — dopo «Attiva» o «Disattiva» in Azienda › Agenti di
- * zr-home: la pagina dopo richiede `GET /cornice/assistenti` e mostra lo stato nuovo (voce #5050). Lato server lo stesso fa
- * `AssistentiDellaCornice::cambiati()`.
+ * zr-home: la pagina dopo richiede `GET /cornice/assistenti` e mostra lo stato nuovo (voce #5050). Si chiama prima della visita
+ * che porta alla pagina dopo (in `onBefore`, o prima di `router.post`), non in `onSuccess`: lì la pagina dopo è già montata. La
+ * parte server non tiene niente: ogni richiesta legge il backoffice.
  */
 export function assistentiCambiati(): void {
     giro++;
@@ -576,10 +577,12 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const [sezione, setSezione] = useState<{ di: string; nodo: ReactNode }>();
     useLayoutEffect(() => {
         let vale = !!diChi;
-        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga, giro)).catch(() => null).then((nodo) => {
-            // Senza sezione, e senza niente da togliere, la barra non cambia: niente stato nuovo.
+        const g = giro;
+        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga, g)).catch(() => null).then((nodo) => {
+            // Senza sezione, e senza niente da togliere, la barra non cambia: niente stato nuovo. La risposta di un giro di prima
+            // di `assistentiCambiati()` non diventa la sezione da mostrare alle pagine dopo (R2 della revisione di #5050).
             const prima = sezioni.get(diChi);
-            sezioni.set(diChi, nodo);
+            g === giro && sezioni.set(diChi, nodo);
             vale && (nodo || prima) && setSezione({ di: diChi, nodo });
         });
 

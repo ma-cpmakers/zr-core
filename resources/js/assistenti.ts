@@ -2,7 +2,7 @@
 // del 06/12): l'assistente del modulo — quale lo dice il registro di zr-core, `resources/registro/assistenti-dei-moduli.json`, letto dall'ingresso; gli indirizzi
 // stanno in `resources/registro/assistenti.json`, letto solo da qui — col suo
 // stato nel workspace, letto dalla rotta della cornice `GET /cornice/assistenti` (assistenti.attivazioni.elenca del backoffice,
-// 60 secondi nella sessione; qui la risposta resta finché la pagina vive, per workspace: una richiesta sola, voce #5050). Attivo: l'avatar, il nome e il mestiere, col clic sulla
+// che a ogni richiesta legge il backoffice; qui la risposta resta finché la pagina vive, per workspace: una richiesta sola, voce #5050). Attivo: l'avatar, il nome e il mestiere, col clic sulla
 // sua scheda in Azienda › Agenti di zr-home quando il registro ne ha l'indirizzo (`scheda`), senza clic finché è vuoto. Spento:
 // nome e mestiere con «Attiva», un link con l'aspetto del pulsante verso Azienda › Agenti (`attiva`), che la barra non attiva da sé; finché
 // l'indirizzo è vuoto niente sezione. Sospeso dallo staff: niente sezione. Senza risposta, o con un errore, niente sezione: la pagina non cambia. La riga è fatta coi

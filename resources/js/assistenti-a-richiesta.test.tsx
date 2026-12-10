@@ -123,6 +123,27 @@ describe('la sezione «Assistenti» della cornice (voce 4797)', () => {
         expect(sezione()).toBeNull();
     });
 
+    it('la risposta arrivata dopo assistentiCambiati() per una richiesta di prima non diventa la sezione delle pagine dopo (R2 della revisione di 5050)', async () => {
+        const rispondi: Array<(stato: string) => void> = [];
+        risposta = () => new Promise((fatto) => rispondi.push((stato) => void rispondeCon([{ agente: 'ivy', stato }])().then(fatto)));
+        await mostra('uat-ws-40', 'bookings');
+        assistentiCambiati();
+        await unAltraPagina();
+        await mostra('uat-ws-40', 'bookings');
+        await vi.waitFor(() => expect(chiamate()).toBe(2), { timeout: 2000 });
+
+        rispondi[0]('attivo');
+        await act(async () => new Promise((fatto) => setTimeout(fatto, 20)));
+        await unAltraPagina();
+        await mostra('uat-ws-40', 'bookings');
+        expect(contenitore.querySelector('.is-assistants:not([aria-hidden])')).toBeNull();
+        expect(chiamate()).toBe(2);
+
+        rispondi[1]('sospeso');
+        await act(async () => new Promise((fatto) => setTimeout(fatto, 20)));
+        expect(sezione()).toBeNull();
+    });
+
     it('cambiando workspace la sezione è quella del workspace nuovo, con una richiesta sua; tornando al primo, niente richiesta (voce 5050 · C.4)', async () => {
         risposta = rispondeCon([{ agente: 'ivy', stato: 'attivo' }]);
         await mostra('uat-ws-17', 'bookings');
