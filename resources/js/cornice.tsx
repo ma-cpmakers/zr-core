@@ -213,8 +213,22 @@ export interface CorniceProps {
 
 /** La Dashboard: il registro la porta sempre, per prima. */
 const dashboard = registro.find((voce) => voce.id === 'home')!;
-/** Gli assistenti che in questa pagina hanno avuto una sezione, per workspace («zed uat-ws»): solo lì lo scheletro ne tiene lo spazio. */
-const conSezione = new Set<string>();
+/** Lo scheletro della sezione «Assistenti»: un gruppo vuoto, alto quanto il titolo e una riga (resources/css/rimedi.css). */
+const scheletro = <div className="zr-nav-group is-assistants" aria-hidden="true" />;
+/** L'ultima sezione «Assistenti» di questa pagina, per assistente, workspace e lingua («zed uat-ws it»): la pagina dopo la mostra
+ * subito, senza scheletro (voce #5050). Dopo `assistentiCambiati()` al suo posto c'è lo scheletro, finché il pezzo non risponde. */
+const sezioni = new Map<string, ReactNode>();
+let giro = 0;
+
+/**
+ * Da chiamare quando lo stato degli assistenti del workspace è cambiato — dopo «Attiva» o «Disattiva» in Azienda › Agenti di
+ * zr-home: la pagina dopo richiede `GET /cornice/assistenti` e mostra lo stato nuovo (voce #5050). Lato server lo stesso fa
+ * `AssistentiDellaCornice::cambiati()`.
+ */
+export function assistentiCambiati(): void {
+    giro++;
+    for (const chi of sezioni.keys()) sezioni.set(chi, scheletro);
+}
 
 /** Le pagine di account, azienda e notifiche: stanno su app.zeiras.com, l'indirizzo della Dashboard. */
 export const pagineDiApp: Record<Exclude<AccountAction, 'logout'> | 'notifiche', string> = {
@@ -555,26 +569,25 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // nessun prodotto (R1 e R3 della revisione).
     const aperto = product === 'home' && !ridotta && !dati.ospite ? dashboard : prodottoDelRegistro(product);
     // La sezione «Assistenti» (dalla `v5.57.0`, voce #4797): l'assistente del modulo aperto, se il registro gliene dà uno, col suo
-    // stato nel workspace. La fa il pezzo degli assistenti; finché non risponde la sezione è uno scheletro che ne tiene lo spazio,
-    // e la barra non salta quando arriva. Non nella cornice ridotta né per l'ospite.
+    // stato nel workspace. La fa il pezzo degli assistenti, una volta per workspace finché la pagina vive (voce #5050): le pagine
+    // dopo mostrano subito la sezione di prima. Non nella cornice ridotta né per l'ospite.
     const agente = ridotta || dati.ospite || !aperto ? undefined : (assistentiDeiModuli as Partial<Record<string, AssistantId>>)[aperto.id];
     const diChi = agente && `${agente} ${dati.workspace.slug} ${lingua}`;
     const [sezione, setSezione] = useState<{ di: string; nodo: ReactNode }>();
     useLayoutEffect(() => {
         let vale = !!diChi;
-        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga)).catch(() => null).then((nodo) => {
-            // Senza sezione, e senza lo scheletro da togliere, la barra non cambia: niente stato nuovo.
-            const scheletro = conSezione.has(`${agente} ${dati.workspace.slug}`);
-            conSezione[nodo ? 'add' : 'delete'](`${agente} ${dati.workspace.slug}`);
-            vale && (nodo || scheletro) && setSezione({ di: diChi, nodo });
+        diChi && import('./assistenti').then((pezzo) => pezzo.sezioneDellAssistente(agente!, dati.workspace.slug, lingua, persona, naviga, giro)).catch(() => null).then((nodo) => {
+            // Senza sezione, e senza niente da togliere, la barra non cambia: niente stato nuovo.
+            const prima = sezioni.get(diChi);
+            sezioni.set(diChi, nodo);
+            vale && (nodo || prima) && setSezione({ di: diChi, nodo });
         });
 
         return () => void (vale = false);
-    }, [diChi]);
-    // Lo scheletro è un gruppo vuoto, alto quanto il titolo e una riga (resources/css/rimedi.css): niente voci né testi da contare.
-    // Solo se l'ultima risposta di questa pagina, per lo stesso assistente e lo stesso workspace, era una sezione (R2 della
-    // revisione): dove non c'è niente da mostrare la barra non si accorcia a ogni pagina.
-    const assistenti = !agente ? undefined : sezione && sezione.di === diChi ? sezione.nodo || undefined : conSezione.has(`${agente} ${dati.workspace.slug}`) ? <div className="zr-nav-group is-assistants" aria-hidden="true" /> : undefined;
+    }, [diChi, giro]);
+    // Dove la risposta di questa pagina non è ancora arrivata, l'ultima sezione per lo stesso assistente, workspace e lingua, o lo
+    // scheletro dopo `assistentiCambiati()`; dove l'ultima risposta non aveva niente da mostrare, niente (R2 della revisione).
+    const assistenti = !agente ? undefined : (sezione && sezione.di === diChi ? sezione.nodo : sezioni.get(diChi!)) || undefined;
     const prodotti = {
         group: t.products,
         products: true,

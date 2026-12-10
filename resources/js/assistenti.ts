@@ -2,7 +2,7 @@
 // del 06/12): l'assistente del modulo — quale lo dice il registro di zr-core, `resources/registro/assistenti-dei-moduli.json`, letto dall'ingresso; gli indirizzi
 // stanno in `resources/registro/assistenti.json`, letto solo da qui — col suo
 // stato nel workspace, letto dalla rotta della cornice `GET /cornice/assistenti` (assistenti.attivazioni.elenca del backoffice,
-// 60 secondi nella sessione; qui solo la richiesta in volo). Attivo: l'avatar, il nome e il mestiere, col clic sulla
+// 60 secondi nella sessione; qui la risposta resta finché la pagina vive, per workspace: una richiesta sola, voce #5050). Attivo: l'avatar, il nome e il mestiere, col clic sulla
 // sua scheda in Azienda › Agenti di zr-home quando il registro ne ha l'indirizzo (`scheda`), senza clic finché è vuoto. Spento:
 // nome e mestiere con «Attiva», un link con l'aspetto del pulsante verso Azienda › Agenti (`attiva`), che la barra non attiva da sé; finché
 // l'indirizzo è vuoto niente sezione. Sospeso dallo staff: niente sezione. Senza risposta, o con un errore, niente sezione: la pagina non cambia. La riga è fatta coi
@@ -22,13 +22,15 @@ type Testi = Record<'group' | 'activate' | 'activateName', string> & Partial<Rec
 const lingue = import.meta.glob<Testi>('../lingue/assistenti/*.json', { eager: true, import: 'default' });
 const testi = (lingua: string) => lingue[`../lingue/assistenti/${linguaDeiTesti(lingua)}.json`] ?? lingue['../lingue/assistenti/en.json']!;
 
-/** Lo stato chiesto, per workspace: una promessa sola finché è in volo, anche per due cornici che chiedono insieme. I 60 secondi li
- * tiene solo la sessione (R7 della revisione): una pagina nuova richiede, e un'attivazione si vede alla risposta dopo. */
+/** Lo stato chiesto, per giro e workspace: una promessa sola, anche per due cornici che chiedono insieme, che resta finché la pagina
+ * vive (dalla voce #5050, Decisione di zr-pm-70 del 10/12): le pagine dopo non richiedono. Un errore non resta: la pagina dopo
+ * richiede. Il giro cambia con `assistentiCambiati()` della cornice, e allora si richiede. Niente nel browser oltre la pagina. */
 const chiesti = new Map<string, Promise<Record<string, string>>>();
 
-function stati(workspace: string, persona: Persona) {
+function stati(workspace: string, persona: Persona, giro: number) {
+    const chiave = `${giro} ${workspace}`;
     const nuovo =
-        chiesti.get(workspace) ??
+        chiesti.get(chiave) ??
         chiama('/cornice/assistenti', persona).then((corpo) => {
             const { data: elenco, workspace: di } = (corpo ?? {}) as { data?: unknown; workspace?: unknown };
             // La risposta dice di quale workspace è (R1): se nel frattempo la sessione è passata a un altro, qui non vale.
@@ -36,8 +38,8 @@ function stati(workspace: string, persona: Persona) {
 
             return Object.fromEntries(elenco.map((riga: { agente?: unknown; stato?: unknown }) => [String(riga.agente), String(riga.stato)]));
         });
-    chiesti.set(workspace, nuovo);
-    nuovo.finally(() => chiesti.delete(workspace)).catch(() => undefined);
+    chiesti.set(chiave, nuovo);
+    nuovo.catch(() => chiesti.delete(chiave));
 
     return nuovo;
 }
@@ -53,10 +55,10 @@ const conNaviga = (naviga: (indirizzo: string) => void) => (evento: MouseEvent<H
 
 /**
  * La sezione per l'`assistantNav` dell'`AppShell`, o null quando non c'è niente da mostrare. `agente` è l'assistente del modulo
- * nel registro, `workspace` lo slug del workspace dei dati, la persona quella della pagina.
+ * nel registro, `workspace` lo slug del workspace dei dati, la persona quella della pagina, `giro` quello della cornice.
  */
-export async function sezioneDellAssistente(agente: AssistantId, workspace: string, lingua: string, persona: Persona, naviga: (indirizzo: string) => void): Promise<ReactNode> {
-    const stato = (await stati(workspace, persona).catch(() => undefined))?.[agente];
+export async function sezioneDellAssistente(agente: AssistantId, workspace: string, lingua: string, persona: Persona, naviga: (indirizzo: string) => void, giro: number): Promise<ReactNode> {
+    const stato = (await stati(workspace, persona, giro).catch(() => undefined))?.[agente];
     const t = testi(lingua);
     const nome = ASSISTANTS[agente].name;
     const attivo = stato === 'attivo';

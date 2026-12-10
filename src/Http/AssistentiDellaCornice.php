@@ -28,6 +28,16 @@ final class AssistentiDellaCornice
 
     private const STATI = ['attivo', 'spento', 'sospeso'];
 
+    /**
+     * Lo stato degli assistenti del workspace è cambiato — dopo «Attiva» o «Disattiva» in Azienda › Agenti di zr-home: la
+     * risposta tenuta nella sessione si dimentica, e la richiesta dopo richiama il backoffice (voce #5050). Nel browser lo stesso
+     * fa `assistentiCambiati()` della cornice.
+     */
+    public static function cambiati(): void
+    {
+        session()->forget(self::CACHE);
+    }
+
     public function elenco(): JsonResponse
     {
         return GuastoDelBackoffice::tieni('GET /cornice/assistenti', function (): JsonResponse {

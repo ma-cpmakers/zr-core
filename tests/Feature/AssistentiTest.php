@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Zeiras\Auth\Testing\Gettone;
+use Zeiras\Core\Http\AssistentiDellaCornice;
 
 // v5.57.0 (voce #4797): gli assistenti del workspace per la sezione «Assistenti» della barra. La parte server legge
 // assistenti.attivazioni.elenca col gettone del workspace e dà al browser di ogni assistente solo codice e stato; la risposta
@@ -67,6 +68,22 @@ it('una seconda richiesta entro 60 secondi, della stessa persona e nello stesso 
     // La risposta dice di quale workspace è (R1 della revisione della v5.57.0): il browser scarta quella di un altro.
     assistenti()->assertOk()->assertJsonPath('workspace', 'uat-vendite');
     expect($volte)->toBe(3);
+});
+
+it('dopo AssistentiDellaCornice::cambiati() la richiesta dopo, anche entro 60 secondi, richiama il backoffice e dà lo stato nuovo (#5050 · C.3)', function () {
+    sessioneAMano(WORKSPACE_DEGLI_ASSISTENTI);
+    $volte = 0;
+    Http::fake(function () use (&$volte) {
+        $volte++;
+
+        return Http::response(['data' => [attivazione('zed', $volte === 1 ? 'spento' : 'attivo')], 'successivo' => null]);
+    });
+
+    assistenti()->assertOk()->assertJsonPath('data.0.stato', 'spento');
+    AssistentiDellaCornice::cambiati();
+    $this->travel(5)->seconds();
+    assistenti()->assertOk()->assertExactJson(['data' => [['agente' => 'zed', 'stato' => 'attivo']], 'workspace' => 'uat-marketing']);
+    expect($volte)->toBe(2);
 });
 
 it('senza sessione 401, con la sessione ma senza workspace 403, e il backoffice non si chiama (#4797 · T1.3)', function () {

@@ -1,14 +1,14 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Cornice } from './cornice';
+import { assistentiCambiati, Cornice } from './cornice';
 import type { DatiDellaCornice } from './index';
 
 // v5.57.0 (voce 4797, Decisioni di zr-pm-70 del 06/12): nella barra di un modulo la sezione «Assistenti» col suo assistente,
 // quello che il registro gli dà, e lo stato letto da GET /cornice/assistenti nel pezzo degli assistenti. Attivo: nome e mestiere,
 // senza clic finché il registro non ha l'indirizzo della scheda, e senza il pulsante della conversazione. Non attivo: niente,
 // finché il registro non ha l'indirizzo di «Attiva». Finché il pezzo non risponde, uno scheletro tiene lo spazio. Lo stato lo
-// tiene la sessione 60 secondi; qui ogni caso usa un workspace suo, anche per lo scheletro, che la pagina ricorda per workspace.
+// ricorda la pagina, per workspace, finché assistentiCambiati() non lo dimentica (voce 5050); qui ogni caso usa un workspace suo, anche per lo scheletro, che la pagina ricorda per workspace.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -87,7 +87,7 @@ describe('la sezione «Assistenti» della cornice (voce 4797)', () => {
         expect(sezione()?.querySelector('.zr-asst-label small')?.textContent).toBe('Front office');
     });
 
-    it('alla prima pagina di un workspace niente scheletro; dopo una sezione, la pagina dopo ha lo scheletro, nascosto al lettore di schermo, finché la risposta non arriva (T2.2, R2)', async () => {
+    it('alla prima pagina di un workspace niente scheletro; la seconda e la terza pagina mostrano subito la sezione ricordata, senza scheletro né richiesta (T2.2, voce 5050 · C.1)', async () => {
         let rispondi = () => {};
         risposta = () => new Promise((fatto) => (rispondi = () => void rispondeCon([{ agente: 'ivy', stato: 'attivo' }])().then(fatto)));
         await mostra('uat-ws-3', 'bookings');
@@ -96,14 +96,61 @@ describe('la sezione «Assistenti» della cornice (voce 4797)', () => {
         await finoAllaRisposta();
         expect(sezione()?.querySelector('.zr-asst-name')?.textContent).toBe('Ivy');
 
+        for (const _ of [2, 3]) {
+            await unAltraPagina();
+            await mostra('uat-ws-3', 'bookings');
+            expect(sezione()?.getAttribute('aria-hidden')).toBeNull();
+            expect(sezione()?.querySelector('.zr-asst-name')?.textContent).toBe('Ivy');
+            await act(async () => new Promise((fatto) => setTimeout(fatto, 20)));
+        }
+        expect(chiamate()).toBe(1);
+    });
+
+    it('dopo assistentiCambiati() la pagina dopo ha lo scheletro, richiede e mostra lo stato nuovo (voce 5050 · C.3)', async () => {
+        risposta = rispondeCon([{ agente: 'ivy', stato: 'attivo' }]);
+        await mostra('uat-ws-16', 'bookings');
+        await finoAllaRisposta();
+        assistentiCambiati();
+        let rispondi = () => {};
+        risposta = () => new Promise((fatto) => (rispondi = () => void rispondeCon([{ agente: 'ivy', stato: 'sospeso' }])().then(fatto)));
         await unAltraPagina();
-        await mostra('uat-ws-3', 'bookings');
+        await mostra('uat-ws-16', 'bookings');
         expect(sezione()?.getAttribute('aria-hidden')).toBe('true');
-        expect(sezione()?.childElementCount).toBe(0);
+        expect(chiamate()).toBe(2);
 
         rispondi();
+        await act(async () => new Promise((fatto) => setTimeout(fatto, 20)));
+        expect(sezione()).toBeNull();
+    });
+
+    it('cambiando workspace la sezione è quella del workspace nuovo, con una richiesta sua; tornando al primo, niente richiesta (voce 5050 · C.4)', async () => {
+        risposta = rispondeCon([{ agente: 'ivy', stato: 'attivo' }]);
+        await mostra('uat-ws-17', 'bookings');
         await finoAllaRisposta();
+        risposta = rispondeCon([{ agente: 'ivy', stato: 'sospeso' }]);
+        await unAltraPagina();
+        await mostra('uat-ws-18', 'bookings');
+        await finoAlNiente(2);
+        expect(sezione()).toBeNull();
+
+        await unAltraPagina();
+        await mostra('uat-ws-17', 'bookings');
         expect(sezione()?.querySelector('.zr-asst-name')?.textContent).toBe('Ivy');
+        await act(async () => new Promise((fatto) => setTimeout(fatto, 20)));
+        expect(chiamate()).toBe(2);
+    });
+
+    it('dopo un errore la pagina dopo richiede di nuovo (voce 5050)', async () => {
+        risposta = async () => ({ ok: false, status: 503, json: async () => ({ errore: 'backoffice_non_risponde' }) }) as Response;
+        await mostra('uat-ws-19', 'bookings');
+        await finoAlNiente(1);
+        risposta = rispondeCon([{ agente: 'ivy', stato: 'attivo' }]);
+        await unAltraPagina();
+        await mostra('uat-ws-19', 'bookings');
+        await finoAllaRisposta();
+
+        expect(sezione()?.querySelector('.zr-asst-name')?.textContent).toBe('Ivy');
+        expect(chiamate()).toBe(2);
     });
 
     it('dopo una risposta senza sezione la pagina dopo non ha lo scheletro: la barra non si accorcia a ogni pagina (R2)', async () => {
@@ -167,7 +214,7 @@ describe('la sezione «Assistenti» della cornice (voce 4797)', () => {
         expect(chiamate()).toBe(0);
     });
 
-    it('un\'altra pagina richiede lo stato (i 60 secondi li tiene la sessione, R7); in Board è Zed (T2.5)', async () => {
+    it('un\'altra pagina dello stesso workspace non richiede lo stato (voce 5050 · C.1); in Board è Zed (T2.5)', async () => {
         risposta = rispondeCon([{ agente: 'ivy', stato: 'attivo' }, { agente: 'zed', stato: 'attivo' }]);
         await mostra('uat-ws-9', 'bookings');
         await finoAllaRisposta();
@@ -177,6 +224,6 @@ describe('la sezione «Assistenti» della cornice (voce 4797)', () => {
 
         expect(sezione()?.querySelector('.zr-asst-name')?.textContent).toBe('Zed');
         expect(sezione()?.querySelector('.zr-asst-label small')?.textContent).toBe('Project manager');
-        expect(chiamate()).toBe(2);
+        expect(chiamate()).toBe(1);
     });
 });
