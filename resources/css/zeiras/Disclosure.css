@@ -1,0 +1,11 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di Disclosure di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/Disclosure.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* Disclosure: il summary di un <details> col Button (richiesta 451); senza il segno del browser, la freccia gira quando è aperto */
+.zr-disclosure > summary { list-style: none; }
+.zr-disclosure > summary::-webkit-details-marker { display: none; }
+.zr-disclosure-chev { flex: none; transition: transform .15s; }
+.zr-disclosure[open] > summary .zr-disclosure-chev { transform: rotate(180deg); }
+.zr-disclosure-body { margin-top: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .zr-disclosure-chev { transition: none; } }
+}
