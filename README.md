@@ -628,7 +628,7 @@ la pesa a ogni giro):
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | la cornice e i due campi a richiesta, con `bundle.css` | 189,9 KB | 30,8 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 134,6 KB | 22,7 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 135,3 KB | 22,7 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -885,6 +885,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.71.0` | a un indirizzo che non c'è, chi non porta il cookie della sessione riceve la pagina minima del 404 senza che si apra una sessione (#4970, Finanze #4719, sì di zr-pm-70 l'08/12): nessun cookie nella risposta, niente scritto nello store. Con il cookie la sessione riparte come prima, e la pagina con la cornice resta. Nella rotta di ripiego (`zr-core.ripiego`) `StartSession` del gruppo `web` lascia il posto a `Zeiras\Core\Http\SessioneSoloSeCEra`, che la estende. Niente da fare oltre l'aggiornamento; un test del modulo che aspettava il cookie della sessione da un 404 senza cookie ora non lo riceve. |
 | `v5.72.0` | dal design system `ds-1796738297-7ecb` (lotto 0576, voce #4955; richiesta 447 di Project, sì di zr-pm-70 l'08/12): `InlineEdit` prende `inputMode` (`decimal`, `numeric`, `tel`, `email`, `url`, `search`, `text`, `none`) e lo passa al campo in modifica come `inputmode`, senza cambiare il tipo: un importo, che non può essere `type="number"`, con `inputMode="decimal"` dà sul telefono la tastiera dei numeri con la virgola. Senza la prop il campo resta com'era; con `as="select"` non arriva alla select. Nessuna prop dell'`AppShell` cambia |
 | `v5.73.0` | dal design system `ds-1796741733-6402` (lotto 0578, voce #4923; richiesta 438 di Project, sì di zr-pm-70 l'08/12): `StatCard` prende `subtitle`, una riga sua sotto il numero e prima della variazione («57 % fatto»), in 12 px col colore del testo secondario; un sottotitolo lungo va a capo e non allarga la carta. Senza la prop la carta resta com'era. Nessuna prop dell'`AppShell` cambia |
+| `v5.74.0` | dal design system `ds-1796743796-64f7` (lotto 0579, voce #4928; richiesta 440 di Project, sì di zr-pm-70 l'08/12): quando il modulo aperto ha `plus` (Project), il segno Plus sta dopo il nome anche nel pulsante del modulo in cima alla barra e in quello della barra in alto sotto i 1024 px, e il lettore di schermo lo legge dopo una virgola come nel menu Moduli («Project, Plus»); nella barra in alto stretta il nome che non ci sta si accorcia con «…» e il segno resta. Senza `plus` i due pulsanti restano com'erano. Nessuna prop dell'`AppShell` cambia: niente da fare nei moduli. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

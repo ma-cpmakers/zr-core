@@ -336,9 +336,23 @@ it('col resolver di Laravel e un frontend che si fida dei proxy, un `X-Forwarded
 
     $risposta = $this->get('/prova/precarico', ['X-Forwarded-Prefix' => $prefisso])->assertOk();
 
-    // Il caso non è vuoto: il prefisso è arrivato negli indirizzi che `@vite` ha scritto.
-    expect(array_keys(Vite::preloadedAssets()))->toEqualCanonicalizing(fileAllApertura('http://localhost'.$prefisso))
-        ->and($risposta->headers->has('Link'))->toBeFalse();
+    // Il caso non è vuoto: fino a Laravel 13.45 il prefisso arriva negli indirizzi che `@vite` ha scritto, e nessuna voce esce;
+    // dalla 13.46 Laravel lo scarta da sé, gli indirizzi restano senza e le voci escono pulite, senza niente del prefisso.
+    $inOrdine = static function (array $indirizzi): array {
+        sort($indirizzi);
+
+        return $indirizzi;
+    };
+    $preCaricati = $inOrdine(array_keys(Vite::preloadedAssets()));
+    $link = (string) $risposta->headers->get('Link');
+
+    if ($preCaricati === $inOrdine(fileAllApertura('http://localhost'.$prefisso))) {
+        expect($risposta->headers->has('Link'))->toBeFalse();
+    } else {
+        expect($preCaricati)->toBe($inOrdine(fileAllApertura('http://localhost')))
+            ->and(array_keys(vociDelPrecarico($link)))->toEqualCanonicalizing(fileAllApertura())
+            ->and($link)->not->toContain("\t")->not->toContain('altro.example')->not->toContain('y=')->not->toContain('://');
+    }
 })->with([
     'un `>`, che chiude l\'indirizzo della voce' => ['/x>; rel=stylesheet; y='],
     'una tabulazione, che un browser toglie: `//altro.example`' => ["/\t/altro.example"],
