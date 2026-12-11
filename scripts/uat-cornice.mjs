@@ -3754,9 +3754,11 @@ async function azioniNelCassetto(page, apri) {
  * DT.1 e DT.3 a 1280 px col mouse in un riquadro da 950 e a 390 al tocco una DataTable con un nome da 160 caratteri senza spazi nella
  * prima colonna non supera il suo riquadro e il nome va a capo, e DT.2 con un nome corto le celle sono larghe e alte come senza il
  * rimedio (rimedio R15, voce #4743, richiesta 399).
+ * Dalla v5.83.0 PC.1-PC.3 a 390 e 1024 px al tocco, su `layout.html?pagina=percorso`: il percorso parte dal bordo sinistro del titolo,
+ * 4 px sopra la cima del corpo come col mouse, e un tocco sul titolo non cade nell'area da 44 px delle voci (voce #4924, richiesta 439).
  */
 async function alTocco(page, apri) {
-    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2', 'IE.3', 'DT.3'];
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'RL.1', 'RL.2', 'IE.3', 'DT.3', 'PC.1', 'PC.2', 'PC.3'];
     if (!dispositivoNuovo) {
         for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
     } else {
@@ -3908,6 +3910,27 @@ async function alTocco(page, apri) {
         scrivi(dodici(testa) ? '✅' : '❌', 'AT.7', 'a 320 px col testo al 200% la testa del pannello delle notifiche va a capo con 12 px fra le righe, come le altre file di azioni (R6 della v5.5.0)',
             `${testa ?? 'su una riga, o senza «Segna tutte come lette»'} px`);
         await stretto.context().close();
+
+        // PC.1-PC.3 (dalla v5.83.0, voce #4924, richiesta 439): al tocco, a 390 e a 1024 px, sulla pagina col percorso.
+        for (const [larghezza, altezza] of [[390, 844], [1024, 768]]) {
+            const conPercorso = await dispositivoNuovo(larghezza, altezza);
+            await conPercorso.goto(new URL('layout.html?pagina=percorso', indirizzo).href, { waitUntil: 'networkidle' });
+            const p = await conPercorso.waitForSelector('.zr-shell > main > .zr-crumbbar .zr-crumbs a', { timeout: 15000 }).then(() => conPercorso.evaluate(() => {
+                const percorso = document.querySelector('.zr-shell > main > .zr-crumbbar .zr-crumbs').getBoundingClientRect();
+                const corpo = document.querySelector('.zr-shell > main.has-crumbs > .zr-main-body');
+                const titolo = corpo.querySelector('h1').getBoundingClientRect();
+                const cima = corpo.getBoundingClientRect().top + parseFloat(getComputedStyle(corpo).paddingTop);
+                const sulTitolo = document.elementFromPoint(titolo.left + 4, titolo.top + 1);
+
+                return { sinistra: Math.round(Math.abs(percorso.left - titolo.left) * 10) / 10, stacco: Math.round((cima - percorso.bottom) * 10) / 10, coperto: !!sulTitolo?.closest('.zr-crumbbar') };
+            }), () => null);
+            writeFileSync(join(cartella, `al-tocco-percorso-${larghezza}.png`), await conPercorso.screenshot());
+            const vista = `${larghezza} px al tocco`;
+            scrivi(p && p.sinistra <= 1 ? '✅' : '❌', 'PC.1', `a ${vista} il percorso parte dallo stesso bordo sinistro del titolo della pagina (richiesta 439)`, p ? `scarto ${p.sinistra} px` : 'la pagina non ha il percorso');
+            scrivi(p && p.stacco === 4 ? '✅' : '❌', 'PC.2', `a ${vista} fra il fondo del percorso e la cima del corpo ci sono 4 px, come col mouse (prima 14 o 16)`, p ? `${p.stacco} px` : 'la pagina non ha il percorso');
+            scrivi(p && !p.coperto ? '✅' : '❌', 'PC.3', `a ${vista} un tocco sul titolo non cade nell'area delle voci del percorso`, p ? (p.coperto ? 'il titolo è sotto l area di una voce' : 'il titolo è libero') : 'la pagina non ha il percorso');
+            await conPercorso.context().close();
+        }
     }
 
     // AT.10: col mouse, a 1280 px e il testo al 100%.
