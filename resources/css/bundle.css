@@ -994,6 +994,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-line.is-dashed { stroke-dasharray: 4 4; }
 .zr-area { opacity: .12; }
 .zr-dot { stroke: var(--surface-raised); stroke-width: 2; }
+.zr-chart-mark-value { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: var(--font-sans); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; } /* il valore sopra il punto di oggi, leggibile anche sopra la linea (richiesta 457) */
 .zr-crosshair { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
 .zr-zero { stroke: var(--ink-muted); stroke-width: 1.5; } /* la linea dello zero quando l'asse scende sotto zero: più marcata della griglia (richiesta 335) */
 .zr-bar-group path { stroke: var(--surface-raised); stroke-width: 0; transition: opacity .15s; }
