@@ -268,7 +268,7 @@ final class Cornice
      * com'è anche la lingua (`conLaLinguaRicordata()`): lingua e segno restano una coppia. Niente se non c'è.
      * Anche in `non_letti`.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string, risposta_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
      */
     public static function dopo(): ?array
     {
@@ -301,8 +301,12 @@ final class Cornice
             return null;
         }
 
-        // La persona è stata letta con questi dati: il suo segno è il loro.
-        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl()];
+        // La persona è stata letta con questi dati: il suo segno è il loro. Dati dalla cache di una pagina di prima (dalla
+        // `v5.37.0`) sono letti prima, ma la risposta è di adesso: in fondo `risposta_il`, l'istante di questa richiesta, con
+        // cui nel browser completano una cornice ridotta letta dopo di loro (dalla `v5.86.0`, voce #5038).
+        $lettura = request()->attributes->get(self::LETTURA);
+
+        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl(), ...(is_array($lettura) && isset($lettura['letti']) ? ['risposta_il' => $prima] : [])];
     }
 
     /**
