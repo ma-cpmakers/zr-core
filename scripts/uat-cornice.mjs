@@ -43,6 +43,9 @@
  * Dalla v5.41.0 con `--testi-tabella` girano solo le righe TT: i testi della DataTable nella lingua della pagina (richiesta 398), su
  * `layout.html?tocco=1&lingua=<l>` (voce #4735).
  *
+ * Dalla v5.85.1 ogni navigazione (`vai`, `ricarica` e l'ingresso di `UAT_PAGE`) aspetta i font caricati e le animazioni finite
+ * prima delle misure, al più 3 s; oltre, una riga ⚠ dice cosa mancava e il giro va avanti (#5032).
+ *
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
  */
 import { createHash } from 'node:crypto';
@@ -164,6 +167,43 @@ const scrivi = (esito, id, cosa, prova) => {
     console.log(`${esito} ${id} ${cosa}${prova ? ` — ${prova}` : ''}`);
 };
 const pausa = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+
+// Voce #5032 (zr-project-2d e zr-pm-70, 09/12): ogni navigazione aspetta i font e le animazioni finite prima delle misure. Un
+// titolo che va a capo col font di ripiego sposta tutto (Project, «Altri filtri» a 390: y 406 contro 378). La funzione gira nella
+// pagina e porta dentro tutto ciò che usa; le animazioni infinite (spinner, scheletri) non finiscono mai e restano fuori; il tetto
+// ferma un font che non arriva, e il giro va avanti scrivendolo. Il caso di vitest (resources/demo/uat-pronta.test.ts) la legge da
+// qui, fra le due righe che la segnano.
+// inizio di PAGINA_PRONTA
+const PAGINA_PRONTA = async (tetto) => {
+    let finito = false;
+    const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+    const attesa = (async () => {
+        for (;;) {
+            await document.fonts.ready;
+            if (finito) return 'ferma';
+            if (document.fonts.status === 'loaded') break;
+            await aspetta(50);
+        }
+        const finite = document.getAnimations().filter((animazione) => animazione.effect?.getComputedTiming().iterations !== Infinity);
+        await Promise.all(finite.map((animazione) => animazione.finished.catch(() => null)));
+        return 'pronta';
+    })();
+    const fermo = aspetta(tetto).then(() => {
+        const inCorso = document.getAnimations().filter((animazione) => animazione.playState === 'running').length;
+        return `ferma al tetto di ${tetto} ms (font ${document.fonts.status}, ${inCorso} animazioni in corso)`;
+    });
+    const esito = await Promise.race([attesa, fermo]);
+    finito = true;
+    return esito;
+};
+// fine di PAGINA_PRONTA
+
+async function pronta(p) {
+    const esito = await p.evaluate(PAGINA_PRONTA, 3000).catch((errore) => `non misurata (${String(errore.message).split('\n')[0]})`);
+    if (esito !== 'pronta') console.log(`   ⚠ pagina pronta: ${esito} — ${p.url()}`);
+}
+async function vai(p, dove, opzioni) { const risposta = await p.goto(dove, opzioni); await pronta(p); return risposta; }
+async function ricarica(p, opzioni) { const risposta = await p.reload(opzioni); await pronta(p); return risposta; }
 
 /** La pagina della UAT, come l'ha data il browser dopo l'ingresso, e come ci si torna: la scrive `uat`, a ogni misura. */
 let pagina = '';
@@ -1823,7 +1863,7 @@ async function pagineDErrore(page) {
                             ? `${origine}/errore/${stato}?lingua=${lingua}`
                             : `${origine}/layout.html?pagina=errore&stato=${stato}&lingua=${lingua}${tema === 'dark' ? '&theme=dark' : ''}`;
                         const caso = `${stato} ${tema} ${larghezza}`;
-                        const risposta = await page.goto(dove, { waitUntil: 'networkidle' });
+                        const risposta = await vai(page, dove, { waitUntil: 'networkidle' });
                         const titolo = tipo === 'minima' ? '.zr-errore-titolo' : 'main h1';
                         const pulsante = tipo === 'minima' ? '.zr-errore-azione' : 'main .zr-btn-primary';
                         await page.waitForSelector(pulsante, { timeout: 15000 });
@@ -1997,7 +2037,7 @@ async function schede(page, apri) {
     let altezza = 44;
     if (telefonoNuovo) {
         const telefono = await telefonoNuovo();
-        await telefono.goto(page.url());
+        await vai(telefono, page.url());
         await telefono.waitForSelector(pulsante, { timeout: 15000 });
         altezza = await telefono.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().height, pulsante);
         dito = `${Math.round(altezza)} px`;
@@ -2035,7 +2075,7 @@ async function schede(page, apri) {
     let toccoDN = '➖ (nessun contesto col tocco)', toccoOk = true;
     if (telefonoNuovo) {
         const telefono = await telefonoNuovo();
-        await telefono.goto(page.url());
+        await vai(telefono, page.url());
         await telefono.waitForSelector('[data-caso="elenco"] .zr-filterbar', { timeout: 15000 });
         const t = await telefono.evaluate(() => {
             const f = document.querySelector('[data-caso="elenco"] .zr-filterbar');
@@ -2052,7 +2092,7 @@ async function schede(page, apri) {
 
     // DN.1 (voce 4259, richiesta 345): col mouse il percorso della cornice è una riga alta 22 px e il corpo parte 4 px sotto
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(new URL('layout.html?pagina=percorso', page.url()).href);
+    await vai(page, new URL('layout.html?pagina=percorso', page.url()).href);
     const riga = await page.waitForSelector('.zr-shell > main > .zr-crumbbar', { timeout: 15000 }).then(() => page.evaluate(() => {
         const barra = document.querySelector('.zr-shell > main > .zr-crumbbar'), corpo = document.querySelector('.zr-shell > main.has-crumbs:not(.is-flush) > .zr-main-body');
         return { alta: Math.round(barra.getBoundingClientRect().height), sopra: corpo ? getComputedStyle(corpo).paddingTop : 'nessun corpo' };
@@ -2785,7 +2825,7 @@ async function carteColDito() {
     }
     const page = await telefonoNuovo();
     const cdp = await page.context().newCDPSession(page);
-    await page.goto(indirizzo, { waitUntil: 'networkidle' });
+    await vai(page, indirizzo, { waitUntil: 'networkidle' });
     await page.waitForSelector('.zr-lanes .zr-card', { timeout: 15000 });
     // Dalla v4.36.0 la pagina può avere una KanbanBoard al posto della DealPipeline: lì girano le righe TK (schedeColDito).
     if (!(await page.locator('.zr-lanes [data-deal-id]').count())) {
@@ -3052,7 +3092,7 @@ async function schedeColDito() {
     }
     const page = await telefonoNuovo();
     const cdp = await page.context().newCDPSession(page);
-    await page.goto(indirizzo, { waitUntil: 'networkidle' });
+    await vai(page, indirizzo, { waitUntil: 'networkidle' });
     await page.waitForSelector('.zr-lanes .zr-card', { timeout: 15000 });
     if (!(await page.locator('.zr-lanes [data-list-id] .zr-card').count())) {
         scrivi('➖', 'TK', 'la pagina non ha una KanbanBoard: le righe TK girano su layout.html?lavagna=board', '');
@@ -3250,7 +3290,7 @@ async function schedeColDito() {
 // visita «UAT alla Corta», con un MutationObserver messo prima del clic, perché la risposta può arrivare nel giro di pochi ms.
 async function sezioneDegliAssistenti(page) {
     const stato = new URL(page.url()).searchParams.get('assistente');
-    await page.reload();
+    await ricarica(page);
     await page.waitForTimeout(1500);
     const sezione = await page.evaluate(() => {
         const gruppo = document.querySelector('.zr-nav-group.is-assistants:not([aria-hidden])');
@@ -3465,7 +3505,7 @@ async function scrollPaddingColPercorso(page) {
     conPercorso.searchParams.set('pagina', 'percorso');
     const altra = await page.context().newPage();
     try {
-        await altra.goto(conPercorso.href, { waitUntil: 'networkidle' });
+        await vai(altra, conPercorso.href, { waitUntil: 'networkidle' });
         await altra.waitForSelector('.zr-shell .zr-main-body', { timeout: 15000 });
         const contenitori = await altra.evaluate(() => [...document.querySelectorAll('.zr-main, .zr-main-body')]
             .filter((uno) => /auto|scroll/.test(getComputedStyle(uno).overflowY))
@@ -3855,7 +3895,7 @@ async function alTocco(page, apri) {
         const colpito = (pagina, selettore, x, y) => pagina.evaluate(([s, x, y]) => document.elementFromPoint(x, y)?.closest(s) === document.querySelector(s), [selettore, x, y]);
 
         const tablet = await dispositivoNuovo(1024, 768);
-        await tablet.goto(indirizzo, { waitUntil: 'networkidle' });
+        await vai(tablet, indirizzo, { waitUntil: 'networkidle' });
         await tablet.waitForSelector(`${dentro} table`, { timeout: 15000 });
 
         // AT.1: la casella della seconda riga, a 18 px a destra del centro (si vede larga 18).
@@ -3918,7 +3958,7 @@ async function alTocco(page, apri) {
 
         // AT.6: a 390 px le azioni vanno a capo.
         const telefono = await dispositivoNuovo(390, 844);
-        await telefono.goto(indirizzo, { waitUntil: 'networkidle' });
+        await vai(telefono, indirizzo, { waitUntil: 'networkidle' });
         await telefono.waitForSelector(`${dentro} .zr-tl-actions`, { timeout: 15000 });
         const scheda = await fraLeRighe(telefono, `${dentro} .zr-section-card-actions`);
         const storia = await fraLeRighe(telefono, `${dentro} .zr-tl-actions`);
@@ -3964,7 +4004,7 @@ async function alTocco(page, apri) {
 
         // AT.7 e AT.9: a 320 px col testo al 200%.
         const stretto = await dispositivoNuovo(320, 700);
-        await stretto.goto(indirizzo, { waitUntil: 'networkidle' });
+        await vai(stretto, indirizzo, { waitUntil: 'networkidle' });
         await stretto.waitForSelector(`${dentro} .zr-detail-ctx`, { timeout: 15000 });
         await testoAlDoppio(stretto);
         const contesto = await stretto.evaluate((s) => {
@@ -3984,7 +4024,7 @@ async function alTocco(page, apri) {
         // PC.1-PC.3 (dalla v5.83.0, voce #4924, richiesta 439): al tocco, a 390 e a 1024 px, sulla pagina col percorso.
         for (const [larghezza, altezza] of [[390, 844], [1024, 768]]) {
             const conPercorso = await dispositivoNuovo(larghezza, altezza);
-            await conPercorso.goto(new URL('layout.html?pagina=percorso', indirizzo).href, { waitUntil: 'networkidle' });
+            await vai(conPercorso, new URL('layout.html?pagina=percorso', indirizzo).href, { waitUntil: 'networkidle' });
             const p = await conPercorso.waitForSelector('.zr-shell > main > .zr-crumbbar .zr-crumbs a', { timeout: 15000 }).then(() => conPercorso.evaluate(() => {
                 const percorso = document.querySelector('.zr-shell > main > .zr-crumbbar .zr-crumbs').getBoundingClientRect();
                 const corpo = document.querySelector('.zr-shell > main.has-crumbs > .zr-main-body');
@@ -4183,6 +4223,7 @@ if (process.env.UAT_PAGE) {
     await conPagina(async (page) => {
         await uat(page, async (dove) => {
             const arrivato = await entra(page, dove);
+            await pronta(page);
             if (arrivato && new URL(arrivato).pathname !== new URL(dove).pathname) {
                 throw new Error(`non sono dentro: l'ingresso è finito su ${arrivato}`);
             }
@@ -4195,7 +4236,7 @@ if (process.env.UAT_PAGE) {
     telefonoNuovo = async () => (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 })).newPage();
     dispositivoNuovo = async (width, height) => (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage();
     try {
-        await uat(page, (dove) => page.goto(dove, { waitUntil: 'networkidle' }));
+        await uat(page, (dove) => vai(page, dove, { waitUntil: 'networkidle' }));
     } finally {
         await browser.close();
     }
