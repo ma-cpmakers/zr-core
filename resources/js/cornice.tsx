@@ -104,6 +104,8 @@ export interface DatiDellaCornice {
      * di `Cornice::dati()` non c'è, e lì vale il segno della lettura.
      */
     sessione_il?: string | undefined;
+    /** L'istante della risposta di un `dopo` dato dalla cache della sessione, quando i dati sono letti prima (dalla `v5.86.0`, voce #5038). */
+    risposta_il?: string | undefined;
     /**
      * Il segno della lingua (dalla `v2.11.0`): l'istante in cui è cominciata la lettura di io.mostra che ha confermato la lingua
      * della sessione per quella persona, in `Cornice::subito()` e in `Cornice::dopo()`. Con la stessa persona `LayoutDellaCornice`
@@ -448,10 +450,10 @@ export function Cornice(props: CorniceProps) {
     // se è lei a essere entrata adesso valgono i suoi dati, ridotti come sono; se è più vecchia di chi la cornice mostra
     // (Indietro) i suoi dati sono quelli di allora e non valgono, nemmeno quando la voce della cronologia li porta interi e chi
     // è entrato aspetta ancora i propri. Restano i tenuti, che sono di chi è entrato.
-    // Sopra una cornice ridotta (`non_letti`) dei dati interi contano dal segno della sessione della risposta (`sessione_il`):
-    // un `dopo` dato dalla cache della sessione (dalla `v5.37.0`) ha i dati letti prima della ridotta ma la risposta dopo, e la
-    // completa; quelli della cronologia (Indietro) hanno il segno di allora, e la lasciano ridotta (voce #5038).
-    const dati = (lui(props.dati) === lui(mostrato) || segno(props.dati.aggiornati_il)! > della(mostrato) ? tenuti.workspace.slug === props.dati.workspace.slug && (props.dati.in_attesa ? !tenuti.in_attesa : (tenuti.non_letti ? della(props.dati) : segno(props.dati.aggiornati_il)!) < segno(tenuti.aggiornati_il)!) : chi === mostrato) ? tenuti : props.dati;
+    // Sopra una cornice ridotta (`non_letti`) dei dati interi dati dalla cache della sessione (dalla `v5.37.0`) contano dal
+    // segno della loro risposta (`risposta_il`): letti prima della ridotta ma risposti dopo, la completano; quelli della
+    // cronologia (Indietro) hanno il segno di allora, e la lasciano ridotta. `sessione_il` no: il layout lo riscrive (voce #5038).
+    const dati = (lui(props.dati) === lui(mostrato) || segno(props.dati.aggiornati_il)! > della(mostrato) ? tenuti.workspace.slug === props.dati.workspace.slug && (props.dati.in_attesa ? !tenuti.in_attesa : segno((tenuti.non_letti && props.dati.risposta_il) || props.dati.aggiornati_il)! < segno(tenuti.aggiornati_il)!) : chi === mostrato) ? tenuti : props.dati;
     if (dati !== tenuti) {
         setTenuti(dati);
     }

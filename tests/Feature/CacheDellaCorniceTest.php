@@ -225,7 +225,7 @@ it('con la pagina e la sua richiesta rimandata (Cornice::lingua() e poi Cornice:
         ->and($dati['non_lette'] ?? null)->toBe(3);
 });
 
-it('Cornice::dopo() dalla cache dà i dati col segno della loro lettura e la sessione col segno di questa richiesta: nel browser completa la cornice ridotta di dopo 15 s (voce #5038)', function () {
+it('Cornice::dopo() dalla cache dà i dati e la sessione col segno della loro lettura e, in fondo, `risposta_il` col segno di questa richiesta: nel browser completa la cornice ridotta di dopo 15 s (voce #5038)', function () {
     $nonLette = 3;
     $stato = 'attivo';
     sessioneAMano(marketing());
@@ -242,9 +242,11 @@ it('Cornice::dopo() dalla cache dà i dati col segno della loro lettura e la ses
     $dopo = (array) Cornice::dopo();
 
     expect(quanteLetture())->toBe(letteVolte(1))
-        ->and($letti['sessione_il'] ?? null)->toBe('2026-12-10T09:00:00.000000Z')
+        ->and(array_key_exists('risposta_il', $letti))->toBeFalse()
         ->and($dopo['aggiornati_il'] ?? null)->toBe('2026-12-10T09:00:00.000000Z')
-        ->and($dopo['sessione_il'] ?? null)->toBe('2026-12-10T09:00:19.000000Z');
+        ->and($dopo['sessione_il'] ?? null)->toBe('2026-12-10T09:00:00.000000Z')
+        ->and(array_key_last($dopo))->toBe('risposta_il')
+        ->and($dopo['risposta_il'] ?? null)->toBe('2026-12-10T09:00:19.000000Z');
 });
 
 it('una modifica o un 403 a metà richiesta toglie anche la lettura che quella richiesta ha preso dalla cache: Cornice::dati() dopo rilegge (#4715 T1.4, T1.5, R2 della revisione)', function () {

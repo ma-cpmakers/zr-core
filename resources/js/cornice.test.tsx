@@ -933,7 +933,7 @@ describe('la Cornice', () => {
         expect(contenitore.textContent).not.toContain(titolo);
     });
 
-    it('dopo un `non_letti` i dati interi letti prima ma dati da una richiesta di dopo (la cache della sessione, dalla v5.37.0) la fanno tornare intera: conta il segno della sessione della risposta; quelli della cronologia, col segno di allora, no (voce 5038)', async () => {
+    it('dopo un `non_letti` i dati interi letti prima ma dati da una richiesta di dopo (la cache della sessione, dalla v5.37.0) la fanno tornare intera: conta il segno della risposta (`risposta_il`); quelli della cronologia, col segno di allora, no (voce 5038)', async () => {
         const etichette = () => tutti('.zr-nav-label').map((voce) => voce.textContent);
         const titolo = testiDegliAvvisi('it').downTitle;
         // La cornice ridotta di zr-home dopo 15 s senza `dopo`: il segno è quello della sessione di `subito`.
@@ -945,14 +945,14 @@ describe('la Cornice', () => {
         expect(etichette()).not.toContain('CRM');
         expect(contenitore.textContent).toContain(titolo);
 
-        // Il `dopo` arrivato a 17 s dalla cache: i dati letti a 0 s, la sessione letta adesso.
-        await mostra(<Cornice dati={{ ...dati, aggiornati_il: '2026-10-13T08:00:00.000000Z', sessione_il: '2026-10-13T08:00:17.000000Z' }} onLogout={esciSenzaEffetto} />);
+        // Il `dopo` arrivato a 17 s dalla cache: dati e sessione letti a 0 s, la risposta di adesso.
+        await mostra(<Cornice dati={{ ...dati, aggiornati_il: '2026-10-13T08:00:00.000000Z', sessione_il: '2026-10-13T08:00:00.000000Z', risposta_il: '2026-10-13T08:00:17.000000Z' }} onLogout={esciSenzaEffetto} />);
         expect(etichette()).toContain('CRM');
         expect(contenitore.textContent).not.toContain(titolo);
 
-        // Intera, la cornice non torna ai dati più vecchi per il solo segno della sessione: conta quello dei dati.
+        // Intera, la cornice non torna ai dati più vecchi per il solo segno della risposta: conta quello dei dati.
         const prima = uno('.zr-bell-count')?.textContent;
-        await mostra(<Cornice dati={{ ...dati, non_lette: 9, aggiornati_il: '2026-10-13T07:59:59.000000Z', sessione_il: '2026-10-13T08:00:18.000000Z' }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...dati, non_lette: 9, aggiornati_il: '2026-10-13T07:59:59.000000Z', risposta_il: '2026-10-13T08:00:18.000000Z' }} onLogout={esciSenzaEffetto} />);
         expect(uno('.zr-bell-count')?.textContent).toBe(prima);
         expect(prima).not.toBe('9');
     });

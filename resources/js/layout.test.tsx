@@ -943,6 +943,27 @@ describe('la cornice in due dati, sotto il layout', () => {
         expect(sopraLaPagina()?.textContent).toContain(testiDegliAvvisi('it').downTitle);
     });
 
+    it('la cornice ridotta di dopo 15 s senza `dopo` (zr-home) si completa con un `dopo` dato dalla cache della sessione, letto prima ma risposto dopo (`risposta_il`); Indietro su una pagina coi dati interi di prima la lascia ridotta (voce 5038)', async () => {
+        const diPrima = { subito: { ...subito, sessione_il: '2026-10-13T08:00:00.000000Z' }, dopo: { ...dopo, sessione_il: '2026-10-13T08:00:00.000000Z' } };
+        const subitoB = { ...subito, sessione_il: '2026-10-13T08:00:20.000000Z' };
+        await inDue(diPrima, <PaginaA key="1" />);
+
+        // La ridotta come la compone zr-home: `non_letti` col segno della sessione di `subito`.
+        await inDue({ subito: subitoB, dopo: { non_letti: true, aggiornati_il: subitoB.sessione_il, ...subitoB } }, <PaginaB key="2" />);
+        expect(etichette()).not.toContain('CRM');
+        expect(sopraLaPagina()?.textContent).toContain(testiDegliAvvisi('it').downTitle);
+
+        // Indietro: la voce della cronologia porta i dati interi di allora; il layout le dà il segno della sessione di adesso.
+        await inDue(diPrima, <PaginaA key="1" />);
+        expect(etichette()).not.toContain('CRM');
+        expect(sopraLaPagina()?.textContent).toContain(testiDegliAvvisi('it').downTitle);
+
+        // Il `dopo` della pagina B arriva a 37 s dalla cache: dati e sessione letti a 0 s, la risposta di adesso.
+        await inDue({ subito: subitoB, dopo: { ...diPrima.dopo, risposta_il: '2026-10-13T08:00:37.000000Z' } }, <PaginaB key="2" />);
+        expect(etichette()).toContain('CRM');
+        expect(sopraLaPagina()).toBeNull();
+    });
+
     it('il workspace di `dopo` vale su quello di `subito`: se fra le due richieste la sessione è passata a un altro workspace, moduli, nome e slug sono dello stesso workspace (review della PR #67, R6)', async () => {
         // `moduli` è di quel workspace, come lo dà la parte server.
         await inDue({ subito, dopo: { ...dopo, workspace: datiAltroWorkspace.workspace, moduli: datiAltroWorkspace.moduli } }, <PaginaA />);
