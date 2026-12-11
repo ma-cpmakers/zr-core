@@ -3595,9 +3595,9 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   estensione delle viste, vince per quello stato (la `4xx` e la `5xx` le rende il pacchetto: Laravel per questi sei stati ha
   sempre la sua e non arriverebbe a quelle del modulo); le `render` di
   `bootstrap/app.php` rispondono prima del pacchetto, e un `respond` (come `Inertia::handleExceptionsUsing`) passa dopo e vince.
-  Non a una visita di Inertia senza `conLaCornice`: lì il `respond` riceve già il `409` con `X-Inertia-Location`, e il suo
-  `statusCode()` è `409`, non lo stato dell'errore. Chi vuole la sua pagina anche lì la dà con una `render` in
-  `bootstrap/app.php`, che vede l'errore col suo stato (#5037), o registra `conLaCornice`.
+  Non a una visita di Inertia senza `conLaCornice` e senza una vista del modulo per quello stato: lì il `respond` riceve già
+  il `409` con `X-Inertia-Location`, e il suo `statusCode()` è `409`, non lo stato dell'errore. Chi vuole la sua pagina anche
+  lì la dà con una `render` in `bootstrap/app.php`, che vede l'errore col suo stato (#5037), o registra `conLaCornice`.
   Il pacchetto prende solo gli stati che il modulo non copre, e chi vuole JSON (anche per lo `shouldRenderJsonWhen` del
   modulo, come le rotte `api/*`) riceve il JSON di Laravel.
 - **Il backoffice.** `BackofficeNonRisponde`, o un `ErroreApi` da 500 in su, arrivati fin qui sono il 503 col `Retry-After` che
