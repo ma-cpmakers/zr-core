@@ -2,10 +2,13 @@
 // È LineChart di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import * as React from 'react';
 import { h } from './interni/h';
 import { useState } from './interni/useState';
+import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { useId } from './AppShell';
+import { useEffect } from './interni/useEffect';
 import { Axes, ChartTooltip, Legend, PAD, useWidth } from './interni/niceMax';
 import { PADM, yScale } from './interni/niceStep';
 import { compact } from './interni/compact';
@@ -39,6 +42,20 @@ import { compact } from './interni/compact';
       /* il numero intero, non un pezzo di un altro («Sprint 12» non contiene 1 né 2); «; » fra i valori, che hanno la virgola decimale (revisione del lotto 0566, R2 R5) */
       if (nums.length && !nums.every(function (x) { return new RegExp('(^|[^0-9.,])' + x.v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![0-9]|[.,][0-9])').test(name); })) name += ' \u2014 ' + labels[mk] + ': ' + nums.map(function (x) { return x.n + ' ' + x.v; }).join('; ');
     }
+    /* markValue: il valore della prima serie al punto mark, sopra il punto, col format del grafico; vicino al bordo si sposta e resta intero nel riquadro (richiesta 457) */
+    var mv = p.markValue && mk != null && series.length && series[0].data[mk] != null ? String(fmt(series[0].data[mk])) : null;
+    var mvr = useRef(null), mws = useState(null), mvw = mv == null ? 0 : mws[0] && mws[0].t === mv ? mws[0].w : mv.length * 7.5;
+    React.useLayoutEffect(function () { var t = mvr.current; if (t && mv != null) { var w = 0; try { w = t.getBBox().width; } catch (e) { /* jsdom non ha getBBox, Firefox lo nega a un svg nascosto: resta la stima */ } if (w && (!mws[0] || mws[0].t !== mv || Math.abs(mws[0].w - w) > .5)) mws[1]({ t: mv, w: w }); } });
+    var fr = useState(0); /* i font arrivati dopo la prima misura: si rimisura (revisione del lotto 0588, R2) */
+    useEffect(function () { var on = true; if (p.markValue && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (on) fr[1](1); }); return function () { on = false; }; }, []);
+    var mlo = mini ? 1 : L, mhi = mini ? W - 1 : L + iw, mvx = 0, mvy = 0; /* fuori dal mini l'etichetta resta nell'area del grafico, lontana dalle tacche (R3) */
+    if (mv != null) {
+      var mpx = xAt(mk), mpy = yAt(series[0].data[mk]);
+      mvx = mpx; mvy = mpy - 9; /* sopra il punto (r 4,5 + bordo) */
+      if (mvy - 9 < 1) mvy = mpy + 18; /* in cima al riquadro non ci sta: sotto il punto */
+      if (mvy > H - 1) { mvy = Math.min(Math.max(mpy + 4, 10), H - 1); mvx = mpx + 9 + mvw <= mhi ? mpx + 9 + mvw / 2 : mpx - 9 - mvw / 2; } /* né sopra né sotto (height piccolo): accanto al punto (R4) */
+      mvx = Math.min(Math.max(mvx, mlo + mvw / 2), mhi - mvw / 2);
+    }
     function move(e) {
       var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
       var i = Math.max(0, Math.min(labels.length - 1, Math.round((x - L) / iw * (labels.length - 1))));
@@ -67,7 +84,8 @@ import { compact } from './interni/compact';
               tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
               mk != null && s.data[mk] != null && !(tip && tip.i === mk) ? h('circle', { cx: xAt(mk).toFixed(1), cy: yAt(s.data[mk]).toFixed(1), r: 4.5, className: 'zr-dot zr-mark zr-fill-chart-' + c }) : null, /* il punto di oggi (richiesta 430) */
               tip && tv != null ? h('circle', { cx: xAt(tip.i), cy: yAt(tv), r: 4.5, className: 'zr-dot zr-fill-chart-' + c }) : null);
-          })),
+          }),
+          mv != null ? h('text', { ref: mvr, x: mvx.toFixed(1), y: mvy.toFixed(1), textAnchor: 'middle', className: 'zr-chart-mark-value', 'aria-hidden': 'true' }, mv) : null), /* il valore di oggi: lo dice già il nome del grafico (richiesta 457) */
         desc && !mini ? h('span', { id: did, hidden: true }, desc) : null,
         h(ChartTooltip, { data: tip })));
   }
