@@ -933,6 +933,30 @@ describe('la Cornice', () => {
         expect(contenitore.textContent).not.toContain(titolo);
     });
 
+    it('dopo un `non_letti` i dati interi letti prima ma dati da una richiesta di dopo (la cache della sessione, dalla v5.37.0) la fanno tornare intera: conta il segno della sessione della risposta; quelli della cronologia, col segno di allora, no (voce 5038)', async () => {
+        const etichette = () => tutti('.zr-nav-label').map((voce) => voce.textContent);
+        const titolo = testiDegliAvvisi('it').downTitle;
+        // La cornice ridotta di zr-home dopo 15 s senza `dopo`: il segno è quello della sessione di `subito`.
+        await mostra(<Cornice dati={{ ...dati, prodotti: [], non_letti: true, aggiornati_il: '2026-10-13T08:00:15.000000Z', sessione_il: '2026-10-13T08:00:15.000000Z' }} onLogout={esciSenzaEffetto} />);
+        expect(contenitore.textContent).toContain(titolo);
+
+        // Indietro: la voce della cronologia porta i dati interi di allora, letti e dati prima della cornice ridotta.
+        await mostra(<Cornice dati={{ ...dati, aggiornati_il: '2026-10-13T08:00:00.000000Z', sessione_il: '2026-10-13T08:00:00.000000Z' }} onLogout={esciSenzaEffetto} />);
+        expect(etichette()).not.toContain('CRM');
+        expect(contenitore.textContent).toContain(titolo);
+
+        // Il `dopo` arrivato a 17 s dalla cache: i dati letti a 0 s, la sessione letta adesso.
+        await mostra(<Cornice dati={{ ...dati, aggiornati_il: '2026-10-13T08:00:00.000000Z', sessione_il: '2026-10-13T08:00:17.000000Z' }} onLogout={esciSenzaEffetto} />);
+        expect(etichette()).toContain('CRM');
+        expect(contenitore.textContent).not.toContain(titolo);
+
+        // Intera, la cornice non torna ai dati più vecchi per il solo segno della sessione: conta quello dei dati.
+        const prima = uno('.zr-bell-count')?.textContent;
+        await mostra(<Cornice dati={{ ...dati, non_lette: 9, aggiornati_il: '2026-10-13T07:59:59.000000Z', sessione_il: '2026-10-13T08:00:18.000000Z' }} onLogout={esciSenzaEffetto} />);
+        expect(uno('.zr-bell-count')?.textContent).toBe(prima);
+        expect(prima).not.toBe('9');
+    });
+
     // `home` è uscito di qui con la voce #4832 (v5.53.0): Home è un modulo, e con `product: 'home'` la barra ha il selettore
     // «Moduli › Home» (layout.test.tsx, «la barra del modulo Home»).
     it.each(['board'])('con product="%s", che non è un prodotto del registro, il menu Moduli resta esteso', async (prodotto) => {

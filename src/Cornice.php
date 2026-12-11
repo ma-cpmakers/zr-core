@@ -301,8 +301,12 @@ final class Cornice
             return null;
         }
 
-        // La persona è stata letta con questi dati: il suo segno è il loro.
-        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl()];
+        // La persona è stata letta con questi dati: il suo segno è il loro. Dati dalla cache di una pagina di prima (dalla
+        // `v5.37.0`) sono letti prima ma la risposta è di adesso: il segno della sessione è quello di questa richiesta, e nel
+        // browser completa una cornice ridotta dopo la lettura dei dati, mentre i dati restano col segno della loro (voce #5038).
+        $lettura = request()->attributes->get(self::LETTURA);
+
+        return [...$dati, 'sessione_il' => is_array($lettura) && isset($lettura['letti']) ? $prima : $dati['aggiornati_il'], ...self::linguaIl()];
     }
 
     /**

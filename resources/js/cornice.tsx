@@ -448,7 +448,10 @@ export function Cornice(props: CorniceProps) {
     // se è lei a essere entrata adesso valgono i suoi dati, ridotti come sono; se è più vecchia di chi la cornice mostra
     // (Indietro) i suoi dati sono quelli di allora e non valgono, nemmeno quando la voce della cronologia li porta interi e chi
     // è entrato aspetta ancora i propri. Restano i tenuti, che sono di chi è entrato.
-    const dati = (lui(props.dati) === lui(mostrato) || segno(props.dati.aggiornati_il)! > della(mostrato) ? tenuti.workspace.slug === props.dati.workspace.slug && (props.dati.in_attesa ? !tenuti.in_attesa : segno(props.dati.aggiornati_il)! < segno(tenuti.aggiornati_il)!) : chi === mostrato) ? tenuti : props.dati;
+    // Sopra una cornice ridotta (`non_letti`) dei dati interi contano dal segno della sessione della risposta (`sessione_il`):
+    // un `dopo` dato dalla cache della sessione (dalla `v5.37.0`) ha i dati letti prima della ridotta ma la risposta dopo, e la
+    // completa; quelli della cronologia (Indietro) hanno il segno di allora, e la lasciano ridotta (voce #5038).
+    const dati = (lui(props.dati) === lui(mostrato) || segno(props.dati.aggiornati_il)! > della(mostrato) ? tenuti.workspace.slug === props.dati.workspace.slug && (props.dati.in_attesa ? !tenuti.in_attesa : (tenuti.non_letti ? della(props.dati) : segno(props.dati.aggiornati_il)!) < segno(tenuti.aggiornati_il)!) : chi === mostrato) ? tenuti : props.dati;
     if (dati !== tenuti) {
         setTenuti(dati);
     }
