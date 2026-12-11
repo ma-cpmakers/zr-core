@@ -21,6 +21,16 @@ import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
   function DataTable(p) {
     var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
     var body = useRef(null), pressoDaControllo = useRef(false);
+    /* la colonna delle azioni di riga (l'ultima, senza titolo visibile) resta ferma a destra quando la tabella è più larga del riquadro (richiesta 455):
+       ferma solo allora (is-wide), e con lo sfondo e il bordo solo quando sotto passa altro (is-under): la tabella che ci sta resta com'era */
+    var actK = cols.length > 1 && !cols[cols.length - 1].label ? cols.length - 1 : -1, scr = useRef(null), un = useState(0), under = un[0], setUnder = un[1];
+    React.useEffect(function () {
+      var el = scr.current; if (actK < 0 || !el) { setUnder(0); return; }
+      function f() { var d = el.scrollWidth - el.clientWidth; setUnder(d > 1 ? (d - Math.abs(el.scrollLeft) > 1 ? 2 : 1) : 0); }
+      f(); el.addEventListener('scroll', f, { passive: true });
+      var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(f) : null; if (ro) { ro.observe(el); if (el.firstChild) ro.observe(el.firstChild); }
+      return function () { el.removeEventListener('scroll', f); if (ro) ro.disconnect(); };
+    }, [actK]);
     /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
        Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
@@ -84,13 +94,13 @@ import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
       sortCols.length && rows.length > 1 ? h(Field, { className: 'zr-table-sortbar', label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
         onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); setPage(0); } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: L.selectAll, checked: allOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
-      h('div', { className: 'zr-table-scroll' },
+      h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },
         h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first') }, /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
           h('thead', null, h('tr', null,
             p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': L.selectAll, checked: allOn, disabled: off, onChange: all })) : null,
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
-              return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
+              return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
                 c.sortable === false ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
           h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
@@ -102,7 +112,7 @@ import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
-              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', p.mobile === 'list' && k && k === cols.length - 1 && !c.label && 'zr-td-end') }, c.render ? c.render(r) : r[c.key]); }));
+              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', p.mobile === 'list' && k && k === cols.length - 1 && !c.label && 'zr-td-end', k === actK && 'zr-td-act') }, c.render ? c.render(r) : r[c.key]); }));
           }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */

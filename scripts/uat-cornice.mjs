@@ -115,6 +115,9 @@ const colFermate = argomenti.includes('--fermate') && argomenti.splice(argomenti
 // --testi-tabella (dalla v5.41.0, voce #4735 · T1.2, richiesta 398): solo le righe TT, a 1280 e a 390 px, su
 // `layout.html?tocco=1&lingua=<l>`. Prima del tag zr-core la lancia lì, in italiano, spagnolo e inglese.
 const colTestiTabella = argomenti.includes('--testi-tabella') && argomenti.splice(argomenti.indexOf('--testi-tabella'), 1).length > 0;
+// --azioni (dalla v5.84.0, voce #4994, richiesta 455): solo le righe TA, a 1280 e a 390 px, su `layout.html?azioni=1`. Prima del tag
+// zr-core la lancia lì, in italiano.
+const colAzioni = argomenti.includes('--azioni') && argomenti.splice(argomenti.indexOf('--azioni'), 1).length > 0;
 /** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
 let dispositivoNuovo;
 // --tema <applicato|illeggibile> (dalla v5.35.0, voce #4701): il workspace ha un tema (`layout.html?principale=…&sfondo=…`, con
@@ -2334,6 +2337,67 @@ async function testiDellaTabella(page, apri) {
 }
 
 /**
+ * TA (dalla v5.84.0, voce #4994, lotto 0587, richiesta 455), su `layout.html?azioni=1` con `--azioni`. A 1280 px col mouse, nella
+ * DataTable più larga del suo riquadro da 600: TA.1 la colonna delle azioni di riga sta al bordo destro del riquadro, intestazione e
+ * righe, a inizio corsa e a metà; TA.2 a metà corsa la cella ha il fondo della scheda e il bordo a sinistra, e il punto al centro della
+ * prima cella cade sul suo pulsante, non sulla colonna che passa sotto; TA.3 a fine corsa niente fondo né bordo, come prima del lotto.
+ * TA.4 la DataTable che ci sta resta com'era: nessuna cella ferma, nessun fondo. TA.5 a 390 px, sulle schede, nessuna cella ferma.
+ */
+async function azioniDellaTabella(page, apri) {
+    const misura = (dove) => page.evaluate((dove) => {
+        const scorre = document.querySelector(`[data-uat="${dove}"] .zr-table-scroll`);
+        const bordo = scorre.getBoundingClientRect().left + scorre.clientLeft + scorre.clientWidth;
+        const celle = [...scorre.querySelectorAll('.zr-td-act')];
+        const prima = scorre.querySelector('tbody .zr-td-act');
+        const r = prima.getBoundingClientRect();
+        const sotto = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const stile = getComputedStyle(prima);
+
+        return {
+            classi: scorre.className, celle: celle.length, ferme: celle.filter((cella) => getComputedStyle(cella).position === 'sticky' && getComputedStyle(cella).right !== 'auto').length,
+            scarto: Math.max(...celle.map((cella) => Math.abs(cella.getBoundingClientRect().right - bordo))), fondo: stile.backgroundColor,
+            bordoSinistro: getComputedStyle(prima, '::after').content !== 'none' || parseFloat(stile.borderLeftWidth) > 0,
+            sulPulsante: !!sotto?.closest('.zr-td-act button'), scheda: getComputedStyle(document.documentElement).getPropertyValue('--surface-raised').trim(),
+        };
+    }, dove);
+    const scorri = (dove, quanto) => page.evaluate(([dove, quanto]) => {
+        const scorre = document.querySelector(`[data-uat="${dove}"] .zr-table-scroll`);
+        scorre.scrollLeft = quanto === 'fine' ? scorre.scrollWidth : (scorre.scrollWidth - scorre.clientWidth) / 2;
+    }, [dove, quanto]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await apri(indirizzo);
+    await page.waitForSelector('[data-uat="azioni-larga"] .zr-td-act', { timeout: 15000 });
+    await page.locator('[data-uat="azioni-larga"]').scrollIntoViewIfNeeded();
+    await page.mouse.move(1, 1);
+    await pausa(300);
+    const inizio = await misura('azioni-larga');
+    await scorri('azioni-larga', 'meta');
+    await pausa(300);
+    const meta = await misura('azioni-larga');
+    await page.screenshot({ path: join(cartella, 'azioni-meta-1280.png'), clip: await page.locator('[data-uat="azioni-larga"]').boundingBox() });
+    await scorri('azioni-larga', 'fine');
+    await pausa(300);
+    const fine = await misura('azioni-larga');
+    const ci = await misura('azioni-stretta');
+    await page.screenshot({ path: join(cartella, 'azioni-1280.png'), fullPage: true });
+    const trasparente = (fondo) => fondo === 'rgba(0, 0, 0, 0)' || fondo === 'transparent';
+    scrivi(inizio.ferme === inizio.celle && meta.ferme === meta.celle && inizio.scarto <= 1 && meta.scarto <= 1 ? '✅' : '❌', 'TA.1',
+        'a 1280 px nella DataTable più larga del riquadro la colonna delle azioni sta al bordo destro, intestazione e righe, a inizio corsa e a metà (richiesta 455)', JSON.stringify({ inizio, meta }));
+    scrivi(/is-under/.test(meta.classi) && !trasparente(meta.fondo) && meta.bordoSinistro && meta.sulPulsante ? '✅' : '❌', 'TA.2',
+        'a metà corsa la cella delle azioni ha il fondo e il bordo a sinistra, e il punto al centro cade sul suo pulsante', JSON.stringify(meta));
+    scrivi(/is-wide/.test(fine.classi) && !/is-under/.test(fine.classi) && trasparente(fine.fondo) && fine.scarto <= 1 ? '✅' : '❌', 'TA.3',
+        'a fine corsa la cella delle azioni resta al bordo, senza fondo né bordo, come prima del lotto', JSON.stringify(fine));
+    scrivi(!/is-wide|is-under/.test(ci.classi) && ci.ferme === 0 && trasparente(ci.fondo) ? '✅' : '❌', 'TA.4',
+        'la DataTable che ci sta resta com\'era: nessuna cella ferma, nessun fondo', JSON.stringify(ci));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await apri(indirizzo);
+    await page.waitForSelector('[data-uat="azioni-larga"] .zr-td-act', { state: 'attached', timeout: 15000 });
+    const stretto = await page.evaluate(() => [...document.querySelectorAll('[data-uat="azioni"] .zr-td-act')].filter((cella) => getComputedStyle(cella).position === 'sticky' && getComputedStyle(cella).right !== 'auto').length);
+    await page.screenshot({ path: join(cartella, 'azioni-390.png'), fullPage: true });
+    scrivi(stretto === 0 ? '✅' : '❌', 'TA.5', 'a 390 px, sulle schede, nessuna cella delle azioni è ferma', `${stretto} ferme`);
+}
+
+/**
  * FD (dalla v5.40.0, voci #4722 e #4723, lotto 0551), su `layout.html?fermate=1` con `--fermate`, a 390 e a 1280 px. FD.1 nella
  * DataTable con `onRowClick` e il link nella prima cella il Tab si ferma una volta per riga, sul link, con l'anello, e Invio segue il
  * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.3 il
@@ -2466,6 +2530,12 @@ async function uat(page, apri) {
     }
     if (colTestiTabella) {
         await testiDellaTabella(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colAzioni) {
+        await azioniDellaTabella(page, apri);
         cspSenzaBlocchi(csp.politica, csp.blocchi);
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
