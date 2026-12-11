@@ -1621,9 +1621,9 @@ it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'el
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.bookings.vetrina.modificata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.bookings.vetrina.eliminata')
         // Gli eventi di Project sono per le app, coi soli id: nessuno arriva alla campanella; la menzione in un commento del piano
-        // arriva come project.commento.menzione, che non è un evento (zr-backoffice-bb su 8647609a, 01/12); altri 21 su 09e24757 (03/12) e 10 su ba04db38 (03/12),
+        // arriva come project.commento.menzione, che non è un evento (zr-backoffice-bb su 8647609a, 01/12); altri 21 su 09e24757 (03/12), 10 su ba04db38 (03/12) e le 3 viste su abb3d620 (12/12),
         // e le notifiche di Project sono i soli tipi project.* senza com.zeiras. (v5.32.1).
-        ->and(array_filter($contratto['tipi'], fn (string $tipo) => str_starts_with($tipo, 'com.zeiras.project.')))->toHaveCount(92)
+        ->and(array_filter($contratto['tipi'], fn (string $tipo) => str_starts_with($tipo, 'com.zeiras.project.')))->toHaveCount(95)
         ->and(array_diff(array_filter($contratto['tipi'], fn (string $tipo) => str_starts_with($tipo, 'com.zeiras.project.')), array_keys($contratto['non_arrivano'])))->toBe([])
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.riga.commento.creato')
         ->and($contratto['tipi'])->not->toContain('project.commento.menzione')
