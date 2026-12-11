@@ -1572,7 +1572,7 @@ function tipiDelContrattoFuoriPosto(array $tipi, array $nonArrivano, array $ling
 
 // Sprint 79 · T2 (voce 2820, Decisioni 18907 e 18918 di zr-pm). Il titolo di ripiego non torna di nascosto: ogni tipo di evento del
 // contratto ha un titolo nelle tre lingue, o sta nell'elenco dei tipi che non arrivano alla campanella, e mai tutti e due.
-it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha i 226 tipi della versione abb3d620 (più i tre board.vista_elenco di c329b2b3) e l\'elenco 186, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura del CRM la cancellazione dei dati di Finanze e gli 82 eventi di Project (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
+it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha 226 tipi, i 223 della versione abb3d620 e i tre board.vista_elenco di c329b2b3, e l\'elenco 186, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura del CRM la cancellazione dei dati di Finanze e i 95 eventi di Project (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
     $contratto = tipiDiEventoDelContratto();
     $lingue = array_intersect_key(lingueDellaCornice(), array_flip(['it', 'es', 'en']));
     $conIlTitolo = array_values(array_diff($contratto['tipi'], array_keys($contratto['non_arrivano'])));
