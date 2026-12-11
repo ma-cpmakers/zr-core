@@ -898,6 +898,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.84.0` | dal design system `ds-1796754976-0700` (lotto 0587, voce #4994; richiesta 455 di zr-project, sì di zr-pm-70 l'08/12): quando una `DataTable` è più larga del suo riquadro, sopra i 720 px, l'ultima colonna senza titolo visibile (il «⋯» delle azioni di riga) resta ferma sul bordo destro mentre le altre scorrono di lato; finché sotto passa altro ha lo sfondo della riga, anche al passaggio e selezionata, e un bordo a sinistra. Una tabella che ci sta resta com'era; sotto i 720 px niente cambia. Caso `lotto-0587`. Niente da fare nei moduli: il margine tolto alle celle dell'elenco Progetti si può togliere. |
 | `v5.85.0` | dal design system `ds-1796956935-e96b` (lotto 0588, voce #5024; richiesta 457 di zr-project, sì di zr-pm-70 il 09/12): il `LineChart` ha la prop `markValue`; con `mark` scrive sopra il punto di oggi il valore della prima serie, col `format` del grafico, 12 px in grassetto a cifre tabulari, intero nel riquadro (in cima sotto il punto, con `height` piccolo accanto); con il valore `null` niente etichetta. Il nome per il lettore di schermo non cambia; senza `markValue` niente cambia. Caso `lotto-0588`. Niente da fare nei moduli: chi vuole il valore aggiunge `markValue`. |
 | `v5.85.1` | solo `scripts/uat-cornice.mjs` (voce #5032, proposta di zr-project e zr-pm-70 del 09/12): dopo ogni `goto` e `reload` e dopo l'ingresso il giro aspetta che `document.fonts.status` sia `loaded` e che le animazioni finite della pagina abbiano finito, prima delle misure, dopo un layout e due fotogrammi (i font che la pagina chiede dopo `load`); le animazioni infinite (spinner, scheletri) e quelle in pausa restano fuori, e oltre 3 s una riga ⚠ dice cosa mancava e il giro va avanti. Il pacchetto non cambia. |
+| `v5.85.2` | solo il README (voce #5037, da zr-home 09/12): «Le pagine d'errore» dice che a una visita di Inertia senza `conLaCornice` il `respond` del modulo riceve il `409` con `X-Inertia-Location`, non lo stato dell'errore, e che la pagina del modulo lì si dà con una `render` in `bootstrap/app.php` o con `conLaCornice`; un caso di `ErroriTest` lo prova. Il pacchetto non cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3594,6 +3595,9 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   estensione delle viste, vince per quello stato (la `4xx` e la `5xx` le rende il pacchetto: Laravel per questi sei stati ha
   sempre la sua e non arriverebbe a quelle del modulo); le `render` di
   `bootstrap/app.php` rispondono prima del pacchetto, e un `respond` (come `Inertia::handleExceptionsUsing`) passa dopo e vince.
+  Non a una visita di Inertia senza `conLaCornice`: lì il `respond` riceve già il `409` con `X-Inertia-Location`, e il suo
+  `statusCode()` è `409`, non lo stato dell'errore. Chi vuole la sua pagina anche lì la dà con una `render` in
+  `bootstrap/app.php`, che vede l'errore col suo stato (#5037), o registra `conLaCornice`.
   Il pacchetto prende solo gli stati che il modulo non copre, e chi vuole JSON (anche per lo `shouldRenderJsonWhen` del
   modulo, come le rotte `api/*`) riceve il JSON di Laravel.
 - **Il backoffice.** `BackofficeNonRisponde`, o un `ErroreApi` da 500 in su, arrivati fin qui sono il 503 col `Retry-After` che

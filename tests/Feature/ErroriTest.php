@@ -340,6 +340,36 @@ it('con conLaCornice chi vuole JSON riceve ancora il JSON di Laravel', function 
     $risposta->assertNotFound()->assertJsonStructure(['message']);
 });
 
+it('a una visita di Inertia senza conLaCornice il respond del modulo riceve il 409, e la render del modulo risponde col suo stato (#5037)', function () {
+    conLeIntestazioni();
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    $visti = [];
+    app(ExceptionHandler::class)->respondUsing(function ($risposta) use (&$visti) {
+        $visti[] = [$risposta->getStatusCode(), $risposta->headers->get('X-Inertia-Location')];
+
+        return $risposta;
+    });
+
+    $this->get('/errore/404', ['X-Inertia' => 'true'])->assertStatus(409);
+
+    expect($visti)->toBe([[409, '/errore/404']]);
+
+    // Come bootstrap/app.php: la render entra nel gestore quando nasce, prima del renderable del provider, e vede il 404.
+    $this->app->forgetInstance(ExceptionHandler::class);
+    $this->app->singleton(ExceptionHandler::class, function ($app) {
+        $gestore = new Handler($app);
+        $gestore->renderable(fn (NotFoundHttpException $e) => response('404 della render del modulo', 404));
+
+        return $gestore;
+    });
+
+    $risposta = $this->get('/errore/404', ['X-Inertia' => 'true']);
+
+    $risposta->assertNotFound();
+    expect($risposta->getContent())->toBe('404 della render del modulo');
+});
+
 it('la CSP della pagina minima ammette in style-src l\'hash del suo <style>, e nessun\'altra risposta lo riceve', function () {
     conLeIntestazioni();
     rotteDegliErrori();
