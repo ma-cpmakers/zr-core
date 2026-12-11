@@ -11,8 +11,10 @@ const PAGINA_PRONTA = new Function(`${TESTO}\nreturn PAGINA_PRONTA;`)() as (tett
 
 type Finta = { iterations: number; finished: Promise<unknown>; playState: string };
 
+// come nel browser: un'animazione che finisce passa a «finished» (e una annullata a «idle»)
 function pagina(font: { status: string; ready: Promise<unknown> }, animazioni: Finta[]): void {
     Object.defineProperty(document, 'fonts', { configurable: true, get: () => font });
+    for (const a of animazioni) a.finished.then(() => (a.playState = 'finished'), () => (a.playState = 'idle'));
     (document as unknown as { getAnimations: () => unknown[] }).getAnimations = () =>
         animazioni.map((a) => ({ playState: a.playState, finished: a.finished, effect: { getComputedTiming: () => ({ iterations: a.iterations }) } }));
 }
@@ -22,6 +24,7 @@ const dopo = <T,>(ms: number, valore: T) => new Promise<T>((fatto) => setTimeout
 afterEach(() => {
     Reflect.deleteProperty(document, 'fonts');
     Reflect.deleteProperty(document, 'getAnimations');
+    Reflect.deleteProperty(document.body, 'offsetHeight');
 });
 
 describe('uat-cornice: la pagina è pronta quando font e animazioni hanno finito (#5032)', () => {
@@ -30,6 +33,37 @@ describe('uat-cornice: la pagina è pronta quando font e animazioni hanno finito
         const fuori = SORGENTE.replace(/async function (vai|ricarica)\([^)]*\) \{[^\n]*\n/g, '');
         expect(fuori.match(/\.goto\(|\.reload\(/g) ?? []).toEqual([]);
         expect(SORGENTE).toMatch(/await entra\(page, dove\);\n\s*await pronta\(page\);/);
+        // e vai e ricarica aspettano davvero, con la funzione e il tetto di 3 s
+        expect(SORGENTE).toMatch(/async function vai\(p, dove, opzioni\) \{ const risposta = await p\.goto\(dove, opzioni\); await pronta\(p\);/);
+        expect(SORGENTE).toMatch(/async function ricarica\(p, opzioni\) \{ const risposta = await p\.reload\(opzioni\); await pronta\(p\);/);
+        expect(SORGENTE).toMatch(/async function pronta\(p\) \{\n[^\n]*p\.evaluate\(PAGINA_PRONTA, 3000\)/);
+    });
+
+    it('T1.1: aspetta il font che arriva, anche senza animazioni', async () => {
+        const font = { status: 'loading', ready: dopo(300, null) };
+        void font.ready.then(() => (font.status = 'loaded'));
+        pagina(font, []);
+        const inizio = Date.now();
+        expect(await PAGINA_PRONTA(2000)).toBe('pronta');
+        expect(Date.now() - inizio).toBeGreaterThanOrEqual(290);
+    });
+
+    it('T1.1: aspetta il font che la pagina chiede dopo l ingresso (React monta dopo load)', async () => {
+        // il browser chiede il font al primo layout del testo che lo usa: qui il layout è la lettura di offsetHeight
+        const font = { status: 'loaded', ready: Promise.resolve() as Promise<unknown> };
+        let chiesto = false;
+        Object.defineProperty(document.body, 'offsetHeight', { configurable: true, get: () => {
+            if (!chiesto) {
+                chiesto = true;
+                font.status = 'loading';
+                font.ready = dopo(200, null).then(() => (font.status = 'loaded'));
+            }
+            return 0;
+        } });
+        pagina(font, []);
+        const inizio = Date.now();
+        expect(await PAGINA_PRONTA(2000)).toBe('pronta');
+        expect(Date.now() - inizio).toBeGreaterThanOrEqual(195);
     });
 
     it('T1.1: aspetta il font che sta arrivando, poi l animazione finita', async () => {
@@ -53,6 +87,19 @@ describe('uat-cornice: la pagina è pronta quando font e animazioni hanno finito
         const esito = await PAGINA_PRONTA(200);
         expect(esito).toMatch(/tetto di 200 ms/);
         expect(esito).toMatch(/font loading/);
+    });
+
+    it('T1.2: un animazione finita ma in pausa non ferma l attesa', async () => {
+        pagina({ status: 'loaded', ready: Promise.resolve() }, [{ iterations: 1, playState: 'paused', finished: new Promise(() => {}) }]);
+        expect(await PAGINA_PRONTA(2000)).toBe('pronta');
+    });
+
+    it('T1.2: al tetto conta le animazioni che aspettava, non gli spinner', async () => {
+        pagina({ status: 'loaded', ready: Promise.resolve() }, [
+            { iterations: Infinity, playState: 'running', finished: new Promise(() => {}) },
+            { iterations: 1, playState: 'running', finished: new Promise(() => {}) },
+        ]);
+        expect(await PAGINA_PRONTA(200)).toMatch(/font loaded, 1 animazioni finite in corso/);
     });
 
     it('T1.2: un animazione annullata non ferma l attesa', async () => {

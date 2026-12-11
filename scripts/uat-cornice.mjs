@@ -43,8 +43,9 @@
  * Dalla v5.41.0 con `--testi-tabella` girano solo le righe TT: i testi della DataTable nella lingua della pagina (richiesta 398), su
  * `layout.html?tocco=1&lingua=<l>` (voce #4735).
  *
- * Dalla v5.85.1 ogni navigazione (`vai`, `ricarica` e l'ingresso di `UAT_PAGE`) aspetta i font caricati e le animazioni finite
- * prima delle misure, al più 3 s; oltre, una riga ⚠ dice cosa mancava e il giro va avanti (#5032).
+ * Dalla v5.85.1 ogni `goto` e `reload` (`vai`, `ricarica`) e l'ingresso di `UAT_PAGE` aspettano i font caricati e le animazioni
+ * finite prima delle misure, al più 3 s; oltre, una riga ⚠ dice cosa mancava e il giro va avanti (#5032). Le navigazioni fatte da
+ * un clic (un risultato della ricerca, il percorso, un popup) non aspettano: dopo di loro non si misurano geometrie.
  *
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
  */
@@ -177,21 +178,30 @@ const pausa = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
 const PAGINA_PRONTA = async (tetto) => {
     let finito = false;
     const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+    // un font si chiede solo quando c'è testo da disegnare con lui: prima un layout e due fotogrammi, perché la pagina che React
+    // monta dopo `load` abbia chiesto i suoi; poi di nuovo, finché font e animazioni non stanno fermi (una visita, un'entrata nuova)
+    const fotogramma = () => new Promise((fatto) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => fatto()) : setTimeout(fatto, 16)));
+    // in pausa, una finita non finisce mai: resta fuori come le infinite (spinner, scheletri)
+    const daAspettare = () => document.getAnimations().filter((animazione) => animazione.playState === 'running'
+        && animazione.effect?.getComputedTiming().iterations !== Infinity);
     const attesa = (async () => {
         for (;;) {
-            await document.fonts.ready;
+            void document.body?.offsetHeight;
+            await fotogramma();
+            await fotogramma();
             if (finito) return 'ferma';
-            if (document.fonts.status === 'loaded') break;
-            await aspetta(50);
+            if (document.fonts.status !== 'loaded') {
+                await document.fonts.ready;
+                await aspetta(50);
+                continue;
+            }
+            const finite = daAspettare();
+            if (!finite.length) return 'pronta';
+            await Promise.all(finite.map((animazione) => animazione.finished.catch(() => null)));
         }
-        const finite = document.getAnimations().filter((animazione) => animazione.effect?.getComputedTiming().iterations !== Infinity);
-        await Promise.all(finite.map((animazione) => animazione.finished.catch(() => null)));
-        return 'pronta';
     })();
-    const fermo = aspetta(tetto).then(() => {
-        const inCorso = document.getAnimations().filter((animazione) => animazione.playState === 'running').length;
-        return `ferma al tetto di ${tetto} ms (font ${document.fonts.status}, ${inCorso} animazioni in corso)`;
-    });
+    const fermo = aspetta(tetto).then(() =>
+        `ferma al tetto di ${tetto} ms (font ${document.fonts.status}, ${daAspettare().length} animazioni finite in corso)`);
     const esito = await Promise.race([attesa, fermo]);
     finito = true;
     return esito;
@@ -199,7 +209,10 @@ const PAGINA_PRONTA = async (tetto) => {
 // fine di PAGINA_PRONTA
 
 async function pronta(p) {
-    const esito = await p.evaluate(PAGINA_PRONTA, 3000).catch((errore) => `non misurata (${String(errore.message).split('\n')[0]})`);
+    const misura = () => p.evaluate(PAGINA_PRONTA, 3000).catch((errore) => `non misurata (${String(errore.message).split('\n')[0]})`);
+    let esito = await misura();
+    // una visita o un rinvio a metà attesa chiude il contesto: si aspetta la pagina nuova, una volta
+    if (esito.startsWith('non misurata')) esito = await p.waitForLoadState('load').then(misura, () => esito);
     if (esito !== 'pronta') console.log(`   ⚠ pagina pronta: ${esito} — ${p.url()}`);
 }
 async function vai(p, dove, opzioni) { const risposta = await p.goto(dove, opzioni); await pronta(p); return risposta; }
