@@ -49,9 +49,10 @@ describe('lotto 0557 del design system nel pacchetto (voci 4612 e 4790)', () => 
         expect(nome?.getAttribute('title')).toBe(lungo);
         // deve fallire se: il title sta sulla voce, e il lettore di schermo sente il nome due volte
         expect(nome?.closest('a, button')?.hasAttribute('title')).toBe(false);
-        // fuori dal menu Moduli il nome non prende il title
+        // fuori dal menu Moduli il nome prende il title dalla richiesta 463 (lotto 0590): una riga sola, con «…» quando non ci sta
         const oggi = [...contenitore.querySelectorAll('.zr-nav-label')].find((n) => n.textContent === 'Oggi');
-        expect(oggi?.hasAttribute('title')).toBe(false);
+        expect(oggi?.getAttribute('title')).toBe('Oggi');
+        expect(oggi?.closest('a, button')?.hasAttribute('title')).toBe(false);
     });
 
     it('T1.3 nel CSS del pacchetto il nome del menu Moduli sta su una riga con «…», e va a capo solo nella barra stretta (richiesta 419)', () => {

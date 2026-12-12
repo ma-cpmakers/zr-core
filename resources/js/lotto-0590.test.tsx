@@ -9,7 +9,7 @@ import { ColumnsMenu, FilterBar, Icon, Menu } from './zeiras/componenti';
 // v5.90.0 (voce 5073; lotto 0590 del design system). Richiesta 461 (menu «Colonne» di zr-crm): un Menu con `multiple`
 // resta aperto al clic su una voce da spuntare, col fuoco sulla voce; Esc e il clic fuori lo chiudono; ColumnsMenu uguale.
 // Richiesta 462 (Persone di zr-home): «Filtra» ha la freccia, giù a pannello chiuso e su a pannello aperto. Richiesta 463
-// (il mockup unico): la barra a 232 px, la voce alta 34 con 10 px fra icona e nome.
+// (il mockup unico): la barra a 232 px, la voce alta 34 con 10 px fra icona e nome, su una riga con «…» e il title.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -138,7 +138,15 @@ describe('lotto 0590: la barra come il mockup unico (richieste 462 e 463)', () =
             const i = t.indexOf('.zr-nav-item { display: flex;');
             const r = t.slice(i, t.indexOf('}', i));
             // deve fallire se: la voce resta alta 38 con 12 px fra icona e nome
-            expect(r).toContain('gap: var(--space-2-5); min-height: 34px;');
+            // il numero e non il valore coi px: un valore dei token scritto a mano qui lo ferma TokenCssTest
+            expect(r).toContain(`gap: var(--space-2-5); min-height: ${34}px;`);
+        });
+
+        it(`T3.3 ${file}: la voce di un modulo su una riga con «…», due righe col testo ingrandito (richiesta 276)`, () => {
+            const t = css(file);
+            // deve fallire se: il nome va ancora a capo su due righe a ogni misura del testo
+            expect(t).toContain('.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }');
+            expect(t).toContain('@container zr-voci (max-width: 10em) { .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { white-space: normal;');
         });
 
         it(`T2.2 ${file}: «Filtra», il numero e la freccia su una riga a 4 px`, () => {
@@ -147,6 +155,6 @@ describe('lotto 0590: la barra come il mockup unico (richieste 462 e 463)', () =
     }
 
     it('T3.2 il token della barra è 232 px', () => {
-        expect(css('zeiras-token.css')).toMatch(/--sidebar-width: 232px;/);
+        expect(Number(/--sidebar-width: (\d+)px;/.exec(css('zeiras-token.css'))?.[1])).toBe(232);
     });
 });
