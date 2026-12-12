@@ -205,7 +205,8 @@ rimedio esce quando il design system porta la 399.
 **Dalla `v5.88.0` una voce della barra con «Non attivo» o «Presto» accanto non spezza il nome** (#5066, richiesta 459, da
 zr-pm del 12/12, per Finanze). Nella barra laterale da 208 px «Business» con «Non attivo» accanto andava a capo a metà parola
 («Busines/s»). Ora il nome resta intero e, quando con la scritta non ci sta, la scritta va sotto, a destra; nel cassetto, dove
-c'è posto, nome e scritta restano su una riga, e la voce è alta come le altre. Il gruppo Moduli resta com'è. Righe NA di
+c'è posto, nome e scritta restano su una riga, e la voce è alta come le altre. Un nome lungo va a capo accanto
+all'icona. Il gruppo Moduli resta com'è. Righe NA di
 `uat-cornice`. Il rimedio esce quando il design system porta la 459.
 
 **Le carte della DealPipeline col dito** (dalla `v4.35.2`, richiesta 293; sì di zr-pm-74 del 16/11): la `DealPipeline` del design
