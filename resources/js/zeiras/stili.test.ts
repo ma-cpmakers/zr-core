@@ -849,6 +849,10 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
     };
     const delGruppo = (selettore: string, nome: (typeof GRUPPI)[number]) => PER_CLASSI[nome].some((classe: string) => new RegExp(`\\.${classe}(?![\\w-])`).test(selettore));
 
+    const fuori = (selettore: string) => selettore.replace(/:(?:is|where|not|has)\((?:[^()]|\([^()]*\))*\)/g, '');
+    const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
+        || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
+
     it('T1.1 zeiras.css pesa con gzip -9 almeno 3.000 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
         expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 3_000);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
@@ -858,12 +862,29 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         const trattenute = new Set(divisi.trattenute.flatMap((testo: string) => testo.split('\n').map((riga) => riga.trim())));
         const restate = zeiras.split('\n').map((riga) => riga.replace(/\/\*.*?\*\//g, '').trim())
             .filter((riga) => /^[^@{}][^{}]*\{[^{}]*\}$/.test(riga))
-            .filter((riga) => GRUPPI.some((nome) => selettori(riga.slice(0, riga.indexOf('{'))).every((selettore) => delGruppo(selettore, nome))));
+            .filter((riga) => GRUPPI.some((nome) => selettori(riga.slice(0, riga.indexOf('{'))).every((selettore) => nomina(selettore, nome))));
         const originali = zeiras.split('\n').map((riga) => riga.trim());
 
         expect(restate.length).toBeGreaterThan(0);
         expect(restate.filter((riga) => ![...trattenute].some((trattenuta) => trattenuta.replace(/\/\*.*?\*\//g, '').trim() === riga)), 'restate senza motivo').toStrictEqual([]);
         expect(originali.length).toBeGreaterThan(0);
+    });
+
+    it('T1.1 ogni regola dei cinque CSS nomina una classe del gruppo fuori da :is, :where, :not e :has (o in un :is dove la nomina ogni alternativa), e le graffe tornano (revisione della PR #303, R1 e R7)', () => {
+        const estranee = [];
+        for (const nome of GRUPPI) {
+            const testo = corpo(divisi.stili[nome]!).replace(/\/\*[\s\S]*?\*\//g, '');
+            expect((testo.match(/\{/g) ?? []).length, nome).toBe((testo.match(/\}/g) ?? []).length);
+            for (const regola of testo.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+                for (const selettore of selettori(regola[1]!.trim())) if (!nomina(selettore, nome)) estranee.push(`${nome}: ${selettore}`);
+            }
+        }
+
+        expect(estranee).toStrictEqual([]);
+        // Le tre che la prima stesura spostava: l'anello del fuoco di Tabs, Switch e Toast, i titoli e le cifre della cornice.
+        expect(zeiras).toContain(':where(.zr-seg-item, .zr-switch, .zr-th-sort,');
+        expect(zeiras).toContain(':root :is(h1, h2, h3, .zr-wordmark,');
+        expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
     });
 
     it('T1.2 i nove moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
@@ -897,6 +918,11 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // La regola che resta trattiene anche quelle del gruppo prima di lei che vincerebbero su di lei.
         expect(dividi(['.zr-a.is-on { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toHaveLength(0);
         expect(dividi(['.zr-a { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toStrictEqual(['.zr-a { color: red; }']);
+        // `:is` nel soggetto vuol dire «una delle due»: basta un'alternativa sullo stesso elemento (revisione della PR #303, R2).
+        expect(dividi(['.zr-a :is(.zr-g, .zr-x) { color: red; }', '.zr-b .zr-x { color: blue; }'], mai).blocchi.A).toHaveLength(0);
+        // Una classe del gruppo dentro `:where` non porta la regola nel gruppo (R1); `white-space` scrive `text-wrap` (R3).
+        expect(dividi([':where(.zr-a, .zr-x):focus-visible { outline: 0; }'], mai).blocchi.A).toHaveLength(0);
+        expect(dividi(['.zr-a { text-wrap: balance; }', '.zr-b { white-space: nowrap; }'], sempre).blocchi.A).toHaveLength(0);
         // Una riga dentro un `@media` su più righe va col suo `@media`, che resta se vi resta altro.
         const media = dividi(['@media (x) {', '  .zr-a { color: red; }', '  .zr-b { margin: 0; }', '}'], mai);
         expect([media.resto, media.blocchi.A]).toStrictEqual([['@media (x) {', '  .zr-b { margin: 0; }', '}'], ['@media (x) {', '  .zr-a { color: red; }', '}']]);
@@ -907,9 +933,10 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
             "h('div', { className: cx('zr-card zr-deal', p.on && 'is-on') }, h(Button, { variant: 'ghost', className: 'zr-col-see' }));",
             "h('button', Object.assign({ type: 'button' }, rest, { className: cx('zr-btn', p.className) }));",
             "h('div', { className: 'zr-stat' });",
+            "ghost.classList.add('zr-card-ghost');",
         ].join('\n'));
 
-        expect([insieme('zr-card', 'zr-deal'), insieme('zr-deal', 'zr-stat'), insieme('zr-col-see', 'zr-btn'), insieme('zr-col-see', 'zr-deal'), insieme('zr-btn', 'zr-stat')])
-            .toStrictEqual([true, false, true, false, false]);
+        expect([insieme('zr-card', 'zr-deal'), insieme('zr-deal', 'zr-stat'), insieme('zr-col-see', 'zr-btn'), insieme('zr-col-see', 'zr-deal'), insieme('zr-btn', 'zr-stat'), insieme('zr-card-ghost', 'zr-deal')])
+            .toStrictEqual([true, false, true, false, false, true]);
     });
 });

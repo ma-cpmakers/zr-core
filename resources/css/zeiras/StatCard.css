@@ -12,5 +12,4 @@
 .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
 .zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
 @media (max-width: 720px) { .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; } .zr-stat-row { order: -1; margin-left: 0; justify-content: flex-start; } .zr-stat-top, .zr-stat-foot, .zr-stat-sub { flex: none; } } /* al telefono (richiesta 454) il numero in alto a sinistra e l'etichetta sotto, uguale in ogni tessera, come gli indicatori di Project; il sottotitolo e la variazione sotto l'etichetta. L'ordine di lettura resta etichetta, poi numero */
-:root :is(.zr-count, .zr-bell-count, .zr-folder-count, .zr-page-count, .zr-seg-count, .zr-toggle-count, .zr-stat-value) { font-variant-numeric: tabular-nums; }
 }

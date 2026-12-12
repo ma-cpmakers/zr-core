@@ -267,6 +267,16 @@ function aLivelloZero(testo, separa) {
     return parti.map((parte) => parte.trim()).filter((parte) => parte !== '');
 }
 
+/**
+ * Il selettore senza `:is`, `:where`, `:not` e `:has`: una classe del gruppo lì dentro non lega la regola al gruppo
+ * (`:where(.zr-seg-item, .zr-th-sort):focus-visible` è anche dei Tabs; revisione della PR #303, R1).
+ */
+export const fuoriDalleScelte = (selettore) => selettore.replace(/:(?:is|where|not|has|matches)\((?:[^()]|\([^()]*\))*\)/g, '');
+
+/** Se un selettore nomina una classe del gruppo fuori dalle scelte, o in un `:is` dove ogni alternativa ne nomina una. */
+const nominaIlGruppo = (selettore, classi) => classi.some((classe) => classe.test(fuoriDalleScelte(selettore)))
+    || [...selettore.matchAll(/:(?:is|matches)\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => aLivelloZero(scelta[1], /,/).every((alternativa) => nominaIlGruppo(alternativa, classi)));
+
 /** Le regole di un testo CSS: `{ selettori, proprieta }`, anche dentro `@media`, `@supports` e `@container`; `null` se ha altro. */
 function regoleDel(testo) {
     const regole = [];
@@ -332,22 +342,39 @@ function specificita(selettore) {
     return somma;
 }
 
-/** L'elemento a cui un selettore dà lo stile: il nome del tipo (o `''`) e lo pseudo-elemento (o `''`). */
-function soggetto(selettore) {
+/**
+ * Gli elementi a cui un selettore dà lo stile: per ognuno le classi `zr-`, il nome del tipo (o `''`) e lo pseudo-elemento (o `''`).
+ * Un `:is` o un `:where` nell'ultimo composto vuol dire «uno di questi»: un elemento per alternativa (revisione della PR #303, R2).
+ */
+function soggetti(selettore) {
     const composti = aLivelloZero(selettore.replace(/\s*([>+~])\s*/g, ' '), /\s/);
     const ultimo = composti[composti.length - 1] ?? '';
+    const scelta = /:(?:is|where|matches)\(((?:[^()]|\([^()]*\))*)\)/.exec(ultimo);
+    if (scelta !== null) {
+        const resto = ultimo.slice(0, scelta.index) + ultimo.slice(scelta.index + scelta[0].length);
 
-    return {
+        return aLivelloZero(scelta[1], /,/).flatMap((alternativa) => {
+            const suoi = aLivelloZero(alternativa.replace(/\s*([>+~])\s*/g, ' '), /\s/);
+            const suo = suoi[suoi.length - 1] ?? '';
+            const tipo = /^[a-z][a-z0-9-]*|^\*/i.exec(suo)?.[0] ?? '';
+
+            return soggetti(`${tipo}${resto.replace(/^[a-z][a-z0-9-]*|^\*/i, '')}${suo.slice(tipo.length)}`);
+        });
+    }
+
+    return [{
         classi: [...ultimo.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, '').matchAll(/\.(zr-[\w-]+)/g)].map((trovata) => trovata[1]),
         tipo: /^[a-z][a-z0-9-]*/i.exec(ultimo)?.[0].toLowerCase() ?? '',
         pseudo: /::?(before|after|placeholder|marker|selection|backdrop|first-line|first-letter|-webkit-[a-z-]+|-moz-[a-z-]+)/i.exec(ultimo)?.[1].toLowerCase() ?? '',
-    };
+    }];
 }
 
 /** La proprietà ridotta al nome senza lato né verso (`border-top-color` → `border-color`, `left` → `inset`). */
-const radice = (proprieta) => (/^(top|right|bottom|left)$/.test(proprieta) ? 'inset' : proprieta.replace(/-(inline|block)(-(start|end))?|-(top|right|bottom|left)/g, ''));
+const radice = (proprieta) => (/^(top|right|bottom|left)$/.test(proprieta) ? 'inset'
+    : proprieta.replace(/-(start|end)-(start|end)-radius$/, '-radius').replace(/-(inline|block)(-(start|end))?|-(top|right|bottom|left)/g, ''));
 const GRUPPI_DI_PROPRIETA = [['gap', 'row-gap', 'column-gap', 'grid-gap', 'grid-row-gap', 'grid-column-gap'], ['flex-flow', 'flex-direction', 'flex-wrap'],
-    ['place-items', 'align-items', 'justify-items'], ['place-content', 'align-content', 'justify-content'], ['place-self', 'align-self', 'justify-self']];
+    ['place-items', 'align-items', 'justify-items'], ['place-content', 'align-content', 'justify-content'], ['place-self', 'align-self', 'justify-self'],
+    ['white-space', 'white-space-collapse', 'text-wrap', 'text-wrap-mode', 'text-wrap-style'], ['container', 'container-type', 'container-name'], ['line-clamp', '-webkit-line-clamp']];
 // Le abbreviazioni e ciò che scrivono: `flex` non tocca `flex-direction`, `outline` non tocca `outline-offset`, `border` non tocca
 // `border-radius`, `overflow` non tocca `overflow-wrap`.
 const ABBREVIAZIONI = {
@@ -360,7 +387,7 @@ const ABBREVIAZIONI = {
     'grid-column': ['grid-column-start', 'grid-column-end'],
     'text-decoration': ['text-decoration-line', 'text-decoration-color', 'text-decoration-style', 'text-decoration-thickness'],
 };
-const PER_PREFISSO = ['font', 'background', 'transition', 'animation', 'list-style', 'grid-template', 'mask', 'columns'];
+const PER_PREFISSO = ['font', 'background', 'transition', 'animation', 'list-style', 'grid-template', 'mask', 'columns', 'border-image'];
 const copre = (breve, lunga) => (ABBREVIAZIONI[breve] ?? []).includes(lunga) || (PER_PREFISSO.includes(breve) && lunga.startsWith(`${breve}-`))
     || (breve === 'font' && lunga === 'line-height') || (breve === 'grid' && /^grid-(template|auto)-/.test(lunga));
 
@@ -383,12 +410,15 @@ function toccanoLoStesso(una, altra) {
 export function classiInsieme(js) {
     const insieme = new Map();
     const conTutte = new Set();
+    const ovunque = new Set();
     const aperteATutte = new Set();
     const prefissi = [];
     const aggiungi = (una, altra) => {
         if (!insieme.has(una)) insieme.set(una, new Set());
         insieme.get(una).add(altra);
     };
+    // Le classi messe dal codice (`ghost.classList.add('zr-card-ghost')`) possono stare con tutte (revisione della PR #303, R5).
+    for (const trovata of js.matchAll(/\.classList\.(?:add|toggle|replace)\(([^)]*)\)/g)) (trovata[1].match(/zr-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).forEach((classe) => ovunque.add(classe));
     for (const trovata of js.matchAll(/\bclassName:\s*/g)) {
         // L'espressione, fino alla virgola o alla graffa che la chiudono.
         let fine = trovata.index + trovata[0].length;
@@ -426,7 +456,7 @@ export function classiInsieme(js) {
 
     const data = (una, altra) => conTutte.has(una) && (aperteATutte.has(altra) || conTutte.has(altra));
 
-    return (una, altra) => una === altra || data(una, altra) || data(altra, una) || insieme.get(una)?.has(altra) === true
+    return (una, altra) => una === altra || ovunque.has(una) || ovunque.has(altra) || data(una, altra) || data(altra, una) || insieme.get(una)?.has(altra) === true
         || prefissi.some(([prefisso, classi]) => (altra.startsWith(prefisso) && classi.includes(una)) || (una.startsWith(prefisso) && classi.includes(altra)));
 }
 
@@ -437,10 +467,8 @@ function siContendono(una, altra, insieme) {
     return una.selettori.some((selettore) => altra.selettori.some((suo) => {
         const [a, b] = [specificita(selettore), specificita(suo)];
         if (a.some((valore, posto) => valore !== b[posto])) return false;
-        const [x, y] = [soggetto(selettore), soggetto(suo)];
-
-        return x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
-            && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua)));
+        return soggetti(selettore).some((x) => soggetti(suo).some((y) => x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
+            && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua)))));
     }));
 }
 
@@ -474,9 +502,13 @@ export function dividiPerClassi(resto, altri, insieme, perClassi = PER_CLASSI) {
         const testo = una.righe.map((indice) => resto[indice]).join('\n');
         una.regole = una.apre === null ? regoleDel(testo) : regoleDel(`${resto[una.apre]}\n${testo}\n}`);
         una.gruppo = una.regole === null ? undefined
-            : gruppi.find((nome) => una.regole.every((regola) => regola.selettori.every((selettore) => delGruppo[nome].some((classe) => classe.test(selettore)))));
+            : gruppi.find((nome) => una.regole.every((regola) => regola.selettori.every((selettore) => nominaIlGruppo(selettore, delGruppo[nome]))));
     }
-    const altrove = regoleDel(altri.join('\n').replace(/^\s*@(import|keyframes|font-face)[^\n]*$/gm, '')) ?? [];
+    const degliAltri = altri.join('\n').replace(/^\s*@(import|keyframes|font-face)[^\n]*$/gm, '');
+    const altrove = senzaCommenti(degliAltri).includes('{') ? regoleDel(degliAltri) : [];
+    vuole(altrove !== null, 'nei CSS a parte c\'è una regola che lo script non sa leggere (un `@keyframes` o un `@layer` su più righe): non può dire se un CSS diviso per classi le scavalca');
+    vuole(unita.every((una) => una.regole !== null || !/\{[^{}]*:[^{}]*\}/.test(senzaCommenti(una.righe.map((indice) => resto[indice]).join('\n'))) || /^\s*@(keyframes|font-face|import)/.test(resto[una.righe[0]])),
+        'in zeiras.css c\'è una regola che lo script non sa leggere: non può dire se una regola spostata la scavalca');
     // Al punto fisso: una regola che resta può trattenere quelle prima di lei.
     const trattenute = [];
     for (let cambiato = true; cambiato;) {
