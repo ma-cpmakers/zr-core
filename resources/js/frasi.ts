@@ -9,8 +9,10 @@ export { destinazioneDellaNotifica, risorsaDellaNotifica } from './campanella';
 // Dalla `v3.0.0` è anche l'ingresso di `destinazioneDellaNotifica`, che i due ingressi non esportano più.
 //
 // Voce #4833 (zr-pm-70, 06/12): fino alla `v5.54.0` qui c'erano le frasi di tutte e tre le lingue, nel JS della pagina. Adesso ogni
-// lingua è un pezzo a sé (`import()`), e prima che il modulo finisca (un `await` in cima) arriva quella della pagina, `<html lang>`:
-// chi importa queste funzioni le trova già pronte, e al primo disegno i titoli sono scritti, senza aspettare niente. Le altre
+// lingua è un pezzo a sé (`import()`), e quella della pagina, `<html lang>`, si chiede appena il modulo si carica.
+// Voce #5063 (Decisione 38786 di zr-pm-ac, 12/12): fino alla `v5.90.0` la si aspettava con un `await` in cima al modulo, che
+// costringeva il bundler a spezzare l'ingresso dell'app in più pezzi con inizializzazioni asincrone. Adesso è una promessa,
+// `frasiDellaPagina`, che la pagina aspetta prima del primo disegno: allora i titoli sono scritti, senza sfarfallio. Le altre
 // lingue arrivano solo se la pagina ne chiede una (`caricaFrasiDellaLingua`); finché non arriva, i titoli restano nella lingua
 // della pagina. Le frasi che la cornice ha già (la campanella aperta in quella lingua, o `frasiInMemoria` nei casi di vitest) si
 // prendono da lei. Un pezzo che non arriva lascia i titoli di ripiego della cornice: il codice del tipo non si mostra mai.
@@ -19,18 +21,25 @@ const pezzi = import.meta.glob<FrasiDelleNotifiche>('../lingue/notifiche/*.json'
 const { pronte, carica } = frasiARichiesta(pezzi, pezzi['../lingue/notifiche/en.json'] as () => Promise<FrasiDelleNotifiche>);
 const NESSUNA: Readonly<FrasiDelleNotifiche> = Object.freeze({});
 const linguaDellaPagina = typeof document === 'undefined' ? '' : document.documentElement.lang;
-// Un pezzo che non risponde non ferma la pagina: dopo `ATTESA_DELLA_LINGUA` il modulo finisce lo stesso, coi titoli di ripiego, e
-// le frasi arrivano quando arrivano (R2 della revisione della `v5.55.0`). Come per i file della campanella, 10 secondi.
+// Un pezzo che non risponde non ferma la pagina: dopo `ATTESA_DELLA_LINGUA` la promessa si compie lo stesso, coi titoli di
+// ripiego, e le frasi arrivano quando arrivano (R2 della revisione della `v5.55.0`). Come per i file della campanella, 10 secondi.
 const ATTESA_DELLA_LINGUA = 10_000;
-let attesa: ReturnType<typeof setTimeout> | undefined;
 
-await Promise.race([
-    carica(linguaDellaPagina),
-    new Promise<void>((finita) => {
-        attesa = setTimeout(finita, ATTESA_DELLA_LINGUA);
-    }),
-]).catch(() => undefined);
-clearTimeout(attesa);
+/**
+ * Si compie quando le frasi della lingua della pagina (`<html lang>`) sono arrivate: la pagina la aspetta prima del primo disegno
+ * (per esempio nel `setup` di `createInertiaApp`), e allora `titoloDellaNotifica` e `rigaDellaNotifica` danno i titoli di quella
+ * lingua. Non si rompe mai: se il pezzo non arriva, o non risponde entro 10 secondi, si compie lo stesso e i titoli restano quelli
+ * di ripiego. Per un'altra lingua, o sul server, dove `<html lang>` non c'è, si aspetta `caricaFrasiDellaLingua`.
+ */
+export const frasiDellaPagina: Promise<void> = new Promise<void>((finita) => {
+    const attesa = setTimeout(finita, ATTESA_DELLA_LINGUA);
+    carica(linguaDellaPagina)
+        .catch(() => undefined)
+        .then(() => {
+            clearTimeout(attesa);
+            finita();
+        });
+});
 
 /**
  * Un esito com'è nella parte server della cornice (`NotificheDellaCornice`): un testo di lettere minuscole e `_`, da 1 a 40; ogni

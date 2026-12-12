@@ -910,6 +910,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.88.0` | la voce #5066 (da zr-pm 12/12, Finanze a 390 px e nella barra da 208 px): una voce della barra con «Non attivo» o «Presto» accanto non spezza il nome a metà parola, la scritta va sotto quando non ci sta (rimedio R18 di `rimedi.css`, richiesta 459, righe NA di `uat-cornice`). E la voce #5071 (da zr-pm 12/12, zr-bookings): la pagina d'errore minima senza stile in linea, il CSS da `GET /zr-core/errore-stile` e la CSP di tutti, senza hash. Un modulo non ha niente da fare. |
 | `v5.89.0` | dal design system `ds-1797079910-c21e` (lotto 0589, voce #5072; richiesta 460 di zr-project, sì di zr-pm-ac 12/12): ripiegato nel menu, il segmentato di `Tabs` non ha più la fascia incassata né l'ombra della scheda scelta, e il pulsante ha il solo filo `--line-strong` sul fondo rialzato, alto come una voce (32 px, 44 al tocco), anche senza una scheda scelta; il sottolineato e la fila che entra restano come prima. Nessuna prop cambia. **zr-project** può togliere la sua deroga `.sc-selettori-piatti .zr-seg-menubox` (fondo, margine e ombra) e tenere solo la colonna a 8 px; per gli altri niente. Il JS d'ingresso della sola cornice non cambia. |
 | `v5.90.0` | dal design system `ds-1797087513-391d` (lotto 0590, voce #5073; richieste 461 di zr-crm, 462 di zr-home e 463, sì di zr-pm-ac 12/12): un `Menu` con `multiple` resta aperto al clic su una voce da spuntare, col fuoco sulla voce, e si chiude con Esc, col clic fuori o col Tab (le voci senza `checked` lo chiudono come prima; `ColumnsMenu` già così); nella `FilterBar` «Filtra» ha dopo il numero una freccia, giù a pannello chiuso e su a pannello aperto; la barra laterale è larga 232 px come il mockup unico (token `sidebar-width`, prima 208), con le voci alte 34 (44 al tocco) e 10 px fra icona e nome, e ogni voce di un modulo sta su una riga come nel mockup: un nome che non ci sta finisce con «…» ed è intero nel `title` (col testo ingrandito va a capo su due righe, come prima); il filo a destra della barra è un'ombra interna. Nessuna prop cambia. **Tutti i moduli**: il contenuto sopra i 1024 px è 24 px più stretto; chi ha soglie di larghezza o scatti a 1280 li riallinea; **zr-crm** può togliere ciò che riapre il menu «Colonne» dopo ogni scelta. Il JS d'ingresso della sola cornice resta sotto il suo tetto. |
+| `v5.91.0` | `…/resources/js/frasi` senza `await` in cima al modulo (#5063, Decisione 38786 di zr-pm-ac 12/12): le frasi della lingua di `<html lang>` sono la promessa `frasiDellaPagina`, che la pagina aspetta prima del primo disegno (con Inertia la pagina la riesporta e il `resolve` la aspetta, esempio nel paragrafo delle frasi delle notifiche); il primo carico di un'app con una pagina che usa `frasi` scende di circa 1 KB con gzip. Chi importa `frasi`: aspetta `frasiDellaPagina` prima di disegnare, se no i titoli restano quelli di ripiego finché la pagina non si ridisegna |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -2495,9 +2496,30 @@ apre da sé le sue risorse (una board, senza ricaricare la pagina) lo intercetta
 Le frasi delle notifiche di `…/resources/js/frasi` (dalla `v5.55.0`, #4833): fino alla `v5.54.0` l'ingresso portava le frasi
 delle tre lingue nel JS della pagina, 10.932 byte con gzip; dalla `v5.55.0` pesa 6.691 byte (il tetto in `peso.test.ts` è la
 misura più 20), e ogni lingua è un pezzo a richiesta di circa 2,4 KB: col pezzo della lingua, il primo disegno pesa circa 1,8 KB
-meno di prima. Il pezzo della lingua della pagina, `<html lang>`, arriva prima che il modulo finisca (un `await` in cima al
-modulo, che la build di Vite accetta con la sua destinazione predefinita; se non arriva in 10 secondi il modulo finisce lo
-stesso, coi titoli di ripiego): le funzioni sono pronte al primo disegno, coi titoli scritti. Una lingua che non è quella di
+meno di prima. Il pezzo della lingua della pagina, `<html lang>`, si chiede appena il modulo si carica, e dalla `v5.91.0`
+(#5063, Decisione 38786 di zr-pm-ac) la pagina lo aspetta da sé, prima del primo disegno: `frasiDellaPagina` è la promessa che
+si compie quando le frasi sono arrivate. Fino alla `v5.90.0` le aspettava il modulo, con un `await` in cima, che costringeva la
+build a spezzare l'ingresso dell'app in più pezzi con inizializzazioni asincrone: senza, il primo carico di un'app con una
+pagina a richiesta che usa `frasi` pesa circa 1 KB meno con gzip (React fuori, le due build in `peso.test.ts`, che ne
+chiede almeno 800 byte). La promessa non si rompe mai: se il pezzo non arriva, o non risponde in 10 secondi, si compie lo stesso
+e i titoli restano quelli di ripiego, mai il codice del tipo. Una pagina che disegna i titoli senza aspettarla mostra al primo
+disegno quelli di ripiego, e non si ridisegna da sé quando le frasi arrivano. Con Inertia la pagina che usa `frasi` la
+riesporta, e il `resolve` la aspetta dopo aver caricato la pagina; il JS d'ingresso dell'app non importa `frasi` (lo porterebbe
+in ogni pagina, circa 6,7 KB con gzip):
+  ```tsx
+  // resources/js/pages/notifiche.tsx, una pagina a richiesta
+  export { frasiDellaPagina as pronta } from '../../../vendor/zeiras/zr-core/resources/js/frasi';
+
+  // resources/js/app.tsx, l'ingresso, senza import di frasi
+  createInertiaApp({
+      resolve: async (nome) => {
+          const pagina = await pagine[`./pages/${nome}.tsx`]();
+          await pagina.pronta;
+          return pagina;
+      },
+  });
+  ```
+Una lingua che non è quella di
 `<html lang>`, o il rendering sul server, dove `<html lang>` non c'è, vuole prima `await caricaFrasiDellaLingua(lingua)`:
 senza, i titoli sono nella lingua di `<html lang>` (sul server, in inglese) finché la pagina non si ridisegna. Una pagina che cambia lingua senza ricaricarsi chiama
 `caricaFrasiDellaLingua(lingua)`, che si compie quando i titoli di quella lingua sono pronti (anche se non arrivano: allora restano
