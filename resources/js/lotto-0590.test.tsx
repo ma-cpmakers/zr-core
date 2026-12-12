@@ -1,0 +1,152 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ColumnsMenu, FilterBar, Icon, Menu } from './zeiras/componenti';
+
+// v5.90.0 (voce 5073; lotto 0590 del design system). Richiesta 461 (menu «Colonne» di zr-crm): un Menu con `multiple`
+// resta aperto al clic su una voce da spuntare, col fuoco sulla voce; Esc e il clic fuori lo chiudono; ColumnsMenu uguale.
+// Richiesta 462 (Persone di zr-home): «Filtra» ha la freccia, giù a pannello chiuso e su a pannello aperto. Richiesta 463
+// (il mockup unico): la barra a 232 px, la voce alta 34 con 10 px fra icona e nome.
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let radice: Root;
+let contenitore: HTMLElement;
+
+beforeEach(() => {
+    contenitore = document.body.appendChild(document.createElement('div'));
+    radice = createRoot(contenitore);
+});
+
+afterEach(() => {
+    act(() => radice.unmount());
+    contenitore.remove();
+});
+
+const voce = (nome: string) =>
+    [...contenitore.querySelectorAll<HTMLElement>('[role^="menuitem"]')].find((e) => e.textContent === nome)!;
+const freccia = (nome: 'chevronDown' | 'chevronUp') => renderToStaticMarkup(<Icon name={nome} size={14} />).match(/ d="([^"]+)"/)![1];
+
+describe('lotto 0590: il menu a scelte multiple resta aperto (richiesta 461)', () => {
+    const menu = (multiple: boolean, onClose = vi.fn(), azienda = vi.fn(), ripristina = vi.fn()) => (
+        <Menu
+            anchor={null}
+            inline
+            multiple={multiple}
+            label="Colonne"
+            onClose={onClose}
+            items={[
+                { label: 'Nome', checked: true },
+                { label: 'Azienda', checked: false, onClick: azienda },
+                { label: 'Ripristina', onClick: ripristina },
+            ]}
+        />
+    );
+
+    it('T1.1 con multiple il clic su una voce da spuntare la spunta e il menu resta aperto, col fuoco sulla voce', () => {
+        const chiudi = vi.fn();
+        const spunta = vi.fn();
+        act(() => radice.render(menu(true, chiudi, spunta)));
+        act(() => voce('Azienda').focus());
+        act(() => voce('Azienda').click());
+        // deve fallire se: il clic chiude il menu o rende il fuoco al pulsante, come una scelta singola
+        expect(spunta).toHaveBeenCalledTimes(1);
+        expect(chiudi).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(voce('Azienda'));
+    });
+
+    it('T1.2 con multiple una voce senza checked («Ripristina») chiude come sempre', () => {
+        const chiudi = vi.fn();
+        const ripristina = vi.fn();
+        act(() => radice.render(menu(true, chiudi, vi.fn(), ripristina)));
+        act(() => voce('Ripristina').click());
+        expect(ripristina).toHaveBeenCalledTimes(1);
+        expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
+    it('T1.3 senza multiple la scelta di una voce chiude il menu', () => {
+        const chiudi = vi.fn();
+        act(() => radice.render(menu(false, chiudi)));
+        act(() => voce('Azienda').click());
+        expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
+    it('T1.4 con multiple Esc chiude il menu', () => {
+        const chiudi = vi.fn();
+        act(() => radice.render(menu(true, chiudi)));
+        act(() => voce('Azienda').click());
+        act(() => {
+            voce('Azienda').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        });
+        expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
+    it('T1.5 ColumnsMenu: spuntare una colonna lascia aperto il pannello', () => {
+        const cambia = vi.fn();
+        act(() =>
+            radice.render(
+                <ColumnsMenu
+                    columns={[
+                        { key: 'nome', label: 'Nome' },
+                        { key: 'azienda', label: 'Azienda' },
+                    ]}
+                    visibleColumns={['nome']}
+                    onChange={cambia}
+                />,
+            ),
+        );
+        const colonne = contenitore.querySelector<HTMLButtonElement>('.zr-colmenu-toggle')!;
+        act(() => colonne.click());
+        const casella = contenitore.querySelector<HTMLElement>('[data-col="azienda"] input')!;
+        act(() => casella.click());
+        expect(cambia).toHaveBeenCalledWith(['nome', 'azienda']);
+        expect(colonne.getAttribute('aria-expanded')).toBe('true');
+    });
+});
+
+describe('lotto 0590: la freccia di «Filtra» (richiesta 462)', () => {
+    it('T2.1 giù a pannello chiuso, su a pannello aperto, dopo il numero dei filtri; il nome non cambia', () => {
+        act(() =>
+            radice.render(
+                <FilterBar activeFilters={[{ id: 1, label: 'Stato: attivi', onRemove: vi.fn() }]}>
+                    <input aria-label="Attivi" type="checkbox" />
+                </FilterBar>,
+            ),
+        );
+        const filtra = contenitore.querySelector<HTMLButtonElement>('.zr-filter-toggle')!;
+        const ultima = () => filtra.querySelector(':scope > span > svg:last-child path')!.getAttribute('d');
+        const nome = filtra.getAttribute('aria-label');
+        // deve fallire se: la freccia manca, o non cambia verso con il pannello
+        expect(filtra.querySelector(':scope > span > .zr-filter-count + svg')).not.toBeNull();
+        expect(ultima()).toBe(freccia('chevronDown'));
+        act(() => filtra.click());
+        expect(filtra.getAttribute('aria-expanded')).toBe('true');
+        expect(ultima()).toBe(freccia('chevronUp'));
+        expect(filtra.getAttribute('aria-label')).toBe(nome);
+    });
+});
+
+const css = (file: string) => readFileSync(resolve(__dirname, '../css', file), 'utf8');
+
+describe('lotto 0590: la barra come il mockup unico (richieste 462 e 463)', () => {
+    for (const file of ['zeiras.css', 'bundle.css']) {
+        it(`T3.1 ${file}: la voce della barra alta 34 con 10 px fra icona e nome`, () => {
+            const t = css(file);
+            const i = t.indexOf('.zr-nav-item { display: flex;');
+            const r = t.slice(i, t.indexOf('}', i));
+            // deve fallire se: la voce resta alta 38 con 12 px fra icona e nome
+            expect(r).toContain('gap: var(--space-2-5); min-height: 34px;');
+        });
+
+        it(`T2.2 ${file}: «Filtra», il numero e la freccia su una riga a 4 px`, () => {
+            expect(css(file)).toContain('.zr-filter-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); }');
+        });
+    }
+
+    it('T3.2 il token della barra è 232 px', () => {
+        expect(css('zeiras-token.css')).toMatch(/--sidebar-width: 232px;/);
+    });
+});

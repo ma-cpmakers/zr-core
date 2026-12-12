@@ -96,7 +96,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-nav { display: flex; flex-direction: column; gap: var(--space-5); flex: 1; }
 .zr-nav-group { display: flex; flex-direction: column; gap: 2px; }
 .zr-nav-title { padding: 0 var(--space-3) var(--space-1); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
-.zr-nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: 38px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--ink-muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+.zr-nav-item { display: flex; align-items: center; gap: var(--space-2-5); min-height: 34px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--ink-muted); text-decoration: none; font-size: 14px; font-weight: 500; }
 .zr-nav-item:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-nav-item.is-active { background: var(--pine-soft); color: var(--pine); font-weight: 600; }
 @media (forced-colors: active) { .zr-nav-item.is-active:not(:focus-visible), .zr-seg-item.is-active:not(:focus-visible), .zr-toggle.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } } /* coi colori forzati sfondo e ombra della voce attiva del menu, del segmento scelto e della scelta del ToggleGroup si azzerano: un contorno, come .zr-radio-card e .zr-color; col fuoco sopra vale l'anello del fuoco (richiesta 288) */
@@ -948,6 +948,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 /* ColumnsMenu, «Colonne» (richiesta 421): il pannello sotto il pulsante, allineato a destra; lo script lo sposta quanto serve per stare nella finestra */
 .zr-colmenu { position: relative; display: inline-flex; }
 .zr-colmenu-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.zr-filter-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); } .zr-filter-toggle > span > .zr-filter-count { margin-left: 0; } /* «Filtra», il numero dei filtri e la freccia su una riga, a 4 px (richiesta 462) */
 .zr-colmenu-pop { position: absolute; z-index: var(--z-dropdown); top: 100%; right: 0; margin: var(--space-1) 0; box-sizing: border-box; width: max-content; min-width: min(16rem, calc(100vw - 2 * var(--space-2))); max-width: calc(100vw - 2 * var(--space-2)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); }
 .zr-colmenu-pop[hidden] { display: none; }
 .zr-colmenu-list { list-style: none; margin: 0; padding: 0; }
@@ -1551,11 +1552,11 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-notif-item .zr-avatar { width: 32px; height: 32px; flex: none; font-size: 12px; }
 
 
-/* ---------- AppShell: una riga per modulo nel menu Moduli (lotto 0557, richiesta 419; barra a 208 px dal lotto 0556, richiesta 415) ----------
+/* ---------- AppShell: una riga per modulo nel menu Moduli (lotto 0557, richiesta 419; barra a 232 px dal lotto 0590, richiesta 463; prima 208 dal lotto 0556) ----------
    Menu Moduli esteso e lista del modulo aperto: ogni voce sta su una riga, in ogni lingua. Il nome che non ci sta finisce con «…»;
    il nome intero è nel title del nome e resta il suo nome per il lettore di schermo. «Presto», «Non attivo», il numero, la ✓ e il
    segno Plus restano interi sulla riga del nome, a destra. Il pulsante del modulo aperto: il nome va a capo, mai «…» (5 ott 2026).
-   Nella barra in alto sotto 1024 px il nome resta su una riga. sidebar-width 208px; pulsante con gap 8px e nome a 14px.
+   Nella barra in alto sotto 1024 px il nome resta su una riga. sidebar-width 232px; pulsante con gap 8px e nome a 14px.
    Larghezza minima supportata: 360px. */
 .zr-product-name { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
 .zr-nav-group.is-products .zr-nav-label,
