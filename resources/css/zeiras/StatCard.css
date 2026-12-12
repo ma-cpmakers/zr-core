@@ -1,0 +1,15 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di StatCard di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+.zr-stat-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
+.zr-stat-icon { color: var(--ink-muted); }
+.zr-stat-value { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.zr-delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
+.zr-delta.is-good { background: var(--success-soft); color: var(--success); }
+.zr-delta.is-bad { background: var(--danger-soft); color: var(--danger); }
+.zr-delta.is-flat { background: var(--surface-sunken); color: var(--ink-muted); }
+.zr-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
+.zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
+.zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
+@media (max-width: 720px) { .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; } .zr-stat-row { order: -1; margin-left: 0; justify-content: flex-start; } .zr-stat-top, .zr-stat-foot, .zr-stat-sub { flex: none; } } /* al telefono (richiesta 454) il numero in alto a sinistra e l'etichetta sotto, uguale in ogni tessera, come gli indicatori di Project; il sottotitolo e la variazione sotto l'etichetta. L'ordine di lettura resta etichetta, poi numero */
+}

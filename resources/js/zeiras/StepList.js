@@ -3,6 +3,7 @@
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
+import '../../css/zeiras/StepList.css';
 
   function StepList(p) {
     var steps = p.steps || [

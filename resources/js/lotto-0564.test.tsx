@@ -5,6 +5,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RadioGroup } from './zeiras/componenti';
 
+// Voce #5064 (v5.92.0): con zeiras.css gli stili di RadioGroup arrivano dal suo CSS a parte, che il modulo importa accanto.
+const conIlSuo = (file: string, testo: string) => (file.endsWith('/css/zeiras.css') ? `${testo}\n${readFileSync(resolve(__dirname, '../css/zeiras/RadioGroup.css'), 'utf8')}` : testo);
+
 // v5.58.0 (lotto 0564 del design system, tag ds-1796603907-e144). Richiesta 428 (voce 4841, sì di zr-pm-70 07/12): nella card
 // del RadioGroup il pallino della forma di base a sinistra del titolo, con la prop `indicator`; senza, la card resta com'è.
 
@@ -65,7 +68,7 @@ describe('lotto 0564 · RadioGroup card con indicator (richiesta 428)', () => {
     });
 
     it('T1.2 il CSS del pallino nella card: scelto pine, colori forzati Highlight', () => {
-        const css = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
+        const css = conIlSuo('../css/zeiras.css', readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8'));
         expect(css).toContain('.zr-radio-card input:checked + .zr-radio-dot { border-color: var(--pine); }');
         expect(css).toContain('.zr-radio-card input:checked + .zr-radio-dot::after { transform: scale(1); }');
         expect(css).toMatch(/forced-colors: active\) \{ \.zr-radio-card input:checked \+ \.zr-radio-dot \{ border-color: Highlight; \}/);

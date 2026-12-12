@@ -16,6 +16,7 @@ import { besideCard, colCards, roveCards } from './interni/colCards';
 import { useEffect } from './interni/useEffect';
 import { InlineEdit } from './InlineEdit';
 import { Menu } from './Menu';
+import '../../css/zeiras/KanbanBoard.css';
 
   function KanbanColumn(p) {
     var count = p.count != null ? p.count : React.Children.count(p.children);

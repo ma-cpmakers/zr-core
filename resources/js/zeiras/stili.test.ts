@@ -2,7 +2,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { bundleIntero, coiCssDelPacchetto, coiFontDelPacchetto, dividiIlCss, leggi, moduli, ORDINE_DEGLI_STRATI, STILI_A_PARTE } from '../../../scripts/componenti-genera.mjs';
+import { gzipSync } from 'node:zlib';
+import { bundleIntero, classiInsieme, coiCssDelPacchetto, coiFontDelPacchetto, dividiIlCss, dividiPerClassi, leggi, moduli, ORDINE_DEGLI_STRATI, PER_CLASSI, STILI_A_PARTE } from '../../../scripts/componenti-genera.mjs';
 
 // Sprint 75 · T1 (voce 2570). Dalla `v3.3.0` `npm run componenti` divide anche resources/zeiras/bundle.css (copia derivata del
 // design system, che resta com'è): resources/css/zeiras.css è il bundle senza gli stili dei componenti di `STILI_A_PARTE`, e
@@ -31,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -43,7 +44,10 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         const divisi = dividiIlCss(bundleCss);
         const delCss = corpo(divisi.zeiras);
 
-        expect([...piene(delCss), ...NOMI.flatMap((nome) => piene(corpo(divisi.stili[nome])))].sort()).toStrictEqual(piene(coiCssDelPacchetto(bundleCss)).sort());
+        // Voce #5064: una riga dentro un `@media` su più righe che va in un CSS a parte ci va col suo `@media`, che resta anche in
+        // zeiras.css se vi restano altre righe: quelle due righe (l'apertura e la graffa) possono esserci due volte.
+        const involucro = (riga: string) => /^@(media|supports|container)\b[^{]*\{\s*(\/\*.*\*\/)?\s*$/.test(riga) || riga === '}';
+        expect([...piene(delCss), ...NOMI.flatMap((nome) => piene(corpo(divisi.stili[nome])))].filter((riga) => !involucro(riga)).sort()).toStrictEqual(piene(coiCssDelPacchetto(bundleCss)).filter((riga) => !involucro(riga)).sort());
         expect(delCss).not.toMatch(/\.zr-(mention|address)/);
         // Dalla `v5.6.0` (voce 4088): degli assistenti nel CSS del primo carico c'è solo la zona del fumetto, che è dell'AppShell.
         expect(delCss).not.toMatch(/\.zr-(asst|bot|amsg|ases)\b/);
@@ -51,6 +55,11 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(piene(corpo(divisi.stili.MentionField!)).every((riga) => /^\/\* MentionField[: ]|zr-mention/.test(riga))).toBe(true);
         expect(piene(corpo(divisi.stili.AddressField!)).every((riga) => /^\/\* AddressField[: ]|zr-address/.test(riga))).toBe(true);
         expect(divisi.proprie).toStrictEqual({
+            DataTable: expect.arrayContaining(['zr-td-first', 'zr-pager']),
+            KanbanBoard: expect.arrayContaining(['zr-board', 'zr-deal']),
+            StatCard: expect.arrayContaining(['zr-stat']),
+            StepList: expect.arrayContaining(['zr-steps']),
+            RadioGroup: expect.arrayContaining(['zr-radio-card']),
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
@@ -114,7 +123,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dalla `v5.34.0` (voce #4562) gli otto componenti a parte e CardColorPicker (le classi di ColorPicker); DateField sta in
         // `interni/DATE_FIELD_TEXTS.js`, che importa anche gli stili del Calendar che apre. La FilterBar no: le sue regole stavano
         // sotto il commento di ReorderList, e restano in zeiras.css.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'Disclosure.js', 'InlineEdit.js', 'MentionField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'ShareDialog.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -813,5 +822,121 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 
         expect([azioni > -1, alTocco > azioni]).toStrictEqual([true, true]);
         expect(corpo(divisi.stili.AppointmentItem!)).not.toContain('.zr-appt-actions {');
+    });
+});
+
+// Voce #5064 (v5.92.0, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna, di StatCard, StepList e RadioGroup escono
+// da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
+// parte vincerebbe su una che nel bundle la segue.
+describe('gli stili di cinque componenti escono da zeiras.css per le loro classi (voce 5064)', () => {
+    const divisi = dividiIlCss(bundleCss);
+    const zeiras = corpo(divisi.zeiras);
+    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup'] as const;
+    const selettori = (prima: string) => {
+        const parti: string[] = [];
+        let profondita = 0;
+        let parte = '';
+        for (const carattere of prima) {
+            if (carattere === '(') profondita += 1;
+            if (carattere === ')') profondita -= 1;
+            if (carattere === ',' && profondita === 0) {
+                parti.push(parte.trim());
+                parte = '';
+            } else parte += carattere;
+        }
+
+        return [...parti, parte.trim()];
+    };
+    const delGruppo = (selettore: string, nome: (typeof GRUPPI)[number]) => PER_CLASSI[nome].some((classe: string) => new RegExp(`\\.${classe}(?![\\w-])`).test(selettore));
+
+    const fuori = (selettore: string) => selettore.replace(/:(?:is|where|not|has)\((?:[^()]|\([^()]*\))*\)/g, '');
+    const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
+        || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
+
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 3.000 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 3_000);
+        for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
+    });
+
+    it('T1.1 in zeiras.css una regola che in ogni selettore nomina una classe di un gruppo c\'è solo se l\'ordine la trattiene', () => {
+        const trattenute = new Set(divisi.trattenute.flatMap((testo: string) => testo.split('\n').map((riga) => riga.trim())));
+        const restate = zeiras.split('\n').map((riga) => riga.replace(/\/\*.*?\*\//g, '').trim())
+            .filter((riga) => /^[^@{}][^{}]*\{[^{}]*\}$/.test(riga))
+            .filter((riga) => GRUPPI.some((nome) => selettori(riga.slice(0, riga.indexOf('{'))).every((selettore) => nomina(selettore, nome))));
+        const originali = zeiras.split('\n').map((riga) => riga.trim());
+
+        expect(restate.length).toBeGreaterThan(0);
+        expect(restate.filter((riga) => ![...trattenute].some((trattenuta) => trattenuta.replace(/\/\*.*?\*\//g, '').trim() === riga)), 'restate senza motivo').toStrictEqual([]);
+        expect(originali.length).toBeGreaterThan(0);
+    });
+
+    it('T1.1 ogni regola dei cinque CSS nomina una classe del gruppo fuori da :is, :where, :not e :has (o in un :is dove la nomina ogni alternativa), e le graffe tornano (revisione della PR 303, R1 e R7)', () => {
+        const estranee = [];
+        for (const nome of GRUPPI) {
+            const testo = corpo(divisi.stili[nome]!).replace(/\/\*[\s\S]*?\*\//g, '');
+            expect((testo.match(/\{/g) ?? []).length, nome).toBe((testo.match(/\}/g) ?? []).length);
+            for (const regola of testo.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+                for (const selettore of selettori(regola[1]!.trim())) if (!nomina(selettore, nome)) estranee.push(`${nome}: ${selettore}`);
+            }
+        }
+
+        expect(estranee).toStrictEqual([]);
+        // Le tre che la prima stesura spostava: l'anello del fuoco di Tabs, Switch e Toast, i titoli e le cifre della cornice.
+        expect(zeiras).toContain(':where(.zr-seg-item, .zr-switch, .zr-th-sort,');
+        expect(zeiras).toContain(':root :is(h1, h2, h3, .zr-wordmark,');
+        expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
+    });
+
+    it('T1.2 i nove moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
+        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup' };
+        for (const [modulo, gruppo] of Object.entries(gruppoDi)) {
+            expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/${gruppo}.css';`);
+        }
+        expect(PER_CLASSI.KanbanBoard).not.toContain('zr-col-add');
+        expect(zeiras).toMatch(/^\.zr-col-add \{/m);
+    });
+
+    it('T1.3 una regola resta in zeiras.css se nel CSS a parte vincerebbe su una che la segue (stessa specificità, proprietà, elemento)', () => {
+        const sempre = () => true;
+        const mai = (una: string, altra: string) => una === altra;
+        const solo = { A: ['zr-a'] };
+        const dividi = (resto: string[], insieme: (una: string, altra: string) => boolean, altri: string[] = []) => dividiPerClassi(resto, altri, insieme, solo);
+
+        // Stesso elemento possibile, stessa specificità, stessa proprietà: resta.
+        expect(dividi(['.zr-a { color: red; }', '.zr-b { color: blue; }'], sempre).resto).toStrictEqual(['.zr-a { color: red; }', '.zr-b { color: blue; }']);
+        // Due classi che non stanno mai sullo stesso elemento: va.
+        expect(dividi(['.zr-a { color: red; }', '.zr-b { color: blue; }'], mai).blocchi.A).toStrictEqual(['.zr-a { color: red; }']);
+        // `flex` non scrive `flex-direction`; `flex-flow` sì.
+        expect(dividi(['.zr-a { flex-direction: row; }', '.zr-b > * { flex: 1; }'], sempre).blocchi.A).toHaveLength(1);
+        expect(dividi(['.zr-a { flex-direction: row; }', '.zr-b > * { flex-flow: row; }'], sempre).blocchi.A).toHaveLength(0);
+        // `border` scrive il colore del lato; un selettore più specifico dopo non cambia chi vince.
+        expect(dividi(['.zr-a { border-left-color: red; }', '.zr-b { border: 0; }'], sempre).blocchi.A).toHaveLength(0);
+        expect(dividi(['.zr-a { color: red; }', '.zr-b .zr-c { color: blue; }'], sempre).blocchi.A).toHaveLength(1);
+        // Una regola prima non conta; una di un altro CSS a parte sì, dovunque stia.
+        expect(dividi(['.zr-b { color: blue; }', '.zr-a { color: red; }'], sempre).blocchi.A).toHaveLength(1);
+        expect(dividi(['.zr-a { color: red; }'], sempre, ['.zr-b { color: blue; }']).blocchi.A).toHaveLength(0);
+        // La regola che resta trattiene anche quelle del gruppo prima di lei che vincerebbero su di lei.
+        expect(dividi(['.zr-a.is-on { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toHaveLength(0);
+        expect(dividi(['.zr-a { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toStrictEqual(['.zr-a { color: red; }']);
+        // `:is` nel soggetto vuol dire «una delle due»: basta un'alternativa sullo stesso elemento (revisione della PR 303, R2).
+        expect(dividi(['.zr-a :is(.zr-g, .zr-x) { color: red; }', '.zr-b .zr-x { color: blue; }'], mai).blocchi.A).toHaveLength(0);
+        // Una classe del gruppo dentro `:where` non porta la regola nel gruppo (R1); `white-space` scrive `text-wrap` (R3).
+        expect(dividi([':where(.zr-a, .zr-x):focus-visible { outline: 0; }'], mai).blocchi.A).toHaveLength(0);
+        expect(dividi(['.zr-a { text-wrap: balance; }', '.zr-b { white-space: nowrap; }'], sempre).blocchi.A).toHaveLength(0);
+        // Una riga dentro un `@media` su più righe va col suo `@media`, che resta se vi resta altro.
+        const media = dividi(['@media (x) {', '  .zr-a { color: red; }', '  .zr-b { margin: 0; }', '}'], mai);
+        expect([media.resto, media.blocchi.A]).toStrictEqual([['@media (x) {', '  .zr-b { margin: 0; }', '}'], ['@media (x) {', '  .zr-a { color: red; }', '}']]);
+    });
+
+    it('T1.3 le classi stanno insieme se un elemento della pagina le ha insieme, o se una data a un componente arriva al suo elemento', () => {
+        const insieme = classiInsieme([
+            "h('div', { className: cx('zr-card zr-deal', p.on && 'is-on') }, h(Button, { variant: 'ghost', className: 'zr-col-see' }));",
+            "h('button', Object.assign({ type: 'button' }, rest, { className: cx('zr-btn', p.className) }));",
+            "h('div', { className: 'zr-stat' });",
+            "ghost.classList.add('zr-card-ghost');",
+        ].join('\n'));
+
+        expect([insieme('zr-card', 'zr-deal'), insieme('zr-deal', 'zr-stat'), insieme('zr-col-see', 'zr-btn'), insieme('zr-col-see', 'zr-deal'), insieme('zr-btn', 'zr-stat'), insieme('zr-card-ghost', 'zr-deal')])
+            .toStrictEqual([true, false, true, false, false, true]);
     });
 });

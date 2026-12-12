@@ -346,6 +346,14 @@ delle regole. Nell'app di prova il CSS d'ingresso con `zeiras.css` scende da 24.
 «Quanto pesa il CSS»). Ciò che si vede non cambia: con `zeiras.css` ognuno arriva coi suoi stili da qualunque posto lo si prenda,
 e con `bundle.css` non cambia niente.
 
+Dalla `v5.92.0` (#5064, Decisione 38786 di zr-pm-ac) escono da `zeiras.css` anche gli stili di `DataTable`, della lavagna
+(`KanbanBoard`, `KanbanColumn`, `KanbanCard`, `DealPipeline`, `DealCard`), di `StatCard`, `StepList` e `RadioGroup`, in
+`DataTable.css`, `KanbanBoard.css`, `StatCard.css`, `StepList.css` e `RadioGroup.css`: li importano i moduli che ne usano le
+classi. Nel bundle non hanno un commento loro, e li segnano le loro classi proprie (`PER_CLASSI` di
+`scripts/componenti-genera.mjs`), fuori quelle che un modulo scrive a mano (`zr-col-add` di zr-board resta in `zeiras.css`).
+Una regola che nel CSS a parte vincerebbe su una che nel bundle la segue (stessa specificità, una proprietà in comune, lo stesso
+elemento possibile) resta in `zeiras.css`: l'aspetto non cambia. `zeiras.css` scende da 35.903 a 32.867 byte con gzip -9.
+
 **Il tema di Tailwind 4** (dalla `v5.0.0`, #3536): `resources/css/zeiras-tailwind.css` dà a Tailwind 4 i nomi dei token — ogni
 colore (`bg-surface-raised`, `text-ink-muted`, `border-line-strong`), le due famiglie (`font-display`, `font-sans`), i raggi
 (`rounded-md`, `rounded-pill`), le ombre (`shadow-card`) e gli stili di testo (`text-heading-1`) —, e ogni classe legge la
@@ -634,7 +642,7 @@ la pesa a ogni giro):
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | la cornice e i due campi a richiesta, con `bundle.css` | 194,6 KB | 31,3 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 139,5 KB | 23,2 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 128,5 KB | 22,0 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -911,6 +919,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.89.0` | dal design system `ds-1797079910-c21e` (lotto 0589, voce #5072; richiesta 460 di zr-project, sì di zr-pm-ac 12/12): ripiegato nel menu, il segmentato di `Tabs` non ha più la fascia incassata né l'ombra della scheda scelta, e il pulsante ha il solo filo `--line-strong` sul fondo rialzato, alto come una voce (32 px, 44 al tocco), anche senza una scheda scelta; il sottolineato e la fila che entra restano come prima. Nessuna prop cambia. **zr-project** può togliere la sua deroga `.sc-selettori-piatti .zr-seg-menubox` (fondo, margine e ombra) e tenere solo la colonna a 8 px; per gli altri niente. Il JS d'ingresso della sola cornice non cambia. |
 | `v5.90.0` | dal design system `ds-1797087513-391d` (lotto 0590, voce #5073; richieste 461 di zr-crm, 462 di zr-home e 463, sì di zr-pm-ac 12/12): un `Menu` con `multiple` resta aperto al clic su una voce da spuntare, col fuoco sulla voce, e si chiude con Esc, col clic fuori o col Tab (le voci senza `checked` lo chiudono come prima; `ColumnsMenu` già così); nella `FilterBar` «Filtra» ha dopo il numero una freccia, giù a pannello chiuso e su a pannello aperto; la barra laterale è larga 232 px come il mockup unico (token `sidebar-width`, prima 208), con le voci alte 34 (44 al tocco) e 10 px fra icona e nome, e ogni voce di un modulo sta su una riga come nel mockup: un nome che non ci sta finisce con «…» ed è intero nel `title` (col testo ingrandito va a capo su due righe, come prima); il filo a destra della barra è un'ombra interna. Nessuna prop cambia. **Tutti i moduli**: il contenuto sopra i 1024 px è 24 px più stretto; chi ha soglie di larghezza o scatti a 1280 li riallinea; **zr-crm** può togliere ciò che riapre il menu «Colonne» dopo ogni scelta. Il JS d'ingresso della sola cornice resta sotto il suo tetto. |
 | `v5.91.0` | `…/resources/js/frasi` senza `await` in cima al modulo (#5063, Decisione 38786 di zr-pm-ac 12/12): le frasi della lingua di `<html lang>` sono la promessa `frasiDellaPagina`, che la pagina aspetta prima del primo disegno (con Inertia la pagina la riesporta e il `resolve` la aspetta, esempio nel paragrafo delle frasi delle notifiche); il primo carico di un'app con una pagina che usa `frasi` scende di circa 1 KB con gzip. Chi importa `frasi`: aspetta `frasiDellaPagina` prima di disegnare, se no i titoli restano quelli di ripiego finché la pagina non si ridisegna |
+| `v5.92.0` | il CSS del primo carico più leggero (#5064, Decisione 38786 di zr-pm-ac 12/12): gli stili di `DataTable`, della lavagna (`KanbanBoard`, `KanbanColumn`, `KanbanCard`, `DealPipeline`, `DealCard`), di `StatCard`, `StepList` e `RadioGroup` escono da `zeiras.css` (35.903 → 32.867 byte con gzip -9) e arrivano coi loro moduli, in `resources/css/zeiras/{DataTable,KanbanBoard,StatCard,StepList,RadioGroup}.css`; l'aspetto non cambia. Chi prende `zeiras.css` non cambia niente; chi prende `bundle.css` neanche. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

@@ -5,6 +5,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StatCard } from './zeiras/componenti';
 
+// Voce #5064 (v5.92.0): con zeiras.css gli stili di StatCard arrivano dal suo CSS a parte, che il modulo importa accanto.
+const conIlSuo = (file: string, testo: string) => (file.endsWith('/css/zeiras.css') ? `${testo}\n${readFileSync(resolve(__dirname, '../css/zeiras/StatCard.css'), 'utf8')}` : testo);
+
 // v5.81.0 (richiesta 454, voce 4971; lotto 0585 del design system, tag ds-1796751448-b0c0; gli indicatori di Project,
 // zr-project-2d): fino a 720 px di finestra la StatCard mette il numero in alto a sinistra e l'etichetta sotto, uguale
 // in ogni tessera; sopra resta su una riga. L'ordine di lettura resta etichetta, poi numero. Le misure vere (390, 720,
@@ -26,7 +29,7 @@ afterEach(() => {
 });
 
 const regola = (file: string) => {
-    const css = readFileSync(resolve(__dirname, file), 'utf8');
+    const css = conIlSuo(file, readFileSync(resolve(__dirname, file), 'utf8'));
     const blocchi = css.match(/@media \(max-width: 720px\) \{ \.zr-stat \{[^\n]*\} \}/g) ?? [];
     return blocchi.join('\n');
 };
@@ -44,7 +47,7 @@ describe('lotto 0585: la StatCard al telefono (richiesta 454)', () => {
     );
 
     it('T1.3 sopra i 720 px la regola su una riga della richiesta 345 resta com era', () => {
-        const css = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
+        const css = conIlSuo('../css/zeiras.css', readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8'));
         // deve fallire se: la carta cambia anche sul desktop
         expect(css).toContain('.zr-stat { flex-direction: row; flex-wrap: wrap; align-items: center;');
         expect(css).toContain('.zr-stat-row { flex: 0 1 auto; min-width: 0; margin-left: auto;');

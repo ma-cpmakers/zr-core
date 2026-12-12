@@ -9,6 +9,7 @@
 // (scripts/componenti.mjs, che legge e scrive i file) e i casi di vitest, che i file li prendono come testo (`?raw`).
 
 import { parseAst } from 'vite';
+import { readFileSync } from 'node:fs';
 
 const FORMATO = 4;
 const SPAZIO_DEI_NOMI = 'Zeiras';
@@ -155,7 +156,7 @@ export function leggi(bundle) {
 // (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle), dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390)
 // e dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432).
 const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure'];
-export const STILI_A_PARTE = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
+const PER_COMMENTO = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
 
@@ -228,19 +229,348 @@ export function bundleIntero(css) {
     return nelloStrato(GENERATO_DAL_CSS('È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d\'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`.'), coiCssDelPacchetto(css).split('\n'));
 }
 
+// Dalla `v5.92.0` (voce #5064, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna (KanbanBoard, KanbanColumn,
+// KanbanCard, DealPipeline, DealCard), di StatCard, StepList e RadioGroup escono dal CSS del primo carico. Non hanno un commento
+// loro nel bundle (le regole della DataTable stanno sotto nove commenti, quelle della lavagna sotto quattro): li segna l'elenco
+// delle loro classi proprie, quelle che nessun altro componente usa e nessun modulo di Zeiras scrive a mano (`zr-col-add` sì:
+// la scrive zr-board, e resta in zeiras.css). Una riga di zeiras.css — una regola, o una riga dentro un `@media` su più righe,
+// che nel CSS a parte si rifà col suo `@media` — va nel CSS del gruppo se ogni selettore di ogni sua regola nomina una di quelle
+// classi. Resta al suo posto se nel CSS a parte vincerebbe su una regola che nel bundle la segue o che sta in un altro CSS a
+// parte (stessa specificità, una proprietà in comune, lo stesso elemento possibile): l'ordine del bundle non cambia mai chi vince.
+// Il CSS a parte lo importano i moduli che usano una di quelle classi.
+export const PER_CLASSI = {
+    DataTable: ['zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-pager'],
+    KanbanBoard: ['zr-col-menu', 'zr-col-handle', 'zr-board', 'zr-board-head', 'zr-board-titlebar', 'zr-board-title', 'zr-board-actions', 'zr-board-cmdbar', 'zr-board-cmds', 'zr-col-head', 'zr-col-title', 'zr-col-warn', 'zr-col-meta', 'zr-col-rules', 'zr-col-threshold', 'zr-col-action', 'zr-col-refused', 'zr-card-actions', 'zr-card-cover', 'zr-card-title', 'zr-card-num', 'zr-card-meta', 'zr-card-people', 'zr-deal-pipeline', 'zr-board-head-acts', 'zr-board-head-plain', 'zr-col-meta-n', 'zr-col-more', 'zr-col-sums', 'zr-col-sum', 'zr-col-see', 'zr-col-empty', 'zr-deal', 'zr-deal-top', 'zr-deal-company', 'zr-deal-spin', 'zr-deal-foot', 'zr-deal-amount'],
+    StatCard: ['zr-stat', 'zr-stat-top', 'zr-stat-label', 'zr-stat-icon', 'zr-stat-row', 'zr-stat-value', 'zr-stat-sub', 'zr-stat-foot', 'zr-delta'],
+    StepList: ['zr-steps', 'zr-step', 'zr-step-n'],
+    RadioGroup: ['zr-radio-group', 'zr-radio-list', 'zr-radio-card', 'zr-radio', 'zr-radio-dot', 'zr-radio-card-title', 'zr-radio-text', 'zr-radio-hint'],
+};
+
+const senzaCommenti = (testo) => testo.replace(/\/\*[\s\S]*?\*\//g, '');
+
+/** Le parti di `testo` divise da `separa` fuori da parentesi tonde e quadre. */
+function aLivelloZero(testo, separa) {
+    const parti = [];
+    let profondita = 0;
+    let inizio = 0;
+    for (let indice = 0; indice < testo.length; indice += 1) {
+        const carattere = testo[indice];
+        if (carattere === '(' || carattere === '[') profondita += 1;
+        else if (carattere === ')' || carattere === ']') profondita -= 1;
+        else if (profondita === 0 && separa.test(carattere)) {
+            parti.push(testo.slice(inizio, indice));
+            inizio = indice + 1;
+        }
+    }
+    parti.push(testo.slice(inizio));
+
+    return parti.map((parte) => parte.trim()).filter((parte) => parte !== '');
+}
+
+/**
+ * Il selettore senza `:is`, `:where`, `:not` e `:has`: una classe del gruppo lì dentro non lega la regola al gruppo
+ * (`:where(.zr-seg-item, .zr-th-sort):focus-visible` è anche dei Tabs; revisione della PR #303, R1).
+ */
+export const fuoriDalleScelte = (selettore) => selettore.replace(/:(?:is|where|not|has|matches)\((?:[^()]|\([^()]*\))*\)/g, '');
+
+/** Se un selettore nomina una classe del gruppo fuori dalle scelte, o in un `:is` dove ogni alternativa ne nomina una. */
+const nominaIlGruppo = (selettore, classi) => classi.some((classe) => classe.test(fuoriDalleScelte(selettore)))
+    || [...selettore.matchAll(/:(?:is|matches)\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => aLivelloZero(scelta[1], /,/).every((alternativa) => nominaIlGruppo(alternativa, classi)));
+
+/** Le regole di un testo CSS: `{ selettori, proprieta }`, anche dentro `@media`, `@supports` e `@container`; `null` se ha altro. */
+function regoleDel(testo) {
+    const regole = [];
+    const css = senzaCommenti(testo);
+    let indice = 0;
+    const leggi = (fino) => {
+        while (indice < fino) {
+            const graffa = css.indexOf('{', indice);
+            const chiusa = css.indexOf('}', indice);
+            if (graffa === -1 || graffa > fino || (chiusa !== -1 && chiusa < graffa)) {
+                if (css.slice(indice, chiusa === -1 || chiusa > fino ? fino : chiusa).trim() !== '') return false;
+                indice = chiusa === -1 || chiusa > fino ? fino : chiusa + 1;
+                continue;
+            }
+            const prima = css.slice(indice, graffa).trim();
+            let profondita = 1;
+            let fine = graffa + 1;
+            for (; fine < css.length && profondita > 0; fine += 1) profondita += css[fine] === '{' ? 1 : css[fine] === '}' ? -1 : 0;
+            if (profondita > 0) return false;
+            if (/^@(media|supports|container)\b/.test(prima)) {
+                indice = graffa + 1;
+                if (!leggi(fine - 1)) return false;
+            } else if (prima.startsWith('@')) {
+                return false;
+            } else {
+                const corpo = css.slice(graffa + 1, fine - 1);
+                regole.push({
+                    selettori: aLivelloZero(prima, /,/),
+                    proprieta: aLivelloZero(corpo, /;/).map((dichiarazione) => dichiarazione.split(':')[0].trim().toLowerCase()).filter(Boolean),
+                });
+            }
+            indice = fine;
+        }
+
+        return true;
+    };
+
+    return leggi(css.length) && regole.length > 0 ? regole : null;
+}
+
+/** La specificità di un selettore, `[id, classi, tipi]`: `:is`, `:not` e `:has` quella del più specifico, `:where` niente. */
+const SPECIFICITA = new Map();
+function specificita(selettore) {
+    if (SPECIFICITA.has(selettore)) return SPECIFICITA.get(selettore);
+    const somma = [0, 0, 0];
+    let resto = selettore;
+    resto = resto.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '');
+    resto = resto.replace(/:(is|not|has|matches)\(((?:[^()]|\([^()]*\))*)\)/g, (_tutto, _nome, dentro) => {
+        const piu = aLivelloZero(dentro, /,/).map(specificita).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0] ?? [0, 0, 0];
+        piu.forEach((valore, posto) => { somma[posto] += valore; });
+
+        return ' ';
+    });
+    resto = resto.replace(/\[[^\]]*\]/g, () => { somma[1] += 1; return ' '; });
+    resto = resto.replace(/::[a-z-]+(\([^)]*\))?/gi, () => { somma[2] += 1; return ' '; });
+    resto = resto.replace(/:(before|after|first-line|first-letter)\b/gi, () => { somma[2] += 1; return ' '; });
+    resto = resto.replace(/:[a-z-]+(\((?:[^()]|\([^()]*\))*\))?/gi, () => { somma[1] += 1; return ' '; });
+    resto = resto.replace(/#[\w-]+/g, () => { somma[0] += 1; return ' '; });
+    resto = resto.replace(/\.[\w-]+/g, () => { somma[1] += 1; return ' '; });
+    resto.replace(/(^|[\s>+~(])([a-z][a-z0-9-]*)/gi, () => { somma[2] += 1; return ' '; });
+    SPECIFICITA.set(selettore, somma);
+
+    return somma;
+}
+
+/**
+ * Gli elementi a cui un selettore dà lo stile: per ognuno le classi `zr-`, il nome del tipo (o `''`) e lo pseudo-elemento (o `''`).
+ * Un `:is` o un `:where` nell'ultimo composto vuol dire «uno di questi»: un elemento per alternativa (revisione della PR #303, R2).
+ */
+function soggetti(selettore) {
+    const composti = aLivelloZero(selettore.replace(/\s*([>+~])\s*/g, ' '), /\s/);
+    const ultimo = composti[composti.length - 1] ?? '';
+    const scelta = /:(?:is|where|matches)\(((?:[^()]|\([^()]*\))*)\)/.exec(ultimo);
+    if (scelta !== null) {
+        const resto = ultimo.slice(0, scelta.index) + ultimo.slice(scelta.index + scelta[0].length);
+
+        return aLivelloZero(scelta[1], /,/).flatMap((alternativa) => {
+            const suoi = aLivelloZero(alternativa.replace(/\s*([>+~])\s*/g, ' '), /\s/);
+            const suo = suoi[suoi.length - 1] ?? '';
+            const tipo = /^[a-z][a-z0-9-]*|^\*/i.exec(suo)?.[0] ?? '';
+
+            return soggetti(`${tipo}${resto.replace(/^[a-z][a-z0-9-]*|^\*/i, '')}${suo.slice(tipo.length)}`);
+        });
+    }
+
+    return [{
+        classi: [...ultimo.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, '').matchAll(/\.(zr-[\w-]+)/g)].map((trovata) => trovata[1]),
+        tipo: /^[a-z][a-z0-9-]*/i.exec(ultimo)?.[0].toLowerCase() ?? '',
+        pseudo: /::?(before|after|placeholder|marker|selection|backdrop|first-line|first-letter|-webkit-[a-z-]+|-moz-[a-z-]+)/i.exec(ultimo)?.[1].toLowerCase() ?? '',
+    }];
+}
+
+/** La proprietà ridotta al nome senza lato né verso (`border-top-color` → `border-color`, `left` → `inset`). */
+const radice = (proprieta) => (/^(top|right|bottom|left)$/.test(proprieta) ? 'inset'
+    : proprieta.replace(/-(start|end)-(start|end)-radius$/, '-radius').replace(/-(inline|block)(-(start|end))?|-(top|right|bottom|left)/g, ''));
+const GRUPPI_DI_PROPRIETA = [['gap', 'row-gap', 'column-gap', 'grid-gap', 'grid-row-gap', 'grid-column-gap'], ['flex-flow', 'flex-direction', 'flex-wrap'],
+    ['place-items', 'align-items', 'justify-items'], ['place-content', 'align-content', 'justify-content'], ['place-self', 'align-self', 'justify-self'],
+    ['white-space', 'white-space-collapse', 'text-wrap', 'text-wrap-mode', 'text-wrap-style'], ['container', 'container-type', 'container-name'], ['line-clamp', '-webkit-line-clamp']];
+// Le abbreviazioni e ciò che scrivono: `flex` non tocca `flex-direction`, `outline` non tocca `outline-offset`, `border` non tocca
+// `border-radius`, `overflow` non tocca `overflow-wrap`.
+const ABBREVIAZIONI = {
+    flex: ['flex-grow', 'flex-shrink', 'flex-basis'],
+    border: ['border-width', 'border-style', 'border-color', 'border-image'],
+    outline: ['outline-width', 'outline-style', 'outline-color'],
+    overflow: ['overflow-x', 'overflow-y'],
+    'grid-area': ['grid-row', 'grid-column', 'grid-row-start', 'grid-row-end', 'grid-column-start', 'grid-column-end'],
+    'grid-row': ['grid-row-start', 'grid-row-end'],
+    'grid-column': ['grid-column-start', 'grid-column-end'],
+    'text-decoration': ['text-decoration-line', 'text-decoration-color', 'text-decoration-style', 'text-decoration-thickness'],
+};
+const PER_PREFISSO = ['font', 'background', 'transition', 'animation', 'list-style', 'grid-template', 'mask', 'columns', 'border-image'];
+const copre = (breve, lunga) => (ABBREVIAZIONI[breve] ?? []).includes(lunga) || (PER_PREFISSO.includes(breve) && lunga.startsWith(`${breve}-`))
+    || (breve === 'font' && lunga === 'line-height') || (breve === 'grid' && /^grid-(template|auto)-/.test(lunga));
+
+/** Due proprietà che possono darsi valore a vicenda: la stessa (anche su un altro lato), o una abbreviazione che scrive l'altra. */
+function toccanoLoStesso(una, altra) {
+    if (una === 'all' || altra === 'all') return !una.startsWith('--') && !altra.startsWith('--');
+    const [a, b] = [radice(una), radice(altra)];
+    if (a === b || copre(a, b) || copre(b, a)) return true;
+
+    return GRUPPI_DI_PROPRIETA.some((gruppo) => gruppo.includes(una) && gruppo.includes(altra));
+}
+
+/**
+ * Le classi che possono stare insieme sullo stesso elemento, dal `className` degli elementi del bundle JS: quelle di un elemento
+ * della pagina (`h('div', { className: cx('zr-card zr-deal', …) })`) stanno insieme fra loro; quelle date a un componente
+ * (`h(Button, { className: 'zr-col-see' })`) possono stare con quelle di ogni elemento che aggiunge alle sue il `className` che
+ * riceve (`cx('zr-btn', p.className)`). Una classe che un modulo passa a un componente con `className` non la conosce nessuno:
+ * non conta.
+ */
+export function classiInsieme(js) {
+    const insieme = new Map();
+    const conTutte = new Set();
+    const ovunque = new Set();
+    const aperteATutte = new Set();
+    const prefissi = [];
+    const aggiungi = (una, altra) => {
+        if (!insieme.has(una)) insieme.set(una, new Set());
+        insieme.get(una).add(altra);
+    };
+    // Le classi messe dal codice (`ghost.classList.add('zr-card-ghost')`) possono stare con tutte (revisione della PR #303, R5).
+    for (const trovata of js.matchAll(/\.classList\.(?:add|toggle|replace)\(([^)]*)\)/g)) (trovata[1].match(/zr-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).forEach((classe) => ovunque.add(classe));
+    for (const trovata of js.matchAll(/\bclassName:\s*/g)) {
+        // L'espressione, fino alla virgola o alla graffa che la chiudono.
+        let fine = trovata.index + trovata[0].length;
+        for (let profondita = 0, virgolette = null; fine < js.length; fine += 1) {
+            const carattere = js[fine];
+            if (virgolette !== null) {
+                if (carattere === '\\') fine += 1;
+                else if (carattere === virgolette) virgolette = null;
+                continue;
+            }
+            if (carattere === '\'' || carattere === '"' || carattere === '`') virgolette = carattere;
+            else if ('([{'.includes(carattere)) profondita += 1;
+            else if (')]}'.includes(carattere)) { if (profondita === 0) break; profondita -= 1; }
+            else if (carattere === ',' && profondita === 0) break;
+        }
+        const espressione = js.slice(trovata.index + trovata[0].length, fine);
+        const classi = [...new Set(espressione.match(/zr-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? [])];
+        const aperte = [...new Set(espressione.match(/zr-[a-z0-9-]*-(?=['"`])/g) ?? [])];
+        // L'oggetto delle proprietà: la graffa aperta prima di `className`, e ciò che la precede.
+        let inizio = trovata.index - 1;
+        for (let profondita = 0; inizio >= 0; inizio -= 1) {
+            if (js[inizio] === '}') profondita += 1;
+            else if (js[inizio] === '{') { if (profondita === 0) break; profondita -= 1; }
+        }
+        const prima = js.slice(Math.max(0, inizio - 160), inizio);
+        const dellaPagina = /\bh\(\s*(['"])[a-z][a-z0-9]*\1\s*,\s*(?:Object\.assign\((?:\{[^{}]*\}|[\w.]+|\s|,)*)?$/.test(prima);
+        if (!dellaPagina) {
+            classi.forEach((classe) => conTutte.add(classe));
+            continue;
+        }
+        for (const una of classi) for (const altra of classi) aggiungi(una, altra);
+        if (/\bclassName\b/.test(espressione)) classi.forEach((classe) => aperteATutte.add(classe));
+        for (const prefisso of aperte) prefissi.push([prefisso, classi]);
+    }
+
+    const data = (una, altra) => conTutte.has(una) && (aperteATutte.has(altra) || conTutte.has(altra));
+
+    return (una, altra) => una === altra || ovunque.has(una) || ovunque.has(altra) || data(una, altra) || data(altra, una) || insieme.get(una)?.has(altra) === true
+        || prefissi.some(([prefisso, classi]) => (altra.startsWith(prefisso) && classi.includes(una)) || (una.startsWith(prefisso) && classi.includes(altra)));
+}
+
+/** Se una regola messa dopo l'altra può cambiare chi vince: una proprietà in comune, e un selettore per parte con la stessa specificità sullo stesso elemento. */
+function siContendono(una, altra, insieme) {
+    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccanoLoStesso(proprieta, sua)))) return false;
+
+    return una.selettori.some((selettore) => altra.selettori.some((suo) => {
+        const [a, b] = [specificita(selettore), specificita(suo)];
+        if (a.some((valore, posto) => valore !== b[posto])) return false;
+        return soggetti(selettore).some((x) => soggetti(suo).some((y) => x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
+            && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua)))));
+    }));
+}
+
+/**
+ * La seconda divisione (voce #5064): dalle righe di zeiras.css (`resto`) escono quelle dei gruppi di `PER_CLASSI`. `altri` sono le
+ * righe dei CSS a parte già divisi. Torna le righe che restano, quelle di ogni gruppo e le regole trattenute dall'ordine.
+ */
+export function dividiPerClassi(resto, altri, insieme, perClassi = PER_CLASSI) {
+    const gruppi = Object.keys(perClassi);
+    const delGruppo = Object.fromEntries(gruppi.map((nome) => [nome, perClassi[nome].map((classe) => new RegExp(`\\.${classe}(?![\\w-])`))]));
+    // Le unità: una riga in cima, o una riga dentro un blocco `@media` su più righe (con l'indice della riga che lo apre).
+    const unita = [];
+    for (let indice = 0; indice < resto.length;) {
+        const riga = resto[indice];
+        const conta = (testo) => (senzaCommenti(testo).match(/\{/g) ?? []).length - (senzaCommenti(testo).match(/\}/g) ?? []).length;
+        let ultima = indice;
+        let profondita = conta(riga);
+        while (profondita > 0 && ultima + 1 < resto.length) {
+            ultima += 1;
+            profondita += conta(resto[ultima]);
+        }
+        if (ultima > indice && /^@(media|supports|container)\b[^{]*\{\s*$/.test(senzaCommenti(riga).trim()) && senzaCommenti(resto[ultima]).trim() === '}'
+            && resto.slice(indice + 1, ultima).every((dentro) => conta(dentro) === 0)) {
+            for (let dentro = indice + 1; dentro < ultima; dentro += 1) unita.push({ righe: [dentro], apre: indice, chiude: ultima });
+        } else {
+            unita.push({ righe: Array.from({ length: ultima - indice + 1 }, (_vuoto, passo) => indice + passo), apre: null, chiude: null });
+        }
+        indice = ultima + 1;
+    }
+    for (const una of unita) {
+        const testo = una.righe.map((indice) => resto[indice]).join('\n');
+        una.regole = una.apre === null ? regoleDel(testo) : regoleDel(`${resto[una.apre]}\n${testo}\n}`);
+        una.gruppo = una.regole === null ? undefined
+            : gruppi.find((nome) => una.regole.every((regola) => regola.selettori.every((selettore) => nominaIlGruppo(selettore, delGruppo[nome]))));
+    }
+    const degliAltri = altri.join('\n').replace(/^\s*@(import|keyframes|font-face)[^\n]*$/gm, '');
+    const altrove = senzaCommenti(degliAltri).includes('{') ? regoleDel(degliAltri) : [];
+    vuole(altrove !== null, 'nei CSS a parte c\'è una regola che lo script non sa leggere (un `@keyframes` o un `@layer` su più righe): non può dire se un CSS diviso per classi le scavalca');
+    vuole(unita.every((una) => una.regole !== null || !/\{[^{}]*:[^{}]*\}/.test(senzaCommenti(una.righe.map((indice) => resto[indice]).join('\n'))) || /^\s*@(keyframes|font-face|import)/.test(resto[una.righe[0]])),
+        'in zeiras.css c\'è una regola che lo script non sa leggere: non può dire se una regola spostata la scavalca');
+    // Al punto fisso: una regola che resta può trattenere quelle prima di lei.
+    const trattenute = [];
+    for (let cambiato = true; cambiato;) {
+        cambiato = false;
+        unita.forEach((una, posto) => {
+            if (una.gruppo === undefined) return;
+            const dopo = unita.slice(posto + 1).filter((seguente) => seguente.gruppo !== una.gruppo && seguente.regole !== null).flatMap((seguente) => seguente.regole);
+            const fuori = unita.filter((altra) => altra.gruppo !== undefined && altra.gruppo !== una.gruppo).flatMap((altra) => altra.regole);
+            const contro = una.regole.find((regola) => [...dopo, ...fuori, ...altrove].some((altra) => siContendono(regola, altra, insieme)));
+            if (contro === undefined) return;
+            trattenute.push(una.righe.map((indice) => resto[indice]).join('\n'));
+            una.gruppo = undefined;
+            cambiato = true;
+        });
+    }
+    const tolte = new Set();
+    const blocchi = Object.fromEntries(gruppi.map((nome) => [nome, []]));
+    for (const nome of gruppi) {
+        let aperto = null;
+        for (const una of unita.filter((altra) => altra.gruppo === nome)) {
+            if (aperto !== null && aperto !== una.apre) blocchi[nome].push('}');
+            if (una.apre !== null && aperto !== una.apre) blocchi[nome].push(resto[una.apre]);
+            aperto = una.apre;
+            blocchi[nome].push(...una.righe.map((indice) => resto[indice]));
+            una.righe.forEach((indice) => tolte.add(indice));
+        }
+        if (aperto !== null) blocchi[nome].push('}');
+    }
+    // Un blocco `@media` che resta vuoto va via intero.
+    for (const una of unita) {
+        if (una.apre !== null && unita.filter((altra) => altra.apre === una.apre).every((altra) => altra.righe.every((indice) => tolte.has(indice)))) {
+            tolte.add(una.apre);
+            tolte.add(una.chiude);
+        }
+    }
+
+    return { resto: resto.filter((_riga, indice) => !tolte.has(indice)), blocchi, trattenute: [...new Set(trattenute)] };
+}
+
+/** I componenti coi loro stili in resources/css/zeiras/<Nome>.css: quelli segnati da un commento del bundle, poi i gruppi di `PER_CLASSI`. */
+export const STILI_A_PARTE = [...PER_COMMENTO, ...Object.keys(PER_CLASSI)];
+
 /**
  * Il bundle CSS diviso: `zeiras` (resources/css/zeiras.css) è il bundle senza gli stili dei componenti di `STILI_A_PARTE`, le altre
  * righe com'erano e nel loro ordine; `stili[nome]` (resources/css/zeiras/<Nome>.css) sono quelli di un componente; `proprie[nome]`
  * le classi che solo i suoi stili definiscono (una classe che sta negli stili di due componenti è del primo dei due). Se gli stili
  * di un componente non ci sono, ci sono due volte o non hanno una classe loro, lancia un errore.
  */
-export function dividiIlCss(css) {
+/** resources/zeiras/bundle.js accanto allo script, o nella cartella da cui si lancia (dove l'indirizzo del modulo non è un file: vitest). */
+function ilBundleJs() {
+    const qui = new URL('../resources/zeiras/bundle.js', import.meta.url);
+
+    return readFileSync(qui.protocol === 'file:' ? qui : `${process.cwd()}/resources/zeiras/bundle.js`, 'utf8');
+}
+
+export function dividiIlCss(css, js = ilBundleJs()) {
     const righe = coiCssDelPacchetto(css).split('\n');
     const tolte = new Set();
     // Le righe di ogni componente, per indice: quelle sotto il suo commento e quelle che vi stanno sotto un altro (voce #4562).
-    const indici = Object.fromEntries(STILI_A_PARTE.map((nome) => [nome, []]));
+    const indici = Object.fromEntries(PER_COMMENTO.map((nome) => [nome, []]));
     const regioni = {};
-    for (const nome of STILI_A_PARTE) {
+    for (const nome of PER_COMMENTO) {
         const inizi = righe.flatMap((riga, indice) => (INIZIO_DEGLI_STILI(nome).test(riga) ? [indice] : []));
         vuole(inizi.length === 1, `il commento «/* ${nome} …», che segna gli stili di ${nome} in bundle.css, c'è ${inizi.length} volte`);
         const [inizio] = inizi;
@@ -259,16 +589,16 @@ export function dividiIlCss(css) {
     // che nessun'altra regola nomina, e il `Menu` avrebbe importato il CSS dello ShareDialog. In zeiras.css una regola c'è sempre.
     // Una regola senza classi (`@keyframes`) resta nel componente del commento.
     const prefissiDi = (testo) => new Set(classiIn([testo]).map((classe) => /^zr-[a-z]+/.exec(classe)?.[0]).filter(Boolean));
-    const prefissi = Object.fromEntries(STILI_A_PARTE.map((nome) => {
+    const prefissi = Object.fromEntries(PER_COMMENTO.map((nome) => {
         const [inizio, fine] = regioni[nome];
         const prima = righe.slice(inizio + 1, fine).find((riga) => classiIn([riga]).length > 0);
 
         return [nome, prefissiDi(prima ?? '')];
     }));
     // Le righe sotto il commento di un componente a parte, e quelle fuori con le loro classi.
-    const dentro = new Set(STILI_A_PARTE.flatMap((nome) => Array.from({ length: regioni[nome][1] - regioni[nome][0] }, (_vuoto, passo) => regioni[nome][0] + passo)));
+    const dentro = new Set(PER_COMMENTO.flatMap((nome) => Array.from({ length: regioni[nome][1] - regioni[nome][0] }, (_vuoto, passo) => regioni[nome][0] + passo)));
     const fuori = righe.flatMap((riga, indice) => (dentro.has(indice) ? [] : [[indice, new Set(classiIn([riga]))]]));
-    for (const nome of STILI_A_PARTE) {
+    for (const nome of PER_COMMENTO) {
         const [inizio, fine] = regioni[nome];
         indici[nome].push(inizio);
         if (!REGOLA_PER_REGOLA.includes(nome)) {
@@ -295,14 +625,14 @@ export function dividiIlCss(css) {
             }
             const di = suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
                 ? nome
-                : STILI_A_PARTE.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
+                : PER_COMMENTO.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
                     ?? undefined;
             if (di !== undefined) for (let questa = indice; questa <= ultima; questa += 1) indici[di].push(questa);
             indice = ultima + 1;
         }
     }
     const blocchi = {};
-    for (const nome of STILI_A_PARTE) {
+    for (const nome of PER_COMMENTO) {
         const [inizio] = regioni[nome];
         const suoi = [...new Set(indici[nome])].sort((a, b) => a - b);
         for (const indice of suoi) tolte.add(indice);
@@ -316,7 +646,7 @@ export function dividiIlCss(css) {
     // un commento in mezzo agli stili del componente, e il resto dei suoi stili lasciato in zeiras.css.
     // Il prefisso viene dalla prima classe del blocco che il resto non ha (revisione della PR #134, seconda lettura).
     const delResto = new Set(classiIn(resto));
-    for (const nome of STILI_A_PARTE) {
+    for (const nome of PER_COMMENTO) {
         const sua = classiIn(blocchi[nome]).find((classe) => !delResto.has(classe) && /^zr-[a-z]+/.test(classe));
         vuole(sua !== undefined, `gli stili di ${nome} in bundle.css non hanno una classe loro`);
         const [prefisso] = /^zr-[a-z]+/.exec(sua);
@@ -331,17 +661,24 @@ export function dividiIlCss(css) {
     }
     const prese = new Set(classiIn(resto));
     const proprie = {};
-    for (const nome of [...STILI_A_PARTE].sort((a, b) => righe.indexOf(blocchi[a][0]) - righe.indexOf(blocchi[b][0]))) {
+    for (const nome of [...PER_COMMENTO].sort((a, b) => righe.indexOf(blocchi[a][0]) - righe.indexOf(blocchi[b][0]))) {
         proprie[nome] = classiIn(blocchi[nome]).filter((classe) => !prese.has(classe));
         vuole(proprie[nome].length > 0, `gli stili di ${nome} in bundle.css non hanno una classe loro`);
         proprie[nome].forEach((classe) => prese.add(classe));
     }
     const nomi = STILI_A_PARTE;
+    const perClassi = dividiPerClassi(resto, PER_COMMENTO.flatMap((nome) => blocchi[nome]), classiInsieme(js));
+    for (const nome of Object.keys(PER_CLASSI)) {
+        vuole(perClassi.blocchi[nome].length > 0, `in bundle.css nessuna regola di ${nome} esce da zeiras.css: le sue classi (PER_CLASSI) non sono più quelle del bundle`);
+        blocchi[nome] = perClassi.blocchi[nome];
+        proprie[nome] = PER_CLASSI[nome];
+    }
 
     return {
-        zeiras: nelloStrato(GENERATO_DAL_CSS(`È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di ${nomi.join(' e di ')}, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in \`@layer zeiras\`.`), resto),
-        stili: Object.fromEntries(nomi.map((nome) => [nome, nelloStrato(GENERATO_DAL_CSS(`Sono gli stili di ${nome} di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in \`@layer zeiras\`: li importa il modulo resources/js/zeiras/${nome}.js.`), [...blocchi[nome], ''])])),
+        zeiras: nelloStrato(GENERATO_DAL_CSS(`È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di ${nomi.join(' e di ')}, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in \`@layer zeiras\`.`), perClassi.resto),
+        stili: Object.fromEntries(nomi.map((nome) => [nome, nelloStrato(GENERATO_DAL_CSS(`Sono gli stili di ${nome} di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in \`@layer zeiras\`: ${nome in PER_CLASSI ? 'li importano i moduli di resources/js/zeiras/ che usano le sue classi' : `li importa il modulo resources/js/zeiras/${nome}.js`}.`), [...blocchi[nome], ''])])),
         proprie,
+        trattenute: perClassi.trattenute,
     };
 }
 
