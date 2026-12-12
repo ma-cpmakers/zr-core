@@ -1372,7 +1372,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (max-width: 1023px) {
   .zr-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .zr-side { position: fixed; top: 0; left: 0; bottom: 0; z-index: calc(var(--z-dialog) + 2); width: min(320px, 86vw); box-sizing: border-box; overflow-y: auto; padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); transform: translateX(-102%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
-  .zr-side.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-overlay); transition: transform .2s ease; }
+  .zr-side.is-open { transform: none; visibility: visible; box-shadow: inset -1px 0 0 var(--line), var(--shadow-overlay); transition: transform .2s ease; }
   .zr-side-scrim { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 1); background: var(--scrim); }
   .zr-top-menu { display: inline-flex; flex: none; }
   .zr-top { padding: 0 var(--space-3); gap: var(--space-2); }
@@ -1556,7 +1556,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-nav-group.is-products .zr-nav-label,
 .zr-product-menu .zr-nav-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 :is(.zr-nav-group.is-products, .zr-product-menu) { container: zr-moduli / inline-size; } @container zr-moduli (max-width: 10em) { :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-item { flex-wrap: wrap; } :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-label { flex: 1 1 calc(100% - 18px - var(--space-4)); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; } } /* il testo ingrandito (200%): quando la barra è più stretta di 10em il nome va a capo e si legge intero, e «Presto», il numero o la ✓ scendono sulla riga sotto (R2 della revisione); al 100% una riga */
-.zr-nav-group.is-products .zr-nav-item, .zr-product-menu .zr-nav-item { column-gap: var(--space-2); padding-right: var(--space-1); } .zr-nav-group.is-products .zr-nav-item > .zr-icon:first-child { margin-right: var(--space-1); } :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-soon { padding: 0 var(--space-1); } /* 8 px fra il nome e «Presto», 12 fra l'icona e il nome come nelle altre voci */
+.zr-nav-group.is-products .zr-nav-item, .zr-product-menu .zr-nav-item { column-gap: var(--space-2); padding-right: var(--space-1); } .zr-nav-group.is-products .zr-nav-item > .zr-icon:first-child { margin-right: calc(var(--space-2-5) - var(--space-2)); } :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-soon { padding: 0 var(--space-1); } /* 8 px fra il nome e «Presto», 10 fra l'icona e il nome (8 + 2) come nelle altre voci */
 :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-item > :is(.zr-nav-soon, .zr-count, .zr-icon) { flex: none; white-space: nowrap; } /* l'icona, «Presto», il numero e la ✓ non si stringono: si accorcia il nome */
 :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-item > :is(.zr-nav-soon, .zr-count, .zr-icon:last-child) { margin-left: auto; }
 .zr-top-product { flex: none; min-width: auto; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; }

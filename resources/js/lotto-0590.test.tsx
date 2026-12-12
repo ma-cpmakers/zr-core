@@ -31,9 +31,15 @@ const voce = (nome: string) =>
 const freccia = (nome: 'chevronDown' | 'chevronUp') => renderToStaticMarkup(<Icon name={nome} size={14} />).match(/ d="([^"]+)"/)![1];
 
 describe('lotto 0590: il menu a scelte multiple resta aperto (richiesta 461)', () => {
+    let pulsante: HTMLButtonElement;
+    beforeEach(() => {
+        pulsante = document.body.appendChild(document.createElement('button'));
+        pulsante.textContent = 'Colonne';
+    });
+    afterEach(() => pulsante.remove());
     const menu = (multiple: boolean, onClose = vi.fn(), azienda = vi.fn(), ripristina = vi.fn()) => (
         <Menu
-            anchor={null}
+            anchor={pulsante}
             inline
             multiple={multiple}
             label="Colonne"
@@ -50,7 +56,7 @@ describe('lotto 0590: il menu a scelte multiple resta aperto (richiesta 461)', (
         const chiudi = vi.fn();
         const spunta = vi.fn();
         act(() => radice.render(menu(true, chiudi, spunta)));
-        act(() => voce('Azienda').focus());
+        act(() => voce('Nome').focus());
         act(() => voce('Azienda').click());
         // deve fallire se: il clic chiude il menu o rende il fuoco al pulsante, come una scelta singola
         expect(spunta).toHaveBeenCalledTimes(1);
@@ -65,6 +71,7 @@ describe('lotto 0590: il menu a scelte multiple resta aperto (richiesta 461)', (
         act(() => voce('Ripristina').click());
         expect(ripristina).toHaveBeenCalledTimes(1);
         expect(chiudi).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(pulsante);
     });
 
     it('T1.3 senza multiple la scelta di una voce chiude il menu', () => {
@@ -82,6 +89,22 @@ describe('lotto 0590: il menu a scelte multiple resta aperto (richiesta 461)', (
             voce('Azienda').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         });
         expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
+    it('T1.4 con multiple il clic fuori e il Tab chiudono', async () => {
+        const chiudi = vi.fn();
+        act(() => radice.render(menu(true, chiudi)));
+        await act(() => new Promise((r) => setTimeout(r, 0)));
+        act(() => voce('Azienda').click());
+        act(() => {
+            document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        });
+        expect(chiudi).toHaveBeenCalledTimes(1);
+        act(() => {
+            voce('Azienda').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        });
+        expect(chiudi).toHaveBeenCalledTimes(2);
+        expect(document.activeElement).toBe(pulsante);
     });
 
     it('T1.5 ColumnsMenu: spuntare una colonna lascia aperto il pannello', () => {
@@ -142,6 +165,14 @@ describe('lotto 0590: la barra come il mockup unico (richieste 462 e 463)', () =
             expect(r).toContain(`gap: var(--space-2-5); min-height: ${34}px;`);
         });
 
+        it(`T3.2 ${file}: il filo della barra è un'ombra interna, anche nel cassetto aperto; un bordo coi colori forzati`, () => {
+            const t = css(file);
+            expect(t).toContain('box-shadow: inset -1px 0 0 var(--line); overflow-y: auto; } @media (forced-colors: active) { .zr-side { border-right: 1px solid CanvasText; } }');
+            expect(t).toContain('.zr-side.is-open { transform: none; visibility: visible; box-shadow: inset -1px 0 0 var(--line), var(--shadow-overlay);');
+            // 10 fra l'icona e il nome anche nel gruppo Moduli: 8 di gap e 2 di margine (revisione, R4)
+            expect(t).toContain('.zr-nav-group.is-products .zr-nav-item > .zr-icon:first-child { margin-right: calc(var(--space-2-5) - var(--space-2)); }');
+        });
+
         it(`T3.3 ${file}: la voce di un modulo su una riga con «…», due righe col testo ingrandito (richiesta 276)`, () => {
             const t = css(file);
             // deve fallire se: il nome va ancora a capo su due righe a ogni misura del testo
@@ -150,7 +181,7 @@ describe('lotto 0590: la barra come il mockup unico (richieste 462 e 463)', () =
         });
 
         it(`T2.2 ${file}: «Filtra», il numero e la freccia su una riga a 4 px`, () => {
-            expect(css(file)).toContain('.zr-filter-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); }');
+            expect(css(file)).toContain('.zr-filter-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); } .zr-filter-toggle > span > .zr-filter-count { margin-left: 0; }');
         });
     }
 
