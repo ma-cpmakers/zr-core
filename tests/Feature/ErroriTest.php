@@ -29,7 +29,7 @@ use Zeiras\Core\Http\SessioneSoloSeCEra;
 
 /*
  * Voce #4716 (v5.38.0): la pagina d'errore minima, la vista `zr-core::errori.pagina` coi dati di PaginaMinima. Senza
- * script, senza attributi style, senza file chiesti; il CSS in linea in un solo <style>, il suo hash per la CSP; il testo nella
+ * script, senza attributi style; dalla v5.88.0 (voce #5071) il CSS da un file solo, /zr-core/errore.css, e la CSP di tutti; il testo nella
  * lingua della sessione, del browser o in italiano; il pulsante alla Dashboard o alla pagina da riprovare.
  */
 
@@ -101,7 +101,7 @@ it('«Riprova» porta alla stessa pagina per un GET, alla pagina di prima della 
         ->and($senza['indirizzo'])->toBe('https://app.zeiras.com');
 });
 
-it('la pagina non chiama il backoffice, non ha script né attributi style, e non chiede file', function () {
+it('la pagina non chiama il backoffice, non ha script né attributi style, e chiede un file solo, il suo foglio', function () {
     Http::fake();
     sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing']);
     $html = paginaMinima(404, Request::create('/x'));
@@ -110,20 +110,38 @@ it('la pagina non chiama il backoffice, non ha script né attributi style, e non
     expect($html)->not->toContain('<script')
         ->and($html)->not->toMatch('/\sstyle\s*=/i')
         ->and($html)->not->toMatch('/\ssrc\s*=/i')
-        ->and($html)->not->toContain('<link')
+        ->and(substr_count($html, '<link'))->toBe(1)
         ->and($html)->not->toContain('@import')
         ->and($html)->not->toContain('url(')
-        ->and(preg_match_all('/\shref\s*=/i', $html))->toBe(1)
+        ->and(PaginaMinima::css())->not->toContain('@import')->not->toContain('url(')
+        ->and(preg_match_all('/\shref\s*=/i', $html))->toBe(2)
         ->and($html)->toContain('href="https://app.zeiras.com/w/marketing"');
 });
 
-it('il CSS sta in linea in un solo <style>, com\'è nel file, e l\'hash per la CSP è lo sha256 di ciò che c\'è dentro', function () {
+it('lo stile arriva da un solo <link> al foglio del pacchetto, con l\'impronta del file: nessun <style> e nessun attributo style', function () {
     $html = paginaMinima(500, Request::create('/x'));
+    $impronta = substr(hash('sha256', (string) file_get_contents(__DIR__.'/../../resources/errori/pagina.css')), 0, 16);
 
-    expect(preg_match_all('/<style>(.*?)<\/style>/s', $html, $stili))->toBe(1)
-        ->and(substr_count($html, '<style'))->toBe(1)
-        ->and($stili[1][0])->toBe(file_get_contents(__DIR__.'/../../resources/errori/pagina.css'))
-        ->and(PaginaMinima::hash())->toBe("'sha256-".base64_encode(hash('sha256', $stili[1][0], true))."'");
+    expect(substr_count($html, '<style'))->toBe(0)
+        ->and(preg_match('/\sstyle\s*=/i', $html))->toBe(0)
+        ->and(preg_match_all('/<link\b[^>]*>/i', $html, $link))->toBe(1)
+        ->and($link[0][0])->toBe('<link rel="stylesheet" href="/zr-core/errore.css?v='.$impronta.'">')
+        ->and(PaginaMinima::indirizzoDelFoglio())->toBe('/zr-core/errore.css?v='.$impronta);
+});
+
+it('GET /zr-core/errore.css dà il CSS del file, senza sessione né cookie, in cache a lungo solo con l\'impronta giusta', function () {
+    $file = (string) file_get_contents(__DIR__.'/../../resources/errori/pagina.css');
+
+    $giusta = $this->get(PaginaMinima::indirizzoDelFoglio());
+    $vecchia = $this->get('/zr-core/errore.css?v=0000000000000000');
+
+    $giusta->assertOk()->assertHeader('Content-Type', 'text/css; charset=UTF-8');
+    expect($giusta->getContent())->toBe($file)
+        ->and($giusta->headers->getCookies())->toBe([])
+        ->and($giusta->headers->get('Cache-Control'))->toContain('max-age=31536000')->toContain('immutable')
+        ->and($vecchia->getContent())->toBe($file)
+        ->and($vecchia->headers->get('Cache-Control'))->not->toContain('max-age=31536000')->toContain('no-cache')
+        ->and(app('session')->isStarted())->toBeFalse();
 });
 
 it('il segno di Zeiras è in linea, uno per tema, col nome per il lettore di schermo', function () {
@@ -306,7 +324,7 @@ it('con la sessione e conLaCornice la pagina la disegna il modulo: props nella l
         ->and($ricevute[0]['stato'])->toBe($stato)
         ->and($ricevute[0]['testi'])->toBe(['titolo' => $testi[$stato.'.title'], 'testo' => $testi[$stato.'.text'], 'azione' => $testi[$azione]])
         ->and($ricevute[0]['indirizzo'])->toBe($azione === 'backToDashboard' ? 'https://app.zeiras.com/w/marketing' : '/'.($stato === 500 ? 'guasto' : 'errore/'.$stato))
-        ->and(cspDi($risposta))->not->toContain(PaginaMinima::hash());
+        ->and(cspDi($risposta))->not->toContain('sha256-');
 })->with([[403, 'backToDashboard'], [404, 'backToDashboard'], [419, 'retry'], [429, 'retry'], [500, 'retry'], [503, 'retry']]);
 
 it('conLaCornice senza sessione, o con un disegno che lancia o non rende una risposta, lascia la pagina minima', function (?string $caso) {
@@ -370,18 +388,16 @@ it('a una visita di Inertia senza conLaCornice il respond del modulo riceve il 4
     expect($risposta->getContent())->toBe('404 della render del modulo');
 });
 
-it('la CSP della pagina minima ammette in style-src l\'hash del suo <style>, e nessun\'altra risposta lo riceve', function () {
+it('la CSP della pagina minima è quella di tutti, senza hash né unsafe-inline, come quella delle altre risposte', function () {
     conLeIntestazioni();
     rotteDegliErrori();
 
     $pagina = $this->get('/errore/404');
-    preg_match('/<style>(.*?)<\/style>/s', (string) $pagina->getContent(), $stile);
-    $hash = "'sha256-".base64_encode(hash('sha256', $stile[1], true))."'";
     $normale = $this->get('/normale');
     $json = $this->getJson('/errore/404');
 
-    expect(cspDi($pagina))->toBe(str_replace("style-src 'self'", "style-src 'self' ".$hash, IntestazioniSicurezza::CSP))
-        ->and(cspDi($pagina))->not->toContain('unsafe-inline')
+    expect($pagina->getContent())->toContain('zr-errore-titolo')->not->toContain('<style')
+        ->and(cspDi($pagina))->toBe(IntestazioniSicurezza::CSP)
         ->and(cspDi($normale))->toBe(IntestazioniSicurezza::CSP)
         ->and(cspDi($json))->toBe(IntestazioniSicurezza::CSP);
 });
@@ -397,7 +413,7 @@ it('un 404 che il modulo disegna dopo il renderable (respond) non riceve l\'hash
         ->and(cspDi($risposta))->toBe(IntestazioniSicurezza::CSP);
 });
 
-it('il 503 della manutenzione è la pagina minima, con Retry-After e l\'hash nella CSP', function () {
+it('il 503 della manutenzione è la pagina minima, con Retry-After e la CSP di tutti, e il suo foglio risponde 200', function () {
     conLeIntestazioni();
     senzaVisteDelModulo();
     rotteDegliErrori();
@@ -405,13 +421,16 @@ it('il 503 della manutenzione è la pagina minima, con Retry-After e l\'hash nel
 
     try {
         $risposta = $this->get('/normale');
+        $foglio = $this->get(PaginaMinima::indirizzoDelFoglio());
     } finally {
         $this->app->maintenanceMode()->deactivate();
     }
 
     $risposta->assertStatus(503)->assertHeader('Retry-After', '60');
-    expect($risposta->getContent())->toContain('zr-errore-titolo')
-        ->and(cspDi($risposta))->toContain("style-src 'self' ".PaginaMinima::hash().';');
+    $foglio->assertOk()->assertHeader('Content-Type', 'text/css; charset=UTF-8');
+    expect($risposta->getContent())->toContain('zr-errore-titolo')->toContain('href="'.PaginaMinima::indirizzoDelFoglio().'"')
+        ->and(cspDi($risposta))->toBe(IntestazioniSicurezza::CSP)
+        ->and($foglio->getContent())->toBe(PaginaMinima::css());
 });
 
 /** La rotta di ripiego del pacchetto, se c'è dopo la prima richiesta. */
@@ -645,7 +664,7 @@ it('una visita di Inertia senza conLaCornice torna alla stessa pagina con una vi
 
     $risposta->assertStatus(409)->assertHeader('X-Inertia-Location', '/errore/404?pagina=2');
     expect($risposta->getContent())->toBe('')
-        ->and(cspDi($risposta))->toContain('style-src')->not->toContain(PaginaMinima::hash());
+        ->and(cspDi($risposta))->toContain('style-src')->not->toContain('sha256-');
 })->with(['con la sessione' => [true], 'senza' => [false]]);
 
 it('lo shouldRenderJsonWhen del modulo vale: le sue rotte api ricevono il JSON di Laravel (R5)', function () {

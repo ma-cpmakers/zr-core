@@ -23,7 +23,6 @@ use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\GuastoDelBackoffice;
-use Zeiras\Core\Http\IntestazioniSicurezza;
 
 /**
  * Le pagine d'errore di Zeiras (voce #4716, dalla `v5.38.0`): il provider registra `rendi` fra i `renderable` del gestore delle
@@ -105,7 +104,7 @@ final class PagineDErrore
 
             $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);
             if ($colLaCornice === null && $richiesta->header('X-Inertia') !== null) {
-                // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro, senza l'hash del suo stile: una visita intera
+                // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro: una visita intera
                 // verso la stessa pagina per un GET, che riceve la pagina minima; per un invio verso l'indirizzo di «Riprova».
                 $verso = $richiesta->isMethod('GET') || $richiesta->isMethod('HEAD') ? PaginaMinima::stessaPagina($richiesta) : PaginaMinima::dati($stato, $richiesta)['indirizzo'];
 
@@ -114,9 +113,6 @@ final class PagineDErrore
             $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta);
             // Retry-After del 429 e del 503 della manutenzione, come li darebbe Laravel.
             $risposta->headers->add($intestazioni);
-            if ($colLaCornice === null) {
-                IntestazioniSicurezza::perLaPaginaMinima();
-            }
 
             return $risposta;
         } catch (Throwable) {

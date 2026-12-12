@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
+use Zeiras\Core\Errori\FoglioDellaPaginaMinima;
+use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Http\AssistentiDellaCornice;
 use Zeiras\Core\Http\ConWorkspace;
 use Zeiras\Core\Http\FlashDelModulo;
@@ -56,3 +58,7 @@ Route::middleware(['web', FlashDelModulo::class, StessaPersona::class])->without
 // persona: anche senza un workspace, e fuori da ConWorkspace (FotoDellaCornice). La guardia di zr-auth resta; da
 // SoloDallaPersona esce come le altre, e una GET non la vedrebbe comunque.
 Route::middleware(['web', FlashDelModulo::class])->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice')->get('foto', [FotoDellaCornice::class, 'mostra']);
+
+// Il foglio di stile della pagina d'errore minima (voce #5071, dalla v5.88.0): fuori dal gruppo web, senza sessione né cookie, e
+// fuori dalla manutenzione (ZrCoreServiceProvider), perché anche il 503 di artisan down lo chiede.
+Route::get(ltrim(PaginaMinima::FOGLIO, '/'), FoglioDellaPaginaMinima::class)->name('zr-core.errori.foglio');

@@ -3615,14 +3615,17 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
 - **Il pulsante.** 404 e 403 portano alla Dashboard («Torna alla Dashboard»); gli altri a «Riprova»: la stessa pagina per un
   GET (l'indirizzo relativo), la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
   e ogni lingua li ha tutti.
-- **La pagina minima** è la vista `zr-core::errori.pagina`: un solo `<style>` in linea, generato dai token in
+- **La pagina minima** è la vista `zr-core::errori.pagina`: lo stile da un file solo, generato dai token in
   `resources/errori/pagina.css` (`npm run errori`, nella CI con `--controlla`; 2.038 byte, 860 con gzip), chiaro e scuro da
   `prefers-color-scheme`, i caratteri di sistema dopo il nome del font dei token, il segno di Zeiras in linea, niente script,
-  niente attributi `style`, nessun file da chiedere. Non chiama il backoffice: la lingua è quella della sessione se c'è, se no
+  niente attributi `style`. Non chiama il backoffice: la lingua è quella della sessione se c'è, se no
   `Accept-Language`, se no l'italiano.
-- **La CSP.** Sulla sola risposta della pagina minima `style-src` riceve in più l'hash `'sha256-…'` di quel `<style>`, calcolato
-  dal file: niente `'unsafe-inline'`, nessuna altra direttiva e nessun'altra risposta cambia. Vale anche per il 503 di
-  `artisan down`, che passa dalle intestazioni di sicurezza registrate prima dei middleware globali.
+- **Il foglio e la CSP.** Dalla `v5.88.0` (#5071) il pacchetto serve quel file a `GET /zr-core/errore.css` (rotta
+  `zr-core.errori.foglio`), fuori dal gruppo `web`, senza sessione né cookie, e fuori dalla manutenzione: anche il 503 di
+  `artisan down` ha il suo stile. La pagina lo chiede con l'impronta del file in `?v=`, e solo con quella il foglio sta in cache un
+  anno. La CSP della pagina minima è quella di tutti, `style-src 'self'`, senza hash né `'unsafe-inline'`: fino alla `v5.87.1`
+  lo stile era un `<style>` in linea e la CSP di quella risposta ne portava l'hash. Il modulo non deve avere una sua rotta
+  `zr-core/errore.css`.
 - **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
   tetto, con gzip, è 2.455 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
@@ -3810,7 +3813,7 @@ risposte d'errore e il 503 della manutenzione. Una classe del frontend con lo st
 Con la CSP le pagine che Laravel dà da sé cambiano aspetto, non stato: le pagine d'errore di Laravel — 404, 419, 500,
 503 — escono senza stile, perché lo portano in un `<style>` in linea, e `/up` senza i suoi font e il suo script, che
 vengono da altre origini. Un modulo che le vuole con lo stile le rende con le sue viste e i suoi file. Dalla `v5.38.0` quelle di 403, 404, 419, 429, 500 e 503 le
-dà il pacchetto, con lo stile e il suo hash nella CSP di quella risposta sola (vedi «Le pagine d'errore»).
+dà il pacchetto, con lo stile, e dalla `v5.88.0` con la CSP di tutti: lo stile da un file del pacchetto (vedi «Le pagine d'errore»).
 
 Su ogni risposta che passa dai middleware di Laravel la classe scrive cinque intestazioni: quattro al posto di ciò che la
 risposta aveva, e la CSP accanto a quella che la risposta porta già, se ne porta una:
