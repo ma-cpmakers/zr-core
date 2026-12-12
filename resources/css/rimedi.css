@@ -104,5 +104,5 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
  * sotto, a destra. Un nome lungo va a capo accanto all'icona, mai sotto; col segno Plus il nome resta attaccato al segno.
  * Il gruppo Moduli lo fa già a modo suo (il nome si accorcia con «…»): non si tocca. */
 .zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }
-.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - 18px - var(--space-3)); overflow-wrap: break-word; }
+.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-3)); overflow-wrap: break-word; }
 .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }
