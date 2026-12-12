@@ -28,7 +28,7 @@ final class PaginaMinima
     private const VERSO_LA_DASHBOARD = [403, 404];
 
     /** L'indirizzo del foglio di stile della pagina (voce #5071, dalla v5.88.0): lo serve FoglioDellaPaginaMinima. */
-    public const FOGLIO = '/zr-core/errore.css';
+    public const FOGLIO = '/zr-core/errore-stile';
 
     /** La lingua quando né la sessione né il browser ne dicono una di Zeiras. */
     private const LINGUA_DI_RIPIEGO = 'it';

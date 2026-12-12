@@ -1,7 +1,7 @@
 // Ciò che scripts/errori-css.mjs scrive (voce #4716): il CSS della pagina d'errore minima, resources/errori/pagina.css,
 // come funzione dei token del design system (resources/zeiras/tokens.json), così i casi di vitest provano il generatore anche
 // con token che il file non ha. La pagina minima sta senza la cornice e senza i file del pacchetto: il suo unico stile è questo,
-// in un file solo, /zr-core/errore.css (dalla v5.88.0, voce #5071: prima un `<style>` col suo hash nella CSP). Prende dai token sfondo, testo, testo secondario, il pulsante primario e il suo
+// in un file solo, /zr-core/errore-stile (dalla v5.88.0, voce #5071: prima un `<style>` col suo hash nella CSP). Prende dai token sfondo, testo, testo secondario, il pulsante primario e il suo
 // anello del fuoco, gli spazi, il raggio e gli stili di testo, in chiaro e, con `prefers-color-scheme: dark`, in scuro; la
 // famiglia è quella dei token, che dopo il nome del font ha i caratteri di sistema: la pagina non chiede file.
 

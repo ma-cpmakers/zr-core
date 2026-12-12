@@ -18,7 +18,7 @@
  * Dalla `v5.38.0` (voce #4716) `/errore/<stato>` è la pagina d'errore minima com'è resa in un modulo: la vista
  * `resources/views/errori/pagina.blade.php` coi dati di `PaginaMinima::dati()` (il `<link>` al suo foglio, i due segni del
  * design system, i testi di `resources/lingue/errori` nella lingua di `?lingua=`, l'italiano senza), e la CSP di tutti. Dalla
- * `v5.88.0` (voce #5071) il foglio è `/zr-core/errore.css`, il CSS di `resources/errori/pagina.css`, come lo serve il pacchetto.
+ * `v5.88.0` (voce #5071) il foglio è `/zr-core/errore-stile`, il CSS di `resources/errori/pagina.css`, come lo serve il pacchetto.
  */
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -77,7 +77,7 @@ function paginaMinima(stato, lingua, indirizzo) {
         testo: testi[`${stato}.text`],
         azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'],
         indirizzo: versoLaDashboard ? DASHBOARD : indirizzo,
-        foglio: `/zr-core/errore.css?v=${createHash('sha256').update(css).digest('hex').slice(0, 16)}`,
+        foglio: `/zr-core/errore-stile?v=${createHash('sha256').update(css).digest('hex').slice(0, 16)}`,
         segnoChiaro: segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
         segnoScuro: segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
     };
@@ -106,7 +106,7 @@ createServer((richiesta, risposta) => {
         risposta.writeHead(400).end();
         return;
     }
-    if (percorso === '/zr-core/errore.css') {
+    if (percorso === '/zr-core/errore-stile') {
         risposta.writeHead(200, { 'Content-Type': 'text/css; charset=UTF-8', ...(csp ? { 'Content-Security-Policy': csp } : {}) });
         risposta.end(readFileSync(join(radice, 'resources/errori/pagina.css'), 'utf8'));
         return;

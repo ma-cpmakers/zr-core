@@ -1,7 +1,7 @@
 // Genera resources/errori/pagina.css (voce #4716), il CSS della pagina d'errore minima, dai token del design system
 // (resources/zeiras/tokens.json, copia derivata); il testo lo dà scripts/errori-genera.mjs. Si lancia con `npm run errori` a ogni
 // riallineamento dei token; `npm run errori -- --controlla` non scrive: rigenera in memoria, confronta col file ed esce con 1 se è
-// diverso. Dalla v5.88.0 (voce #5071) il pacchetto lo serve a /zr-core/errore.css, con la sua impronta nell'indirizzo: un file
+// diverso. Dalla v5.88.0 (voce #5071) il pacchetto lo serve a /zr-core/errore-stile, con la sua impronta nell'indirizzo: un file
 // ritoccato a mano cambierebbe l'impronta senza che lo veda nessuno.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cssDellaPaginaDErrore } from './errori-genera.mjs';

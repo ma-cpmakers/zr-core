@@ -29,7 +29,7 @@ use Zeiras\Core\Http\SessioneSoloSeCEra;
 
 /*
  * Voce #4716 (v5.38.0): la pagina d'errore minima, la vista `zr-core::errori.pagina` coi dati di PaginaMinima. Senza
- * script, senza attributi style; dalla v5.88.0 (voce #5071) il CSS da un file solo, /zr-core/errore.css, e la CSP di tutti; il testo nella
+ * script, senza attributi style; dalla v5.88.0 (voce #5071) il CSS da un file solo, /zr-core/errore-stile, e la CSP di tutti; il testo nella
  * lingua della sessione, del browser o in italiano; il pulsante alla Dashboard o alla pagina da riprovare.
  */
 
@@ -125,15 +125,17 @@ it('lo stile arriva da un solo <link> al foglio del pacchetto, con l\'impronta d
     expect(substr_count($html, '<style'))->toBe(0)
         ->and(preg_match('/\sstyle\s*=/i', $html))->toBe(0)
         ->and(preg_match_all('/<link\b[^>]*>/i', $html, $link))->toBe(1)
-        ->and($link[0][0])->toBe('<link rel="stylesheet" href="/zr-core/errore.css?v='.$impronta.'">')
-        ->and(PaginaMinima::indirizzoDelFoglio())->toBe('/zr-core/errore.css?v='.$impronta);
+        ->and($link[0][0])->toBe('<link rel="stylesheet" href="/zr-core/errore-stile?v='.$impronta.'">')
+        ->and(PaginaMinima::indirizzoDelFoglio())->toBe('/zr-core/errore-stile?v='.$impronta)
+        // il server web dei moduli serve da sé .js, .css e .svg: un indirizzo così non arriverebbe a PHP
+        ->and(PaginaMinima::FOGLIO)->not->toMatch('/\\.(js|css|svg)$/');
 });
 
-it('GET /zr-core/errore.css dà il CSS del file, senza sessione né cookie, in cache a lungo solo con l\'impronta giusta', function () {
+it('GET /zr-core/errore-stile dà il CSS del file, senza sessione né cookie, in cache a lungo solo con l\'impronta giusta', function () {
     $file = (string) file_get_contents(__DIR__.'/../../resources/errori/pagina.css');
 
     $giusta = $this->get(PaginaMinima::indirizzoDelFoglio());
-    $vecchia = $this->get('/zr-core/errore.css?v=0000000000000000');
+    $vecchia = $this->get('/zr-core/errore-stile?v=0000000000000000');
 
     $giusta->assertOk()->assertHeader('Content-Type', 'text/css; charset=UTF-8');
     expect($giusta->getContent())->toBe($file)

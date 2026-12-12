@@ -1,5 +1,5 @@
 {{-- La pagina d'errore minima di Zeiras (voce 4716): il segno, il titolo, una frase, un pulsante. Il CSS da un file solo,
-     /zr-core/errore.css (resources/errori/pagina.css, generato dai token; dalla v5.88.0, voce 5071: la CSP è quella di tutti), i
+     /zr-core/errore-stile (resources/errori/pagina.css, generato dai token; dalla v5.88.0, voce 5071: la CSP è quella di tutti), i
      due segni del design system in linea, niente script, niente attributi style. I dati li prepara PaginaMinima. --}}
 <!DOCTYPE html>
 <html lang="{{ $lingua }}">
