@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Zeiras\Auth\Persona;
 
 // Voce #5065: le GET della cornice arrivano dalla `fetch` senza `X-Requested-With`, e StartSession (storeCurrentUrl, alla fine
 // della richiesta) le ricordava come `_previous.url`: il `back()` di un modulo portava a un JSON. La foto lo evita dalla v4.1.0.
@@ -55,4 +56,14 @@ it('una pagina del modulo dopo la cornice resta la pagina di prima: la regola è
     test()->get('prova/altra')->assertOk();
 
     expect(session()->previousUrl())->toBe(url('prova/altra'));
+})->with(GET_DELLA_CORNICE);
+
+it('senza sessione la guardia di zr-auth risponde come prima, perché la richiesta è segnata come del JS solo dopo la rotta: una navigazione va all\'ingresso e ricorda il ritorno (#5065 · T1.4, R1 della revisione)', function (string $indirizzo) {
+    Http::fake(fn () => Http::response(['data' => [], 'successivo' => null]));
+    test()->withoutHeader('Persona')->withoutHeader(Persona::INTESTAZIONE);
+
+    test()->get($indirizzo, ['Sec-Fetch-Dest' => 'document', 'Accept' => '*/*'])->assertRedirect();
+
+    expect((string) session('url.intended'))->toContain($indirizzo);
+    Http::assertNothingSent();
 })->with(GET_DELLA_CORNICE);
