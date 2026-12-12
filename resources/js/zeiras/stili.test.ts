@@ -870,7 +870,7 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         expect(originali.length).toBeGreaterThan(0);
     });
 
-    it('T1.1 ogni regola dei cinque CSS nomina una classe del gruppo fuori da :is, :where, :not e :has (o in un :is dove la nomina ogni alternativa), e le graffe tornano (revisione della PR #303, R1 e R7)', () => {
+    it('T1.1 ogni regola dei cinque CSS nomina una classe del gruppo fuori da :is, :where, :not e :has (o in un :is dove la nomina ogni alternativa), e le graffe tornano (revisione della PR 303, R1 e R7)', () => {
         const estranee = [];
         for (const nome of GRUPPI) {
             const testo = corpo(divisi.stili[nome]!).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -918,7 +918,7 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // La regola che resta trattiene anche quelle del gruppo prima di lei che vincerebbero su di lei.
         expect(dividi(['.zr-a.is-on { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toHaveLength(0);
         expect(dividi(['.zr-a { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toStrictEqual(['.zr-a { color: red; }']);
-        // `:is` nel soggetto vuol dire «una delle due»: basta un'alternativa sullo stesso elemento (revisione della PR #303, R2).
+        // `:is` nel soggetto vuol dire «una delle due»: basta un'alternativa sullo stesso elemento (revisione della PR 303, R2).
         expect(dividi(['.zr-a :is(.zr-g, .zr-x) { color: red; }', '.zr-b .zr-x { color: blue; }'], mai).blocchi.A).toHaveLength(0);
         // Una classe del gruppo dentro `:where` non porta la regola nel gruppo (R1); `white-space` scrive `text-wrap` (R3).
         expect(dividi([':where(.zr-a, .zr-x):focus-visible { outline: 0; }'], mai).blocchi.A).toHaveLength(0);
