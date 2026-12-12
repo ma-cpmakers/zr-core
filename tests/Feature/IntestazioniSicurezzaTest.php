@@ -15,7 +15,6 @@ use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Zeiras\Auth\Ingresso;
-use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
 // Sprint 16 · T1 (voce #1472). La CSP di un frontend di Zeiras composta da tre strati: quella di tutti, ciò che un modulo
@@ -329,15 +328,6 @@ it('uno scarto dice la direttiva e il motivo su una riga corta: mai il valore in
 // le sue per nome. Qui il frontend è quello finto dei test (Testbench), coi middleware globali di un'app Laravel.
 
 /** Le cinque intestazioni che il middleware scrive su ogni risposta, coi valori per intero: ognuna una volta sola. */
-/**
- * Le cinque intestazioni della pagina d'errore minima (dalla v5.38.0, voce 4716): la stessa CSP, con l'hash del suo <style> in
- * style-src dopo 'self'. È la risposta di Laravel a una rotta che non c'è e al 503 della manutenzione.
- */
-function dellaPaginaMinima(string $csp): string
-{
-    return str_replace("; style-src 'self'", "; style-src 'self' ".PaginaMinima::hash(), $csp);
-}
-
 const LE_CINQUE_INTESTAZIONI = [
     'Strict-Transport-Security' => ['max-age=31536000'],
     'Content-Security-Policy' => [CSP_DI_TUTTI],
@@ -472,7 +462,7 @@ it('col middleware primo dei globali ogni risposta di Laravel porta le cinque in
     // La 404 e il 500 sono la pagina d'errore minima (dalla v5.38.0); il 503 no: lo scheletro di Testbench ha errors/503.blade.php,
     // come un modulo con la sua pagina della manutenzione.
     $attese = in_array($caso, ['una 404', 'un 500, da un\'eccezione in un controller'], true)
-        ? ['Content-Security-Policy' => [dellaPaginaMinima(CSP_DI_TUTTI)]] + LE_CINQUE_INTESTAZIONI
+        ? ['Content-Security-Policy' => [CSP_DI_TUTTI]] + LE_CINQUE_INTESTAZIONI
         : LE_CINQUE_INTESTAZIONI;
     expect(intestazioniDiSicurezzaDi($risposta))->toEqual($attese)
         ->and($risposta->headers->all('Content-Security-Policy'))->toBe($attese['Content-Security-Policy'])
@@ -498,7 +488,7 @@ it('le sorgenti del modulo arrivano da zr-core.csp, e una pagina chiede le sue p
     expect($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME])
         ->and($this->get('/prova/registrati')->assertOk()->assertSee('registrati')->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME_CON_TURNSTILE])
         ->and($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME])
-        ->and($this->get('/prova/non-esiste')->assertNotFound()->headers->all('Content-Security-Policy'))->toBe([dellaPaginaMinima(CSP_DI_HOME)])
+        ->and($this->get('/prova/non-esiste')->assertNotFound()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_HOME])
         ->and(intestazioniDiSicurezzaDi($this->get('/prova/registrati')->assertOk()))->toBe([...LE_CINQUE_INTESTAZIONI, 'Content-Security-Policy' => [CSP_DI_HOME_CON_TURNSTILE]]);
 });
 
@@ -685,7 +675,7 @@ it('un log che lancia non diventa un 500 senza intestazioni: la risposta esce co
     expect(fn () => Log::warning('una riga di prova'))->toThrow(RuntimeException::class, 'il log non scrive');
 
     expect(intestazioniDiSicurezzaDi($this->get('/prova/pagina')->assertOk()->assertSee('una pagina')))->toBe(LE_CINQUE_INTESTAZIONI)
-        ->and(intestazioniDiSicurezzaDi($this->get('/prova/non-esiste')->assertNotFound()))->toEqual(['Content-Security-Policy' => [dellaPaginaMinima(CSP_DI_TUTTI)]] + LE_CINQUE_INTESTAZIONI)
+        ->and(intestazioniDiSicurezzaDi($this->get('/prova/non-esiste')->assertNotFound()))->toEqual(['Content-Security-Policy' => [CSP_DI_TUTTI]] + LE_CINQUE_INTESTAZIONI)
         ->and(intestazioniDiSicurezzaDi($this->get('/prova/rimando')->assertStatus(302)))->toBe(LE_CINQUE_INTESTAZIONI);
 });
 

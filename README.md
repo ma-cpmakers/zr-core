@@ -907,7 +907,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.86.0` | la voce #5038 (da zr-home 09/12): un `dopo` dato dalla cache della sessione (dalla `v5.37.0`) porta in fondo `risposta_il`, l'istante della sua richiesta (dati e sessione restano col segno della loro lettura), e sopra una cornice ridotta (`non_letti`) la `Cornice` confronta quello: la ridotta che zr-home compone dopo 15 s senza `dopo` si completa quando `dopo` arriva, i dati interi della cronologia (Indietro) la lasciano ridotta; fra dati interi conta sempre `aggiornati_il`. E il README (voce #5037, da zr-home 09/12): «Le pagine d'errore» dice che a una visita di Inertia senza `conLaCornice` il `respond` del modulo riceve il `409` con `X-Inertia-Location`, non lo stato dell'errore, e che la pagina del modulo lì si dà con una `render` in `bootstrap/app.php` o con `conLaCornice`; un caso di `ErroriTest` lo prova. |
 | `v5.87.0` | i tre tipi di evento delle viste di un progetto (voce #5054; zr-backoffice-73, #4919): `com.zeiras.project.vista.creata`, `.modificata` ed `.eliminata` (giro del 12/12) stanno fra i tipi che non arrivano alla campanella, come quelli delle viste del CRM e dell'elenco delle board: una vista salvata è una preferenza e non avvisa i colleghi. Nessun titolo nuovo, niente da fare nei moduli. Esce quando il contratto pubblicato porta i tre tipi; fino al 14/12 `scripts/tipi-del-contratto.mjs` dà 1 coi soli tre «−» di `board.vista_elenco.*`, che il contratto pubblicato non ha ancora (come per la `v5.83.0` e la `v5.84.0`). |
 | `v5.87.1` | la voce #5062 (da zr-cashflow 12/12): le rotte della cornice non consumano il flash del modulo. Il browser le chiede da solo (gli assistenti a caricamento finito, le notifiche, la foto), e una che cadeva fra il POST rifiutato di un modulo e il GET del suo redirect invecchiava il flash: il redirect tornava senza l'errore di validazione. Ora ognuna, con ogni esito (anche il 401 della guardia), lascia il flash com'era (`FlashDelModulo`, subito dopo StartSession), e il flash vive una richiesta del modulo come prima. Niente da cambiare nei moduli. Resta la corsa di Laravel fra due richieste della stessa persona, perché la sessione si scrive intera e senza blocco: una lettura della cornice cominciata prima del POST e salvata dopo il GET del redirect scrive la sua copia del flash, che può togliere l'errore o farlo tornare una volta. Le richieste di fondo del modulo stesso (una visita parziale di Inertia, un prefetch) il flash lo invecchiano come sempre. |
-| `v5.88.0` | la voce #5066 (da zr-pm 12/12, Finanze a 390 px e nella barra da 208 px): una voce della barra con «Non attivo» o «Presto» accanto non spezza il nome a metà parola, la scritta va sotto quando non ci sta (rimedio R18 di `rimedi.css`, richiesta 459, righe NA di `uat-cornice`). Un modulo non ha niente da fare. |
+| `v5.88.0` | la voce #5066 (da zr-pm 12/12, Finanze a 390 px e nella barra da 208 px): una voce della barra con «Non attivo» o «Presto» accanto non spezza il nome a metà parola, la scritta va sotto quando non ci sta (rimedio R18 di `rimedi.css`, richiesta 459, righe NA di `uat-cornice`). E la voce #5071 (da zr-pm 12/12, zr-bookings): la pagina d'errore minima senza stile in linea, il CSS da `GET /zr-core/errore-stile` e la CSP di tutti, senza hash. Un modulo non ha niente da fare. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3615,14 +3615,19 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
 - **Il pulsante.** 404 e 403 portano alla Dashboard («Torna alla Dashboard»); gli altri a «Riprova»: la stessa pagina per un
   GET (l'indirizzo relativo), la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
   e ogni lingua li ha tutti.
-- **La pagina minima** è la vista `zr-core::errori.pagina`: un solo `<style>` in linea, generato dai token in
+- **La pagina minima** è la vista `zr-core::errori.pagina`: lo stile da un file solo, generato dai token in
   `resources/errori/pagina.css` (`npm run errori`, nella CI con `--controlla`; 2.038 byte, 860 con gzip), chiaro e scuro da
   `prefers-color-scheme`, i caratteri di sistema dopo il nome del font dei token, il segno di Zeiras in linea, niente script,
-  niente attributi `style`, nessun file da chiedere. Non chiama il backoffice: la lingua è quella della sessione se c'è, se no
+  niente attributi `style`. Non chiama il backoffice: la lingua è quella della sessione se c'è, se no
   `Accept-Language`, se no l'italiano.
-- **La CSP.** Sulla sola risposta della pagina minima `style-src` riceve in più l'hash `'sha256-…'` di quel `<style>`, calcolato
-  dal file: niente `'unsafe-inline'`, nessuna altra direttiva e nessun'altra risposta cambia. Vale anche per il 503 di
-  `artisan down`, che passa dalle intestazioni di sicurezza registrate prima dei middleware globali.
+- **Il foglio e la CSP.** Dalla `v5.88.0` (#5071) il pacchetto serve quel file a `GET /zr-core/errore-stile` (rotta
+  `zr-core.errori.foglio`), fuori dal gruppo `web`, senza sessione né cookie, e fuori dalla manutenzione: anche il 503 di
+  `artisan down` ha il suo stile. La pagina lo chiede con l'impronta del file in `?v=`, e solo con quella il foglio sta in cache un
+  anno. La CSP della pagina minima è quella di tutti, `style-src 'self'`, senza hash né `'unsafe-inline'`: fino alla `v5.87.1`
+  lo stile era un `<style>` in linea e la CSP di quella risposta ne portava l'hash. Il modulo non deve avere una sua rotta
+  `zr-core/errore-stile`. L'indirizzo non finisce in `.css` apposta: il server web dei moduli serve da sé i file `.js`, `.css` e
+  `.svg` della cartella pubblica, e quella richiesta non arriverebbe a PHP. Un 500 o un 429 dato a ogni richiesta da un middleware
+  globale del modulo tocca anche il foglio: allora la pagina esce coi soli stili del browser, leggibile ma senza i colori.
 - **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
   tetto, con gzip, è 2.455 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
@@ -3810,7 +3815,7 @@ risposte d'errore e il 503 della manutenzione. Una classe del frontend con lo st
 Con la CSP le pagine che Laravel dà da sé cambiano aspetto, non stato: le pagine d'errore di Laravel — 404, 419, 500,
 503 — escono senza stile, perché lo portano in un `<style>` in linea, e `/up` senza i suoi font e il suo script, che
 vengono da altre origini. Un modulo che le vuole con lo stile le rende con le sue viste e i suoi file. Dalla `v5.38.0` quelle di 403, 404, 419, 429, 500 e 503 le
-dà il pacchetto, con lo stile e il suo hash nella CSP di quella risposta sola (vedi «Le pagine d'errore»).
+dà il pacchetto, con lo stile, e dalla `v5.88.0` con la CSP di tutti: lo stile da un file del pacchetto (vedi «Le pagine d'errore»).
 
 Su ogni risposta che passa dai middleware di Laravel la classe scrive cinque intestazioni: quattro al posto di ciò che la
 risposta aveva, e la CSP accanto a quella che la risposta porta già, se ne porta una:

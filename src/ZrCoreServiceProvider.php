@@ -7,6 +7,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Throwable;
 use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
+use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Errori\PagineDErrore;
 use Zeiras\Core\Http\FlashDelModulo;
 use Zeiras\Core\Http\SessioneSoloSeCEra;
@@ -45,6 +47,8 @@ class ZrCoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/cornice.php');
+        // Il foglio della pagina d'errore minima risponde anche in manutenzione: il 503 di artisan down lo chiede (voce #5071).
+        PreventRequestsDuringMaintenance::except(ltrim(PaginaMinima::FOGLIO, '/'));
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'zr-core');
 
         // Il flash del modulo (voce #5062): FlashDelModulo subito dopo StartSession, prima della guardia di zr-auth, così anche una

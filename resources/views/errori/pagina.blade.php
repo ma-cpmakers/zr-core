@@ -1,6 +1,6 @@
-{{-- La pagina d'errore minima di Zeiras (voce 4716): il segno, il titolo, una frase, un pulsante. Autonoma: il CSS in linea in
-     un solo <style> (resources/errori/pagina.css, generato dai token: la CSP di questa risposta ne porta l'hash), i due segni del
-     design system in linea, niente script, niente attributi style, nessun file chiesto. I dati li prepara PaginaMinima. --}}
+{{-- La pagina d'errore minima di Zeiras (voce 4716): il segno, il titolo, una frase, un pulsante. Il CSS da un file solo,
+     /zr-core/errore-stile (resources/errori/pagina.css, generato dai token; dalla v5.88.0, voce 5071: la CSP è quella di tutti), i
+     due segni del design system in linea, niente script, niente attributi style. I dati li prepara PaginaMinima. --}}
 <!DOCTYPE html>
 <html lang="{{ $lingua }}">
 <head>
@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{{ $titolo }}</title>
-<style>{!! $css !!}</style>
+<link rel="stylesheet" href="{{ $foglio }}">
 </head>
 <body>
 <main class="zr-errore">

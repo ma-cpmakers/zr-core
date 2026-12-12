@@ -1930,10 +1930,13 @@ async function pagineDErrore(page) {
                                 anello: Math.max(contorno ? rapporto(contorno, fondoAzione) : 0, ombra ? rapporto(ombra, fondoAzione) : 0),
                                 comeAnello: contorno ? `contorno ${stile.outlineWidth} ${stile.outlineColor}` : (ombra ? `ombra ${stile.boxShadow}` : 'nessuno'),
                                 violazioni: window.__uatViolazioni ?? [],
+                                // Dalla v5.88.0 (voce #5071) la minima prende lo stile dal suo foglio, non da un <style>.
+                                stili: document.querySelectorAll('style').length,
+                                foglio: [...document.styleSheets].some((foglio) => { try { return /\/zr-core\/errore\.css/.test(foglio.href ?? '') && foglio.cssRules.length > 0; } catch { return false; } }),
                                 largo: document.documentElement.scrollWidth,
                             };
                         }, [titolo, pulsante]);
-                        annota(tipo, lingua, 'ER.2', misura.violazioni.length === 0 && (tipo !== 'minima' || !!risposta?.headers()['content-security-policy']), caso, misura.violazioni.join(' | ') || 'risposta senza CSP');
+                        annota(tipo, lingua, 'ER.2', misura.violazioni.length === 0 && (tipo !== 'minima' || (!!risposta?.headers()['content-security-policy'] && !/sha256-|unsafe-inline/.test(risposta.headers()['content-security-policy']) && misura.stili === 0 && misura.foglio)), caso, misura.violazioni.join(' | ') || (tipo === 'minima' ? `CSP ${risposta?.headers()['content-security-policy'] ?? 'assente'}, <style> ${misura.stili}, foglio ${misura.foglio}` : ''));
                         const { cornice, pagina: delContenuto } = await violazioni(page);
                         const tutte = [...cornice, ...delContenuto];
                         annota(tipo, lingua, 'ER.3', tutte.length === 0, caso, tutte.join(', '));

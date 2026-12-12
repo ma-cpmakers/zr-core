@@ -11,7 +11,7 @@ use Zeiras\Core\Registro;
 /**
  * La pagina d'errore minima di Zeiras (voce #4716, dalla `v5.38.0`): la vista `zr-core::errori.pagina` coi suoi dati. È la
  * pagina di chi non ha la sessione, del modulo in manutenzione e del backoffice che non risponde: non chiama il backoffice, non
- * ha JavaScript e non chiede file. Il testo è quello di `resources/lingue/errori/`, nella lingua della sessione se c'è, se no in
+ * ha JavaScript e chiede un file solo, il suo foglio di stile (FOGLIO, dalla v5.88.0: la CSP è quella di tutti). Il testo è quello di `resources/lingue/errori/`, nella lingua della sessione se c'è, se no in
  * quella che il browser preferisce fra quelle di Zeiras, se no in italiano. Il pulsante: «Torna alla Dashboard» per 404 e 403,
  * alla Dashboard di zr-home del registro (`/w/<slug>` del workspace della sessione, la radice senza); «Riprova» per gli altri
  * stati, alla stessa pagina se la richiesta era un GET, se no alla pagina di prima se è della stessa origine, se no alla
@@ -26,6 +26,9 @@ final class PaginaMinima
 
     /** Gli stati il cui pulsante porta alla Dashboard: riprovare non serve. */
     private const VERSO_LA_DASHBOARD = [403, 404];
+
+    /** L'indirizzo del foglio di stile della pagina (voce #5071, dalla v5.88.0): lo serve FoglioDellaPaginaMinima. */
+    public const FOGLIO = '/zr-core/errore-stile';
 
     /** La lingua quando né la sessione né il browser ne dicono una di Zeiras. */
     private const LINGUA_DI_RIPIEGO = 'it';
@@ -44,9 +47,9 @@ final class PaginaMinima
     }
 
     /**
-     * I dati della vista: lingua, titolo, frase, testo e indirizzo del pulsante, il CSS e i due segni.
+     * I dati della vista: lingua, titolo, frase, testo e indirizzo del pulsante, l'indirizzo del foglio di stile e i due segni.
      *
-     * @return array{lingua: string, titolo: string, testo: string, azione: string, indirizzo: string, css: string, segnoChiaro: string, segnoScuro: string}
+     * @return array{lingua: string, titolo: string, testo: string, azione: string, indirizzo: string, foglio: string, segnoChiaro: string, segnoScuro: string}
      */
     public static function dati(int $stato, Request $richiesta): array
     {
@@ -62,22 +65,28 @@ final class PaginaMinima
             'testo' => $testi[$stato.'.text'],
             'azione' => $testi[$versoLaDashboard ? 'backToDashboard' : 'retry'],
             'indirizzo' => $versoLaDashboard ? $dashboard : self::riprova($richiesta, $dashboard),
-            'css' => self::css(),
+            'foglio' => self::indirizzoDelFoglio(),
             'segnoChiaro' => self::segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
             'segnoScuro' => self::segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
         ];
     }
 
-    /** Il CSS della pagina, com'è nel file e nello `<style>`. */
+    /** Il CSS della pagina, com'è nel file. */
     public static function css(): string
     {
         return self::$css ??= (string) file_get_contents(self::CARTELLA.'/errori/pagina.css');
     }
 
-    /** L'hash del CSS della pagina per `style-src` della sua CSP: `'sha256-…'`, calcolato dal file. */
-    public static function hash(): string
+    /** L'impronta del CSS (16 cifre del suo sha256): cambia col file, e con lei l'indirizzo che il browser tiene in cache. */
+    public static function impronta(): string
     {
-        return "'sha256-".base64_encode(hash('sha256', self::css(), true))."'";
+        return substr(hash('sha256', self::css()), 0, 16);
+    }
+
+    /** L'indirizzo del foglio di stile con l'impronta, quello del `<link>` della pagina. */
+    public static function indirizzoDelFoglio(): string
+    {
+        return self::FOGLIO.'?v='.self::impronta();
     }
 
     /**

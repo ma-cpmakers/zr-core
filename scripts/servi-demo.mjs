@@ -16,9 +16,9 @@
  * nessuno). Con `&precarico=0` la pagina ha la lingua e non i precarichi: è il modulo senza la riga.
  *
  * Dalla `v5.38.0` (voce #4716) `/errore/<stato>` è la pagina d'errore minima com'è resa in un modulo: la vista
- * `resources/views/errori/pagina.blade.php` coi dati di `PaginaMinima::dati()` (il CSS di `resources/errori/pagina.css`, i due
- * segni del design system, i testi di `resources/lingue/errori` nella lingua di `?lingua=`, l'italiano senza), e la CSP di tutti
- * con l'hash di quel CSS in `style-src`, come la scrive `IntestazioniSicurezza` per la sola risposta della pagina minima.
+ * `resources/views/errori/pagina.blade.php` coi dati di `PaginaMinima::dati()` (il `<link>` al suo foglio, i due segni del
+ * design system, i testi di `resources/lingue/errori` nella lingua di `?lingua=`, l'italiano senza), e la CSP di tutti. Dalla
+ * `v5.88.0` (voce #5071) il foglio è `/zr-core/errore-stile`, il CSS di `resources/errori/pagina.css`, come lo serve il pacchetto.
  */
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -77,7 +77,7 @@ function paginaMinima(stato, lingua, indirizzo) {
         testo: testi[`${stato}.text`],
         azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'],
         indirizzo: versoLaDashboard ? DASHBOARD : indirizzo,
-        css,
+        foglio: `/zr-core/errore-stile?v=${createHash('sha256').update(css).digest('hex').slice(0, 16)}`,
         segnoChiaro: segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
         segnoScuro: segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
     };
@@ -85,9 +85,8 @@ function paginaMinima(stato, lingua, indirizzo) {
         .replace(/^\{\{--[\s\S]*?--\}\}\n/, '')
         .replace(/\{!! \$(\w+) !!\}/g, (_, nome) => dati[nome])
         .replace(/\{\{ \$(\w+) \}\}/g, (_, nome) => testoHtml(dati[nome]));
-    const hash = `'sha256-${createHash('sha256').update(css).digest('base64')}'`;
 
-    return { pagina, csp: csp?.replace("; style-src 'self'", `; style-src 'self' ${hash}`) };
+    return { pagina, csp };
 }
 
 if (!existsSync(join(cartella, 'index.html'))) {
@@ -105,6 +104,11 @@ createServer((richiesta, risposta) => {
         percorso = decodeURIComponent(percorso);
     } catch {
         risposta.writeHead(400).end();
+        return;
+    }
+    if (percorso === '/zr-core/errore-stile') {
+        risposta.writeHead(200, { 'Content-Type': 'text/css; charset=UTF-8', ...(csp ? { 'Content-Security-Policy': csp } : {}) });
+        risposta.end(readFileSync(join(radice, 'resources/errori/pagina.css'), 'utf8'));
         return;
     }
     const errore = percorso.match(/^\/errore\/(\d{3})$/);
