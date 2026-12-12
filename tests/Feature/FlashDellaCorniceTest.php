@@ -26,21 +26,23 @@ const ROTTE_DELLA_CORNICE = [
 function flashDelRedirect(): void
 {
     session()->put('errors', 'segno-dell-errore');
-    session()->put('_flash.old', ['errors']);
+    session()->put('status', 'segno-dello-stato');
+    session()->put('_old_input', ['importo' => 'segno-dell-importo']);
+    session()->put('_flash.old', ['errors', 'status', '_old_input']);
     session()->put('_flash.new', []);
 }
 
-/** @return array{errors: mixed, old: mixed, new: mixed} */
+/** @return array{errors: mixed, status: mixed, _old_input: mixed, old: mixed, new: mixed} */
 function statoDelFlash(): array
 {
-    return ['errors' => session('errors'), 'old' => session('_flash.old'), 'new' => session('_flash.new')];
+    return ['errors' => session('errors'), 'status' => session('status'), '_old_input' => session('_old_input'), 'old' => session('_flash.old'), 'new' => session('_flash.new')];
 }
 
-it('una rotta della cornice lascia il flash com\'era, con ogni esito: l\'errore resta, e resta in `_flash.old` (#5062 · C.1)', function (string $metodo, string $indirizzo, string $caso) {
+it('una rotta della cornice lascia il flash com\'era, con ogni esito: l\'errore, lo stato e l\'input di prima restano, e restano in `_flash.old` (#5062 · C.1, R3 e R4 della revisione)', function (string $metodo, string $indirizzo, string $caso) {
     match ($caso) {
         'con workspace' => sessioneAMano(['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat-marketing']),
         'senza workspace' => sessioneAMano(null),
-        'un\'altra persona' => tap(sessioneAMano(['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat-marketing']), fn () => test()->withHeader('Persona', rawurlencode('uat-bea@example.com'))),
+        'un\'altra persona' => tap(sessioneAMano(['id' => 'uat-ws', 'nome' => 'UAT Marketing', 'slug' => 'uat-marketing']), fn () => test()->withHeader('Persona', rawurlencode('uat-bea@example.com'))->withHeader(Persona::INTESTAZIONE, 'segno-di-un-altra-impronta')),
         'senza sessione' => test()->withHeader('Persona', rawurlencode('uat-ada@example.com'))->withoutHeader(Persona::INTESTAZIONE),
     };
     Http::fake(fn () => Http::response(['errore' => 'segno-del-guasto'], 500));
@@ -48,7 +50,9 @@ it('una rotta della cornice lascia il flash com\'era, con ogni esito: l\'errore 
 
     $stato = test()->json($metodo, $indirizzo, ['parola' => 'uat', 'ids' => ['uat-n1']])->getStatusCode();
 
-    expect(statoDelFlash())->toBe(['errors' => 'segno-dell-errore', 'old' => ['errors'], 'new' => []], "{$metodo} {$indirizzo} ({$caso}, {$stato})");
+    // Il caso «un'altra persona» arriva davvero al 409 di StessaPersona (R3 della revisione), tranne la foto, che ne sta fuori.
+    expect($caso !== 'un\'altra persona' || $indirizzo === 'cornice/foto' || $stato === 409)->toBeTrue("{$metodo} {$indirizzo}: {$stato}")
+        ->and(statoDelFlash())->toBe(['errors' => 'segno-dell-errore', 'status' => 'segno-dello-stato', '_old_input' => ['importo' => 'segno-dell-importo'], 'old' => ['errors', 'status', '_old_input'], 'new' => []], "{$metodo} {$indirizzo} ({$caso}, {$stato})");
 })->with(ROTTE_DELLA_CORNICE)->with(['con workspace', 'senza workspace', 'un\'altra persona', 'senza sessione']);
 
 it('il GET del redirect vede l\'errore anche con la cornice in mezzo, e la pagina dopo non lo vede più: il flash vive una richiesta del modulo, come senza la cornice (#5062 · C.2)', function (string $metodo, string $indirizzo) {
