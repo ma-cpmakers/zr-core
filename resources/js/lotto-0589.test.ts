@@ -24,9 +24,17 @@ describe('lotto 0589: il segmentato ripiegato senza fascia (richiesta 460)', () 
             expect(r).not.toContain('shadow-card');
         });
 
-        it(`T1.3 ${file}: la regola viene dopo quella della scheda scelta, che altrimenti le rimetterebbe l'ombra`, () => {
+        it(`T1.1 ${file}: la regola del riquadro viene dopo quella di size="sm", che ha lo stesso peso e gli darebbe 2 px di margine`, () => {
             const t = css(file);
-            expect(t.indexOf('.zr-seg-menubox:not(.is-underline) > .zr-seg-menu {')).toBeGreaterThan(t.indexOf('.zr-seg-item.is-active {'));
+            expect(t.indexOf('.zr-seg-menubox:not(.is-underline) {')).toBeGreaterThan(t.indexOf('.zr-seg.is-sm {'));
+        });
+
+        it(`T1.3 ${file}: la fila che entra e il sottolineato restano come prima`, () => {
+            const t = css(file);
+            expect(regola(t, '.zr-seg')).toContain('background: var(--surface-sunken)');
+            expect(regola(t, '.zr-seg-item.is-active')).toContain('var(--shadow-card)');
+            expect(regola(t, '.zr-seg.is-underline')).toBe('background: none; padding: 0; gap: var(--space-4); border-radius: 0;');
+            expect(regola(t, '.zr-seg.is-underline .zr-seg-item.is-active')).toBe('background: none; box-shadow: none; border-bottom-color: var(--pine);');
         });
     }
 });
