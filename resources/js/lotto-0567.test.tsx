@@ -5,6 +5,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DealPipeline } from './zeiras/componenti';
 
+// Voce #5064 (v5.92.0): con zeiras.css gli stili di KanbanBoard arrivano dal suo CSS a parte, che il modulo importa accanto.
+const conIlSuo = (file: string, testo: string) => (file.endsWith('/css/zeiras.css') ? `${testo}\n${readFileSync(resolve(__dirname, '../css/zeiras/KanbanBoard.css'), 'utf8')}` : testo);
+
 // v5.62.0 (lotto 0567 del design system, tag ds-1796627619-e5dd). Richiesta 431 (voce 4848, sì di zr-pm-70 07/12): la
 // DealPipeline `compact`, la testata della lavagna su una riga da 1280 px; senza la prop la testata non cambia.
 
@@ -49,9 +52,10 @@ describe('lotto 0567 · la DealPipeline compact (richiesta 431)', () => {
 
     for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
         it(`T1.3 in ${file.slice(7)} il contenitore delle azioni si scioglie sotto 1280, e sopra la testata compatta sta su una riga e si stacca al tocco`, () => {
-            const css = readFileSync(resolve(__dirname, file), 'utf8');
+            const css = conIlSuo(file, readFileSync(resolve(__dirname, file), 'utf8'));
             expect(css).toContain('.zr-board-head-acts { display: contents; }');
-            const blocco = css.slice(css.indexOf('@media (min-width: 1280'), css.indexOf('.zr-page-crumbs {'));
+            // Voce #5064: con zeiras.css le righe della lavagna di quel blocco stanno nel blocco uguale di KanbanBoard.css.
+            const blocco = css.split('@media (min-width: 1280').slice(1).map((parte) => parte.split('\n}')[0]).join('\n');
             expect(blocco).toContain('.zr-board-head.is-compact .zr-board-head-acts { order: 5; margin-left: auto; display: flex;');
             expect(blocco).toMatch(/@media \(pointer: coarse\) \{ \.zr-board-head\.is-compact \.zr-page-head \{ row-gap: var\(--space-3\); \} \}/);
         });

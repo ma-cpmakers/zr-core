@@ -5,6 +5,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DealPipeline } from './zeiras/componenti';
 
+// Voce #5064 (v5.92.0): con zeiras.css gli stili di KanbanBoard arrivano dal suo CSS a parte, che il modulo importa accanto.
+const conIlSuo = (file: string, testo: string) => (file.endsWith('/css/zeiras.css') ? `${testo}\n${readFileSync(resolve(__dirname, '../css/zeiras/KanbanBoard.css'), 'utf8')}` : testo);
+
 // v5.67.0 (lotto 0574 del design system, tag ds-1796645043-b586). Richiesta 436 (voce 4862, zr-crm-31, sì di zr-pm-70 07/12):
 // DealPipeline sums="head", sotto il titolo della colonna «n · %» (DealStage.percent) e il totale della fase, in fondo solo
 // il ponderato; il lettore di schermo sente una frase sola. Senza la prop la lavagna resta com'era.
@@ -60,7 +63,7 @@ describe('lotto 0574: DealPipeline sums="head" (richiesta 436)', () => {
 
     for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
         it(`T1.4 in ${file.slice(7)} la riga sotto il titolo ha il testo della didascalia e le cifre in colonna`, () => {
-            const css = readFileSync(resolve(__dirname, file), 'utf8');
+            const css = conIlSuo(file, readFileSync(resolve(__dirname, file), 'utf8'));
             const i = css.indexOf('.zr-col-meta {');
             expect(i).toBeGreaterThan(-1);
             const regola = css.slice(i, css.indexOf('}', i));
