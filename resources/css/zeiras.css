@@ -488,6 +488,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-seg-menu { min-width: 0; max-width: 100%; } .zr-seg-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zr-seg-menu .zr-seg-count, .zr-seg-chev { flex: none; white-space: nowrap; } .zr-seg-chev { color: var(--ink-muted); } /* una voce lunga si accorcia coi puntini; contatore e freccia restano */
 .zr-seg.is-underline .zr-seg-menu { padding: 0 2px; }
 .zr-seg-menu[aria-expanded="true"] .zr-seg-chev { transform: rotate(180deg); }
+.zr-seg-menubox:not(.is-underline) { padding: 0; background: none; } .zr-seg-menubox:not(.is-underline) > .zr-seg-menu { background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--line-strong); } /* richiesta 460: ripiegato nel menu il segmentato non ha la fascia incassata né l'ombra della scheda scelta; il pulsante, alto come la voce, ha il solo filo --line-strong (3,41:1 sul fondo rialzato), anche senza una scheda scelta. Il sottolineato resta com'è */
 @media (pointer: coarse) { .zr-seg-item { min-height: 44px; min-width: 44px; justify-content: center; } } /* al tocco ogni voce di Tabs è alta un dito e larga almeno quanto, anche con size="sm" e sottolineata: il segmentato cresce a 52 px, 44 più il margine interno, 48 con size="sm" (richieste 232 e 433) */
 /* Checkbox con aiuto ed errore (144) */
 .zr-check-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
