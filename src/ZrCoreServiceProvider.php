@@ -3,7 +3,9 @@
 namespace Zeiras\Core;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
@@ -21,6 +23,7 @@ use Throwable;
 use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Core\Errori\PagineDErrore;
+use Zeiras\Core\Http\FlashDelModulo;
 use Zeiras\Core\Http\SessioneSoloSeCEra;
 
 /**
@@ -43,6 +46,14 @@ class ZrCoreServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/cornice.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'zr-core');
+
+        // Il flash del modulo (voce #5062): FlashDelModulo subito dopo StartSession, prima della guardia di zr-auth, così anche una
+        // rotta della cornice a cui la guardia risponde lascia il flash com'era. Solo sulle rotte che lo nominano (routes/cornice.php).
+        $this->callAfterResolving(HttpKernel::class, function (HttpKernel $kernel): void {
+            if ($kernel instanceof Kernel) {
+                $kernel->addToMiddlewarePriorityAfter(StartSession::class, FlashDelModulo::class);
+            }
+        });
 
         // Le pagine d'errore di Zeiras (voce 4716): un renderable, non respondUsing, che ha un posto solo e lo toglierebbe al
         // modulo. Le render del modulo, registrate prima, rispondono prima.
