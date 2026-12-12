@@ -20,6 +20,7 @@ import { useEffect } from './interni/useEffect';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
+import '../../css/zeiras/KanbanBoard.css';
 
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
     en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },

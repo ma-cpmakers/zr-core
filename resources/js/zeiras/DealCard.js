@@ -15,6 +15,7 @@ import { DEAL_CARD_TEXTS, dealMoney } from './interni/MONEY';
 import { CARD_COLOR_TEXTS, cardColorOf } from './interni/CARD_COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
+import '../../css/zeiras/KanbanBoard.css';
 
   function DealCard(p) {
     var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames']);

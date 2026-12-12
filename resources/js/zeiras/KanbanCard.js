@@ -13,6 +13,7 @@ import { Label } from './Label';
 import { AvatarStack } from './AvatarStack';
 import { kanbanTexts, textOf } from './interni/kanbanTexts';
 import { Menu } from './Menu';
+import '../../css/zeiras/KanbanBoard.css';
 
   function KanbanCard(p) {
     var T = kanbanTexts(p.texts);

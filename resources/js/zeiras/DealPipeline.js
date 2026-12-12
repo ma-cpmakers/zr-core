@@ -19,6 +19,7 @@ import { useCompLabels } from './interni/useCompLabels';
 import { PageHeader } from './PageHeader';
 import { DealCard } from './DealCard';
 import { Menu } from './Menu';
+import '../../css/zeiras/KanbanBoard.css';
 
   var SAMPLE_STAGES = [
     { id: 'new', title: 'Nuovo lead', deals: [{ id: 'd1', title: 'Corso Leadership · 12 posti', company: 'Rossi Logistica', amount: 7200, owner: 'Luciano Castro', probability: 10, age: 2 }, { id: 'd2', title: 'Formazione PM interna', company: 'Studio Bianchi', amount: 3400, owner: 'Giulia Bianchi', probability: 10, age: 5 }] },

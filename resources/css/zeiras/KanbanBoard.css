@@ -1,0 +1,58 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di KanbanBoard di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+.zr-board { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.zr-board-head { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-6) 0; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+.zr-board-titlebar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.zr-board-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -.01em; }
+.zr-board-actions { display: flex; align-items: center; gap: var(--space-2); }
+.zr-col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.zr-col-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* sotto il titolo della colonna: «n · %» e il totale della fase (richiesta 436) */
+.zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
+.zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
+.zr-card-actions { position: absolute; top: var(--space-1-5); right: var(--space-1-5); z-index: 1; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink-muted); cursor: pointer; opacity: 0; }
+.zr-card:hover .zr-card-actions, .zr-card:focus-within .zr-card-actions, .zr-card-actions[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .zr-card-actions { opacity: 1; } }
+@media (pointer: coarse) { .zr-card-actions { top: var(--space-2); right: var(--space-2); } /* a 8 px dal bordo l'area da 44 sta tutta dentro la scheda */ .zr-card-actions::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } }
+.zr-card-cover { height: 32px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
+.zr-card-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); }
+.zr-card-num { color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* «#12» davanti al titolo (richiesta 209) */
+.zr-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.zr-card-people { margin-left: auto; }
+@media (pointer: coarse) { .zr-col-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } } /* al tocco la maniglia si prende su 44 px senza cambiare aspetto */
+.zr-col.is-lifted .zr-col-handle { cursor: grabbing; color: var(--ink); }
+.zr-col-refused { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger); font-size: 13px; line-height: 18px; font-weight: 600; }
+.zr-col-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0 var(--space-1) 0 var(--space-2); list-style: none; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.zr-deal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.zr-deal-company { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 12px; line-height: 16px; color: var(--ink-muted); font-weight: 500; }
+.zr-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.zr-deal-amount { font-size: 15px; font-variant-numeric: tabular-nums; }
+.zr-col-sum { display: flex; justify-content: space-between; padding: var(--space-2); font-size: 13px; color: var(--ink-muted); border-top: 1px solid var(--line); }
+.zr-col-sum.is-sub { border-top: 0; padding-top: 0; } /* il ponderato sotto il totale della fase aperta (richiesta 1) */
+.zr-col-sums { display: flex; flex-direction: column; }
+@media (hover: none) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } } /* al tocco il «⋯» resta in vista: il responsabile si sposta accanto */
+@media (hover: hover) { .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar { opacity: 0; } } /* col mouse il «⋯» compare al posto del responsabile, che a riposo resta allineato a destra e per il lettore di schermo c'è sempre */
+.zr-deal.has-actions .zr-deal-top { min-height: 24px; } /* senza azienda né responsabile la riga resta: il titolo non passa sotto il «⋯» */
+.zr-deal.is-ownerless .zr-deal-top { padding-right: var(--space-6); } /* senza responsabile l'azienda lunga non finisce sotto il «⋯» */
+.zr-deal.has-actions .zr-card-title { padding-right: 0; }
+.zr-deal.is-busy { cursor: progress; }
+.zr-deal-spin { color: var(--ink-muted); }
+.zr-board-head-plain { padding-bottom: var(--space-5); }
+:root :is(h1, h2, h3, .zr-wordmark, .zr-board-title, .zr-section-card-title, .zr-stat-value, .zr-tile-name) { font-variation-settings: "opsz" 48, "wdth" 94; text-wrap: balance; }
+.zr-board-head-acts { display: contents; } /* «Filtra» e «Nuova» della DealPipeline compact: sotto 1280 px come due azioni qualsiasi (richiesta 431) */
+@media (min-width: 1280px) { /* la DealPipeline compact: la testata su una riga, alta 46 (34 del titolo in heading-1 e 6 sopra e sotto); le parti sono quelle di sempre, con «Filtra» e «Nuova» in un contenitore loro (sotto i 1280 px display: contents); i due contenitori del PageHeader si sciolgono e l'ordine lo dà order: titolo, somme, menu delle pipeline, soprattitolo, poi «Filtra» e «Nuova» a destra, in un contenitore loro; se non ci sta va a capo invece di uscire, e le due azioni vanno a capo insieme, sempre a destra (richiesta 431) */
+  .zr-board-head.is-compact { padding-top: var(--space-1-5); padding-bottom: var(--space-1-5); }
+  .zr-board-head.is-compact .zr-page-head { flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: var(--space-3); row-gap: var(--space-1); padding-bottom: 0; }
+  .zr-board-head.is-compact :is(.zr-page-head-text, .zr-page-actions) { display: contents; }
+  .zr-board-head.is-compact .zr-page-head h1 { order: 1; min-width: 0; } .zr-board-head.is-compact .zr-page-title { order: 1; min-width: 0; } .zr-board-head.is-compact .zr-page-title > .zr-label, .zr-board-head.is-compact .zr-page-title > h1 > .zr-page-count { vertical-align: .36em; } /* col tipo o lo stato il titolo sta nel suo contenitore (richiesta 450) */
+  .zr-board-head.is-compact .zr-page-head p { order: 2; }
+  .zr-board-head.is-compact .zr-deal-pipeline { order: 3; }
+  .zr-board-head.is-compact .zr-page-head .zr-overline { order: 4; }
+  .zr-board-head.is-compact .zr-board-head-acts { order: 5; margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+  @media (pointer: coarse) { .zr-board-head.is-compact .zr-page-head { row-gap: var(--space-3); } } /* a capo al tocco, le aree da 44 px delle due righe non si coprono, come in .zr-page-actions */
+  :root .zr-board-head.is-compact .zr-page-head h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); }
+}
+.zr-board-cmdbar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-6) 0; }
+.zr-board-cmds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.zr-board-actions { flex-wrap: wrap; }
+}

@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Sparkline } from './Sparkline';
+import '../../css/zeiras/StatCard.css';
 
   function StatCard(p) {
     var up = p.delta > 0, good = p.invert ? !up : up;

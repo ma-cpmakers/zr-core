@@ -17,6 +17,7 @@ import { useCompLabels } from './interni/useCompLabels';
 import { EmptyState } from './EmptyState';
 import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
+import '../../css/zeiras/DataTable.css';
 
   function DataTable(p) {
     var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
