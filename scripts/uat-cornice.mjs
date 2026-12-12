@@ -1932,7 +1932,7 @@ async function pagineDErrore(page) {
                                 violazioni: window.__uatViolazioni ?? [],
                                 // Dalla v5.88.0 (voce #5071) la minima prende lo stile dal suo foglio, non da un <style>.
                                 stili: document.querySelectorAll('style').length,
-                                foglio: [...document.styleSheets].some((foglio) => { try { return /\/zr-core\/errore\.css/.test(foglio.href ?? '') && foglio.cssRules.length > 0; } catch { return false; } }),
+                                foglio: [...document.styleSheets].some((foglio) => { try { return /\/zr-core\/errore-stile/.test(foglio.href ?? '') && foglio.cssRules.length > 0; } catch { return false; } }),
                                 largo: document.documentElement.scrollWidth,
                             };
                         }, [titolo, pulsante]);
