@@ -342,6 +342,9 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '.zr-nav-group.is-assistants:empty { min-height: calc(var(--space-4) + var(--space-1) + 46px); }',
             '.zr-asst:not(:has(a.zr-asst-label)) { cursor: default; }',
             '.zr-asst:not(:has(a.zr-asst-label)):hover { background: none; }',
+            '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }',
+            '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-3)); overflow-wrap: break-word; }',
+            '.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }',
         ].join(' '));
     });
 

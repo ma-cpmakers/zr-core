@@ -202,6 +202,12 @@ zr-project). Sopra i 720 px le celle non avevano `overflow-wrap`, e un nome lung
 tabella oltre il suo riquadro: in Project, a 1280 px, 1707 px in un riquadro da 950, con le colonne a destra fuori dalla vista. Ora
 il nome va a capo nella cella; un nome corto e le altre colonne restano come prima. Righe DT di `uat-cornice` con `--al-tocco`. Il
 rimedio esce quando il design system porta la 399.
+**Dalla `v5.88.0` una voce della barra con «Non attivo» o «Presto» accanto non spezza il nome** (#5066, richiesta 459, da
+zr-pm del 12/12, per Finanze). Nella barra laterale da 208 px «Business» con «Non attivo» accanto andava a capo a metà parola
+(«Busines/s»). Ora il nome resta intero e, quando con la scritta non ci sta, la scritta va sotto, a destra; nel cassetto, dove
+c'è posto, nome e scritta restano su una riga, e la voce è alta come le altre. Un nome lungo va a capo accanto
+all'icona. Il gruppo Moduli resta com'è. Righe NA di
+`uat-cornice`. Il rimedio esce quando il design system porta la 459.
 
 **Le carte della DealPipeline col dito** (dalla `v4.35.2`, richiesta 293; sì di zr-pm-74 del 16/11): la `DealPipeline` del design
 system sposta una carta solo col drag HTML5, che col dito non parte. Finché il design system non lo fa da sé, lo fa il pacchetto:
@@ -627,8 +633,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 193,5 KB | 31,3 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 138,3 KB | 23,2 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 194,0 KB | 31,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 138,9 KB | 23,2 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -901,6 +907,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.86.0` | la voce #5038 (da zr-home 09/12): un `dopo` dato dalla cache della sessione (dalla `v5.37.0`) porta in fondo `risposta_il`, l'istante della sua richiesta (dati e sessione restano col segno della loro lettura), e sopra una cornice ridotta (`non_letti`) la `Cornice` confronta quello: la ridotta che zr-home compone dopo 15 s senza `dopo` si completa quando `dopo` arriva, i dati interi della cronologia (Indietro) la lasciano ridotta; fra dati interi conta sempre `aggiornati_il`. E il README (voce #5037, da zr-home 09/12): «Le pagine d'errore» dice che a una visita di Inertia senza `conLaCornice` il `respond` del modulo riceve il `409` con `X-Inertia-Location`, non lo stato dell'errore, e che la pagina del modulo lì si dà con una `render` in `bootstrap/app.php` o con `conLaCornice`; un caso di `ErroriTest` lo prova. |
 | `v5.87.0` | i tre tipi di evento delle viste di un progetto (voce #5054; zr-backoffice-73, #4919): `com.zeiras.project.vista.creata`, `.modificata` ed `.eliminata` (giro del 12/12) stanno fra i tipi che non arrivano alla campanella, come quelli delle viste del CRM e dell'elenco delle board: una vista salvata è una preferenza e non avvisa i colleghi. Nessun titolo nuovo, niente da fare nei moduli. Esce quando il contratto pubblicato porta i tre tipi; fino al 14/12 `scripts/tipi-del-contratto.mjs` dà 1 coi soli tre «−» di `board.vista_elenco.*`, che il contratto pubblicato non ha ancora (come per la `v5.83.0` e la `v5.84.0`). |
 | `v5.87.1` | la voce #5062 (da zr-cashflow 12/12): le rotte della cornice non consumano il flash del modulo. Il browser le chiede da solo (gli assistenti a caricamento finito, le notifiche, la foto), e una che cadeva fra il POST rifiutato di un modulo e il GET del suo redirect invecchiava il flash: il redirect tornava senza l'errore di validazione. Ora ognuna, con ogni esito (anche il 401 della guardia), lascia il flash com'era (`FlashDelModulo`, subito dopo StartSession), e il flash vive una richiesta del modulo come prima. Niente da cambiare nei moduli. Resta la corsa di Laravel fra due richieste della stessa persona, perché la sessione si scrive intera e senza blocco: una lettura della cornice cominciata prima del POST e salvata dopo il GET del redirect scrive la sua copia del flash, che può togliere l'errore o farlo tornare una volta. Le richieste di fondo del modulo stesso (una visita parziale di Inertia, un prefetch) il flash lo invecchiano come sempre. |
+| `v5.88.0` | la voce #5066 (da zr-pm 12/12, Finanze a 390 px e nella barra da 208 px): una voce della barra con «Non attivo» o «Presto» accanto non spezza il nome a metà parola, la scritta va sotto quando non ci sta (rimedio R18 di `rimedi.css`, richiesta 459, righe NA di `uat-cornice`). Un modulo non ha niente da fare. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
