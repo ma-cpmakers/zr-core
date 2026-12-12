@@ -525,7 +525,14 @@ export const STILI_A_PARTE = [...PER_COMMENTO, ...Object.keys(PER_CLASSI)];
  * le classi che solo i suoi stili definiscono (una classe che sta negli stili di due componenti è del primo dei due). Se gli stili
  * di un componente non ci sono, ci sono due volte o non hanno una classe loro, lancia un errore.
  */
-export function dividiIlCss(css, js = readFileSync(new URL('../resources/zeiras/bundle.js', import.meta.url), 'utf8')) {
+/** resources/zeiras/bundle.js accanto allo script, o nella cartella da cui si lancia (dove l'indirizzo del modulo non è un file: vitest). */
+function ilBundleJs() {
+    const qui = new URL('../resources/zeiras/bundle.js', import.meta.url);
+
+    return readFileSync(qui.protocol === 'file:' ? qui : `${process.cwd()}/resources/zeiras/bundle.js`, 'utf8');
+}
+
+export function dividiIlCss(css, js = ilBundleJs()) {
     const righe = coiCssDelPacchetto(css).split('\n');
     const tolte = new Set();
     // Le righe di ogni componente, per indice: quelle sotto il suo commento e quelle che vi stanno sotto un altro (voce #4562).
