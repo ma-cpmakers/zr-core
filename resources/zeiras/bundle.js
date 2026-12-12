@@ -473,7 +473,7 @@
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
-        h('span', { className: 'zr-nav-label', title: inProducts ? it.label : undefined }, it.label), plus(it),
+        h('span', { className: 'zr-nav-label', title: it.label /* il nome intero al passaggio del mouse: una riga sola, con «…» quando non ci sta (richiesta 463) */ }, it.label), plus(it),
         blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
         it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : null,
         it.count ? countParts(capCount(it.count), 'zr-count', it.countLabel || it.count) : null);
@@ -3734,7 +3734,7 @@
        (showLabel, per esempio «Mostra 12 contatti»), che chiude il pannello e rende il fuoco a «Filtra». Il pannello sta subito dopo il pulsante: il Tab ci entra da lì */
     var fb = act ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
       h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 ? L.filter + ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
-        L.filter, n > 0 ? h('span', { className: 'zr-filter-count', 'aria-hidden': true }, n) : null),
+        L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */
       h('div', { id: id + '-p', className: 'zr-filter-panel', role: 'dialog', 'aria-label': L.filters, hidden: !open },
         h('div', { className: 'zr-filter-fields' }, p.children),
         h('div', { className: 'zr-filter-foot' },
@@ -5143,7 +5143,7 @@
   function Menu(p) {
     var ref = useRef(null), mid = useId('mnu'), last = useRef(p); last.current = p; /* Esc legge le props di adesso (returnFocus arrivato dopo l'apertura) */
     React.useEffect(function () {
-      function close(e) { if (ref.current && !ref.current.contains(e.target) && e.target !== p.anchor && !(p.anchor && p.anchor.contains && p.anchor.contains(e.target))) p.onClose(); }
+      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
       function key(e) { if (e.key === 'Escape') { e.stopPropagation(); last.current.onClose(); back(); } }
       var t = setTimeout(function () { document.addEventListener('mousedown', close); }, 0);
       document.addEventListener('keydown', key, true);
@@ -5198,7 +5198,7 @@
         var pick = typeof it.checked === 'boolean'; /* una scelta fra più (la pipeline, la vista): menuitemradio con aria-checked e il segno (richiesta 1); con multiple più scelte insieme (le colonne): menuitemcheckbox, lo stesso segno (richiesta 452) */
         var item = h('button', { key: i, type: 'button', role: pick ? (p.multiple ? 'menuitemcheckbox' : 'menuitemradio') : 'menuitem', 'aria-checked': pick ? it.checked : undefined, className: cx('zr-menu-item', it.danger && 'is-danger', why && 'is-disabled', it.clip && 'is-clip'), disabled: it.disabled && !why, 'aria-disabled': why ? true : undefined, 'aria-describedby': wid,
           'aria-label': it.ariaLabel, title: it.clip ? it.label : undefined, /* clip: una riga sola con «…», il testo intero nel title e nel nome (richiesta 420) */
-          onClick: function () { if (why) return; p.onClose && p.onClose(); back(); if (it.onClick) it.onClick(); } },
+          onClick: function (e) { if (why) return; if (pick && p.multiple) { e.currentTarget.focus(); if (it.onClick) it.onClick(); return; } /* Safari e Firefox su macOS non danno il fuoco a un pulsante cliccato: lo diamo noi, e le frecce restano nel menu (R2) */ /* con multiple una voce da spuntare lascia il menu aperto e il fuoco sulla voce: si spuntano più voci di fila; Esc e il clic fuori chiudono (richiesta 461) */ p.onClose && p.onClose(); back(); if (it.onClick) it.onClick(); } },
           it.icon ? h(Icon, { name: it.icon, size: 16 }) : pick ? (it.checked ? h(Icon, { name: 'check', size: 16 }) : h('span', { className: 'zr-menu-check', 'aria-hidden': true })) : null, h('span', { className: 'zr-menu-label' }, it.label), it.meta ? h('span', { className: 'zr-menu-meta' }, it.meta) : null, it.hint ? h('kbd', { className: 'zr-kbd' }, it.hint) : null);
         return why ? [item, h('p', { key: 'r' + i, id: wid, className: 'zr-menu-reason', 'aria-hidden': true }, it.reason)] : item;
       })));

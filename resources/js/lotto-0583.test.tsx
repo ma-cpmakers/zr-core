@@ -51,7 +51,7 @@ describe('lotto 0583: il Menu a scelta multipla (richiesta 452)', () => {
         ]);
     });
 
-    it('T1.4 il clic su una voce a scelta multipla chiama onClick e chiude il menu', () => {
+    it('T1.4 il clic su una voce a scelta multipla chiama onClick e lascia aperto il menu (dalla richiesta 461, lotto 0590)', () => {
         const scelta = vi.fn();
         const chiudi = vi.fn();
         act(() =>
@@ -61,6 +61,6 @@ describe('lotto 0583: il Menu a scelta multipla (richiesta 452)', () => {
         );
         act(() => contenitore.querySelector<HTMLElement>('[role="menuitemcheckbox"]')!.click());
         expect(scelta).toHaveBeenCalledTimes(1);
-        expect(chiudi).toHaveBeenCalledTimes(1);
+        expect(chiudi).not.toHaveBeenCalled();
     });
 });

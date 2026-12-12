@@ -14,7 +14,7 @@ import { useId } from './AppShell';
   function Menu(p) {
     var ref = useRef(null), mid = useId('mnu'), last = useRef(p); last.current = p; /* Esc legge le props di adesso (returnFocus arrivato dopo l'apertura) */
     React.useEffect(function () {
-      function close(e) { if (ref.current && !ref.current.contains(e.target) && e.target !== p.anchor && !(p.anchor && p.anchor.contains && p.anchor.contains(e.target))) p.onClose(); }
+      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
       function key(e) { if (e.key === 'Escape') { e.stopPropagation(); last.current.onClose(); back(); } }
       var t = setTimeout(function () { document.addEventListener('mousedown', close); }, 0);
       document.addEventListener('keydown', key, true);
@@ -69,7 +69,7 @@ import { useId } from './AppShell';
         var pick = typeof it.checked === 'boolean'; /* una scelta fra più (la pipeline, la vista): menuitemradio con aria-checked e il segno (richiesta 1); con multiple più scelte insieme (le colonne): menuitemcheckbox, lo stesso segno (richiesta 452) */
         var item = h('button', { key: i, type: 'button', role: pick ? (p.multiple ? 'menuitemcheckbox' : 'menuitemradio') : 'menuitem', 'aria-checked': pick ? it.checked : undefined, className: cx('zr-menu-item', it.danger && 'is-danger', why && 'is-disabled', it.clip && 'is-clip'), disabled: it.disabled && !why, 'aria-disabled': why ? true : undefined, 'aria-describedby': wid,
           'aria-label': it.ariaLabel, title: it.clip ? it.label : undefined, /* clip: una riga sola con «…», il testo intero nel title e nel nome (richiesta 420) */
-          onClick: function () { if (why) return; p.onClose && p.onClose(); back(); if (it.onClick) it.onClick(); } },
+          onClick: function (e) { if (why) return; if (pick && p.multiple) { e.currentTarget.focus(); if (it.onClick) it.onClick(); return; } /* Safari e Firefox su macOS non danno il fuoco a un pulsante cliccato: lo diamo noi, e le frecce restano nel menu (R2) */ /* con multiple una voce da spuntare lascia il menu aperto e il fuoco sulla voce: si spuntano più voci di fila; Esc e il clic fuori chiudono (richiesta 461) */ p.onClose && p.onClose(); back(); if (it.onClick) it.onClick(); } },
           it.icon ? h(Icon, { name: it.icon, size: 16 }) : pick ? (it.checked ? h(Icon, { name: 'check', size: 16 }) : h('span', { className: 'zr-menu-check', 'aria-hidden': true })) : null, h('span', { className: 'zr-menu-label' }, it.label), it.meta ? h('span', { className: 'zr-menu-meta' }, it.meta) : null, it.hint ? h('kbd', { className: 'zr-kbd' }, it.hint) : null);
         return why ? [item, h('p', { key: 'r' + i, id: wid, className: 'zr-menu-reason', 'aria-hidden': true }, it.reason)] : item;
       })));

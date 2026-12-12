@@ -111,7 +111,7 @@ import { PlusMark } from './PlusMark';
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
-        h('span', { className: 'zr-nav-label', title: inProducts ? it.label : undefined }, it.label), plus(it),
+        h('span', { className: 'zr-nav-label', title: it.label /* il nome intero al passaggio del mouse: una riga sola, con «…» quando non ci sta (richiesta 463) */ }, it.label), plus(it),
         blank(it) ? h('span', { className: 'zr-visually-hidden' }, ' ' + C.newTab) : null,
         it.soon || it.inactive ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), it.soon ? L.soon : L.inactive) : it.off ? h('span', { className: 'zr-nav-soon' }, h('span', { className: 'zr-visually-hidden' }, ', '), L.off) : null,
         it.count ? countParts(capCount(it.count), 'zr-count', it.countLabel || it.count) : null);
