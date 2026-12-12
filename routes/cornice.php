@@ -5,6 +5,7 @@ use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\AssistentiDellaCornice;
 use Zeiras\Core\Http\ConWorkspace;
+use Zeiras\Core\Http\FlashDelModulo;
 use Zeiras\Core\Http\FotoDellaCornice;
 use Zeiras\Core\Http\NotificheDellaCornice;
 use Zeiras\Core\Http\RicercaDellaCornice;
@@ -28,7 +29,9 @@ use Zeiras\Core\Http\StessaPersona;
 // Dalla v2.19.0 il gruppo esce da SoloDallaPersona di zr-auth (dalla 0.12.41, acceso da `zr-auth.persona.controllo`), che
 // vuole l'impronta della persona in `X-Zr-Persona`: la cornice dice la persona in `Persona` (dalla v2.20.0 anche l'impronta in
 // `X-Zr-Persona`, e dalla v2.21.0 senza l'impronta è un 409), e il confronto lo fa StessaPersona, che resta. Esce solo questo gruppo: le scritture del frontend nel gruppo `web` restano sotto SoloDallaPersona.
-Route::middleware(['web', StessaPersona::class, ConWorkspace::class])->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice')->group(function (): void {
+// Dalla v5.87.1 (voce #5062) ogni rotta della cornice, foto compresa, lascia com'è il flash del modulo (FlashDelModulo): il
+// browser le chiede da solo, e una che cade fra il POST rifiutato e il GET del redirect non fa perdere l'errore di validazione.
+Route::middleware(['web', FlashDelModulo::class, StessaPersona::class, ConWorkspace::class])->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice')->group(function (): void {
     Route::get('notifiche', [NotificheDellaCornice::class, 'elenco']);
     Route::post('notifiche/letture', [NotificheDellaCornice::class, 'letture'])
         ->block(NotificheDellaCornice::tenutaDelBlocco(), Sessione::BLOCCO_ATTESA);
@@ -41,7 +44,7 @@ Route::middleware(['web', StessaPersona::class, ConWorkspace::class])->withoutMi
 // Dalla v4.23.0 (#3398) le notifiche da cliente, per la cornice di chi è solo cliente (`CorniceDelCliente`): le stesse tre rotte
 // sotto `cornice/cliente/`, con StessaPersona e la guardia di zr-auth come le altre, ma fuori da ConWorkspace. La parte server le
 // gira al backoffice col gettone dell'accesso, anche senza un workspace nella sessione, e quello di un workspace non lo usa mai.
-Route::middleware(['web', StessaPersona::class])->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice/cliente')->group(function (): void {
+Route::middleware(['web', FlashDelModulo::class, StessaPersona::class])->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice/cliente')->group(function (): void {
     Route::get('notifiche', [NotificheDellaCornice::class, 'elencoDelCliente']);
     Route::post('notifiche/letture', [NotificheDellaCornice::class, 'lettureDelCliente'])
         ->block(NotificheDellaCornice::tenutaDelBlocco(), Sessione::BLOCCO_ATTESA);
@@ -52,4 +55,4 @@ Route::middleware(['web', StessaPersona::class])->withoutMiddleware(SoloDallaPer
 // questo sta fuori da StessaPersona. Risponde solo alla persona della sessione, con la sua foto, letta col gettone della
 // persona: anche senza un workspace, e fuori da ConWorkspace (FotoDellaCornice). La guardia di zr-auth resta; da
 // SoloDallaPersona esce come le altre, e una GET non la vedrebbe comunque.
-Route::middleware('web')->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice')->get('foto', [FotoDellaCornice::class, 'mostra']);
+Route::middleware(['web', FlashDelModulo::class])->withoutMiddleware(SoloDallaPersona::class)->prefix('cornice')->get('foto', [FotoDellaCornice::class, 'mostra']);
