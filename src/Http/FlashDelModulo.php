@@ -17,6 +17,11 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Sta subito dopo StartSession, prima della guardia di zr-auth (ZrCoreServiceProvider, priorità dei middleware): anche un 401
  * lascia il flash com'era.
+ *
+ * Per la stessa ragione una rotta della cornice non diventa la pagina di prima (voce #5065): la `fetch` della cornice non manda
+ * `X-Requested-With`, e StartSession, alla fine della richiesta (storeCurrentUrl), ricorderebbe una GET come `_previous.url`, e il
+ * `back()` di un modulo porterebbe a un JSON. Dopo la rotta la richiesta è segnata come del JS: la guardia e la forma di un
+ * errore l'hanno già vista com'era, e cambia solo ciò che StartSession fa dopo.
  */
 final class FlashDelModulo
 {
@@ -27,6 +32,8 @@ final class FlashDelModulo
         if ($richiesta->hasSession()) {
             $richiesta->session()->reflash();
         }
+
+        $richiesta->headers->set('X-Requested-With', 'XMLHttpRequest');
 
         return $risposta;
     }
