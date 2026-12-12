@@ -285,7 +285,7 @@ const TETTI_DELLE_LINGUE = { en: 1_604, es: 1_803 };
  */
 const DELLA_CAMPANELLA = '{when}';
 /** Le tre funzioni per chi mostra le notifiche in una pagina sua: dalla `v2.0.0` si importano da `resources/js/frasi`. */
-const PER_LE_PAGINE = ['caricaFrasiDellaLingua', 'destinazioneDellaNotifica', 'rigaDellaNotifica', 'risorsaDellaNotifica', 'titoloDellaNotifica'];
+const PER_LE_PAGINE = ['caricaFrasiDellaLingua', 'destinazioneDellaNotifica', 'frasiDellaPagina', 'rigaDellaNotifica', 'risorsaDellaNotifica', 'titoloDellaNotifica'];
 /** Voce 4833: il tetto del JS d'ingresso delle frasi dalla v5.55.0, la misura + 20. */
 const TETTO_DELLE_FRASI = 6_711;
 /** Ciò che nel codice costruito c'è solo nelle righe delle destinazioni delle notifiche: il tipo di una pipeline nuova (dalla `v3.0.0`). */
@@ -415,6 +415,32 @@ async function frasiConLeLingueDentro(): Promise<Costruito> {
     };
 
     return costruito(await build({ configFile: delRepo('vite.config.ts'), root: delRepo(''), logLevel: 'silent', plugins: [lingueDentro], build: { write: false, lib: { entry: delRepo('resources/js/frasi.ts') } } }));
+}
+
+/**
+ * Voce 5063 · T1.4 (Decisione 38786 di zr-pm-ac, 12/12): un'app con la cornice (`resources/js/app`) e una pagina a richiesta che
+ * usa `resources/js/frasi`, come Persone e Notifiche di zr-home. `conLAwait` rimette in cima a `frasi` l'`await` com'era fino alla
+ * `v5.90.0`: il confronto si fa con due build nel caso, non con un numero scritto a mano.
+ */
+async function appConLaPaginaDelleFrasi(conLAwait: boolean): Promise<Costruito> {
+    const ingresso = 'virtuale:ingresso';
+    const pagina = 'virtuale:pagina';
+    const testi: Record<string, string> = {
+        [ingresso]: `import { LayoutDellaCornice } from ${JSON.stringify(delRepo('resources/js/app.ts'))};\nconsole.log(LayoutDellaCornice, () => import('${pagina}'));`,
+        [pagina]: `import { titoloDellaNotifica } from ${JSON.stringify(delRepo('resources/js/frasi.ts'))};\nexport default titoloDellaNotifica;`,
+    };
+    const senzaFile: Plugin = {
+        name: 'zr-core:pagina-senza-file',
+        resolveId: (id) => (id in testi ? `\0${id}` : null),
+        load: (id) => (id.startsWith('\0') ? testi[id.slice(1)] ?? null : null),
+    };
+    const lAwaitDiPrima: Plugin = {
+        name: 'zr-core:await-di-prima',
+        enforce: 'pre',
+        transform: (codice, id) => (conLAwait && id.endsWith('/resources/js/frasi.ts') ? `${codice}\nawait frasiDellaPagina;\n` : null),
+    };
+
+    return costruito(await build({ configFile: false, root: delRepo(''), logLevel: 'silent', plugins: [react(), senzaFile, lAwaitDiPrima], build: { write: false, minify: true, rolldownOptions: { input: ingresso, external: FUORI } } }));
 }
 
 /** I nomi fra le graffe degli `export { … } from` di un ingresso, coi `type` davanti dove ci sono. */
@@ -1187,6 +1213,16 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(ingressoDopo).toBeLessThanOrEqual(TETTO_DELLE_FRASI);
         expect(prima - ingressoDopo).toBeGreaterThanOrEqual(4_000);
         expect(prima - conLaLingua).toBeGreaterThanOrEqual(1_500);
+    }, 120_000);
+    // Voce #5063 · T1.4 (Decisione 38786 di zr-pm-ac, 12/12): con un `await` in cima a `frasi` il bundler spezzava l'ingresso
+    // dell'app in più pezzi con inizializzazioni asincrone. Deve fallire se, senza l'await, il primo carico di un'app con una
+    // pagina a richiesta che usa `frasi` non scende. Il risparmio misurato è nel README.
+    it('senza l\'await in cima a `frasi` il primo carico di un\'app con una pagina che le usa pesa meno (voce 5063 · T1.4)', async () => {
+        const [conLAwait, senza] = await Promise.all([appConLaPaginaDelleFrasi(true), appConLaPaginaDelleFrasi(false)]);
+        const risparmio = gzip(conLAwait.js) - gzip(senza.js);
+
+        expect(conLAwait.js).toMatch(/\bawait\b/);
+        expect(risparmio).toBeGreaterThan(0);
     }, 120_000);
 });
 
