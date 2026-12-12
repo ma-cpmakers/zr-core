@@ -1222,7 +1222,8 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         const risparmio = gzip(conLAwait.js) - gzip(senza.js);
 
         expect(conLAwait.js).toMatch(/\bawait\b/);
-        expect(risparmio).toBeGreaterThan(0);
+        // 999 byte misurati il 12/12 (27.099 con l'await, 26.100 senza): il README dice «circa 1 KB».
+        expect(risparmio).toBeGreaterThanOrEqual(800);
     }, 120_000);
 });
 

@@ -6,7 +6,8 @@ import italiane from '../lingue/notifiche/it.json';
 import spagnole from '../lingue/notifiche/es.json';
 
 // Voce 4833 (zr-pm-70, 06/12): `resources/js/frasi` non porta più le frasi di tutte le lingue nel JS della pagina. Ogni lingua è
-// un pezzo a sé, e quella della pagina (`<html lang>`) arriva prima che il modulo finisca: chi importa le funzioni le trova pronte.
+// un pezzo a sé, e quella della pagina (`<html lang>`) si chiede appena il modulo si carica; dalla voce 5063 la pagina aspetta
+// `frasiDellaPagina` prima del primo disegno (il modulo non ha più un `await` in cima).
 // Ogni caso riparte dai moduli appena caricati, senza le frasi che il file di preparazione mette in memoria nella cornice.
 
 type Frasi = Record<string, string>;
