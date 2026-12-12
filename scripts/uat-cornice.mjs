@@ -3652,6 +3652,29 @@ async function campiSpenti(page) {
     scrivi(altri.fuori.startsWith('1 ') && !altri.fuori.endsWith('not-allowed') && altri.utilita.startsWith('1 ') && altri.casella.startsWith('0 ') ? '✅' : '❌', 'CS.6', 'fuori da un fieldset spento l\'input resta acceso, la classe di utilità del modulo vince, e la casella del design system resta trasparente sopra il suo segno (#4703)', `fuori ${altri.fuori}, utilità ${altri.utilita}, casella ${altri.casella}`);
 }
 
+// NA (dalla v5.88.0, voce #5066, richiesta 459, rimedio R18): una voce della barra con «Non attivo» accanto (Business di Finanze)
+// non spezza il nome a metà parola. Lo script mette nella pagina, col CSS del pacchetto, un gruppo di voci largo come le voci della
+// barra da 208 px (183) e uno come quelle del cassetto (295). NA.1: a 183 il nome sta su una riga e la scritta va sotto, dentro la
+// voce. NA.2: a 295 nome e scritta stanno su una riga, e la voce è alta come una senza scritta.
+async function voceNonAttiva(page) {
+    const misura = (larghezza) => page.evaluate((largo) => {
+        const gruppo = document.createElement('div');
+        gruppo.className = 'zr-nav-group';
+        gruppo.style.width = `${largo}px`;
+        gruppo.innerHTML = '<a class="zr-nav-item is-soon is-inactive" aria-disabled="true"><svg class="zr-icon" width="18" height="18"></svg><span class="zr-nav-label">Business</span><span class="zr-nav-soon">Non attivo</span></a>'
+            + '<a class="zr-nav-item"><svg class="zr-icon" width="18" height="18"></svg><span class="zr-nav-label">UAT Oggi</span></a>';
+        document.body.append(gruppo);
+        const [voce, semplice] = [...gruppo.children];
+        const l = voce.querySelector('.zr-nav-label').getBoundingClientRect(), c = voce.querySelector('.zr-nav-soon').getBoundingClientRect(), v = voce.getBoundingClientRect();
+        const esito = { righeNome: Math.round(l.height / 20), sotto: c.top >= l.bottom - 1, dentro: c.right <= v.right + 0.5 && c.bottom <= v.bottom + 0.5, alta: Math.round(v.height), semplice: Math.round(semplice.getBoundingClientRect().height) };
+        gruppo.remove();
+        return esito;
+    }, larghezza);
+    const stretta = await misura(183), larga = await misura(295);
+    scrivi(stretta.righeNome === 1 && stretta.sotto && stretta.dentro ? '✅' : '❌', 'NA.1', 'nella barra da 208 px «Business» con «Non attivo» accanto sta su una riga e la scritta va sotto, dentro la voce (#5066)', JSON.stringify(stretta));
+    scrivi(larga.righeNome === 1 && !larga.sotto && larga.alta === larga.semplice ? '✅' : '❌', 'NA.2', 'nel cassetto nome e «Non attivo» stanno su una riga, la voce alta come una senza scritta (#5066)', JSON.stringify(larga));
+}
+
 // SL (dalla v5.33.0, voce #4710, richiesta 393 di zr-crm): un campo di Field in sola lettura si vede diverso da uno acceso, senza
 // sembrare spento. Lo script mette nella pagina, col CSS del pacchetto, un input in `.zr-input` e una textarea in `.zr-field` con
 // readonly, gli stessi accesi e gli stessi con disabled. SL.1: fondo surface-sunken, bordo line-strong (dalla v5.33.1), cursore auto, opacità 1. SL.2: il
@@ -4204,6 +4227,7 @@ async function a390(page, apri, diGoogle, errori, csp) {
     await menoMovimento(page);
     await campiSpenti(page);
     await campiInSolaLettura(page);
+    await voceNonAttiva(page);
     await dialogoVuoto(page);
     if (!colCliente) {
         await ricerca(page, false);
