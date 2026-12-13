@@ -214,6 +214,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
+.zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px fra le carte e i bordi che tagliano, ripresi dal margine: l'anello del fuoco (2 px più 2 di scostamento) si vede intero sui quattro lati, carte e colonna larghe come prima (richiesta 370) */
 .zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
@@ -251,6 +252,12 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-meta { display: inline-flex; align-items: center; gap: var(--space-1); }
 .zr-meta.is-overdue { color: var(--coral); background: var(--coral-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
 .zr-meta.is-done { color: var(--pine); font-weight: 600; }
+.zr-due.is-soon { color: var(--citrus-ink); background: var(--citrus-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
+.zr-due.is-today { color: var(--tang-text); background: var(--tang-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; } /* lo stato della scadenza coi toni dei token; il testo e l'icona lo dicono anche senza colore (richiesta 469) */
+.zr-card-point { position: absolute; width: 0; height: 0; pointer-events: none; } /* il punto del clic destro, da cui si apre il menu delle azioni (richiesta 471) */
+.zr-card-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); min-width: 0; } .zr-card.has-actions .zr-card-extra { padding-right: var(--space-6); } /* il contenuto del modulo sopra il titolo (richiesta 301) */
+.zr-lanes .zr-card.is-lifted { box-shadow: var(--shadow-lift); border-color: var(--line-strong); cursor: grabbing; } /* la scheda presa dalla tastiera (richiesta 466) */
+.zr-composer-error { margin: 0; font-size: 13px; line-height: 18px; color: var(--danger); } /* l'aggiunta rifiutata dal modulo (richiesta 465) */
 .zr-card-vote { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-width: 24px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink-muted); font: inherit; cursor: pointer; } /* il voto della retrospettiva (richiesta 170) */
 .zr-card-vote:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-card-vote[aria-pressed="true"], .zr-meta.is-voted { border-color: var(--pine); background: var(--pine-soft); color: var(--pine); font-weight: 600; }

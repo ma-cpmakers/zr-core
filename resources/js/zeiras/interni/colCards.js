@@ -2,6 +2,7 @@
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
 // a 3 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import '../../../css/zeiras/KanbanBoard.css';
 
   /* ---------- KanbanColumn ---------- */
   /* la tastiera fra le schede (richiesta 84): un Tab per lista, sulla scheda dove si era rimasti (la prima la prima volta); ↑ ↓ Home Fine nella lista, ← → la lista accanto */
