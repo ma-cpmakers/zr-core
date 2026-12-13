@@ -67,6 +67,9 @@ function nelModulo(riga: string): string {
     return segnata === undefined ? riga : segnata + PURO + riga.slice(segnata.length);
 }
 
+/** Rigenerare tutti i moduli dal bundle supera i 5 s di vitest su una macchina carica: un tempo esplicito (voce #5083, T1.8). */
+const RIGENERA_MS = 60_000;
+
 /** Le righe non vuote, in ordine, per confrontarle come insieme con ripetizioni. */
 const ordinate = (righe: string[]) => righe.filter((riga) => riga.trim() !== '').sort();
 
@@ -78,14 +81,14 @@ describe('i file generati sono quelli che il bundle genera (T1.1; voce 3511 · A
         for (const [percorso, testo] of Object.entries(rigenerati)) {
             expect(testi[percorso], percorso).toBe(testo);
         }
-    });
+    }, RIGENERA_MS);
 
     it('con un carattere cambiato nel bundle un modulo non è più uguale: un bundle riallineato senza rigenerare non passa', () => {
         const cambiato = bundle.replace("p.label || 'Percorso'", "p.label || 'Percorsi'");
 
         expect(cambiato).not.toBe(bundle);
         expect(Object.entries(moduli(leggi(cambiato), dividiIlCss(css))).filter(([percorso, testo]) => testi[percorso] !== testo).map(([percorso]) => percorso)).toEqual(['Breadcrumb.js']);
-    });
+    }, RIGENERA_MS);
 
     it('componenti.js ha il commento che dice da dove esce e poi solo un `export … from` per nome registrato, dal suo modulo', () => {
         const righe = generato.split('\n');

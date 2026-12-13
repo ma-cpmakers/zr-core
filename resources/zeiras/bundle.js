@@ -814,6 +814,7 @@
     en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
     es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
+  function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse quando il percorso si accorcia (richiesta 474) */
   function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
   function headingTag(n, d) { return n >= 2 && n <= 6 ? 'h' + n : 'h' + d; } /* il livello del titolo dalla pagina; l'aspetto sta sulla classe (richieste 348 e 470) */
   var DUE_ICONS = { later: 'calendar', soon: 'clock', today: 'bell', overdue: 'alert' }; /* ogni stato della scadenza ha la sua icona: mai il solo colore (richiesta 469) */
@@ -1432,12 +1433,13 @@
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head' },
-        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': HL.crumbs },
-          h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || HL.board),
+        /* sotto i 720 px il percorso sta su una riga come quello della cornice (richiesta 474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel title e al lettore di schermo */
+        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs zr-board-crumbs', 'aria-label': HL.crumbs },
+          h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
           p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
-          p.folder ? h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder) : null,
+          p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,
           p.title ? h(Icon, { name: 'chevron', size: 14 }) : null,
-          p.title ? h('span', { 'aria-current': 'page' }, p.title) : null),
+          p.title ? h('span', { 'aria-current': 'page', title: crumbTitle(p.title) }, p.title) : null),
         h('div', { className: 'zr-board-titlebar' },
           p.title ? h('h1', { className: 'zr-board-title' }, p.title) : null,
           /* come l'Oggetto di lavoro della linea guida 50 (richiesta 384): membri, «Condividi» secondario, il «⋯» con «Vai alla lista» e le voci del modulo,
@@ -3356,7 +3358,8 @@
   function Toast(p) {
     var tone = p.tone || 'success', C = useLabels(), inRegion = React.useContext(toastRegionContext());
     /* l'azione col suo nome (actionAriaLabel: «Annulla l'archiviazione di …»), il suo ref per portarci il fuoco, e aria-disabled mentre è in corso (actionBusy): non si riattiva */
-    return h('div', { className: cx('zr-toast', 'zr-toast-' + tone), role: inRegion ? undefined : 'status' },
+    /* announce={false}: si vede e non si annuncia, solo quando lo stesso messaggio lo dice già un'altra regione live (richiesta 472) */
+    return h('div', { className: cx('zr-toast', 'zr-toast-' + tone), role: inRegion || p.announce === false ? undefined : 'status' },
       h(Icon, { name: TONE_ICON[tone], size: 18 }),
       h('span', { className: 'zr-toast-text' }, p.children),
       p.actionLabel ? h('button', { ref: p.actionRef, type: 'button', className: 'zr-toast-action', 'aria-label': p.actionAriaLabel, 'aria-disabled': p.actionBusy ? true : undefined, onClick: function (e) { if (!p.actionBusy && p.onAction) p.onAction(e); } }, p.actionLabel) : null,
@@ -3460,8 +3463,8 @@
     if (!p.open) return null;
     /* size="sm": una domanda sì/no resta piccola e al centro anche al telefono (richiesta 53) */
     return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', p.size === 'sm' && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
-      /* destructive: alertdialog, con la domanda (description) come descrizione (richiesta 407); senza description niente aria-describedby, non il corpo coi suoi campi (richiesta 409) */
-      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.destructive && p.description ? id + '-d' : undefined, onKeyDown: trap },
+      /* destructive: alertdialog, con la domanda (description) come descrizione (richiesta 407); description, anche un nodo React (un nome in grassetto), è sempre la descrizione del dialogo (richiesta 473); senza description niente aria-describedby, non il corpo coi suoi campi (richiesta 409) */
+      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.description ? id + '-d' : undefined, onKeyDown: trap },
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { id: id + '-d', className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children),
