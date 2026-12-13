@@ -43,7 +43,7 @@ function Pagina({ conDescrizione = true }: { conDescrizione?: boolean }) {
     );
 }
 
-it('il dialogo è descritto dalla sua `description` con `aria-describedby`; senza `description` l\'attributo non c\'è (richiesta 363, punto 1)', async () => {
+it('il dialogo è descritto dalla sua `description` con `aria-describedby`; senza `description` l\'attributo non c\'è (richiesta 473: lo fa il `Dialog`, il punto 1 della 363 è uscito dai rimedi; voce 5084 T1.2)', async () => {
     document.body.innerHTML = '<div class="zr-shell"><div id="pagina"></div></div>';
     await monta(<Pagina />);
     act(() => apri('uno'));
@@ -159,6 +159,25 @@ it('un `Alert` con un pulsante, fuori dal dialogo, è `inert` a dialogo aperto e
     expect(informa?.closest('[inert]')).toBeNull();
 });
 
+it('un `Toast` muto (`announce={false}`, richiesta 472), fuori da una `ToastRegion`, resta vivo a dialogo aperto e il suo pulsante prende il fuoco; un `Alert` col suo pulsante resta inerte (voce 5084 T1.1, R2 della revisione della PR #309)', async () => {
+    document.body.innerHTML = '<div class="zr-shell"><main id="principale"><div id="pagina"></div></main></div>';
+    await monta(
+        <>
+            <Alert tone="danger" title="Errore" action={<button id="riprova" type="button">Riprova</button>}>Non salvato</Alert>
+            <div id="muto"><Toast tone="info" announce={false} actionLabel="Annulla" onAction={() => {}}>Archiviato</Toast></div>
+            <Pagina />
+        </>,
+    );
+    act(() => apri('uno'));
+    await cambiato();
+
+    const azione = document.querySelector<HTMLButtonElement>('#muto .zr-toast-action')!;
+    expect(azione.closest('.zr-toast')?.hasAttribute('role')).toBe(false);
+    expect(azione.closest('[inert]')).toBeNull();
+    azione.focus();
+    expect(document.activeElement).toBe(azione);
+    expect(document.querySelector('.zr-alert')?.closest('[inert]')).not.toBeNull();
+});
 it('un\'anteprima del dialogo (`inline`) non rende inerte niente', async () => {
     document.body.innerHTML = '<div class="zr-shell"><div id="pagina"></div></div>';
     await monta(<Dialog open inline title="Anteprima">Testo</Dialog>);
