@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -56,7 +57,7 @@ describe('lotto 0593: percorso della lavagna, Toast muto, Dialog con descrizione
     });
 
     it('T1.8 i due casi che rigenerano i moduli dal bundle hanno un tempo esplicito, più largo dei 5 s di vitest', () => {
-        const sorgente = readFileSync(new URL('./zeiras/componenti.test.ts', import.meta.url), 'utf8');
+        const sorgente = readFileSync(resolve(__dirname, 'zeiras/componenti.test.ts'), 'utf8');
         const tempo = Number(/const RIGENERA_MS = ([\d_]+);/.exec(sorgente)?.[1]?.replaceAll('_', ''));
         // deve fallire se: un caso che rigenera resta col tempo predefinito di vitest
         expect(tempo).toBeGreaterThan(5_000);
