@@ -4019,13 +4019,14 @@ async function alTocco(page, apri) {
         const presi = [];
         for (const [dx, dy] of punti) presi.push(await colpito(telefono, laTerza, c.x + dx, c.y + dy));
         const primaDi = (await telefono.textContent(`${dentro} [data-uat="scelte"]`))?.trim() ?? '';
+        const primaAperta = (await telefono.textContent(`${dentro} [data-uat="aperta"]`))?.trim() ?? '';
         await telefono.touchscreen.tap(c.x + 21, c.y);
         await pausa(300);
         const dopoDi = (await telefono.textContent(`${dentro} [data-uat="scelte"]`))?.trim() ?? '';
         const aperta = (await telefono.textContent(`${dentro} [data-uat="aperta"]`))?.trim() ?? '';
         const spuntata = dopoDi.split(' ').includes('3') && !primaDi.split(' ').includes('3');
-        scrivi(presi.every(Boolean) && spuntata && aperta === '' ? '✅' : '❌', 'AT.11', 'a 390 px al tocco la casella di riga della DataTable a schede si prende a 21 px dal centro nei quattro versi, e il tocco a +21 la spunta senza aprire la riga (richiesta 480)',
-            `punti ${presi.map((p, i) => `${punti[i].join(',')}:${p ? 'sì' : 'no'}`).join(' ')}; scelte «${primaDi}» → «${dopoDi}»; aperta «${aperta}»`);
+        scrivi(presi.every(Boolean) && spuntata && aperta === primaAperta ? '✅' : '❌', 'AT.11', 'a 390 px al tocco la casella di riga della DataTable a schede si prende a 21 px dal centro nei quattro versi, e il tocco a +21 la spunta senza aprire la riga (richiesta 480)',
+            `punti ${presi.map((p, i) => `${punti[i].join(',')}:${p ? 'sì' : 'no'}`).join(' ')}; scelte «${primaDi}» → «${dopoDi}»; aperta «${primaAperta}» → «${aperta}»`);
         const nome = await telefono.evaluate(([s, sc]) => {
             // il bordo destro dell'area: il centro della casella più metà della larghezza della ::after (centrata col transform)
             const area = document.querySelector(sc).getBoundingClientRect();
