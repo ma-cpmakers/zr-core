@@ -924,6 +924,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.92.1` | la voce #5065: le GET della cornice (`/cornice/notifiche`, `/cornice/assistenti`, `/cornice/cliente/notifiche`) non diventano la pagina di prima. La `fetch` della cornice non manda `X-Requested-With`, e StartSession ricordava quelle GET come `_previous.url`: senza `Referer` (un'estensione, `no-referrer`) il `back()` di un modulo dopo un invio rifiutato portava a un JSON. Ora, dopo la rotta, la richiesta è segnata come del JS (come la foto dalla `v4.1.0`): la guardia di zr-auth e la forma degli errori non cambiano, e una pagina del modulo resta la pagina di prima. Niente da fare nei moduli: si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.93.0` | la voce #5078 (zr-pm-ac 13/12, UAT di zr-board): io.mostra esce dalla cache della cornice della `v5.37.0`. Il tema, la lingua e le non lette cambiati in un altro modulo — il profilo di zr-home — si vedono alla pagina dopo di ogni modulo, non fino a ~55 s dopo: `dimentica()` toglie la cache solo nella sessione del modulo che manda la modifica. Nella cache restano 60 s `app.elenca`, `io.aziende.elenca` e `io.workspace.elenca`; una pagina dentro il minuto fa una lettura (io.mostra) invece di zero, e con io.mostra fallito non usa la cache. Una cache scritta dalla `v5.92.1` vale ancora, per le tre letture. Nessuna prop e nessun campo cambiano: per i moduli basta aggiornare; un test che contava zero letture di `/v1/io` alla seconda pagina ne conta una. |
 | `v5.94.0` | dal design system `ds-1797131157-47fb` (lotto 0591, voce #5030; richiesta 458 di zr-project, sì di zr-pm-ac 13/12): la `StatCard` ha il numero in alto a sinistra e l'etichetta sotto a ogni larghezza, non più solo fino a 720 px (richiesta 454), nel riquadro basso degli indicatori di Project (8 px sopra e sotto, 12 ai lati, 4 fra le righe); un'etichetta su due righe non fa scendere il numero. L'ordine di lettura e le props non cambiano. Chi ha indicatori scritti a mano li riallinea a questa forma; chi ha scatti o soglie d'altezza con le `StatCard` sopra i 720 px li rifà: una tessera senza variazione passa da una riga a due (52 → 74 px a 1280). |
+| `v5.95.0` | la voce #5079 (zr-board-2c e zr-pm-ac 13/12): una pagina d'errore con la cornice che non si disegna lascia la pagina minima, come prima, e il log del modulo ha una riga `warning` con la classe e il messaggio dell'eccezione e lo stato. Il log tace su un guasto del backoffice e su un rimando voluto, e di una query o del client HTTP scrive solo il tipo. Un modulo il cui blade chiede a Vite `resources/js/pages/{component}.tsx` per ogni pagina lo salta per `ZrErrore`, che è del pacchetto (esempio in «Le pagine d'errore»): senza, la sua 404 con la sessione è la minima. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3678,7 +3679,10 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
   dell'origine nascono prima che lui giri, e senza di lui la pagina non avrebbe `share`, `version` e `rootView`. La closure si
-  usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima. Una richiesta di Inertia
+  usa solo con la sessione, e mai col backoffice che non risponde; se lancia, la pagina è quella minima, e dalla `v5.95.0` (voce #5079)
+  il log del modulo lo dice con una riga `warning` (la classe e il messaggio dell'eccezione e lo stato, senza la persona né
+  l'indirizzo). La pagina `ZrErrore` è del pacchetto: il blade del modulo non la chiede a Vite come le sue pagine, perché
+  `resources/js/pages/ZrErrore.tsx` non è nel manifest e il disegno lancerebbe. Una richiesta di Inertia
   (`X-Inertia`) che non riceve la cornice riceve `409` con `X-Inertia-Location` verso la stessa pagina (per un invio, l'indirizzo di «Riprova»): la visita
   intera che segue ha la pagina minima, che nel riquadro di Inertia non avrebbe il suo stile. Lo stato dell'errore non va su
   un rimando né sul `409` che il middleware di Inertia dà quando la versione è cambiata.
@@ -3693,6 +3697,11 @@ PagineDErrore::conLaCornice(fn (array $props) => Inertia::render('ZrErrore', $pr
 import { PaginaDErrore } from '../../vendor/zeiras/zr-core/resources/js/errori';
 
 resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
+```
+
+```blade
+{{-- resources/views/app.blade.php: la pagina ZrErrore non è nel manifest del modulo --}}
+@vite(['resources/js/app.tsx', ...($page['component'] === 'ZrErrore' ? [] : ["resources/js/pages/{$page['component']}.tsx"])])
 ```
 
 - **La rotta di ripiego.** Un indirizzo che non corrisponde a nessuna rotta fallisce prima della sessione, e la pagina non

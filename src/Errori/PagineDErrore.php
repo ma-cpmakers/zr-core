@@ -6,10 +6,14 @@ use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use ReflectionMethod;
@@ -20,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
+use Zeiras\Auth\Errori\GettoneRifiutato;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\GuastoDelBackoffice;
@@ -168,8 +173,10 @@ final class PagineDErrore
             };
             $prima = app()->bound(self::PRIMA) ? app(self::PRIMA) : null;
             $risposta = is_string($prima) ? app($prima)->handle($richiesta, $disegnaLaRisposta) : $disegnaLaRisposta($richiesta);
-        } catch (Throwable) {
+        } catch (Throwable $errore) {
             // Una cornice che non si disegna (il backoffice che non risponde, un errore del modulo) lascia la pagina minima.
+            self::diLog($errore, $stato);
+
             return null;
         }
 
@@ -179,6 +186,30 @@ final class PagineDErrore
 
         // Lo stato dell'errore, ma non su un rimando o sul 409 di Inertia (la versione cambiata) del middleware del modulo.
         return $risposta->isRedirection() || $risposta->headers->has('X-Inertia-Location') ? $risposta : $risposta->setStatusCode($stato);
+    }
+
+    /**
+     * Il log del modulo dice perché la cornice non si è disegnata (#5079: il blade che chiede a Vite la pagina ZrErrore), con lo
+     * stato, il tipo dell'eccezione e il messaggio tagliato a 300 caratteri, senza la persona né l'indirizzo. Tace su un guasto del
+     * backoffice, che il pacchetto dice già, e su un rimando voluto; di una query o del client HTTP scrive solo il tipo, perché il
+     * messaggio porta i valori della query o l'indirizzo del backoffice. Un log che non scrive non ferma la pagina.
+     */
+    private static function diLog(Throwable $errore, int $stato): void
+    {
+        if ($errore instanceof BackofficeNonRisponde || $errore instanceof ErroreApi || $errore instanceof GettoneRifiutato
+            || $errore instanceof HttpResponseException) {
+            return;
+        }
+        $soloIlTipo = $errore instanceof QueryException || $errore instanceof HttpClientException;
+        try {
+            Log::warning('zr-core: la pagina d\'errore con la cornice non si è disegnata, resta quella minima.', [
+                'stato' => $stato,
+                'eccezione' => get_debug_type($errore),
+                'messaggio' => $soloIlTipo ? null : Str::limit($errore->getMessage(), 300),
+            ]);
+        } catch (Throwable) {
+            // Il canale del log che lancia non toglie la pagina minima.
+        }
     }
 
     /**
