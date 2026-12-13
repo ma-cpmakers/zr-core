@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
@@ -740,6 +741,22 @@ it('senza sessione il disegno non si prova e il log tace (#5079 T1.2)', function
     expect($chiamate)->toBe(0);
     Log::shouldNotHaveReceived('warning');
 });
+
+it('un guasto del backoffice o del suo client nel disegno lascia il 404 minimo e il log non ne porta l\'indirizzo (#5079 R1, R3)', function (Closure $errore) {
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'en');
+    Log::spy();
+    PagineDErrore::conLaCornice(fn () => throw $errore());
+
+    $this->get('/indirizzo/che-non-c-e')->assertNotFound();
+
+    Log::shouldNotHaveReceived('warning', [Mockery::on(fn ($m) => str_contains((string) $m, 'zr-core: la pagina d')), Mockery::any()]);
+    Log::shouldNotHaveReceived('warning', [Mockery::any(), Mockery::on(fn ($c) => str_contains((string) json_encode($c), 'backoffice.example'))]);
+})->with([
+    'il backoffice non risponde' => [fn () => fn () => new BackofficeNonRisponde('GET https://backoffice.example/v1/io/workspace')],
+    'il client HTTP' => [fn () => fn () => new ConnectionException('cURL error 7: https://backoffice.example/v1/app')],
+]);
 
 it('il README dice la riga warning del disegno che lancia e che il blade non chiede a Vite la pagina ZrErrore (#5079 T1.3)', function (string $frase) {
     $readme = (string) preg_replace('/\s+/', ' ', (string) file_get_contents(__DIR__.'/../../README.md'));

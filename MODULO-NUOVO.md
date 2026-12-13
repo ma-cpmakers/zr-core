@@ -573,6 +573,8 @@ sessione la pagina stia nella tua cornice:
   Inertia con le props che riceve, e come secondo argomento la classe del tuo `HandleInertiaRequests`;
 - nel `resolve` di `createInertiaApp`, la pagina `ZrErrore` è `PaginaDErrore`, dall'ingresso `resources/js/errori` del
   pacchetto. L'esempio è in README, «Le pagine d'errore».
+- se il tuo blade chiede a Vite il file di ogni pagina, per `ZrErrore` non lo chiede: la pagina è del pacchetto e non è nel
+  tuo manifest, e con la sessione la tua 404 sarebbe la minima. Anche questo esempio è in README, «Le pagine d'errore».
 
 Niente da pubblicare, niente testi tuoi. Se hai già pagine d'errore tue o una rotta di ripiego tua, restano: il pacchetto
 prende solo gli stati che non copri, e non aggiunge il suo ripiego.
