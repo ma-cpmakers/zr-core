@@ -219,7 +219,7 @@ function alTocco(css: string, selettore: string, dito = true): Record<string, st
             // Dalla v5.0.0 (voce #3538) le regole del design system stanno in `@layer zeiras`: si leggono come il telefono le legge.
             else if (preludio.startsWith('@layer')) leggiBlocco(dentro);
             else if (!preludio.startsWith('@')) {
-                const selettori = preludio.split(',').map((s) => s.replace(/:where\(([^)]*)\)/g, '$1').trim());
+                const selettori = preludio.split(/,(?![^(]*\))/).map((s) => s.replace(/:where\(([^)]*)\)/g, '$1').trim());
                 if (selettori.includes(selettore)) {
                     for (const riga of dentro.split(';')) {
                         const due = riga.indexOf(':');
@@ -535,8 +535,10 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     // cella. Le misure vere a 1280 e 390 px sono nelle righe DT di uat-cornice. Quando il design system porta la 399 il primo controllo
     // diventa rosso e il rimedio si toglie.
     it('la prima colonna della DataTable va a capo anche sopra i 720 px, col mouse e al tocco (voce 4743 · T1.1, T1.3)', () => {
-        expect(alTocco(bundleCss, '.zr-table td', false)['overflow-wrap']).toBeUndefined();
-        expect(alTocco(bundleCss, '.zr-table td', true)['overflow-wrap']).toBe('anywhere');
+        // dal lotto 0596 (richiesta 481) le celle sono figlie dirette della tabella: `:where(thead,tbody,tfoot)` letto senza :where
+        const cella = '.zr-table > thead,tbody,tfoot > tr > td';
+        expect(alTocco(bundleCss, cella, false)['overflow-wrap']).toBeUndefined();
+        expect(alTocco(bundleCss, cella, true)['overflow-wrap']).toBe('anywhere');
         for (const dito of [false, true]) expect(alTocco(regole, '.zr-table .zr-td-first', dito)).toStrictEqual({ 'overflow-wrap': 'anywhere' });
         expect(regole).toContain('.zr-table .zr-td-first { overflow-wrap: anywhere; }');
         expect(rimedi).toMatch(/R15 \(voce .4743, richiesta 399/);
@@ -561,7 +563,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         const tocco = righeAlTocco();
         expect(tocco).toContain('.zr-switch { min-height: 44px; }');
         expect(tocco).toMatch(/\.zr-td-check \.zr-check::after \{[^}]*width: 44px; height: 44px;/);
-        expect(tocco).toContain('.zr-table th { height: 44px; }');
+        expect(tocco).toContain('.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 44px; }');
         expect(tocco).toMatch(/\.zr-th-sort::after \{[^}]*width: max\(100%, 44px\); height: 44px;/);
         expect(tocco).toContain('.zr-top .zr-search { height: 44px; }');
         expect(bundleCss).toContain('@media (pointer: coarse) and (max-width: 720px) { .zr-top .zr-search.is-open { top: var(--space-2); } }');
@@ -868,7 +870,7 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
     const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
-    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.442 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.292 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
         // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) aggiunge 213 B (32.883 → 33.096): le regole nuove della lavagna che nel CSS a parte
         // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
         // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20, entro i 300 B che un lotto porta senza
@@ -878,7 +880,9 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // Il lotto 0594 (voce #5085) ne aggiunge 297 (33.144 → 33.441): il percorso «‹ genitore» sotto i 720 px, coi suoi 44 px
         // allineati al titolo, e tre regole di RadioGroup.css e StepList.css (is-horizontal, is-card .zr-radio-list, is-app .zr-step-n)
         // che la divisione riporta in zeiras.css: i due CSS a parte scendono altrettanto. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_442);
+        // Il lotto 0596 (voce #5091) ne aggiunge 150 (33.441 → 33.591): le regole di righe e celle di DataTable e TreeTable a figlio
+        // diretto della loro tabella (richiesta 481), perché il calendario del DateField aperto in una riga tenga le sue. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_292);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

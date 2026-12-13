@@ -12,29 +12,31 @@ const dataTable = readFileSync(resolve(__dirname, '../css/zeiras/DataTable.css')
 const alTocco = '@media (pointer: coarse) and (max-width: 720px)';
 
 describe('lotto 0596', () => {
-    it('T1.1 al tocco sotto i 720 px l\'area della casella di riga finisce 13 px oltre la casella: 22 px per parte dal centro', () => {
-        for (const css of [bundle, zeiras]) {
-            // deve fallire se: l'area resta a 1 px dal bordo del margine (finiva a +20 dal centro, un tocco a +21 cadeva sul nome)
-            expect(css).toContain(`${alTocco} { .zr-table td.zr-td-check .zr-check::after { left: auto; right: calc(-1 * var(--space-3) - 1px);`);
+    it('T1.1 al tocco l\'area della casella di riga è 44×44 centrata sulla casella: 22 px per parte dal centro (regola della 272)', () => {
+        for (const css of [bundle, dataTable]) {
+            // deve fallire se: l'area resta spostata a destra (finiva a +20 dal centro, un tocco a +21 cadeva sul nome)
+            expect(css).toContain('@media (pointer: coarse) { .zr-td-check .zr-check::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } }');
             expect(css).not.toContain('right: calc(1px - var(--space-3))');
+            expect(css).not.toContain('right: calc(-1 * var(--space-3) - 1px)');
         }
     });
 
-    it('T1.2 al tocco sotto i 720 px fra la casella e il nome ci sono 2 px in più del margine, perché l\'area finisca 1 px prima del nome', () => {
-        for (const css of [bundle, dataTable]) {
-            // deve fallire se: il margine resta quello di sempre e l'area allargata copre il primo carattere del nome
-            expect(css).toContain(`${alTocco} { .zr-table tbody td.zr-td-check { margin-right: calc(var(--space-3) + 2px); } }`);
+    it('T1.2 al tocco sotto i 720 px fra la casella e il nome ci sono 14 px, 2 in più dei 12 di sempre, perché l\'area finisca prima del nome', () => {
+        for (const css of [bundle, zeiras]) {
+            // deve fallire se: il margine resta quello di sempre e l'area centrata copre il primo carattere del nome
+            expect(css).toContain(`${alTocco} { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check { margin-right: 14px; }`);
         }
     });
 
-    it('T1.3 col mouse, o sopra i 720 px, le due regole non valgono: stanno solo nel blocco col tocco', () => {
-        for (const css of [bundle, dataTable]) {
+    it('T1.3 col mouse, o sopra i 720 px, il margine in più non vale: sta solo nel blocco col tocco', () => {
+        for (const css of [bundle, zeiras]) {
             // deve fallire se: il margine in più esce dal blocco col tocco e sposta il nome anche a 1280 px o col mouse
-            const regole = css.split('\n').filter((riga) => riga.includes('margin-right: calc(var(--space-3) + 2px)'));
+            const regole = css.split('\n').filter((riga) => riga.includes('td.zr-td-check { margin-right: 14px; }'));
             expect(regole.length).toBe(1);
             expect(regole[0].startsWith(alTocco)).toBe(true);
         }
     });
+
     it('R3 della revisione: l\'intestazione alta 46 px al tocco (rimedi.css, R5 della v5.5.0) è solo quella della tabella, non quella del calendario aperto in una riga', () => {
         const rimedi = readFileSync(resolve(__dirname, '../css/rimedi.css'), 'utf8');
         const sel = rimedi.match(/@media \(pointer: coarse\) \{ ([^{]*\bth) \{ height: 46px; \} \}/)?.[1] ?? '';

@@ -904,36 +904,36 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-panel .zr-table-wrap { border: 0; border-radius: 0; margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
 .zr-table-scroll { overflow-x: auto; }
 .zr-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
-.zr-table th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 40px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
-.zr-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
-.zr-table tr:last-child td { border-bottom: 0; }
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 40px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
+.zr-table > :where(thead,tbody,tfoot) > tr:last-child > td { border-bottom: 0; }
 .zr-table .is-right { text-align: right; font-variant-numeric: tabular-nums; }
-.zr-table th.is-right .zr-th-sort { flex-direction: row-reverse; }
-.zr-table tbody tr:hover { background: var(--surface); }
-.zr-table tr.is-selected { background: var(--pine-soft); }
-.zr-table tr.is-clickable { cursor: pointer; }
-.zr-table tr.is-clickable:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* la riga che si apre da tastiera ha il suo anello del fuoco (richiesta 258) */
-.zr-table tr.is-clickable > td.zr-td-first a[href]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; } /* il link della prima cella è la fermata della riga che si apre: il suo anello (richiesta 406) */
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th.is-right .zr-th-sort { flex-direction: row-reverse; }
+.zr-table > tbody > tr:hover { background: var(--surface); }
+.zr-table > :where(thead,tbody,tfoot) > tr.is-selected { background: var(--pine-soft); }
+.zr-table > :where(thead,tbody,tfoot) > tr.is-clickable { cursor: pointer; }
+.zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* la riga che si apre da tastiera ha il suo anello del fuoco (richiesta 258) */
+.zr-table > :where(thead,tbody,tfoot) > tr.is-clickable > td.zr-td-first a[href]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; } /* il link della prima cella è la fermata della riga che si apre: il suo anello (richiesta 406) */
 /* un link in una cella (il nome che apre il record, un indirizzo): il colore del testo, senza sottolineatura, sottolineato al passaggio e al fuoco; nella prima cella il nome è forte, come nel mockup di Project (richiesta 416). Un pulsante (zr-btn) resta com'è. L'area da 44 al tocco la dà la classe zr-link */
-.zr-table td a[href]:not(.zr-btn) { color: inherit; text-decoration: none; }
-.zr-table td.zr-td-first a[href]:not(.zr-btn) { font-weight: var(--text-heading-3--font-weight); }
-.zr-table td a[href]:not(.zr-btn):is(:hover, :focus-visible) { text-decoration: underline; }
-.zr-table td a[href]:not(.zr-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-@media not all and (max-width: 720px) { .zr-table tr.is-clickable:focus-visible { outline: 0; } .zr-table tr.is-clickable:focus-visible > td { box-shadow: inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table tr.is-clickable:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table tr.is-clickable:focus-visible > td:last-child { box-shadow: inset -2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } } /* sopra i 720 px l'anello lo disegnano le celle: anche quelle ferme di stickyFirst, che coprirebbero quello della riga (revisione del lotto 0534, R4) */
-@media (forced-colors: active) { .zr-table tr.is-clickable:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } } /* coi colori forzati le ombre non si vedono: torna l'anello della riga */
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > td a[href]:not(.zr-btn) { color: inherit; text-decoration: none; }
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-first a[href]:not(.zr-btn) { font-weight: var(--text-heading-3--font-weight); }
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > td a[href]:not(.zr-btn):is(:hover, :focus-visible) { text-decoration: underline; }
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > td a[href]:not(.zr-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+@media not all and (max-width: 720px) { .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible { outline: 0; } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible > td { box-shadow: inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible > td:last-child { box-shadow: inset -2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } } /* sopra i 720 px l'anello lo disegnano le celle: anche quelle ferme di stickyFirst, che coprirebbero quello della riga (revisione del lotto 0534, R4) */
+@media (forced-colors: active) { .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } } /* coi colori forzati le ombre non si vedono: torna l'anello della riga */
 .zr-td-check { width: 40px; padding-right: 0 !important; }
 @media (pointer: coarse) { .zr-td-check .zr-check::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } } /* al tocco la casella di riga si prende su 44×44, centrata e dentro la sua cella: il tocco accanto seleziona e non apre la riga (richiesta 272) */
 .zr-th-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
-@media (pointer: coarse) { .zr-table th { height: 44px; } .zr-th-sort { position: relative; } .zr-th-sort::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } } /* al tocco il pulsante che ordina una colonna si prende su 44 px, e l'intestazione è alta 44: l'area non copre la prima riga (richiesta 304) */
+@media (pointer: coarse) { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 44px; } .zr-th-sort { position: relative; } .zr-th-sort::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } } /* al tocco il pulsante che ordina una colonna si prende su 44 px, e l'intestazione è alta 44: l'area non copre la prima riga (richiesta 304) */
 /* stickyFirst: la prima colonna, e la casella prima di lei, restano ferme quando la tabella scorre di lato (richiesta 203) */
 .zr-table.is-sticky-first .zr-td-first, .zr-table.is-sticky-first .zr-td-check { position: sticky; left: 0; z-index: 1; background: var(--surface-raised); }
 .zr-table.is-sticky-first .zr-td-check { box-sizing: content-box; min-width: 40px; } /* la casella larga quanto il «left» della colonna dopo di lei, anche quando la tabella è stretta */
 .zr-table.is-sticky-first .zr-td-check + .zr-td-first { left: calc(40px + var(--space-4)); }
-.zr-table.is-sticky-first th.zr-td-first, .zr-table.is-sticky-first th.zr-td-check { z-index: 2; background: var(--surface); }
-.zr-table.is-sticky-first tbody tr:hover > td { background: var(--surface); }
-.zr-table.is-sticky-first tr.is-selected > td { background: var(--pine-soft); }
+.zr-table.is-sticky-first > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-first, .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-check { z-index: 2; background: var(--surface); }
+.zr-table.is-sticky-first > tbody > tr:hover > td { background: var(--surface); }
+.zr-table.is-sticky-first > :where(thead,tbody,tfoot) > tr.is-selected > td { background: var(--pine-soft); }
 /* la colonna delle azioni di riga ferma a destra quando la tabella è più larga del riquadro (richiesta 455, is-wide); sfondo della riga e bordo che separa solo quando sotto passa altro (is-under): la tabella che ci sta resta com'era */
-@media not all and (max-width: 720px) { .zr-table-scroll.is-wide .zr-td-act { position: sticky; right: 0; z-index: 1; } .zr-table-scroll.is-wide th.zr-td-act { z-index: 2; } .zr-table-scroll.is-under .zr-td-act { background: var(--surface-raised); } .zr-table-scroll.is-under .zr-td-act::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; border-left: 1px solid var(--line); pointer-events: none; } .zr-table-scroll.is-under tr.is-selected > td.zr-td-act { background: linear-gradient(var(--pine-soft), var(--pine-soft)), var(--surface-raised); } :root .zr-table-scroll.is-under tbody tr:hover > td.zr-td-act { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); } .zr-table-wrap.is-flush .zr-table-scroll.is-under .zr-td-act { background: var(--surface); } .zr-table-wrap.is-flush .zr-table-scroll.is-under th.zr-td-act { background: var(--surface-sunken); } .zr-table-wrap.is-flush .zr-table-scroll.is-under tr.is-selected > td.zr-td-act { background: linear-gradient(var(--pine-soft), var(--pine-soft)), var(--surface); } :root .zr-table-wrap.is-flush .zr-table-scroll.is-under tbody tr:hover > td.zr-td-act { background: linear-gradient(var(--hover), var(--hover)), var(--surface); } }
+@media not all and (max-width: 720px) { .zr-table-scroll.is-wide > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > .zr-td-act { position: sticky; right: 0; z-index: 1; } .zr-table-scroll.is-wide > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-act { z-index: 2; } .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > .zr-td-act { background: var(--surface-raised); } .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > .zr-td-act::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; border-left: 1px solid var(--line); pointer-events: none; } .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > tr.is-selected > td.zr-td-act { background: linear-gradient(var(--pine-soft), var(--pine-soft)), var(--surface-raised); } :root .zr-table-scroll.is-under > :where(table) > tbody > tr:hover > td.zr-td-act { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); } .zr-table-wrap.is-flush > .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > .zr-td-act { background: var(--surface); } .zr-table-wrap.is-flush > .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-act { background: var(--surface-sunken); } .zr-table-wrap.is-flush > .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > tr.is-selected > td.zr-td-act { background: linear-gradient(var(--pine-soft), var(--pine-soft)), var(--surface); } :root .zr-table-wrap.is-flush > .zr-table-scroll.is-under > :where(table) > tbody > tr:hover > td.zr-td-act { background: linear-gradient(var(--hover), var(--hover)), var(--surface); } }
 .zr-th-sort .zr-icon { opacity: .5; }
 .zr-th-sort.is-active { color: var(--ink); } .zr-th-sort.is-active .zr-icon { opacity: 1; }
 .zr-bulk { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--pine-soft); color: var(--ink); font-size: 14px; }
@@ -1221,11 +1221,11 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (pointer: coarse) { .zr-share-acts { row-gap: var(--space-3); } } /* al tocco le aree da 44 delle azioni su due righe non si sovrappongono (R5) */
 .zr-kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 0 var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-muted); background: var(--surface); }
 /* TreeTable (richiesta 390): la tabella ad albero. Usa le classi della DataTable (.zr-table-wrap, .zr-table: altezze, bordi, intestazione, schede sotto i 720 px); qui il rientro per livello, il ramo, la maniglia e il segno di dove cade una riga */
-.zr-tt-table th.zr-tt-hd, .zr-tt-table td.zr-tt-hd { width: 1%; padding-inline: var(--space-2) 0; white-space: nowrap; }
+.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > th.zr-tt-hd, .zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { width: 1%; padding-inline: var(--space-2) 0; white-space: nowrap; }
 .zr-tt-tree { --tt-step: var(--space-4-5); display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding-inline-start: calc(var(--tt-level, 0) * var(--tt-step)); } /* --tt-step: il passo del rientro, che il trascinamento legge per scegliere il livello di «dopo» */
 .zr-tt-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .zr-tt-err { margin-top: var(--space-1-5); } /* l'errore che dà la pagina, sotto la cella */
-.zr-tt-table td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-end; } /* il valore che si scrive sta a destra come l'intestazione della colonna numerica */
+.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-end; } /* il valore che si scrive sta a destra come l'intestazione della colonna numerica */
 .zr-tt-toggle, .zr-tt-handle { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; margin-block: -2px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer; }
 .zr-tt-handle { cursor: grab; touch-action: none; }
 .zr-tt-toggle:hover, .zr-tt-handle:hover, .zr-tt-handle[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
@@ -1247,9 +1247,9 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (pointer: coarse) { .zr-tt-tree { align-items: center; } .zr-tt-toggle, .zr-tt-handle { position: relative; } .zr-tt-toggle::after, .zr-tt-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-tt-main { margin-inline-start: var(--space-3); } } /* al tocco ogni comando si prende su 44×44, centrato, e il contenuto sta 12 px più in là: le due aree non si coprono */
 @media (max-width: 720px) {
   .zr-tt-tree { --tt-step: var(--space-2); padding-inline-start: calc(min(var(--tt-level, 0), 3) * var(--tt-step)); } /* nella scheda il rientro è corto e si ferma al quarto livello: il nome tiene la larghezza */
-  .zr-table.zr-tt-table td.is-right { text-align: left; } .zr-tt-table td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-start; } /* etichetta e valore dallo stesso lato, come negli altri campi della scheda */
+  .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; } .zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-start; } /* etichetta e valore dallo stesso lato, come negli altri campi della scheda */
   .zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-first { background-image: none; }
-  .zr-table.zr-tt-table td.zr-tt-hd { float: left; width: auto; margin-right: var(--space-3); padding: 0; } /* nella scheda la maniglia sta a sinistra del nome, come la casella della DataTable: il Tab segue l'ordine di lettura */
+  .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { float: left; width: auto; margin-right: var(--space-3); padding: 0; } /* nella scheda la maniglia sta a sinistra del nome, come la casella della DataTable: il Tab segue l'ordine di lettura */
   .zr-tt-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .zr-tt-row.is-drop-before > td, .zr-tt-row.is-drop-after > td, .zr-tt-row.is-drop-into > td { box-shadow: none; } .zr-tt-row.is-no-drop > td, .zr-tt-row.is-drop-into > td, .zr-tt-row.is-moving > td { background: none; } /* nelle schede il segno sta sulla scheda, non su ogni riga di testo */
   .zr-tt-row.is-moving { background: var(--selected); } .zr-tt-row.is-no-drop { background: var(--danger-soft); } .zr-tt-row.is-drop-into { background: var(--pine-soft); box-shadow: inset 0 var(--border-ring) 0 var(--pine), inset 0 calc(-1 * var(--border-ring)) 0 var(--pine); }
@@ -1262,8 +1262,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-tt-row.is-drop-into, .zr-tt-row.is-selected, .zr-tt-row.is-moving { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } .zr-tt-row.is-no-drop { outline: var(--border-ring) dashed GrayText; outline-offset: calc(-1 * var(--border-ring)); }
   .zr-tt-handle, .zr-tt-toggle { border: 1px solid ButtonBorder; }
 }
-@media (pointer: coarse) { .zr-tt-table td.zr-tt-hd { padding-inline-end: var(--space-1); } } /* al tocco la maniglia e il segno del ramo stanno 20 px lontani: le due aree da 44 non si coprono */
-@media (pointer: coarse) and (max-width: 720px) { .zr-table.zr-tt-table td.zr-tt-hd { margin-right: var(--space-4-5); padding: 0; } }
+@media (pointer: coarse) { .zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { padding-inline-end: var(--space-1); } } /* al tocco la maniglia e il segno del ramo stanno 20 px lontani: le due aree da 44 non si coprono */
+@media (pointer: coarse) and (max-width: 720px) { .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { margin-right: var(--space-4-5); padding: 0; } }
 @media (forced-colors: active) and (max-width: 720px) { .zr-tt-row.is-drop-before > td { border-top: 0; } .zr-tt-row.is-drop-after > td { border-bottom: 0; } .zr-tt-row.is-drop-before { border-top: var(--border-ring) solid Highlight; } .zr-tt-row.is-drop-after { border-bottom: var(--border-ring) solid Highlight; } } /* nella scheda la linea sta sulla scheda, non su ogni riga di testo */
 
 /* ---------- DetailPanel ---------- */
@@ -1423,23 +1423,22 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 }
 @media (prefers-reduced-motion: reduce) { .zr-side { transition: none; } }
 @media (max-width: 720px) {
-  .zr-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
+  .zr-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
   .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
   .zr-table-selectall { padding-block: var(--space-1-5); } /* la riga con la sola casella è alta al più 36 px (richiesta 424) */
-  .zr-table, .zr-table tbody, .zr-table tr, .zr-table td { display: block; width: 100%; box-sizing: border-box; }
-  .zr-table tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
-  .zr-table td { padding: 2px 0; border: 0; text-align: left; min-width: 0; overflow-wrap: anywhere; }
+  .zr-table, .zr-table > tbody, .zr-table > :where(thead,tbody,tfoot) > tr, .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { display: block; width: 100%; box-sizing: border-box; }
+  .zr-table > :where(thead,tbody,tfoot) > tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: 2px 0; border: 0; text-align: left; min-width: 0; overflow-wrap: anywhere; }
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; } /* nella scheda il contenuto va a capo invece di uscire (richiesta 277) */
   .zr-table-wrap { overflow-x: auto; } /* ciò che ancora non sta si scorre, non si nasconde (277) */
-  .zr-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table-wrap.is-mobile-list { position: relative; } .zr-table-wrap.is-mobile-list > .zr-table-sortbar { display: none; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td[data-label]::before { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr { display: flex; flex-wrap: wrap; align-items: flex-start; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td { width: auto; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td[colspan] { flex: 1 1 100%; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td.zr-td-check { float: none; order: 0; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td.zr-td-first { flex: 1 1 12ch; min-width: 0; order: 1; font-weight: var(--text-heading-3--font-weight, 600); } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td.zr-td-end { flex: 0 1 auto; max-width: 100%; order: 2; margin-inline-start: auto; padding-inline-start: var(--space-3); } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr::after { content: ""; flex-basis: 100%; order: 3; } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td:not(.zr-td-check):not(.zr-td-first):not(.zr-td-end) { order: 4; max-width: 100%; font-size: 13px; color: var(--ink-muted); } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td:not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty) { margin-inline-end: var(--space-1-5); } .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td:not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty):has(~ td:not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty))::after { content: "·" / ""; margin-inline-start: var(--space-1-5); color: var(--ink-muted); } /* elenco compatto (mobile="list", richiesta 434): niente «Ordina per» né etichette sopra le celle, che restano al lettore di schermo come ora; «Seleziona tutti» resta. Il riquadro posizionato tiene le etichette nascoste dentro di sé e le fa scorrere con lui (revisione del lotto 0570, R1); con la selezione solo il nome sta di fianco alla casella, le altre celle sotto (R2); la riga come il mockup (lotto 0571): il nome in grassetto sulla prima riga, l'azione (l'ultima colonna senza titolo visibile) a destra sulla stessa riga, in alto; sotto, le altre celle in fila, unite da «·» che il lettore di schermo non legge, e una cella che non ci sta va a capo intera (il punto resta in fondo alla riga di sopra); le celle sotto il nome in testo secondario a 13 px, come il mockup di Bookings (un colore dato dalla pagina, il «Quando» in ritardo in rosso, resta); il punto solo fra due celle non vuote, e lo spazio fra le celle non dipende da :has; il nome tiene almeno 12ch e l'azione lunga va sulla riga sua, a destra (revisione del lotto 0571, R1-R8); i figli diretti: una tabella dentro una cella resta com'è */
-  .zr-table td.zr-td-check { float: left; width: auto; margin-right: var(--space-3); } /* a sinistra del nome, come sopra i 720 px: il Tab segue l'ordine di lettura (richiesta 285) */
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check { float: left; width: auto; margin-right: var(--space-3); } /* a sinistra del nome, come sopra i 720 px: il Tab segue l'ordine di lettura (richiesta 285) */
   .zr-table-scroll { overflow: visible; }
   .zr-table.is-sticky-first .zr-td-first, .zr-table.is-sticky-first .zr-td-check { position: static; background: none; }
   .zr-table.is-sticky-first .zr-td-check { min-width: 0; } /* nelle schede lo stesso rientro con e senza stickyFirst */
 }
-@media (pointer: coarse) and (max-width: 720px) { .zr-table td.zr-td-check .zr-check::after { left: auto; right: calc(-1 * var(--space-3) - 1px); transform: translateY(-50%); } .zr-table tr.is-clickable > td:not(.zr-td-check):active { -webkit-tap-highlight-color: transparent; } } /* nelle schede la cella della casella è larga quanto la casella (18 px): l'area da 44×44 della 272 non si centra, finisce 1 px prima del nome (nel margine) e va a sinistra nel padding della riga, e le celle di una riga che si apre hanno una regola :active (senza effetto visibile), che per Chromium le fa bersagli del tocco: senza, il browser sposta sulla casella un tocco fino a 10 px dalla sua area (touch adjustment), e il tocco sul nome spunta la riga invece di aprirla (richiesta 357) */
-@media (pointer: coarse) and (max-width: 720px) { .zr-table tbody td.zr-td-check { margin-right: calc(var(--space-3) + 2px); } } /* al tocco, nelle schede, 2 px in più fra la casella e il nome: l'area da 44×44 della casella sta 22 px per parte dal suo centro e finisce 1 px prima del nome (richiesta 480) */
+@media (pointer: coarse) and (max-width: 720px) { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check { margin-right: 14px; } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable > td:not(.zr-td-check):active { -webkit-tap-highlight-color: transparent; } } /* nelle schede la cella della casella è larga quanto la casella (18 px): l'area da 44×44 della 272 resta centrata sulla casella, 22 px per parte dal suo centro, e al tocco il margine fino al nome è di 14 px (22 − 9 + 1, 2 in più che col mouse), così l'area finisce 1 px prima del nome (richiesta 480); e le celle di una riga che si apre hanno una regola :active (senza effetto visibile), che per Chromium le fa bersagli del tocco: senza, il browser sposta sulla casella un tocco fino a 10 px dalla sua area (touch adjustment), e il tocco sul nome spunta la riga invece di aprirla (richiesta 357) */
 @media (pointer: coarse) and (max-width: 720px) { .zr-table-selectall .zr-check { min-height: 0; } .zr-table-selectall .zr-check::after { content: ''; position: absolute; left: -13px; top: calc(-1 * var(--space-1-5)); width: 44px; height: 44px; } } /* al tocco la riga resta bassa e la casella di «Seleziona tutti» si prende su 44×44, dal bordo alto della riga in giù: il contenitore taglia ciò che sporge sopra quando la riga è la prima (revisione del lotto 0562, R1), e sotto sporge meno del padding della prima scheda, che non tocca l'area della sua casella (R3) (richiesta 424) */
 
 /* ---------- AppShell: workspace, ricerca, notifiche, profilo, percorso ---------- */
@@ -1748,8 +1747,8 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 /* la tabella: sotto i 720 px le righe sono schede e restano come sono */
 @media (pointer: fine) and (min-width: 721px) {
   .zr-record > .zr-avatar-lg { width: 32px; height: 32px; font-size: 12px; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
-  .zr-table th { height: 32px; }
-  .zr-table td { height: 36px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* 1 sotto più il bordo: con la riga secondaria (36 di contenuto) la riga è alta 40 */
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 32px; }
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 36px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* 1 sotto più il bordo: con la riga secondaria (36 di contenuto) la riga è alta 40 */
 }
 /* Al tocco i gruppi di pulsanti che vanno a capo hanno 12 px fra le righe, come la paginazione (richiesta 233): con 8 l'area da 44 di un pulsante sm (32 px) è coperta da quella della riga sotto. In fondo al file perché vale su tutti i gap di prima; un gruppo che il modulo fa da sé usa lo stesso row-gap (richiesta 273) */
 @media (pointer: coarse) { .zr-page-actions, .zr-side-actions, .zr-section-card-actions, .zr-section-card-foot, .zr-detail-foot, .zr-dialog-foot, .zr-variant-actions, .zr-appt-actions, .zr-tl-actions { row-gap: var(--space-3); } .zr-tl-actions { column-gap: var(--space-3); } }
@@ -1892,24 +1891,24 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root .zr-tab.is-active { border-bottom-color: var(--ink); }
 :root :is(.zr-seg.is-underline .zr-seg-item.is-active, .zr-seg-item.is-active.is-underline) { border-bottom-color: var(--ink); color: var(--ink); }
 :root :is(.zr-tab:hover, .zr-seg-item:hover) { color: var(--ink); }
-:root .zr-table th { background: transparent; }
-:root .zr-table tbody tr:hover { background: var(--hover); }
-:root .zr-table.is-sticky-first tbody tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); } /* le celle ferme sono opache: il passaggio composto sul fondo della tabella, uguale al resto della riga */
+:root .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { background: transparent; }
+:root .zr-table > tbody > tr:hover { background: var(--hover); }
+:root .zr-table.is-sticky-first > tbody > tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); } /* le celle ferme sono opache: il passaggio composto sul fondo della tabella, uguale al resto della riga */
 /* DataTable flush (richiesta 416, aderenza di Project): a tutta larghezza senza scheda (niente bordo, angoli né fondo), l'intestazione grigia a filo, righe da 33 px
    col mouse e da 44 al tocco; la freccia d'ordinamento solo sulla colonna ordinata, e sulle altre al passaggio o al fuoco (lo stato lo dice aria-sort, come sempre).
    Sotto i 720 px le righe restano schede, come senza flush. */
 @media (min-width: 721px) { /* sotto i 720 px le righe restano schede, come senza flush (revisione del lotto 0556, R5) */
   .zr-table-wrap.is-flush { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
-  .zr-table-wrap.is-flush .zr-table th { background: var(--surface-sunken); }
-  .zr-table-wrap.is-flush .zr-table.is-sticky-first td:is(.zr-td-first, .zr-td-check) { background: var(--surface); } /* le celle ferme coprono ciò che scorre sotto col fondo della pagina */
-  .zr-table-wrap.is-flush .zr-table.is-sticky-first tr.is-selected > td { background: var(--pine-soft); }
-  .zr-table-wrap.is-flush .zr-table.is-sticky-first tbody tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface); }
+  .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { background: var(--surface-sunken); }
+  .zr-table-wrap.is-flush .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > :where(tr) > td:is(.zr-td-first, .zr-td-check) { background: var(--surface); } /* le celle ferme coprono ciò che scorre sotto col fondo della pagina */
+  .zr-table-wrap.is-flush .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > tr.is-selected > td { background: var(--pine-soft); }
+  .zr-table-wrap.is-flush .zr-table.is-sticky-first > tbody > tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface); }
 }
 .zr-table-wrap.is-flush .zr-th-sort:not(.is-active) .zr-icon { opacity: 0; }
-.zr-table-wrap.is-flush .zr-table th:hover .zr-th-sort:not(.is-active) .zr-icon, .zr-table-wrap.is-flush .zr-th-sort:not(.is-active):focus-visible .zr-icon { opacity: .5; }
+.zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th:hover .zr-th-sort:not(.is-active) .zr-icon, .zr-table-wrap.is-flush .zr-th-sort:not(.is-active):focus-visible .zr-icon { opacity: .5; }
 @media (hover: none) { .zr-table-wrap.is-flush .zr-th-sort:not(.is-active) .zr-icon { opacity: .5; } } /* senza passaggio (al tocco) la freccia si vede a .5: la colonna si riconosce ordinabile (revisione del lotto 0556, R6) */
-@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table td { height: 33px; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 33 */
-@media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table td { height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
+@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 33px; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 33 */
+@media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
 
 /* Grafici: la linea più piena, la griglia leggera (le sfumature vogliono il JS del grafico: fuori da qui). */
 :root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }

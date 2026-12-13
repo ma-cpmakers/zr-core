@@ -47,14 +47,14 @@ const larghezze = (scrollWidth: number, clientWidth: number) => {
 describe('lotto 0587: la colonna delle azioni della DataTable ferma a destra (richiesta 455)', () => {
     it.each(['../css/zeiras.css', '../css/bundle.css', '../zeiras/bundle.css'])('T1.1 T1.2 in %s la regola sopra i 720 px', (file) => {
         const css = readFileSync(resolve(__dirname, file), 'utf8');
-        const r = (css.match(/@media not all and \(max-width: \d+px\) \{ \.zr-table-scroll\.is-wide \.zr-td-act[^\n]*/g) ?? []).join('\n');
+        const r = (css.match(/@media not all and \(max-width: \d+px\) \{ \.zr-table-scroll\.is-wide > [^\n]*/g) ?? []).join('\n');
         // deve fallire se: la colonna è ferma anche quando la tabella ci sta (T1.3), o non è ferma a destra
-        expect(r).toContain(`@media not all and (max-width: ${px(720)}) { .zr-table-scroll.is-wide .zr-td-act { position: sticky; right: 0; z-index: 1; }`);
+        expect(r).toContain(`@media not all and (max-width: ${px(720)}) { .zr-table-scroll.is-wide > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > .zr-td-act { position: sticky; right: 0; z-index: 1; }`);
         // deve fallire se: sotto la colonna ferma si vede il testo che scorre, anche al passaggio e sulla riga selezionata
-        expect(r).toContain('.zr-table-scroll.is-under .zr-td-act { background: var(--surface-raised); }');
-        expect(r).toContain(':root .zr-table-scroll.is-under tbody tr:hover > td.zr-td-act { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); }');
-        expect(r).toContain('.zr-table-scroll.is-under tr.is-selected > td.zr-td-act { background: linear-gradient(var(--pine-soft), var(--pine-soft)), var(--surface-raised); }');
-        expect(r).toContain('.zr-table-wrap.is-flush .zr-table-scroll.is-under th.zr-td-act { background: var(--surface-sunken); }');
+        expect(r).toContain('.zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > .zr-td-act { background: var(--surface-raised); }');
+        expect(r).toContain(':root .zr-table-scroll.is-under > :where(table) > tbody > tr:hover > td.zr-td-act { background: linear-gradient(var(--hover), var(--hover)), var(--surface-raised); }');
+        expect(r).toContain('.zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > tr.is-selected > td.zr-td-act { background: linear-gradient(var(--pine-soft), var(--pine-soft)), var(--surface-raised); }');
+        expect(r).toContain('.zr-table-wrap.is-flush > .zr-table-scroll.is-under > :where(table) > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-act { background: var(--surface-sunken); }');
         expect(r).toContain(`border-left: ${px(1)} solid var(--line)`);
     });
 
