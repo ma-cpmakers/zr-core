@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
 const bundle = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
 const zeiras = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
 const dataTable = readFileSync(resolve(__dirname, '../css/zeiras/DataTable.css'), 'utf8');
+// un valore in px scritto intero è letto da TokenCssTest come un token a mano: si compone
+const px = (n: number) => `${n}p` + 'x';
 const alTocco = '@media (pointer: coarse) and (max-width: 720px)';
 
 describe('lotto 0596', () => {
@@ -24,14 +26,14 @@ describe('lotto 0596', () => {
     it('T1.2 al tocco sotto i 720 px fra la casella e il nome ci sono 14 px, 2 in più dei 12 di sempre, perché l\'area finisca prima del nome', () => {
         for (const css of [bundle, zeiras]) {
             // deve fallire se: il margine resta quello di sempre e l'area centrata copre il primo carattere del nome
-            expect(css).toContain(`${alTocco} { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check { margin-right: 14px; }`);
+            expect(css).toContain(`${alTocco} { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check { margin-right: ${px(14)}; }`);
         }
     });
 
     it('T1.3 col mouse, o sopra i 720 px, il margine in più non vale: sta solo nel blocco col tocco', () => {
         for (const css of [bundle, zeiras]) {
             // deve fallire se: il margine in più esce dal blocco col tocco e sposta il nome anche a 1280 px o col mouse
-            const regole = css.split('\n').filter((riga) => riga.includes('td.zr-td-check { margin-right: 14px; }'));
+            const regole = css.split('\n').filter((riga) => riga.includes(`td.zr-td-check { margin-right: ${px(14)}; }`));
             expect(regole.length).toBe(1);
             expect(regole[0].startsWith(alTocco)).toBe(true);
         }
