@@ -8,8 +8,7 @@
 .zr-delta.is-good { background: var(--success-soft); color: var(--success); }
 .zr-delta.is-bad { background: var(--danger-soft); color: var(--danger); }
 .zr-delta.is-flat { background: var(--surface-sunken); color: var(--ink-muted); }
-.zr-stat { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
+.zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-1); padding: var(--space-2) var(--space-3); } /* il numero sopra e l'etichetta sotto a ogni larghezza, nel riquadro basso degli indicatori di Project (richiesta 458; dalla 345 alla 458 su una riga sopra i 720 px, sotto come la 454) */
 .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
 .zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
-@media (max-width: 720px) { .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; } .zr-stat-row { order: -1; margin-left: 0; justify-content: flex-start; } .zr-stat-top, .zr-stat-foot, .zr-stat-sub { flex: none; } } /* al telefono (richiesta 454) il numero in alto a sinistra e l'etichetta sotto, uguale in ogni tessera, come gli indicatori di Project; il sottotitolo e la variazione sotto l'etichetta. L'ordine di lettura resta etichetta, poi numero */
 }

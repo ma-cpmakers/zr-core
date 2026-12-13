@@ -1049,10 +1049,10 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-filterbar.is-one-row > .zr-filter-tools > *, .zr-filterbar.is-one-row .zr-filter-items > *, .zr-filterbar.is-one-row > .zr-filter-views > :not(.zr-tabs-fit) { flex-shrink: 0; }
 .zr-filterbar.is-one-row .zr-filter-actions { flex-wrap: nowrap; }
 /* StatCard su una riga: etichetta a sinistra, numero a destra; la variazione sotto. Il numero che non ci sta va a capo invece di stringere l'etichetta */
-.zr-stat-top { flex: 1 1 auto; justify-content: flex-start; gap: var(--space-2); min-width: 0; }
-.zr-stat-row { flex: 0 1 auto; min-width: 0; margin-left: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-2); } /* numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
-.zr-stat-foot { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta (al 200% usciva già prima del lotto) */
-.zr-stat-sub { flex: 1 1 100%; min-width: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; } /* il sottotitolo sotto il numero (richiesta 438): una riga sua, prima della variazione; va a capo e non allarga la carta */
+.zr-stat-top { justify-content: flex-start; gap: var(--space-2); min-width: 0; }
+.zr-stat-row { order: -1; min-width: 0; align-items: center; flex-wrap: wrap; justify-content: flex-start; column-gap: var(--space-2); } /* il numero in alto a sinistra, uguale in ogni tessera anche quando l'etichetta va su due righe; l'ordine di lettura resta etichetta, poi numero; numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
+.zr-stat-foot { flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta */
+.zr-stat-sub { min-width: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; } /* il sottotitolo (richiesta 438): una riga sua sotto l'etichetta, prima della variazione; va a capo e non allarga la carta */
 /* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
 .zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
 .zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
