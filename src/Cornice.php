@@ -74,11 +74,15 @@ final class Cornice
     private const SECONDI_DELLA_RIMANDATA = 10;
 
     /**
-     * La cache dei dati della cornice nella sessione (dalla `v5.37.0`, voce #4715): le quattro letture di `dati()` — io.mostra,
-     * app.elenca, io.aziende.elenca, io.workspace.elenca — di una persona in un workspace e in un accesso. Fra gli attributi della
+     * La cache dei dati della cornice nella sessione (dalla `v5.37.0`, voce #4715): le letture di `dati()` dopo io.mostra — app.elenca,
+     * io.aziende.elenca, io.workspace.elenca — di una persona in un workspace e in un accesso. io.mostra non ci sta dalla `v5.93.0`
+     * (voce #5078): tema, lingua e non lette cambiati in un altro modulo si vedono alla pagina dopo. Fra gli attributi della
      * richiesta, la stessa chiave dice che in questa richiesta la cache non vale più (`dimentica()`, o già usata).
      */
     private const CACHE = 'zr-core.cache-della-cornice';
+
+    /** Fra gli attributi della richiesta: una `dati()` ha preso le tre letture dalla cache (per `risposta_il` di `dopo()`). */
+    private const DALLA_CACHE = 'zr-core.dati-dalla-cache';
 
     /** Il tema della persona come lo vuole `data-theme` (voce #4820), per ciò che io.mostra dà in `utente.tema`. */
     private const TEMA_PER_DATA_THEME = ['chiaro' => 'light', 'scuro' => 'dark', 'sistema' => 'system'];
@@ -89,7 +93,7 @@ final class Cornice
     /** Il tema senza una lettura che lo dica: segue il sistema. */
     private const TEMA_DI_RIPIEGO = 'system';
 
-    /** Per quanti secondi, sull'orologio di questo server, la cache vale: oltre, le quattro letture si rifanno. */
+    /** Per quanti secondi, sull'orologio di questo server, la cache vale: oltre, le tre letture si rifanno. */
     private const SECONDI_DELLA_CACHE = 60;
 
     /** La lingua che sta nel JS d'ingresso della cornice e quella del ripiego, dai nomi dei file di resources/lingue (dalla `v4.4.0`). */
@@ -177,9 +181,17 @@ final class Cornice
         // (`Sessione::utente()` può dare null). Oggi nessun test lo distingue, e l'analisi statica non lo chiede.
         $utente = Sessione::utente() ?? $utente;
 
-        $letti = $lettura['letti'] ?? (is_int($esito) ? self::appEAziende($esito, $workspace['slug']) : null);
-        if ($letti !== null && is_int($esito) && ! isset($lettura['letti'])) {
-            self::nellaCache($lettura, $letti);
+        // Le tre letture dopo io.mostra dalla cache di una pagina di prima, con le non lette di questa lettura (voce #5078); se no
+        // dal backoffice, e nella cache. Con io.mostra fallito niente: né la cache né le tre letture.
+        $letti = null;
+        if (is_int($esito)) {
+            $inCache = self::dallaCache($lettura['di']);
+            $letti = $inCache === null ? self::appEAziende($esito, $workspace['slug']) : [...$inCache, 'non_lette' => $esito];
+            if ($inCache !== null) {
+                request()->attributes->set(self::DALLA_CACHE, true);
+            } elseif ($letti !== null) {
+                self::nellaCache($lettura, $letti);
+            }
         }
 
         return [
@@ -301,12 +313,10 @@ final class Cornice
             return null;
         }
 
-        // La persona è stata letta con questi dati: il suo segno è il loro. Dati dalla cache di una pagina di prima (dalla
-        // `v5.37.0`) sono letti prima, ma la risposta è di adesso: in fondo `risposta_il`, l'istante di questa richiesta, con
-        // cui nel browser completano una cornice ridotta letta dopo di loro (dalla `v5.86.0`, voce #5038).
-        $lettura = request()->attributes->get(self::LETTURA);
-
-        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl(), ...(is_array($lettura) && isset($lettura['letti']) ? ['risposta_il' => $prima] : [])];
+        // La persona è stata letta con questi dati: il suo segno è il loro. Dati con le letture della cache di una pagina di prima
+        // (dalla `v5.37.0`) hanno una parte letta prima, ma la risposta è di adesso: in fondo `risposta_il`, l'istante di questa
+        // richiesta, con cui nel browser completano una cornice ridotta letta dopo di loro (dalla `v5.86.0`, voce #5038).
+        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl(), ...(request()->attributes->has(self::DALLA_CACHE) ? ['risposta_il' => $prima] : [])];
     }
 
     /**
@@ -668,11 +678,9 @@ final class Cornice
      *
      * @param  array<string, mixed>  $utente  la persona della sessione
      * @param  array<string, mixed>  $workspace  il workspace della sessione
-     *                                           Dalla `v5.37.0` (voce #4715), se la sessione ha la cache di una pagina di prima della stessa persona, nello stesso workspace e
-     *                                           nello stesso accesso, con meno di SECONDI_DELLA_CACHE secondi (`dallaCache()`), la lettura è quella, con le altre tre letture
-     *                                           in `letti`: niente backoffice e niente `Sessione::aggiorna`, che l'ha già avuta. Una lettura nuova porta `orologio`, l'ora
-     *                                           di questo server in cui è cominciata: da lì conta la cache.
-     * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string, letti?: array<string, mixed>}
+     *                                           Una lettura nuova porta `orologio`, l'ora di questo server in cui è cominciata: da lì conta la cache delle altre tre letture
+     *                                           (`dallaCache()`). io.mostra non sta nella cache (dalla `v5.93.0`, voce #5078): si legge a ogni pagina.
+     * @return array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string}
      */
     private static function lettura(array $utente, array $workspace, bool $perIDati): array
     {
@@ -686,15 +694,6 @@ final class Cornice
             }
 
             return $tenuta;
-        }
-
-        // Le letture di una pagina di prima, se hanno meno di SECONDI_DELLA_CACHE secondi: niente backoffice (voce #4715).
-        $inCache = self::dallaCache($di);
-        if ($inCache !== null) {
-            $lettura = ['di' => $di, 'segno' => $inCache['segno'], 'esito' => $inCache['esito'], 'nei_dati' => $perIDati, 'foto' => $inCache['foto'], 'tema' => $inCache['tema'], 'letti' => $inCache['letti']];
-            request()->attributes->set(self::LETTURA, $lettura);
-
-            return $lettura;
         }
 
         // Il segno prima della lettura: viaggia con le non lette, chiunque le usi dopo. L'orologio anche: dice quando comincia la cache.
@@ -791,17 +790,12 @@ final class Cornice
      * Toglie la cache dei dati della cornice (dalla `v5.37.0`, voce #4715): la pagina dopo rilegge il backoffice, e in questa
      * richiesta la cache non vale più. La chiama zr-core a ogni modifica mandata al backoffice (una richiesta che non è GET o HEAD)
      * e a ogni 401 o 403 che il backoffice dà (ZrCoreServiceProvider); un frontend la chiama dopo una modifica che la cornice
-     * mostra e che non passa da /v1. Toglie anche la lettura che questa richiesta ha preso dalla cache (una `lingua()` prima della
-     * modifica): una `dati()` dopo rilegge. Senza una sessione segna solo la richiesta.
+     * mostra e che non passa da /v1. Una `dati()` dopo, nella stessa richiesta, rilegge le tre letture. Senza una sessione segna
+     * solo la richiesta.
      */
     public static function dimentica(): void
     {
         request()->attributes->set(self::CACHE, true);
-
-        $tenuta = request()->attributes->get(self::LETTURA);
-        if (is_array($tenuta) && isset($tenuta['letti'])) {
-            request()->attributes->remove(self::LETTURA);
-        }
 
         if (request()->hasSession()) {
             request()->session()->forget(self::CACHE);
@@ -809,12 +803,13 @@ final class Cornice
     }
 
     /**
-     * La cache di una pagina di prima, se è della persona, del workspace e dell'accesso della sessione, ha meno di
-     * SECONDI_DELLA_CACHE secondi sull'orologio di questo server e in questa richiesta vale ancora (non c'è stata `dimentica()`,
-     * e non è già stata usata: una seconda `dati()` rilegge, come prima della cache). Usarla la consuma per questa richiesta.
+     * Le tre letture della cache di una pagina di prima, se è della persona, del workspace e dell'accesso della sessione, ha meno
+     * di SECONDI_DELLA_CACHE secondi sull'orologio di questo server e in questa richiesta vale ancora (non c'è stata `dimentica()`,
+     * e non è già stata usata: una seconda `dati()` rilegge, come prima della cache). Usarla la consuma per questa richiesta. Una
+     * cache scritta da una versione di prima della `v5.93.0` ha anche io.mostra: di quella si prendono solo le tre letture.
      *
      * @param  array{mixed, array<string, mixed>}  $di
-     * @return array{segno: string, esito: int<0, max>, foto: string|null, tema: string, letti: array<string, mixed>}|null
+     * @return array<string, mixed>|null
      */
     private static function dallaCache(array $di): ?array
     {
@@ -822,23 +817,21 @@ final class Cornice
 
         if ($di[0] === null || request()->attributes->has(self::CACHE) || ! is_array($cache) || ($cache['di'] ?? null) !== [...$di, self::accessoDellaSessione()]
             || ! is_string($cache['il'] ?? null) || ! Segno::negliUltimi($cache['il'], self::SECONDI_DELLA_CACHE)
-            || ! is_string($cache['segno'] ?? null) || ! is_int($cache['esito'] ?? null) || $cache['esito'] < 0 || ! is_array($cache['letti'] ?? null)
-            || ! (($cache['foto'] ?? null) === null || is_string($cache['foto']))
-            // Una cache scritta da una versione di prima della `v5.52.0` non ha il tema: non vale, si rilegge (voce #4820).
-            || ! in_array($cache['tema'] ?? null, self::TEMI, true)) {
+            || ! is_array($cache['letti'] ?? null)) {
             return null;
         }
 
         request()->attributes->set(self::CACHE, true);
 
-        return ['segno' => $cache['segno'], 'esito' => $cache['esito'], 'foto' => $cache['foto'] ?? null, 'tema' => $cache['tema'], 'letti' => $cache['letti']];
+        return $cache['letti'];
     }
 
     /**
-     * Mette nella cache le letture riuscite di `dati()`, se la lettura di io.mostra è di questa richiesta (non quella della pagina
-     * per la sua richiesta rimandata: senza `orologio`) e se in questa richiesta la cache vale ancora: dopo una `dimentica()` no.
+     * Mette nella cache le tre letture riuscite di `dati()` dopo io.mostra, se la lettura di io.mostra porta `orologio` (l'inizio
+     * della lettura) e se in questa richiesta la cache vale ancora: dopo una `dimentica()` no. Da lì
+     * conta il minuto della cache.
      *
-     * @param  array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string, letti?: array<string, mixed>}  $lettura
+     * @param  array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string}  $lettura
      * @param  array<string, mixed>  $letti
      */
     private static function nellaCache(array $lettura, array $letti): void
@@ -851,10 +844,6 @@ final class Cornice
         session()->put(self::CACHE, [
             'di' => [...$lettura['di'], self::accessoDellaSessione()],
             'il' => $lettura['orologio'],
-            'segno' => $lettura['segno'],
-            'esito' => $lettura['esito'],
-            'foto' => $lettura['foto'],
-            'tema' => $lettura['tema'],
             'letti' => $letti,
         ]);
     }
