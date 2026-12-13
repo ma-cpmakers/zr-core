@@ -113,7 +113,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(conCommento.zeiras).toBe(dividiIlCss(bundleCss).zeiras);
         // deve fallire se: sotto il commento c'è una regola d'altri, e il resto degli stili resterebbe in zeiras.css
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n.zr-nessuno { color: var(--ink); }\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
-    });
+    }, 60_000); // divide il bundle cinque volte: in CI, coi file in parallelo, supera i 5 s
 
     it('un modulo importa il CSS di ogni componente di cui usa le classi: AddressField anche quello di MentionField', () => {
         const letto = leggi(bundleJs);
