@@ -10,6 +10,7 @@ use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use ReflectionMethod;
@@ -168,8 +169,16 @@ final class PagineDErrore
             };
             $prima = app()->bound(self::PRIMA) ? app(self::PRIMA) : null;
             $risposta = is_string($prima) ? app($prima)->handle($richiesta, $disegnaLaRisposta) : $disegnaLaRisposta($richiesta);
-        } catch (Throwable) {
-            // Una cornice che non si disegna (il backoffice che non risponde, un errore del modulo) lascia la pagina minima.
+        } catch (Throwable $errore) {
+            // Una cornice che non si disegna (il backoffice che non risponde, un errore del modulo) lascia la pagina minima, e il log
+            // del modulo dice perché (#5079: il blade che chiede a Vite la pagina ZrErrore): la classe, il messaggio e lo stato, senza
+            // la persona né l'indirizzo.
+            Log::warning('zr-core: la pagina d\'errore con la cornice non si è disegnata, resta quella minima.', [
+                'stato' => $stato,
+                'eccezione' => $errore::class,
+                'messaggio' => $errore->getMessage(),
+            ]);
+
             return null;
         }
 

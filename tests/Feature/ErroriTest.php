@@ -13,6 +13,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -701,6 +702,53 @@ it('un 404 dal ripiego con la sessione e conLaCornice è disegnato dal modulo, e
     expect($ripiego->getContent())->toContain('cornice del modulo')
         ->and($stati)->toBe([404]);
 });
+
+it('un disegno che lancia lascia il 404 minimo e lo dice con una riga warning nel log, senza dati della persona (#5079 T1.1)', function () {
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'en');
+    Log::spy();
+    PagineDErrore::conLaCornice(fn () => throw new RuntimeException('Unable to locate file in Vite manifest: resources/js/pages/ZrErrore.tsx.'));
+
+    $risposta = $this->get('/indirizzo/che-non-c-e', ['Accept-Language' => 'en']);
+
+    $risposta->assertNotFound();
+    expect($risposta->getContent())->toContain('<h1 class="zr-errore-titolo">'.e(testiDegliErrori('en')['404.title']).'</h1>');
+    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $messaggio, array $contesto = []): bool {
+        $riga = $messaggio.' '.json_encode($contesto);
+
+        return ($contesto['stato'] ?? null) === 404
+            && ($contesto['eccezione'] ?? null) === RuntimeException::class
+            && str_contains((string) ($contesto['messaggio'] ?? ''), 'Unable to locate file in Vite manifest: resources/js/pages/ZrErrore.tsx')
+            && ! str_contains($riga, 'uat-ada') && ! str_contains($riga, 'indirizzo/che-non-c-e');
+    });
+});
+
+it('senza sessione il disegno non si prova e il log tace (#5079 T1.2)', function () {
+    senzaVisteDelModulo();
+    rotteDegliErrori();
+    Log::spy();
+    $chiamate = 0;
+    PagineDErrore::conLaCornice(function () use (&$chiamate) {
+        $chiamate++;
+
+        throw new RuntimeException('non si arriva qui');
+    });
+
+    $this->get('/indirizzo/che-non-c-e')->assertNotFound();
+
+    expect($chiamate)->toBe(0);
+    Log::shouldNotHaveReceived('warning');
+});
+
+it('il README dice la riga warning del disegno che lancia e che il blade non chiede a Vite la pagina ZrErrore (#5079 T1.3)', function (string $frase) {
+    $readme = (string) preg_replace('/\s+/', ' ', (string) file_get_contents(__DIR__.'/../../README.md'));
+
+    expect(substr_count($readme, $frase))->toBe(1);
+})->with([
+    'la riga nel log' => ['se lancia, la pagina è quella minima, e dalla `v5.95.0` (voce #5079) il log del modulo lo dice con una riga `warning` (la classe e il messaggio dell\'eccezione e lo stato, senza la persona né l\'indirizzo).'],
+    'il blade e Vite' => ['La pagina `ZrErrore` è del pacchetto: il blade del modulo non la chiede a Vite come le sue pagine, perché `resources/js/pages/ZrErrore.tsx` non è nel manifest e il disegno lancerebbe.'],
+]);
 
 it('il timeout del blocco della sessione resta il 503 di zr-auth, qualunque sia l\'ordine dei provider (R10)', function () {
     senzaVisteDelModulo();
