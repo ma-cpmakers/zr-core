@@ -459,9 +459,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 63,5 KB | 22,0 KB | 91,7 KB | 22,3 KB |
-| la cornice e due componenti per nome | 75,5 KB | 25,5 KB | 91,7 KB | 22,3 KB |
-| la stessa cornice, dall'ingresso di sempre | 397,3 KB | 127,9 KB | 88,2 KB | 21,0 KB |
+| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 91,7 KB | 22,3 KB |
+| la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 91,7 KB | 22,3 KB |
+| la stessa cornice, dall'ingresso di sempre | 398,7 KB | 128,3 KB | 88,2 KB | 21,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
@@ -494,7 +494,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.674 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.962 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -585,7 +585,7 @@ design system attorno alla pagina (#4735, richiesta 398); i file dell'inglese e 
 la misura più 20. Dalla `v5.49.0` salgono a 1.278 e 1.436 byte, la misura più 20: i testi del selettore «Colonne» della
 `DataTable` (#4800, richiesta 421). Dalla `v5.54.0` a 1.307 e 1.465, la misura più 20: il nome della casella dell'unica
 colonna visibile (#4816, richiesta 423). Dalla `v5.56.0` a 1.604 e 1.803, la misura più 20: i testi del `TreeTable` (#4614,
-richiesta 390).
+richiesta 390). Dalla `v5.98.0` a 1.627 e 1.828, la misura più 20: il nome del percorso «‹ genitore» (#5085, lotto 0594).
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.108 byte la campanella (2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -642,8 +642,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 195,4 KB | 31,8 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 129,1 KB | 22,1 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 196,0 KB | 31,9 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 130,0 KB | 22,3 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -927,6 +927,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.95.0` | la voce #5079 (zr-board-2c e zr-pm-ac 13/12): una pagina d'errore con la cornice che non si disegna lascia la pagina minima, come prima, e il log del modulo ha una riga `warning` con la classe e il messaggio dell'eccezione e lo stato. Il log tace su un guasto del backoffice e su un rimando voluto, e di una query o del client HTTP scrive solo il tipo. Un modulo il cui blade chiede a Vite `resources/js/pages/{component}.tsx` per ogni pagina lo salta per `ZrErrore`, che è del pacchetto (esempio in «Le pagine d'errore»): senza, la sua 404 con la sessione è la minima. |
 | `v5.96.0` | dal design system `ds-1797159769-776d` (lotto 0592, voce #5080; richieste 464-471 con le ferme 301 e 370 per la lavagna di zr-board, sì di zr-pm-ac 13/12): `KanbanBoard` con `header={false}` senza testata, e senza dati la testata non mostra esempi (464); `onAddCard`/`onAddList`, la scheda e la lista le crea il modulo col suo id, e una Promise rifiutata lascia il campo aperto col messaggio (465); la scheda si sposta da tastiera, Spazio la solleva, le frecce la muovono nel rispetto di `transitions` e `blocks`, Spazio o Invio la posano, Esc annulla (466); `readOnly` su `KanbanBoard` e `KanbanColumn` e `fixed` su una `KanbanList` (467); `listNameMaxLength` (e `nameMaxLength` di `KanbanColumn`, 60 se non lo dice), e il nome svuotato annulla la rinomina (468); `dueStatus` della `KanbanCard`, quattro stati coi toni dei token e mai col solo colore (469); `headingLevel` della scheda e della `DealCard`, e `cardHeadingLevel` di `KanbanBoard` e `DealPipeline`, h4 se non lo dicono (470); il clic destro apre le azioni del «⋯» nel punto del clic, come già il tasto Menu e Maiusc+F10 (471); `meta`, il contenuto del modulo nella scheda (301); l'anello del fuoco intero nel corpo della colonna (370): `.zr-col-body` prende 4 px di `padding` ripresi da un `margin` di −4 px, anche dove un modulo scrive la classe a mano. I sette testi nuovi di `KanbanTexts` (`cardMoveKeys`, `cardTaken`, `cardAt`, `cardDropped`, `cardCancelled`, `cardWait`, `addFailed`) hanno il predefinito solo in italiano: in inglese e spagnolo li passa il modulo. Il JS d'ingresso non cambia; `zeiras.css` +213 B con gzip, le regole nuove della lavagna che restano nel primo carico; le altre nel CSS della lavagna, che importa anche `interni/colCards.js`. |
 | `v5.97.0` | dal design system `ds-1797167589-ef34` (lotto 0593, voce #5083; richieste 472-475): sotto i 720 px il percorso interno della `KanbanBoard` sta su una riga come quello della cornice (474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel `title` e al lettore di schermo, e la regola di `zeiras.css` vale anche per `.zr-board-crumbs` (+48 B con gzip); il modulo si chiama «Board» negli esempi del design system (475); `Toast` con `announce={false}` si vede e non si annuncia, per un messaggio che un'altra regione live dice già (472); la `description` del `Dialog` accetta un nodo React ed è sempre la descrizione del dialogo, `aria-describedby` anche senza `destructive` (473). I due casi che rigenerano i moduli dal bundle hanno un tempo esplicito, 60 s. Niente da fare per chi installa: chi passava a `Dialog` una `description` senza `destructive` ora la sente letta all'apertura. |
+| `v5.98.0` | dal design system `ds-1797174388-981c` (lotto 0594, voce #5085; richiesta 476): sotto i 720 px il percorso dell'`AppShell` e quello interno della `KanbanBoard` diventano «‹ genitore» intero, un link solo alto 44 px allineato al titolo, col percorso completo nel nome per il lettore di schermo (`crumbBack`, nelle tre lingue); compare solo dove il genitore porta da qualche parte: nell'`AppShell` una voce con `href`, nella `KanbanBoard` la prop nuova e facoltativa `onCrumb(level, e)`, `level` «product» o «folder». Senza `onCrumb` la lavagna tiene il percorso su una riga della `v5.97.0`. La testata della lavagna nella cornice sta a 16 px dai bordi solo con `flush`. Il JS d'ingresso sale di 288 B con gzip (tetto 22.962), `zeiras.css` di 297 B, i file di inglese e spagnolo a 1.627 e 1.828 B. Da fare per chi installa la lavagna: passare `onCrumb` se si vuole «‹ genitore» sotto i 720 px; niente altro. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
