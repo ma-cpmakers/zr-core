@@ -3,9 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it } from 'vitest';
 import { Alert, Dialog, Toast } from './zeiras/componenti';
 
-// Richiesta 363 al design system, rimedio provvisorio della v5.6.0 (sì di zr-pm-a0 del 25/11, da zr-superadmin): il `Dialog`
-// descritto dalla sua `description` (punto 1) e il resto della pagina `inert` finché è aperto (punto 2). In un file suo: i
-// rimedi si mettono in ascolto una volta sola, quando arrivano.
+// Richiesta 363 al design system, rimedio provvisorio della v5.6.0 (sì di zr-pm-a0 del 25/11, da zr-superadmin): il resto
+// della pagina `inert` finché il `Dialog` è aperto (punto 2). Il punto 1, il `Dialog` descritto dalla sua `description`, dalla
+// v5.99.0 lo fa il design system (richiesta 473): i casi della descrizione provano il `Dialog`, non i rimedi. In un file suo:
+// i rimedi si mettono in ascolto una volta sola, quando arrivano.
 
 const cambiato = () => new Promise((fatto) => setTimeout(fatto));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -159,7 +160,7 @@ it('un `Alert` con un pulsante, fuori dal dialogo, è `inert` a dialogo aperto e
     expect(informa?.closest('[inert]')).toBeNull();
 });
 
-it('un `Toast` muto (`announce={false}`, richiesta 472), fuori da una `ToastRegion`, resta vivo a dialogo aperto e il suo pulsante prende il fuoco; un `Alert` col suo pulsante resta inerte (voce 5084 T1.1, R2 della revisione della PR 309)', async () => {
+it('un `Toast` muto (`announce={false}`, richiesta 472), fuori da una `ToastRegion`, resta vivo a dialogo aperto, fuori da ogni `[inert]`; un `Alert` col suo pulsante resta inerte (voce 5084 T1.1, R2 della revisione della PR 309)', async () => {
     document.body.innerHTML = '<div class="zr-shell"><main id="principale"><div id="pagina"></div></main></div>';
     await monta(
         <>
@@ -173,9 +174,8 @@ it('un `Toast` muto (`announce={false}`, richiesta 472), fuori da una `ToastRegi
 
     const azione = document.querySelector<HTMLButtonElement>('#muto .zr-toast-action')!;
     expect(azione.closest('.zr-toast')?.hasAttribute('role')).toBe(false);
+    // happy-dom non ferma fuoco e clic sotto `inert`: la prova qui è che nessun antenato è inerte; clic e fuoco veri in Chromium.
     expect(azione.closest('[inert]')).toBeNull();
-    azione.focus();
-    expect(document.activeElement).toBe(azione);
     expect(document.querySelector('.zr-alert')?.closest('[inert]')).not.toBeNull();
 });
 it('un\'anteprima del dialogo (`inline`) non rende inerte niente', async () => {

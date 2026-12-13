@@ -1141,7 +1141,8 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // passava il dito è tolto; e la riga della DataTable si apre anche con Spazio, col suo testo nelle tre lingue (richiesta
         // 382, Decisione 30366): 2.214 misurati, tetto alla misura più 20. v5.31.0 (voce 4515, da zr-superadmin #4376): a dialogo
         // aperto una zona che annuncia con un comando dentro (un Alert col suo pulsante) è inerte, tranne i Toast: 2.249 misurati,
-        // tetto alla misura più 20.
+        // tetto alla misura più 20. v5.99.0 (voce 5084): esce il punto 1 della 363, il `Dialog` si descrive da sé (richiesta 473),
+        // e resta vivo anche il Toast muto (richiesta 472): 2.193 misurati, tetto alla misura più 20.
         expect(gzip(rimedi)).toBeLessThanOrEqual(2_213);
     });
 
