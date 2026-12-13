@@ -55,7 +55,8 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
   cornice ridotta (`resources/lingue/avvisi/`, dalla `v3.7.0`).
 - **La parte server**: ciò che serve al frontend per dare alla cornice i dati della persona — chi è, la sua lingua, le
   sue aziende e i suoi workspace (con lo slug), i prodotti attivi nel workspace, il numero di notifiche. Si leggono
-  **solo** dalle API `/v1` di `zr-backoffice`, col gettone, attraverso `zr-auth`.
+  **solo** dalle API `/v1` di `zr-backoffice`, col gettone, attraverso `zr-auth`. App, aziende e workspace restano 60 s nella
+  sessione del modulo (`v5.37.0`, #4715); io.mostra no, si legge a ogni pagina (`v5.93.0`, #5078: tema e lingua dal profilo).
 - **Le intestazioni di sicurezza**: una classe sola per tutti i frontend, `Zeiras\Core\Http\IntestazioniSicurezza` — HSTS, la
   CSP di tutti, `Referrer-Policy`, `Permissions-Policy`, `nosniff`. zr-core non la registra da sé: la registra il frontend,
   prima dei middleware globali. Le sorgenti che un modulo aggiunge alla CSP stanno nel suo `config/zr-core.php`, e solo lì.

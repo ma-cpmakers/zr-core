@@ -27,6 +27,17 @@ function letteVolte(int $volte): array
     return array_fill_keys(LE_QUATTRO, $volte);
 }
 
+/**
+ * Le tre letture della cache fatte $volte volte, e io.mostra, che dalla `v5.93.0` (voce #5078) non sta nella cache, a ognuna delle
+ * $pagine.
+ *
+ * @return array<string, int>
+ */
+function letteConLaCache(int $volte, int $pagine): array
+{
+    return [...letteVolte($volte), '/v1/io' => $pagine];
+}
+
 /** Un secondo workspace della stessa persona. */
 function vendite(): array
 {
@@ -59,7 +70,7 @@ beforeEach(function () {
     Carbon::setTestNow(Carbon::parse('2026-12-10 09:00:00', 'UTC'));
 });
 
-it('due pagine di fila della stessa persona nello stesso workspace, entro 60 s: la seconda non rifà le quattro letture e mostra gli stessi dati (#4715 T1.1)', function () {
+it('due pagine di fila della stessa persona nello stesso workspace, entro 60 s: la seconda rilegge io.mostra e non le altre tre, e ha le non lette nuove coi prodotti di prima (#4715 T1.1, #5078 T1.1, T1.4)', function () {
     $nonLette = 3;
     $stato = 'attivo';
     sessioneAMano(marketing());
@@ -73,10 +84,11 @@ it('due pagine di fila della stessa persona nello stesso workspace, entro 60 s: 
     Carbon::setTestNow(now()->addSeconds(30));
     $seconda = $this->get('w/uat-marketing/cornice')->assertOk()->json();
 
-    expect(quanteLetture())->toBe(letteVolte(1))
-        ->and($seconda)->toBe($prima)
-        ->and($seconda['non_lette'])->toBe(3)
-        ->and($seconda['prodotti'])->toBe(['pm' => 'attivo']);
+    expect(quanteLetture())->toBe(letteConLaCache(1, 2))
+        ->and($seconda['non_lette'])->toBe(9)
+        ->and($seconda['prodotti'])->toBe(['pm' => 'attivo'])
+        ->and(array_keys($seconda))->toBe(array_keys($prima))
+        ->and($seconda['aziende'])->toBe($prima['aziende']);
 });
 
 it('due dati() nella stessa richiesta rileggono ancora tutto, col loro segno: la cache vale dalla pagina dopo (#4715 T1.1)', function () {
@@ -113,7 +125,7 @@ it('la cache è della persona, del workspace e dell\'accesso: un\'altra persona,
     'la stessa in un accesso nuovo' => [fn () => sessioneAMano(marketing()), 7],
 ]);
 
-it('dopo 60 s le quattro letture si rifanno; a 59 s no (#4715 T1.3)', function (int $secondi, int $volte) {
+it('dopo 60 s le tre letture della cache si rifanno; a 59 s no, e io.mostra si rilegge comunque (#4715 T1.3, #5078 T1.1)', function (int $secondi, int $volte) {
     $nonLette = 3;
     $stato = 'attivo';
     sessioneAMano(marketing());
@@ -124,8 +136,8 @@ it('dopo 60 s le quattro letture si rifanno; a 59 s no (#4715 T1.3)', function (
     Carbon::setTestNow(now()->addSeconds($secondi));
     $dopo = $this->get('w/uat-marketing/cornice')->assertOk()->json();
 
-    expect(quanteLetture())->toBe(letteVolte($volte))
-        ->and($dopo['non_lette'])->toBe($volte === 1 ? 3 : 4);
+    expect(quanteLetture())->toBe(letteConLaCache($volte, 2))
+        ->and($dopo['non_lette'])->toBe(4);
 })->with([
     '59 s' => [59, 1],
     '61 s' => [61, 2],
@@ -218,14 +230,15 @@ it('con la pagina e la sua richiesta rimandata (Cornice::lingua() e poi Cornice:
 
     richiestaNuova();
     Carbon::setTestNow(now()->addSeconds(20));
+    $nonLette = 5;
     Cornice::lingua();
     $dati = Cornice::dati();
 
-    expect(quanteLetture())->toBe(letteVolte(1))
-        ->and($dati['non_lette'] ?? null)->toBe(3);
+    expect(quanteLetture())->toBe(letteConLaCache(1, 2))
+        ->and($dati['non_lette'] ?? null)->toBe(5);
 });
 
-it('Cornice::dopo() dalla cache dà i dati e la sessione col segno della loro lettura e, in fondo, `risposta_il` col segno di questa richiesta: nel browser completa la cornice ridotta di dopo 15 s (voce #5038)', function () {
+it('Cornice::dopo() con le letture della cache dà i dati e la sessione col segno della lettura di io.mostra e, in fondo, `risposta_il` col segno di questa richiesta: nel browser completa la cornice ridotta di dopo 15 s (voce #5038; #5078)', function () {
     $nonLette = 3;
     $stato = 'attivo';
     sessioneAMano(marketing());
@@ -236,20 +249,40 @@ it('Cornice::dopo() dalla cache dà i dati e la sessione col segno della loro le
     Carbon::setTestNow(now()->addSeconds(2));
     $letti = (array) Cornice::dopo();
 
-    // La pagina dopo, e la sua richiesta rimandata arrivata a 17 s: dalla cache.
+    // La pagina dopo, a 7 s, che legge io.mostra, e la sua richiesta rimandata arrivata a 15 s, con le tre letture dalla cache.
     richiestaNuova();
-    Carbon::setTestNow(now()->addSeconds(17));
+    Carbon::setTestNow(now()->addSeconds(5));
+    Cornice::lingua();
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(8));
     $dopo = (array) Cornice::dopo();
 
-    expect(quanteLetture())->toBe(letteVolte(1))
+    expect(quanteLetture())->toBe(letteConLaCache(1, 2))
         ->and(array_key_exists('risposta_il', $letti))->toBeFalse()
-        ->and($dopo['aggiornati_il'] ?? null)->toBe('2026-12-10T09:00:00.000000Z')
-        ->and($dopo['sessione_il'] ?? null)->toBe('2026-12-10T09:00:00.000000Z')
+        ->and($dopo['aggiornati_il'] ?? null)->toBe('2026-12-10T09:00:07.000000Z')
+        ->and($dopo['sessione_il'] ?? null)->toBe('2026-12-10T09:00:07.000000Z')
         ->and(array_key_last($dopo))->toBe('risposta_il')
-        ->and($dopo['risposta_il'] ?? null)->toBe('2026-12-10T09:00:19.000000Z');
+        ->and($dopo['risposta_il'] ?? null)->toBe('2026-12-10T09:00:15.000000Z');
 });
 
-it('una modifica o un 403 a metà richiesta toglie anche la lettura che quella richiesta ha preso dalla cache: Cornice::dati() dopo rilegge (#4715 T1.4, T1.5, R2 della revisione)', function () {
+it('dopo una modifica a metà richiesta i dati riletti non portano `risposta_il` (#5078, R4 della revisione)', function () {
+    $nonLette = 3;
+    $stato = 'attivo';
+    sessioneAMano(marketing());
+    backofficeCheCambia($nonLette, $stato);
+    Cornice::dati();
+
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(5));
+    Cornice::dati();
+    Cornice::dimentica();
+    $dopo = (array) Cornice::dopo();
+
+    expect(array_key_exists('risposta_il', $dopo))->toBeFalse()
+        ->and(richiesteA('/v1/app')->count())->toBe(2);
+});
+
+it('una modifica a metà richiesta toglie la cache anche per quella richiesta: Cornice::dati() dopo rilegge le tre letture (#4715 T1.4, T1.5, R2 della revisione; #5078 T1.6)', function () {
     $nonLette = 3;
     $stato = 'attivo';
     sessioneAMano(marketing());
@@ -307,3 +340,60 @@ it('l\'indirizzo del backoffice si riconosce anche scritto con le maiuscole nell
 
     expect(richiesteA('/v1/app')->count())->toBe(2);
 });
+
+it('il tema e la lingua cambiati nel backoffice fra due pagine entro 60 s sono quelli nuovi alla seconda pagina: io.mostra non sta nella cache (#5078 T1.2, T1.3)', function () {
+    sessioneAMano(marketing());
+    $io = ioMostra(3);
+    backoffice([
+        '/v1/io' => function () use (&$io) {
+            return Http::response($io);
+        },
+        '/v1/app' => ['data' => [['codice' => 'pm', 'stato' => 'attivo']], 'successivo' => null],
+        '/v1/io/aziende' => ['data' => [['id' => 'az-b', 'nome' => 'UAT agenzia']], 'successivo' => null],
+        '/v1/io/workspace' => ['data' => [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-b']], 'successivo' => null],
+    ]);
+    $io['data']['utente']['tema'] = 'chiaro';
+    $io['data']['utente']['lingua'] = 'it';
+    Cornice::dati();
+    expect(Cornice::tema())->toBe('light');
+
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(30));
+    $io['data']['utente']['tema'] = 'scuro';
+    $io['data']['utente']['lingua'] = 'es';
+    $dati = Cornice::dati();
+
+    expect(Cornice::tema())->toBe('dark')
+        ->and($dati['lingua'] ?? null)->toBe('es')
+        ->and(Cornice::lingua())->toBe('es')
+        ->and(quanteLetture())->toBe(letteConLaCache(1, 2));
+});
+
+it('con io.mostra che fallisce alla pagina dopo, entro 60 s, la cornice non esce coi dati della cache (#5078 T1.5)', function (Closure $risposta, string $atteso) {
+    sessioneAMano(marketing());
+    $fallisce = false;
+    backoffice([
+        '/v1/io' => function () use (&$fallisce, $risposta) {
+            return $fallisce ? $risposta() : Http::response(ioMostra(3));
+        },
+        '/v1/app' => ['data' => [['codice' => 'pm', 'stato' => 'attivo']], 'successivo' => null],
+        '/v1/io/aziende' => ['data' => [['id' => 'az-b', 'nome' => 'UAT agenzia']], 'successivo' => null],
+        '/v1/io/workspace' => ['data' => [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-b']], 'successivo' => null],
+    ]);
+    expect(Cornice::dati()['prodotti'] ?? null)->toBe(['pm' => 'attivo']);
+
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(30));
+    $fallisce = true;
+    $dopo = (array) Cornice::dopo();
+
+    expect($dopo['prodotti'] ?? [])->toBe([])
+        ->and($dopo['aziende'] ?? [])->toBe([])
+        ->and($dopo[$atteso] ?? null)->toBeTrue()
+        ->and(richiesteA('/v1/app')->count())->toBe(1);
+})->with([
+    'il backoffice che non risponde' => [fn () => nonRisponde(502, null), 'non_letti'],
+    'la connessione che cade' => [fn () => nonRisponde(0, null), 'non_letti'],
+    'un 404 (ErroreApi)' => [fn () => nonRisponde(404, 'non_trovato'), 'non_letti'],
+    'il 403 accettazione_richiesta' => [fn () => nonRisponde(403, 'accettazione_richiesta'), 'accettazione_richiesta'],
+]);

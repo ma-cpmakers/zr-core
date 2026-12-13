@@ -97,7 +97,7 @@ it('un tema che io.mostra dà per un\'altra persona non vale (#4820 T1.2)', func
     expect(Cornice::tema())->toBe('system');
 });
 
-it('dalla cache della cornice la pagina dopo ha lo stesso tema, senza rileggere io.mostra (#4820 T1.3)', function () {
+it('la pagina dopo, dentro il minuto della cache della cornice, rilegge io.mostra e ha il tema (#4820 T1.3, #5078 T1.2)', function () {
     sessioneAMano(marketing());
     backofficeDiChiHaAccettato(['/v1/io' => ioMostraColTema('scuro')]);
 
@@ -107,25 +107,9 @@ it('dalla cache della cornice la pagina dopo ha lo stesso tema, senza rileggere 
     Cornice::dati();
 
     expect(Cornice::tema())->toBe('dark')
-        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(1);
-});
-
-it('una cache scritta da una versione senza tema non vale: la pagina dopo rilegge io.mostra e ha il tema (#4820 T1.3)', function () {
-    sessioneAMano(marketing());
-    // I workspace in una pagina sola, che risponde a ogni lettura: qui le letture sono due.
-    backofficeDiChiHaAccettato(['/v1/io' => ioMostraColTema('scuro'), '/v1/io/workspace' => ['data' => [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-b']], 'successivo' => null]]);
-
-    Cornice::dati();
-    $cache = session('zr-core.cache-della-cornice');
-    expect($cache)->toBeArray()->toHaveKey('tema');
-    unset($cache['tema']);
-    session()->put('zr-core.cache-della-cornice', $cache);
-    richiestaNuova();
-    Carbon::setTestNow(now()->addSeconds(30));
-    Cornice::dati();
-
-    expect(Cornice::tema())->toBe('dark')
-        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2);
+        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2)
+        ->and(array_count_values(percorsiChiamati())['/v1/app'])->toBe(1)
+        ->and(session('zr-core.cache-della-cornice'))->toBeArray()->not->toHaveKey('tema');
 });
 
 it('la richiesta rimandata dà il tema della lettura della pagina, senza rileggere io.mostra; una lettura tenuta da una versione senza tema dà system (#4820 T1.3)', function (bool $vecchia, string $atteso) {

@@ -696,10 +696,10 @@ it('se fra la pagina e la sua richiesta rimandata un\'altra lettura porta avanti
     Carbon::setTestNow(Carbon::parse('2026-10-14 13:30:02.000000', 'UTC'));
     $dopo = (array) Cornice::dopo();
 
-    // Dalla `v5.37.0` (#4715) la lettura dell'altra scheda è nella cache, ed è quella ricordata per la lingua: Cornice::dopo() dà
-    // quella, non la lettura più vecchia della pagina, e io.mostra non si rilegge.
-    expect($dopo['aggiornati_il'] ?? null)->toBe('2026-10-14T13:30:01.000000Z')
-        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(2);
+    // La lettura dell'altra scheda è quella ricordata per la lingua: Cornice::dopo() non dà la lettura più vecchia della pagina, e
+    // dalla `v5.93.0` (#5078) rilegge io.mostra, che non sta nella cache.
+    expect($dopo['aggiornati_il'] ?? null)->toBe('2026-10-14T13:30:02.000000Z')
+        ->and(array_count_values(percorsiChiamati())['/v1/io'])->toBe(3);
 });
 
 it('se la lettura di io.mostra della pagina fallisce, la richiesta rimandata la rifà: Cornice::dopo() non riusa un errore (sprint 54 · T1.6)', function (Closure $errore) {

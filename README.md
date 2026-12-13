@@ -58,11 +58,12 @@ valori sono quelli che il design system ha già (Decisione di zr-pm-cc del 13/11
 
 **La scelta della persona** (dalla `v5.52.0`, voce #4820): `Cornice::tema()` la dà già nella forma di `data-theme` — `dark` per
 «scuro», `light` per «chiaro», `system` per «sistema» e per ogni altra cosa —, da `utente.tema` della lettura di io.mostra che la
-richiesta ha già fatto per i dati della cornice: nessuna chiamata in più al backoffice, e il valore vale anche dalla cache della
-cornice. Senza quella lettura, o con la lettura fallita, dà `system`. Vale dopo `Cornice::lingua()` (il middleware della lingua)
+richiesta ha già fatto per i dati della cornice: nessuna chiamata in più al backoffice. Dalla `v5.93.0` (voce #5078) io.mostra non
+sta nella cache della cornice: il tema cambiato dal profilo in zr-home si vede alla pagina dopo di ogni modulo. Senza quella lettura, o con la lettura fallita, dà `system`. Vale dopo `Cornice::lingua()` (il middleware della lingua)
 o `Cornice::dati()` nella stessa richiesta: nella cornice in due dati, alla prima visita, `subito` non legge io.mostra, e senza
 `lingua()` prima della vista il tema è `system`. Vale nelle pagine di un workspace (in quelle di chi è solo cliente e senza
-workspace è `system`), e dopo una scrittura a /v1 della stessa richiesta, che toglie la lettura, è di nuovo `system`. Il modulo lo
+workspace è `system`). Dopo una scrittura a /v1 della stessa richiesta resta quello letto prima della scrittura (dalla `v5.93.0`,
+voce #5078; prima, con la lettura presa dalla cache, era `system`): il tema nuovo si vede alla pagina dopo. Il modulo lo
 scrive nella vista radice, così la pagina nasce col suo tema e senza un lampo chiaro:
 `<html data-theme="{{ \Zeiras\Core\Cornice::tema() }}">`. Non è `dati()['tema']`, che sono i colori del workspace.
 
@@ -921,6 +922,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.91.0` | `…/resources/js/frasi` senza `await` in cima al modulo (#5063, Decisione 38786 di zr-pm-ac 12/12): le frasi della lingua di `<html lang>` sono la promessa `frasiDellaPagina`, che la pagina aspetta prima del primo disegno (con Inertia la pagina la riesporta e il `resolve` la aspetta, esempio nel paragrafo delle frasi delle notifiche); il primo carico di un'app con una pagina che usa `frasi` scende di circa 1 KB con gzip. Chi importa `frasi`: aspetta `frasiDellaPagina` prima di disegnare, se no i titoli restano quelli di ripiego finché la pagina non si ridisegna |
 | `v5.92.0` | il CSS del primo carico più leggero (#5064, Decisione 38786 di zr-pm-ac 12/12): gli stili di `DataTable`, della lavagna (`KanbanBoard`, `KanbanColumn`, `KanbanCard`, `DealPipeline`, `DealCard`), di `StatCard`, `StepList` e `RadioGroup` escono da `zeiras.css` (35.903 → 32.867 byte con gzip -9) e arrivano coi loro moduli, in `resources/css/zeiras/{DataTable,KanbanBoard,StatCard,StepList,RadioGroup}.css`; l'aspetto non cambia. Chi prende `zeiras.css` non cambia niente; chi prende `bundle.css` neanche. |
 | `v5.92.1` | la voce #5065: le GET della cornice (`/cornice/notifiche`, `/cornice/assistenti`, `/cornice/cliente/notifiche`) non diventano la pagina di prima. La `fetch` della cornice non manda `X-Requested-With`, e StartSession ricordava quelle GET come `_previous.url`: senza `Referer` (un'estensione, `no-referrer`) il `back()` di un modulo dopo un invio rifiutato portava a un JSON. Ora, dopo la rotta, la richiesta è segnata come del JS (come la foto dalla `v4.1.0`): la guardia di zr-auth e la forma degli errori non cambiano, e una pagina del modulo resta la pagina di prima. Niente da fare nei moduli: si aggiorna con `composer update zeiras/zr-core`. |
+| `v5.93.0` | la voce #5078 (zr-pm-ac 13/12, UAT di zr-board): io.mostra esce dalla cache della cornice della `v5.37.0`. Il tema, la lingua e le non lette cambiati in un altro modulo — il profilo di zr-home — si vedono alla pagina dopo di ogni modulo, non fino a ~55 s dopo: `dimentica()` toglie la cache solo nella sessione del modulo che manda la modifica. Nella cache restano 60 s `app.elenca`, `io.aziende.elenca` e `io.workspace.elenca`; una pagina dentro il minuto fa una lettura (io.mostra) invece di zero, e con io.mostra fallito non usa la cache. Una cache scritta dalla `v5.92.1` vale ancora, per le tre letture. Nessuna prop e nessun campo cambiano: per i moduli basta aggiornare; un test che contava zero letture di `/v1/io` alla seconda pagina ne conta una. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -1008,6 +1010,12 @@ I dati della cornice — chi è la persona, la sua lingua, il workspace in cui �
 workspace, le sue aziende coi loro workspace, le notifiche non lette — li dà `Zeiras\Core\Cornice::dati()`, dalla sessione
 di `zr-auth` e da quattro letture del backoffice: `app.elenca` e `io.mostra` col gettone del workspace,
 `io.aziende.elenca` e `io.workspace.elenca` col gettone della persona. Il gettone resta nella sessione: nei dati non c'è.
+
+Dalla `v5.37.0` (voce #4715) le letture dopo io.mostra — `app.elenca`, `io.aziende.elenca`, `io.workspace.elenca` — restano
+60 secondi nella sessione del modulo, per la persona, il workspace e l'accesso; dalla `v5.93.0` (voce #5078) io.mostra non ci
+sta, e si legge a ogni pagina: tema, lingua e non lette cambiati in un altro modulo (il profilo di zr-home) valgono alla pagina
+dopo, non fino a un minuto dopo. Una pagina dentro il minuto fa una lettura, io.mostra, invece di quattro; con io.mostra che
+fallisce la cache non si usa.
 
 L'ordine in cui `Cornice::dati()` fa le quattro letture non è un contratto: può cambiare da una versione all'altra (dalla
 `v1.2.2` la prima è `io.mostra`, per contare le non lette prima di ogni altra lettura). Un test del frontend non fissi «la
