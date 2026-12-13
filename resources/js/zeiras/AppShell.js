@@ -305,7 +305,7 @@ import { PlusMark } from './PlusMark';
 
     /* ---- Percorso ---- */
     var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
-    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; dai 720 px il percorso intero (richiesta 476) */
+    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; sopra i 720 px il percorso intero, la stessa soglia della testata (richieste 476 e 479) */
     var crumbUp = p.crumbs && p.crumbs.length > 1 && (p.crumbs[p.crumbs.length - 2].href || p.onCrumb) ? p.crumbs.length - 2 : -1; /* un genitore senza href né onCrumb non porta da nessuna parte: resta il percorso su una riga (richiesta 449) */
     var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbUp >= 0 && 'has-back'), 'aria-label': L.crumbs },
       crumbUp >= 0 ? crumbBack(p.crumbs.map(function (c) { return c.label; }), p.crumbs[crumbUp].label, (p.labels && p.labels.crumbBack) || CRUMB_BACK_TEXTS[lang] || CRUMB_BACK_TEXTS.it, p.crumbs[crumbUp].href || '#', crumbGo(p.crumbs[crumbUp], crumbUp)) : null,

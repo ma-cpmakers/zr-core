@@ -574,7 +574,20 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         const inizi = righe.flatMap((riga, indice) => (INIZIO_DEGLI_STILI(nome).test(riga) ? [indice] : []));
         vuole(inizi.length === 1, `il commento «/* ${nome} …», che segna gli stili di ${nome} in bundle.css, c'è ${inizi.length} volte`);
         const [inizio] = inizi;
-        const seguente = righe.findIndex((riga, indice) => indice > inizio && riga.startsWith('/* '));
+        const commentoDopo = (da) => righe.findIndex((riga, indice) => indice > da && riga.startsWith('/* '));
+        let seguente = commentoDopo(inizio);
+        // Voce #5087 (lotto 0595): un commento in mezzo agli stili del componente (sotto DateField `/* calendar="beside" …`)
+        // non li chiude quando ogni regola che lo segue, fino al commento dopo, nomina una classe coi prefissi della prima
+        // regola del componente: sono ancora i suoi stili.
+        const primaRegola = righe.slice(inizio + 1, seguente === -1 ? righe.length : seguente).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
+        const suoiPrefissi = new Set([...primaRegola.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean));
+        while (seguente !== -1 && !PER_COMMENTO.some((altro) => INIZIO_DEGLI_STILI(altro).test(righe[seguente]))) {
+            const dopo = commentoDopo(seguente);
+            const regole = righe.slice(seguente + 1, dopo === -1 ? righe.length : dopo).filter((riga) => /\.zr-[a-z]/.test(riga));
+            const sue = regole.length > 0 && regole.every((riga) => [...riga.matchAll(CLASSE)].some((trovata) => suoiPrefissi.has(/^zr-[a-z]+/.exec(trovata[1])?.[0])));
+            if (!sue) break;
+            seguente = dopo;
+        }
         let fine = seguente === -1 ? righe.length : seguente;
         while (fine > inizio + 1 && righe[fine - 1].trim() === '') fine -= 1;
         regioni[nome] = [inizio, fine];

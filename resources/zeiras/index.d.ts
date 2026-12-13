@@ -295,13 +295,15 @@ export interface DateFieldLabels { open?: string; choose?: string; today?: strin
 export declare const DATE_FIELD_LABELS: Required<DateFieldLabels>;
 /** L'intervallo di DateField: due giorni AAAA-MM-GG, '' quando mancano; to non viene prima di from */
 export interface DateFieldRange { from: string; to: string }
-interface DateFieldCommon { label?: string; /** senza label visibile */ 'aria-label'?: string; hint?: React.ReactNode; error?: React.ReactNode; required?: boolean; disabled?: boolean;
+interface DateFieldCommon { label?: string; /** dove sta il pulsante del calendario: `'inside'` dentro il contorno del campo (com'è), `'beside'` accanto, fuori dal contorno, col suo (richiesta 477); con `range` per tutti e due i campi */ calendar?: 'inside' | 'beside'; /** senza label visibile */ 'aria-label'?: string; hint?: React.ReactNode; error?: React.ReactNode; required?: boolean; disabled?: boolean;
   /** AAAA-MM-GG: i giorni prima e dopo non si scelgono e scritti a mano danno l'errore */ min?: string; max?: string; /** true per un giorno che il modulo non offre (chiuso, già occupato) */ isDisabled?: (day: string) => boolean;
   /** il messaggio dell'errore quando appare o cambia, '' quando sparisce (con range: del primo dei due campi che ne ha uno, '' quando nessuno): per chi salva da un clic fuori da un form */ onInvalid?: (message: string) => void;
   /** AAAA-MM-GG, per le prove */ today?: string; labels?: DateFieldLabels; id?: string; className?: string }
 /** Una data, una data con l'ora o un intervallo, scritti a mano o scelti dal calendario ancorato: il solo campo per una data (richiesta 346). value AAAA-MM-GG (con l'ora AAAA-MM-GGThh:mm); anche gg/mm/aaaa nei dati */
 export declare function DateField(props: DateFieldCommon & ({ mode?: 'date' | 'datetime'; value?: string | null; defaultValue?: string | null; /** '' quando la data si toglie */ onChange?: (value: string) => void; placeholder?: string; /** in un form che si manda: un campo nascosto col valore dei dati (AAAA-MM-GG, con datetime AAAA-MM-GGThh:mm) */ name?: string }
   | { mode: 'range'; value?: Partial<DateFieldRange> | null; defaultValue?: Partial<DateFieldRange> | null; onChange?: (value: DateFieldRange) => void; /** in un form che si manda: i nomi dei due campi nascosti */ name?: { from?: string; to?: string } })): React.ReactElement;
+/** La data come la scrive il `DateField` (richiesta 478): `AAAA-MM-GG` (anche `gg/mm/aaaa`, o con `mode: 'datetime'` `AAAA-MM-GGThh:mm`) → `gg/mm/aaaa` (`gg/mm/aaaa hh:mm`), la stessa forma nelle tre lingue; `''` per un valore vuoto o non valido */
+export declare function formatDate(value: string | null | undefined, options?: { mode?: 'date' | 'datetime' }): string;
 /** Il selettore dell'ora (lotto 0546, richiesta 373): `hh:mm` scrivibile, ↑ ↓ di `step` minuti, PagSu PagGiù di un'ora; il modo `range` con «Dalle» e «Alle» */
 export interface TimeFieldLabels { placeholder?: string; required?: string; invalid?: string; unavailable?: string; from?: string; to?: string; /** sotto le «Dalle» quando vengono dopo le «Alle» */ afterTo?: string; /** sotto le «Alle» quando vengono prima delle «Dalle» */ beforeFrom?: string }
 export declare const TIME_FIELD_LABELS: Required<TimeFieldLabels>;

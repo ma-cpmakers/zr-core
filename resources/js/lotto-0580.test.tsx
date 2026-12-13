@@ -45,9 +45,9 @@ describe('lotto 0580: il percorso su una riga sotto i 720 px (richiesta 449)', (
         }
     });
 
-    it('T1.1 e T1.2 il CSS sotto i 720 px tiene il percorso su una riga e accorcia prima le voci di mezzo', () => {
+    it('T1.1 e T1.2 il CSS fino a 720 px compresi tiene il percorso su una riga e accorcia prima le voci di mezzo', () => {
         const css = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
-        const blocco = css.split('\n').find((riga) => riga.startsWith('@media (max-width: 719.98px) { .zr-shell-crumbs, .zr-board-crumbs { flex-wrap: nowrap; }'));
+        const blocco = css.split('\n').find((riga) => riga.startsWith('@media (max-width: 720px) { .zr-shell-crumbs, .zr-board-crumbs { flex-wrap: nowrap; }'));
         // deve fallire se: sotto i 720 px il percorso va ancora a capo
         expect(blocco).toBeDefined();
         // deve fallire se: la pagina corrente si accorcia insieme alle voci di mezzo
