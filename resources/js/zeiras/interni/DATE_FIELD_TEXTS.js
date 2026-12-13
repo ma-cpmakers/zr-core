@@ -12,10 +12,10 @@ import { Button } from '../Button';
 import { useId } from '../AppShell';
 import { useEffect } from './useEffect';
 import { Field } from '../Field';
-import { pad2 } from './pad2';
 import { localTodayIso } from './tOfIso';
 import { Calendar } from '../Calendar';
 import { DATE_FIELD_LABELS } from '../DATE_FIELD_LABELS';
+import { dfDay, dfNorm, dfShow, dfTime } from './DF_DMY';
 import '../../../css/zeiras/DateField.css';
 import '../../../css/zeiras/Calendar.css';
 
@@ -28,22 +28,6 @@ import '../../../css/zeiras/Calendar.css';
       placeholder: 'dd/mm/aaaa', placeholderTime: 'dd/mm/aaaa hh:mm', timePlaceholder: 'hh:mm', required: 'Escribe la fecha.', invalid: 'Escribe la fecha como dd/mm/aaaa.',
       invalidTime: 'Escribe la fecha y la hora como dd/mm/aaaa hh:mm.', timeInvalid: 'Escribe la hora como hh:mm.', unavailable: 'Esta fecha no está disponible.',
       afterTo: '«Desde» no puede ser posterior a «Hasta».', beforeFrom: '«Hasta» no puede ser anterior a «Desde».', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', locale: 'es-ES' } };
-  var DF_DMY = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/, DF_YMD = /^(\d{4})-(\d{1,2})-(\d{1,2})$/, DF_HM = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/;
-  /* gg/mm/aaaa (anche con - o .) o aaaa-mm-gg → aaaa-mm-gg; null se il giorno non esiste (31/02) */
-  function dfDay(s) {
-    var m = DF_DMY.exec(s), y, mo, d;
-    if (m) { d = +m[1]; mo = +m[2]; y = +m[3]; } else if ((m = DF_YMD.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; } else return null;
-    var t = new Date(Date.UTC(y, mo - 1, d));
-    return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? y + '-' + pad2(mo) + '-' + pad2(d) : null;
-  }
-  function dfTime(s) { var m = DF_HM.exec(s); return m ? pad2(+m[1]) + ':' + m[2] : null; }
-  /* un valore dei dati, comunque scritto (aaaa-mm-gg, gg/mm/aaaa, con o senza l'ora; secondi e fuso si ignorano) → il valore del campo; '' se non è una data */
-  function dfNorm(v, timed) {
-    var s = String(v == null ? '' : v).trim(), m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{1,2}[:.]\d{2}))?/.exec(s) || /^(\S+)(?:\s+(\d{1,2}[:.]\d{2}))?$/.exec(s), d = m && dfDay(m[1]);
-    if (!d) return '';
-    return timed ? d + 'T' + ((m[2] && dfTime(m[2])) || '00:00') : d;
-  }
-  function dfShow(v, timed) { return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) + (timed && v.length > 10 ? ' ' + v.slice(11, 16) : '') : ''; }
   /* il riquadro ancorato al campo: il calendario, l'ora (datetime), «Oggi», «Togli la data», «Fatto»; segue il campo quando la pagina scorre */
   function DateFieldPop(p) {
     var L = p.L, ref = useRef(null), timed = p.timed, last = useRef(p); last.current = p;
@@ -128,11 +112,8 @@ import '../../../css/zeiras/Calendar.css';
     useEffect(function () { if (sendRef.current) { sendRef.current = false; send(); } });
     function close(back) { os[1](false); if (back) setTimeout(function () { if (inRef.current) inRef.current.focus(); }, 0); }
     function openPop() { if (p.disabled) return; confirm(); os[1](true); }
-    var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined;
-    return h('div', { className: cx('zr-field', 'zr-datefield', shown && 'is-error', p.className) },
-      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
-      h('div', { ref: boxRef, className: 'zr-input zr-datefield-box' },
-        h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
+    var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined, beside = p.calendar === 'beside'; /* calendar="beside": il pulsante fuori dal contorno del campo, accanto, col suo (richiesta 477) */
+    var field = h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
           disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined,
           onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
@@ -140,11 +121,15 @@ import '../../../css/zeiras/Calendar.css';
           onKeyDown: function (e) {
             if (e.key === 'Enter') { e.preventDefault(); if (!confirm()) return; if (open) close(false); else if (!e.repeat && !e.nativeEvent.isComposing) { sendRef.current = true; sends[1](function (n) { return n + 1; }); } } /* Invio non manda il form con la data di prima: aperto chiude il riquadro, chiuso conferma e poi manda il form (richiesta 383) */
             else if (e.key === 'ArrowDown' && !open) { e.preventDefault(); openPop(); }
-            else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } }),
-        h('button', { type: 'button', className: 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
+            else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } });
+    var calBtn = h('button', { type: 'button', className: beside ? 'zr-btn zr-btn-secondary zr-btn-md zr-btn-icon zr-datefield-beside' : 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
           'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined,
           onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } }, /* come nel campo: chiude il riquadro, non il Dialog */
-          onClick: function () { if (open) close(true); else openPop(); } }, h(Icon, { name: 'calendar', size: 18 }))),
+          onClick: function () { if (open) close(true); else openPop(); } }, h(Icon, { name: 'calendar', size: 18 }));
+    return h('div', { className: cx('zr-field', 'zr-datefield', beside && 'is-beside', beside && timed && 'is-timed', shown && 'is-error', p.className) },
+      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      beside ? h('div', { ref: boxRef, className: 'zr-datefield-row' }, h('div', { className: 'zr-input' }, field), calBtn) /* il riquadro si àncora alla riga, che contiene anche il pulsante: il clic sul pulsante non lo chiude prima di riaprirlo */
+        : h('div', { ref: boxRef, className: 'zr-input zr-datefield-box' }, field, calBtn),
       p.name ? h('input', { type: 'hidden', name: p.name, value: val }) : null, /* in un form che si manda, il valore dei dati */
       shown ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), shown)
         : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null,
@@ -163,7 +148,7 @@ import '../../../css/zeiras/Calendar.css';
     var fromMax = v.to && (!p.max || v.to < p.max) ? v.to : p.max, toMin = v.from && (!p.min || v.from > p.min) ? v.from : p.min;
     var desc = p.error || p.hint ? gid + '-d' : undefined;
     function part(k, label, min, max, msg) {
-      return h(DateFieldOne, { L: L, mode: 'date', label: label, value: v[k], required: p.required, disabled: p.disabled, min: min, max: max, isDisabled: p.isDisabled, today: p.today, name: p.name && p.name[k],
+      return h(DateFieldOne, { L: L, mode: 'date', label: label, value: v[k], required: p.required, disabled: p.disabled, min: min, max: max, isDisabled: p.isDisabled, today: p.today, name: p.name && p.name[k], calendar: p.calendar,
         offMessage: msg, onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
         error: k === 'to' && v.from && v.to && v.to < v.from ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } }); /* l'errore del gruppo arriva ai due campi; i dati rovesciati si segnalano sotto l'«Al» */
     }

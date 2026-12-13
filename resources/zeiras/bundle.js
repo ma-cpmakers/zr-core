@@ -669,7 +669,7 @@
 
     /* ---- Percorso ---- */
     var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
-    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; dai 720 px il percorso intero (richiesta 476) */
+    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; sopra i 720 px il percorso intero, la stessa soglia della testata (richieste 476 e 479) */
     var crumbUp = p.crumbs && p.crumbs.length > 1 && (p.crumbs[p.crumbs.length - 2].href || p.onCrumb) ? p.crumbs.length - 2 : -1; /* un genitore senza href né onCrumb non porta da nessuna parte: resta il percorso su una riga (richiesta 449) */
     var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbUp >= 0 && 'has-back'), 'aria-label': L.crumbs },
       crumbUp >= 0 ? crumbBack(p.crumbs.map(function (c) { return c.label; }), p.crumbs[crumbUp].label, (p.labels && p.labels.crumbBack) || CRUMB_BACK_TEXTS[lang] || CRUMB_BACK_TEXTS.it, p.crumbs[crumbUp].href || '#', crumbGo(p.crumbs[crumbUp], crumbUp)) : null,
@@ -2654,6 +2654,8 @@
     return timed ? d + 'T' + ((m[2] && dfTime(m[2])) || '00:00') : d;
   }
   function dfShow(v, timed) { return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) + (timed && v.length > 10 ? ' ' + v.slice(11, 16) : '') : ''; }
+  /* la data come la scrive il DateField: la stessa dfNorm che legge i dati e la stessa dfShow che li mostra nel campo, gg/mm/aaaa in ogni lingua (e con mode 'datetime' l'ora dopo); '' se non è una data (richiesta 478) */
+  function formatDate(value, options) { var timed = !!options && options.mode === 'datetime'; return dfShow(dfNorm(value, timed), timed); }
   /* il riquadro ancorato al campo: il calendario, l'ora (datetime), «Oggi», «Togli la data», «Fatto»; segue il campo quando la pagina scorre */
   function DateFieldPop(p) {
     var L = p.L, ref = useRef(null), timed = p.timed, last = useRef(p); last.current = p;
@@ -2738,11 +2740,8 @@
     useEffect(function () { if (sendRef.current) { sendRef.current = false; send(); } });
     function close(back) { os[1](false); if (back) setTimeout(function () { if (inRef.current) inRef.current.focus(); }, 0); }
     function openPop() { if (p.disabled) return; confirm(); os[1](true); }
-    var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined;
-    return h('div', { className: cx('zr-field', 'zr-datefield', shown && 'is-error', p.className) },
-      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
-      h('div', { ref: boxRef, className: 'zr-input zr-datefield-box' },
-        h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
+    var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined, beside = p.calendar === 'beside'; /* calendar="beside": il pulsante fuori dal contorno del campo, accanto, col suo (richiesta 477) */
+    var field = h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
           disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined,
           onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
@@ -2750,11 +2749,15 @@
           onKeyDown: function (e) {
             if (e.key === 'Enter') { e.preventDefault(); if (!confirm()) return; if (open) close(false); else if (!e.repeat && !e.nativeEvent.isComposing) { sendRef.current = true; sends[1](function (n) { return n + 1; }); } } /* Invio non manda il form con la data di prima: aperto chiude il riquadro, chiuso conferma e poi manda il form (richiesta 383) */
             else if (e.key === 'ArrowDown' && !open) { e.preventDefault(); openPop(); }
-            else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } }),
-        h('button', { type: 'button', className: 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
+            else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } } });
+    var calBtn = h('button', { type: 'button', className: beside ? 'zr-btn zr-btn-secondary zr-btn-md zr-btn-icon zr-datefield-beside' : 'zr-datefield-open', disabled: p.disabled, 'aria-label': L.open + (p.label || p['aria-label'] ? ': ' + (p.label || p['aria-label']) : ''),
           'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined,
           onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(false); } }, /* come nel campo: chiude il riquadro, non il Dialog */
-          onClick: function () { if (open) close(true); else openPop(); } }, h(Icon, { name: 'calendar', size: 18 }))),
+          onClick: function () { if (open) close(true); else openPop(); } }, h(Icon, { name: 'calendar', size: 18 }));
+    return h('div', { className: cx('zr-field', 'zr-datefield', beside && 'is-beside', beside && timed && 'is-timed', shown && 'is-error', p.className) },
+      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+      beside ? h('div', { ref: boxRef, className: 'zr-datefield-row' }, h('div', { className: 'zr-input' }, field), calBtn) /* il riquadro si àncora alla riga, che contiene anche il pulsante: il clic sul pulsante non lo chiude prima di riaprirlo */
+        : h('div', { ref: boxRef, className: 'zr-input zr-datefield-box' }, field, calBtn),
       p.name ? h('input', { type: 'hidden', name: p.name, value: val }) : null, /* in un form che si manda, il valore dei dati */
       shown ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), shown)
         : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null,
@@ -2773,7 +2776,7 @@
     var fromMax = v.to && (!p.max || v.to < p.max) ? v.to : p.max, toMin = v.from && (!p.min || v.from > p.min) ? v.from : p.min;
     var desc = p.error || p.hint ? gid + '-d' : undefined;
     function part(k, label, min, max, msg) {
-      return h(DateFieldOne, { L: L, mode: 'date', label: label, value: v[k], required: p.required, disabled: p.disabled, min: min, max: max, isDisabled: p.isDisabled, today: p.today, name: p.name && p.name[k],
+      return h(DateFieldOne, { L: L, mode: 'date', label: label, value: v[k], required: p.required, disabled: p.disabled, min: min, max: max, isDisabled: p.isDisabled, today: p.today, name: p.name && p.name[k], calendar: p.calendar,
         offMessage: msg, onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
         error: k === 'to' && v.from && v.to && v.to < v.from ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } }); /* l'errore del gruppo arriva ai due campi; i dati rovesciati si segnalano sotto l'«Al» */
     }
@@ -6127,7 +6130,7 @@
     KanbanCard: KanbanCard, KanbanColumn: KanbanColumn, KanbanBoard: KanbanBoard, AddList: AddList, KANBAN_TEXTS: KANBAN_TEXTS, KANBAN_HEAD_LABELS: KANBAN_HEAD_LABELS,
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb, SectionNav: SectionNav,
-    ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
+    ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, formatDate: formatDate, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, TreeTable: TreeTable, TREETABLE_LABELS: TREETABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
     PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER

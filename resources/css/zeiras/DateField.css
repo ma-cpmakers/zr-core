@@ -9,6 +9,14 @@
 .zr-datefield-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 .zr-datefield-open:disabled { cursor: not-allowed; opacity: .5; }
 @media (pointer: coarse) { .zr-datefield-open { top: 0; bottom: 0; right: 0; width: 44px; } .zr-input.zr-datefield-box input { padding-right: 48px; } } /* al tocco il pulsante è alto e largo un dito, come il campo */
+/* calendar="beside" (richiesta 477): il pulsante del calendario accanto al campo, fuori dal suo contorno, col suo: un Button secondario a sola icona (40 px, 44 al tocco come il campo). Il campo prende lo spazio che resta e non scende sotto «30/11/2026» intero (dieci cifre di larghezza, sedici con l'ora) più i margini del testo; il corpo del contenitore è quello del testo, 14 px e 16 al tocco, così la misura in ch è quella vera */
+.zr-datefield-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.zr-datefield-row > .zr-input { flex: 1 1 0%; min-width: calc(10ch + 2 * var(--space-3)); font-size: 14px; }
+.zr-datefield.is-timed .zr-datefield-row > .zr-input { min-width: calc(16ch + 2 * var(--space-3)); }
+.zr-datefield.is-beside { min-width: min-content; } /* il campo non si stringe sotto la riga (campo e pulsante): in `range` i due campi vanno a capo invece di toccarsi o uscire dal margine */
+.zr-datefield-beside { flex: none; }
+.zr-datefield-beside[aria-expanded="true"] { color: var(--pine); } /* aperto, il segno del pulsante come in `inside` */
+@media (pointer: coarse) { .zr-datefield-row > .zr-input { font-size: 16px; } .zr-datefield-beside.zr-btn-icon.zr-btn-md { width: 44px; height: 44px; } }
 .zr-datefield-pop { position: fixed; top: 0; left: 0; z-index: var(--z-dropdown); box-sizing: border-box; max-width: calc(100vw - 16px); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lift); }
 @media (max-width: 363.98px) { .zr-datefield-pop { width: calc(100vw - 16px); padding: var(--space-2); } .zr-datefield-pop .zr-cal.is-picker, .zr-datefield-pop .zr-cal-grid { width: 100%; } .zr-datefield-pop .zr-cal-day, .zr-datefield-pop .zr-cal.is-picker .zr-cal-day { width: 100%; } } /* sotto i 364 px sette giorni da 44 non entrano: il riquadro prende la larghezza e i giorni la dividono (circa 40 px a 320 senza uscire dalla cella, alti 44 al tocco) */
 .zr-datefield-time { max-width: 160px; }

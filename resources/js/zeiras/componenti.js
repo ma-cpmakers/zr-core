@@ -68,6 +68,7 @@ export { InlineEdit } from './InlineEdit';
 export { CALENDAR_LABELS } from './CALENDAR_LABELS';
 export { Calendar } from './Calendar';
 export { DATE_FIELD_LABELS } from './DATE_FIELD_LABELS';
+export { formatDate } from './formatDate';
 export { DateField } from './DateField';
 export { RICH_TEXT_LABELS } from './RICH_TEXT_LABELS';
 export { richTextClean } from './richTextClean';
