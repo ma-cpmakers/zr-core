@@ -13,7 +13,8 @@ import { toastRegionContext } from './interni/toastRegionCtx';
   function Toast(p) {
     var tone = p.tone || 'success', C = useLabels(), inRegion = React.useContext(toastRegionContext());
     /* l'azione col suo nome (actionAriaLabel: «Annulla l'archiviazione di …»), il suo ref per portarci il fuoco, e aria-disabled mentre è in corso (actionBusy): non si riattiva */
-    return h('div', { className: cx('zr-toast', 'zr-toast-' + tone), role: inRegion ? undefined : 'status' },
+    /* announce={false}: si vede e non si annuncia, solo quando lo stesso messaggio lo dice già un'altra regione live (richiesta 472) */
+    return h('div', { className: cx('zr-toast', 'zr-toast-' + tone), role: inRegion || p.announce === false ? undefined : 'status' },
       h(Icon, { name: TONE_ICON[tone], size: 18 }),
       h('span', { className: 'zr-toast-text' }, p.children),
       p.actionLabel ? h('button', { ref: p.actionRef, type: 'button', className: 'zr-toast-action', 'aria-label': p.actionAriaLabel, 'aria-disabled': p.actionBusy ? true : undefined, onClick: function (e) { if (!p.actionBusy && p.onAction) p.onAction(e); } }, p.actionLabel) : null,

@@ -25,6 +25,7 @@ import '../../css/zeiras/KanbanBoard.css';
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
     en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
     es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+  function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse quando il percorso si accorcia (richiesta 474) */
   /* ---------- KanbanBoard ---------- */
   var SAMPLE_LISTS = [
     { id: 'todo', title: 'Da fare', cards: [
@@ -388,12 +389,13 @@ import '../../css/zeiras/KanbanBoard.css';
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head' },
-        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': HL.crumbs },
-          h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || HL.board),
+        /* sotto i 720 px il percorso sta su una riga come quello della cornice (richiesta 474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel title e al lettore di schermo */
+        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs zr-board-crumbs', 'aria-label': HL.crumbs },
+          h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
           p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
-          p.folder ? h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder) : null,
+          p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,
           p.title ? h(Icon, { name: 'chevron', size: 14 }) : null,
-          p.title ? h('span', { 'aria-current': 'page' }, p.title) : null),
+          p.title ? h('span', { 'aria-current': 'page', title: crumbTitle(p.title) }, p.title) : null),
         h('div', { className: 'zr-board-titlebar' },
           p.title ? h('h1', { className: 'zr-board-title' }, p.title) : null,
           /* come l'Oggetto di lavoro della linea guida 50 (richiesta 384): membri, «Condividi» secondario, il «⋯» con «Vai alla lista» e le voci del modulo,

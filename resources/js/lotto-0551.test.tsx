@@ -125,10 +125,10 @@ describe('richiesta 407: Dialog destructive', () => {
         expect(document.activeElement?.getAttribute('aria-label')).toBe('Nome del progetto');
     });
 
-    it('A2: senza destructive niente cambia: dialog, nessuna descrizione, il fuoco sul primo elemento', async () => {
+    it('A2: senza destructive resta dialog e il fuoco va al primo elemento; la description è la descrizione anche qui (richiesta 473, lotto 0593)', async () => {
         await apri({ description: 'Le schede restano nel cestino.' });
         expect(dialogo().getAttribute('role')).toBe('dialog');
-        expect(dialogo().hasAttribute('aria-describedby')).toBe(false);
+        expect(document.getElementById(dialogo().getAttribute('aria-describedby') ?? '')?.textContent).toBe('Le schede restano nel cestino.');
         expect(document.activeElement).toBe(dialogo().querySelector('.zr-dialog-head button'));
     });
 });
