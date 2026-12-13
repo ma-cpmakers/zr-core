@@ -22,7 +22,7 @@ import '../../css/zeiras/KanbanBoard.css';
     var count = p.count != null ? p.count : React.Children.count(p.children);
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
     var T = kanbanTexts(p.texts);
-    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta']);
+    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
@@ -50,11 +50,11 @@ import '../../css/zeiras/KanbanBoard.css';
       : p.meta ? null : h('span', { className: 'zr-count' }, count); /* con meta e senza limite il numero lo porta la riga sotto il titolo (richiesta 436) */
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
       h('header', { className: 'zr-col-head' },
-        p.handle || null,
-        p.editing && p.onRename ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, required: true, maxLength: 60, autoFocus: true }) : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
+        p.readOnly ? null : p.handle || null,
+        p.editing && p.onRename && !p.readOnly ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, cancelOnEmpty: true, maxLength: p.nameMaxLength > 0 ? p.nameMaxLength : 60, autoFocus: true }) /* la lunghezza dal modulo; il campo svuotato annulla e torna il nome di prima (richiesta 468) */ : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
         counter,
         over ? h('span', { className: 'zr-col-warn' }, T.overLimit) : full ? h('span', { className: 'zr-col-warn' }, T.full) : null,
-        acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
+        p.readOnly ? null : acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
           : h(Button, { variant: 'ghost', size: 'sm', icon: 'more', 'aria-label': name })),
       p.meta ? h('div', { className: 'zr-col-meta' }, p.meta) : null, /* una riga sotto il titolo, nella testa della colonna: le somme della DealPipeline con sums="head" (richiesta 436) */
       p.rules && p.rules.length ? h('ul', { className: 'zr-col-rules', 'aria-label': T.rules }, p.rules.map(function (r, i) { return h('li', { key: i }, r.icon ? h(Icon, { name: r.icon, size: 14 }) : null, h('span', null, r.label)); })) : null, /* le regole accese della lista, sotto l'intestazione (richiesta 226) */
@@ -63,9 +63,9 @@ import '../../css/zeiras/KanbanBoard.css';
       p.refused ? h('div', { className: 'zr-col-refused' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, T.refused)) : null, /* durante il trascinamento: qui la scheda non entra (richieste 225-227) */
       h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children),
       h('span', { id: hint, hidden: true }, T.cardKeys), /* letto solo come descrizione delle schede */
-      p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
-      stop ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
-      menu && acts ? h(Menu, { anchor: mb.current, align: 'end', label: name, items: acts, onClose: function () { ms[1](false); } }) : null);
+      p.readOnly ? null : p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
+      stop && !p.readOnly ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
+      menu && acts && !p.readOnly ? h(Menu, { anchor: mb.current, align: 'end', label: name, items: acts, onClose: function () { ms[1](false); } }) : null);
   }
 
 export { KanbanColumn };

@@ -123,7 +123,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dalla `v5.34.0` (voce #4562) gli otto componenti a parte e CardColorPicker (le classi di ColorPicker); DateField sta in
         // `interni/DATE_FIELD_TEXTS.js`, che importa anche gli stili del Calendar che apre. La FilterBar no: le sue regole stavano
         // sotto il commento di ReorderList, e restano in zeiras.css.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js']);
+        // Dal lotto 0592 (voce #5080) anche `interni/colCards.js`: le liste della lavagna, con le classi `zr-lanes` del suo CSS.
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -853,8 +854,11 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
     const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
-    it('T1.1 zeiras.css pesa con gzip -9 almeno 3.000 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 3_000);
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.787 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+        // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) ne riporta 193: le regole nuove della lavagna che nel CSS a parte
+        // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
+        // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_787);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

@@ -79,7 +79,8 @@ import '../../css/zeiras/KanbanBoard.css';
     Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
-    var votes = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; }); }); /* i voti seguono le liste che il modulo ripassa (richiesta 170) */
+    var votes = {}, metas = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; metas[c.id] = c.meta; }); }); /* i voti e il contenuto del modulo seguono le liste che il modulo ripassa (richieste 170 e 301) */
+    var ro = !!p.readOnly; /* la board in sola lettura: niente maniglie, «⋯» delle liste, «Aggiungi», trascinamento (richiesta 467) */
     var st = useState(function () { return kanbanCopy(p.lists || SAMPLE_LISTS); });
     var lists = st[0], cur = useRef(lists); cur.current = lists;
     var ov = useState(null), overId = ov[0], setOverId = ov[1];
@@ -98,6 +99,8 @@ import '../../css/zeiras/KanbanBoard.css';
     var pl = useState(null), busyList = pl[0], pendList = useRef(null); /* la lista spostata che aspetta il modulo: { id, to } */
     var dragRef = useRef(null), held = useRef(false), moved = useRef(false), lost = useRef(false); /* la scheda trascinata resta dov'è finché il trascinamento non finisce, anche se il modulo la sposta */
     var keysId = useId('zr-listkeys');
+    var kl = useState(null), cardLift = kl[0], cardLiftRef = useRef(null), cardFocus = useRef(null); /* la scheda presa dalla tastiera: { id, from, index, to, at } (richiesta 466) */
+    var ae = useState(null), addErr = ae[0], setAddErr = ae[1], addBusy = useRef(false), addErrId = useId('zr-adderr'); /* l'aggiunta che il modulo rifiuta (richiesta 465) */
     useEffect(function () { live.current = true; return function () { live.current = false; if (edge.current) cancelAnimationFrame(edge.current.raf); }; }, []);
 
     function set(n) { cur.current = n; st[1](n); }
@@ -109,7 +112,7 @@ import '../../css/zeiras/KanbanBoard.css';
     /* liste controllate: con onMove o onMoveList, quando il modulo passa liste diverse (la risposta del server) la board le prende;
        gli spostamenti che aspettano il modulo restano dove vanno, e la scheda trascinata resta dov'è fino al rilascio (richiesta 230).
        Senza, la board copia le liste una volta, come prima */
-    var controlled = !!(p.lists && (p.onMove || p.onMoveList));
+    var controlled = !!(p.lists && (p.onMove || p.onMoveList || p.onAddCard || p.onAddList));
     function synced(src) {
       var n = kanbanCopy(src);
       Object.keys(pend.current).forEach(function (id) { var w = kanbanWhere(n, id), q = pend.current[id]; if (w && w.list.id !== q.to) n = kanbanPut(n, id, q.to, q.at); });
@@ -126,7 +129,7 @@ import '../../css/zeiras/KanbanBoard.css';
     }
     useEffect(function () {
       if (!controlled) return;
-      var j = JSON.stringify(p.lists);
+      var j = JSON.stringify(p.lists, function (k, v) { return v && typeof v === 'object' && v.$$typeof ? null : v; }); /* il contenuto del modulo (meta) è React: non entra nel confronto, si legge sempre dalle liste di adesso */
       if (lastJ.current === null) { lastJ.current = j; return; }
       if (j === lastJ.current) return;
       lastJ.current = j;
@@ -172,11 +175,28 @@ import '../../css/zeiras/KanbanBoard.css';
       if (!t) { setAddingIn(null); return; }
       var to = cur.current.filter(function (l) { return l.id === listId; })[0];
       if (to && to.blocks && to.limit != null && to.cards.length + 1 > to.limit) { say(textOf(T.refusedSay, '{reason}', textOf(textOf(to.limit == 1 ? T.atLimitOne : T.atLimit, '{list}', to.title), '{n}', String(to.limit)))); return; } /* piena col limite che blocca: il testo resta (richiesta 227) */
+      if (p.onAddCard) { /* la scheda la crea il modulo, col suo id: arriva con le liste che ripassa; rifiutata, il testo resta col perché (richiesta 465) */
+        if (addBusy.current) return;
+        var r; try { r = p.onAddCard(listId, t); } catch (e) { r = Promise.reject(e); }
+        if (!r || typeof r.then !== 'function') { setDraft(''); setAddErr(null); return; }
+        addBusy.current = true;
+        r.then(function () { addBusy.current = false; if (!live.current) return; setDraft(''); setAddErr(null); },
+          function (e) { addBusy.current = false; if (!live.current) return; setAddErr({ list: listId, text: e && typeof e.message === 'string' && e.message ? e.message : T.addFailed }); });
+        return;
+      }
       seq.current += 1;
       commit(cur.current.map(function (l) { return l.id === listId ? Object.assign({}, l, { cards: l.cards.concat([{ id: 'n' + seq.current, title: t }]) }) : l; }));
       setDraft('');
     }
     function addList() {
+      if (p.onAddList) { /* la lista la crea il modulo (richiesta 465) */
+        if (addBusy.current) return;
+        var r; try { r = p.onAddList(T.newList); } catch (e) { r = Promise.reject(e); }
+        if (!r || typeof r.then !== 'function') return;
+        addBusy.current = true;
+        r.then(function () { addBusy.current = false; }, function (e) { addBusy.current = false; if (live.current) say(e && typeof e.message === 'string' && e.message ? e.message : T.addFailed); });
+        return;
+      }
       seq.current += 1;
       commit(cur.current.concat([{ id: 'l' + seq.current, title: T.newList, cards: [] }]));
     }
@@ -301,6 +321,60 @@ import '../../css/zeiras/KanbanBoard.css';
       refusedRef.current = null; setRefused(null); told.current.text = ''; setDragId(null); setOverId(null); edgeStop(); release();
     }
 
+    /* spostare una scheda dalla tastiera (richiesta 466): Spazio la prende, ↑ ↓ Home Fine nella lista, ← → fra le liste che la prendono (transitions, blocks, canEnter), Spazio o Invio la lasciano con move (onMove e onChange come col puntatore), Esc la rimette dov'era */
+    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? l.cards.filter(function (c) { return c.id !== without; }) : []; }
+    function cardSay(k, d) {
+      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0];
+      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(d.at + 1)), '{total}', String(liveCards(d.to, d.id).length + 1));
+    }
+    function setCardLift(d) { cardLiftRef.current = d; kl[1](d); if (d) cardFocus.current = d.id; }
+    function cancelCard(said) { var d = cardLiftRef.current; if (!d) return; setCardLift(null); cardFocus.current = d.id; if (said) { var w = kanbanWhere(cur.current, d.id); say(textOf(T.cardCancelled, '{title}', w ? w.card.title : '')); } }
+    function cardKey(e, id) {
+      if (ro || e.target !== e.currentTarget || e.ctrlKey || e.altKey || e.metaKey) return;
+      var k = e.key, d = cardLiftRef.current;
+      if (!d) {
+        if ((k === ' ' || k === 'Spacebar') && !e.shiftKey) {
+          e.preventDefault(); var w = kanbanWhere(cur.current, id); if (!w) return;
+          if (pend.current[id]) { say(textOf(T.cardWait, '{title}', w.card.title)); return; }
+          if (liftRef.current) return; /* una lista presa */
+          var nd = { id: id, from: w.list.id, index: w.index, to: w.list.id, at: w.index }; setCardLift(nd); say(cardSay('cardTaken', nd));
+        }
+        return;
+      }
+      if (d.id !== id) return;
+      if (k === 'Tab') { cancelCard(true); return; }
+      e.preventDefault();
+      var n = liveCards(d.to, d.id).length;
+      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Home' || k === 'End') {
+        var at = k === 'Home' ? 0 : k === 'End' ? n : Math.max(0, Math.min(n, d.at + (k === 'ArrowDown' ? 1 : -1)));
+        var nd2 = Object.assign({}, d, { at: at }); if (at !== d.at) setCardLift(nd2); say(cardSay('cardAt', nd2));
+      } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+        var ls = cur.current, dir = k === 'ArrowRight' ? 1 : -1, i = ls.map(function (x) { return x.id; }).indexOf(d.to), from = ls.filter(function (x) { return x.id === d.from; })[0], wc = kanbanWhere(ls, d.id), why = null;
+        for (var j = i + dir; j >= 0 && j < ls.length; j += dir) {
+          var r = kanbanRefusal(T, ls, wc && wc.card, from, ls[j], p.canEnter); /* null anche per la lista da cui parte */
+          if (!r) { var nd3 = Object.assign({}, d, { to: ls[j].id, at: Math.min(d.at, liveCards(ls[j].id, d.id).length) }); setCardLift(nd3); say(cardSay('cardAt', nd3)); return; }
+          if (why == null) why = r;
+        }
+        say(why ? textOf(T.refusedSay, '{reason}', why) : cardSay('cardAt', d)); /* nessuna lista da quel lato la prende: resta dov'è, e lo dice */
+      } else if (k === ' ' || k === 'Spacebar' || k === 'Enter') {
+        setCardLift(null); cardFocus.current = d.id;
+        var rest = liveCards(d.to, d.id), before = rest[d.at] ? rest[d.at].id : null;
+        say(cardSay('cardDropped', d)); /* se il modulo lo ferma, move dice che è tornata */
+        if (d.to !== d.from || d.at !== d.index) move(d.id, d.to, before);
+      } else if (k === 'Escape') { e.stopPropagation(); cancelCard(true); }
+    }
+    useEffect(function () { /* la scheda presa resta col fuoco e in vista anche quando cambia lista */
+      var id = cardFocus.current; if (id == null || !lanes.current) return; cardFocus.current = null;
+      var cs = lanes.current.querySelectorAll('.zr-card'), el = null; for (var q = 0; q < cs.length; q++) if (cs[q].getAttribute('id') === String(id)) el = cs[q];
+      if (el && document.activeElement !== el) el.focus();
+      if (el && cardLiftRef.current && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    useEffect(function () { /* un clic altrove lascia la scheda dov'era */
+      if (!cardLift) return;
+      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
+    }, [!!cardLift]);
+
     function jump(l) { /* «Vai alla lista»: il fuoco sulla scheda corrente della lista scelta, o sul suo «Aggiungi scheda» (richiesta 229) */
       var col = colOf(l.id); if (!col) return;
       var t = col.querySelector('.zr-col-body .zr-card[tabindex="0"]') || col.querySelector('.zr-col-add, .zr-composer textarea') || col.querySelector('.zr-col-menu');
@@ -309,20 +383,23 @@ import '../../css/zeiras/KanbanBoard.css';
 
     var views = [['board', HL.board, 'board'], ['list', HL.list, 'list'], ['calendar', HL.calendar, 'calendar']];
 
+    var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
+    var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
+    /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
-      h('header', { className: 'zr-board-head' },
+      p.header === false ? null : h('header', { className: 'zr-board-head' },
         p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': HL.crumbs },
-          h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || 'Board'),
-          h(Icon, { name: 'chevron', size: 14 }),
-          h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder || 'Corsi 2026'),
-          h(Icon, { name: 'chevron', size: 14 }),
-          h('span', { 'aria-current': 'page' }, p.title || 'Lancio corso Leadership')),
+          h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || HL.board),
+          p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
+          p.folder ? h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder) : null,
+          p.title ? h(Icon, { name: 'chevron', size: 14 }) : null,
+          p.title ? h('span', { 'aria-current': 'page' }, p.title) : null),
         h('div', { className: 'zr-board-titlebar' },
-          h('h1', { className: 'zr-board-title' }, p.title || 'Lancio corso Leadership'),
+          p.title ? h('h1', { className: 'zr-board-title' }, p.title) : null,
           /* come l'Oggetto di lavoro della linea guida 50 (richiesta 384): membri, «Condividi» secondario, il «⋯» con «Vai alla lista» e le voci del modulo,
              il comando della vista primario; «Filtra» sta nella barra dei comandi sotto le viste */
           h('div', { className: 'zr-board-actions' },
-            h(AvatarStack, { people: p.members || ['Luciano Castro', 'Giulia Bianchi', 'Marco Neri', 'Costanza Rossi'], max: 3 }),
+            p.members && p.members.length ? h(AvatarStack, { people: p.members, max: 3 }) : null,
             p.onShare ? h(Button, { variant: 'secondary', size: 'sm', icon: 'share', onClick: p.onShare }, HL.share) : null,
             h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-btn-icon', 'aria-label': HL.more, 'aria-haspopup': 'menu', 'aria-expanded': moreOpen || jumpOpen,
               onClick: function () { if (jumpOpen) jm[1](false); else mo[1](!moreOpen); } }, h(Icon, { name: 'more', size: 16 })),
@@ -331,7 +408,7 @@ import '../../css/zeiras/KanbanBoard.css';
           views.map(function (v) {
             return h('button', { key: v[0], type: 'button', role: 'tab', 'aria-selected': view === v[0], className: cx('zr-tab', view === v[0] && 'is-active'), onClick: function () { setView(v[0]); } }, h(Icon, { name: v[2], size: 16 }), v[1]);
           }))),
-      p.onFilter || p.commands ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+      p.header !== false && (p.onFilter || p.commands) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
         p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, HL.filter) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
@@ -339,27 +416,30 @@ import '../../css/zeiras/KanbanBoard.css';
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
       h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving') },
-        lists.map(function (l, i) {
+        shown.map(function (l, i) {
+          var err = addErr && addErr.list === l.id ? addErr.text : null;
           var composer = addingIn === l.id ? h('div', { className: 'zr-composer' },
             h('textarea', {
-              autoFocus: true, rows: 2, value: draft, placeholder: T.cardTitle, 'aria-label': T.cardTitleLabel,
-              onChange: function (e) { setDraft(e.target.value); },
-              onKeyDown: function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addCard(l.id); } if (e.key === 'Escape') { setAddingIn(null); setDraft(''); } }
+              autoFocus: true, rows: 2, value: draft, placeholder: T.cardTitle, 'aria-label': T.cardTitleLabel, 'aria-invalid': err ? true : undefined, 'aria-describedby': err ? addErrId : undefined,
+              onChange: function (e) { setDraft(e.target.value); if (addErr) setAddErr(null); },
+              onKeyDown: function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addCard(l.id); } if (e.key === 'Escape') { setAddingIn(null); setDraft(''); setAddErr(null); } }
             }),
+            err ? h('p', { id: addErrId, className: 'zr-composer-error', role: 'alert' }, err) : null,
             h('div', { className: 'zr-composer-row' },
               h(Button, { size: 'sm', onClick: function () { addCard(l.id); } }, T.add),
-              h(Button, { size: 'sm', variant: 'ghost', icon: 'close', 'aria-label': p.closeLabel || T.cancel, onClick: function () { setAddingIn(null); setDraft(''); } }))) : null;
+              h(Button, { size: 'sm', variant: 'ghost', icon: 'close', 'aria-label': p.closeLabel || T.cancel, onClick: function () { setAddingIn(null); setDraft(''); setAddErr(null); } }))) : null;
           var src = (p.lists || []).filter(function (x) { return x.id === l.id; })[0] || l, wait = busyList === l.id; /* le funzioni di action e actions sono quelle del modulo di adesso, non della copia */
           var acts = (p.onRenameList ? [{ icon: 'edit', label: T.rename, onClick: function () { setEditingId(l.id); } }] : []).concat(src.actions || []);
-          if (lists.length > 1) acts = acts.concat(acts.length ? [{ sep: true }] : [], [
+          if (lists.length > 1 && !l.fixed) acts = acts.concat(acts.length ? [{ sep: true }] : [], [
             { icon: 'chevronLeft', label: T.moveLeft, disabled: i === 0 || !!busyList, onClick: function () { moveList(i, i - 1, 'menu'); } },
             { icon: 'chevron', label: T.moveRight, disabled: i === lists.length - 1 || !!busyList, onClick: function () { moveList(i, i + 1, 'menu'); } }]);
           var y = shiftOf(i), lifted = lift && lift.i === i;
-          var handle = lists.length > 1 ? h('button', { type: 'button', className: 'zr-col-handle', 'aria-disabled': busyList ? true : undefined, 'aria-label': textOf(T.moveList, '{title}', l.title), 'aria-describedby': keysId,
+          var handle = lists.length > 1 && !ro && !l.fixed ? h('button', { type: 'button', className: 'zr-col-handle', 'aria-disabled': busyList ? true : undefined, 'aria-label': textOf(T.moveList, '{title}', l.title), 'aria-describedby': keysId,
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: p.texts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
+            readOnly: ro, nameMaxLength: p.listNameMaxLength,
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,
             handle: handle, actions: acts,
@@ -370,7 +450,7 @@ import '../../css/zeiras/KanbanBoard.css';
               if (r && typeof r.then === 'function') return r.then(function (x) { apply(); return x; });
               apply();
             } : undefined,
-            composer: composer, onAdd: function () { setAddingIn(l.id); setDraft(''); },
+            composer: composer, onAdd: function () { setAddingIn(l.id); setDraft(''); setAddErr(null); },
             onDragOver: function (e) {
               if (!dragId) return;
               var why = reasonFor(l);
@@ -385,8 +465,10 @@ import '../../css/zeiras/KanbanBoard.css';
             onDrop: function (e) { e.preventDefault(); if (dragId) move(dragId, l.id, null); setOverId(null); setDragId(null); edgeStop(); release(); }
           }, l.cards.map(function (c) {
             var wait = !!busy[c.id];
-            return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts }, c, {
-              votes: p.lists ? votes[c.id] : c.votes, draggable: !wait, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+            var up = cardLift && cardLift.id === c.id;
+            return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts, headingLevel: p.cardHeadingLevel }, c, {
+              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+              className: up ? cx(c.className, 'is-lifted') : c.className, onKeyDown: function (e) { if (cardLiftRef.current) { cardKey(e, c.id); return; } if (c.onKeyDown) c.onKeyDown(e); if (!e.defaultPrevented) cardKey(e, c.id); }, /* con la scheda presa i tasti sono dello spostamento, non del modulo */
               onDragStart: function (e) { setDragId(c.id); dragRef.current = c.id; held.current = false; moved.current = false; told.current = { text: '', at: 0 }; edgeStart(e.clientX); try { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} },
               onDragEnd: function (e) { endDrag(e, c); },
               onDrop: function (e) { e.preventDefault(); e.stopPropagation(); if (dragId && dragId !== c.id) move(dragId, l.id, c.id); setOverId(null); setDragId(null); edgeStop(); release(); },
@@ -394,7 +476,7 @@ import '../../css/zeiras/KanbanBoard.css';
             }));
           }));
         }),
-        h(AddList, { label: T.addList, onClick: addList })));
+        ro ? null : h(AddList, { label: T.addList, onClick: addList })));
   }
 
 export { KanbanBoard };

@@ -803,7 +803,11 @@
     listTaken: 'Hai preso la lista {title}.', listAt: 'Lista {title} al posto {n} di {total}.', listDropped: 'Lista {title} lasciata al posto {n} di {total}.',
     listCancelled: 'Spostamento annullato: la lista {title} è tornata dov’era.', listBack: 'Non spostata: la lista {title} è tornata al posto {n} di {total}.',
     listWait: 'La lista {title} aspetta ancora la conferma dello spostamento.',
-    moveLeft: 'Sposta a sinistra', moveRight: 'Sposta a destra', rename: 'Rinomina', listName: 'Nome della lista', jumpTo: 'Vai alla lista' };
+    moveLeft: 'Sposta a sinistra', moveRight: 'Sposta a destra', rename: 'Rinomina', listName: 'Nome della lista', jumpTo: 'Vai alla lista',
+    /* la scheda spostata dalla tastiera (richiesta 466) e l'aggiunta che il modulo rifiuta (richiesta 465) */
+    cardMoveKeys: 'Per spostarla premi Spazio, poi le frecce; Spazio o Invio per lasciarla, Esc per rimetterla dov’era.',
+    cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
+    cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
   var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
@@ -811,13 +815,17 @@
     es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
   function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
+  function headingTag(n, d) { return n >= 2 && n <= 6 ? 'h' + n : 'h' + d; } /* il livello del titolo dalla pagina; l'aspetto sta sulla classe (richieste 348 e 470) */
+  var DUE_ICONS = { later: 'calendar', soon: 'clock', today: 'bell', overdue: 'alert' }; /* ogni stato della scadenza ha la sua icona: mai il solo colore (richiesta 469) */
   function KanbanCard(p) {
     var T = kanbanTexts(p.texts);
     var cl = p.checklist;
     var done = cl && cl.total > 0 && cl.done >= cl.total;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
+    var pt = useState(null), point = pt[0], at = useRef(null), keyAt = useRef(0); /* il punto del clic destro, dentro la scheda (richiesta 471) */
     var acts = p.actions && p.actions.length ? p.actions : null;
-    var rest = omit(p, ['title', 'number', 'labels', 'due', 'overdue', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes']);
+    var rest = omit(p, ['title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel']);
+    var ds = p.dueStatus && DUE_ICONS[p.dueStatus] ? p.dueStatus : null;
     /* il voto anonimo della retrospettiva: quanti e «hai votato», il pulsante premuto; senza onToggle solo il numero (richiesta 170) */
     var vt = p.votes, vn = vt ? Math.max(0, vt.count || 0) : 0, vs = vt ? (vn === 1 ? T.oneVote : textOf(T.votes, '{n}', String(vn))) : '';
     var vote = !vt ? null : vt.onToggle ? h('button', { type: 'button', draggable: false, className: 'zr-card-vote', 'aria-pressed': vt.mine ? 'true' : 'false', 'aria-label': T.vote + ': ' + vs, title: vt.mine ? T.unvote : T.vote,
@@ -826,23 +834,38 @@
       : h('span', { className: cx('zr-meta', vt.mine && 'is-voted'), title: vt.mine ? vs + ', ' + T.voted : vs }, h(Icon, { name: vt.mine ? 'check' : 'chevronUp', size: 14 }), h('span', { 'aria-hidden': true }, vn), h('span', { className: 'zr-visually-hidden' }, vt.mine ? vs + ', ' + T.voted : vs));
     /* il «⋯» delle azioni rapide: fuori dal Tab, si apre anche dalla scheda con «.», Maiusc+F10 o il tasto Menu (richiesta 157) */
     if (acts) rest.onKeyDown = function (e) {
-      if (e.target === e.currentTarget && (e.key === '.' || e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); kb.current = true; ms[1](true); return; }
+      if (e.target === e.currentTarget && (e.key === '.' || e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); kb.current = true; keyAt.current = Date.now(); pt[1](null); ms[1](true); return; }
       if (p.onKeyDown) p.onKeyDown(e);
+    };
+    /* il clic destro apre le stesse azioni del «⋯», nel punto del clic, al posto del menu del browser; un link o un campo dentro la scheda tiene il suo (richiesta 471) */
+    if (acts) rest.onContextMenu = function (e) {
+      if (p.onContextMenu) p.onContextMenu(e);
+      if (e.defaultPrevented) return; /* la presa col dito o il modulo l'hanno già fermato */
+      var own = e.target.closest && e.target.closest('a[href], input, textarea, select, [contenteditable="true"]');
+      if (own && own !== e.currentTarget && e.currentTarget.contains(own)) return;
+      e.preventDefault();
+      if (Date.now() - keyAt.current < 600) return; /* il tasto Menu l'ha già aperto */
+      kb.current = true;
+      if (!e.clientX && !e.clientY) { pt[1](null); ms[1](true); return; } /* dalla tastiera, senza un punto: dal «⋯» */
+      var b = e.currentTarget.getBoundingClientRect(); pt[1]({ x: e.clientX - b.left, y: e.clientY - b.top }); ms[1](true);
     };
     /* il menu sta accanto alla scheda, non dentro: un clic su una voce non apre la scheda */
     var card = h('article', Object.assign({ tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
       acts ? h('button', { ref: btn, type: 'button', tabIndex: -1, draggable: false, className: 'zr-card-actions', 'aria-label': p.actionsLabel || T.cardActions, 'aria-haspopup': 'menu', 'aria-expanded': menu,
         onMouseDown: function (e) { e.stopPropagation(); }, onClick: function (e) { e.stopPropagation(); kb.current = false; ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 })) : null,
       p.cover ? h('div', { className: cx('zr-card-cover', 'zr-cover-' + p.cover) }) : null,
+      acts ? h('span', { ref: at, className: 'zr-card-point', 'aria-hidden': true, style: point ? { left: point.x + 'px', top: point.y + 'px' } : undefined }) : null,
       p.labels && p.labels.length ? h('div', { className: 'zr-card-labels' }, p.labels.map(function (l, i) { return h(Label, { key: i, tone: l.tone }, l.text); })) : null,
-      h('h4', { className: 'zr-card-title' }, p.number != null && p.number !== '' ? h('span', { className: 'zr-card-num' }, '#' + p.number + ' ') : null, p.title), /* il numero della scheda davanti al titolo, in grigio: per cercarla e citarla (richiesta 209) */
+      p.meta != null && p.meta !== false ? h('div', { className: 'zr-card-extra' }, p.meta) : null, /* il contenuto del modulo sopra il titolo, coi componenti del design system (richiesta 301) */
+      h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.number != null && p.number !== '' ? h('span', { className: 'zr-card-num' }, '#' + p.number + ' ') : null, p.title), /* il numero della scheda davanti al titolo, in grigio: per cercarla e citarla (richiesta 209) */
       (p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
-        p.due ? h('span', { className: cx('zr-meta', p.overdue && 'is-overdue') }, h(Icon, { name: p.overdue ? 'clock' : 'calendar', size: 14 }), p.overdue ? textOf(T.overdue, '{date}', p.due) : p.due) : null,
+        p.due ? ds ? h('span', { className: cx('zr-meta', 'zr-due', 'is-' + ds) }, h(Icon, { name: DUE_ICONS[ds], size: 14 }), p.due) /* con dueStatus il testo è quello del modulo, la fascia la dice lui (richiesta 469) */
+          : h('span', { className: cx('zr-meta', p.overdue && 'is-overdue') }, h(Icon, { name: p.overdue ? 'clock' : 'calendar', size: 14 }), p.overdue ? textOf(T.overdue, '{date}', p.due) : p.due) : null,
         cl ? h('span', { className: cx('zr-meta', done && 'is-done'), title: T.checklist }, h(Icon, { name: 'checklist', size: 14 }), cl.done + '/' + cl.total) : null,
         p.comments ? h('span', { className: 'zr-meta', title: T.comments }, h(Icon, { name: 'message', size: 14 }), p.comments) : null,
         vote,
         p.assignees && p.assignees.length ? h('span', { className: 'zr-card-people' }, h(AvatarStack, { people: p.assignees, max: 3 })) : null) : null);
-    return acts ? h(React.Fragment, null, card, menu ? h(Menu, { anchor: btn.current, align: 'end', label: p.actionsLabel || T.cardActions, items: acts, onClose: function () { ms[1](false); var a = kb.current && btn.current && btn.current.parentNode, b = btn.current; if (a) queueMicrotask(function () { var x = document.activeElement; if (document.contains(a) && (!x || x === document.body || x === b)) a.focus(); }); } }) : null) : card; /* aperto dalla scheda con la tastiera, il fuoco torna alla scheda (dopo quello che il Menu rende al «⋯»), se la voce scelta non l'ha portato altrove */
+    return acts ? h(React.Fragment, null, card, menu ? h(Menu, { anchor: point && at.current ? at.current : btn.current, align: point ? 'start' : 'end', label: p.actionsLabel || T.cardActions, items: acts, onClose: function () { ms[1](false); pt[1](null); var a = kb.current && btn.current && btn.current.parentNode, b = btn.current; if (a) queueMicrotask(function () { var x = document.activeElement; if (document.contains(a) && (!x || x === document.body || x === b)) a.focus(); }); } }) : null) : card; /* aperto dalla scheda con la tastiera, il fuoco torna alla scheda (dopo quello che il Menu rende al «⋯»), se la voce scelta non l'ha portato altrove */
   }
 
   /* ---------- KanbanColumn ---------- */
@@ -992,7 +1015,7 @@
     var count = p.count != null ? p.count : React.Children.count(p.children);
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
     var T = kanbanTexts(p.texts);
-    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta']);
+    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
@@ -1020,11 +1043,11 @@
       : p.meta ? null : h('span', { className: 'zr-count' }, count); /* con meta e senza limite il numero lo porta la riga sotto il titolo (richiesta 436) */
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
       h('header', { className: 'zr-col-head' },
-        p.handle || null,
-        p.editing && p.onRename ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, required: true, maxLength: 60, autoFocus: true }) : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
+        p.readOnly ? null : p.handle || null,
+        p.editing && p.onRename && !p.readOnly ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, cancelOnEmpty: true, maxLength: p.nameMaxLength > 0 ? p.nameMaxLength : 60, autoFocus: true }) /* la lunghezza dal modulo; il campo svuotato annulla e torna il nome di prima (richiesta 468) */ : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
         counter,
         over ? h('span', { className: 'zr-col-warn' }, T.overLimit) : full ? h('span', { className: 'zr-col-warn' }, T.full) : null,
-        acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
+        p.readOnly ? null : acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
           : h(Button, { variant: 'ghost', size: 'sm', icon: 'more', 'aria-label': name })),
       p.meta ? h('div', { className: 'zr-col-meta' }, p.meta) : null, /* una riga sotto il titolo, nella testa della colonna: le somme della DealPipeline con sums="head" (richiesta 436) */
       p.rules && p.rules.length ? h('ul', { className: 'zr-col-rules', 'aria-label': T.rules }, p.rules.map(function (r, i) { return h('li', { key: i }, r.icon ? h(Icon, { name: r.icon, size: 14 }) : null, h('span', null, r.label)); })) : null, /* le regole accese della lista, sotto l'intestazione (richiesta 226) */
@@ -1033,9 +1056,9 @@
       p.refused ? h('div', { className: 'zr-col-refused' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, T.refused)) : null, /* durante il trascinamento: qui la scheda non entra (richieste 225-227) */
       h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children),
       h('span', { id: hint, hidden: true }, T.cardKeys), /* letto solo come descrizione delle schede */
-      p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
-      stop ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
-      menu && acts ? h(Menu, { anchor: mb.current, align: 'end', label: name, items: acts, onClose: function () { ms[1](false); } }) : null);
+      p.readOnly ? null : p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
+      stop && !p.readOnly ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
+      menu && acts && !p.readOnly ? h(Menu, { anchor: mb.current, align: 'end', label: name, items: acts, onClose: function () { ms[1](false); } }) : null);
   }
 
   /* ---------- AddList: «Aggiungi lista» tratteggiato, anche fuori dalla KanbanBoard (richiesta 148) ---------- */
@@ -1100,7 +1123,8 @@
     Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
-    var votes = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; }); }); /* i voti seguono le liste che il modulo ripassa (richiesta 170) */
+    var votes = {}, metas = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; metas[c.id] = c.meta; }); }); /* i voti e il contenuto del modulo seguono le liste che il modulo ripassa (richieste 170 e 301) */
+    var ro = !!p.readOnly; /* la board in sola lettura: niente maniglie, «⋯» delle liste, «Aggiungi», trascinamento (richiesta 467) */
     var st = useState(function () { return kanbanCopy(p.lists || SAMPLE_LISTS); });
     var lists = st[0], cur = useRef(lists); cur.current = lists;
     var ov = useState(null), overId = ov[0], setOverId = ov[1];
@@ -1119,6 +1143,8 @@
     var pl = useState(null), busyList = pl[0], pendList = useRef(null); /* la lista spostata che aspetta il modulo: { id, to } */
     var dragRef = useRef(null), held = useRef(false), moved = useRef(false), lost = useRef(false); /* la scheda trascinata resta dov'è finché il trascinamento non finisce, anche se il modulo la sposta */
     var keysId = useId('zr-listkeys');
+    var kl = useState(null), cardLift = kl[0], cardLiftRef = useRef(null), cardFocus = useRef(null); /* la scheda presa dalla tastiera: { id, from, index, to, at } (richiesta 466) */
+    var ae = useState(null), addErr = ae[0], setAddErr = ae[1], addBusy = useRef(false), addErrId = useId('zr-adderr'); /* l'aggiunta che il modulo rifiuta (richiesta 465) */
     useEffect(function () { live.current = true; return function () { live.current = false; if (edge.current) cancelAnimationFrame(edge.current.raf); }; }, []);
 
     function set(n) { cur.current = n; st[1](n); }
@@ -1130,7 +1156,7 @@
     /* liste controllate: con onMove o onMoveList, quando il modulo passa liste diverse (la risposta del server) la board le prende;
        gli spostamenti che aspettano il modulo restano dove vanno, e la scheda trascinata resta dov'è fino al rilascio (richiesta 230).
        Senza, la board copia le liste una volta, come prima */
-    var controlled = !!(p.lists && (p.onMove || p.onMoveList));
+    var controlled = !!(p.lists && (p.onMove || p.onMoveList || p.onAddCard || p.onAddList));
     function synced(src) {
       var n = kanbanCopy(src);
       Object.keys(pend.current).forEach(function (id) { var w = kanbanWhere(n, id), q = pend.current[id]; if (w && w.list.id !== q.to) n = kanbanPut(n, id, q.to, q.at); });
@@ -1147,7 +1173,7 @@
     }
     useEffect(function () {
       if (!controlled) return;
-      var j = JSON.stringify(p.lists);
+      var j = JSON.stringify(p.lists, function (k, v) { return v && typeof v === 'object' && v.$$typeof ? null : v; }); /* il contenuto del modulo (meta) è React: non entra nel confronto, si legge sempre dalle liste di adesso */
       if (lastJ.current === null) { lastJ.current = j; return; }
       if (j === lastJ.current) return;
       lastJ.current = j;
@@ -1193,11 +1219,28 @@
       if (!t) { setAddingIn(null); return; }
       var to = cur.current.filter(function (l) { return l.id === listId; })[0];
       if (to && to.blocks && to.limit != null && to.cards.length + 1 > to.limit) { say(textOf(T.refusedSay, '{reason}', textOf(textOf(to.limit == 1 ? T.atLimitOne : T.atLimit, '{list}', to.title), '{n}', String(to.limit)))); return; } /* piena col limite che blocca: il testo resta (richiesta 227) */
+      if (p.onAddCard) { /* la scheda la crea il modulo, col suo id: arriva con le liste che ripassa; rifiutata, il testo resta col perché (richiesta 465) */
+        if (addBusy.current) return;
+        var r; try { r = p.onAddCard(listId, t); } catch (e) { r = Promise.reject(e); }
+        if (!r || typeof r.then !== 'function') { setDraft(''); setAddErr(null); return; }
+        addBusy.current = true;
+        r.then(function () { addBusy.current = false; if (!live.current) return; setDraft(''); setAddErr(null); },
+          function (e) { addBusy.current = false; if (!live.current) return; setAddErr({ list: listId, text: e && typeof e.message === 'string' && e.message ? e.message : T.addFailed }); });
+        return;
+      }
       seq.current += 1;
       commit(cur.current.map(function (l) { return l.id === listId ? Object.assign({}, l, { cards: l.cards.concat([{ id: 'n' + seq.current, title: t }]) }) : l; }));
       setDraft('');
     }
     function addList() {
+      if (p.onAddList) { /* la lista la crea il modulo (richiesta 465) */
+        if (addBusy.current) return;
+        var r; try { r = p.onAddList(T.newList); } catch (e) { r = Promise.reject(e); }
+        if (!r || typeof r.then !== 'function') return;
+        addBusy.current = true;
+        r.then(function () { addBusy.current = false; }, function (e) { addBusy.current = false; if (live.current) say(e && typeof e.message === 'string' && e.message ? e.message : T.addFailed); });
+        return;
+      }
       seq.current += 1;
       commit(cur.current.concat([{ id: 'l' + seq.current, title: T.newList, cards: [] }]));
     }
@@ -1322,6 +1365,60 @@
       refusedRef.current = null; setRefused(null); told.current.text = ''; setDragId(null); setOverId(null); edgeStop(); release();
     }
 
+    /* spostare una scheda dalla tastiera (richiesta 466): Spazio la prende, ↑ ↓ Home Fine nella lista, ← → fra le liste che la prendono (transitions, blocks, canEnter), Spazio o Invio la lasciano con move (onMove e onChange come col puntatore), Esc la rimette dov'era */
+    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? l.cards.filter(function (c) { return c.id !== without; }) : []; }
+    function cardSay(k, d) {
+      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0];
+      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(d.at + 1)), '{total}', String(liveCards(d.to, d.id).length + 1));
+    }
+    function setCardLift(d) { cardLiftRef.current = d; kl[1](d); if (d) cardFocus.current = d.id; }
+    function cancelCard(said) { var d = cardLiftRef.current; if (!d) return; setCardLift(null); cardFocus.current = d.id; if (said) { var w = kanbanWhere(cur.current, d.id); say(textOf(T.cardCancelled, '{title}', w ? w.card.title : '')); } }
+    function cardKey(e, id) {
+      if (ro || e.target !== e.currentTarget || e.ctrlKey || e.altKey || e.metaKey) return;
+      var k = e.key, d = cardLiftRef.current;
+      if (!d) {
+        if ((k === ' ' || k === 'Spacebar') && !e.shiftKey) {
+          e.preventDefault(); var w = kanbanWhere(cur.current, id); if (!w) return;
+          if (pend.current[id]) { say(textOf(T.cardWait, '{title}', w.card.title)); return; }
+          if (liftRef.current) return; /* una lista presa */
+          var nd = { id: id, from: w.list.id, index: w.index, to: w.list.id, at: w.index }; setCardLift(nd); say(cardSay('cardTaken', nd));
+        }
+        return;
+      }
+      if (d.id !== id) return;
+      if (k === 'Tab') { cancelCard(true); return; }
+      e.preventDefault();
+      var n = liveCards(d.to, d.id).length;
+      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Home' || k === 'End') {
+        var at = k === 'Home' ? 0 : k === 'End' ? n : Math.max(0, Math.min(n, d.at + (k === 'ArrowDown' ? 1 : -1)));
+        var nd2 = Object.assign({}, d, { at: at }); if (at !== d.at) setCardLift(nd2); say(cardSay('cardAt', nd2));
+      } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+        var ls = cur.current, dir = k === 'ArrowRight' ? 1 : -1, i = ls.map(function (x) { return x.id; }).indexOf(d.to), from = ls.filter(function (x) { return x.id === d.from; })[0], wc = kanbanWhere(ls, d.id), why = null;
+        for (var j = i + dir; j >= 0 && j < ls.length; j += dir) {
+          var r = kanbanRefusal(T, ls, wc && wc.card, from, ls[j], p.canEnter); /* null anche per la lista da cui parte */
+          if (!r) { var nd3 = Object.assign({}, d, { to: ls[j].id, at: Math.min(d.at, liveCards(ls[j].id, d.id).length) }); setCardLift(nd3); say(cardSay('cardAt', nd3)); return; }
+          if (why == null) why = r;
+        }
+        say(why ? textOf(T.refusedSay, '{reason}', why) : cardSay('cardAt', d)); /* nessuna lista da quel lato la prende: resta dov'è, e lo dice */
+      } else if (k === ' ' || k === 'Spacebar' || k === 'Enter') {
+        setCardLift(null); cardFocus.current = d.id;
+        var rest = liveCards(d.to, d.id), before = rest[d.at] ? rest[d.at].id : null;
+        say(cardSay('cardDropped', d)); /* se il modulo lo ferma, move dice che è tornata */
+        if (d.to !== d.from || d.at !== d.index) move(d.id, d.to, before);
+      } else if (k === 'Escape') { e.stopPropagation(); cancelCard(true); }
+    }
+    useEffect(function () { /* la scheda presa resta col fuoco e in vista anche quando cambia lista */
+      var id = cardFocus.current; if (id == null || !lanes.current) return; cardFocus.current = null;
+      var cs = lanes.current.querySelectorAll('.zr-card'), el = null; for (var q = 0; q < cs.length; q++) if (cs[q].getAttribute('id') === String(id)) el = cs[q];
+      if (el && document.activeElement !== el) el.focus();
+      if (el && cardLiftRef.current && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    useEffect(function () { /* un clic altrove lascia la scheda dov'era */
+      if (!cardLift) return;
+      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
+    }, [!!cardLift]);
+
     function jump(l) { /* «Vai alla lista»: il fuoco sulla scheda corrente della lista scelta, o sul suo «Aggiungi scheda» (richiesta 229) */
       var col = colOf(l.id); if (!col) return;
       var t = col.querySelector('.zr-col-body .zr-card[tabindex="0"]') || col.querySelector('.zr-col-add, .zr-composer textarea') || col.querySelector('.zr-col-menu');
@@ -1330,20 +1427,23 @@
 
     var views = [['board', HL.board, 'board'], ['list', HL.list, 'list'], ['calendar', HL.calendar, 'calendar']];
 
+    var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
+    var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
+    /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
-      h('header', { className: 'zr-board-head' },
+      p.header === false ? null : h('header', { className: 'zr-board-head' },
         p.crumbs === false ? null : h('nav', { className: 'zr-crumbs', 'aria-label': HL.crumbs },
-          h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || 'Board'),
-          h(Icon, { name: 'chevron', size: 14 }),
-          h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder || 'Corsi 2026'),
-          h(Icon, { name: 'chevron', size: 14 }),
-          h('span', { 'aria-current': 'page' }, p.title || 'Lancio corso Leadership')),
+          h('a', { href: '#' , onClick: function (e) { e.preventDefault(); } }, p.product || HL.board),
+          p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
+          p.folder ? h('a', { href: '#', onClick: function (e) { e.preventDefault(); } }, p.folder) : null,
+          p.title ? h(Icon, { name: 'chevron', size: 14 }) : null,
+          p.title ? h('span', { 'aria-current': 'page' }, p.title) : null),
         h('div', { className: 'zr-board-titlebar' },
-          h('h1', { className: 'zr-board-title' }, p.title || 'Lancio corso Leadership'),
+          p.title ? h('h1', { className: 'zr-board-title' }, p.title) : null,
           /* come l'Oggetto di lavoro della linea guida 50 (richiesta 384): membri, «Condividi» secondario, il «⋯» con «Vai alla lista» e le voci del modulo,
              il comando della vista primario; «Filtra» sta nella barra dei comandi sotto le viste */
           h('div', { className: 'zr-board-actions' },
-            h(AvatarStack, { people: p.members || ['Luciano Castro', 'Giulia Bianchi', 'Marco Neri', 'Costanza Rossi'], max: 3 }),
+            p.members && p.members.length ? h(AvatarStack, { people: p.members, max: 3 }) : null,
             p.onShare ? h(Button, { variant: 'secondary', size: 'sm', icon: 'share', onClick: p.onShare }, HL.share) : null,
             h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-btn-icon', 'aria-label': HL.more, 'aria-haspopup': 'menu', 'aria-expanded': moreOpen || jumpOpen,
               onClick: function () { if (jumpOpen) jm[1](false); else mo[1](!moreOpen); } }, h(Icon, { name: 'more', size: 16 })),
@@ -1352,7 +1452,7 @@
           views.map(function (v) {
             return h('button', { key: v[0], type: 'button', role: 'tab', 'aria-selected': view === v[0], className: cx('zr-tab', view === v[0] && 'is-active'), onClick: function () { setView(v[0]); } }, h(Icon, { name: v[2], size: 16 }), v[1]);
           }))),
-      p.onFilter || p.commands ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+      p.header !== false && (p.onFilter || p.commands) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
         p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, HL.filter) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
@@ -1360,27 +1460,30 @@
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
       h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving') },
-        lists.map(function (l, i) {
+        shown.map(function (l, i) {
+          var err = addErr && addErr.list === l.id ? addErr.text : null;
           var composer = addingIn === l.id ? h('div', { className: 'zr-composer' },
             h('textarea', {
-              autoFocus: true, rows: 2, value: draft, placeholder: T.cardTitle, 'aria-label': T.cardTitleLabel,
-              onChange: function (e) { setDraft(e.target.value); },
-              onKeyDown: function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addCard(l.id); } if (e.key === 'Escape') { setAddingIn(null); setDraft(''); } }
+              autoFocus: true, rows: 2, value: draft, placeholder: T.cardTitle, 'aria-label': T.cardTitleLabel, 'aria-invalid': err ? true : undefined, 'aria-describedby': err ? addErrId : undefined,
+              onChange: function (e) { setDraft(e.target.value); if (addErr) setAddErr(null); },
+              onKeyDown: function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addCard(l.id); } if (e.key === 'Escape') { setAddingIn(null); setDraft(''); setAddErr(null); } }
             }),
+            err ? h('p', { id: addErrId, className: 'zr-composer-error', role: 'alert' }, err) : null,
             h('div', { className: 'zr-composer-row' },
               h(Button, { size: 'sm', onClick: function () { addCard(l.id); } }, T.add),
-              h(Button, { size: 'sm', variant: 'ghost', icon: 'close', 'aria-label': p.closeLabel || T.cancel, onClick: function () { setAddingIn(null); setDraft(''); } }))) : null;
+              h(Button, { size: 'sm', variant: 'ghost', icon: 'close', 'aria-label': p.closeLabel || T.cancel, onClick: function () { setAddingIn(null); setDraft(''); setAddErr(null); } }))) : null;
           var src = (p.lists || []).filter(function (x) { return x.id === l.id; })[0] || l, wait = busyList === l.id; /* le funzioni di action e actions sono quelle del modulo di adesso, non della copia */
           var acts = (p.onRenameList ? [{ icon: 'edit', label: T.rename, onClick: function () { setEditingId(l.id); } }] : []).concat(src.actions || []);
-          if (lists.length > 1) acts = acts.concat(acts.length ? [{ sep: true }] : [], [
+          if (lists.length > 1 && !l.fixed) acts = acts.concat(acts.length ? [{ sep: true }] : [], [
             { icon: 'chevronLeft', label: T.moveLeft, disabled: i === 0 || !!busyList, onClick: function () { moveList(i, i - 1, 'menu'); } },
             { icon: 'chevron', label: T.moveRight, disabled: i === lists.length - 1 || !!busyList, onClick: function () { moveList(i, i + 1, 'menu'); } }]);
           var y = shiftOf(i), lifted = lift && lift.i === i;
-          var handle = lists.length > 1 ? h('button', { type: 'button', className: 'zr-col-handle', 'aria-disabled': busyList ? true : undefined, 'aria-label': textOf(T.moveList, '{title}', l.title), 'aria-describedby': keysId,
+          var handle = lists.length > 1 && !ro && !l.fixed ? h('button', { type: 'button', className: 'zr-col-handle', 'aria-disabled': busyList ? true : undefined, 'aria-label': textOf(T.moveList, '{title}', l.title), 'aria-describedby': keysId,
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: p.texts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
+            readOnly: ro, nameMaxLength: p.listNameMaxLength,
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,
             handle: handle, actions: acts,
@@ -1391,7 +1494,7 @@
               if (r && typeof r.then === 'function') return r.then(function (x) { apply(); return x; });
               apply();
             } : undefined,
-            composer: composer, onAdd: function () { setAddingIn(l.id); setDraft(''); },
+            composer: composer, onAdd: function () { setAddingIn(l.id); setDraft(''); setAddErr(null); },
             onDragOver: function (e) {
               if (!dragId) return;
               var why = reasonFor(l);
@@ -1406,8 +1509,10 @@
             onDrop: function (e) { e.preventDefault(); if (dragId) move(dragId, l.id, null); setOverId(null); setDragId(null); edgeStop(); release(); }
           }, l.cards.map(function (c) {
             var wait = !!busy[c.id];
-            return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts }, c, {
-              votes: p.lists ? votes[c.id] : c.votes, draggable: !wait, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+            var up = cardLift && cardLift.id === c.id;
+            return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts, headingLevel: p.cardHeadingLevel }, c, {
+              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+              className: up ? cx(c.className, 'is-lifted') : c.className, onKeyDown: function (e) { if (cardLiftRef.current) { cardKey(e, c.id); return; } if (c.onKeyDown) c.onKeyDown(e); if (!e.defaultPrevented) cardKey(e, c.id); }, /* con la scheda presa i tasti sono dello spostamento, non del modulo */
               onDragStart: function (e) { setDragId(c.id); dragRef.current = c.id; held.current = false; moved.current = false; told.current = { text: '', at: 0 }; edgeStart(e.clientX); try { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} },
               onDragEnd: function (e) { endDrag(e, c); },
               onDrop: function (e) { e.preventDefault(); e.stopPropagation(); if (dragId && dragId !== c.id) move(dragId, l.id, c.id); setOverId(null); setDragId(null); edgeStop(); release(); },
@@ -1415,7 +1520,7 @@
             }));
           }));
         }),
-        h(AddList, { label: T.addList, onClick: addList })));
+        ro ? null : h(AddList, { label: T.addList, onClick: addList })));
   }
 
   /* ---------- DashboardHome ---------- */
@@ -4728,7 +4833,7 @@
   function dealMoney(p) { if (p.formatAmount) try { return p.formatAmount(p.amount); } catch (e) {} return fmtMoney(p.amount, p.currency); }
   var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato' }, en: { noAmount: 'value not specified' }, es: { noAmount: 'valor no indicado' } };
   function DealCard(p) {
-    var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames']);
+    var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames', 'headingLevel']);
     var cIcon = p.companyIcon === undefined ? 'building' : p.companyIcon;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
     var acts = p.actions && p.actions.length && !p.busy ? p.actions : null, name = p.actionsLabel || KANBAN_TEXTS.cardActions;
@@ -4750,7 +4855,7 @@
         onMouseDown: function (e) { e.stopPropagation(); }, onClick: function (e) { e.stopPropagation(); kb.current = false; ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 })) : null,
       h('div', { className: 'zr-deal-top' }, p.company ? h('span', { className: 'zr-deal-company' }, cIcon ? h(Icon, { name: cIcon, size: 14 }) : null, p.company) : h('span', null),
         p.busy ? h('span', { className: 'zr-btn-spin zr-deal-spin', 'aria-hidden': true }) : p.owner ? h(Avatar, { name: p.owner, size: 'sm' }) : null),
-      h('h4', { className: 'zr-card-title' }, p.title),
+      h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.title), /* richiesta 470 */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
       h('div', { className: 'zr-deal-foot' },
         h('strong', { className: 'zr-deal-amount' }, amt === '—' ? [h('span', { key: 'v', 'aria-hidden': true }, '—'), h('span', { key: 'n', className: 'zr-visually-hidden' }, noAmt)] : amt), /* l'importo già scritto dal modulo, nella sua valuta e lingua (richiesta 68) */
@@ -4912,7 +5017,7 @@
             var extra = p.dealActions ? p.dealActions(d) || [] : [];
             if (extra.length) acts = acts.concat([{ sep: true }], extra);
             /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
-            return h(DealCard, Object.assign({ key: d.id, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount }, d, { 'data-deal-id': d.id, busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
+            return h(DealCard, Object.assign({ key: d.id, headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount }, d, { 'data-deal-id': d.id, busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
               draggable: true, dragging: drag === d.id, onDragStart: function (e) { setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { setDrag(null); setOver(null); },
               onClick: p.onOpen ? function () { p.onOpen(d); } : undefined,
               onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.onOpen(d); } } : undefined })); }).concat(more ? [more] : [],
