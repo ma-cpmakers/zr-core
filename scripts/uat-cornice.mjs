@@ -697,7 +697,7 @@ async function selettore(page) {
 
 async function percorso(page) {
     const voce = await page.evaluate(() => {
-        const collegamento = [...document.querySelectorAll('.zr-shell > main > .zr-crumbbar a[href]')].find((uno) => uno.origin === location.origin && uno.getAttribute('href') !== '#');
+        const collegamento = [...document.querySelectorAll('.zr-shell > main > .zr-crumbbar a[href]')].find((uno) => uno.origin === location.origin && uno.getAttribute('href') !== '#' && uno.checkVisibility());
         return collegamento ? collegamento.href : null;
     });
     if (!voce) {
@@ -707,7 +707,7 @@ async function percorso(page) {
     await page.evaluate(() => {
         window.__uatSegno = 1;
     });
-    await page.click(`.zr-shell > main > .zr-crumbbar a[href="${new URL(voce).pathname + new URL(voce).search + new URL(voce).hash}"], .zr-shell > main > .zr-crumbbar a[href="${voce}"]`);
+    await page.click(`.zr-shell > main > .zr-crumbbar a[href="${new URL(voce).pathname + new URL(voce).search + new URL(voce).hash}"]:visible, .zr-shell > main > .zr-crumbbar a[href="${voce}"]:visible`);
     await page.waitForURL(voce, { timeout: 8000 }).catch(() => undefined);
     await pausa(500);
     const dopo = await page.evaluate(() => [location.href, window.__uatSegno === 1]);
@@ -4069,7 +4069,7 @@ async function alTocco(page, apri) {
         for (const [larghezza, altezza] of [[390, 844], [1024, 768]]) {
             const conPercorso = await dispositivoNuovo(larghezza, altezza);
             await vai(conPercorso, new URL('layout.html?pagina=percorso', indirizzo).href, { waitUntil: 'networkidle' });
-            const p = await conPercorso.waitForSelector('.zr-shell > main > .zr-crumbbar .zr-crumbs a', { timeout: 15000 }).then(() => conPercorso.evaluate(() => {
+            const p = await conPercorso.waitForSelector('.zr-shell > main > .zr-crumbbar .zr-crumbs a:visible', { timeout: 15000 }).then(() => conPercorso.evaluate(() => {
                 const percorso = document.querySelector('.zr-shell > main > .zr-crumbbar .zr-crumbs').getBoundingClientRect();
                 const corpo = document.querySelector('.zr-shell > main.has-crumbs > .zr-main-body');
                 const titolo = corpo.querySelector('h1').getBoundingClientRect();
