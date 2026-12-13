@@ -36,7 +36,7 @@ describe('lotto 0580: il percorso su una riga sotto i 720 px (richiesta 449)', (
         act(() => radice.render(<AppShell nav={[]} crumbs={voci}><p>contenuto</p></AppShell>));
         const nav = contenitore.querySelector('.zr-shell-crumbs');
         expect(nav).not.toBeNull();
-        const elementi = [...nav!.querySelectorAll<HTMLElement>(':scope > a, :scope > [aria-current=page]')];
+        const elementi = [...nav!.querySelectorAll<HTMLElement>(':scope > a:not(.zr-crumb-back), :scope > [aria-current=page]')];
         // deve fallire se: il nome intero non resta al passaggio del mouse o al lettore di schermo
         expect(elementi.map((e) => [e.title, e.textContent])).toStrictEqual(voci.map((v) => [v.label, v.label]));
         // deve fallire se: il link stesso taglia (overflow) e l'area di tocco da 44 px del suo ::after resta tagliata

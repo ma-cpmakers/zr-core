@@ -3,6 +3,7 @@
 // a 55 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './h';
+import { Icon } from '../Icon';
 import { MODULES_NAV } from '../MODULES_NAV';
 import { APPSHELL_LABELS } from '../APPSHELL_LABELS';
 import { useEffect } from './useEffect';
@@ -16,6 +17,8 @@ import { useEffect } from './useEffect';
   function capCount(n) { return n != null && n !== '' && Number(n) > 99 ? '99+' : n; } /* nella barra e nella testata un numero oltre 99 si vede «99+», come la campanella; il lettore di schermo sente il numero vero (richiesta 257) */
   var DEFAULT_NAV = [MODULES_NAV];
   /* la frase delle fonti a zero risultati nella lingua dell'app, se labels.searchSources non la dà (richiesta 295) */
+  /* il nome del link «‹ genitore» del percorso sotto i 720 px nella lingua dell'app, se labels.crumbBack non lo dà (richiesta 476) */
+  var CRUMB_BACK_TEXTS = { it: APPSHELL_LABELS.crumbBack, en: 'Back to {parent}. Breadcrumb: {path}', es: 'Volver a {parent}. Ruta: {path}' };
   var SEARCH_SOURCES_TEXTS = { it: APPSHELL_LABELS.searchSources, en: 'You can search {sources}.', es: 'Aquí puedes buscar {sources}.' };
   function listOf(items, lang) { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch (e) { return items.join(', '); } }
   var TOP_NARROW = '(max-width: 720px)'; /* la stessa misura di bundle.css: sotto, la barra in alto ha il menu e la ricerca chiusa a icona */
@@ -28,5 +31,12 @@ import { useEffect } from './useEffect';
       return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
     }, [open]);
   }
+  /* il link «‹ genitore» che sotto i 720 px sostituisce il percorso: il nome intero, il percorso completo nel nome per il lettore di schermo, che contiene il testo visibile (richiesta 476) */
+  function crumbBack(labels, up, text, href, onClick) {
+    var s = function (x) { return typeof x === 'string' ? x : ''; }, path = labels.map(s).filter(Boolean).join(' › ');
+    return h('a', { key: 'back', className: 'zr-crumb-back', href: href, 'aria-label': s(up) ? textOf(textOf(text, '{parent}', up), '{path}', path) : undefined, onClick: onClick },
+      h(Icon, { name: 'chevronLeft', size: 14 }), h('span', { className: 'zr-crumb-text' }, up));
+  }
+  function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
 
-export { DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, countParts, listOf, sideShown, useOutside };
+export { CRUMB_BACK_TEXTS, DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, countParts, crumbBack, listOf, sideShown, textOf, useOutside };

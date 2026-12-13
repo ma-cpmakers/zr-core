@@ -595,7 +595,7 @@ describe('la Cornice', () => {
         expect(uno('.zr-ws-switch')).toBeNull();
         expect(uno('.zr-ws-company')).toBeNull();
         expect(uno('.zr-bell-count')).toBeNull();
-        expect(tutti('.zr-crumbs a, .zr-crumbs [aria-current]').map((voce) => voce.textContent)).toStrictEqual(['Marketing', 'Q4 launch']);
+        expect(tutti('.zr-crumbs a:not(.zr-crumb-back), .zr-crumbs [aria-current]').map((voce) => voce.textContent)).toStrictEqual(['Marketing', 'Q4 launch']);
 
         await clic(uno('.zr-avatar-btn'));
         const testa = uno('.zr-profile-head');
@@ -9764,7 +9764,7 @@ describe('i clic sul percorso passano da `naviga` (sprint 74, voce 2722)', () =>
         });
         await conLaTastiera();
     };
-    const voci = () => tutti('.zr-shell > main > .zr-crumbbar a') as HTMLAnchorElement[];
+    const voci = () => tutti('.zr-shell > main > .zr-crumbbar a:not(.zr-crumb-back)') as HTMLAnchorElement[];
     /** Un clic sul collegamento, e se per il browser era già stato gestito quando è arrivato in cima (la navigazione vera non c'è in jsdom). */
     const cliccato = (collegamento: Element, init: MouseEventInit = {}) => {
         const resto = { visto: false };

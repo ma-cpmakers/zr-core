@@ -41,6 +41,7 @@
 .zr-deal.is-busy { cursor: progress; }
 .zr-deal-spin { color: var(--ink-muted); }
 .zr-board-head-plain { padding-bottom: var(--space-5); }
+@media (max-width: 720px) { .zr-main.is-flush .zr-board-head { padding-left: var(--space-4); padding-right: var(--space-4); } } /* nella cornice la testata della Board e della DealPipeline parte al margine del percorso, 16 px come la barra del percorso (richiesta 476) */
 .zr-board-head-acts { display: contents; } /* «Filtra» e «Nuova» della DealPipeline compact: sotto 1280 px come due azioni qualsiasi (richiesta 431) */
 @media (min-width: 1280px) { /* la DealPipeline compact: la testata su una riga, alta 46 (34 del titolo in heading-1 e 6 sopra e sotto); le parti sono quelle di sempre, con «Filtra» e «Nuova» in un contenitore loro (sotto i 1280 px display: contents); i due contenitori del PageHeader si sciolgono e l'ordine lo dà order: titolo, somme, menu delle pipeline, soprattitolo, poi «Filtra» e «Nuova» a destra, in un contenitore loro; se non ci sta va a capo invece di uscire, e le due azioni vanno a capo insieme, sempre a destra (richiesta 431) */
   .zr-board-head.is-compact { padding-top: var(--space-1-5); padding-bottom: var(--space-1-5); }

@@ -9,7 +9,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, countParts, listOf, sideShown, useOutside } from './interni/SIDE_DLG';
+import { CRUMB_BACK_TEXTS, DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, countParts, crumbBack, listOf, sideShown, useOutside } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Avatar } from './interni/Avatar';
@@ -304,12 +304,16 @@ import { PlusMark } from './PlusMark';
     ];
 
     /* ---- Percorso ---- */
-    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: 'zr-crumbs zr-shell-crumbs', 'aria-label': L.crumbs },
+    var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
+    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; dai 720 px il percorso intero (richiesta 476) */
+    var crumbUp = p.crumbs && p.crumbs.length > 1 && (p.crumbs[p.crumbs.length - 2].href || p.onCrumb) ? p.crumbs.length - 2 : -1; /* un genitore senza href né onCrumb non porta da nessuna parte: resta il percorso su una riga (richiesta 449) */
+    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbUp >= 0 && 'has-back'), 'aria-label': L.crumbs },
+      crumbUp >= 0 ? crumbBack(p.crumbs.map(function (c) { return c.label; }), p.crumbs[crumbUp].label, (p.labels && p.labels.crumbBack) || CRUMB_BACK_TEXTS[lang] || CRUMB_BACK_TEXTS.it, p.crumbs[crumbUp].href || '#', crumbGo(p.crumbs[crumbUp], crumbUp)) : null,
       p.crumbs.map(function (c, i) {
         var last = i === p.crumbs.length - 1;
         return [i ? h(Icon, { key: 'i' + i, name: 'chevron', size: 14 }) : null,
           last ? h('span', { key: 'c' + i, 'aria-current': 'page', title: typeof c.label === 'string' ? c.label : undefined }, c.label)
-            : h('a', { key: 'c' + i, href: c.href || '#', title: typeof c.label === 'string' ? c.label : undefined /* il nome intero al passaggio del mouse quando sotto i 720 px la voce si accorcia (richiesta 449) */, onClick: function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */ }, h('span', { className: 'zr-crumb-text' }, c.label))];
+            : h('a', { key: 'c' + i, href: c.href || '#', title: typeof c.label === 'string' ? c.label : undefined /* il nome intero al passaggio del mouse quando sotto i 720 px la voce si accorcia (richiesta 449) */, onClick: crumbGo(c, i) }, h('span', { className: 'zr-crumb-text' }, c.label))];
       })) : null;
 
     var settingsItem = { id: 'settings', label: L.settings, icon: 'settings', href: p.settingsHref };

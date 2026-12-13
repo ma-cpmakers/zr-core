@@ -5,7 +5,6 @@
 .zr-step-n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: var(--space-2); }
 .zr-steps.is-app { gap: var(--space-4); }
 .zr-steps.is-app .zr-step { padding: var(--space-4-5); border-radius: 16px; background: var(--surface-raised); box-shadow: var(--shadow-card); min-width: 0; } /* variante dei moduli (richiesta 435); raggio 16 dal mockup del benvenuto di Finanze, fuori scala: non c'è un token a 16 (radius-lg 12, radius-xl 20) */
-.zr-steps.is-app .zr-step-n { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--pine); font-family: var(--font-sans); font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: 600; margin-bottom: 0; }
 .zr-steps.is-app .zr-step h3 { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: 700; overflow-wrap: anywhere; }
 .zr-steps.is-app .zr-step p { font-size: var(--text-body); line-height: var(--text-body--line-height); overflow-wrap: anywhere; }
 }

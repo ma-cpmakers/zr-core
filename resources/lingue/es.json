@@ -38,6 +38,7 @@
     "company": "Empresa",
     "logout": "Cerrar sesión",
     "crumbs": "Ruta de navegación",
+    "crumbBack": "Volver a {parent}. Ruta: {path}",
     "products": "Módulos",
     "dashboard": "Dashboard",
     "home": "Home",
