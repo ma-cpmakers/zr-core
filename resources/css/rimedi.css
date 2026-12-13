@@ -34,8 +34,9 @@
 @media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }
 
 /* R5: al tocco l'intestazione della DataTable è alta 46 px: l'area da 44 dell'ordinamento (richiesta 304) ne lascia 1 sopra e 1 sotto,
- * e un tocco sul bordo alto della prima riga non ordina. */
-@media (pointer: coarse) { .zr-table thead th { height: 46px; } }
+ * e un tocco sul bordo alto della prima riga non ordina. Solo l'intestazione della tabella (figlio diretto, specificità di prima):
+ * il calendario di un DateField aperto in una riga ha la sua (voce 5091, richiesta 481). */
+@media (pointer: coarse) { .zr-table > thead > :where(tr) > th { height: 46px; } }
 
 /* R6: al tocco anche la testa del pannello delle notifiche, quando va a capo, ha 12 px fra le righe, come le file della richiesta 273. */
 @media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }

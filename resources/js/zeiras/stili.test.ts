@@ -351,7 +351,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
             '@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; } .zr-detail-head > .zr-detail-actions { margin-left: auto; } }',
-            '@media (pointer: coarse) { .zr-table thead th { height: 46px; } }',
+            '@media (pointer: coarse) { .zr-table > thead > :where(tr) > th { height: 46px; } }',
             '@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }',
             ':is(.zr-input input, .zr-select select, .zr-field textarea):disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }',
             ':is(.zr-input, .zr-select):has(> :disabled) > .zr-icon { opacity: .5; }',
@@ -545,9 +545,9 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     it('al tocco l\'intestazione della DataTable è più alta di 2 px dell\'area dell\'ordinamento, e la testa delle notifiche ha 12 px fra le righe; col mouse nessuna delle due cambia (R5 e R6 della v5.5.0, voce 4385)', () => {
         const area = almeno(alTocco(bundleCss, '.zr-th-sort::after').height);
         expect(area).toBe(44);
-        expect(almeno(alTocco(regole, '.zr-table thead th').height) - area).toBe(2);
+        expect(almeno(alTocco(regole, '.zr-table > thead > tr > th').height) - area).toBe(2);
         expect(alTocco(regole, 'div.zr-pop-head').gap).toBe('var(--space-3) var(--space-2)');
-        expect(alTocco(regole, '.zr-table thead th', false)).toStrictEqual({});
+        expect(alTocco(regole, '.zr-table > thead > tr > th', false)).toStrictEqual({});
         expect(alTocco(regole, 'div.zr-pop-head', false)).toStrictEqual({});
     });
 

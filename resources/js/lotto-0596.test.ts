@@ -35,4 +35,12 @@ describe('lotto 0596', () => {
             expect(regole[0].startsWith(alTocco)).toBe(true);
         }
     });
+    it('R3 della revisione: l\'intestazione alta 46 px al tocco (rimedi.css, R5 della v5.5.0) è solo quella della tabella, non quella del calendario aperto in una riga', () => {
+        const rimedi = readFileSync(resolve(__dirname, '../css/rimedi.css'), 'utf8');
+        const sel = rimedi.match(/@media \(pointer: coarse\) \{ ([^{]*\bth) \{ height: 46px; \} \}/)?.[1] ?? '';
+        document.body.innerHTML = '<table class="zr-table"><thead><tr><th id="a">Nome</th></tr></thead><tbody><tr><td>'
+            + '<table class="zr-cal-grid"><thead><tr><th id="b">L</th></tr></thead></table></td></tr></tbody></table>';
+        expect(document.getElementById('a')?.matches(sel)).toBe(true);
+        expect(document.getElementById('b')?.matches(sel)).toBe(false);
+    });
 });
