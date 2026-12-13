@@ -159,7 +159,7 @@ it('un `Alert` con un pulsante, fuori dal dialogo, è `inert` a dialogo aperto e
     expect(informa?.closest('[inert]')).toBeNull();
 });
 
-it('un `Toast` muto (`announce={false}`, richiesta 472), fuori da una `ToastRegion`, resta vivo a dialogo aperto e il suo pulsante prende il fuoco; un `Alert` col suo pulsante resta inerte (voce 5084 T1.1, R2 della revisione della PR #309)', async () => {
+it('un `Toast` muto (`announce={false}`, richiesta 472), fuori da una `ToastRegion`, resta vivo a dialogo aperto e il suo pulsante prende il fuoco; un `Alert` col suo pulsante resta inerte (voce 5084 T1.1, R2 della revisione della PR 309)', async () => {
     document.body.innerHTML = '<div class="zr-shell"><main id="principale"><div id="pagina"></div></main></div>';
     await monta(
         <>
