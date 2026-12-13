@@ -756,7 +756,7 @@ it('un guasto del backoffice o del suo client nel disegno lascia il 404 minimo e
     if ($guasto === 'backoffice') {
         Log::shouldNotHaveReceived('warning', [Mockery::on(fn ($m) => str_contains((string) $m, 'zr-core: la pagina d')), Mockery::any()]);
     } else {
-        Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $m, array $c = []): bool => ($c['eccezione'] ?? null) === ConnectionException::class && ($c['messaggio'] ?? 'x') === null);
+        Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $m, array $c = []): bool => ($c['eccezione'] ?? null) === ConnectionException::class && array_key_exists('messaggio', $c) && $c['messaggio'] === null);
     }
     Log::shouldNotHaveReceived('warning', [Mockery::any(), Mockery::on(fn ($c) => str_contains((string) json_encode($c), 'backoffice.example'))]);
 })->with([
