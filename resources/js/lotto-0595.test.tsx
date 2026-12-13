@@ -31,7 +31,11 @@ describe('lotto 0595', () => {
         expect(pulsante).not.toBeNull();
         expect(pulsante?.closest('.zr-input')).toBeNull();
         expect(pulsante?.parentElement?.classList.contains('zr-datefield-row')).toBe(true);
-        expect(pulsante?.getAttribute('aria-label')).toContain('Scadenza');
+        // deve fallire se: il pulsante accanto ha un nome diverso da quello del pulsante dentro il campo (revisione della PR #313, R3)
+        const nomeAccanto = pulsante?.getAttribute('aria-label');
+        act(() => radice.render(<DateField label="Scadenza" value="" onChange={() => undefined} />));
+        expect(nomeAccanto).toBe(contenitore.querySelector('.zr-datefield-open')?.getAttribute('aria-label'));
+        act(() => radice.render(<DateField label="Scadenza" value="" onChange={() => undefined} calendar="beside" />));
         expect(contenitore.querySelector('.zr-datefield-open')).toBeNull();
     });
 
@@ -40,6 +44,10 @@ describe('lotto 0595', () => {
         // deve fallire se: il predefinito cambia per chi non passa la prop
         expect(contenitore.querySelector('.zr-datefield-beside')).toBeNull();
         expect(contenitore.querySelector('.zr-datefield-open')).not.toBeNull();
+        // deve fallire se: senza la prop il DOM è diverso da quello di calendar="inside", il «com'è» dichiarato (R3)
+        const senza = contenitore.innerHTML.replace(/id="[^"]*"|for="[^"]*"|aria-(?:describedby|labelledby|controls)="[^"]*"/g, '');
+        act(() => radice.render(<DateField label="Scadenza" value="" onChange={() => undefined} calendar="inside" />));
+        expect(contenitore.innerHTML.replace(/id="[^"]*"|for="[^"]*"|aria-(?:describedby|labelledby|controls)="[^"]*"/g, '')).toBe(senza);
     });
 
     it('T1.3 (478) formatDate scrive la data come il campo, gg/mm/aaaa, e vuoto un valore che non lo è', () => {
@@ -49,6 +57,11 @@ describe('lotto 0595', () => {
         expect(formatDate('')).toBe('');
         expect(formatDate(null)).toBe('');
         expect(formatDate('non è una data')).toBe('');
+        // deve fallire se: il campo mostra la data in un'altra forma da quella di formatDate (R3: «la usa anche il campo»)
+        act(() => radice.render(<DateField label="Scadenza" value="2026-12-13" onChange={() => undefined} />));
+        expect(contenitore.querySelector('input')?.value).toBe(formatDate('2026-12-13'));
+        act(() => radice.render(<DateField label="Scadenza" mode="datetime" value="2026-12-13T09:05" onChange={() => undefined} />));
+        expect(contenitore.querySelector('input')?.value).toBe(formatDate('2026-12-13T09:05', { mode: 'datetime' }));
     });
 
     it('T1.4 (479) il percorso diventa «‹ genitore» anche a 720 px esatti, la soglia della testata', () => {

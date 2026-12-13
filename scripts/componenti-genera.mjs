@@ -578,9 +578,11 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         let seguente = commentoDopo(inizio);
         // Voce #5087 (lotto 0595): un commento in mezzo agli stili del componente (sotto DateField `/* calendar="beside" …`)
         // non li chiude quando ogni regola che lo segue, fino al commento dopo, nomina una classe coi prefissi della prima
-        // regola del componente: sono ancora i suoi stili.
+        // regola del componente che nessuna regola sopra il suo commento usa (`zr-datefield`, non `zr-input`, che è comune:
+        // revisione della PR #313, R1): sono ancora i suoi stili.
         const primaRegola = righe.slice(inizio + 1, seguente === -1 ? righe.length : seguente).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
-        const suoiPrefissi = new Set([...primaRegola.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean));
+        const prefissiSopra = new Set(righe.slice(0, inizio).flatMap((riga) => [...riga.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0])));
+        const suoiPrefissi = new Set([...primaRegola.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter((prefisso) => prefisso && !prefissiSopra.has(prefisso)));
         while (seguente !== -1 && !PER_COMMENTO.some((altro) => INIZIO_DEGLI_STILI(altro).test(righe[seguente]))) {
             const dopo = commentoDopo(seguente);
             const regole = righe.slice(seguente + 1, dopo === -1 ? righe.length : dopo).filter((riga) => /\.zr-[a-z]/.test(riga));

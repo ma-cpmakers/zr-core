@@ -113,7 +113,13 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(conCommento.zeiras).toBe(dividiIlCss(bundleCss).zeiras);
         // deve fallire se: sotto il commento c'è una regola d'altri, e il resto degli stili resterebbe in zeiras.css
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n.zr-nessuno { color: var(--ink); }\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
-    }, 60_000); // divide il bundle cinque volte: in CI, coi file in parallelo, supera i 5 s
+        // Revisione della PR #313, R1: conta solo i prefissi che le regole sopra il commento del componente non usano. `zr-input`
+        // è della prima regola del DateField ma è comune: un blocco d'altri dopo il DateField coi soli `.zr-input…` non è suo.
+        // deve fallire se: il blocco `/* Field: … */` finisce in DateField.css e sparisce da zeiras.css
+        const conField = dividiIlCss(bundleCss.replace(/^(\/\* RichTextField)/m, '/* Field: un blocco d\'altri */\n.zr-input-affix { color: var(--ink); }\n\n$1'));
+        expect(conField.stili.DateField).toBe(dividiIlCss(bundleCss).stili.DateField);
+        expect(conField.zeiras).toContain('/* Field: un blocco d\'altri */\n.zr-input-affix { color: var(--ink); }');
+    }, 60_000); // divide il bundle sette volte: in CI, coi file in parallelo, supera i 5 s
 
     it('un modulo importa il CSS di ogni componente di cui usa le classi: AddressField anche quello di MentionField', () => {
         const letto = leggi(bundleJs);
