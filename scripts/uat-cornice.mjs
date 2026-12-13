@@ -4010,8 +4010,8 @@ async function alTocco(page, apri) {
             `SectionCard ${scheda ?? 'su una riga'} px, ActivityTimeline ${storia ?? 'su una riga'} px`);
 
         // AT.11 e AT.12 (dalla v5.101.0, voce #5091, richiesta 480, lotto 0596): a 390 px, nelle schede, l'area da 44 px della
-        // casella di riga è centrata (22 px per parte) e finisce prima del nome. La demo non ha righe che si aprono: che il tocco a
-        // +21 px non apra la riga lo prova il banco del lotto; qui che la spunti.
+        // casella di riga è centrata (22 px per parte) e finisce prima del nome. Le righe della demo si aprono (onRowClick scrive
+        // «UAT aperta»): il tocco a +21 px spunta la riga e non la apre.
         const terza = `${dentro} tbody tr:nth-child(3)`;
         const laTerza = `${terza} .zr-td-check .zr-check`;
         const c = await riquadro(telefono, laTerza);
@@ -4022,12 +4022,14 @@ async function alTocco(page, apri) {
         await telefono.touchscreen.tap(c.x + 21, c.y);
         await pausa(300);
         const dopoDi = (await telefono.textContent(`${dentro} [data-uat="scelte"]`))?.trim() ?? '';
+        const aperta = (await telefono.textContent(`${dentro} [data-uat="aperta"]`))?.trim() ?? '';
         const spuntata = dopoDi.split(' ').includes('3') && !primaDi.split(' ').includes('3');
-        scrivi(presi.every(Boolean) && spuntata ? '✅' : '❌', 'AT.11', 'a 390 px al tocco la casella di riga della DataTable a schede si prende a 21 px dal centro nei quattro versi, e il tocco a +21 la spunta (richiesta 480)',
-            `punti ${presi.map((p, i) => `${punti[i].join(',')}:${p ? 'sì' : 'no'}`).join(' ')}; scelte «${primaDi}» → «${dopoDi}»`);
+        scrivi(presi.every(Boolean) && spuntata && aperta === '' ? '✅' : '❌', 'AT.11', 'a 390 px al tocco la casella di riga della DataTable a schede si prende a 21 px dal centro nei quattro versi, e il tocco a +21 la spunta senza aprire la riga (richiesta 480)',
+            `punti ${presi.map((p, i) => `${punti[i].join(',')}:${p ? 'sì' : 'no'}`).join(' ')}; scelte «${primaDi}» → «${dopoDi}»; aperta «${aperta}»`);
         const nome = await telefono.evaluate(([s, sc]) => {
+            // il bordo destro dell'area: il centro della casella più metà della larghezza della ::after (centrata col transform)
             const area = document.querySelector(sc).getBoundingClientRect();
-            const destra = area.right - parseFloat(getComputedStyle(document.querySelector(sc), '::after').right);
+            const destra = area.left + area.width / 2 + parseFloat(getComputedStyle(document.querySelector(sc), '::after').width) / 2;
             const cella = document.querySelector(s).querySelector('td:not(.zr-td-check)');
             const giro = document.createTreeWalker(cella, NodeFilter.SHOW_TEXT);
             let testo = giro.nextNode();
@@ -4037,11 +4039,17 @@ async function alTocco(page, apri) {
             r.setEnd(testo, testo.textContent.search(/\S/) + 1);
             const lettera = r.getBoundingClientRect();
 
-            return { scarto: Math.round((lettera.left - destra) * 10) / 10, x: lettera.left + lettera.width / 2, y: lettera.top + lettera.height / 2 };
+            return { scarto: Math.round((lettera.left - destra) * 10) / 10, x: lettera.left + 0.5, y: lettera.top + lettera.height / 2 };
         }, [terza, laTerza]);
         const sulNome = await colpito(telefono, laTerza, nome.x, nome.y);
-        scrivi(nome.scarto >= 1 && !sulNome ? '✅' : '❌', 'AT.12', 'a 390 px al tocco l\'area della casella finisce almeno 1 px prima del nome, e il primo carattere del nome non è nella casella (richiesta 480)',
-            `scarto ${nome.scarto} px, primo carattere ${sulNome ? 'nella casella' : 'fuori'}`);
+        // il tocco sull'inizio del nome apre la riga e non la tocca nelle scelte: prova anche che in AT.11 «aperta» vuota non è a vuoto
+        const scelteDi = (await telefono.textContent(`${dentro} [data-uat="scelte"]`))?.trim() ?? '';
+        await telefono.touchscreen.tap(nome.x + 1, nome.y);
+        await pausa(300);
+        const apertaDalNome = (await telefono.textContent(`${dentro} [data-uat="aperta"]`))?.trim() ?? '';
+        const scelteDopo = (await telefono.textContent(`${dentro} [data-uat="scelte"]`))?.trim() ?? '';
+        scrivi(nome.scarto >= 1 && !sulNome && apertaDalNome === 'UAT Carla' && scelteDopo === scelteDi ? '✅' : '❌', 'AT.12', 'a 390 px al tocco l\'area della casella finisce almeno 1 px prima del nome, la prima colonna di pixel del nome non è nella casella, e il tocco lì apre la riga senza spuntarla (richiesta 480)',
+            `scarto ${nome.scarto} px, inizio del nome ${sulNome ? 'nella casella' : 'fuori'}; aperta «${apertaDalNome}», scelte «${scelteDi}» → «${scelteDopo}»`);
 
         // RL.1 e RL.2 (voce #3952, richiesta 396): il link del meta di RecordHeader e quelli del Breadcrumb, come li rende il bundle
         // (senza .zr-link), messi nella pagina col CSS del pacchetto. Il dito tocca 18 px sotto il centro, fuori dai 18 px del testo
