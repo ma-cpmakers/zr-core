@@ -125,7 +125,7 @@ it('la cache è della persona, del workspace e dell\'accesso: un\'altra persona,
     'la stessa in un accesso nuovo' => [fn () => sessioneAMano(marketing()), 7],
 ]);
 
-it('dopo 60 s le quattro letture si rifanno; a 59 s no (#4715 T1.3)', function (int $secondi, int $volte) {
+it('dopo 60 s le tre letture della cache si rifanno; a 59 s no, e io.mostra si rilegge comunque (#4715 T1.3, #5078 T1.1)', function (int $secondi, int $volte) {
     $nonLette = 3;
     $stato = 'attivo';
     sessioneAMano(marketing());
@@ -249,17 +249,37 @@ it('Cornice::dopo() con le letture della cache dà i dati e la sessione col segn
     Carbon::setTestNow(now()->addSeconds(2));
     $letti = (array) Cornice::dopo();
 
-    // La pagina dopo, e la sua richiesta rimandata arrivata a 17 s: dalla cache.
+    // La pagina dopo, a 7 s, che legge io.mostra, e la sua richiesta rimandata arrivata a 15 s, con le tre letture dalla cache.
     richiestaNuova();
-    Carbon::setTestNow(now()->addSeconds(17));
+    Carbon::setTestNow(now()->addSeconds(5));
+    Cornice::lingua();
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(8));
     $dopo = (array) Cornice::dopo();
 
     expect(quanteLetture())->toBe(letteConLaCache(1, 2))
         ->and(array_key_exists('risposta_il', $letti))->toBeFalse()
-        ->and($dopo['aggiornati_il'] ?? null)->toBe('2026-12-10T09:00:19.000000Z')
-        ->and($dopo['sessione_il'] ?? null)->toBe('2026-12-10T09:00:19.000000Z')
+        ->and($dopo['aggiornati_il'] ?? null)->toBe('2026-12-10T09:00:07.000000Z')
+        ->and($dopo['sessione_il'] ?? null)->toBe('2026-12-10T09:00:07.000000Z')
         ->and(array_key_last($dopo))->toBe('risposta_il')
-        ->and($dopo['risposta_il'] ?? null)->toBe('2026-12-10T09:00:19.000000Z');
+        ->and($dopo['risposta_il'] ?? null)->toBe('2026-12-10T09:00:15.000000Z');
+});
+
+it('dopo una modifica a metà richiesta i dati riletti non portano `risposta_il` (#5078, R4 della revisione)', function () {
+    $nonLette = 3;
+    $stato = 'attivo';
+    sessioneAMano(marketing());
+    backofficeCheCambia($nonLette, $stato);
+    Cornice::dati();
+
+    richiestaNuova();
+    Carbon::setTestNow(now()->addSeconds(5));
+    Cornice::dati();
+    Cornice::dimentica();
+    $dopo = (array) Cornice::dopo();
+
+    expect(array_key_exists('risposta_il', $dopo))->toBeFalse()
+        ->and(richiesteA('/v1/app')->count())->toBe(2);
 });
 
 it('una modifica a metà richiesta toglie la cache anche per quella richiesta: Cornice::dati() dopo rilegge le tre letture (#4715 T1.4, T1.5, R2 della revisione; #5078 T1.6)', function () {
@@ -373,5 +393,7 @@ it('con io.mostra che fallisce alla pagina dopo, entro 60 s, la cornice non esce
         ->and(richiesteA('/v1/app')->count())->toBe(1);
 })->with([
     'il backoffice che non risponde' => [fn () => nonRisponde(502, null), 'non_letti'],
+    'la connessione che cade' => [fn () => nonRisponde(0, null), 'non_letti'],
+    'un 404 (ErroreApi)' => [fn () => nonRisponde(404, 'non_trovato'), 'non_letti'],
     'il 403 accettazione_richiesta' => [fn () => nonRisponde(403, 'accettazione_richiesta'), 'accettazione_richiesta'],
 ]);

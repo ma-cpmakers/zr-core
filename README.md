@@ -62,7 +62,8 @@ richiesta ha già fatto per i dati della cornice: nessuna chiamata in più al ba
 sta nella cache della cornice: il tema cambiato dal profilo in zr-home si vede alla pagina dopo di ogni modulo. Senza quella lettura, o con la lettura fallita, dà `system`. Vale dopo `Cornice::lingua()` (il middleware della lingua)
 o `Cornice::dati()` nella stessa richiesta: nella cornice in due dati, alla prima visita, `subito` non legge io.mostra, e senza
 `lingua()` prima della vista il tema è `system`. Vale nelle pagine di un workspace (in quelle di chi è solo cliente e senza
-workspace è `system`), e dopo una scrittura a /v1 della stessa richiesta, che toglie la lettura, è di nuovo `system`. Il modulo lo
+workspace è `system`). Dopo una scrittura a /v1 della stessa richiesta resta quello letto prima della scrittura (dalla `v5.93.0`,
+voce #5078; prima, con la lettura presa dalla cache, era `system`): il tema nuovo si vede alla pagina dopo. Il modulo lo
 scrive nella vista radice, così la pagina nasce col suo tema e senza un lampo chiaro:
 `<html data-theme="{{ \Zeiras\Core\Cornice::tema() }}">`. Non è `dati()['tema']`, che sono i colori del workspace.
 

@@ -187,9 +187,8 @@ final class Cornice
         if (is_int($esito)) {
             $inCache = self::dallaCache($lettura['di']);
             $letti = $inCache === null ? self::appEAziende($esito, $workspace['slug']) : [...$inCache, 'non_lette' => $esito];
-            if ($inCache !== null) {
-                request()->attributes->set(self::DALLA_CACHE, true);
-            } elseif ($letti !== null) {
+            request()->attributes->set(self::DALLA_CACHE, $inCache !== null);
+            if ($inCache === null && $letti !== null) {
                 self::nellaCache($lettura, $letti);
             }
         }
@@ -316,7 +315,7 @@ final class Cornice
         // La persona è stata letta con questi dati: il suo segno è il loro. Dati con le letture della cache di una pagina di prima
         // (dalla `v5.37.0`) hanno una parte letta prima, ma la risposta è di adesso: in fondo `risposta_il`, l'istante di questa
         // richiesta, con cui nel browser completano una cornice ridotta letta dopo di loro (dalla `v5.86.0`, voce #5038).
-        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl(), ...(request()->attributes->has(self::DALLA_CACHE) ? ['risposta_il' => $prima] : [])];
+        return [...$dati, 'sessione_il' => $dati['aggiornati_il'], ...self::linguaIl(), ...(request()->attributes->get(self::DALLA_CACHE) === true ? ['risposta_il' => $prima] : [])];
     }
 
     /**
@@ -790,12 +789,14 @@ final class Cornice
      * Toglie la cache dei dati della cornice (dalla `v5.37.0`, voce #4715): la pagina dopo rilegge il backoffice, e in questa
      * richiesta la cache non vale più. La chiama zr-core a ogni modifica mandata al backoffice (una richiesta che non è GET o HEAD)
      * e a ogni 401 o 403 che il backoffice dà (ZrCoreServiceProvider); un frontend la chiama dopo una modifica che la cornice
-     * mostra e che non passa da /v1. Una `dati()` dopo, nella stessa richiesta, rilegge le tre letture. Senza una sessione segna
-     * solo la richiesta.
+     * mostra e che non passa da /v1. Una `dati()` dopo, nella stessa richiesta, rilegge le tre letture; io.mostra no, se la
+     * richiesta l'ha già letto (`lingua()` prima della modifica): lingua, tema e non lette nuovi si vedono alla pagina dopo, come
+     * prima della cache. Senza una sessione segna solo la richiesta.
      */
     public static function dimentica(): void
     {
         request()->attributes->set(self::CACHE, true);
+        request()->attributes->remove(self::DALLA_CACHE);
 
         if (request()->hasSession()) {
             request()->session()->forget(self::CACHE);
@@ -827,9 +828,8 @@ final class Cornice
     }
 
     /**
-     * Mette nella cache le tre letture riuscite di `dati()` dopo io.mostra, se la lettura di io.mostra porta `orologio` (l'inizio
-     * della lettura) e se in questa richiesta la cache vale ancora: dopo una `dimentica()` no. Da lì
-     * conta il minuto della cache.
+     * Mette nella cache le tre letture riuscite di `dati()` dopo io.mostra, se in questa richiesta la cache vale ancora: dopo una
+     * `dimentica()` no. Il minuto della cache conta da `orologio`, l'inizio della lettura di io.mostra.
      *
      * @param  array{di: array{mixed, array<string, mixed>}, segno: string, esito: int<0, max>|BackofficeNonRisponde|ErroreApi, nei_dati: bool, foto: string|null, tema: string, orologio?: string}  $lettura
      * @param  array<string, mixed>  $letti
@@ -1135,8 +1135,8 @@ final class Cornice
     /**
      * Il tema scelto dalla persona della sessione (dalla `v5.52.0`, voce #4820), già nella forma dell'attributo `data-theme` di
      * `<html>`: `light` per «chiaro», `dark` per «scuro», `system` per «sistema» e per ogni altra cosa. Lo prende da `utente.tema`
-     * della lettura di io.mostra che la richiesta ha già fatto per `dati()`, `dopo()` o `lingua()` (anche dalla cache della
-     * cornice o dalla lettura tenuta per la richiesta rimandata), e non chiama mai il backoffice: senza una lettura della persona
+     * della lettura di io.mostra che la richiesta ha già fatto per `dati()`, `dopo()` o `lingua()` (anche dalla lettura tenuta per
+     * la richiesta rimandata; dalla `v5.93.0`, voce #5078, mai dalla cache della cornice), e non chiama mai il backoffice: senza una lettura della persona
      * e del workspace della sessione, o con la lettura fallita, dà `system`. Un modulo lo chiama nella vista, dopo i dati.
      */
     public static function tema(): string
