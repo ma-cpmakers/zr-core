@@ -862,7 +862,8 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // Il lotto 0593 (voce #5083) ne aggiunge 48 (33.096 → 33.144): la regola del percorso su una riga sotto i 720 px vale anche per
         // quello della lavagna (.zr-board-crumbs, richiesta 474). La misura + 20.
         // Il lotto 0594 (voce #5085) ne aggiunge 297 (33.144 → 33.441): il percorso «‹ genitore» sotto i 720 px, coi suoi 44 px
-        // allineati al titolo. La misura + 20, entro i 300 B.
+        // allineati al titolo, e tre regole di RadioGroup.css e StepList.css (is-horizontal, is-card .zr-radio-list, is-app .zr-step-n)
+        // che la divisione riporta in zeiras.css: i due CSS a parte scendono altrettanto. La misura + 20, entro i 300 B.
         expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_442);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });

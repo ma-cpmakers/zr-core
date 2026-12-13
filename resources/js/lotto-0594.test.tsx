@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KanbanBoard } from './zeiras/componenti';
+import { AppShell, KanbanBoard } from './zeiras/componenti';
 
 // v5.98.0 (voce #5085; lotto 0594 del design system, ds-1797174388-981c; richiesta 476). Il banco del lotto (384 prove con
 // React 18 e 19, le geometrie a 390 e 720 px di Board, CRM e Project) sta in ~/.local/share/zr-core/revisioni/banco-0594:
@@ -44,5 +44,17 @@ describe('lotto 0594: sotto i 720 px il percorso della lavagna è «‹ genitore
         expect(nav?.querySelector('.zr-crumb-back')).toBeNull();
         expect(nav?.classList.contains('has-back')).toBe(false);
         expect(nav?.querySelectorAll('a .zr-crumb-text')).toHaveLength(2);
+    });
+
+    it('T1.1 (476) AppShell: «‹ genitore» col testo dato in labels quando il genitore ha href; senza href né onCrumb non c\'è', () => {
+        const crumbBack = 'Volver a {parent}. Ruta: {path}';
+        act(() => radice.render(<AppShell crumbs={[{ label: 'Marketing', href: '/w/marketing' }, { label: 'Lancio' }]} labels={{ crumbBack }} />));
+        const indietro = contenitore.querySelector('nav.zr-shell-crumbs a.zr-crumb-back');
+        // deve fallire se: il genitore con href non diventa «‹ genitore», o il nome non viene dal testo della lingua
+        expect(indietro?.getAttribute('href')).toBe('/w/marketing');
+        expect(indietro?.getAttribute('aria-label')).toMatch(/^Volver a Marketing\. Ruta: .*Marketing.*Lancio/);
+        act(() => radice.render(<AppShell crumbs={[{ label: 'Marketing' }, { label: 'Lancio' }]} labels={{ crumbBack }} />));
+        // deve fallire se: un genitore che non porta da nessuna parte diventa un link
+        expect(contenitore.querySelector('nav.zr-shell-crumbs .zr-crumb-back')).toBeNull();
     });
 });
