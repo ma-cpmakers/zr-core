@@ -32,6 +32,10 @@ describe('lotto 0592: la lavagna della Board', () => {
         act(() => radice.render(<KanbanBoard lists={[{ id: 'a', title: 'Da fare', cards: [] }]} />));
         expect(contenitore.textContent).not.toContain('Lancio corso Leadership');
         expect(contenitore.textContent).not.toContain('Corsi 2026');
+        expect(contenitore.textContent).not.toContain('Luciano Castro');
+        act(() => radice.render(<KanbanBoard header={false} commands={<button type="button">Filtra</button>} lists={[{ id: 'a', title: 'Da fare', cards: [] }]} />));
+        // deve fallire se: con header={false} resta la barra dei comandi
+        expect(contenitore.querySelector('.zr-board-cmdbar')).toBeNull();
     });
 
     it('T1.4 KanbanColumn readOnly: niente «⋯», niente «Aggiungi scheda»', () => {
@@ -39,15 +43,28 @@ describe('lotto 0592: la lavagna della Board', () => {
         // deve fallire se: con readOnly un comando resta raggiungibile col Tab
         expect(contenitore.querySelectorAll('button')).toHaveLength(0);
         expect(contenitore.querySelector('.zr-col-add')).toBeNull();
+        act(() => radice.render(<KanbanColumn title="Fatto" count={0} readOnly onAdd={() => {}} />));
+        expect(contenitore.querySelectorAll('button, [tabindex="0"], [role="button"]')).toHaveLength(0);
     });
 
-    it('T1.6 la scadenza con dueStatus non si dice col solo colore: testo e icona', () => {
-        act(() => radice.render(<KanbanCard title="Bozza" due="oggi" dueStatus="today" />));
-        const scadenza = contenitore.querySelector('.zr-due')!;
-        // deve fallire se: due stati diversi si distinguono solo per il colore
-        expect(scadenza.classList.contains('is-today')).toBe(true);
-        expect(scadenza.textContent).toContain('oggi');
-        expect(scadenza.querySelector('svg')).not.toBeNull();
+    it('T1.4 KanbanBoard readOnly: niente maniglie, «Aggiungi», né schede da trascinare', () => {
+        act(() => radice.render(<KanbanBoard header={false} readOnly lists={[{ id: 'a', title: 'Da fare', cards: [{ id: 'c1', title: 'Bozza' }] }]} />));
+        // deve fallire se: in sola lettura resta un comando per cambiare la lavagna
+        expect(contenitore.textContent).not.toMatch(/Aggiungi/);
+        expect(contenitore.querySelector('.zr-col-handle, .zr-col-menu, .zr-col-add, [draggable="true"]')).toBeNull();
+    });
+
+    it('T1.6 la scadenza con dueStatus non si dice col solo colore: ogni stato ha la sua icona, e il testo', () => {
+        const stati = ['later', 'soon', 'today', 'overdue'] as const;
+        const icone = stati.map((stato) => {
+            act(() => radice.render(<KanbanCard title="Bozza" due={`scade ${stato}`} dueStatus={stato} />));
+            const scadenza = contenitore.querySelector(`.zr-due.is-${stato}`);
+            expect(scadenza?.textContent).toContain(`scade ${stato}`);
+            return scadenza?.querySelector('svg')?.innerHTML ?? '';
+        });
+        // deve fallire se: due stati diversi si distinguono solo per il colore (la stessa icona, o nessuna)
+        expect(icone.every((icona) => icona !== '')).toBe(true);
+        expect(new Set(icone).size).toBe(4);
     });
 
     it('T1.7 T1.9 il titolo al livello chiesto (h4 se non lo dice) e il contenuto del modulo nella scheda', () => {

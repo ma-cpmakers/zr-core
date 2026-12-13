@@ -855,9 +855,10 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
     it('T1.1 zeiras.css pesa con gzip -9 almeno 2.787 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
-        // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) ne riporta 193: le regole nuove della lavagna che nel CSS a parte
+        // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) aggiunge 213 B (32.883 → 33.096): le regole nuove della lavagna che nel CSS a parte
         // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
-        // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20.
+        // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20, entro i 300 B che un lotto porta senza
+        // chiedere prima a zr-pm (zr-pm-74 16/11), detto nell'annuncio.
         expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_787);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
