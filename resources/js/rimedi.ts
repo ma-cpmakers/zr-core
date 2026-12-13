@@ -251,10 +251,8 @@ function nomiDaiTesti(): void {
 }
 
 /**
- * Richiesta 363 (zr-superadmin, sì di zr-pm-a0 del 25/11), punto 1: la `description` del `Dialog` sta in un `<p>` senza id, e il
- * dialogo è nominato dal titolo ma non descritto, quindi un lettore di schermo all'apertura non la legge. Il paragrafo prende un
- * id suo e il dialogo lo cita con `aria-describedby`; senza la descrizione l'attributo non resta. Vale anche per
- * l'anteprima.
+ * Richiesta 363 (zr-superadmin, sì di zr-pm-a0 del 25/11). Il punto 1, il `Dialog` descritto dalla sua `description`, lo fa il
+ * design system dalla richiesta 473 (lotto 0593, voce 5084): qui resta il punto 2.
  *
  * Punto 2: a dialogo aperto il resto della pagina restava raggiungibile al lettore di schermo e al dito, e la trappola del Tab
  * non bastava. Fuori dal velo del dialogo in cima (l'ultimo nel documento: un dialogo dentro un altro, o una conferma sopra il
@@ -264,11 +262,11 @@ function nomiDaiTesti(): void {
  * il resto torna com'era. L'attributo lo scrive il DOM, non React, e vale anche con React 18. Si toglie con la 363.
  */
 let inerti = new Set<Element>();
-let descritti = 0;
 
 /**
- * Ciò che a dialogo aperto resta vivo anche fuori dal velo: le zone che annunciano (i `Toast`), un menu o un elenco aperto (un
- * `Menu` che il modulo scrive accanto al dialogo, richiesta 93) e il pulsante che lo ha aperto.
+ * Ciò che a dialogo aperto resta vivo anche fuori dal velo: le zone che annunciano, i `Toast` (anche quello muto, `announce={false}`,
+ * che non ha `role`: richiesta 472, voce 5084), un menu o un elenco aperto (un `Menu` che il modulo scrive accanto al dialogo,
+ * richiesta 93) e il pulsante che lo ha aperto.
  */
 const RESTANO = '[role="status"], [role="alert"], [aria-live="polite"], [aria-live="assertive"], [role="menu"], [role="listbox"], [aria-haspopup][aria-expanded="true"]';
 /**
@@ -283,20 +281,9 @@ const COMANDO = 'button:not([aria-expanded="true"]), a[href], input, select, tex
 const ZONA = '[role="status"], [role="alert"], [aria-live]';
 const TOAST = '.zr-toast, .zr-toast-region';
 
-function dialogoDescrittoEInCima(): void {
-    document.querySelectorAll<HTMLElement>('.zr-dialog[role="dialog"]').forEach((dialogo) => {
-        const descrizione = dialogo.querySelector(':scope > .zr-dialog-desc');
-
-        if (descrizione) {
-            descrizione.id ||= `zr-dialogo-desc-${++descritti}`;
-            dialogo.setAttribute('aria-describedby', descrizione.id);
-        } else {
-            dialogo.removeAttribute('aria-describedby');
-        }
-    });
-
+function dialogoInCima(): void {
     const inCima = [...document.querySelectorAll(DIALOGO_APERTO)].pop()?.parentElement;
-    const tenuti = new Set(inCima ? [inCima, ...[...document.querySelectorAll(RESTANO)].filter((avviso) => !inCima.contains(avviso) && !avviso.contains(inCima) && !avviso.matches(COMANDO) && !(avviso.matches(ZONA) && !avviso.matches(TOAST) && avviso.querySelector(COMANDO)))] : []);
+    const tenuti = new Set(inCima ? [inCima, ...[...document.querySelectorAll(RESTANO), ...document.querySelectorAll(TOAST)].filter((avviso) => !inCima.contains(avviso) && !avviso.contains(inCima) && !avviso.matches(COMANDO) && !(avviso.matches(ZONA) && !avviso.matches(TOAST) && avviso.querySelector(COMANDO)))] : []);
 
     if (inCima && !inCima.querySelector(':scope > zr-velo')) {
         inCima.append(Object.assign(document.createElement('zr-velo'), { hidden: true }));
@@ -326,7 +313,7 @@ function dialogoDescrittoEInCima(): void {
  */
 customElements.get('zr-velo') || customElements.define('zr-velo', class extends HTMLElement {
     disconnectedCallback(): void {
-        dialogoDescrittoEInCima();
+        dialogoInCima();
     }
 });
 
@@ -349,7 +336,7 @@ new MutationObserver((cambi) => {
     azioniSottoLaRicerca();
     cassetto();
     nomiDaiTesti();
-    dialogoDescrittoEInCima();
+    dialogoInCima();
     testoDellaRiga();
     tastiera?.aOgniCambio();
 }).observe(document, { childList: true, subtree: true, attributeFilter: ['aria-label'] });
@@ -359,7 +346,7 @@ new MutationObserver((cambi) => cambi.some((cambio) => cambio.target.parentEleme
 // Un dialogo già aperto quando il modulo arriva.
 if (conLaCornice()) {
     dialogoSopraIlPannello(document.body);
-    dialogoDescrittoEInCima();
+    dialogoInCima();
     nomiDaiTesti();
     testoDellaRiga();
 }

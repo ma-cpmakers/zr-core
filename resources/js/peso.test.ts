@@ -1097,7 +1097,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(gzip(campanella)).toBeLessThanOrEqual(3_108);
     });
 
-    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.269 byte, il tetto della v5.31.0, con l\'Alert inerte a dialogo aperto (2.234 dalla v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable; 2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382; voce 4515)', () => {
+    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.213 byte, il tetto della v5.99.0, col punto 1 della 363 tolto (il Dialog si descrive da sé, richiesta 473) e il Toast muto vivo a dialogo aperto (voce 5084; 2.269 dalla v5.31.0, con l\'Alert inerte a dialogo aperto; 2.234 dalla v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable; 2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382; voce 4515)', () => {
         const [rimedi = ''] = soloCornice.aRichiesta.filter((pezzo) => pezzo.includes(DEI_RIMEDI));
 
         expect(rimedi).not.toBe('');
@@ -1141,8 +1141,9 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // passava il dito è tolto; e la riga della DataTable si apre anche con Spazio, col suo testo nelle tre lingue (richiesta
         // 382, Decisione 30366): 2.214 misurati, tetto alla misura più 20. v5.31.0 (voce 4515, da zr-superadmin #4376): a dialogo
         // aperto una zona che annuncia con un comando dentro (un Alert col suo pulsante) è inerte, tranne i Toast: 2.249 misurati,
-        // tetto alla misura più 20.
-        expect(gzip(rimedi)).toBeLessThanOrEqual(2_269);
+        // tetto alla misura più 20. v5.99.0 (voce 5084): esce il punto 1 della 363, il `Dialog` si descrive da sé (richiesta 473),
+        // e resta vivo anche il Toast muto (richiesta 472): 2.193 misurati, tetto alla misura più 20.
+        expect(gzip(rimedi)).toBeLessThanOrEqual(2_213);
     });
 
     it('il pezzo dei rimedi della sola tastiera pesa, con gzip, al più 1.576 byte, la misura della v4.18.0 più 20; prima 2.000 byte: la misura della v3.10.0 più 20, con Esc nella ricerca e nel cassetto, il cassetto che trattiene il fuoco, i menu della barra che si chiudono quando il fuoco esce Home e Fine nei menu della barra le linguette del pannello delle notifiche con le frecce e l\'opzione attiva della ricerca in vista, e i rilievi della revisione (1.967 prima, 1.201 nella v3.8.0, 1.321 con la sola riga 6, 1.438 nella v3.8.1; 2.000 dalla v3.14.1 con Ctrl+K fermo sotto un dialogo o un pannello a tutta pagina)', () => {
