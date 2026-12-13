@@ -5,7 +5,8 @@ import { StatCard } from './zeiras/componenti';
 
 // v5.81.0 (richiesta 454, voce 4971; lotto 0585 del design system, tag ds-1796751448-b0c0; gli indicatori di Project,
 // zr-project-2d): fino a 720 px di finestra la StatCard mette il numero in alto a sinistra e l'etichetta sotto, uguale
-// in ogni tessera; sopra resta su una riga. L'ordine di lettura resta etichetta, poi numero. Le misure vere (390, 720,
+// in ogni tessera; sopra restava su una riga fino alla v5.93.0 (dalla v5.94.0, richiesta 458, è in colonna a ogni
+// larghezza). L'ordine di lettura resta etichetta, poi numero. Le misure vere (390, 720,
 // 1280, 320 col testo al 200%, React 19 e 18) stanno nel banco del lotto: qui la regola e l'ordine.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

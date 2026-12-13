@@ -9,7 +9,8 @@ import { StatCard } from './zeiras/componenti';
 // zr-project, sì di zr-pm-ac 13/12): la StatCard ha il numero in alto a sinistra e l'etichetta sotto a ogni larghezza,
 // non più solo fino a 720 px (richiesta 454), nel riquadro basso del mockup (8 px sopra e sotto, 12 ai lati, 4 fra le
 // righe). Le misure vere (390, 720, 900, 1280, 320 col testo al 200%, due tessere con un'etichetta su due righe) stanno
-// nel banco del lotto e in uat-cornice: qui le regole e l'ordine di lettura.
+// nel banco del lotto, con gli esiti e gli scatti sulla voce #5030 (uat-cornice non ha StatCard): qui le regole e
+// l'ordine di lettura.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -44,6 +45,9 @@ describe('lotto 0591: la StatCard col numero sopra a ogni larghezza (richiesta 4
             expect(c).not.toMatch(/margin-left: auto;[^}\n]*\} \/\* numero e andamento/);
             // deve fallire se: la colonna vale ancora solo fino a 720 px
             expect(c).not.toMatch(/@media \(max-width: 720px\) \{ \.zr-stat \{/);
+            // deve fallire se: l'etichetta, il sottotitolo o la variazione tornano a crescere (flex: 1 1 …) e in una carta
+            // allungata dalla griglia scendono lontano dal numero
+            expect(c).not.toMatch(/\.zr-stat-(top|foot|sub) \{[^}]*flex: 1 1/);
         },
     );
 
