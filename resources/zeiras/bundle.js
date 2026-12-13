@@ -312,9 +312,11 @@
     notificationsEmpty: 'Nessuna notifica', notificationsEmptyText: 'Ti avviseremo qui quando qualcuno ti menziona o ti assegna qualcosa.',
     notificationsError: 'Non riusciamo a caricare le notifiche.', retry: 'Riprova', loading: 'Caricamento',
     account: 'Il tuo account', profile: 'Profilo', accountSettings: 'Impostazioni', plan: 'Piano', company: 'Azienda', logout: 'Esci',
-    crumbs: 'Percorso', mainContent: 'Contenuto', skipToContent: 'Salta al contenuto', sideNav: 'Moduli e pagine'
+    crumbs: 'Percorso', crumbBack: 'Torna a {parent}. Percorso: {path}', mainContent: 'Contenuto', skipToContent: 'Salta al contenuto', sideNav: 'Moduli e pagine'
   };
   /* la frase delle fonti a zero risultati nella lingua dell'app, se labels.searchSources non la dà (richiesta 295) */
+  /* il nome del link «‹ genitore» del percorso sotto i 720 px nella lingua dell'app, se labels.crumbBack non lo dà (richiesta 476) */
+  var CRUMB_BACK_TEXTS = { it: APPSHELL_LABELS.crumbBack, en: 'Back to {parent}. Breadcrumb: {path}', es: 'Volver a {parent}. Ruta: {path}' };
   var SEARCH_SOURCES_TEXTS = { it: APPSHELL_LABELS.searchSources, en: 'You can search {sources}.', es: 'Aquí puedes buscar {sources}.' };
   function listOf(items, lang) { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch (e) { return items.join(', '); } }
   var TOP_NARROW = '(max-width: 720px)'; /* la stessa misura di bundle.css: sotto, la barra in alto ha il menu e la ricerca chiusa a icona */
@@ -666,12 +668,16 @@
     ];
 
     /* ---- Percorso ---- */
-    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: 'zr-crumbs zr-shell-crumbs', 'aria-label': L.crumbs },
+    var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
+    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; dai 720 px il percorso intero (richiesta 476) */
+    var crumbUp = p.crumbs && p.crumbs.length > 1 && (p.crumbs[p.crumbs.length - 2].href || p.onCrumb) ? p.crumbs.length - 2 : -1; /* un genitore senza href né onCrumb non porta da nessuna parte: resta il percorso su una riga (richiesta 449) */
+    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbUp >= 0 && 'has-back'), 'aria-label': L.crumbs },
+      crumbUp >= 0 ? crumbBack(p.crumbs.map(function (c) { return c.label; }), p.crumbs[crumbUp].label, (p.labels && p.labels.crumbBack) || CRUMB_BACK_TEXTS[lang] || CRUMB_BACK_TEXTS.it, p.crumbs[crumbUp].href || '#', crumbGo(p.crumbs[crumbUp], crumbUp)) : null,
       p.crumbs.map(function (c, i) {
         var last = i === p.crumbs.length - 1;
         return [i ? h(Icon, { key: 'i' + i, name: 'chevron', size: 14 }) : null,
           last ? h('span', { key: 'c' + i, 'aria-current': 'page', title: typeof c.label === 'string' ? c.label : undefined }, c.label)
-            : h('a', { key: 'c' + i, href: c.href || '#', title: typeof c.label === 'string' ? c.label : undefined /* il nome intero al passaggio del mouse quando sotto i 720 px la voce si accorcia (richiesta 449) */, onClick: function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */ }, h('span', { className: 'zr-crumb-text' }, c.label))];
+            : h('a', { key: 'c' + i, href: c.href || '#', title: typeof c.label === 'string' ? c.label : undefined /* il nome intero al passaggio del mouse quando sotto i 720 px la voce si accorcia (richiesta 449) */, onClick: crumbGo(c, i) }, h('span', { className: 'zr-crumb-text' }, c.label))];
       })) : null;
 
     var settingsItem = { id: 'settings', label: L.settings, icon: 'settings', href: p.settingsHref };
@@ -809,11 +815,17 @@
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
     cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
-  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', crumbBack: 'Torna a {parent}. Percorso: {path}', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
-    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+    en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
+    es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
+  /* il link «‹ genitore» che sotto i 720 px sostituisce il percorso: il nome intero, il percorso completo nel nome per il lettore di schermo, che contiene il testo visibile (richiesta 476) */
+  function crumbBack(labels, up, text, href, onClick) {
+    var s = function (x) { return typeof x === 'string' ? x : ''; }, path = labels.map(s).filter(Boolean).join(' › ');
+    return h('a', { key: 'back', className: 'zr-crumb-back', href: href, 'aria-label': s(up) ? textOf(textOf(text, '{parent}', up), '{path}', path) : undefined, onClick: onClick },
+      h(Icon, { name: 'chevronLeft', size: 14 }), h('span', { className: 'zr-crumb-text' }, up));
+  }
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse quando il percorso si accorcia (richiesta 474) */
   function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
   function headingTag(n, d) { return n >= 2 && n <= 6 ? 'h' + n : 'h' + d; } /* il livello del titolo dalla pagina; l'aspetto sta sulla classe (richieste 348 e 470) */
@@ -1434,10 +1446,12 @@
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head' },
         /* sotto i 720 px il percorso sta su una riga come quello della cornice (richiesta 474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel title e al lettore di schermo */
-        p.crumbs === false ? null : h('nav', { className: 'zr-crumbs zr-board-crumbs', 'aria-label': HL.crumbs },
-          h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
+        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', p.title && p.onCrumb && 'has-back'), 'aria-label': HL.crumbs },
+          /* sotto i 720 px «‹ genitore» come nella cornice (richiesta 476) */
+          p.title && p.onCrumb ? crumbBack([p.product || HL.board, p.folder, p.title], p.folder || p.product || HL.board, HL.crumbBack || KANBAN_HEAD_LABELS.crumbBack, '#', function (e) { e.preventDefault(); p.onCrumb(p.folder ? 'folder' : 'product', e); }) : null, /* senza onCrumb il link non porterebbe da nessuna parte: resta il percorso su una riga (richiesta 474) */
+          h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('product', e); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
           p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
-          p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,
+          p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('folder', e); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,
           p.title ? h(Icon, { name: 'chevron', size: 14 }) : null,
           p.title ? h('span', { 'aria-current': 'page', title: crumbTitle(p.title) }, p.title) : null),
         h('div', { className: 'zr-board-titlebar' },

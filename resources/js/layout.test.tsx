@@ -657,7 +657,7 @@ describe('useCornice', () => {
 
         const contaDopo = { montaggi: 0 };
         await visita(dati, <PaginaColPercorso key="2" conta={contaDopo} />, { crumbs: percorso });
-        expect(tutti('.zr-crumbbar .zr-shell-crumbs > a, .zr-crumbbar .zr-shell-crumbs > [aria-current=page]').map((voce) => voce.textContent)).toStrictEqual(['Marketing', 'Q4 launch']);
+        expect(tutti('.zr-crumbbar .zr-shell-crumbs > a:not(.zr-crumb-back), .zr-crumbbar .zr-shell-crumbs > [aria-current=page]').map((voce) => voce.textContent)).toStrictEqual(['Marketing', 'Q4 launch']);
         expect(uno('#uat-pagina-col-percorso')?.parentElement).toBe(uno('.zr-shell > main.zr-main > div.zr-main-body'));
         expect(contaDopo.montaggi).toBe(1);
     });

@@ -38,6 +38,7 @@
     "company": "Azienda",
     "logout": "Esci",
     "crumbs": "Percorso",
+    "crumbBack": "Torna a {parent}. Percorso: {path}",
     "products": "Moduli",
     "dashboard": "Dashboard",
     "home": "Home",
