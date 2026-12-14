@@ -2161,7 +2161,7 @@ describe('le lingue a richiesta (sprint 106 · T1)', () => {
     });
 });
 
-// Voce 4333: di `com.zeiras.workspace.membro.eliminato` il backoffice dà `persona` = {id, nome} (zr-backoffice #4332), e la parte
+// Voce 4333: di `com.zeiras.workspace.membro.eliminato` il backoffice dà `persona` = {id, nome} (zr-backoffice 4332), e la parte
 // server della cornice ne passa il nome in `persona_nome`. Nel titolo, in forma neutra: il nome non dice il genere.
 describe('il nome di chi è uscito dal workspace (voce 4333)', () => {
     const isolato = (nome: string) => `\u{2068}${nome}\u{2069}`;
