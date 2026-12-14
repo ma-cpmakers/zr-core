@@ -27,7 +27,7 @@ import '../../css/zeiras/Calendar.css';
     var inMonth = function () { return sel && sel.slice(0, 7) === p.month ? sel : p.month + '-01'; };
     var cs = useState(mctrl ? inMonth() : sel || (p.defaultMonth ? p.defaultMonth + '-01' : today)), cursor = cs[0];
     if (mctrl && cursor.slice(0, 7) !== p.month) cursor = inMonth();
-    var moveFocus = useRef(false), rootRef = useRef(null);
+    var moveFocus = useRef(null), rootRef = useRef(null);
     useEffect(function () { if (ctrl && p.value) cs[1](p.value); }, [p.value]);
     var wk = p.weekStartsOn != null ? p.weekStartsOn : 1;
     var dow = function (t) { return (new Date(t).getUTCDay() - wk + 7) % 7; };
@@ -44,8 +44,9 @@ import '../../css/zeiras/Calendar.css';
     var month = cursor.slice(0, 7);
     useEffect(function () { if (p.onRangeChange) p.onRangeChange({ from: fromIso, to: toIso }); }, [fromIso, toIso]);
     useEffect(function () {
-      if (!moveFocus.current || !rootRef.current) return;
-      moveFocus.current = false;
+      /* il giorno che deve prendere il fuoco: col mese controllato arriva al render in cui il mese nuovo c'è (richiesta 488) */
+      if (!moveFocus.current || moveFocus.current !== cursor || !rootRef.current) return;
+      moveFocus.current = null;
       var b = rootRef.current.querySelector('[data-iso="' + cursor + '"]'); if (b) b.focus();
     }, [cursor]);
     var fmt = function (o) { return new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)); };
@@ -56,8 +57,8 @@ import '../../css/zeiras/Calendar.css';
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
     function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
     function setCursor(iso) { cs[1](iso); if (variant !== 'week' && p.onMonthChange && iso.slice(0, 7) !== month) p.onMonthChange(iso.slice(0, 7)); }
-    function choose(iso) { if (off(iso)) return; moveFocus.current = iso !== cursor; setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
-    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = !!focus; setCursor(iso); }
+    function choose(iso) { if (off(iso)) return; moveFocus.current = iso !== cursor ? iso : null; setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
+    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = focus ? iso : null; setCursor(iso); }
     /* un mese (o una settimana) tutto prima di min o tutto dopo max: le frecce e la tastiera non ci vanno (richiesta 487) */
     function outside(iso) {
       if (variant === 'week') { var w = tOfIso(iso) - dow(tOfIso(iso)) * DAY_MS; return !!((p.min && isoOfT(w + 6 * DAY_MS) < p.min) || (p.max && isoOfT(w) > p.max)); }
@@ -76,7 +77,14 @@ import '../../css/zeiras/Calendar.css';
       else if (k === 'End') t = isoOfT(ct + (6 - dow(ct)) * DAY_MS);
       else if (k === 'PageUp') t = variant === 'week' ? isoOfT(ct - 7 * DAY_MS) : addMonths(cursor, e.shiftKey ? -12 : -1);
       else if (k === 'PageDown') t = variant === 'week' ? isoOfT(ct + 7 * DAY_MS) : addMonths(cursor, e.shiftKey ? 12 : 1);
-      if (t) { e.preventDefault(); if (!outside(t)) go(t, true); }
+      if (t) {
+        e.preventDefault();
+        if (!outside(t)) {
+          /* Pagina su e giù verso un mese in parte fuori: il giorno sceglibile più vicino (richiesta 488) */
+          if (k === 'PageUp' || k === 'PageDown') { if (p.min && t < p.min) t = p.min; if (p.max && t > p.max) t = p.max; }
+          go(t, true);
+        }
+      }
     }
     function dayButton(iso, t, extra) {
       var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0;
