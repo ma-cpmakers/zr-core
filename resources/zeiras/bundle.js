@@ -2538,9 +2538,12 @@
     var mctrl = variant !== 'week' && p.month != null; /* il mese in vista dato da chi usa il calendario, con onMonthChange (richiesta 487) */
     var inMonth = function () { return sel && sel.slice(0, 7) === p.month ? sel : p.month + '-01'; };
     var cs = useState(mctrl ? inMonth() : sel || (p.defaultMonth ? p.defaultMonth + '-01' : today)), cursor = cs[0];
-    if (mctrl && cursor.slice(0, 7) !== p.month) cursor = inMonth();
+    var shown = useRef(null); /* in attesa del mese chiesto il cursore resta il giorno mostrato, non l'1 (richiesta 488) */
+    if (mctrl && cursor.slice(0, 7) !== p.month) cursor = shown.current && shown.current.slice(0, 7) === p.month ? shown.current : inMonth();
+    shown.current = cursor;
     var moveFocus = useRef(null), rootRef = useRef(null);
     useEffect(function () { if (ctrl && p.value) cs[1](p.value); }, [p.value]);
+    useEffect(function () { if (mctrl && cs[0].slice(0, 7) !== p.month) cs[1](cursor); }, [p.month]); /* il genitore ha dato un altro mese: il cursore è il suo */
     var wk = p.weekStartsOn != null ? p.weekStartsOn : 1;
     var dow = function (t) { return (new Date(t).getUTCDay() - wk + 7) % 7; };
     var ct = tOfIso(cursor);
@@ -2556,11 +2559,14 @@
     var month = cursor.slice(0, 7);
     useEffect(function () { if (p.onRangeChange) p.onRangeChange({ from: fromIso, to: toIso }); }, [fromIso, toIso]);
     useEffect(function () {
-      /* il giorno che deve prendere il fuoco: col mese controllato arriva al render in cui il mese nuovo c'è (richiesta 488) */
-      if (!moveFocus.current || moveFocus.current !== cursor || !rootRef.current) return;
+      /* il giorno che deve prendere il fuoco: col mese controllato arriva al render in cui il mese nuovo c'è; se il genitore dà un altro mese, il giorno del cursore;
+         mai a chi ha il fuoco fuori dal calendario (richiesta 488) */
+      var m = moveFocus.current, root = rootRef.current;
+      if (!m || !root || (m.iso !== cursor && (!mctrl || m.month === p.month))) return;
       moveFocus.current = null;
-      var b = rootRef.current.querySelector('[data-iso="' + cursor + '"]'); if (b) b.focus();
-    }, [cursor]);
+      var a = document.activeElement; if (a && a !== document.body && !root.contains(a)) return;
+      var b = root.querySelector('[data-iso="' + cursor + '"]'); if (b) b.focus();
+    }, [cursor, p.month]);
     var fmt = function (o) { return new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)); };
     var fLong = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), fWdS = fmt({ weekday: 'short' }), fWdL = fmt({ weekday: 'long' });
     var titleText = fmt({ month: 'long', year: 'numeric' }).format(ct);
@@ -2568,9 +2574,10 @@
     var marked = p.marked || [];
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
     function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
-    function setCursor(iso) { cs[1](iso); if (variant !== 'week' && p.onMonthChange && iso.slice(0, 7) !== month) p.onMonthChange(iso.slice(0, 7)); }
-    function choose(iso) { if (off(iso)) return; moveFocus.current = iso !== cursor ? iso : null; setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
-    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = focus ? iso : null; setCursor(iso); }
+    function setCursor(iso) { var m = iso.slice(0, 7); cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== month || m !== cs[0].slice(0, 7))) p.onMonthChange(m); } /* anche verso il mese mostrato, se ne era stato chiesto un altro */
+    function aim(iso) { moveFocus.current = { iso: iso, month: month }; }
+    function choose(iso) { if (off(iso)) return; moveFocus.current = null; if (iso !== cursor) aim(iso); setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
+    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = null; if (focus) aim(iso); setCursor(iso); }
     /* un mese (o una settimana) tutto prima di min o tutto dopo max: le frecce e la tastiera non ci vanno (richiesta 487) */
     function outside(iso) {
       if (variant === 'week') { var w = tOfIso(iso) - dow(tOfIso(iso)) * DAY_MS; return !!((p.min && isoOfT(w + 6 * DAY_MS) < p.min) || (p.max && isoOfT(w) > p.max)); }

@@ -32,17 +32,24 @@ const metti = (iso: string) => act(() => giorno(iso)?.focus());
 
 // Il mese controllato e rimandato: onMonthChange lo scrive dopo, fuori dall'evento (come una risposta del server).
 let rimanda: () => Promise<void> = async () => {};
-function Rimandato(p: { iniziale: string; min?: string; max?: string }) {
+function Rimandato(p: { iniziale: string; min?: string; max?: string; variant?: 'month'; dirotta?: string }) {
     const [mese, setMese] = useState(p.iniziale);
     const [mesi, setMesi] = useState<string[]>([]);
     rimanda = async () => {
         await act(async () => {
             await Promise.resolve();
-            if (mesi.length) setMese(mesi[mesi.length - 1]!);
+            if (mesi.length) setMese(p.dirotta ?? mesi[mesi.length - 1]!);
         });
     };
     return (
-        <Calendar month={mese} onMonthChange={(m) => setMesi((x) => [...x, m])} min={p.min} max={p.max} today="2026-12-14" />
+        <Calendar
+            month={mese}
+            onMonthChange={(m) => setMesi((x) => [...x, m])}
+            min={p.min}
+            max={p.max}
+            variant={p.variant}
+            today="2026-12-14"
+        />
     );
 }
 
@@ -121,5 +128,60 @@ describe('lotto 0602 · voce 5107 (488): Pagina su e Pagina giù nel Calendar', 
         expect(fuoco()).toBe('2026-03-18');
         tasto('PageUp');
         expect(fuoco()).toBe('2026-03-11');
+    });
+
+    it('R1 in attesa del mese le frecce ripartono dal giorno col fuoco, non dall’1', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        tasto('ArrowRight');
+        // deve fallire se: il cursore in attesa è l'1 del mese e la freccia porta al 2
+        expect(fuoco()).toBe('2026-03-16');
+        await rimanda();
+        expect(fuoco()).toBe('2026-03-16');
+    });
+
+    it('R2 il mese che arriva dopo non toglie il fuoco a chi lo ha fuori dal calendario', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" />));
+        const fuori = contenitore.appendChild(document.createElement('button'));
+        metti('2026-03-15');
+        tasto('PageDown');
+        act(() => fuori.focus());
+        await rimanda();
+        // deve fallire se: il giorno di aprile strappa il fuoco al pulsante fuori
+        expect(document.activeElement).toBe(fuori);
+        expect(giorno('2026-04-15')?.tabIndex).toBe(0);
+    });
+
+    it('R3 il genitore rimanda un altro mese: il fuoco va al giorno del mese nuovo, non su BODY', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" dirotta="2026-05" />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        await rimanda();
+        expect(fuoco()).toBe('2026-05-01');
+        tasto('ArrowRight');
+        expect(fuoco()).toBe('2026-05-02');
+    });
+
+    it('R4 un clic su un giorno durante l’attesa tiene il mese del clic', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        act(() => giorno('2026-03-20')?.click());
+        await rimanda();
+        // deve fallire se: la vista salta ad aprile, il mese lasciato
+        expect(giorno('2026-03-20')?.closest('td')?.className).not.toContain('is-outside');
+        expect(fuoco()).toBe('2026-03-20');
+    });
+
+    it('variant month: PageDown e PageUp col mese controllato e rimandato', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" variant="month" />));
+        metti('2026-03-31');
+        tasto('PageDown');
+        await rimanda();
+        expect(fuoco()).toBe('2026-04-30');
+        tasto('PageUp');
+        await rimanda();
+        expect(fuoco()).toBe('2026-03-30');
     });
 });
