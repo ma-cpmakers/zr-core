@@ -2849,6 +2849,27 @@ async function carteColDito() {
         await page.context().close();
         return;
     }
+    // TC.12 (dalla v5.102.0, voce #5092, richiesta 482, lotto 0597): a 390 px la testata della DealPipeline ha 16 px per lato anche
+    // fuori dalla cornice a filo. Come nella Lavagna del CRM, che sotto i 1280 px toglie il margine all'area: col margine dell'area a 0
+    // il titolo sta a 16 px dal bordo, allineato alla briciola (16 px). Il margine si rimette com'era subito dopo la misura.
+    const testata = await page.evaluate(() => {
+        const aree = [...document.querySelectorAll('.zr-main, .zr-main-body')];
+        const prima = aree.map((e) => e.style.cssText);
+        aree.forEach((e) => { e.style.paddingLeft = '0'; e.style.paddingRight = '0'; });
+        const head = document.querySelector('.zr-board-head-plain');
+        const h1 = head?.querySelector('h1');
+        const briciola = document.querySelector('.zr-shell-crumbs');
+        const misura = head && h1 ? {
+            larga: innerWidth, sinistra: getComputedStyle(head).paddingLeft, destra: getComputedStyle(head).paddingRight,
+            titolo: Math.round(h1.getBoundingClientRect().left - (document.querySelector('.zr-main-body') ?? aree[0] ?? document.body).getBoundingClientRect().left),
+            briciola: briciola ? Math.round(briciola.getBoundingClientRect().left) : null,
+        } : null;
+        aree.forEach((e, i) => { e.style.cssText = prima[i]; });
+        return misura;
+    });
+    scrivi(testata && testata.larga <= 720 && testata.sinistra === '16px' && testata.destra === '16px' && testata.titolo === 16 ? '✅' : '❌', 'TC.12',
+        `a ${testata?.larga ?? '?'} px, con l'area senza margine come nel CRM, la testata della DealPipeline ha 16 px per lato e il titolo sta a 16 px dal bordo dell'area, come la briciola`,
+        testata ? `testata ${testata.sinistra} · ${testata.destra}, titolo a ${testata.titolo} px, briciola della cornice a ${testata.briciola ?? '—'} px` : 'nessuna testata con un h1');
     // La lavagna in cima allo schermo: il dito tocca ciò che si vede.
     await page.evaluate(() => document.querySelector('.zr-lanes')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await pausa(800);
