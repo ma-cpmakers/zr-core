@@ -162,7 +162,7 @@ it('rimedi.css porta i quattro rimedi della v5.31.0, il README li dice, e uat-co
     expect($regole)
         ->toContain('@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }')
         ->toContain('@media (max-width: 720px) { .zr-detail-head { flex-wrap: wrap; } .zr-detail-head > .zr-detail-ctx { flex: 1 1 12em; }')
-        ->toContain('@media (pointer: coarse) { .zr-table thead th { height: 46px; } }')
+        ->toContain('@media (pointer: coarse) { .zr-table > thead > :where(tr) > th { height: 46px; } }')
         ->toContain('@media (pointer: coarse) { div.zr-pop-head { gap: var(--space-3) var(--space-2); } }')
         ->and(File::get("$radice/README.md"))
         ->toContain('**Dalla `v5.31.0` quattro rimedi nuovi** (#4385')

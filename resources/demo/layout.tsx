@@ -261,10 +261,11 @@ function BoardDelDesignSystem() {
  * Con `?tocco=1` (dalla `v5.31.0`, voce 4385), i comandi del design system che al tocco si prendono su 44 px o stanno a 12 px fra
  * loro, per le righe AT della UAT (`--al-tocco`): una `DataTable` con le caselle e l'ordinamento (richieste 272 e 304), uno `Switch`
  * (242), una `SectionCard` e una `ActivityTimeline` con le azioni che vanno a capo (273), e un `DetailPanel` in pagina col contesto
- * lungo e due azioni accanto alla ✕ (302 e 305). «UAT scelte» dice l'ultimo `onSelect`.
+ * lungo e due azioni accanto alla ✕ (302 e 305). «UAT scelte» dice l'ultimo `onSelect`, «UAT aperta» l'ultima riga aperta (`onRowClick`, voce #5091).
  */
 function ComandiAlTocco() {
     const [scelte, setScelte] = useState('');
+    const [aperta, setAperta] = useState('');
     const righe = ['Anna', 'Bruno', 'Carla', 'Dario'].map((nome, riga) => ({ id: riga + 1, nome: `UAT ${nome}`, stato: riga % 2 ? 'UAT attivo' : 'UAT in pausa' }));
     const azioni = ['Esporta', 'Duplica', 'Archivia', 'Condividi', 'Rinomina', 'Sposta'].map((nome) => <Zeiras.Button key={nome} size="sm" variant="secondary">{`UAT ${nome}`}</Zeiras.Button>);
 
@@ -276,8 +277,10 @@ function ComandiAlTocco() {
                 selectable
                 rowName={(riga) => riga.nome}
                 onSelect={(ids) => setScelte(ids.join(' '))}
+                onRowClick={(riga) => setAperta(riga.nome)}
             />
             <p>UAT scelte: <output data-uat="scelte">{scelte}</output></p>
+            <p>UAT aperta: <output data-uat="aperta">{aperta}</output></p>
             <Zeiras.Switch label="UAT avvisi" data-uat="interruttore" />
             <Zeiras.SectionCard title="UAT Azioni" actions={<>{azioni}</>}><p>UAT corpo</p></Zeiras.SectionCard>
             <Zeiras.ActivityTimeline items={[{ id: 1, type: 'note', title: 'UAT Nota', time: 'UAT oggi', actions: ['Modifica', 'Duplica', 'Archivia', 'Condividi', 'Elimina'].map((label) => ({ label: `UAT ${label}` })) }]} />
