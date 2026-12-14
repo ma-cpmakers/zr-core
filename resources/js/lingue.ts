@@ -123,6 +123,10 @@ export type FrasiDelleNotifiche = {
     [conLaData: `notificationTitleWhen.${string}`]: string | undefined;
     /** La stessa frase senza il nome della cosa, col solo `{who}`: per quando il nome non c'è, o per un tipo di cui il backoffice non dà il nome. La ha ogni tipo che ha il titolo, fuori dai tre di Bookings, che non dicono mai chi (dalla `v3.6.0`). */
     [conChi: `notificationTitleWho.${string}`]: string | undefined;
+    /** Dalla voce 4333, per una notifica che parla di una persona (chi è uscito dal workspace): la frase col suo nome al posto di `{what}`, senza chi ha fatto. */
+    [conLaPersona: `notificationTitlePerson.${string}`]: string | undefined;
+    /** La stessa, con chi ha fatto al posto di `{who}` e il nome della persona al posto di `{what}` (voce 4333). */
+    [conChiELaPersona: `notificationTitlePersonWho.${string}`]: string | undefined;
     /**
      * Il titolo di una notifica di quel tipo con l'esito della cosa (dalla `v4.16.0`): `notificationTitleOutcome.<tipo>.<esito>`
      * (`notificationTitleOutcome.board.gate.deciso.respinto`). La ha chi ha anche il titolo del tipo, e solo un tipo senza le frasi

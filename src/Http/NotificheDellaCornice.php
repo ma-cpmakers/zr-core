@@ -463,7 +463,7 @@ final class NotificheDellaCornice
      * delle rotte delle notifiche è la sola a usare il registro dei moduli. Di `dati` qui si legge solo `esito` (dalla `v4.16.0`,
      * `esitoDi()`), che passa come le altre chiavi facoltative: null quando manca o non ha la forma. La lettura di una notifica risponde senza.
      *
-     * @return array{id: string, creata_il: string, letta: bool, app: string|null, tipo: string, autore_nome: string|null, risorsa_nome: string|null, per_me: bool|null, azioni: int, board_nome: string|null, quando: array{il: string, fuso: string}|null, esito: string|null}
+     * @return array{id: string, creata_il: string, letta: bool, app: string|null, tipo: string, autore_nome: string|null, risorsa_nome: string|null, per_me: bool|null, azioni: int, board_nome: string|null, quando: array{il: string, fuso: string}|null, esito: string|null, persona_nome: string|null}
      */
     private static function perLaCornice(mixed $notifica, string $metodo): array
     {
@@ -476,7 +476,8 @@ final class NotificheDellaCornice
             || ! (($notifica['per_me'] ?? null) === null || is_bool($notifica['per_me']))
             || ! (($notifica['ultima_azione_il'] ?? null) === null || is_string($notifica['ultima_azione_il']))
             || ! (! array_key_exists('azioni', $notifica) || (is_int($notifica['azioni']) && $notifica['azioni'] >= 1))
-            || ! (($notifica['board'] ?? null) === null || (is_array($notifica['board']) && is_string($notifica['board']['nome'] ?? null)))) {
+            || ! (($notifica['board'] ?? null) === null || (is_array($notifica['board']) && is_string($notifica['board']['nome'] ?? null)))
+            || ! (($notifica['persona'] ?? null) === null || (is_array($notifica['persona']) && (($notifica['persona']['nome'] ?? null) === null || is_string($notifica['persona']['nome']))))) {
             throw new BackofficeNonRisponde("La risposta di {$metodo} non è una notifica di /v1.");
         }
 
@@ -487,6 +488,7 @@ final class NotificheDellaCornice
             'per_me' => $notifica['per_me'] ?? null,
             'azioni' => $notifica['azioni'] ?? 1, 'board_nome' => $notifica['board']['nome'] ?? null,
             'quando' => Quando::di($notifica['quando'] ?? null), 'esito' => self::esitoDi($notifica['dati'] ?? null),
+            'persona_nome' => $notifica['persona']['nome'] ?? null,
         ];
     }
 

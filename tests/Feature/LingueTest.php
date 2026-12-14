@@ -178,7 +178,7 @@ function testiPiatti(array $testi): array
  */
 function problemiDeiDueFile(array $testi, array $frasi): array
 {
-    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome)?|Under)\../', $chiave) === 1;
+    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?)?|Under)\../', $chiave) === 1;
 
     $problemi = [];
     foreach (array_diff(array_keys($testi), array_keys($frasi)) as $codice) {
@@ -411,6 +411,20 @@ function titoliDelleNotificheDiProjectDellaV5321(): array
         'project.decisione.registrata_a_nome' => ['it' => 'Una decisione è stata registrata a tuo nome', 'en' => 'A decision was recorded on your behalf', 'es' => 'Se registró una decisión en tu nombre'],
         'project.nomina.sostituita' => ['it' => 'Una nomina del progetto è stata sostituita', 'en' => 'A project appointment was replaced', 'es' => 'Se sustituyó un nombramiento del proyecto'],
         'project.promemoria' => ['it' => 'Promemoria su una voce del piano', 'en' => 'Reminder for a plan item', 'es' => 'Recordatorio de un elemento del plan'],
+    ];
+}
+
+/**
+ * Voce 4333: le due frasi col nome della persona di cui la notifica parla (chi è uscito dal workspace), in forma neutra: il nome
+ * non dice il genere. `{what}` è il nome della persona, `{who}` chi l'ha tolta. Scritte qui, non lette dai file delle lingue.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function frasiConLaPersona(): array
+{
+    return [
+        'notificationTitlePerson.com.zeiras.workspace.membro.eliminato' => ['it' => '{what} non fa più parte del workspace', 'en' => '{what} left the workspace', 'es' => '{what} ya no está en el workspace'],
+        'notificationTitlePersonWho.com.zeiras.workspace.membro.eliminato' => ['it' => '{who} ha tolto {what} dal workspace', 'en' => '{who} removed {what} from the workspace', 'es' => '{who} ha quitado a {what} del workspace'],
     ];
 }
 
@@ -955,7 +969,7 @@ function problemiDelleFrasiConChi(array $testi): array
 {
     $problemi = [];
     foreach ($testi as $chiave => $testo) {
-        if (preg_match('/^notificationTitle(Who|WhoWhat|When|WhatWhen)\.(.+)$/', (string) $chiave, $parti) !== 1) {
+        if (preg_match('/^notificationTitle(Who|WhoWhat|When|WhatWhen|Person|PersonWho)\.(.+)$/', (string) $chiave, $parti) !== 1) {
             continue;
         }
         if (! array_key_exists('notificationTitle.'.$parti[2], $testi)) {
@@ -968,6 +982,8 @@ function problemiDelleFrasiConChi(array $testi): array
             'WhatWhen' => in_array('{when}', $trovati, true) ? ['{what}', '{when}'] : ['{date}', '{what}'],
             'When' => ['{when}'],
             'WhoWhat' => ['{what}', '{who}'],
+            'Person' => ['{what}'],
+            'PersonWho' => ['{what}', '{who}'],
             default => ['{who}'],
         };
         if ($trovati !== $attesi) {
@@ -1045,6 +1061,13 @@ function frasiSottoIlTitolo(): array
     ];
 }
 
+it('le due frasi col nome di chi è uscito dal workspace sono quelle della tabella, nelle tre lingue (voce 4333, T1.1, T1.2)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+
+    expect(array_intersect_key($testi, frasiConLaPersona()))->toBe(array_map(fn (array $frase): string => $frase[$codice], frasiConLaPersona()))
+        ->and(problemiDelleFrasiConChi($testi))->toBe([]);
+})->with(['it', 'en', 'es']);
+
 /**
  * Cosa non torna nelle tre lingue di partenza: un testo che manca, una chiave che non è della cornice, un testo vuoto, un testo
  * italiano diverso da quello atteso (`italianoAtteso()`), un prodotto che ha per id una chiave dei testi dell'`AppShell` (il suo
@@ -1066,7 +1089,7 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
         // Sprint 25 · T4: i due testi della ricerca dei workspace con le fonti, e il nome da elenco di ogni tipo di risorsa.
         // Dalla `v1.17.0` le fonti le nomina il solo invito: il segnaposto è uno, e la sua chiave resta.
         'searchPlaceholderSources', 'searchHintSources',
-        ...chiaviDeiTitoliDelleNotifiche(), ...chiaviDelleFrasiConChi(), ...array_keys(frasiSottoIlTitolo()), ...array_keys(titoliDelGatePerEsito()), ...array_keys(titoliPerEsitoDiProjectDellaV5321()), ...$prodotti, ...tipiDiRisorsa(),
+        ...chiaviDeiTitoliDelleNotifiche(), ...chiaviDelleFrasiConChi(), ...array_keys(frasiSottoIlTitolo()), ...array_keys(titoliDelGatePerEsito()), ...array_keys(titoliPerEsitoDiProjectDellaV5321()), ...array_keys(frasiConLaPersona()), ...$prodotti, ...tipiDiRisorsa(),
         ...array_map(fn (string $tipo): string => "searchSource.$tipo", tipiDiRisorsa()),
         // Sprint 74 · T2.5 (voce 2549): delle risorse di resources/registro/ricerca.json le lingue della cornice hanno il solo nome da elenco.
         ...array_map(fn (string $tipo): string => "searchSource.$tipo", tipiDellaRicerca()),
