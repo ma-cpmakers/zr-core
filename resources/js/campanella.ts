@@ -247,7 +247,7 @@ export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: un
     const giorno = dataDi(notifica.quando, lingua, { dateStyle: 'long' });
     // `quando` e `giorno` vengono dallo stesso istante e dallo stesso fuso: o ci sono tutti e due, o nessuno.
     const conCosa = cosa === undefined ? undefined : (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWhoWhat.${notifica.tipo}`], chi, cosa)) ?? (quando && fraseConINomi(frasi[`notificationTitleWhatWhen.${notifica.tipo}`], '', cosa, quando, giorno));
-    // Dalla voce #4333 il nome di una persona di cui la notifica parla (chi è uscito dal workspace), con le sue frasi.
+    // Dalla voce 4333 il nome di una persona di cui la notifica parla (chi è uscito dal workspace), con le sue frasi.
     const persona = typeof notifica.tipo === 'string' ? nomeNelTitolo(nomePulito(notifica.persona_nome)) : undefined;
     const conPersona = persona === undefined ? undefined : (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitlePersonWho.${notifica.tipo}`], chi, persona)) ?? fraseConINomi(frasi[`notificationTitlePerson.${notifica.tipo}`], '', persona);
     const titolo = conPersona ?? conCosa ?? (quando && fraseConINomi(frasi[`notificationTitleWhen.${notifica.tipo}`], '', cosa, quando, giorno)) ?? (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWho.${notifica.tipo}`], chi)) ?? titoloConLeFrasi(frasi, notifica.tipo, lingua, notifica.esito);

@@ -90,7 +90,7 @@ export function titoloDellaNotifica(tipo: unknown, lingua: string, esito?: unkno
     return titoloConLeFrasi(queste, tipo, della, inForma(esito));
 }
 
-/** Il nome della persona di cui la notifica parla (voce #4333): `persona_nome` della parte server della cornice, o `persona.nome` com'è nel backoffice. Fuori dalla firma di `rigaDellaNotifica`, che resta quella della `v5.54.0`. */
+/** Il nome della persona di cui la notifica parla (voce 4333): `persona_nome` della parte server della cornice, o `persona.nome` com'è nel backoffice. Fuori dalla firma di `rigaDellaNotifica`, che resta quella della `v5.54.0`. */
 function diChiParla(notifica: object): unknown {
     const { persona_nome, persona } = notifica as { persona_nome?: unknown; persona?: { nome?: unknown } | null };
 
