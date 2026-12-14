@@ -3933,6 +3933,15 @@ async function azioniNelCassetto(page, apri) {
  * Dalla v5.83.0 PC.1-PC.3 a 390 e 1024 px al tocco, su `layout.html?pagina=percorso`: il percorso parte dal bordo sinistro del titolo,
  * 4 px sopra la cima del corpo come col mouse, e un tocco sul titolo non cade nell'area da 44 px delle voci (voce #4924, richiesta 439).
  */
+// AT.13 e AT.14 (dalla v5.105.0, voce #5097, richiesta 486, lotto 0600): la cornice del riquadro della DataTable della demo al tocco
+// (senza prop) e la linea sotto la prima riga, come le calcola il browser.
+const corniceDellaTabella = (pagina, dentro) => pagina.evaluate((d) => {
+    const w = getComputedStyle(document.querySelector(`${d} .zr-table-wrap`));
+    const r = getComputedStyle(document.querySelector(`${d} .zr-table-wrap tbody tr`));
+    return { bordo: w.borderTopWidth, raggio: w.borderTopLeftRadius, fondo: w.backgroundColor, linea: r.borderBottomWidth, padding: `${r.paddingTop} ${r.paddingLeft}` };
+}, dentro);
+const laCornice = (c) => `riquadro bordo ${c.bordo}, raggio ${c.raggio}, fondo ${c.fondo}; riga linea ${c.linea}, padding ${c.padding}`;
+
 async function alTocco(page, apri) {
     const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'AT.11', 'AT.12', 'RL.1', 'RL.2', 'IE.3', 'DT.3', 'PC.1', 'PC.2', 'PC.3'];
     if (!dispositivoNuovo) {
@@ -4074,6 +4083,11 @@ async function alTocco(page, apri) {
         scrivi(nome.scarto >= 1 && !sulNome && apertaDalNome === 'UAT Carla' && scelteDopo === scelteDi ? '✅' : '❌', 'AT.12', 'a 390 px al tocco l\'area della casella finisce almeno 1 px prima del nome, la prima colonna di pixel del nome non è nella casella, e il tocco lì apre la riga senza spuntarla (richiesta 480)',
             `scarto ${nome.scarto} px, inizio del nome ${sulNome ? 'nella casella' : 'fuori'}; aperta «${apertaDalNome}», scelte «${scelteDi}» → «${scelteDopo}»`);
 
+        // AT.13 (dalla v5.105.0, voce #5097, richiesta 486): a 390 px le schede senza la cornice del riquadro, la linea fra le schede resta.
+        const stretta = await corniceDellaTabella(telefono, dentro);
+        scrivi(stretta.bordo === '0px' && stretta.raggio === '0px' && stretta.fondo === 'rgba(0, 0, 0, 0)' && stretta.linea === '1px' && stretta.padding === '12px 16px' ? '✅' : '❌', 'AT.13',
+            'a 390 px la DataTable a schede (senza prop) non ha la cornice del riquadro (bordo, angoli, fondo); la linea da 1 px fra le schede e il padding 12/16 restano (richiesta 486)', laCornice(stretta));
+
         // RL.1 e RL.2 (voce #3952, richiesta 396): il link del meta di RecordHeader e quelli del Breadcrumb, come li rende il bundle
         // (senza .zr-link), messi nella pagina col CSS del pacchetto. Il dito tocca 18 px sotto il centro, fuori dai 18 px del testo
         // e dentro i 44 dell'area; la riga resta alta come senza l'area.
@@ -4163,6 +4177,11 @@ async function alTocco(page, apri) {
     });
     await page.screenshot({ path: join(cartella, 'al-tocco-1280.png'), fullPage: true });
     scrivi(largo.righe === 1 && !largo.coarse ? '✅' : '❌', 'AT.10', 'a 1280 px col mouse e il testo al 100% un contesto lungo del DetailPanel resta su una riga, come nel design system (R4 della v5.5.0)', JSON.stringify(largo));
+
+    // AT.14 (dalla v5.105.0, voce #5097, richiesta 486): a 1280 px la cornice di sempre.
+    const larga = await corniceDellaTabella(page, '[data-uat="al-tocco"]');
+    scrivi(larga.bordo === '1px' && larga.raggio !== '0px' && larga.fondo !== 'rgba(0, 0, 0, 0)' ? '✅' : '❌', 'AT.14',
+        'a 1280 px la DataTable (senza prop) tiene la cornice del riquadro: bordo da 1 px, angoli e fondo (richiesta 486)', laCornice(larga));
 
     // DC.1 e DC.2 (voce #4724, richiesta 397, rimedio R13): una DealCard con le azioni e il responsabile, come la rende il bundle, messa
     // nella pagina col CSS del pacchetto. A 1280 px col mouse sopra la carta, e poi col fuoco da Tab, il «⋯» si vede e il responsabile
