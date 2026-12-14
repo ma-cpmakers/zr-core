@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DataTable, formatDate } from './zeiras/componenti';
 
-// v5.103.0 (voci #5096 e #5098; lotto 0598 del design system; richieste 483 e 484). Il banco del lotto sta in
+// v5.103.0 (voci 5096 e 5098; lotto 0598 del design system; richieste 483 e 484). Il banco del lotto sta in
 // ~/.local/share/zr-core/revisioni/banco-0598: qui ciò che i moduli prendono dal pacchetto.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,7 +26,7 @@ const quest = new Date().getFullYear();
 const corta = (lingua: string, opzioni: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(lingua, { day: 'numeric', month: 'short', timeZone: 'UTC', ...opzioni }).format(new Date(Date.UTC(2026, 11, 7)));
 
-describe('lotto 0598 · #5096 (483): onSelect dice da dove viene il cambio', () => {
+describe('lotto 0598 · voce 5096 (483): onSelect dice da dove viene il cambio', () => {
     const righe = Array.from({ length: 3 }, (_, i) => ({ id: i + 1, nome: `Riga ${i + 1}` }));
 
     it('T1.1 «Seleziona tutti» → { via: "tutte" }, la casella di una riga → { via: "riga" }; la lista resta il primo argomento', () => {
@@ -49,7 +49,7 @@ describe('lotto 0598 · #5096 (483): onSelect dice da dove viene il cambio', () 
     });
 });
 
-describe('lotto 0598 · #5098 (484): formatDate in forma corta', () => {
+describe('lotto 0598 · voce 5098 (484): formatDate in forma corta', () => {
     it('T1.1 giorno e mese abbreviato nella lingua dell\'app, senza anno nell\'anno in corso', () => {
         const d = `${quest}-12-07`;
         const attese = ['it', 'es', 'en'].map((l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(quest, 11, 7))));
