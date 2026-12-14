@@ -23,7 +23,10 @@ import '../../css/zeiras/Calendar.css';
     var today = p.today || localTodayIso();
     var ctrl = p.value !== undefined;
     var vs = useState(p.defaultValue || null), sel = ctrl ? p.value : vs[0];
-    var cs = useState(sel || (p.defaultMonth ? p.defaultMonth + '-01' : today)), cursor = cs[0];
+    var mctrl = variant !== 'week' && p.month != null; /* il mese in vista dato da chi usa il calendario, con onMonthChange (richiesta 487) */
+    var inMonth = function () { return sel && sel.slice(0, 7) === p.month ? sel : p.month + '-01'; };
+    var cs = useState(mctrl ? inMonth() : sel || (p.defaultMonth ? p.defaultMonth + '-01' : today)), cursor = cs[0];
+    if (mctrl && cursor.slice(0, 7) !== p.month) cursor = inMonth();
     var moveFocus = useRef(false), rootRef = useRef(null);
     useEffect(function () { if (ctrl && p.value) cs[1](p.value); }, [p.value]);
     var wk = p.weekStartsOn != null ? p.weekStartsOn : 1;
@@ -52,9 +55,17 @@ import '../../css/zeiras/Calendar.css';
     var marked = p.marked || [];
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
     function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
-    function choose(iso) { if (off(iso)) return; moveFocus.current = iso !== cursor; cs[1](iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
-    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = !!focus; cs[1](iso); }
-    function shift(k) { go(variant === 'week' ? isoOfT(ct + k * 7 * DAY_MS) : addMonths(cursor, k), false); }
+    function setCursor(iso) { cs[1](iso); if (variant !== 'week' && p.onMonthChange && iso.slice(0, 7) !== month) p.onMonthChange(iso.slice(0, 7)); }
+    function choose(iso) { if (off(iso)) return; moveFocus.current = iso !== cursor; setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
+    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = !!focus; setCursor(iso); }
+    /* un mese (o una settimana) tutto prima di min o tutto dopo max: le frecce e la tastiera non ci vanno (richiesta 487) */
+    function outside(iso) {
+      if (variant === 'week') { var w = tOfIso(iso) - dow(tOfIso(iso)) * DAY_MS; return !!((p.min && isoOfT(w + 6 * DAY_MS) < p.min) || (p.max && isoOfT(w) > p.max)); }
+      var m = iso.slice(0, 7); return !!((p.min && m < p.min.slice(0, 7)) || (p.max && m > p.max.slice(0, 7)));
+    }
+    function step(k) { return variant === 'week' ? isoOfT(ct + k * 7 * DAY_MS) : addMonths(cursor, k); }
+    function shift(k) { var t = step(k); if (!outside(t)) go(t, false); }
+    var prevOff = outside(step(-1)), nextOff = outside(step(1));
     function onKey(e) {
       var k = e.key, t = null;
       if (k === 'ArrowLeft') t = isoOfT(ct - DAY_MS);
@@ -65,7 +76,7 @@ import '../../css/zeiras/Calendar.css';
       else if (k === 'End') t = isoOfT(ct + (6 - dow(ct)) * DAY_MS);
       else if (k === 'PageUp') t = variant === 'week' ? isoOfT(ct - 7 * DAY_MS) : addMonths(cursor, e.shiftKey ? -12 : -1);
       else if (k === 'PageDown') t = variant === 'week' ? isoOfT(ct + 7 * DAY_MS) : addMonths(cursor, e.shiftKey ? 12 : 1);
-      if (t) { e.preventDefault(); go(t, true); }
+      if (t) { e.preventDefault(); if (!outside(t)) go(t, true); }
     }
     function dayButton(iso, t, extra) {
       var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0;
@@ -78,8 +89,8 @@ import '../../css/zeiras/Calendar.css';
     var head = h('div', { className: 'zr-cal-head' },
       h('div', { id: titleId, className: 'zr-cal-title', 'aria-live': 'polite' }, titleText),
       h('div', { className: 'zr-cal-nav' },
-        h(Button, { variant: 'ghost', size: 'sm', icon: 'chevronLeft', 'aria-label': variant === 'week' ? L.prevWeek : L.prevMonth, onClick: function () { shift(-1); } }),
-        h(Button, { variant: 'ghost', size: 'sm', icon: 'chevron', 'aria-label': variant === 'week' ? L.nextWeek : L.nextMonth, onClick: function () { shift(1); } })));
+        h(Button, { variant: 'ghost', size: 'sm', icon: 'chevronLeft', 'aria-label': variant === 'week' ? L.prevWeek : L.prevMonth, 'aria-disabled': prevOff ? true : undefined, onClick: function () { shift(-1); } }),
+        h(Button, { variant: 'ghost', size: 'sm', icon: 'chevron', 'aria-label': variant === 'week' ? L.nextWeek : L.nextMonth, 'aria-disabled': nextOff ? true : undefined, onClick: function () { shift(1); } })));
     var body;
     if (variant === 'week') {
       body = h('div', { role: 'group', 'aria-labelledby': titleId, className: 'zr-cal-week', onKeyDown: onKey },
