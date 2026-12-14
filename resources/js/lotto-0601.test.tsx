@@ -48,6 +48,15 @@ describe('lotto 0601 · voce 5106 (487): il mese del Calendar controllato', () =
         expect(meseInVista()).toBe('2026-07');
     });
 
+    it('T1.1 anche Pagina giù chiama onMonthChange, e senza month rimandato il mese resta', () => {
+        const chiesti: string[] = [];
+        act(() => radice.render(<Calendar month="2026-07" onMonthChange={(m: string) => chiesti.push(m)} today="2026-12-14" />));
+        const giorno = contenitore.querySelector<HTMLButtonElement>('.zr-cal-day[tabindex="0"]')!;
+        act(() => giorno.focus());
+        act(() => giorno.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true })));
+        expect([chiesti, meseInVista()]).toStrictEqual([['2026-08'], '2026-07']);
+    });
+
     it('T1.1 con month rimandato da chi lo usa il mese cambia', () => {
         function Controllato() {
             const [mese, setMese] = useState('2026-07');
@@ -72,12 +81,41 @@ describe('lotto 0601 · voce 5106 (487): le frecce spente ai limiti', () => {
         expect([meseInVista(), chiesti.length, document.activeElement === dopo]).toStrictEqual(['2026-07', 0, true]);
     });
 
-    it('T1.2 Pagina giù e su non portano a un mese tutto fuori da min/max', () => {
+    it.each(['PageDown', 'PageUp'])('T1.2 %s non porta a un mese tutto fuori da min/max', (key) => {
         act(() => radice.render(<Calendar defaultMonth="2026-07" min="2026-07-05" max="2026-07-20" today="2026-12-14" />));
         const giorno = contenitore.querySelector<HTMLButtonElement>('.zr-cal-day[tabindex="0"]')!;
         act(() => giorno.focus());
-        for (const key of ['PageDown', 'PageUp']) act(() => giorno.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+        act(() => giorno.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
         expect(meseInVista()).toBe('2026-07');
+    });
+
+    // deve fallire se: si confronta il giorno intero e non il mese (il cursore al 25 o al 1° spegnerebbe un mese con giorni sceglibili)
+    it('T1.2 col cursore al 25 e max al 20 del mese dopo la freccia dopo resta viva', () => {
+        act(() => radice.render(<Calendar defaultValue="2026-07-25" max="2026-08-20" today="2026-12-14" />));
+        expect(frecce()[1]!.hasAttribute('aria-disabled')).toBe(false);
+        act(() => frecce()[1]!.click());
+        expect(meseInVista()).toBe('2026-08');
+    });
+
+    it('T1.2 col cursore al 1° e min al 15 del mese prima la freccia prima resta viva', () => {
+        act(() => radice.render(<Calendar defaultMonth="2026-07" min="2026-06-15" today="2026-12-14" />));
+        expect(frecce()[0]!.hasAttribute('aria-disabled')).toBe(false);
+        act(() => frecce()[0]!.click());
+        expect(meseInVista()).toBe('2026-06');
+    });
+
+    it('T1.2 settimana: frecce spente quando la settimana prima e dopo è tutta fuori, viva quando un giorno è dentro', () => {
+        act(() => radice.render(<Calendar variant="week" defaultValue="2026-07-15" min="2026-07-13" max="2026-07-19" today="2026-12-14" />));
+        const prima = giorni();
+        expect(frecce().map((f) => f.getAttribute('aria-disabled'))).toStrictEqual(['true', 'true']);
+        act(() => frecce()[1]!.click());
+        act(() => frecce()[0]!.click());
+        expect(giorni()).toStrictEqual(prima);
+        // deve fallire se: si guarda il primo giorno della settimana prima invece dell'ultimo (07-10 sta nella settimana del 6)
+        act(() => radice.render(<Calendar variant="week" defaultValue="2026-07-15" min="2026-07-10" max="2026-07-20" today="2026-12-14" />));
+        expect(frecce().map((f) => f.hasAttribute('aria-disabled'))).toStrictEqual([false, false]);
+        act(() => frecce()[1]!.click());
+        expect(giorni()).toContain('2026-07-20');
     });
 
     it('T1.2 dentro i limiti la freccia è viva e cambia mese', () => {
