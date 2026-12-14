@@ -286,6 +286,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 
 /* ===================== Homepage (sito pubblico) ===================== */
 .zr-btn { text-decoration: none; box-sizing: border-box; }
+.zr-btn > span:has(> .zr-icon) { display: inline-flex; align-items: center; gap: var(--space-2); } /* un'icona fra i figli dell'etichetta (una freccia dopo il testo) sta sulla stessa riga del testo, alla distanza dell'icona di `icon`: .zr-icon è un blocco e da sola andava sotto (richiesta 485) */
 .zr-btn-lg { min-height: 48px; padding: var(--space-2) var(--space-5); font-size: 15px; line-height: 22px; }
 .zr-btn-onpine { background: var(--on-pine); color: var(--pine); }
 .zr-btn-onpine:hover { background: var(--pine-soft); }
