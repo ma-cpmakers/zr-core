@@ -2581,13 +2581,13 @@
     var marked = p.marked || [];
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
     function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
-    function setCursor(iso) { /* anche verso il mese mostrato, se ne era stato chiesto un altro */
+    function setCursor(iso, again) { /* anche verso il mese mostrato, se ne era stato chiesto un altro */
       var m = iso.slice(0, 7), q = asked.current, last = mctrl && q.length ? q[q.length - 1] : month;
-      cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== last || (mctrl && m !== p.month))) { if (mctrl) q.push(m); p.onMonthChange(m); } /* un mese chiesto e mai arrivato si chiede di nuovo */
+      cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== last || (mctrl && m !== p.month && again !== false))) { if (mctrl) q.push(m); p.onMonthChange(m); } /* un mese chiesto e mai arrivato si chiede di nuovo, non a ogni ripetizione del tasto tenuto premuto */
     }
     function aim(iso) { moveFocus.current = { iso: iso, month: month }; }
     function choose(iso) { if (off(iso)) return; moveFocus.current = null; if (iso !== cursor) aim(iso); setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
-    function go(iso, focus) { if (iso === cursor) return; moveFocus.current = null; if (focus) aim(iso); setCursor(iso); }
+    function go(iso, focus, held) { if (iso === cursor) return; moveFocus.current = null; if (focus) aim(iso); setCursor(iso, !held); }
     /* un mese (o una settimana) tutto prima di min o tutto dopo max: le frecce e la tastiera non ci vanno (richiesta 487) */
     function outside(iso) {
       if (variant === 'week') { var w = tOfIso(iso) - dow(tOfIso(iso)) * DAY_MS; return !!((p.min && isoOfT(w + 6 * DAY_MS) < p.min) || (p.max && isoOfT(w) > p.max)); }
@@ -2611,7 +2611,7 @@
         if (!outside(t)) {
           /* Pagina su e giù verso un mese in parte fuori: il giorno sceglibile più vicino (richiesta 488) */
           if (k === 'PageUp' || k === 'PageDown') { if (p.min && t < p.min) t = p.min; if (p.max && t > p.max) t = p.max; }
-          go(t, true);
+          go(t, true, e.repeat);
         }
       }
     }

@@ -24,9 +24,9 @@ afterEach(() => {
 
 const giorno = (iso: string) => contenitore.querySelector<HTMLButtonElement>(`.zr-cal-day[data-iso="${iso}"]`);
 const fuoco = () => (document.activeElement as HTMLElement | null)?.dataset?.iso ?? document.activeElement?.tagName;
-const tasto = (key: string, shiftKey = false) =>
+const tasto = (key: string, shiftKey = false, repeat = false) =>
     act(() => {
-        document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }));
+        document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, repeat, bubbles: true, cancelable: true }));
     });
 const metti = (iso: string) => act(() => giorno(iso)?.focus());
 
@@ -292,5 +292,39 @@ describe('lotto 0602 · voce 5107 (488): Pagina su e Pagina giù nel Calendar', 
         act(() => vai());
         // deve fallire se: aprile dal genitore riporta il fuoco nel calendario
         expect(fuoco()).toBe('BODY');
+    });
+
+    it('R1 col tasto tenuto premuto il mese che non arriva si chiede una volta sola, e di nuovo alla pressione dopo', () => {
+        const chiesti1: string[] = [];
+        // il genitore non cambia mai il mese (la lettura del mese nuovo è in viaggio, o fallita)
+        act(() => radice.render(<Calendar month="2026-03" onMonthChange={(m) => { chiesti1.push(m); }} today="2026-12-14" />));
+        metti('2026-03-10');
+        chiesti1.length = 0;
+        tasto('PageDown');
+        for (let i = 0; i < 4; i++) tasto('PageDown', false, true);
+        // deve fallire se: ogni ripetizione del tasto (30 al secondo) chiede di nuovo aprile
+        expect(chiesti1).toEqual(['2026-04']);
+        tasto('PageDown');
+        // deve fallire se: dopo le ripetizioni la pressione nuova non chiede più il mese che non è arrivato (D1)
+        expect(chiesti1).toEqual(['2026-04', '2026-04']);
+    });
+
+    it('R4 un focusout verso un altro giorno del calendario non toglie il fuoco che aspetta il mese', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" />));
+        metti('2026-03-15');
+        act(() => (document.activeElement as HTMLElement).blur());
+        await act(async () => { await Promise.resolve(); });
+        expect(fuoco()).toBe('BODY');
+        // Pagina giù sul 15 e poi un focusout sintetico verso il 16 (dentro la radice), col fuoco della pagina altrove
+        act(() => {
+            giorno('2026-03-15')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true }));
+        });
+        act(() => {
+            giorno('2026-03-15')?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: giorno('2026-03-16') }));
+        });
+        await act(async () => { await Promise.resolve(); });
+        await rimanda();
+        // deve fallire se: il focusout verso un giorno del calendario conta come fuoco portato fuori e aprile non lo prende
+        expect(fuoco()).toBe('2026-04-15');
     });
 });
