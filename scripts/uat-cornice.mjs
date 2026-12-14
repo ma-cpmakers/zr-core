@@ -3912,6 +3912,15 @@ async function azioniNelCassetto(page, apri) {
     scrivi(a390.dove === 'barra' ? '✅' : '❌', 'AZ.3', 'a 390 px col testo al 100% l\'azione del modulo sta nella barra, come prima (#4095)', `azione: ${a390.dove}`);
 }
 
+// AT.13 e AT.14 (dalla v5.105.0, voce #5097, richiesta 486, lotto 0600): la cornice del riquadro della DataTable della demo al tocco
+// (senza prop) e la linea sotto la prima riga, come le calcola il browser.
+const corniceDellaTabella = (pagina, dentro) => pagina.evaluate((d) => {
+    const w = getComputedStyle(document.querySelector(`${d} .zr-table-wrap`));
+    const r = getComputedStyle(document.querySelector(`${d} .zr-table-wrap tbody tr`));
+    return { bordo: w.borderTopWidth, raggio: w.borderTopLeftRadius, fondo: w.backgroundColor, linea: r.borderBottomWidth, padding: `${r.paddingTop} ${r.paddingLeft}` };
+}, dentro);
+const laCornice = (c) => `riquadro bordo ${c.bordo}, raggio ${c.raggio}, fondo ${c.fondo}; riga linea ${c.linea}, padding ${c.padding}`;
+
 /**
  * AT (dalla v5.31.0, voce 4385, R1 della revisione della v5.5.0): al tocco i comandi del design system si prendono su 44 px e stanno
  * a 12 px fra loro, col dito vero (`touchscreen.tap`), su `layout.html?tocco=1` con `--al-tocco`, in un tablet (1024 × 768) e in un
@@ -3932,18 +3941,11 @@ async function azioniNelCassetto(page, apri) {
  * rimedio (rimedio R15, voce #4743, richiesta 399).
  * Dalla v5.83.0 PC.1-PC.3 a 390 e 1024 px al tocco, su `layout.html?pagina=percorso`: il percorso parte dal bordo sinistro del titolo,
  * 4 px sopra la cima del corpo come col mouse, e un tocco sul titolo non cade nell'area da 44 px delle voci (voce #4924, richiesta 439).
+ * Dalla v5.105.0 AT.13 a 390 px la DataTable a schede senza prop non ha la cornice del riquadro e tiene la linea fra le schede, e AT.14
+ * a 1280 px la cornice di sempre (voce #5097, richiesta 486).
  */
-// AT.13 e AT.14 (dalla v5.105.0, voce #5097, richiesta 486, lotto 0600): la cornice del riquadro della DataTable della demo al tocco
-// (senza prop) e la linea sotto la prima riga, come le calcola il browser.
-const corniceDellaTabella = (pagina, dentro) => pagina.evaluate((d) => {
-    const w = getComputedStyle(document.querySelector(`${d} .zr-table-wrap`));
-    const r = getComputedStyle(document.querySelector(`${d} .zr-table-wrap tbody tr`));
-    return { bordo: w.borderTopWidth, raggio: w.borderTopLeftRadius, fondo: w.backgroundColor, linea: r.borderBottomWidth, padding: `${r.paddingTop} ${r.paddingLeft}` };
-}, dentro);
-const laCornice = (c) => `riquadro bordo ${c.bordo}, raggio ${c.raggio}, fondo ${c.fondo}; riga linea ${c.linea}, padding ${c.padding}`;
-
 async function alTocco(page, apri) {
-    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'AT.11', 'AT.12', 'RL.1', 'RL.2', 'IE.3', 'DT.3', 'PC.1', 'PC.2', 'PC.3'];
+    const righe = ['AT.1', 'AT.2', 'AT.3', 'AT.4', 'AT.5', 'AT.6', 'AT.7', 'AT.8', 'AT.9', 'AT.11', 'AT.12', 'AT.13', 'RL.1', 'RL.2', 'IE.3', 'DT.3', 'PC.1', 'PC.2', 'PC.3'];
     if (!dispositivoNuovo) {
         for (const id of righe) scrivi('➖', id, 'al tocco', 'nessun dispositivo col tocco: col browser condiviso (UAT_PAGE) non gira');
     } else {
