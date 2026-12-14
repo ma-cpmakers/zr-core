@@ -259,4 +259,38 @@ describe('lotto 0602 · voce 5107 (488): Pagina su e Pagina giù nel Calendar', 
         // deve fallire se: onMonthChange('2026-03') per il mese già mostrato
         expect(chiesti).toEqual([]);
     });
+
+    it('D1 la richiesta del mese che non arriva si ripete: «Mese successivo» e PageDown chiedono di nuovo aprile', () => {
+        const chiesti1: string[] = [];
+        // il genitore non cambia mai il mese (la lettura del mese nuovo è fallita)
+        act(() => radice.render(<Calendar month="2026-03" onMonthChange={(m) => { chiesti1.push(m); }} today="2026-12-14" />));
+        const successivo = contenitore.querySelectorAll<HTMLButtonElement>('.zr-cal-nav button')[1];
+        act(() => successivo?.click());
+        act(() => successivo?.click());
+        metti('2026-03-10');
+        tasto('PageDown');
+        tasto('PageDown');
+        // deve fallire se: dopo la prima richiesta il mese già chiesto non si chiede più (il fuoco sul 10 chiede marzo, che c'è)
+        expect(chiesti1).toEqual(['2026-04', '2026-04', '2026-03', '2026-04', '2026-04']);
+    });
+
+    it('D2 coi mesi chiesti e il genitore fermo, chi porta il fuoco fuori non se lo vede riportare al cambio di mese', async () => {
+        let vai: () => void = () => {};
+        function Fermo() {
+            const [mese, setMese] = useState('2026-03');
+            vai = () => setMese('2026-04');
+            // il genitore tiene l'ultimo mese chiesto: marzo c'è già, aprile non lo applica
+            return <Calendar month={mese} onMonthChange={() => {}} today="2026-12-14" />;
+        }
+        act(() => radice.render(<Fermo />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        tasto('ArrowRight');
+        expect(fuoco()).toBe('2026-03-16');
+        act(() => (document.activeElement as HTMLElement).blur());
+        await act(async () => { await Promise.resolve(); });
+        act(() => vai());
+        // deve fallire se: aprile dal genitore riporta il fuoco nel calendario
+        expect(fuoco()).toBe('BODY');
+    });
 });

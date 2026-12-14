@@ -2583,7 +2583,7 @@
     function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
     function setCursor(iso) { /* anche verso il mese mostrato, se ne era stato chiesto un altro */
       var m = iso.slice(0, 7), q = asked.current, last = mctrl && q.length ? q[q.length - 1] : month;
-      cs[1](iso); if (variant !== 'week' && p.onMonthChange && m !== last) { if (mctrl) q.push(m); p.onMonthChange(m); }
+      cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== last || (mctrl && m !== p.month))) { if (mctrl) q.push(m); p.onMonthChange(m); } /* un mese chiesto e mai arrivato si chiede di nuovo */
     }
     function aim(iso) { moveFocus.current = { iso: iso, month: month }; }
     function choose(iso) { if (off(iso)) return; moveFocus.current = null; if (iso !== cursor) aim(iso); setCursor(iso); if (!ctrl) vs[1](iso); if (p.onChange) p.onChange(iso); }
@@ -2657,7 +2657,9 @@
         h('thead', null, h('tr', null, Array.from({ length: 7 }, function (_, i) { var t = from + i * DAY_MS; return h('th', { key: i, scope: 'col', abbr: fWdL.format(t) }, fWdS.format(t)); }))),
         h('tbody', null, rows));
     }
-    return h('div', { ref: rootRef, className: cx('zr-cal', 'is-' + variant, p.className) }, head, body);
+    /* chi porta il fuoco fuori dal calendario non se lo vede riportare dal mese che arriva dopo; un giorno tolto dal cambio di mese non conta (Chromium dà focusout anche lì) */
+    function onOut(e) { var t = e.target, r = e.relatedTarget, root = rootRef.current; if (root && r && root.contains(r)) return; Promise.resolve().then(function () { if (t.isConnected && !(rootRef.current && rootRef.current.contains(document.activeElement))) moveFocus.current = null; }); }
+    return h('div', { ref: rootRef, className: cx('zr-cal', 'is-' + variant, p.className), onBlur: onOut }, head, body);
   }
 
   /* ---------- DateField: una data, una data con l'ora o un intervallo, scritti a mano o scelti dal calendario ancorato al campo (richiesta 346) ---------- */
