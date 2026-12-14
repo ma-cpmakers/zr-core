@@ -180,6 +180,8 @@
     "notificationTitleWho.com.zeiras.workspace.membro.creato": "{who} ya está en el workspace",
     "notificationTitleWho.com.zeiras.workspace.membro.modificato": "{who} ha cambiado el rol de un miembro",
     "notificationTitleWho.com.zeiras.workspace.membro.eliminato": "{who} ha quitado a una persona del workspace",
+    "notificationTitlePerson.com.zeiras.workspace.membro.eliminato": "{what} ya no está en el workspace",
+    "notificationTitlePersonWho.com.zeiras.workspace.membro.eliminato": "{who} ha quitado a {what} del workspace",
     "notificationTitleWho.com.zeiras.app.modificata": "{who} ha activado o desactivado un módulo",
     "notificationUnder.countBoard": "{n} veces, en el tablero «{board}»",
     "notificationUnder.count": "{n} veces",

@@ -239,7 +239,7 @@ function dataDi(quando: any, lingua: string, forma: Intl.DateTimeFormatOptions):
  * pannello delle notifiche della cornice: `rigaDellaNotifica` (`./frasi`) dà gli stessi testi a chi mostra le notifiche in una
  * pagina sua.
  */
-export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: any; esito?: unknown }, lingua: string): { titolo: string; sotto?: string } {
+export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: any; esito?: unknown; persona_nome?: unknown }, lingua: string): { titolo: string; sotto?: string } {
     const cosa = risorsaDellaNotifica(notifica, lingua);
     // Le frasi sono di un tipo che è un testo: senza, chi ha fatto non entra nel titolo.
     const chi = typeof notifica.tipo === 'string' ? nomeNelTitolo(nomePulito(notifica.autore_nome)) : undefined;
@@ -247,7 +247,10 @@ export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: un
     const giorno = dataDi(notifica.quando, lingua, { dateStyle: 'long' });
     // `quando` e `giorno` vengono dallo stesso istante e dallo stesso fuso: o ci sono tutti e due, o nessuno.
     const conCosa = cosa === undefined ? undefined : (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWhoWhat.${notifica.tipo}`], chi, cosa)) ?? (quando && fraseConINomi(frasi[`notificationTitleWhatWhen.${notifica.tipo}`], '', cosa, quando, giorno));
-    const titolo = conCosa ?? (quando && fraseConINomi(frasi[`notificationTitleWhen.${notifica.tipo}`], '', cosa, quando, giorno)) ?? (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWho.${notifica.tipo}`], chi)) ?? titoloConLeFrasi(frasi, notifica.tipo, lingua, notifica.esito);
+    // Dalla voce #4333 il nome di una persona di cui la notifica parla (chi è uscito dal workspace), con le sue frasi.
+    const persona = typeof notifica.tipo === 'string' ? nomeNelTitolo(nomePulito(notifica.persona_nome)) : undefined;
+    const conPersona = persona === undefined ? undefined : (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitlePersonWho.${notifica.tipo}`], chi, persona)) ?? fraseConINomi(frasi[`notificationTitlePerson.${notifica.tipo}`], '', persona);
+    const titolo = conPersona ?? conCosa ?? (quando && fraseConINomi(frasi[`notificationTitleWhen.${notifica.tipo}`], '', cosa, quando, giorno)) ?? (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWho.${notifica.tipo}`], chi)) ?? titoloConLeFrasi(frasi, notifica.tipo, lingua, notifica.esito);
     const sotto = (conCosa === undefined ? cosa : undefined) ?? contoEBoard(frasi, notifica);
 
     return sotto === undefined ? { titolo } : { titolo, sotto };

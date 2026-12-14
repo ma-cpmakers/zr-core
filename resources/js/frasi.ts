@@ -90,6 +90,13 @@ export function titoloDellaNotifica(tipo: unknown, lingua: string, esito?: unkno
     return titoloConLeFrasi(queste, tipo, della, inForma(esito));
 }
 
+/** Il nome della persona di cui la notifica parla (voce #4333): `persona_nome` della parte server della cornice, o `persona.nome` com'è nel backoffice. Fuori dalla firma di `rigaDellaNotifica`, che resta quella della `v5.54.0`. */
+function diChiParla(notifica: object): unknown {
+    const { persona_nome, persona } = notifica as { persona_nome?: unknown; persona?: { nome?: unknown } | null };
+
+    return persona_nome ?? persona?.nome;
+}
+
 /**
  * Il titolo e la riga di sotto di una notifica, in una lingua: con chi ha fatto e che cosa quando il backoffice lo dice e le
  * lingue hanno la frase di quel tipo, altrimenti `titoloDellaNotifica` e sotto `risorsaDellaNotifica` (`rigaConLeFrasi`). Quando
@@ -102,5 +109,5 @@ export function rigaDellaNotifica(notifica: { tipo?: unknown; autore_nome?: unkn
     // La notifica com'è nel backoffice ha l'esito in `dati`; quella della parte server della cornice, in `esito`.
     const [queste, della] = frasi(lingua);
 
-    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito) }, della);
+    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito), persona_nome: diChiParla(notifica) }, della);
 }

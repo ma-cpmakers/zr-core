@@ -1368,7 +1368,7 @@ describe('le frasi delle notifiche a richiesta (sprint 30 · T1)', () => {
 
     it('il titolo di ripiego è fra i testi della cornice e non fra le frasi; fra i testi non c\'è nessuna frase (T1.9)', () => {
         // Dalla v4.16.0 (sprint 114 · T2.4) anche i titoli per esito, `notificationTitleOutcome.`.
-        const eUnaFrase = (chiave: string) => /^notification(Title(Who(What)?|WhatWhen|When|Outcome)?|Under)\../.test(chiave);
+        const eUnaFrase = (chiave: string) => /^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?)?|Under)\../.test(chiave);
 
         for (const [testiDelFile, frasiDelFile] of [[italiano, frasiItaliane], [spagnolo, frasiSpagnole], [inglese, frasiInglesi]] as const) {
             expect(typeof testiDelFile.notificationTitle).toBe('string');
@@ -2158,5 +2158,52 @@ describe('le lingue a richiesta (sprint 106 · T1)', () => {
     it("la cornice chiede a richiesta l'inglese e lo spagnolo, mai l'italiano, che sta nell'ingresso (T1.1)", () => {
         expect(Object.keys(indirizziDelleLingue).sort()).toStrictEqual(['../lingue/en.json', '../lingue/es.json']);
         expect(lingue).toEqual(expect.arrayContaining(['it', 'es', 'en']));
+    });
+});
+
+// Voce #4333: di `com.zeiras.workspace.membro.eliminato` il backoffice dà `persona` = {id, nome} (zr-backoffice #4332), e la parte
+// server della cornice ne passa il nome in `persona_nome`. Nel titolo, in forma neutra: il nome non dice il genere.
+describe('il nome di chi è uscito dal workspace (voce #4333)', () => {
+    const isolato = (nome: string) => `\u{2068}${nome}\u{2069}`;
+    const tipo = 'com.zeiras.workspace.membro.eliminato';
+    const frasiDi = { it: frasiItaliane, es: frasiSpagnole, en: frasiInglesi } as const;
+    const LINGUE = ['it', 'es', 'en'] as const;
+    const riga = (notifica: Record<string, unknown>, lingua: (typeof LINGUE)[number]) => rigaConLeFrasi(frasiDi[lingua], { tipo, ...notifica }, lingua);
+    const senzaChi = { it: `${isolato('Ada Rossi')} non fa più parte del workspace`, es: `${isolato('Ada Rossi')} ya no está en el workspace`, en: `${isolato('Ada Rossi')} left the workspace` };
+    const conChi = { it: `${isolato('Giulia')} ha tolto ${isolato('Ada Rossi')} dal workspace`, es: `${isolato('Giulia')} ha quitado a ${isolato('Ada Rossi')} del workspace`, en: `${isolato('Giulia')} removed ${isolato('Ada Rossi')} from the workspace` };
+
+    it('col nome, il titolo lo dice nelle tre lingue e sotto non c\'è niente; senza nome resta la frase di prima, senza «null» (T1.1)', () => {
+        for (const lingua of LINGUE) {
+            expect([lingua, riga({ persona_nome: 'Ada Rossi' }, lingua)]).toStrictEqual([lingua, { titolo: senzaChi[lingua] }]);
+            const diPrima = { titolo: frasiDi[lingua][`notificationTitle.${tipo}`] };
+            for (const persona_nome of [null, undefined, '', '   ', 7, { nome: 'Ada' }]) {
+                expect([lingua, persona_nome, riga({ persona_nome }, lingua)]).toStrictEqual([lingua, persona_nome, diPrima]);
+            }
+            expect(JSON.stringify(riga({ persona_nome: null }, lingua))).not.toMatch(/null|\{(who|what)\}|⁨⁩/);
+        }
+        expect(senzaChi.it).not.toMatch(/uscit[oa]/);
+    });
+
+    it('con chi ha agito e il nome, la frase li dice tutti e due al loro posto; senza nome resta «{who} ha tolto una persona» (T1.2)', () => {
+        for (const lingua of LINGUE) {
+            expect([lingua, riga({ autore_nome: 'Giulia', persona_nome: 'Ada Rossi' }, lingua)]).toStrictEqual([lingua, { titolo: conChi[lingua] }]);
+            expect([lingua, riga({ autore_nome: 'Giulia', persona_nome: null }, lingua).titolo]).toStrictEqual([lingua, frasiDi[lingua][`notificationTitleWho.${tipo}`].replace('{who}', isolato('Giulia'))]);
+        }
+    });
+
+    it('il nome è testo: un <b> resta com\'è scritto, isolato come ogni nome (T1.3)', () => {
+        expect(riga({ persona_nome: '<b>Ada</b>' }, 'it')).toStrictEqual({ titolo: `${isolato('<b>Ada</b>')} non fa più parte del workspace` });
+    });
+
+    it('rigaDellaNotifica legge persona_nome, o persona.nome com\'è nel backoffice; un altro tipo non lo usa (T1.5)', async () => {
+        const { rigaDellaNotifica } = await import('./frasi');
+        // La firma di `rigaDellaNotifica` resta quella della v5.54.0: la notifica com'è nel backoffice, con le sue chiavi in più.
+        const conPersona = (notifica: Record<string, unknown>) => ({ tipo, ...notifica });
+        expect(rigaDellaNotifica(conPersona({ persona_nome: 'Ada Rossi' }), 'it')).toStrictEqual({ titolo: senzaChi.it });
+        expect(rigaDellaNotifica(conPersona({ persona: { id: 'p1', nome: 'Ada Rossi' } }), 'it')).toStrictEqual({ titolo: senzaChi.it });
+        expect(rigaDellaNotifica(conPersona({ persona: { id: 'p1', nome: null } }), 'it')).toStrictEqual({ titolo: frasiItaliane[`notificationTitle.${tipo}`] });
+        expect(rigaDellaNotifica(conPersona({ persona: null }), 'it')).toStrictEqual({ titolo: frasiItaliane[`notificationTitle.${tipo}`] });
+        const modificata = { tipo: 'com.zeiras.board.scheda.modificata', autore_nome: 'Giulia' };
+        expect(rigaDellaNotifica(conPersona({ ...modificata, persona_nome: 'Ada Rossi' }), 'it')).toStrictEqual(rigaDellaNotifica(modificata, 'it'));
     });
 });

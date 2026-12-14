@@ -178,7 +178,7 @@ function testiPiatti(array $testi): array
  */
 function problemiDeiDueFile(array $testi, array $frasi): array
 {
-    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome)?|Under)\../', $chiave) === 1;
+    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?)?|Under)\../', $chiave) === 1;
 
     $problemi = [];
     foreach (array_diff(array_keys($testi), array_keys($frasi)) as $codice) {
@@ -955,7 +955,7 @@ function problemiDelleFrasiConChi(array $testi): array
 {
     $problemi = [];
     foreach ($testi as $chiave => $testo) {
-        if (preg_match('/^notificationTitle(Who|WhoWhat|When|WhatWhen)\.(.+)$/', (string) $chiave, $parti) !== 1) {
+        if (preg_match('/^notificationTitle(Who|WhoWhat|When|WhatWhen|Person|PersonWho)\.(.+)$/', (string) $chiave, $parti) !== 1) {
             continue;
         }
         if (! array_key_exists('notificationTitle.'.$parti[2], $testi)) {
@@ -968,6 +968,8 @@ function problemiDelleFrasiConChi(array $testi): array
             'WhatWhen' => in_array('{when}', $trovati, true) ? ['{what}', '{when}'] : ['{date}', '{what}'],
             'When' => ['{when}'],
             'WhoWhat' => ['{what}', '{who}'],
+            'Person' => ['{what}'],
+            'PersonWho' => ['{what}', '{who}'],
             default => ['{who}'],
         };
         if ($trovati !== $attesi) {
