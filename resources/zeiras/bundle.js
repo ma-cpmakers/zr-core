@@ -2654,8 +2654,16 @@
     return timed ? d + 'T' + ((m[2] && dfTime(m[2])) || '00:00') : d;
   }
   function dfShow(v, timed) { return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) + (timed && v.length > 10 ? ' ' + v.slice(11, 16) : '') : ''; }
-  /* la data come la scrive il DateField: la stessa dfNorm che legge i dati e la stessa dfShow che li mostra nel campo, gg/mm/aaaa in ogni lingua (e con mode 'datetime' l'ora dopo); '' se non è una data (richiesta 478) */
-  function formatDate(value, options) { var timed = !!options && options.mode === 'datetime'; return dfShow(dfNorm(value, timed), timed); }
+  /* la data come la scrive il DateField: la stessa dfNorm che legge i dati e la stessa dfShow che li mostra nel campo, gg/mm/aaaa in ogni lingua (e con mode 'datetime' l'ora dopo); '' se non è una data (richiesta 478).
+     Con mode 'short' la forma corta dei registri, giorno e mese abbreviato nella lingua dell'app (options.locale, altrimenti <html lang>, mai quella del browser), l'anno solo se non è quello di oggi: «7 dic», «Dec 7, 2025» (richiesta 484) */
+  function dfShort(d, locale) {
+    var l = locale || typeof document !== 'undefined' && document.documentElement.lang || 'it', y = +d.slice(0, 4), o = { day: 'numeric', month: 'short', timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn' }; /* il calendario e le cifre di tutti: l'anno che si confronta è gregoriano */
+    if (y !== new Date().getFullYear()) o.year = 'numeric';
+    var t = new Date(Date.UTC(y, +d.slice(5, 7) - 1, +d.slice(8, 10)));
+    try { if (!Intl.DateTimeFormat.supportedLocalesOf([l]).length) l = 'it'; } catch (e) { l = 'it'; } /* una lingua che il browser non conosce, o scritta male: la forma italiana, mai quella del browser */
+    return new Intl.DateTimeFormat(l, o).format(t);
+  }
+  function formatDate(value, options) { var mode = options && options.mode, timed = mode === 'datetime'; if (mode === 'short') { var d = dfNorm(value, false); return d ? dfShort(d, options.locale) : ''; } return dfShow(dfNorm(value, timed), timed); }
   /* il riquadro ancorato al campo: il calendario, l'ora (datetime), «Oggi», «Togli la data», «Fatto»; segue il campo quando la pagina scorre */
   function DateFieldPop(p) {
     var L = p.L, ref = useRef(null), timed = p.timed, last = useRef(p); last.current = p;
@@ -3596,7 +3604,7 @@
     var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
     function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
     var se = useState([]), selOwn = p.selected !== undefined, sel = selOwn ? p.selected || [] : se[0];
-    function setSel(n) { if (!selOwn) se[1](n); if (p.onSelect) p.onSelect(n); }
+    function setSel(n, via) { if (!selOwn) se[1](n); if (p.onSelect) p.onSelect(n, { via: via }); } /* il secondo argomento dice da dove viene il cambio: «tutte» da «Seleziona tutti» e «Deseleziona», «riga» dalla casella di una riga (richiesta 483) */
     var pg = useState(0), page = pg[0], setPage = pg[1];
     var more = !!p.onMore; /* con onMore le righe arrivano a blocchi: si mostrano tutte, niente pagine */
     var showRange = p.showRange !== false; /* «1–N di T» nel piè: false quando lo mostra la StatusBar (richiesta 403) */
@@ -3611,12 +3619,12 @@
     var shown = more ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
     var rid = function (r, i) { return r.id != null ? r.id : i; };
     var allOn = shown.length > 0 && shown.every(function (r, i) { return sel.indexOf(rid(r, i)) >= 0; });
-    function all() { var ids = shown.map(rid), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
+    function all() { var ids = shown.map(rid), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
     var off = !!p.selectionDisabled; /* durante un'operazione sulle righe scelte la selezione non cambia: caselle e «Deseleziona» spenti (richiesta 215) */
     /* una riga sola: «1 selezionato»; se la pagina ha dato solo il suo «selected», resta quello (richiesta 214) */
     var selText = sel.length === 1 && !(p.labels && p.labels.selected && !p.labels.selectedOne) ? L.selectedOne : L.selected;
     function rowLabel(r) { var n = p.rowName ? p.rowName(r) : null; return (n || n === 0) && !(p.labels && p.labels.selectRow && !p.labels.selectRowName) ? fill(L.selectRowName, '{name}', String(n)) : L.selectRow; } /* «Seleziona Mario Rossi»: il lettore di schermo distingue le righe (richiesta 213) */
-    function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n); }
+    function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n, 'riga'); }
     var sortCols = cols.filter(function (c) { return c.sortable !== false; });
     if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && c.sortable !== false; }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
@@ -3625,7 +3633,7 @@
     return h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
-        h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([]); } }, L.deselect)) : null,
+        h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
       sortCols.length && rows.length > 1 ? h(Field, { className: 'zr-table-sortbar', label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
         onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); setPage(0); } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: L.selectAll, checked: allOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
