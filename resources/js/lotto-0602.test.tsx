@@ -53,6 +53,34 @@ function Rimandato(p: { iniziale: string; min?: string; max?: string; variant?: 
     );
 }
 
+// Il genitore che applica ogni risposta in ordine, una alla volta (una fetch per mese chiesto).
+let rispondi: () => Promise<void> = async () => {};
+let chiesti: string[] = [];
+function InOrdine(p: { iniziale: string; valore?: string }) {
+    const [mese, setMese] = useState(p.iniziale);
+    const [coda, setCoda] = useState<string[]>([]);
+    rispondi = async () => {
+        await act(async () => {
+            await Promise.resolve();
+            if (coda.length) {
+                setMese(coda[0]!);
+                setCoda(coda.slice(1));
+            }
+        });
+    };
+    return (
+        <Calendar
+            month={mese}
+            value={p.valore}
+            onMonthChange={(m) => {
+                chiesti.push(m);
+                setCoda((x) => [...x, m]);
+            }}
+            today="2026-12-14"
+        />
+    );
+}
+
 function Controllato(p: { iniziale: string }) {
     const [mese, setMese] = useState(p.iniziale);
     return <Calendar month={mese} onMonthChange={setMese} today="2026-12-14" />;
@@ -167,6 +195,8 @@ describe('lotto 0602 · voce 5107 (488): Pagina su e Pagina giù nel Calendar', 
         act(() => radice.render(<Rimandato iniziale="2026-03" />));
         metti('2026-03-15');
         tasto('PageDown');
+        // nel browser il pulsante prende il fuoco al mousedown, prima del clic
+        metti('2026-03-20');
         act(() => giorno('2026-03-20')?.click());
         await rimanda();
         // deve fallire se: la vista salta ad aprile, il mese lasciato
@@ -183,5 +213,50 @@ describe('lotto 0602 · voce 5107 (488): Pagina su e Pagina giù nel Calendar', 
         tasto('PageUp');
         await rimanda();
         expect(fuoco()).toBe('2026-03-30');
+    });
+
+    it('N2 risposte in ordine: PageDown e poi una freccia nel mese mostrato, il fuoco arriva al giorno della freccia', async () => {
+        chiesti = [];
+        act(() => radice.render(<InOrdine iniziale="2026-03" />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        tasto('ArrowRight');
+        await rispondi();
+        // deve fallire se: col mese di passaggio il fuoco cade su BODY
+        expect(fuoco()).not.toBe('BODY');
+        await rispondi();
+        expect(fuoco()).toBe('2026-03-16');
+    });
+
+    it('N3 risposte in ordine: PageDown e PageUp, il fuoco arriva al 15 febbraio', async () => {
+        chiesti = [];
+        act(() => radice.render(<InOrdine iniziale="2026-03" />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        tasto('PageUp');
+        await rispondi();
+        await rispondi();
+        // deve fallire se: aprile è preso per un altro mese, il bersaglio si consuma e con febbraio il fuoco è su BODY
+        expect(fuoco()).toBe('2026-02-15');
+    });
+
+    it('N4 il fuoco sulla freccia del mese resta lì quando arriva il mese', async () => {
+        act(() => radice.render(<Rimandato iniziale="2026-03" />));
+        metti('2026-03-15');
+        tasto('PageDown');
+        const freccia = contenitore.querySelector<HTMLButtonElement>('.zr-cal-nav button');
+        act(() => freccia?.focus());
+        await rimanda();
+        expect(document.activeElement).toBe(freccia);
+    });
+
+    it('N5 col valore in un altro mese una freccia nel mese mostrato non chiede il mese', () => {
+        chiesti = [];
+        act(() => radice.render(<InOrdine iniziale="2026-03" valore="2026-05-10" />));
+        metti('2026-03-15');
+        tasto('ArrowRight');
+        expect(fuoco()).toBe('2026-03-16');
+        // deve fallire se: onMonthChange('2026-03') per il mese già mostrato
+        expect(chiesti).toEqual([]);
     });
 });
