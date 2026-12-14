@@ -882,7 +882,7 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // che la divisione riporta in zeiras.css: i due CSS a parte scendono altrettanto. La misura + 20, entro i 300 B.
         // Il lotto 0596 (voce #5091) ne aggiunge 150 (33.441 → 33.591): le regole di righe e celle di DataTable e TreeTable a figlio
         // diretto della loro tabella (richiesta 481), perché il calendario del DateField aperto in una riga tenga le sue. La misura + 20.
-        // Il lotto 0599 (voce #5099) ne aggiunge 145 (33.551 → 33.696): l'icona fra i figli dell'etichetta del Button sulla stessa riga
+        // Il lotto 0599 (voce #5099) ne aggiunge 105 (33.591 → 33.696): l'icona fra i figli dell'etichetta del Button sulla stessa riga
         // del testo (richiesta 485), col suo commento. La misura + 20.
         expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_187);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
