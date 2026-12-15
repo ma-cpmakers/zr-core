@@ -14,6 +14,7 @@ use Zeiras\Auth\Testing\Finto\RichiestaSconosciuta;
 use Zeiras\Core\Cornice;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 use Zeiras\Core\Http\NotificheDellaCornice;
+use Zeiras\Core\Http\RedirectDopoScrittura;
 use Zeiras\Core\Registro;
 use Zeiras\Core\ZrCoreServiceProvider;
 
@@ -1713,7 +1714,8 @@ it('la zr-auth installata ha `SessioneChiusa`, per prima nel gruppo `web`, e `zr
     assert($kernel instanceof Illuminate\Foundation\Http\Kernel);
 
     expect(class_exists('Zeiras\\Auth\\Http\\Middleware\\SessioneChiusa'))->toBe(true)
-        ->and($kernel->getMiddlewareGroups()['web'][0] ?? null)->toBe('Zeiras\\Auth\\Http\\Middleware\\SessioneChiusa')
+        // Dalla v5.109.0 (voce #5112) davanti c'è solo il 303 dopo una scrittura, che cambia lo stato di un redirect e basta.
+        ->and(array_slice($kernel->getMiddlewareGroups()['web'], 0, 2))->toBe([RedirectDopoScrittura::class, 'Zeiras\\Auth\\Http\\Middleware\\SessioneChiusa'])
         ->and(config('zr-auth.sessione_chiusa_secondi'))->toBe(300);
 });
 
@@ -2589,8 +2591,8 @@ it('nel README «Le intestazioni di sicurezza» sta fra «La favicon» e «La CS
     preg_match_all('/default-src \'[^"`\n]*/', $sezione[1] ?? '', $scritte);
 
     // Dallo sprint 28 dopo «La CSP» c'è «Il precarico dei file d'ingresso», in fondo, e dallo sprint 29 fra i due «Gli host
-    // fidati»: i primi tre restano uno dopo l'altro.
-    expect(array_slice($titoli[1], -5))->toBe(['La favicon', 'Le intestazioni di sicurezza', 'La CSP', 'Gli host fidati', 'Il precarico dei file d\'ingresso'])
+    // fidati», e dalla v5.109.0 (voce #5112) «Il 303 dopo una scrittura» dopo gli host: i primi tre restano uno dopo l'altro.
+    expect(array_slice($titoli[1], -6))->toBe(['La favicon', 'Le intestazioni di sicurezza', 'La CSP', 'Gli host fidati', 'Il 303 dopo una scrittura', 'Il precarico dei file d\'ingresso'])
         ->and($sottotitoli[1])->toBe(['Le sorgenti di un modulo', 'Per una pagina sola', 'Il test nel modulo', 'La barra d\'avanzamento di Inertia', 'Che cosa resta al server web'])
         // La più stretta una volta, dove il README dice lo scarto; quella di tutti due: da sola, e nel test che un modulo ricopia.
         ->and($scritte[0])->toBe([CSP_PIU_STRETTA_NEL_README, CSP_DI_TUTTI_NEL_README, CSP_DI_TUTTI_NEL_README])

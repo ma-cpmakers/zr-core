@@ -939,6 +939,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.106.0` | la voce #4333 (zr-backoffice #4332): la notifica `com.zeiras.workspace.membro.eliminato` dice nel titolo della campanella il nome di chi è uscito dal workspace. `GET /cornice/notifiche` passa `persona_nome`, il nome di `persona` della notifica, o `null` quando il backoffice non lo dà (lo dà solo a proprietario e amministratori), e `rigaDellaNotifica` lo mette nella frase; senza nome la frase resta quella di prima. L'id della persona non arriva in pagina. Tetto della campanella 3.148 B, ingresso invariato. Nessuna azione per i moduli oltre l'aggiornamento. |
 | `v5.107.0` | dal design system `ds-1797240197-2684` (lotto 0601, voce #5106; richiesta 487 di zr-home): il `Calendar` (non in `'week'`) prende il mese in vista da `month` (`'AAAA-MM'`), controllato, e dice ogni cambio di mese fatto dalla persona con `onMonthChange(mese)`: se chi lo usa non rimanda `month` il mese resta. Le frecce del mese (o della settimana) hanno `aria-disabled="true"`, opacità .5 e non cambiano mese quando il mese prima o dopo è tutto fuori da `min`/`max`; il fuoco resta sulla freccia, e Pagina su e giù non portano lì. Sotto i 720 px le frecce sono da 44 px anche col mouse. Prop nuove facoltative (`month`, `onMonthChange`), ingresso invariato. |
 | `v5.108.0` | dal design system `ds-1797265496-f479` (lotto 0602, voce #5107; richiesta 488 di zr-home): nel `Calendar` Pagina su e giù portano il fuoco allo stesso giorno del mese prima o dopo (l'ultimo del mese se non c'è) anche col mese controllato da `month` e rimandato da chi lo usa in un render dopo: il fuoco non resta più sulla pagina. Verso un mese in parte fuori da `min`/`max` il fuoco va al giorno più vicino dentro i limiti, senza guardare `isDisabled`. In attesa del mese le frecce partono dal giorno col fuoco; se chi lo usa dà un altro mese, il fuoco va al giorno del cursore di quel mese; il fuoco aspetta l'ultimo mese chiesto anche quando chi lo usa applica le risposte una dopo l'altra; il fuoco portato fuori dai giorni del calendario resta dov'è; un clic su un giorno durante l'attesa chiede il mese del clic. Un mese chiesto che non arriva si chiede di nuovo alla pressione dopo (una volta sola col tasto tenuto premuto), e il fuoco portato fuori dal calendario non torna col mese che arriva dopo. Nessuna prop nuova, ingresso invariato. |
+| `v5.109.0` | il 303 dopo ogni scrittura (voce #5112; zr-project #5111, Decisione di zr-pm del 15/12): `Zeiras\Core\Http\RedirectDopoScrittura`, primo del gruppo `web`, registrato dal pacchetto, porta a `303` ogni `301` o `302` dato dopo un verbo che non è GET, HEAD o OPTIONS, anche senza `X-Inertia`: un `back()` dopo una DELETE non fa più ripetere la DELETE alla pagina di provenienza. `307` e `308` restano. Nei test del modulo un `assertStatus(302)` dopo una scrittura diventa `303`. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -4161,6 +4162,27 @@ rifiutata non apre una sessione e non lascia un cookie.
 - **La prova dopo averlo registrato**, in produzione: dal nome pubblico una pagina risponde `200` e `/up` risponde `200`;
   la stessa richiesta con un host falso nell'intestazione `Host` prende `400`. Se davanti al server c'è chi un altro nome
   non lo fa arrivare, la prova con l'host falso si fa al server d'origine.
+
+## Il 303 dopo una scrittura
+
+Dalla `v5.109.0` il pacchetto ha un middleware, `Zeiras\Core\Http\RedirectDopoScrittura`, che porta a `303` ogni redirect
+`301` o `302` dato dopo una richiesta che scrive: POST, PUT, PATCH, DELETE, ogni verbo che non è GET, HEAD o OPTIONS.
+Lo registra il pacchetto da solo, primo del gruppo `web`: il modulo non scrive niente nel suo `bootstrap/app.php`. Una rotta
+fuori dal gruppo `web` non cambia.
+
+- **Perché**: col `302` la `fetch` del browser segue il redirect con lo stesso metodo. Un `back()` dopo una DELETE rifiutata,
+  chiesta senza `X-Inertia`, mandava una DELETE alla pagina di provenienza (zr-project, voce #5111: venti DELETE sul
+  progetto, archiviato). Il `303` il browser lo segue sempre con una GET. Inertia fa la stessa conversione, ma solo per le
+  sue richieste e solo per PUT, PATCH e DELETE.
+- **Che cosa copre**: primo del gruppo, sta fuori da tutti gli altri middleware del gruppo e della rotta. Vede anche il
+  redirect di una guardia e quello che Laravel rende da un'eccezione, come la validazione che fallisce.
+- **Che cosa lascia com'è**: il `302` dopo una GET, una HEAD o una OPTIONS; un `307` o un `308`, che chiedono di ripetere il
+  metodo; un `302` senza `Location`.
+- **Che cosa non vede**: i redirect dei middleware globali, che girano prima del gruppo (la manutenzione con
+  `artisan down --redirect`, che non scrive niente). E un modulo che ridefinisce il gruppo `web` dopo l'avvio dei
+  pacchetti, in un suo provider, lo toglie: il gruppo si dichiara in `bootstrap/app.php`.
+- **Nei test del modulo**: `assertRedirect()` accetta il `303`; un `assertStatus(302)` dopo una scrittura diventa
+  `assertStatus(303)`. Un middleware del modulo che fa la stessa cosa si può togliere: due insieme non cambiano niente.
 
 ## Il precarico dei file d'ingresso
 
