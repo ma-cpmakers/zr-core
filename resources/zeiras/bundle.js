@@ -4990,13 +4990,15 @@
       var n = JSON.parse(j);
       Object.keys(pend.current).forEach(function (id) { var w = dealStageOf(n, id), to = pend.current[id].to; if (w && w.stage !== to) n = dealMove(n, id, to, -1, Object.assign({}, w.deal, { age: 0 })); });
       /* il fuoco chiesto da uno spostamento (il modulo che rimanda onChange come stages) vale per le fasi nuove; altrimenti si tiene dov'è */
-      var k = keep(); if (k) refocus.current = k; if (refocus.current) refocus.current.for = n; set(n);
+      var k = keep(), q = refocus.current; if (k) refocus.current = q && q.acts ? { id: q.id, acts: true } : k; if (refocus.current) refocus.current.for = n; set(n); /* il ritorno al «⋯» chiesto da «Sposta in…» annullato resta (richiesta 490, R1) */
     }, [p.stages]);
     /* i totali della testa dal modulo: le correzioni degli spostamenti valgono finché non arrivano totali nuovi; da lì restano solo quelle degli spostamenti che aspettano ancora il modulo */
     var tj = JSON.stringify(p.totals || null);
     if (lastTotals.current !== tj) { if (lastTotals.current !== undefined) { adj.current = { open: 0, weighted: 0 }; Object.keys(pend.current).forEach(function (id) { bump(pend.current[id].d, 1); }); } lastTotals.current = tj; }
     React.useEffect(function () {
       var r = refocus.current; if (!r || !root.current || r.for && r.for !== stages) return; refocus.current = null; /* aspetta il disegno con le fasi per cui è stato chiesto */
+      /* annullato «Sposta in…» dal «⋯»: il fuoco torna sul «⋯» della carta, dopo che il menu chiuso l'ha reso alla carta; non se nel frattempo è andato altrove (richiesta 490) */
+      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === r.id) c = el; }); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
       var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
       if (r.el && document.contains(r.el)) { r.el.focus(); return; }
       var cards = Array.prototype.slice.call(root.current.querySelectorAll('[data-deal-id]'));
@@ -5013,7 +5015,7 @@
       var w = dealStageOf(cur.current, id);
       if (!w || w.stage === to || pend.current[id] || !cur.current.some(function (s) { return s.id === to; })) return;
       var r; if (p.onMove) { try { r = p.onMove(w.deal, to, w.stage); } catch (e) { r = false; } }
-      if (r === false) { if (keys) say(told('back', w.deal, w.stage)); return; }
+      if (r === false) { if (keys) { refocus.current = { id: id, acts: true }; say(told('back', w.deal, w.stage)); } return; }
       var d = delta(cur.current, w.deal, w.stage, to);
       var n = dealMove(cur.current, id, to, -1, Object.assign({}, w.deal, { age: 0 }));
       if (keys) refocus.current = { id: id, for: n };
@@ -5029,7 +5031,7 @@
         var a = document.activeElement, mine = !a || a === document.body || a.getAttribute('data-deal-id') === id;
         var m = dealMove(cur.current, id, w.stage, w.index, Object.assign({}, now.deal, { age: w.deal.age }));
         if (m === cur.current) return;
-        if (mine) refocus.current = { id: id, for: m };
+        if (mine) refocus.current = { id: id, for: m, acts: keys };
         bump(delta(cur.current, now.deal, now.stage, w.stage), 1); set(m); if (p.onChange) p.onChange(m);
         if (mine || keys) say(told('back', w.deal, w.stage));
       }
