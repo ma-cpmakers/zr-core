@@ -65,6 +65,9 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
 - **Gli host fidati**: `Zeiras\Core\Http\HostFidati` (dalla `v1.19.0`) — a una richiesta per un host che non è quello di
   `APP_URL` risponde `400`. Come le intestazioni non si registra da sé: la registra il frontend, in coda ai middleware
   globali (`append`), e quindi dopo i globali di Laravel (CORS, manutenzione), che rispondono prima di lui.
+- **Il 303 dopo una scrittura**: `Zeiras\Core\Http\RedirectDopoScrittura` (dalla `v5.109.0`, #5112, Decisione di zr-pm del 15/12) —
+  ogni 301/302 dopo un verbo che non è GET/HEAD/OPTIONS esce 303. A differenza dei due sopra lo registra il pacchetto, primo
+  del gruppo `web`: un `back()` dopo una DELETE da `fetch` ripeteva la DELETE (zr-project #5111).
 
 ## Cosa NON fa
 - **Niente dati salvati**: il pacchetto non ha tabelle. Un dato o un'operazione che manca si chiede a `zr-backoffice`,

@@ -26,6 +26,7 @@ use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Errori\PagineDErrore;
 use Zeiras\Core\Http\FlashDelModulo;
+use Zeiras\Core\Http\RedirectDopoScrittura;
 use Zeiras\Core\Http\SessioneSoloSeCEra;
 
 /**
@@ -34,7 +35,7 @@ use Zeiras\Core\Http\SessioneSoloSeCEra;
  * favicon di Zeiras — la vista `zr-core::favicon` e i tre file statici che `vendor:publish` mette in public/ — e i valori di
  * partenza della configurazione (config/zr-core.php), e il resolver di Vite che scrive i file della build col solo percorso.
  * Il middleware delle intestazioni di sicurezza non lo registra: il suo posto, primo dei globali, lo decide il frontend nel suo
- * bootstrap/app.php.
+ * bootstrap/app.php. Registra invece, primo del gruppo `web`, quello che porta a 303 il redirect dopo una scrittura.
  */
 class ZrCoreServiceProvider extends ServiceProvider
 {
@@ -56,6 +57,11 @@ class ZrCoreServiceProvider extends ServiceProvider
         $this->callAfterResolving(HttpKernel::class, function (HttpKernel $kernel): void {
             if ($kernel instanceof Kernel) {
                 $kernel->addToMiddlewarePriorityAfter(StartSession::class, FlashDelModulo::class);
+                // Il 303 dopo ogni scrittura (voce #5112): primo del gruppo `web`, fuori anche da SessioneChiusa di zr-auth, che il
+                // suo provider mette in testa prima di questo. Due volte non entra: prependMiddlewareToGroup guarda se c'è già.
+                if (array_key_exists('web', $kernel->getMiddlewareGroups())) {
+                    $kernel->prependMiddlewareToGroup('web', RedirectDopoScrittura::class);
+                }
             }
         });
 
