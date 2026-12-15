@@ -37,14 +37,15 @@ describe('lotto 0584: il pannello di «Filtra» (richiesta 453)', () => {
         act(() => radice.render(barra()));
         // deve fallire se: il pannello resta un gruppo sotto la barra, o è modale
         expect(filtra().nextElementSibling).toBe(pannello());
-        expect(pannello().getAttribute('role')).toBe('dialog');
-        expect(pannello().getAttribute('aria-label')).toBe('Filtri');
-        expect(pannello().hasAttribute('aria-modal')).toBe(false);
         expect(filtra().getAttribute('aria-haspopup')).toBe('dialog');
         expect(pannello().hidden).toBe(true);
         act(() => filtra().click());
         expect(pannello().hidden).toBe(false);
         expect(filtra().getAttribute('aria-expanded')).toBe('true');
+        // dal lotto 0605 (richiesta 491) il pannello è un dialogo solo da aperto: chiuso non ha role né nome
+        expect(pannello().getAttribute('role')).toBe('dialog');
+        expect(pannello().getAttribute('aria-label')).toBe('Filtri');
+        expect(pannello().hasAttribute('aria-modal')).toBe(false);
     });
 
     it('T1.2 «Azzera» chiama onClear e lascia il pannello aperto; senza onClear c’è solo «Mostra»', () => {
