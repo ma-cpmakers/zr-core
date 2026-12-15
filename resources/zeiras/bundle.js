@@ -3906,7 +3906,7 @@
     var fb = act ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
       h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 ? L.filter + ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
         L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */
-      h('div', { id: id + '-p', className: 'zr-filter-panel', role: 'dialog', 'aria-label': L.filters, hidden: !open },
+      h('div', { id: id + '-p', className: 'zr-filter-panel', role: open ? 'dialog' : undefined, 'aria-label': open ? L.filters : undefined, hidden: !open }, /* chiuso resta montato (i campi del modulo tengono ciò che c'è scritto) ma non è un dialogo: il primo [role=dialog] della pagina è quello aperto (richiesta 491) */
         h('div', { className: 'zr-filter-fields' }, p.children),
         h('div', { className: 'zr-filter-foot' },
           p.onClear ? h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, L.clear) : h('span'),
