@@ -81,7 +81,7 @@ import '../../css/zeiras/KanbanBoard.css';
       var n = JSON.parse(j);
       Object.keys(pend.current).forEach(function (id) { var w = dealStageOf(n, id), to = pend.current[id].to; if (w && w.stage !== to) n = dealMove(n, id, to, -1, Object.assign({}, w.deal, { age: 0 })); });
       /* il fuoco chiesto da uno spostamento (il modulo che rimanda onChange come stages) vale per le fasi nuove; altrimenti si tiene dov'è */
-      var k = keep(); if (k) refocus.current = k; if (refocus.current) refocus.current.for = n; set(n);
+      var k = keep(), q = refocus.current; if (k) refocus.current = q && q.acts ? { id: q.id, acts: true } : k; if (refocus.current) refocus.current.for = n; set(n); /* il ritorno al «⋯» chiesto da «Sposta in…» annullato resta (richiesta 490, R1) */
     }, [p.stages]);
     /* i totali della testa dal modulo: le correzioni degli spostamenti valgono finché non arrivano totali nuovi; da lì restano solo quelle degli spostamenti che aspettano ancora il modulo */
     var tj = JSON.stringify(p.totals || null);

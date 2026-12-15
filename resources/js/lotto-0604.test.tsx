@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DealPipeline } from './zeiras/componenti';
@@ -76,6 +76,49 @@ describe('lotto 0604: annullato «Sposta in…», il fuoco torna sul «⋯» del
             });
         }
     }
+
+    it('R2 col fuoco portato fuori dalla lavagna appena annullato lo spostamento, il fuoco resta fuori', async () => {
+        let chiudi: (ok: boolean) => void = () => {};
+        await act(async () => radice.render(<DealPipeline stages={fasi()} onMove={() => new Promise<boolean>((risolvi) => (chiudi = risolvi))} />));
+        await spostaDalMenu(true);
+        const fuori = document.body.appendChild(document.createElement('button'));
+        await act(async () => chiudi(false));
+        fuori.focus(); // prima che il fuoco torni sul «⋯»: chi l'ha portato altrove lo tiene
+        await dopo();
+        expect(colonna('new').contains(carta('d1'))).toBe(true);
+        expect(document.activeElement).toBe(fuori);
+        fuori.remove();
+    });
+
+    it('R3 smontata la lavagna prima che il fuoco torni, niente errori e il fuoco non si sposta', async () => {
+        const errori: unknown[] = [];
+        const su = (e: ErrorEvent) => errori.push(e.error);
+        window.addEventListener('error', su);
+        await act(async () => radice.render(<DealPipeline stages={fasi()} onMove={() => false} />));
+        carta('d1').focus();
+        await act(async () => {
+            carta('d1').dispatchEvent(new KeyboardEvent('keydown', { key: '.', bubbles: true, cancelable: true }));
+        });
+        const voce = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((v) => v.textContent?.includes('UAT Vinto'))!;
+        await act(async () => {
+            voce.click();
+            radice.render(<p>altra pagina</p>);
+        });
+        await dopo();
+        window.removeEventListener('error', su);
+        expect(errori).toEqual([]);
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it('R1 col modulo che rimanda stages nuove nello stesso giro di onMove a false, il fuoco va comunque sul «⋯»', async () => {
+        function Lavagna() {
+            const [st, setSt] = useState(fasi());
+            return <DealPipeline stages={st} onMove={() => { setSt(fasi().map((f) => ({ ...f, title: f.title + ' ' }))); return false; }} />;
+        }
+        await act(async () => radice.render(<Lavagna />));
+        await spostaDalMenu(true);
+        expect(document.activeElement).toBe(tre('d1'));
+    });
 
     async function trascina(onMove: () => boolean | Promise<boolean>) {
         await act(async () => radice.render(<DealPipeline stages={fasi()} onMove={onMove} />));
