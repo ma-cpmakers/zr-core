@@ -77,7 +77,7 @@ describe('lotto 0604: annullato «Sposta in…», il fuoco torna sul «⋯» del
         }
     }
 
-    async function trascina(onMove: () => unknown) {
+    async function trascina(onMove: () => boolean | Promise<boolean>) {
         await act(async () => radice.render(<DealPipeline stages={fasi()} onMove={onMove} />));
         await act(async () => {
             carta('d1').dispatchEvent(new Event('dragstart', { bubbles: true }));
