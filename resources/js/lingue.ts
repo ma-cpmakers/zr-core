@@ -139,6 +139,14 @@ export type FrasiDelleNotifiche = {
      * (`notificationUnder.board`).
      */
     [diSotto: `notificationUnder.${string}`]: string | undefined;
+    /**
+     * Dalla voce 5140, le frasi delle notifiche di Project coi nomi che il backoffice dà: `notificationTitleIn.<tipo>[.<esito>]/<variante>`,
+     * coi posti `{who}` (chi chiede), `{what}` (la cosa), `{project}` (il progetto) e `{by}` (chi ha deciso), una per ogni insieme di
+     * nomi; il nome della variante dice quali posti ha. Vince la frase coi più posti che hanno tutti un nome, prima quelle dell'esito.
+     */
+    [conINomi: `notificationTitleIn.${string}`]: string | undefined;
+    /** Dalla voce 5140, la riga di sotto che dice cosa fare (`notificationAction.<tipo>`): sotto una frase di `notificationTitleIn`, o quando sotto non c'è altro. */
+    [cosaFare: `notificationAction.${string}`]: string | undefined;
 };
 
 /**

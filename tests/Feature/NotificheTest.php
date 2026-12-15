@@ -60,7 +60,7 @@ const UNA_SOLA_AZIONE = ['azioni' => 1, 'board_nome' => null];
 const SENZA_DATA = ['quando' => null];
 /** L'esito di una notifica che non lo ha (sprint 114 · T1, voce #3302): nella risposta sta dopo `quando` e prima di `ids`. */
 // Dalla voce #4333 anche `persona_nome`, che come l'esito manca quando il backoffice non lo dà.
-const SENZA_ESITO = ['esito' => null, 'persona_nome' => null];
+const SENZA_ESITO = ['esito' => null, 'persona_nome' => null, 'progetto_nome' => null, 'decisore_nome' => null];
 
 /**
  * Una notifica come la dava /v1 prima del #1670 (schema Notifica, senza `autore`, `risorsa_nome` e `per_me`): tipo, soggetto e
@@ -1346,7 +1346,7 @@ it('GET /cornice/notifiche dà di ogni notifica undici chiavi: le cinque di prim
 
     // Le stesse undici chiavi per ogni notifica, anche quando valgono null: mai una chiave in meno, mai `autore` com'è.
     foreach ($risposta->json('data') as $notifica) {
-        expect(array_keys($notifica))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'ids']);
+        expect(array_keys($notifica))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids']);
     }
     // `false` e null non sono la stessa cosa: «non è per te» e «non si sa».
     expect($risposta->json('data.1.per_me'))->toBeFalse()->and($risposta->json('data.2.per_me'))->toBeNull();
@@ -1445,7 +1445,7 @@ it('GET /cornice/notifiche dà in creata_il l\'istante dell\'ultima azione di un
         'uat-n3' => '2026-10-12T08:58:00.456Z', 'uat-n2' => '2026-10-12T08:50:00.000Z', 'uat-n1' => '2026-10-12T08:40:00.789Z',
     ]);
     foreach ($risposta->json('data') as $notifica) {
-        expect(array_keys($notifica))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'ids']);
+        expect(array_keys($notifica))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids']);
     }
     // «Segna tutte come lette» arriva all'istante più avanti fra quelli in pagina: non sta prima della nascita di nessuna.
     $finoA = max(array_map(fn (array $notifica): int => Carbon::parse($notifica['creata_il'])->getTimestampMs(), $risposta->json('data')));
@@ -1483,7 +1483,7 @@ it('senza `ultima_azione_il`, o con null, la notifica non è rifiutata e creata_
     $risposta = senzaGettone($this->getJson('cornice/notifiche'))->assertOk();
 
     expect($risposta->json('data.0.creata_il'))->toBe('2026-10-12T08:00:00.123Z')
-        ->and(array_keys($risposta->json('data.0')))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'ids']);
+        ->and(array_keys($risposta->json('data.0')))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids']);
 })->with([
     'il backoffice di prima: la chiave non c\'è' => [array_diff_key(notificaAccorpata('uat-n3', '2026-10-12T08:00:00.123Z', null), ['ultima_azione_il' => true, 'azioni' => true, 'board' => true])],
     'la chiave c\'è e vale null' => [notificaAccorpata('uat-n3', '2026-10-12T08:00:00.123Z', null)],
@@ -1543,7 +1543,7 @@ it('GET /cornice/notifiche dà il conto delle azioni e il nome della board; senz
 
     expect($risposta->json('data.0.azioni'))->toBe($azioni)
         ->and($risposta->json('data.0.board_nome'))->toBe($boardNome)
-        ->and(array_keys($risposta->json('data.0')))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'ids']);
+        ->and(array_keys($risposta->json('data.0')))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids']);
 })->with([
     'tre azioni in una board' => [notificaAccorpata('uat-n3', '2026-10-12T08:00:00.123Z', '2026-10-12T08:58:00.456Z', 3), 3, 'UAT Lancio accorpato'],
     'una sola azione in una board' => [notificaAccorpata('uat-n3', '2026-10-12T08:00:00.123Z', '2026-10-12T08:00:00.123Z', 1), 1, 'UAT Lancio accorpato'],
@@ -1569,6 +1569,43 @@ it('GET /cornice/notifiche passa il nome di `persona` in `persona_nome`, e null 
     'col nome null' => [['id' => 'uat-persona-uscita', 'nome' => null], null],
     'senza nome' => [['id' => 'uat-persona-uscita'], null],
     '`persona` null' => [null, null],
+]);
+
+// Voce #5140 (zr-project #5136). Delle notifiche di Project il backoffice dà `progetto` = {id, nome} e, per gate.deciso e
+// richiesta.decisa, `decisore` = {nome} (contratto /v1, R-43). La parte server ne passa i soli nomi, `progetto_nome` e
+// `decisore_nome`: né l'id del progetto né l'oggetto arrivano in pagina, e un'altra forma è un guasto come per `persona`.
+
+it('GET /cornice/notifiche passa il nome del progetto e quello di chi ha deciso, null quando mancano; né l\'id né l\'oggetto arrivano in pagina (voce #5140, T1.1)', function (array $campi, ?string $progetto, ?string $decisore) {
+    sessioneAMano(WORKSPACE_DELLE_NOTIFICHE);
+    $notifica = notificaDelBackoffice('uat-n9', '2026-12-15T09:00:00.123Z', null, null, 'project.gate.deciso') + $campi;
+    Http::fake(['*' => Http::response(['data' => [$notifica], 'successivo' => null])]);
+
+    $risposta = senzaGettone($this->getJson('cornice/notifiche'))->assertOk();
+
+    expect([$risposta->json('data.0.progetto_nome'), $risposta->json('data.0.decisore_nome')])->toBe([$progetto, $decisore])
+        ->and(array_slice(array_keys($risposta->json('data.0')), -4))->toBe(['persona_nome', 'progetto_nome', 'decisore_nome', 'ids'])
+        ->and(substr_count((string) $risposta->getContent(), 'uat-progetto-1'))->toBe(0)
+        ->and(substr_count((string) $risposta->getContent(), '"progetto":'))->toBe(0)
+        ->and(substr_count((string) $risposta->getContent(), '"decisore":'))->toBe(0);
+})->with([
+    'coi due nomi' => [['progetto' => ['id' => 'uat-progetto-1', 'nome' => 'UAT Project - PMP'], 'decisore' => ['nome' => 'UAT Marta Rinaldi']], 'UAT Project - PMP', 'UAT Marta Rinaldi'],
+    'coi nomi null' => [['progetto' => ['id' => 'uat-progetto-1', 'nome' => null], 'decisore' => ['nome' => null]], null, null],
+    'senza nomi' => [['progetto' => ['id' => 'uat-progetto-1'], 'decisore' => []], null, null],
+    'i due oggetti null' => [['progetto' => null, 'decisore' => null], null, null],
+    'il backoffice di prima: le due chiavi non ci sono' => [[], null, null],
+]);
+
+it('un `progetto` o un `decisore` di un\'altra forma è un guasto: mai un 200 (voce #5140, T1.1)', function (array $campi) {
+    sessioneAMano(WORKSPACE_DELLE_NOTIFICHE);
+    $notifica = notificaDelBackoffice('uat-n9', '2026-12-15T09:00:00.123Z', null, null, 'project.gate.deciso') + $campi;
+    Http::fake(['*' => Http::response(['data' => [$notifica], 'successivo' => null])]);
+
+    expect(senzaGettone($this->getJson('cornice/notifiche'))->status())->toBeGreaterThanOrEqual(500)->toBeLessThan(600);
+})->with([
+    '`progetto` un testo' => [['progetto' => 'UAT Project - PMP']],
+    '`progetto.nome` un numero' => [['progetto' => ['id' => 'uat-progetto-1', 'nome' => 7]]],
+    '`decisore` un testo' => [['decisore' => 'UAT Marta Rinaldi']],
+    '`decisore.nome` un elenco' => [['decisore' => ['nome' => ['UAT']]]],
 ]);
 
 it('un `persona` di un\'altra forma è un guasto: mai un 200 (voce #4333, T1.5)', function (mixed $persona) {
@@ -1801,7 +1838,7 @@ it('GET /cornice/notifiche dà, di `dati`, i soli id che servono ad aprire la ri
     ]);
     // `ids` è la nona chiave di ogni notifica, dopo le otto di prima.
     foreach ($risposta->json('data') as $notifica) {
-        expect(array_keys($notifica))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'ids']);
+        expect(array_keys($notifica))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids']);
     }
     // Degli id che il percorso non chiede, del resto di `dati` e del soggetto (`/v1/board/cartelle/uat-cartella-…`), né la chiave
     // né il valore.
@@ -2762,7 +2799,7 @@ it('GET /cornice/notifiche passa `quando` alla pagina com\'è nella forma concor
     $risposta = senzaGettone($this->getJson('cornice/notifiche'))->assertOk();
 
     expect($risposta->json('data.0.quando'))->toBe($quando)
-        ->and(array_keys($risposta->json('data.0')))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'ids']);
+        ->and(array_keys($risposta->json('data.0')))->toBe(['id', 'creata_il', 'letta', 'app', 'tipo', 'autore_nome', 'risorsa_nome', 'per_me', 'azioni', 'board_nome', 'quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids']);
 })->with([
     'Roma' => [['il' => '2026-11-04T09:00:00Z', 'fuso' => 'Europe/Rome']],
     'coi millesimi' => [['il' => '2026-11-04T09:00:00.123Z', 'fuso' => 'America/Argentina/Buenos_Aires']],
@@ -2822,7 +2859,7 @@ it('GET /cornice/notifiche passa l\'esito di un Gate deciso, dopo `quando` e pri
     $risposta = senzaGettone($this->getJson('cornice/notifiche'))->assertOk();
 
     expect($risposta->json('data.0.esito'))->toBe($esito)
-        ->and(array_slice(array_keys($risposta->json('data.0')), -4))->toBe(['quando', 'esito', 'persona_nome', 'ids'])
+        ->and(array_slice(array_keys($risposta->json('data.0')), -6))->toBe(['quando', 'esito', 'persona_nome', 'progetto_nome', 'decisore_nome', 'ids'])
         ->and(substr_count((string) $risposta->getContent(), 'uat-motivo-segreto'))->toBe(0)
         ->and(substr_count((string) $risposta->getContent(), 'uat-board-1'))->toBe(0);
 })->with(['approvato', 'con_prescrizioni', 'respinto', 'uat_di_domani']);

@@ -221,6 +221,34 @@ function dataDi(quando: any, lingua: string, forma: Intl.DateTimeFormatOptions):
     }
 }
 
+/** I posti delle frasi coi nomi di Project (voce 5140): chi chiede, la cosa, il progetto, chi ha deciso. */
+const POSTI_DI_PROJECT = /\{(who|what|project|by)\}/g;
+
+/**
+ * La frase coi nomi di una notifica di Project (voce 5140, `notificationTitleIn.<tipo>[.<esito>]/<variante>`): fra quelle
+ * dell'esito, e se nessuna va fra quelle del tipo, la frase coi più posti che hanno tutti un nome; i nomi entrano in un passaggio
+ * solo e isolati fra U+2068 e U+2069, come in `fraseConINomi`. Niente (`undefined`) se nessuna frase ha tutti i suoi nomi: senza
+ * nomi resta la riga di prima.
+ */
+function fraseDiProject(frasi: FrasiDelleNotifiche, tipo: unknown, esito: unknown, nomi: Record<string, string | undefined>): string | undefined {
+    for (const radice of [`notificationTitleIn.${tipo}.${esito}/`, `notificationTitleIn.${tipo}/`]) {
+        let scelta: string | undefined;
+        let posti = 0;
+        for (const chiave in frasi) {
+            const frase = frasi[chiave as keyof FrasiDelleNotifiche];
+            const chiesti = typeof frase === 'string' && chiave.startsWith(radice) ? (frase.match(POSTI_DI_PROJECT) ?? []) : [];
+            if (chiesti.length > posti && chiesti.every((posto) => nomi[posto.slice(1, -1)])) {
+                [scelta, posti] = [frase, chiesti.length];
+            }
+        }
+        if (scelta) {
+            return scelta.replace(POSTI_DI_PROJECT, (posto) => `\u2068${nomi[posto.slice(1, -1)]}\u2069`);
+        }
+    }
+
+    return undefined;
+}
+
 /**
  * Il titolo e la riga di sotto di una notifica, in una lingua, con le frasi di quella lingua. Quando il backoffice dice chi ha
  * fatto (`autore_nome`) e le lingue hanno una frase per quel tipo — ogni tipo che ha un titolo, fuori dai tre di Bookings — il titolo è la
@@ -239,7 +267,7 @@ function dataDi(quando: any, lingua: string, forma: Intl.DateTimeFormatOptions):
  * pannello delle notifiche della cornice: `rigaDellaNotifica` (`./frasi`) dà gli stessi testi a chi mostra le notifiche in una
  * pagina sua.
  */
-export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: any; esito?: unknown; persona_nome?: unknown }, lingua: string): { titolo: string; sotto?: string } {
+export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: any; esito?: unknown; persona_nome?: unknown; progetto_nome?: unknown; decisore_nome?: unknown }, lingua: string): { titolo: string; sotto?: string } {
     const cosa = risorsaDellaNotifica(notifica, lingua);
     // Le frasi sono di un tipo che è un testo: senza, chi ha fatto non entra nel titolo.
     const chi = typeof notifica.tipo === 'string' ? nomeNelTitolo(nomePulito(notifica.autore_nome)) : undefined;
@@ -250,8 +278,12 @@ export function rigaConLeFrasi(frasi: FrasiDelleNotifiche, notifica: { tipo?: un
     // Dalla voce 4333 il nome di una persona di cui la notifica parla (chi è uscito dal workspace), con le sue frasi.
     const persona = typeof notifica.tipo === 'string' ? nomeNelTitolo(nomePulito(notifica.persona_nome)) : undefined;
     const conPersona = persona === undefined ? undefined : (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitlePersonWho.${notifica.tipo}`], chi, persona)) ?? fraseConINomi(frasi[`notificationTitlePerson.${notifica.tipo}`], '', persona);
-    const titolo = conPersona ?? conCosa ?? (quando && fraseConINomi(frasi[`notificationTitleWhen.${notifica.tipo}`], '', cosa, quando, giorno)) ?? (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWho.${notifica.tipo}`], chi)) ?? titoloConLeFrasi(frasi, notifica.tipo, lingua, notifica.esito);
-    const sotto = (conCosa === undefined ? cosa : undefined) ?? contoEBoard(frasi, notifica);
+    // Dalla voce 5140 le frasi coi nomi di Project, che vengono prima di tutte le altre; sotto, cosa fare.
+    const nome = (valore: unknown) => nomeNelTitolo(nomePulito(valore));
+    const diProject = fraseDiProject(frasi, notifica.tipo, notifica.esito, { who: chi, what: nomeNelTitolo(cosa), project: nome(notifica.progetto_nome), by: nome(notifica.decisore_nome) });
+    const titolo = diProject ?? conPersona ?? conCosa ?? (quando && fraseConINomi(frasi[`notificationTitleWhen.${notifica.tipo}`], '', cosa, quando, giorno)) ?? (chi === undefined ? undefined : fraseConINomi(frasi[`notificationTitleWho.${notifica.tipo}`], chi)) ?? titoloConLeFrasi(frasi, notifica.tipo, lingua, notifica.esito);
+    const azione = frasi[`notificationAction.${notifica.tipo}`] || undefined;
+    const sotto = diProject ? azione : ((conCosa === undefined ? cosa : undefined) ?? contoEBoard(frasi, notifica) ?? azione);
 
     return sotto === undefined ? { titolo } : { titolo, sotto };
 }

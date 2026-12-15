@@ -90,11 +90,16 @@ export function titoloDellaNotifica(tipo: unknown, lingua: string, esito?: unkno
     return titoloConLeFrasi(queste, tipo, della, inForma(esito));
 }
 
-/** Il nome della persona di cui la notifica parla (voce 4333): `persona_nome` della parte server della cornice, o `persona.nome` com'è nel backoffice. Fuori dalla firma di `rigaDellaNotifica`, che resta quella della `v5.54.0`. */
-function diChiParla(notifica: object): unknown {
-    const { persona_nome, persona } = notifica as { persona_nome?: unknown; persona?: { nome?: unknown } | null };
+/**
+ * I nomi che la riga legge fuori dalla firma di `rigaDellaNotifica`, che resta quella della `v5.54.0`: quello della persona di cui
+ * la notifica parla (voce 4333) e, dalla voce 5140, quello del progetto e di chi ha deciso. Ognuno com'è nella parte server della
+ * cornice (`persona_nome`, `progetto_nome`, `decisore_nome`) o com'è nel backoffice (`persona.nome`, `progetto.nome`, `decisore.nome`).
+ */
+function nomiFuoriDallaFirma(notifica: object): { persona_nome: unknown; progetto_nome: unknown; decisore_nome: unknown } {
+    type ConNome = { nome?: unknown } | null;
+    const n = notifica as { persona_nome?: unknown; persona?: ConNome; progetto_nome?: unknown; progetto?: ConNome; decisore_nome?: unknown; decisore?: ConNome };
 
-    return persona_nome ?? persona?.nome;
+    return { persona_nome: n.persona_nome ?? n.persona?.nome, progetto_nome: n.progetto_nome ?? n.progetto?.nome, decisore_nome: n.decisore_nome ?? n.decisore?.nome };
 }
 
 /**
@@ -109,5 +114,5 @@ export function rigaDellaNotifica(notifica: { tipo?: unknown; autore_nome?: unkn
     // La notifica com'è nel backoffice ha l'esito in `dati`; quella della parte server della cornice, in `esito`.
     const [queste, della] = frasi(lingua);
 
-    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito), persona_nome: diChiParla(notifica) }, della);
+    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito), ...nomiFuoriDallaFirma(notifica) }, della);
 }
