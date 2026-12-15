@@ -72,7 +72,7 @@ function notificaDaClienteInPagina(string $id, array $diverso = []): array
         'id' => $id, 'creata_il' => '2026-11-06T09:00:00.123Z', 'letta' => false, 'app' => 'bookings',
         'tipo' => 'bookings.cliente.prenotazione.confermata', 'autore_nome' => null, 'risorsa_nome' => 'UAT Personal training',
         'per_me' => true, 'azioni' => 1, 'board_nome' => null, 'quando' => ['il' => '2026-11-07T17:30:00Z', 'fuso' => 'Europe/Rome'],
-        'esito' => null, 'persona_nome' => null, 'azienda' => 'UAT Palestra Fit', 'ids' => ['id' => 'uat-prenotazione-1'],
+        'esito' => null, 'persona_nome' => null, 'progetto_nome' => null, 'decisore_nome' => null, 'azienda' => 'UAT Palestra Fit', 'ids' => ['id' => 'uat-prenotazione-1'],
     ], $diverso);
 }
 

@@ -31,6 +31,9 @@ export interface NotificaDellaCornice {
     board_nome?: string | null;
     /** Il nome della persona di cui la notifica parla (chi è uscito dal workspace, `com.zeiras.workspace.membro.eliminato`), dal `persona` del backoffice: `null` se non c'è, o se il backoffice non lo dice a chi legge (dalla voce 4333). */
     persona_nome?: string | null;
+    /** Dalla voce 5140: il nome del progetto di una notifica di Project, e quello di chi ha deciso (gate e richieste decise). */
+    progetto_nome?: string | null;
+    decisore_nome?: string | null;
     /**
      * Gli id che servono ad aprire la risorsa della notifica (`destinazioneDellaNotifica`), per chiave (`id`, `persona_id`…): dei
      * `dati` dell'evento la parte server dà solo quelli del percorso che si apre — il primo del suo tipo, nel registro, che

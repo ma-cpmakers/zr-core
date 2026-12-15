@@ -59,6 +59,8 @@ const opportunita = new URLSearchParams(window.location.search).has('opportunita
 // scheda, da leggere, e in fondo una scheda eliminata, letta: la prima apre la scheda, la seconda non ha una destinazione.
 // Dallo sprint 26 (T6), subito dopo la prima, c'è la notifica a chi viene menzionato in un commento, da leggere: apre la sua scheda.
 const schede = new URLSearchParams(window.location.search).has('schede');
+/** Voce 5140: con `?progetto=1` tre avvisi di Project coi nomi del progetto e di chi decide (uat-cornice, T1.7). */
+const progetto = new URLSearchParams(window.location.search).has('progetto');
 // Con `?motivi=1` (sprint 36 · T5) in fondo all'elenco ci sono le due notifiche dei motivi di perdita del CRM, lette: hanno un
 // titolo e, con `?chi=1`, la frase con chi; dalla `v2.7.0` aprono le Impostazioni del CRM, senza un id.
 const motivi = new URLSearchParams(window.location.search).has('motivi');
@@ -178,6 +180,15 @@ const notificheDiProva = [
     // server: quello del commento resta lì. Un clic apre la scheda e la segna letta.
     ...(schede
         ? [{ id: 'uat-s3', creata_il: fa(4), letta: false, app: 'pm', tipo: 'board.commento.menzione', autore_nome: 'Bruno Neri', risorsa_nome: 'UAT Rivedere il piano editoriale', per_me: true, ids: { id: 'uat-scheda-3' } as Record<string, string> }]
+        : []),
+    // Voce 5140: solo con `?progetto=1`, tre avvisi di Project: un gate da approvare con chi, gate e progetto; un gate respinto
+    // col decisore; una richiesta da decidere senza chi. Il titolo li nomina e sotto dice cosa fare.
+    ...(progetto
+        ? [
+              { id: 'uat-p1', creata_il: fa(1), letta: false, app: 'project', tipo: 'project.gate.richiesto', autore_nome: 'Marta Rinaldi', risorsa_nome: 'Gate 1 · avvio approvato', progetto_nome: 'UAT Project - PMP', per_me: true, ids: {} as Record<string, string> },
+              { id: 'uat-p2', creata_il: fa(3), letta: false, app: 'project', tipo: 'project.gate.deciso', esito: 'respinto', autore_nome: null, risorsa_nome: 'Gate 2 · piano approvato', progetto_nome: 'UAT Project - PMP', decisore_nome: 'Luca Neri', per_me: true, ids: {} as Record<string, string> },
+              { id: 'uat-p3', creata_il: fa(5), letta: false, app: 'project', tipo: 'project.richiesta.da_decidere', autore_nome: null, risorsa_nome: null, progetto_nome: 'UAT Project - PMP', per_me: true, ids: {} as Record<string, string> },
+          ]
         : []),
     // Dallo sprint 24 una scheda nuova porta il suo id, come dalla parte server: un clic apre la scheda.
     { id: 'uat-4', creata_il: fa(5), letta: false, app: 'pm', tipo: 'com.zeiras.board.scheda.creata', ...detti('Marta Rossi', 'UAT Scrivere il brief del lancio', true), ids: { id: 'uat-scheda-1' } as Record<string, string> },

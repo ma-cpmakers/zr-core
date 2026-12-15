@@ -178,7 +178,7 @@ function testiPiatti(array $testi): array
  */
 function problemiDeiDueFile(array $testi, array $frasi): array
 {
-    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?)?|Under)\../', $chiave) === 1;
+    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action)\../', $chiave) === 1;
 
     $problemi = [];
     foreach (array_diff(array_keys($testi), array_keys($frasi)) as $codice) {
@@ -425,6 +425,102 @@ function frasiConLaPersona(): array
     return [
         'notificationTitlePerson.com.zeiras.workspace.membro.eliminato' => ['it' => '{what} non fa più parte del workspace', 'en' => '{what} left the workspace', 'es' => '{what} ya no está en el workspace'],
         'notificationTitlePersonWho.com.zeiras.workspace.membro.eliminato' => ['it' => '{who} ha tolto {what} dal workspace', 'en' => '{who} removed {what} from the workspace', 'es' => '{who} ha quitado a {what} del workspace'],
+    ];
+}
+
+/**
+ * Voce #5140 (zr-project #5136): le frasi delle notifiche di Project coi nomi che il contratto dà — `{who}` chi chiede
+ * (`autore_nome`), `{what}` il gate, la riga o la voce (`risorsa_nome`; per la nomina, il nuovo titolare), `{project}` il
+ * progetto (`progetto_nome`), `{by}` chi ha deciso (`decisore_nome`) —, una per ogni insieme di nomi (il nome della variante
+ * dopo «/» dice quali posti ha), e la riga di sotto che dice cosa fare. Scritte qui, non lette dai file delle lingue.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function frasiDiProjectConINomi(): array
+{
+    return [
+        'notificationTitleIn.project.gate.richiesto/who-what-project' => ['it' => '{who} ti chiede di approvare «{what}» in «{project}»', 'en' => '{who} asks you to approve “{what}” in “{project}”', 'es' => '{who} te pide que apruebes «{what}» en «{project}»'],
+        'notificationTitleIn.project.gate.richiesto/who-what' => ['it' => '{who} ti chiede di approvare «{what}»', 'en' => '{who} asks you to approve “{what}”', 'es' => '{who} te pide que apruebes «{what}»'],
+        'notificationTitleIn.project.gate.richiesto/who-project' => ['it' => '{who} ti chiede di approvare un gate in «{project}»', 'en' => '{who} asks you to approve a gate in “{project}”', 'es' => '{who} te pide que apruebes un gate en «{project}»'],
+        'notificationTitleIn.project.gate.richiesto/who' => ['it' => '{who} ti chiede di approvare un gate del piano', 'en' => '{who} asks you to approve a plan gate', 'es' => '{who} te pide que apruebes un gate del plan'],
+        'notificationTitleIn.project.gate.richiesto/what-project' => ['it' => 'Il gate «{what}» di «{project}» aspetta la tua approvazione', 'en' => 'The gate “{what}” in “{project}” is waiting for your approval', 'es' => 'El gate «{what}» de «{project}» espera tu aprobación'],
+        'notificationTitleIn.project.gate.richiesto/what' => ['it' => 'Il gate «{what}» aspetta la tua approvazione', 'en' => 'The gate “{what}” is waiting for your approval', 'es' => 'El gate «{what}» espera tu aprobación'],
+        'notificationTitleIn.project.gate.richiesto/project' => ['it' => 'Un gate di «{project}» aspetta la tua approvazione', 'en' => 'A gate in “{project}” is waiting for your approval', 'es' => 'Un gate de «{project}» espera tu aprobación'],
+        'notificationTitleIn.project.gate.deciso/by-what-project' => ['it' => '{by} ha deciso il gate «{what}» in «{project}»', 'en' => '{by} decided the gate “{what}” in “{project}”', 'es' => '{by} ha decidido el gate «{what}» en «{project}»'],
+        'notificationTitleIn.project.gate.deciso/by-what' => ['it' => '{by} ha deciso il gate «{what}»', 'en' => '{by} decided the gate “{what}”', 'es' => '{by} ha decidido el gate «{what}»'],
+        'notificationTitleIn.project.gate.deciso/by-project' => ['it' => '{by} ha deciso un gate in «{project}»', 'en' => '{by} decided a gate in “{project}”', 'es' => '{by} ha decidido un gate en «{project}»'],
+        'notificationTitleIn.project.gate.deciso/by' => ['it' => '{by} ha deciso un gate del piano', 'en' => '{by} decided a plan gate', 'es' => '{by} ha decidido un gate del plan'],
+        'notificationTitleIn.project.gate.deciso/what-project' => ['it' => 'Il gate «{what}» di «{project}» è stato deciso', 'en' => 'The gate “{what}” in “{project}” was decided', 'es' => 'El gate «{what}» de «{project}» ha sido decidido'],
+        'notificationTitleIn.project.gate.deciso/what' => ['it' => 'Il gate «{what}» è stato deciso', 'en' => 'The gate “{what}” was decided', 'es' => 'El gate «{what}» ha sido decidido'],
+        'notificationTitleIn.project.gate.deciso/project' => ['it' => 'Un gate di «{project}» è stato deciso', 'en' => 'A gate in “{project}” was decided', 'es' => 'Un gate de «{project}» ha sido decidido'],
+        'notificationTitleIn.project.gate.deciso.approvato/by-what-project' => ['it' => '{by} ha approvato il gate «{what}» in «{project}»', 'en' => '{by} approved the gate “{what}” in “{project}”', 'es' => '{by} ha aprobado el gate «{what}» en «{project}»'],
+        'notificationTitleIn.project.gate.deciso.approvato/by-what' => ['it' => '{by} ha approvato il gate «{what}»', 'en' => '{by} approved the gate “{what}”', 'es' => '{by} ha aprobado el gate «{what}»'],
+        'notificationTitleIn.project.gate.deciso.approvato/by-project' => ['it' => '{by} ha approvato un gate in «{project}»', 'en' => '{by} approved a gate in “{project}”', 'es' => '{by} ha aprobado un gate en «{project}»'],
+        'notificationTitleIn.project.gate.deciso.approvato/by' => ['it' => '{by} ha approvato un gate del piano', 'en' => '{by} approved a plan gate', 'es' => '{by} ha aprobado un gate del plan'],
+        'notificationTitleIn.project.gate.deciso.approvato/what-project' => ['it' => 'Il gate «{what}» di «{project}» è stato approvato', 'en' => 'The gate “{what}” in “{project}” was approved', 'es' => 'El gate «{what}» de «{project}» ha sido aprobado'],
+        'notificationTitleIn.project.gate.deciso.approvato/what' => ['it' => 'Il gate «{what}» è stato approvato', 'en' => 'The gate “{what}” was approved', 'es' => 'El gate «{what}» ha sido aprobado'],
+        'notificationTitleIn.project.gate.deciso.approvato/project' => ['it' => 'Un gate di «{project}» è stato approvato', 'en' => 'A gate in “{project}” was approved', 'es' => 'Un gate de «{project}» ha sido aprobado'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/by-what-project' => ['it' => '{by} ha approvato con prescrizioni il gate «{what}» in «{project}»', 'en' => '{by} approved the gate “{what}” in “{project}” with prescriptions', 'es' => '{by} ha aprobado con prescripciones el gate «{what}» en «{project}»'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/by-what' => ['it' => '{by} ha approvato con prescrizioni il gate «{what}»', 'en' => '{by} approved the gate “{what}” with prescriptions', 'es' => '{by} ha aprobado con prescripciones el gate «{what}»'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/by-project' => ['it' => '{by} ha approvato con prescrizioni un gate in «{project}»', 'en' => '{by} approved a gate in “{project}” with prescriptions', 'es' => '{by} ha aprobado con prescripciones un gate en «{project}»'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/by' => ['it' => '{by} ha approvato con prescrizioni un gate del piano', 'en' => '{by} approved a plan gate with prescriptions', 'es' => '{by} ha aprobado con prescripciones un gate del plan'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/what-project' => ['it' => 'Il gate «{what}» di «{project}» è stato approvato con prescrizioni', 'en' => 'The gate “{what}” in “{project}” was approved with prescriptions', 'es' => 'El gate «{what}» de «{project}» ha sido aprobado con prescripciones'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/what' => ['it' => 'Il gate «{what}» è stato approvato con prescrizioni', 'en' => 'The gate “{what}” was approved with prescriptions', 'es' => 'El gate «{what}» ha sido aprobado con prescripciones'],
+        'notificationTitleIn.project.gate.deciso.approvato_con_prescrizioni/project' => ['it' => 'Un gate di «{project}» è stato approvato con prescrizioni', 'en' => 'A gate in “{project}” was approved with prescriptions', 'es' => 'Un gate de «{project}» ha sido aprobado con prescripciones'],
+        'notificationTitleIn.project.gate.deciso.respinto/by-what-project' => ['it' => '{by} ha respinto il gate «{what}» in «{project}»', 'en' => '{by} rejected the gate “{what}” in “{project}”', 'es' => '{by} ha rechazado el gate «{what}» en «{project}»'],
+        'notificationTitleIn.project.gate.deciso.respinto/by-what' => ['it' => '{by} ha respinto il gate «{what}»', 'en' => '{by} rejected the gate “{what}”', 'es' => '{by} ha rechazado el gate «{what}»'],
+        'notificationTitleIn.project.gate.deciso.respinto/by-project' => ['it' => '{by} ha respinto un gate in «{project}»', 'en' => '{by} rejected a gate in “{project}”', 'es' => '{by} ha rechazado un gate en «{project}»'],
+        'notificationTitleIn.project.gate.deciso.respinto/by' => ['it' => '{by} ha respinto un gate del piano', 'en' => '{by} rejected a plan gate', 'es' => '{by} ha rechazado un gate del plan'],
+        'notificationTitleIn.project.gate.deciso.respinto/what-project' => ['it' => 'Il gate «{what}» di «{project}» è stato respinto', 'en' => 'The gate “{what}” in “{project}” was rejected', 'es' => 'El gate «{what}» de «{project}» ha sido rechazado'],
+        'notificationTitleIn.project.gate.deciso.respinto/what' => ['it' => 'Il gate «{what}» è stato respinto', 'en' => 'The gate “{what}” was rejected', 'es' => 'El gate «{what}» ha sido rechazado'],
+        'notificationTitleIn.project.gate.deciso.respinto/project' => ['it' => 'Un gate di «{project}» è stato respinto', 'en' => 'A gate in “{project}” was rejected', 'es' => 'Un gate de «{project}» ha sido rechazado'],
+        'notificationTitleIn.project.richiesta.da_decidere/who-project' => ['it' => '{who} ti chiede di decidere una richiesta di modifica in «{project}»', 'en' => '{who} asks you to decide on a change request in “{project}”', 'es' => '{who} te pide que decidas una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.da_decidere/who' => ['it' => '{who} ti chiede di decidere una richiesta di modifica', 'en' => '{who} asks you to decide on a change request', 'es' => '{who} te pide que decidas una solicitud de cambio'],
+        'notificationTitleIn.project.richiesta.da_decidere/project' => ['it' => 'Una richiesta di modifica in «{project}» aspetta la tua decisione', 'en' => 'A change request in “{project}” is waiting for your decision', 'es' => 'Una solicitud de cambio en «{project}» espera tu decisión'],
+        'notificationTitleIn.project.richiesta.decisa/by-project' => ['it' => '{by} ha deciso una richiesta di modifica in «{project}»', 'en' => '{by} decided a change request in “{project}”', 'es' => '{by} ha decidido una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa/by' => ['it' => '{by} ha deciso una richiesta di modifica', 'en' => '{by} decided a change request', 'es' => '{by} ha decidido una solicitud de cambio'],
+        'notificationTitleIn.project.richiesta.decisa/project' => ['it' => 'Una richiesta di modifica in «{project}» è stata decisa', 'en' => 'A change request in “{project}” was decided', 'es' => 'Se ha decidido una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.autorizzata/by-project' => ['it' => '{by} ha autorizzato una richiesta di modifica in «{project}»', 'en' => '{by} authorised a change request in “{project}”', 'es' => '{by} ha autorizado una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.autorizzata/by' => ['it' => '{by} ha autorizzato una richiesta di modifica', 'en' => '{by} authorised a change request', 'es' => '{by} ha autorizado una solicitud de cambio'],
+        'notificationTitleIn.project.richiesta.decisa.autorizzata/project' => ['it' => 'Una richiesta di modifica in «{project}» è stata autorizzata', 'en' => 'A change request in “{project}” was authorised', 'es' => 'Se ha autorizado una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.autorizzata_con_modifiche/by-project' => ['it' => '{by} ha autorizzato con modifiche una richiesta di modifica in «{project}»', 'en' => '{by} authorised a change request in “{project}” with changes', 'es' => '{by} ha autorizado con cambios una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.autorizzata_con_modifiche/by' => ['it' => '{by} ha autorizzato con modifiche una richiesta di modifica', 'en' => '{by} authorised a change request with changes', 'es' => '{by} ha autorizado con cambios una solicitud de cambio'],
+        'notificationTitleIn.project.richiesta.decisa.autorizzata_con_modifiche/project' => ['it' => 'Una richiesta di modifica in «{project}» è stata autorizzata con modifiche', 'en' => 'A change request in “{project}” was authorised with changes', 'es' => 'Se ha autorizado con cambios una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.differita/by-project' => ['it' => '{by} ha differito una richiesta di modifica in «{project}»', 'en' => '{by} deferred a change request in “{project}”', 'es' => '{by} ha aplazado una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.differita/by' => ['it' => '{by} ha differito una richiesta di modifica', 'en' => '{by} deferred a change request', 'es' => '{by} ha aplazado una solicitud de cambio'],
+        'notificationTitleIn.project.richiesta.decisa.differita/project' => ['it' => 'Una richiesta di modifica in «{project}» è stata differita', 'en' => 'A change request in “{project}” was deferred', 'es' => 'Se ha aplazado una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.rifiutata/by-project' => ['it' => '{by} ha rifiutato una richiesta di modifica in «{project}»', 'en' => '{by} rejected a change request in “{project}”', 'es' => '{by} ha rechazado una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.richiesta.decisa.rifiutata/by' => ['it' => '{by} ha rifiutato una richiesta di modifica', 'en' => '{by} rejected a change request', 'es' => '{by} ha rechazado una solicitud de cambio'],
+        'notificationTitleIn.project.richiesta.decisa.rifiutata/project' => ['it' => 'Una richiesta di modifica in «{project}» è stata rifiutata', 'en' => 'A change request in “{project}” was rejected', 'es' => 'Se ha rechazado una solicitud de cambio en «{project}»'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/who-what-project' => ['it' => '{who} ha registrato a tuo nome una decisione su «{what}» in «{project}»', 'en' => '{who} recorded a decision on “{what}” in “{project}” on your behalf', 'es' => '{who} ha registrado en tu nombre una decisión sobre «{what}» en «{project}»'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/who-what' => ['it' => '{who} ha registrato a tuo nome una decisione su «{what}»', 'en' => '{who} recorded a decision on “{what}” on your behalf', 'es' => '{who} ha registrado en tu nombre una decisión sobre «{what}»'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/who-project' => ['it' => '{who} ha registrato a tuo nome una decisione in «{project}»', 'en' => '{who} recorded a decision in “{project}” on your behalf', 'es' => '{who} ha registrado en tu nombre una decisión en «{project}»'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/who' => ['it' => '{who} ha registrato una decisione a tuo nome', 'en' => '{who} recorded a decision on your behalf', 'es' => '{who} ha registrado una decisión en tu nombre'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/what-project' => ['it' => 'Una decisione su «{what}» in «{project}» è stata registrata a tuo nome', 'en' => 'A decision on “{what}” in “{project}” was recorded on your behalf', 'es' => 'Se registró en tu nombre una decisión sobre «{what}» en «{project}»'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/what' => ['it' => 'Una decisione su «{what}» è stata registrata a tuo nome', 'en' => 'A decision on “{what}” was recorded on your behalf', 'es' => 'Se registró en tu nombre una decisión sobre «{what}»'],
+        'notificationTitleIn.project.decisione.registrata_a_nome/project' => ['it' => 'Una decisione in «{project}» è stata registrata a tuo nome', 'en' => 'A decision in “{project}” was recorded on your behalf', 'es' => 'Se registró en tu nombre una decisión en «{project}»'],
+        'notificationTitleIn.project.nomina.sostituita/who-what-project' => ['it' => '{who} ha passato una nomina di «{project}» a {what}', 'en' => '{who} handed over an appointment in “{project}” to {what}', 'es' => '{who} ha pasado un nombramiento de «{project}» a {what}'],
+        'notificationTitleIn.project.nomina.sostituita/who-what' => ['it' => '{who} ha passato una nomina del progetto a {what}', 'en' => '{who} handed over a project appointment to {what}', 'es' => '{who} ha pasado un nombramiento del proyecto a {what}'],
+        'notificationTitleIn.project.nomina.sostituita/who-project' => ['it' => '{who} ha sostituito una nomina di «{project}»', 'en' => '{who} replaced an appointment in “{project}”', 'es' => '{who} ha sustituido un nombramiento de «{project}»'],
+        'notificationTitleIn.project.nomina.sostituita/who' => ['it' => '{who} ha sostituito una nomina del progetto', 'en' => '{who} replaced a project appointment', 'es' => '{who} ha sustituido un nombramiento del proyecto'],
+        'notificationTitleIn.project.nomina.sostituita/what-project' => ['it' => 'Una nomina di «{project}» è passata a {what}', 'en' => 'An appointment in “{project}” passed to {what}', 'es' => 'Un nombramiento de «{project}» ha pasado a {what}'],
+        'notificationTitleIn.project.nomina.sostituita/what' => ['it' => 'Una nomina del progetto è passata a {what}', 'en' => 'A project appointment passed to {what}', 'es' => 'Un nombramiento del proyecto ha pasado a {what}'],
+        'notificationTitleIn.project.nomina.sostituita/project' => ['it' => 'Una nomina di «{project}» è stata sostituita', 'en' => 'An appointment in “{project}” was replaced', 'es' => 'Se sustituyó un nombramiento de «{project}»'],
+        'notificationTitleIn.project.promemoria/what-project' => ['it' => 'Promemoria su «{what}» in «{project}»', 'en' => 'Reminder for “{what}” in “{project}”', 'es' => 'Recordatorio de «{what}» en «{project}»'],
+        'notificationTitleIn.project.promemoria/what' => ['it' => 'Promemoria su «{what}»', 'en' => 'Reminder for “{what}”', 'es' => 'Recordatorio de «{what}»'],
+        'notificationTitleIn.project.promemoria/project' => ['it' => 'Promemoria su una voce di «{project}»', 'en' => 'Reminder for an item in “{project}”', 'es' => 'Recordatorio de un elemento de «{project}»'],
+        'notificationTitleIn.project.commento.menzione/who-what-project' => ['it' => '{who} ti ha menzionato nella voce «{what}» di «{project}»', 'en' => '{who} mentioned you in the item “{what}” in “{project}”', 'es' => '{who} te ha mencionado en el elemento «{what}» de «{project}»'],
+        'notificationTitleIn.project.commento.menzione/who-project' => ['it' => '{who} ti ha menzionato in un commento di «{project}»', 'en' => '{who} mentioned you in a comment in “{project}”', 'es' => '{who} te ha mencionado en un comentario de «{project}»'],
+        'notificationTitleIn.project.commento.menzione/what-project' => ['it' => 'Ti hanno menzionato nella voce «{what}» di «{project}»', 'en' => 'You were mentioned in the item “{what}” in “{project}”', 'es' => 'Te han mencionado en el elemento «{what}» de «{project}»'],
+        'notificationTitleIn.project.commento.menzione/project' => ['it' => 'Ti hanno menzionato in un commento di «{project}»', 'en' => 'You were mentioned in a comment in “{project}”', 'es' => 'Te han mencionado en un comentario de «{project}»'],
+        'notificationAction.project.gate.richiesto' => ['it' => 'Apri il gate per decidere', 'en' => 'Open the gate to decide', 'es' => 'Abre el gate para decidir'],
+        'notificationAction.project.gate.deciso' => ['it' => 'Apri il gate per leggere la decisione', 'en' => 'Open the gate to read the decision', 'es' => 'Abre el gate para leer la decisión'],
+        'notificationAction.project.richiesta.da_decidere' => ['it' => 'Apri la richiesta per decidere', 'en' => 'Open the request to decide', 'es' => 'Abre la solicitud para decidir'],
+        'notificationAction.project.richiesta.decisa' => ['it' => 'Apri la richiesta per leggere la decisione', 'en' => 'Open the request to read the decision', 'es' => 'Abre la solicitud para leer la decisión'],
+        'notificationAction.project.decisione.registrata_a_nome' => ['it' => 'Apri la decisione per controllarla', 'en' => 'Open the decision to check it', 'es' => 'Abre la decisión para revisarla'],
+        'notificationAction.project.nomina.sostituita' => ['it' => 'Apri il progetto per vedere le nomine', 'en' => 'Open the project to see the appointments', 'es' => 'Abre el proyecto para ver los nombramientos'],
+        'notificationAction.project.promemoria' => ['it' => 'Apri la voce del piano', 'en' => 'Open the plan item', 'es' => 'Abre el elemento del plan'],
+        'notificationAction.project.commento.menzione' => ['it' => 'Apri il commento per rispondere', 'en' => 'Open the comment to reply', 'es' => 'Abre el comentario para responder'],
     ];
 }
 
@@ -1061,6 +1157,22 @@ function frasiSottoIlTitolo(): array
     ];
 }
 
+it('le frasi di Project coi nomi e la riga che dice cosa fare sono quelle della tabella, nelle tre lingue, e ogni variante ha i posti del suo nome, una volta sola (voce #5140, T1.2-T1.5)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+    $postiSbagliati = [];
+    foreach (frasiDiProjectConINomi() as $chiave => $frase) {
+        preg_match_all('/\{[^{}]*\}/', $frase[$codice], $trovati);
+        $attesi = str_starts_with($chiave, 'notificationAction.') ? [] : array_map(fn (string $nome): string => "{{$nome}}", explode('-', substr($chiave, strrpos($chiave, '/') + 1)));
+        if ($trovati[0] !== array_unique($trovati[0]) || array_diff($trovati[0], $attesi) !== [] || array_diff($attesi, $trovati[0]) !== []) {
+            $postiSbagliati[] = $chiave;
+        }
+    }
+
+    expect(array_intersect_key($testi, frasiDiProjectConINomi()))->toBe(array_map(fn (array $frase): string => $frase[$codice], frasiDiProjectConINomi()))
+        ->and(frasiDiProjectConINomi())->toHaveCount(82)
+        ->and($postiSbagliati)->toBe([]);
+})->with(['it', 'en', 'es']);
+
 it('le due frasi col nome di chi è uscito dal workspace sono quelle della tabella, nelle tre lingue (voce 4333, T1.1, T1.2)', function (string $codice) {
     $testi = lingueDellaCornice()[$codice] ?? [];
 
@@ -1089,7 +1201,7 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
         // Sprint 25 · T4: i due testi della ricerca dei workspace con le fonti, e il nome da elenco di ogni tipo di risorsa.
         // Dalla `v1.17.0` le fonti le nomina il solo invito: il segnaposto è uno, e la sua chiave resta.
         'searchPlaceholderSources', 'searchHintSources',
-        ...chiaviDeiTitoliDelleNotifiche(), ...chiaviDelleFrasiConChi(), ...array_keys(frasiSottoIlTitolo()), ...array_keys(titoliDelGatePerEsito()), ...array_keys(titoliPerEsitoDiProjectDellaV5321()), ...array_keys(frasiConLaPersona()), ...$prodotti, ...tipiDiRisorsa(),
+        ...chiaviDeiTitoliDelleNotifiche(), ...chiaviDelleFrasiConChi(), ...array_keys(frasiSottoIlTitolo()), ...array_keys(titoliDelGatePerEsito()), ...array_keys(titoliPerEsitoDiProjectDellaV5321()), ...array_keys(frasiConLaPersona()), ...array_keys(frasiDiProjectConINomi()), ...$prodotti, ...tipiDiRisorsa(),
         ...array_map(fn (string $tipo): string => "searchSource.$tipo", tipiDiRisorsa()),
         // Sprint 74 · T2.5 (voce 2549): delle risorse di resources/registro/ricerca.json le lingue della cornice hanno il solo nome da elenco.
         ...array_map(fn (string $tipo): string => "searchSource.$tipo", tipiDellaRicerca()),

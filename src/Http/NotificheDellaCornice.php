@@ -463,7 +463,11 @@ final class NotificheDellaCornice
      * delle rotte delle notifiche è la sola a usare il registro dei moduli. Di `dati` qui si legge solo `esito` (dalla `v4.16.0`,
      * `esitoDi()`), che passa come le altre chiavi facoltative: null quando manca o non ha la forma. La lettura di una notifica risponde senza.
      *
-     * @return array{id: string, creata_il: string, letta: bool, app: string|null, tipo: string, autore_nome: string|null, risorsa_nome: string|null, per_me: bool|null, azioni: int, board_nome: string|null, quando: array{il: string, fuso: string}|null, esito: string|null, persona_nome: string|null}
+     * Dalla voce #5140 (zr-project #5136) di `progetto` (le notifiche di Project: {id, nome}) e di `decisore` (gate.deciso e
+     * richiesta.decisa: {nome}) passano i soli nomi, `progetto_nome` e `decisore_nome`, come `persona_nome`: null quando il
+     * backoffice non li dà, e né l'id del progetto né l'oggetto arrivano in pagina. Un'altra forma è lo stesso guasto (`conUnNome`).
+     *
+     * @return array{id: string, creata_il: string, letta: bool, app: string|null, tipo: string, autore_nome: string|null, risorsa_nome: string|null, per_me: bool|null, azioni: int, board_nome: string|null, quando: array{il: string, fuso: string}|null, esito: string|null, persona_nome: string|null, progetto_nome: string|null, decisore_nome: string|null}
      */
     private static function perLaCornice(mixed $notifica, string $metodo): array
     {
@@ -477,7 +481,7 @@ final class NotificheDellaCornice
             || ! (($notifica['ultima_azione_il'] ?? null) === null || is_string($notifica['ultima_azione_il']))
             || ! (! array_key_exists('azioni', $notifica) || (is_int($notifica['azioni']) && $notifica['azioni'] >= 1))
             || ! (($notifica['board'] ?? null) === null || (is_array($notifica['board']) && is_string($notifica['board']['nome'] ?? null)))
-            || ! (($notifica['persona'] ?? null) === null || (is_array($notifica['persona']) && (($notifica['persona']['nome'] ?? null) === null || is_string($notifica['persona']['nome']))))) {
+            || ! self::conUnNome($notifica['persona'] ?? null) || ! self::conUnNome($notifica['progetto'] ?? null) || ! self::conUnNome($notifica['decisore'] ?? null)) {
             throw new BackofficeNonRisponde("La risposta di {$metodo} non è una notifica di /v1.");
         }
 
@@ -489,7 +493,17 @@ final class NotificheDellaCornice
             'azioni' => $notifica['azioni'] ?? 1, 'board_nome' => $notifica['board']['nome'] ?? null,
             'quando' => Quando::di($notifica['quando'] ?? null), 'esito' => self::esitoDi($notifica['dati'] ?? null),
             'persona_nome' => $notifica['persona']['nome'] ?? null,
+            'progetto_nome' => $notifica['progetto']['nome'] ?? null, 'decisore_nome' => $notifica['decisore']['nome'] ?? null,
         ];
+    }
+
+    /**
+     * Un oggetto facoltativo del backoffice di cui alla pagina passa il solo nome (`persona`, dalla voce #4333; `progetto` e
+     * `decisore`, dalla voce #5140): null, o un oggetto il cui `nome` è null, manca o è un testo. Ogni altra forma è un guasto.
+     */
+    private static function conUnNome(mixed $oggetto): bool
+    {
+        return $oggetto === null || (is_array($oggetto) && (($oggetto['nome'] ?? null) === null || is_string($oggetto['nome'])));
     }
 
     /**

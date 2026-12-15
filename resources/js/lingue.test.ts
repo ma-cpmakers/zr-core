@@ -539,7 +539,11 @@ describe('le lingue della cornice', () => {
         ];
 
         expect(PROJECT_SENZA_CHI.map((tipo) => titoloDellaNotifica(tipo, lingua))).toStrictEqual(titoli);
-        expect(PROJECT_SENZA_CHI.map((tipo) => rigaDellaNotifica({ tipo, autore_nome: 'Giulia Bianchi', dati: { progetto_id: '01JD0000000000000000000000' } }, lingua))).toStrictEqual(titoli.map((titolo) => ({ titolo })));
+        // Dalla voce 5140 chi chiede entra nel titolo (`notificationTitleIn`, provata nel suo blocco): qui la notifica senza nomi, col titolo del tipo e sotto cosa fare.
+        expect(PROJECT_SENZA_CHI.map((tipo) => rigaDellaNotifica({ tipo, dati: { progetto_id: '01JD0000000000000000000000' } }, lingua).titolo)).toStrictEqual(titoli);
+        // I tre tipi che non hanno chi (il gate e la richiesta decisi hanno il decisore, il promemoria nessuno): col solo autore restano sul titolo del tipo.
+        const senzaFraseConChi = ['project.gate.deciso', 'project.richiesta.decisa', 'project.promemoria'];
+        expect(senzaFraseConChi.map((tipo) => rigaDellaNotifica({ tipo, autore_nome: 'Giulia Bianchi' }, lingua).titolo)).toStrictEqual(senzaFraseConChi.map((tipo) => titoli[PROJECT_SENZA_CHI.indexOf(tipo)]));
         expect(esiti.map(([tipo, esito]) => rigaDellaNotifica({ tipo, dati: { esito } }, lingua).titolo)).toStrictEqual(perEsito);
         expect(new Set([...titoli, ...perEsito, diRipiego[lingua]]).size).toBe(15);
         expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', dati: { esito: 'con_prescrizioni' } }, lingua).titolo).toBe(titoli[1]);
@@ -1065,12 +1069,15 @@ describe('rigaDellaNotifica', () => {
         ]);
         for (const [tipo, perLingua] of frasi) {
             const [conCosa, soloChi] = [perLingua[lingua][0] === null ? null : coiNomiIsolati(perLingua[lingua][0], ...NOMI_DEI_CASI), coiNomiIsolati(perLingua[lingua][1], ...NOMI_DEI_CASI)];
+            // Dalla voce 5140 un tipo di Project che sotto non ha altro dice cosa fare (`notificationAction.<tipo>`).
+            const azione = ({ it: frasiItaliane, en: frasiInglesi, es: frasiSpagnole } as Record<string, FrasiDelleNotifiche | undefined>)[lingua]?.[`notificationAction.${tipo}`];
+            const conAzione = (riga: { titolo: string }) => (azione ? { ...riga, sotto: azione } : riga);
             // Di una cosa eliminata il backoffice non dà il nome: se arrivasse, resta sotto, e non si legge due volte.
-            expect([tipo, rigaDellaNotifica(diGiulia(tipo, 'Lancio corso'), lingua)]).toStrictEqual([tipo, conCosa === null ? { titolo: soloChi, sotto: 'Lancio corso' } : { titolo: conCosa }]);
+            expect([tipo, rigaDellaNotifica(diGiulia(tipo, 'Lancio corso'), lingua)]).toStrictEqual([tipo, conCosa === null ? { titolo: soloChi, sotto: 'Lancio corso' } : conAzione({ titolo: conCosa })]);
             for (const senzaNome of [null, '', ' \t\n ', undefined, 7]) {
-                expect([tipo, rigaDellaNotifica(diGiulia(tipo, senzaNome), lingua)]).toStrictEqual([tipo, { titolo: soloChi }]);
+                expect([tipo, rigaDellaNotifica(diGiulia(tipo, senzaNome), lingua)]).toStrictEqual([tipo, conAzione({ titolo: soloChi })]);
             }
-            expect(rigaDellaNotifica({ tipo, autore_nome: 'Giulia Bianchi' }, lingua)).toStrictEqual({ titolo: soloChi });
+            expect(rigaDellaNotifica({ tipo, autore_nome: 'Giulia Bianchi' }, lingua)).toStrictEqual(conAzione({ titolo: soloChi }));
         }
     });
 
@@ -1119,8 +1126,8 @@ describe('rigaDellaNotifica', () => {
                 const diPrima = { titolo: titoloDellaNotifica(tipo, lingua), sotto: risorsaDellaNotifica({ tipo, risorsa_nome: 'Lancio corso' }, lingua) };
                 expect(senzaChi.map((autore_nome) => rigaDellaNotifica({ tipo, autore_nome, risorsa_nome: 'Lancio corso' }, lingua))).toStrictEqual(senzaChi.map(() => diPrima));
                 expect(rigaDellaNotifica({ tipo, risorsa_nome: 'Lancio corso' }, lingua)).toStrictEqual(diPrima);
-                // Senza chi e senza cosa: il solo titolo, e la chiave `sotto` non c'è.
-                expect(Object.keys(rigaDellaNotifica({ tipo }, lingua))).toStrictEqual(['titolo']);
+                // Senza chi e senza cosa: il solo titolo, e la chiave `sotto` non c'è; dalla voce 5140 un tipo di Project ha sotto cosa fare.
+                expect(Object.keys(rigaDellaNotifica({ tipo }, lingua))).toStrictEqual(tipo.startsWith('project.') ? ['titolo', 'sotto'] : ['titolo']);
             }
         }
         expect(rigaDellaNotifica({ tipo: 'com.zeiras.board.scheda.modificata', autore_nome: null, risorsa_nome: 'Lancio corso' }, 'it')).toStrictEqual({ titolo: 'Scheda modificata', sotto: 'Lancio corso' });
@@ -1368,7 +1375,7 @@ describe('le frasi delle notifiche a richiesta (sprint 30 · T1)', () => {
 
     it('il titolo di ripiego è fra i testi della cornice e non fra le frasi; fra i testi non c\'è nessuna frase (T1.9)', () => {
         // Dalla v4.16.0 (sprint 114 · T2.4) anche i titoli per esito, `notificationTitleOutcome.`.
-        const eUnaFrase = (chiave: string) => /^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?)?|Under)\../.test(chiave);
+        const eUnaFrase = (chiave: string) => /^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action)\../.test(chiave);
 
         for (const [testiDelFile, frasiDelFile] of [[italiano, frasiItaliane], [spagnolo, frasiSpagnole], [inglese, frasiInglesi]] as const) {
             expect(typeof testiDelFile.notificationTitle).toBe('string');
@@ -2205,5 +2212,106 @@ describe('il nome di chi è uscito dal workspace (voce 4333)', () => {
         expect(rigaDellaNotifica(conPersona({ persona: null }), 'it')).toStrictEqual({ titolo: frasiItaliane[`notificationTitle.${tipo}`] });
         const modificata = { tipo: 'com.zeiras.board.scheda.modificata', autore_nome: 'Giulia' };
         expect(rigaDellaNotifica(conPersona({ ...modificata, persona_nome: 'Ada Rossi' }), 'it')).toStrictEqual(rigaDellaNotifica(modificata, 'it'));
+    });
+});
+
+describe('gli avvisi di Project coi nomi, e sotto cosa fare (voce 5140)', () => {
+    const isolato = (nome: string) => `\u{2068}${nome}\u{2069}`;
+    const frasiDi = { it: frasiItaliane, es: frasiSpagnole, en: frasiInglesi } as Record<string, FrasiDelleNotifiche>;
+    const LINGUE = ['it', 'es', 'en'] as const;
+    const riga = (notifica: Record<string, unknown>, lingua: string) => rigaConLeFrasi(frasiDi[lingua] as FrasiDelleNotifiche, notifica, lingua);
+    const NOMI = { autore_nome: 'Marta Rinaldi', risorsa_nome: 'Gate 1 · avvio approvato', progetto_nome: 'UAT Project - PMP', decisore_nome: 'Luca Neri' };
+    // I tipi di Project e le chiavi dei nomi che il contratto dà a ognuno (R-43): `decisore` solo alle due decise.
+    const TIPI: Record<string, (keyof typeof NOMI)[]> = {
+        'project.gate.richiesto': ['autore_nome', 'risorsa_nome', 'progetto_nome'],
+        'project.gate.deciso': ['decisore_nome', 'risorsa_nome', 'progetto_nome'],
+        'project.richiesta.da_decidere': ['autore_nome', 'progetto_nome'],
+        'project.richiesta.decisa': ['decisore_nome', 'progetto_nome'],
+        'project.decisione.registrata_a_nome': ['autore_nome', 'risorsa_nome', 'progetto_nome'],
+        'project.nomina.sostituita': ['autore_nome', 'risorsa_nome', 'progetto_nome'],
+        'project.promemoria': ['risorsa_nome', 'progetto_nome'],
+        'project.commento.menzione': ['autore_nome', 'risorsa_nome', 'progetto_nome'],
+    };
+    const ESITI: Record<string, (string | undefined)[]> = {
+        'project.gate.deciso': [undefined, 'approvato', 'approvato_con_prescrizioni', 'respinto'],
+        'project.richiesta.decisa': [undefined, 'autorizzata', 'autorizzata_con_modifiche', 'differita', 'rifiutata'],
+    };
+    const sottoinsiemi = <T,>(elenco: T[]): T[][] => elenco.reduce<T[][]>((tutti, uno) => [...tutti, ...tutti.map((parte) => [...parte, uno])], [[]]);
+
+    it('il gate da approvare dice chi chiede, il gate e il progetto, e sotto cosa fare (T1.2)', () => {
+        const titoli = {
+            it: `${isolato('Marta Rinaldi')} ti chiede di approvare «${isolato('Gate 1 · avvio approvato')}» in «${isolato('UAT Project - PMP')}»`,
+            en: `${isolato('Marta Rinaldi')} asks you to approve “${isolato('Gate 1 · avvio approvato')}” in “${isolato('UAT Project - PMP')}”`,
+            es: `${isolato('Marta Rinaldi')} te pide que apruebes «${isolato('Gate 1 · avvio approvato')}» en «${isolato('UAT Project - PMP')}»`,
+        };
+        const sotto = { it: 'Apri il gate per decidere', en: 'Open the gate to decide', es: 'Abre el gate para decidir' };
+        for (const lingua of LINGUE) {
+            expect([lingua, riga({ tipo: 'project.gate.richiesto', ...NOMI }, lingua)]).toStrictEqual([lingua, { titolo: titoli[lingua], sotto: sotto[lingua] }]);
+        }
+    });
+
+    it('ogni nome che manca toglie il suo pezzo: senza chi, senza progetto, e senza niente il titolo fisso (T1.3)', () => {
+        const tipo = 'project.gate.richiesto';
+        expect(riga({ tipo, risorsa_nome: 'Gate 1', progetto_nome: 'PMP' }, 'it')).toStrictEqual({ titolo: `Il gate «${isolato('Gate 1')}» di «${isolato('PMP')}» aspetta la tua approvazione`, sotto: 'Apri il gate per decidere' });
+        expect(riga({ tipo, autore_nome: 'Marta', risorsa_nome: 'Gate 1', progetto_nome: '  ' }, 'it')).toStrictEqual({ titolo: `${isolato('Marta')} ti chiede di approvare «${isolato('Gate 1')}»`, sotto: 'Apri il gate per decidere' });
+        for (const lingua of LINGUE) {
+            expect([lingua, riga({ tipo, autore_nome: null, risorsa_nome: null, progetto_nome: null, decisore_nome: null }, lingua)]).toStrictEqual([lingua, { titolo: frasiDi[lingua]?.[`notificationTitle.${tipo}`], sotto: frasiDi[lingua]?.[`notificationAction.${tipo}`] }]);
+        }
+    });
+
+    it('ogni tipo, ogni esito, ogni insieme di nomi, in ogni lingua: nessun posto, nessun «» vuoto, ogni nome dato sta nel titolo, isolato (T1.3, T1.4, T1.5)', () => {
+        for (const [tipo, chiavi] of Object.entries(TIPI)) {
+            for (const esito of ESITI[tipo] ?? [undefined]) {
+                for (const date of sottoinsiemi(chiavi)) {
+                    for (const lingua of LINGUE) {
+                        const notifica = { tipo, esito, ...Object.fromEntries(chiavi.map((chiave) => [chiave, date.includes(chiave) ? NOMI[chiave] : null])) };
+                        const { titolo, sotto } = riga(notifica, lingua);
+                        const caso = [tipo, esito, date.join('+'), lingua];
+                        expect([caso, titolo]).not.toStrictEqual([caso, expect.stringMatching(/[{}]|«»|“”|⁨⁩|null|undefined/)]);
+                        // Il menzionato senza progetto ha la riga di prima, che non nomina il progetto e ha sotto la cosa quando non è nel titolo.
+                        const diPrima = tipo === 'project.commento.menzione' && !date.includes('progetto_nome');
+                        if (!diPrima) {
+                            expect([caso, sotto]).toStrictEqual([caso, frasiDi[lingua]?.[`notificationAction.${tipo}`]]);
+                        }
+                        const attesi = diPrima ? [] : date;
+                        for (const chiave of attesi) {
+                            expect([caso, chiave, titolo.includes(isolato(NOMI[chiave]))]).toStrictEqual([caso, chiave, true]);
+                        }
+                        if (date.includes('progetto_nome')) {
+                            expect([caso, titolo]).not.toStrictEqual([caso, frasiDi[lingua]?.[`notificationTitle.${tipo}`]]);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    it('per esito il titolo dice com\'è stato deciso, col decisore (T1.4)', () => {
+        const conEsito = (tipo: string, esito: string) => riga({ tipo, esito, decisore_nome: 'Luca Neri', risorsa_nome: 'G1', progetto_nome: 'P' }, 'it').titolo;
+        expect(conEsito('project.gate.deciso', 'respinto')).toBe(`${isolato('Luca Neri')} ha respinto il gate «${isolato('G1')}» in «${isolato('P')}»`);
+        expect(conEsito('project.gate.deciso', 'approvato_con_prescrizioni')).toBe(`${isolato('Luca Neri')} ha approvato con prescrizioni il gate «${isolato('G1')}» in «${isolato('P')}»`);
+        expect(conEsito('project.richiesta.decisa', 'differita')).toBe(`${isolato('Luca Neri')} ha differito una richiesta di modifica in «${isolato('P')}»`);
+        expect(conEsito('project.gate.deciso', 'uat_di_domani')).toBe(`${isolato('Luca Neri')} ha deciso il gate «${isolato('G1')}» in «${isolato('P')}»`);
+    });
+
+    it('in ogni lingua le frasi di Project sono quelle dell\'italiano, chiave per chiave: nessuna lingua cade sul titolo fisso (T1.5)', () => {
+        const diProject = (frasi: object) => Object.keys(frasi).filter((chiave) => /^notification(TitleIn|Action)\./.test(chiave)).sort();
+        expect(diProject(frasiItaliane)).toHaveLength(82);
+        expect(diProject(frasiInglesi)).toStrictEqual(diProject(frasiItaliane));
+        expect(diProject(frasiSpagnole)).toStrictEqual(diProject(frasiItaliane));
+    });
+
+    it('un nome lungo si taglia a 60 caratteri, e un nome con dentro un posto resta testo (T1.5)', () => {
+        const lungo = 'P'.repeat(80);
+        const { titolo } = riga({ tipo: 'project.promemoria', risorsa_nome: '{project}', progetto_nome: lungo }, 'it');
+        expect(titolo).toBe(`Promemoria su «${isolato('{project}')}» in «${isolato(`${'P'.repeat(59)}…`)}»`);
+    });
+
+    it('rigaDellaNotifica legge progetto_nome e decisore_nome, o progetto.nome e decisore.nome com\'è nel backoffice (T1.1)', async () => {
+        const { rigaDellaNotifica } = await import('./frasi');
+        const attesa = riga({ tipo: 'project.gate.deciso', esito: 'approvato', ...NOMI }, 'it');
+        expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', esito: 'approvato', ...NOMI }, 'it')).toStrictEqual(attesa);
+        const { progetto_nome: _p, decisore_nome: _d, ...senza } = NOMI;
+        expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', dati: { esito: 'approvato' }, ...senza, progetto: { id: 'uat-p1', nome: 'UAT Project - PMP' }, decisore: { nome: 'Luca Neri' } } as never, 'it')).toStrictEqual(attesa);
     });
 });
