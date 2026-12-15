@@ -70,11 +70,36 @@ it('T1.2 · un 307 e un 308 restano come sono dopo ogni verbo, e una risposta ch
     }
 });
 
-it('T1.3 · il pacchetto lo mette primo del gruppo web, una volta sola, senza una riga del modulo', function () {
-    $web = app('router')->getMiddlewareGroups()['web'];
+it('T1.3 · il pacchetto lo mette primo del gruppo web, senza una riga del modulo: primo anche dopo l\'ordinamento per priorità', function () {
+    $rotta = Route::middleware('web')->delete('/prova/ordine', fn () => back());
+    $raccolti = app('router')->gatherRouteMiddleware($rotta);
 
-    expect($web[0])->toBe(RedirectDopoScrittura::class)
-        ->and(array_count_values($web)[RedirectDopoScrittura::class])->toBe(1);
+    expect($raccolti[0] ?? null)->toBe(RedirectDopoScrittura::class)
+        ->and(array_count_values($raccolti)[RedirectDopoScrittura::class])->toBe(1)
+        ->and(array_count_values(app('router')->getMiddlewareGroups()['web'])[RedirectDopoScrittura::class])->toBe(1);
+});
+
+it('T1.3 · la guardia di zr-auth che rimanda all\'ingresso una DELETE senza sessione dà 303, e la rotta non gira', function () {
+    $girata = false;
+    Route::middleware('web')->delete('/progetti/{id}', function () use (&$girata) {
+        $girata = true;
+
+        return back();
+    });
+
+    $risposta = $this->delete('/progetti/7');
+
+    $risposta->assertStatus(303);
+    expect($risposta->headers->get('Location'))->not->toBeNull()
+        ->and($girata)->toBeFalse();
+});
+
+it('T1.1 · una POST con _method=DELETE, come un form, dà 303', function () {
+    rottaDelModulo('/prova/form', fn () => back());
+
+    $this->post('/prova/form', ['_method' => 'DELETE'], ['Referer' => url('/pagina')])
+        ->assertStatus(303)
+        ->assertHeader('Location', url('/pagina'));
 });
 
 it('T1.3 · deve fallire se la validazione che fallisce su una DELETE esce 302: anche il redirect di un\'eccezione è 303', function () {

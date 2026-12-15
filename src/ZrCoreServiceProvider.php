@@ -57,8 +57,9 @@ class ZrCoreServiceProvider extends ServiceProvider
         $this->callAfterResolving(HttpKernel::class, function (HttpKernel $kernel): void {
             if ($kernel instanceof Kernel) {
                 $kernel->addToMiddlewarePriorityAfter(StartSession::class, FlashDelModulo::class);
-                // Il 303 dopo ogni scrittura (voce #5112): primo del gruppo `web`, fuori anche da SessioneChiusa di zr-auth, che il
-                // suo provider mette in testa prima di questo. Due volte non entra: prependMiddlewareToGroup guarda se c'è già.
+                // Il 303 dopo ogni scrittura (voce #5112): primo del gruppo `web`. Se zr-auth parte prima (l'ordine alfabetico dei
+                // pacchetti) sta fuori anche dalla sua SessioneChiusa, se no subito dentro: è indifferente, SessioneChiusa non rimanda.
+                // Due volte non entra: prependMiddlewareToGroup guarda se c'è già.
                 if (array_key_exists('web', $kernel->getMiddlewareGroups())) {
                     $kernel->prependMiddlewareToGroup('web', RedirectDopoScrittura::class);
                 }

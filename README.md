@@ -4178,6 +4178,9 @@ fuori dal gruppo `web` non cambia.
   redirect di una guardia e quello che Laravel rende da un'eccezione, come la validazione che fallisce.
 - **Che cosa lascia com'è**: il `302` dopo una GET, una HEAD o una OPTIONS; un `307` o un `308`, che chiedono di ripetere il
   metodo; un `302` senza `Location`.
+- **Che cosa non vede**: i redirect dei middleware globali, che girano prima del gruppo (la manutenzione con
+  `artisan down --redirect`, che non scrive niente). E un modulo che ridefinisce il gruppo `web` dopo l'avvio dei
+  pacchetti, in un suo provider, lo toglie: il gruppo si dichiara in `bootstrap/app.php`.
 - **Nei test del modulo**: `assertRedirect()` accetta il `303`; un `assertStatus(302)` dopo una scrittura diventa
   `assertStatus(303)`. Un middleware del modulo che fa la stessa cosa si può togliere: due insieme non cambiano niente.
 
