@@ -464,7 +464,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | la stessa cornice, dall'ingresso di sempre | 401,3 KB | 128,8 KB | 117,5 KB | 23,4 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
-notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 1,9 KB l'uno con gzip), che la cornice chiede con
+notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
 `fetch` quando si apre la campanella; dalla `v4.30.0` una pagina ne scarica uno solo, quello della lingua della persona
 (prima due, con quello dell'inglese). Prima stavano nel JS d'ingresso, che per la sola cornice pesava 69,3 KB (18,8 con gzip). Il quarto è un pezzo
 di JS, i rimedi provvisori di tastiera (circa 1,9 KB con gzip), che la cornice chiede quando si monta: vedi «Il fuoco nel

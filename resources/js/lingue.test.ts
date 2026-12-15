@@ -541,6 +541,9 @@ describe('le lingue della cornice', () => {
         expect(PROJECT_SENZA_CHI.map((tipo) => titoloDellaNotifica(tipo, lingua))).toStrictEqual(titoli);
         // Dalla voce 5140 chi chiede entra nel titolo (`notificationTitleIn`, provata nel suo blocco): qui la notifica senza nomi, col titolo del tipo e sotto cosa fare.
         expect(PROJECT_SENZA_CHI.map((tipo) => rigaDellaNotifica({ tipo, dati: { progetto_id: '01JD0000000000000000000000' } }, lingua).titolo)).toStrictEqual(titoli);
+        // I tre tipi che non hanno chi (il gate e la richiesta decisi hanno il decisore, il promemoria nessuno): col solo autore restano sul titolo del tipo.
+        const senzaFraseConChi = ['project.gate.deciso', 'project.richiesta.decisa', 'project.promemoria'];
+        expect(senzaFraseConChi.map((tipo) => rigaDellaNotifica({ tipo, autore_nome: 'Giulia Bianchi' }, lingua).titolo)).toStrictEqual(senzaFraseConChi.map((tipo) => titoli[PROJECT_SENZA_CHI.indexOf(tipo)]));
         expect(esiti.map(([tipo, esito]) => rigaDellaNotifica({ tipo, dati: { esito } }, lingua).titolo)).toStrictEqual(perEsito);
         expect(new Set([...titoli, ...perEsito, diRipiego[lingua]]).size).toBe(15);
         expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', dati: { esito: 'con_prescrizioni' } }, lingua).titolo).toBe(titoli[1]);
