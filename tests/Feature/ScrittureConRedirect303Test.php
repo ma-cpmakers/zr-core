@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +72,8 @@ it('T1.2 · un 307 e un 308 restano come sono dopo ogni verbo, e una risposta ch
 });
 
 it('T1.3 · il pacchetto lo mette primo del gruppo web, senza una riga del modulo: primo anche dopo l\'ordinamento per priorità', function () {
+    // Il gruppo il router lo riceve dal kernel quando il kernel nasce: prima di una richiesta, lo si fa nascere.
+    app(HttpKernel::class);
     $rotta = Route::middleware('web')->delete('/prova/ordine', fn () => back());
     $raccolti = app('router')->gatherRouteMiddleware($rotta);
 
