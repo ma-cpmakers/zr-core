@@ -461,7 +461,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 121,8 KB | 24,7 KB |
 | la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 121,8 KB | 24,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 402,1 KB | 129,5 KB | 118,3 KB | 23,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 405,8 KB | 130,7 KB | 118,3 KB | 23,4 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -646,7 +646,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 200,2 KB | 32,1 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 202,2 KB | 32,7 KB | 10,7 KB | 3,5 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 133,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -953,6 +953,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.116.0` | dal design system `ds-1797410943-522c` (lotto 0608, voce #5189; richieste 494, 495 e 496 di zr-board, sì di zr-pm-ac): la `KanbanBoard` non ha più le viste fisse Board, Lista e Calendario, che non facevano niente; le viste del modulo (`views`, `view`, `onViewChange`) stanno nella fascia delle sottoviste sotto la testata, alta 40 px, con un `Tabs` `segmented` `sm` di nome «Viste», solo con due viste o più (se non ci stanno diventano un menu); nella barra dei comandi «Filtra» col numero dei filtri attivi (`filterCount`, «Filtra, 2 attivi») e `aside` a destra, dopo «Filtra», e la barra compare anche col solo `aside`. `KanbanCard` ha `color` (e `colorNames` per i nomi dei colori letti dopo il titolo): la tinta è una striscia a sinistra e il fondo resta quello della carta; la `DealCard` colorata, che tingeva tutto il fondo, passa alla striscia. Nella `DealPipeline` del CRM le carte colorate cambiano aspetto: nessuna prop cambia. |
 | `v5.117.0` | dal design system `ds-1797416981-939a` (lotto 0609, voce #5195; richiesta 497, sì di zr-pm-ac): 12 token nuovi `--card-<tinta>-filo`, almeno 3,2:1 su `--surface-raised` e su `--surface` nei due temi; la striscia a sinistra della `KanbanCard` e della `DealCard` colorate (anche nel `Calendar` e nella `DealPipeline`) li usa al posto di `--card-<tinta>`, che resta il fondo e il campione del selettore. Nessuna prop nuova: la striscia diventa più scura e si vede sulla carta bianca. Le 24 variabili sono in `zeiras-token.css` e nel tema di Tailwind (`--color-card-<tinta>-filo`); il modulo non cambia niente. |
 | `v5.118.0` | dal design system `ds-1797422064-63d2` (lotto 0610, voce #5198; richiesta 498, sì di zr-pm-ac, Decisione 41254): la barra laterale dell'`AppShell` come nel mockup unico. Gli spazi verticali più stretti (barra a 8 px fra gli elementi, padding 16/12/12, gruppi a 12 px), così a 1440×900 la barra non scorre; titoli dei gruppi, «Moduli» e il nome dell'azienda a 12 px, l'azienda a peso 500 e il contatore delle voci a 500; nome e riga sotto dell'assistente su una riga ciascuno, con «…», e il testo intero nel `title` della voce, anche nella riga dell'assistente che la cornice mette nella barra (il pezzo degli assistenti a 2.217 byte con gzip, la misura più 20). Nessuna prop cambia: si aggiorna e basta. L'ingresso per le app resta sotto il tetto, 22.940 byte con gzip |
+| `v5.119.0` | dal design system `ds-1797428203-5164` (lotto 0611, voce #5204; richiesta 499 di zr-pm-ac, Decisione 41254, per Bookings #5188): un componente nuovo, `BotCheck`, la verifica anti-bot delle pagine pubbliche dal mockup unico. Quattro stati in `data-state` (`idle`, `checking`, `passed`, `failed`), il pulsante «Non sono un robot» e l'alternativa in testo con la domanda del server (`question`, `onAnswer`); la verifica la fa il modulo sul suo server (`onCheck` e `onAnswer` rendono una promessa con l'esito), il componente non conosce la risposta giusta e non scrive cookie. Testi in italiano, inglese e spagnolo (`labels` o `LabelsProvider`, chiave `BotCheck`). I suoi stili stanno in `resources/css/zeiras/BotCheck.css`, che il modulo del componente importa: fuori dal CSS del primo carico (Decisione 30799), e il JS d'ingresso della cornice non cambia. Niente cambia per chi non lo usa. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
