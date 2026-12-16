@@ -42,7 +42,7 @@ const CHIAVE_DI_UN_SEGNAPOSTO = 'id|[a-z][a-z_]*_id';
  * notifiche da cliente, `bookings.cliente.`, sono della Dashboard: le apre «Il mio spazio» di zr-home (#3398). Vince l'inizio più lungo,
  * che sta dopo.
  */
-const APP_DI_UN_TIPO_DI_NOTIFICA = ['com.zeiras.crm.' => 'crm', 'com.zeiras.board.' => 'pm', 'crm.' => 'crm', 'board.' => 'pm', 'bookings.' => 'bookings', 'bookings.cliente.' => 'home', 'io.' => 'home', 'flow.' => 'flow', 'project.' => 'project'];
+const APP_DI_UN_TIPO_DI_NOTIFICA = ['com.zeiras.crm.' => 'crm', 'com.zeiras.board.' => 'pm', 'crm.' => 'crm', 'board.' => 'pm', 'bookings.' => 'bookings', 'bookings.cliente.' => 'home', 'io.' => 'home', 'assistenti.' => 'home', 'flow.' => 'flow', 'project.' => 'project'];
 
 /** @return list<string> i valori di un tipo fatto di stringhe, di index.d.ts o di un altro file: `export type Tone = 'pine' | …;` */
 function valoriDelTipo(string $tipo, string $file = 'resources/zeiras/index.d.ts'): array
@@ -213,8 +213,8 @@ function problemiDelRegistro(array $voci): array
                 }
             }
             $percorso = $notifica['percorso'] ?? null;
-            // Dalla v3.6.1 anche un parametro, uno, in fondo, col suo segnaposto: `/todo?todo={id}`.
-            $formaDiUnPercorso = '~^/(?:[a-z0-9/_-]|\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})*(?:\?[a-z_]+=\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})?$~D';
+            // Dalla v3.6.1 anche un parametro, uno, in fondo, col suo segnaposto: `/todo?todo={id}`; dalla v5.114.0 (#4326) un'ancora, in fondo.
+            $formaDiUnPercorso = '~^/(?:[a-z0-9/_-]|\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})*(?:\?[a-z_]+=\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})?(?:#[a-z0-9-]+)?$~D';
             $chiaviDi = function (string $unPercorso): array {
                 preg_match_all('~\{('.CHIAVE_DI_UN_SEGNAPOSTO.')\}~', $unPercorso, $segnaposto);
 
@@ -877,6 +877,40 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         'crm, notifica com.zeiras.board.uat.scheda: il tipo è di pm, e nella voce di crm non si aprirebbe mai',
         'crm, notifica com.zeiras.board.uat.altrove: il tipo è di pm, e nella voce di crm non si aprirebbe mai',
     ]);
+});
+
+it('il controllo accetta in fondo a un percorso un\'ancora sola, `#` e minuscole, cifre o trattini, e trova un\'ancora in mezzo, vuota, con una maiuscola, doppia o con un segnaposto; `assistenti.` è un tipo della Dashboard, e i crediti finiti aprono la sezione dei crediti di Azienda › Agenti (voce 4326 · T1.3)', function () {
+    $voci = registroDeiProdotti();
+    $voci[1]['notifiche'] = [
+        // Buone: l'ancora dopo un percorso, dopo un segnaposto e dopo il parametro.
+        ['tipo' => 'com.zeiras.board.uat.ancora', 'percorso' => '/b#crediti'],
+        ['tipo' => 'com.zeiras.board.uat.ancora-id', 'percorso' => '/b/{id}#sezione-2'],
+        ['tipo' => 'com.zeiras.board.uat.ancora-parametro', 'percorso' => '/todo?todo={id}#riga'],
+        // Sbagliate.
+        ['tipo' => 'com.zeiras.board.uat.in-mezzo', 'percorso' => '/b#x/c'],
+        ['tipo' => 'com.zeiras.board.uat.vuota', 'percorso' => '/b#'],
+        ['tipo' => 'com.zeiras.board.uat.maiuscola', 'percorso' => '/b#Crediti'],
+        ['tipo' => 'com.zeiras.board.uat.doppia', 'percorso' => '/b#a#b'],
+        ['tipo' => 'com.zeiras.board.uat.segnaposto', 'percorso' => '/b#{id}'],
+        ['tipo' => 'com.zeiras.board.uat.prima-del-parametro', 'percorso' => '/todo#riga?todo={id}'],
+        // Un tipo degli assistenti fra quelli di Project Management.
+        ['tipo' => 'assistenti.uat.altrove', 'percorso' => '/b'],
+    ];
+    $sbagliato = fn (string $tipo, string $percorso) => "pm, notifica com.zeiras.board.uat.$tipo: il percorso «{$percorso}» non comincia con /, o ha un carattere o un segnaposto che non è ammesso";
+
+    expect(problemiDelRegistro($voci))->toEqualCanonicalizing([
+        $sbagliato('in-mezzo', '/b#x/c'),
+        $sbagliato('vuota', '/b#'),
+        $sbagliato('maiuscola', '/b#Crediti'),
+        $sbagliato('doppia', '/b#a#b'),
+        $sbagliato('segnaposto', '/b#{id}'),
+        $sbagliato('prima-del-parametro', '/todo#riga?todo={id}'),
+        'pm, notifica assistenti.uat.altrove: il tipo è di home, e nella voce di pm non si aprirebbe mai',
+    ]);
+
+    $righe = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/registro/notifiche.json'), true, flags: JSON_THROW_ON_ERROR);
+    expect(array_values(array_filter($righe['home'], fn (array $riga) => $riga['tipo'] === 'assistenti.crediti.finiti')))
+        ->toBe([['tipo' => 'assistenti.crediti.finiti', 'percorso' => '/azienda/agenti#crediti']]);
 });
 
 it('la forma di un id e quella di un segnaposto sono scritte uguali nella parte server, nel browser e nel controllo del registro: un id che la parte server dà, il browser non lo scarta (sprint 21 · review della PR #31, R8)', function () {

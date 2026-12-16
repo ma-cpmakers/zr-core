@@ -57,7 +57,7 @@ describe('la destinazione di una notifica', () => {
         ]);
         expect(righe.flow).toStrictEqual(['saldo_non_basta', 'addebito_non_arrivato'].map((fine) => ({ tipo: `flow.avviso.${fine}`, percorso: '/avvisi/{avviso_id}', altrimenti: ['/avvisi'] })));
         // Sprint 116 · T2.2: e dopo le quattro da cliente di Bookings, che aprono «Il mio spazio».
-        expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, { tipo: 'io.invito.codici_sbagliati', percorso: '/impostazioni/membri' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
+        expect(righe.home).toStrictEqual([{ tipo: 'io.invito.accettato', percorso: '/impostazioni/membri' }, { tipo: 'io.invito.codici_sbagliati', percorso: '/impostazioni/membri' }, { tipo: 'assistenti.crediti.finiti', percorso: '/azienda/agenti#crediti' }, ...['confermata', 'spostata', 'annullata', 'promemoria'].map((fine) => ({ tipo: `bookings.cliente.prenotazione.${fine}`, percorso: '/spazio/prenotazioni/{id}' }))]);
         // Sprint 24 · T3 (voce #1748): una scheda nuova, modificata o assegnata, e nessun altro tipo della board.
         // Sprint 26 · T6 (voce #1773): la quarta, una menzione in un commento, apre la scheda del commento.
         expect(righe.pm).toStrictEqual([
@@ -202,8 +202,7 @@ describe('la destinazione di una notifica', () => {
         ['con un\'app che non è un testo', { app: 7, tipo: 'com.zeiras.crm.persona.creata', ids: { id: 'uat-persona-1' } }],
         ['del CRM, senza tipo', { app: 'crm', ids: { id: 'uat-persona-1' } }],
         ['del CRM, con un tipo che non è un testo', { app: 'crm', tipo: ['com.zeiras.crm.persona.creata'], ids: { id: 'uat-persona-1' } }],
-        // Voce 4325 · T1.2: i crediti degli assistenti finiti non hanno ancora una pagina (la aggiunge la voce 4326), con qualunque app.
-        ['dei crediti degli assistenti finiti, senza app', { app: null, tipo: 'assistenti.crediti.finiti', ids: {} }],
+        // Voce 4325 · T1.2, e voce 4326 · T1.2: i crediti degli assistenti finiti si aprono solo senza app (la Dashboard).
         ['dei crediti degli assistenti finiti, con l\'app della Dashboard', { app: 'home', tipo: 'assistenti.crediti.finiti', ids: {} }],
         ['dei crediti degli assistenti finiti, con l\'app di Finanze', { app: 'flow', tipo: 'assistenti.crediti.finiti', ids: { id: 'uat-workspace-1' } }],
     ])('una notifica %s non ha una destinazione nel registro: niente, e il pannello apre la pagina delle notifiche (sprint 21 · T3.2)', (_quale, notifica) => {
@@ -469,6 +468,19 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...invito, app: 'home' })).toBeUndefined();
         expect(apre({ ...invito, app: 'pm' })).toBeUndefined();
         expect(apre(invito)).toBeUndefined();
+    });
+
+    // Voce 4326 (Decisione 40962 di zr-pm; sì di zr-pm-ac 16/12): i crediti degli assistenti finiti aprono la sezione dei crediti di
+    // Azienda › Agenti della Dashboard, con l'ancora; l'id dell'azienda, se la notifica lo porta, non entra nell'indirizzo.
+    it('una notifica dei crediti degli assistenti finiti, senza app, apre Azienda › Agenti della Dashboard alla sezione dei crediti; con l\'app della Dashboard, di un prodotto o senza la chiave `app` non ha una destinazione (voce 4326 · T1.1, T1.2)', () => {
+        const crediti = { tipo: 'assistenti.crediti.finiti', ids: {} };
+        expect(apre({ ...crediti, app: null })).toBe('https://app.zeiras.com/w/acme-marketing/azienda/agenti#crediti');
+        expect(apre({ ...crediti, app: null, ids: { azienda_id: 'uat-azienda-1', id: 'uat-azienda-1' } })).toBe('https://app.zeiras.com/w/acme-marketing/azienda/agenti#crediti');
+        expect(apre({ ...crediti, app: null }, {})).toBe('https://app.zeiras.com/w/acme-marketing/azienda/agenti#crediti');
+        expect(apre({ ...crediti, app: 'home' })).toBeUndefined();
+        expect(apre({ ...crediti, app: 'flow' }, { flow: 'attivo' })).toBeUndefined();
+        expect(apre(crediti)).toBeUndefined();
+        expect(destinazioneDellaNotificaDelCliente({ ...crediti, app: null })).toBeUndefined();
     });
 
     // Voce 4630 · T1.2 (zr-backoffice-bb, 01/12): i codici sbagliati per un invito aprono Impostazioni › Membri, dove sta l'invito,
