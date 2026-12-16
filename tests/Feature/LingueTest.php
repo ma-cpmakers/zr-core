@@ -2348,7 +2348,8 @@ function testiCheNonDiconoModuli(array $lingue): array
             $trovati[] = "{$codice}: nessuna parola da cercare per questa lingua";
         }
         foreach ($testi as $chiave => $testo) {
-            if (preg_match($unaDiQueste, $testo) === 1) {
+            // Voce #5212: «product owner» è una funzione delle nomine di Project (Scrum), non un modulo: l'eccezione è questa chiave sola.
+            if ($chiave !== 'notificationRole.product_owner' && preg_match($unaDiQueste, $testo) === 1) {
                 $trovati[] = "{$codice}: {$chiave}";
             }
         }

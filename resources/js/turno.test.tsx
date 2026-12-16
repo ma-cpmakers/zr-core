@@ -71,7 +71,7 @@ describe('la durata del design system: 5 s, 10 s con un\'azione (AC 1)', () => {
         expect(tutti()[0]!.className).toContain('zr-toast-success');
     });
 
-    it('è il Toast della cornice: in basso a sinistra sopra la StatusBar (#5211), a --z-toast, nel body', () => {
+    it('è il Toast della cornice: in basso a sinistra sopra la StatusBar (voce 5211), a --z-toast, nel body', () => {
         mostra({ children: 'Salvato' });
         const stile = tutti()[0]!.parentElement!.getAttribute('style') ?? '';
 
