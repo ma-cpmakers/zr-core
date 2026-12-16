@@ -158,6 +158,8 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-col-head h3, .zr-col-head .zr-col-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; font-family: inherit; font-style: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; overflow-wrap: inherit; } /* h2, h3 o h4: lo stesso titolo, anche con gli stili di pagina sugli elementi (richiesta 348) */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
+.zr-col-meta-tot { flex-basis: 100%; } /* «Totale 28.000 €» su una riga sua, sotto «n · %», grigio come lei (richiesta 492) */
+.zr-col-meta-tot.is-end { color: var(--ink); } /* su vinta e persa il totale in inchiostro (richiesta 492) */
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px fra le carte e i bordi che tagliano, ripresi dal margine: l'anello del fuoco (2 px più 2 di scostamento) si vede intero sui quattro lati, carte e colonna larghe come prima (richiesta 370) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
