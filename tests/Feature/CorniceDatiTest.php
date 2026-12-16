@@ -331,6 +331,28 @@ it('il tema personalizzato del workspace della sessione esce in `tema` dopo le n
     'un testo' => ['personalizzato', 0, []],
 ]);
 
+// Voce del 16/12 (zr-home #4627, UAT dell'amministratrice con più workspace): il workspace della sessione non è sempre il primo
+// di io.workspace.elenca. Il tema esce anche quando lo precede un altro workspace della stessa azienda, o di un'azienda che non è
+// nell'elenco; deve fallire se lo slug della sessione si confronta con quello del workspace letto prima.
+it('il tema del workspace della sessione esce anche quando io.workspace.elenca lo mette dopo altri workspace (zr-home #4627)', function (array $prima) {
+    sessioneAMano(marketing());
+    $tema = ['nome' => 'personalizzato', 'sfondo' => '#fff3d6', 'principale' => '#1a2b3c'];
+    $righe = [...$prima, [...marketing(), 'ruolo' => 'amministratore', 'azienda_id' => 'az-a', 'tema' => $tema]];
+    backoffice([
+        '/v1/io/aziende' => ['data' => [['id' => 'az-a', 'nome' => 'UAT az-a']], 'successivo' => null],
+        '/v1/io/workspace' => ['data' => $righe, 'successivo' => null],
+    ]);
+
+    $dati = Cornice::dati();
+
+    expect($dati['tema'] ?? null)->toBe(['sfondo' => '#fff3d6', 'principale' => '#1a2b3c'])
+        ->and(array_column($dati['aziende'][0]['workspace'], 'slug'))->toBe([...array_column(array_filter($prima, fn (array $riga) => $riga['azienda_id'] === 'az-a'), 'slug'), marketing()['slug']]);
+})->with([
+    'dopo un workspace della stessa azienda' => [[[...workspaceAlPosto(1), 'ruolo' => 'membro', 'azienda_id' => 'az-a']]],
+    'dopo due workspace della stessa azienda' => [[[...workspaceAlPosto(1), 'ruolo' => 'membro', 'azienda_id' => 'az-a'], [...workspaceAlPosto(2), 'ruolo' => 'membro', 'azienda_id' => 'az-a']]],
+    'dopo un workspace di un\'azienda fuori elenco e uno della stessa' => [[[...workspaceAlPosto(1), 'ruolo' => 'membro', 'azienda_id' => 'az-x'], [...workspaceAlPosto(2), 'ruolo' => 'membro', 'azienda_id' => 'az-a']]],
+]);
+
 // Sprint 19 · T1 (voce #1669). Ogni azienda dice se la persona può crearvi un workspace (`nuovo_workspace`): la cornice lo
 // ricava dal `ruolo` che io.workspace.elenca dà riga per riga, dentro la stessa azienda. Aprono solo `proprietario` e
 // `amministratore`, i ruoli a cui il backoffice lascia creare un workspace (io.workspace.crea): ogni altro valore, anche uno

@@ -1071,9 +1071,9 @@ final class Cornice
                 $tema = self::temaDelWorkspace($workspace['tema'] ?? null);
             }
             if (isset($aziende[$azienda])) {
-                [$id, $nome, $slug] = self::testi($workspace, ['id', 'nome', 'slug'], 'GET /v1/io/workspace');
+                [$id, $nome, $slugDellaRiga] = self::testi($workspace, ['id', 'nome', 'slug'], 'GET /v1/io/workspace');
                 $colore = $workspace['colore'] ?? null;
-                $aziende[$azienda]['workspace'][] = ['id' => $id, 'nome' => $nome, 'slug' => $slug, ...(in_array($colore, self::TONI_DI_UN_WORKSPACE, true) ? ['colore' => $colore] : [])];
+                $aziende[$azienda]['workspace'][] = ['id' => $id, 'nome' => $nome, 'slug' => $slugDellaRiga, ...(in_array($colore, self::TONI_DI_UN_WORKSPACE, true) ? ['colore' => $colore] : [])];
                 if (in_array($workspace['ruolo'] ?? null, ['proprietario', 'amministratore'], true)) {
                     $aziende[$azienda]['nuovo_workspace'] = true;
                 }
