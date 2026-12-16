@@ -5171,6 +5171,13 @@ it('il README dice `--zr-barre-in-basso` nella sezione del Toast, e non dice pi�
         ->and($readme)->toContain('| `v5.122.0` | la variabile CSS `--zr-barre-in-basso`');
 });
 
+it('il README dice che il Toast, con la barra laterale, conta i 24 px dal bordo del contenuto, e ha la riga della v5.123.0 (voce 5225 · T1.1, voce 5226)', function () {
+    $readme = File::get(__DIR__.'/../../README.md');
+
+    expect(suUnaRiga($readme))->toContain('i 24 px si contano dal bordo sinistro del contenuto, `--sidebar-width` più `--space-5`')
+        ->and($readme)->toContain('| `v5.123.0` | dal design system `ds-1797463395-e644` (lotto 0613');
+});
+
 it('il README dice come si passa alla v4: la CSP di tutti senza Google, `^4`, i font del pacchetto prima, il caso della CSP intera, R.F e R.C; e non dice più che Google resta nella CSP (sprint 97 · T3.1, T3.2)', function () {
     $readme = (string) preg_replace('/\s+/', ' ', File::get(__DIR__.'/../../README.md'));
     preg_match('/### Passare alla v4 (.*?)(?= ## | ### )/', $readme, $sezione);
