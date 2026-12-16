@@ -50,7 +50,9 @@ describe('il Toast della cornice si mette da sé in basso a sinistra, sopra la S
         expect(stile).not.toContain('50%');
         expect(stile).not.toContain('transform');
         // voce 5211 · T1.1 e T1.2: il fondo a 72 px, sopra la StatusBar (36 px a 32 px dal fondo).
-        expect(stile).toContain('bottom: calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))');
+        // voce 5227 · T1.1-T1.3: --space-5 sopra le barre fisse in basso della pagina (`--zr-barre-in-basso`);
+        // senza la variabile vale --space-7, e la posizione è quella di prima. La misura vera la fa TO.6 in Chromium.
+        expect(stile).toContain('bottom: calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))');
         expect(stile).toContain('z-index: var(--z-toast)');
         // voce 5211 · T1.3: 24 px a sinistra e 8 a destra, come il mockup.
         expect(stile).toContain('max-width: calc(100vw - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))');

@@ -957,6 +957,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.119.0` | dal design system `ds-1797428203-5164` (lotto 0611, voce #5204; richiesta 499 di zr-pm-ac, Decisione 41254, per Bookings #5188): un componente nuovo, `BotCheck`, la verifica anti-bot delle pagine pubbliche dal mockup unico. Quattro stati in `data-state` (`idle`, `checking`, `passed`, `failed`), il pulsante «Non sono un robot» e l'alternativa in testo con la domanda del server (`question`, `onAnswer`); la verifica la fa il modulo sul suo server (`onCheck` e `onAnswer` rendono una promessa con l'esito), il componente non conosce la risposta giusta e non scrive cookie. Testi in italiano, inglese e spagnolo (`labels` o `LabelsProvider`, chiave `BotCheck`). I suoi stili stanno in `resources/css/zeiras/BotCheck.css`, che il modulo del componente importa: fuori dal CSS del primo carico (Decisione 30799), e il JS d'ingresso della cornice non cambia. Niente cambia per chi non lo usa. |
 | `v5.120.0` | dal design system `ds-1797437183-2298` (lotto 0612, voce #5216; richiesta 500): il `BotCheck` senza `onCheck`, solo la domanda, senza il pulsante «Non sono un robot». Il Toast della cornice in basso a sinistra, sopra la StatusBar, come nel mockup unico (voce #5211, Decisione 41414). L'avviso a chi perde una nomina di Project dice quale, dove, chi la ha adesso e chi l'ha cambiata — «Non sei più {funzione} di «{progetto}»: ora è {nuovo}. L’ha cambiato {chi}.» — in italiano, inglese e spagnolo, coi nomi delle 15 funzioni delle nomine di /v1 nelle lingue delle notifiche (`notificationRole.<funzione>`); `GET /cornice/notifiche` passa `funzione` (voce #5212, zr-project #5210). Il pezzo della campanella a 3.438 B con gzip (la misura + 20); l'ingresso invariato. Chi usa `BotCheck` con `onCheck` lo toglie; per gli altri niente cambia. |
 | `v5.121.0` | la cornice del cliente prende `settings={{ label, href }}` come la `Cornice` (voce #5224, zr-home #5213): in fondo alla barra «Impostazioni Home», o il testo e l'indirizzo che il modulo dà, al posto di «Impostazioni» di app.zeiras.com; sempre una voce sola, che arriva a `onNavigate` come `settings`. L'ingresso invariato. Home passa `settings` alla `CorniceDelCliente` dello spazio del cliente; per gli altri niente cambia. |
+| `v5.122.0` | la variabile CSS `--zr-barre-in-basso` (voce #5227, zr-project, Decisione 41656): la pagina dichiara sul `:root` l'altezza delle sue barre fisse in basso, e il Toast della cornice (`ToastDellaCornice` e `mostraToast`) si mette `--space-5` sopra; senza la variabile vale `--space-7` e niente cambia. L'ingresso invariato. Un modulo con una barra fissa in basso (la barra della voce scelta della WBS di Project) la dichiara; per gli altri niente cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3473,9 +3474,13 @@ import { ToastDellaCornice } from '../../vendor/zeiras/zr-core/resources/js/app'
 ) : null}
 ```
 
-- **La posizione è della cornice**: il modulo non la riscrive col suo CSS. In basso al centro anche sul telefono, come nei
-  design di Superadmin, Board e CRM (decisione di zr-pm del 3/11; il README del Toast nel design system dice ancora «in basso
-  a sinistra», e la correzione è chiesta).
+- **La posizione è della cornice**: il modulo non la riscrive col suo CSS. Una cosa sola la dice la pagina: quanto sono alte le
+  sue barre fisse in basso (dalla `v5.122.0`, #5227, Decisione 41656). Le dichiara con la variabile CSS `--zr-barre-in-basso`
+  sul `:root` (o con `style` sul `<html>`), perché il Toast si rende nel `body` o nel dialogo, non dentro la pagina, e la
+  variabile gli arriva solo da lì; misura dal fondo della finestra, sopra il bordo sicuro del telefono, al bordo alto della
+  barra fissa più alta. Il Toast si mette `--space-5` (24 px) sopra: con `:root { --zr-barre-in-basso: 94px; }` a 390×844 il suo
+  fondo sta a y = 726 e la barra comincia a 750. Senza la variabile vale `--space-7` (48 px), la StatusBar, e niente cambia;
+  `0px` vale zero, non «variabile assente». Quando la barra se ne va, la pagina toglie la variabile.
 - **La durata è del modulo**, come dice il README del Toast: 5 secondi, 10 se c'è un'azione; poi lo si smonta. Un Toast alla
   volta: zr-core non tiene una coda. Dalla `v5.0.0` durata, pausa e «uno alla volta» li fa la cornice con `mostraToast` (sotto,
   «Il Toast di turno»): un modulo che passa lì toglie il suo involucro.
@@ -3488,7 +3493,8 @@ import { ToastDellaCornice } from '../../vendor/zeiras/zr-core/resources/js/app'
   schermo lo annunci una volta, quando compare: per quei 100 ms il Toast è trasparente e non ha niente da premere.
 - **Sul server** (l'SSR di Inertia) non si rende: arriva sul client dopo il montaggio, perché il `body` c'è solo lì.
 - Un'app che non lo usa non lo porta nella build. La pagina di prova è `staff.html?toast=1` (con `&dialogo=1` sopra un
-  `Dialog` aperto), e `scripts/uat-cornice.mjs --staff` lo misura a 1280 e a 390 px (righe TO.1-TO.4) e col Tab dal dialogo (TO.5).
+  `Dialog` aperto), e `scripts/uat-cornice.mjs --staff` lo misura a 1280 e a 390 px (righe TO.1-TO.4) e col Tab dal dialogo (TO.5); con
+  `&fondo=<px>` la pagina ha una barra fissa in basso e dichiara `--zr-barre-in-basso`, e TO.6 misura il Toast sopra, a 390×844.
 
 ### Il Toast di turno
 

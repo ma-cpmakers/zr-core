@@ -77,7 +77,7 @@ describe('la durata del design system: 5 s, 10 s con un\'azione (AC 1)', () => {
 
         expect(stile).toContain('position: fixed');
         expect(stile).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
-        expect(stile).toContain('bottom: calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))');
+        expect(stile).toContain('bottom: calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))');
         expect(stile).toContain('z-index: var(--z-toast)');
         expect(tutti()[0]!.closest('body')).toBe(document.body);
     });

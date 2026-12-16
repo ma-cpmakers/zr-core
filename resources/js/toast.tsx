@@ -89,7 +89,7 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
             style={{
                 position: 'fixed',
                 left: 'calc(var(--space-5) + env(safe-area-inset-left, 0px))',
-                bottom: 'calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))',
+                bottom: 'calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))',
                 zIndex: 'var(--z-toast)',
                 opacity: colTesto ? undefined : 0,
                 width: 'max-content',
