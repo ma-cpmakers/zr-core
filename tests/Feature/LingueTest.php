@@ -178,7 +178,7 @@ function testiPiatti(array $testi): array
  */
 function problemiDeiDueFile(array $testi, array $frasi): array
 {
-    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action)\../', $chiave) === 1;
+    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action|Role)\../', $chiave) === 1;
 
     $problemi = [];
     foreach (array_diff(array_keys($testi), array_keys($frasi)) as $codice) {
