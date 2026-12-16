@@ -1374,8 +1374,8 @@ describe('le frasi delle notifiche a richiesta (sprint 30 · T1)', () => {
     });
 
     it('il titolo di ripiego è fra i testi della cornice e non fra le frasi; fra i testi non c\'è nessuna frase (T1.9)', () => {
-        // Dalla v4.16.0 (sprint 114 · T2.4) anche i titoli per esito, `notificationTitleOutcome.`.
-        const eUnaFrase = (chiave: string) => /^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action)\../.test(chiave);
+        // Dalla v4.16.0 (sprint 114 · T2.4) anche i titoli per esito, `notificationTitleOutcome.`; dalla voce 5212 i nomi delle funzioni, `notificationRole.`.
+        const eUnaFrase = (chiave: string) => /^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action|Role)\../.test(chiave);
 
         for (const [testiDelFile, frasiDelFile] of [[italiano, frasiItaliane], [spagnolo, frasiSpagnole], [inglese, frasiInglesi]] as const) {
             expect(typeof testiDelFile.notificationTitle).toBe('string');
@@ -2296,7 +2296,7 @@ describe('gli avvisi di Project coi nomi, e sotto cosa fare (voce 5140)', () => 
 
     it('in ogni lingua le frasi di Project sono quelle dell\'italiano, chiave per chiave: nessuna lingua cade sul titolo fisso (T1.5)', () => {
         const diProject = (frasi: object) => Object.keys(frasi).filter((chiave) => /^notification(TitleIn|Action)\./.test(chiave)).sort();
-        expect(diProject(frasiItaliane)).toHaveLength(82);
+        expect(diProject(frasiItaliane)).toHaveLength(83);
         expect(diProject(frasiInglesi)).toStrictEqual(diProject(frasiItaliane));
         expect(diProject(frasiSpagnole)).toStrictEqual(diProject(frasiItaliane));
     });
@@ -2313,5 +2313,81 @@ describe('gli avvisi di Project coi nomi, e sotto cosa fare (voce 5140)', () => 
         expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', esito: 'approvato', ...NOMI }, 'it')).toStrictEqual(attesa);
         const { progetto_nome: _p, decisore_nome: _d, ...senza } = NOMI;
         expect(rigaDellaNotifica({ tipo: 'project.gate.deciso', dati: { esito: 'approvato' }, ...senza, progetto: { id: 'uat-p1', nome: 'UAT Project - PMP' }, decisore: { nome: 'Luca Neri' } } as never, 'it')).toStrictEqual(attesa);
+    });
+});
+
+describe('chi perde una nomina di Project legge quale, dove, chi la ha adesso e chi l’ha cambiata (voce 5212)', () => {
+    const isolato = (nome: string) => `\u{2068}${nome}\u{2069}`;
+    const frasiDi = { it: frasiItaliane, es: frasiSpagnole, en: frasiInglesi } as Record<string, FrasiDelleNotifiche>;
+    const riga = (notifica: Record<string, unknown>, lingua: string) => rigaConLeFrasi(frasiDi[lingua] as FrasiDelleNotifiche, notifica, lingua);
+    const NOMINA = { tipo: 'project.nomina.sostituita', autore_nome: 'Anna', risorsa_nome: 'Bruno', progetto_nome: 'Sito nuovo', funzione: 'pm_responsabile' };
+    // L'enum delle nomine di /v1 (`Nomina.funzione`), coi nomi di zr-project in minuscolo.
+    const FUNZIONI: Record<string, [string, string, string]> = {
+        sponsor_responsabile: ['sponsor responsabile', 'accountable sponsor', 'patrocinador responsable'],
+        altro_sponsor: ['sponsor', 'sponsor', 'patrocinador'],
+        comitato: ['comitato guida', 'steering committee', 'comité de dirección'],
+        pm_responsabile: ['project manager responsabile', 'lead project manager', 'director de proyecto responsable'],
+        altro_pm: ['project manager', 'project manager', 'director de proyecto'],
+        utente_senior: ['utente senior', 'senior user', 'usuario principal'],
+        fornitore_senior: ['fornitore senior', 'senior supplier', 'proveedor principal'],
+        organizzazione_sponsor: ['organizzazione sponsor', 'sponsoring organization', 'organización patrocinadora'],
+        assicurazione: ['assicurazione di progetto', 'project assurance', 'aseguramiento del proyecto'],
+        project_office: ['project office', 'project office', 'oficina de proyecto'],
+        garanzia: ['garanzia del progetto', 'project assurance', 'aseguramiento del proyecto'],
+        supporto: ['supporto al progetto', 'project support', 'apoyo al proyecto'],
+        product_owner: ['product owner', 'product owner', 'product owner'],
+        scrum_master: ['scrum master', 'scrum master', 'scrum master'],
+        developer: ['developer', 'developer', 'developer'],
+    };
+
+    it('in italiano: «Non sei più project manager responsabile di «Sito nuovo»: ora è Bruno. L’ha cambiato Anna.» (T1.1)', () => {
+        expect(riga(NOMINA, 'it').titolo).toBe(`Non sei più project manager responsabile di «${isolato('Sito nuovo')}»: ora è ${isolato('Bruno')}. L’ha cambiato ${isolato('Anna')}.`);
+    });
+
+    it('in inglese e in spagnolo la stessa frase nella loro lingua (T1.2)', () => {
+        expect(riga(NOMINA, 'en').titolo).toBe(`You’re no longer lead project manager of “${isolato('Sito nuovo')}”: it’s now ${isolato('Bruno')}. Changed by ${isolato('Anna')}.`);
+        expect(riga(NOMINA, 'es').titolo).toBe(`Ya no eres director de proyecto responsable de «${isolato('Sito nuovo')}»: ahora es ${isolato('Bruno')}. Lo ha cambiado ${isolato('Anna')}.`);
+    });
+
+    it('ogni funzione dell’enum ha il suo nome in minuscolo nelle tre lingue, e il titolo lo dice (T1.3)', () => {
+        for (const [funzione, nomi] of Object.entries(FUNZIONI)) {
+            (['it', 'en', 'es'] as const).forEach((lingua, i) => {
+                expect([funzione, lingua, frasiDi[lingua]?.[`notificationRole.${funzione}`]]).toStrictEqual([funzione, lingua, nomi[i]]);
+                expect(riga({ ...NOMINA, funzione }, lingua).titolo.includes(` ${nomi[i]} `)).toBe(true);
+            });
+        }
+        const nomiNelleLingue = (frasi: FrasiDelleNotifiche) => Object.keys(frasi).filter((chiave) => chiave.startsWith('notificationRole.')).sort();
+        for (const frasi of [frasiItaliane, frasiInglesi, frasiSpagnole]) {
+            expect(nomiNelleLingue(frasi)).toStrictEqual(Object.keys(FUNZIONI).map((funzione) => `notificationRole.${funzione}`).sort());
+        }
+    });
+
+    it('senza la funzione, con una che le lingue non conoscono, o senza un nome, il titolo resta quello di prima (T1.4)', () => {
+        const { funzione: _f, ...senza } = NOMINA;
+        for (const lingua of ['it', 'en', 'es']) {
+            const prima = riga(senza, lingua);
+            expect(prima.titolo).not.toContain('pm_responsabile');
+            for (const funzione of [undefined, null, '', 'presidente', 'toString', 'constructor', '__proto__']) {
+                expect([lingua, funzione, riga({ ...senza, funzione }, lingua)]).toStrictEqual([lingua, funzione, prima]);
+            }
+            for (const manca of ['autore_nome', 'risorsa_nome', 'progetto_nome'] as const) {
+                const { [manca]: _n, ...meno } = NOMINA;
+                const { funzione: _g, ...menoSenza } = meno;
+                expect([lingua, manca, riga(meno, lingua)]).toStrictEqual([lingua, manca, riga(menoSenza, lingua)]);
+            }
+        }
+    });
+
+    it('la funzione arriva dalla cornice o dai dati del backoffice, e solo un codice entra nel titolo (T1.5)', async () => {
+        const { rigaDellaNotifica } = await import('./frasi');
+        const { funzione: _f, ...senza } = NOMINA;
+        const attesa = riga(NOMINA, 'it');
+        expect(rigaDellaNotifica(NOMINA as never, 'it')).toStrictEqual(attesa);
+        expect(rigaDellaNotifica({ ...senza, dati: { progetto_id: 'p1', funzione: 'pm_responsabile', nomina_id: 'n1' } } as never, 'it')).toStrictEqual(attesa);
+        const prima = riga(senza, 'it');
+        for (const funzione of ['<b>pm_responsabile</b>', 'pm responsabile', 'p'.repeat(200), ['pm_responsabile'], { toString: () => 'pm_responsabile' }]) {
+            expect(riga({ ...senza, funzione }, 'it')).toStrictEqual(prima);
+            expect(rigaDellaNotifica({ ...senza, dati: { funzione } } as never, 'it')).toStrictEqual(prima);
+        }
     });
 });
