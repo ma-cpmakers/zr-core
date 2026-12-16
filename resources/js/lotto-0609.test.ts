@@ -55,10 +55,9 @@ describe('lotto 0609: la striscia delle carte colorate si vede (richiesta 497)',
     it('T1.3 i fondi --card-<tinta> restano quelli del lotto 0608, e i campioni del selettore restano pastello', () => {
         const fondi = JSON.stringify(TINTE.map((t) => [token[`card-${t}`].light, token[`card-${t}`].dark]));
         expect(createHash('sha256').update(fondi).digest('hex')).toBe(FONDI_DEL_0608);
-        const campioni = leggi('../css/zeiras/ColorPicker.css');
-        for (const t of TINTE) {
+        for (const campioni of [leggi('../css/zeiras/ColorPicker.css'), leggi('../css/bundle.css'), leggi('../zeiras/bundle.css')]) for (const t of TINTE) {
             expect(campioni).toContain(`.zr-color-dot.is-card-${t} { background: var(--card-${t}); }`);
-            expect(campioni).not.toContain(`var(--card-${t}-filo)`);
+            expect(campioni).not.toMatch(new RegExp(`\\.zr-color-dot\\.is-card-${t} \\{[^}]*--card-${t}-filo`));
         }
     });
 
