@@ -1372,8 +1372,9 @@ describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', ()
 
 // v5.57.0 (voce 4797): la sezione «Assistenti» della barra. La riga dell'assistente del modulo, coi suoi testi nelle tre lingue e
 // la chiamata a /cornice/assistenti, sta in un pezzo a richiesta, che la cornice chiede solo nella barra di un modulo che ha un
-// assistente (`assistenti-a-richiesta.test.tsx`). Il suo tetto, con gzip, è la misura più 20: 2.170 misurati.
-const TETTO_DEGLI_ASSISTENTI = 2_190;
+// assistente (`assistenti-a-richiesta.test.tsx`). Il suo tetto, con gzip, è la misura più 20: 2.170 misurati. v5.118.0 (voce 5198,
+// lotto 0610): 2.217, il testo intero della riga nel suggerimento (`title`), 2.197 misurati.
+const TETTO_DEGLI_ASSISTENTI = 2_217;
 const DEGLI_ASSISTENTI = '/cornice/assistenti';
 
 describe('la sezione degli assistenti sta in un pezzo a richiesta suo (voce 4797)', () => {
