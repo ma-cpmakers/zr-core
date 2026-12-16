@@ -70,7 +70,10 @@ function Pagina() {
     };
     const [attiva, setAttiva] = useState('home');
     const [ultima, setUltima] = useState('');
-    const voce = nav.flatMap((gruppo) => gruppo.items).find((una) => una.id === attiva)!;
+    // Con `?impostazioni=1` la voce delle impostazioni del modulo in fondo alla barra (voce #5224), come «Impostazioni Home». Senza,
+    // un clic su «Impostazioni» mette nel percorso il suo id, `settings`: la pagina di prova non ha la pagina delle impostazioni.
+    const impostazioni = scelti.get('impostazioni') === '1' ? { label: 'Impostazioni Home', href: '/spazio/impostazioni' } : undefined;
+    const voce = nav.flatMap((gruppo) => gruppo.items).find((una) => una.id === attiva) ?? { label: impostazioni?.label ?? attiva };
 
     return (
         <CorniceDelCliente
@@ -80,6 +83,7 @@ function Pagina() {
             onNavigate={(id) => (setAttiva(id), setUltima(`voce ${id}`))}
             crumbs={[{ label: nav[0]!.group }, { label: voce.label }]}
             {...(scelti.get('nuovo') === '1' ? { nuovoWorkspace: '/spazio/nuovo-workspace' } : {})}
+            {...(impostazioni && { settings: impostazioni })}
             naviga={(indirizzo) => (console.info('UAT naviga', indirizzo), setUltima(`naviga ${indirizzo}`))}
             onLogout={() => (console.info('UAT esci'), setUltima('esci'))}
         >
