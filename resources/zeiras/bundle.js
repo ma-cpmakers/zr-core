@@ -5031,7 +5031,7 @@
         var a = document.activeElement, mine = !a || a === document.body || a.getAttribute('data-deal-id') === id;
         var m = dealMove(cur.current, id, w.stage, w.index, Object.assign({}, now.deal, { age: w.deal.age }));
         if (m === cur.current) return;
-        if (mine) refocus.current = { id: id, for: m, acts: keys };
+        if (mine || keys) refocus.current = { id: id, for: m, acts: keys }; /* partito dal «⋯»: torna lì anche se il no arriva col fuoco nel dialogo del modulo (richiesta 493) */
         bump(delta(cur.current, now.deal, now.stage, w.stage), 1); set(m); if (p.onChange) p.onChange(m);
         if (mine || keys) say(told('back', w.deal, w.stage));
       }
