@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'v
 import * as dallIngresso from './index';
 import * as dallIngressoDelleApp from './app';
 import { CorniceDelCliente, type CorniceDelClienteProps, type DatiDelCliente } from './cliente';
+import type { CorniceProps } from './cornice';
 import { CorniceDelloStaff } from './staff';
 import { testi } from './lingue';
 import { nelWorkspace, registro } from './registro';
@@ -562,5 +563,37 @@ describe('la campanella del cliente (sprint 116 · T3)', () => {
 
         expect(uno('.zr-notif li .zr-notif-sub')?.textContent).toBe(`${rigaConLeFrasi(frasiItaliane, { ...confermata, quando: null }, 'it').sotto} · Palestra Fit Arezzo`);
         expect(uno('.zr-notif li .zr-notif-sub')?.textContent).toContain('Personal training');
+    });
+});
+
+// Voce 5224 (zr-home #5213): la voce delle impostazioni del modulo in fondo alla barra, con la prop `settings` della `Cornice` (#4832),
+// per «Impostazioni Home» nello spazio del cliente.
+describe('la voce delle impostazioni del modulo (voce 5224)', () => {
+    const impostazioni = () => tutti('.zr-side-foot a.zr-nav-item').map((voce) => [voce.querySelector('.zr-nav-label')?.textContent ?? voce.textContent, voce.getAttribute('href')]);
+    const diHome = { label: 'Impostazioni Home', href: '/spazio/impostazioni' };
+
+    it('T1.1 con `settings` in fondo alla barra c\'è una voce sola, «Impostazioni Home» → /spazio/impostazioni, al posto di quella di app.zeiras.com', async () => {
+        await mostra(<CorniceDelCliente dati={dati} nav={nav} settings={diHome} onLogout={esci} />);
+        expect(impostazioni()).toStrictEqual([['Impostazioni Home', '/spazio/impostazioni']]);
+    });
+
+    it.each(['it', 'en', 'es'])('T1.2 senza `settings` in %s resta la voce di sempre, verso le preferenze di app.zeiras.com', async (lingua) => {
+        await mostra(<CorniceDelCliente dati={{ ...dati, lingua }} nav={nav} onLogout={esci} />);
+        expect(impostazioni()).toStrictEqual([[testi(lingua).settings, dashboard.indirizzo + '/impostazioni/preferenze']]);
+    });
+
+    it('T1.3 con `active="settings"` la voce del modulo è la pagina corrente, e il suo clic arriva a `onNavigate` come «settings»', async () => {
+        const onNavigate = vi.fn();
+        await mostra(<CorniceDelCliente dati={dati} nav={nav} active="settings" onNavigate={onNavigate} naviga={vi.fn()} settings={diHome} onLogout={esci} />);
+
+        const voce = uno('.zr-side-foot a.zr-nav-item');
+        expect(voce?.getAttribute('aria-current')).toBe('page');
+        await clic(voce);
+        expect(onNavigate).toHaveBeenLastCalledWith('settings');
+    });
+
+    it('T1.4 la prop è quella della `Cornice`', () => {
+        expectTypeOf<CorniceDelClienteProps['settings']>().toEqualTypeOf<CorniceProps['settings']>();
+        expectTypeOf<CorniceDelClienteProps['settings']>().toEqualTypeOf<{ label: string; href: string } | undefined>();
     });
 });

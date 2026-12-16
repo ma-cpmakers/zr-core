@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { MenuItem, ShellCrumb, ShellNotification } from '../zeiras/index';
 import { chiama, mostra } from './chiamate';
-import { ilPezzoDegliAvvisi, nelSelettore, pagineDiApp, piuRecente, senzaUndefined, vocePrivacy, type DatiDellaCornice, type GruppoDiVoci, type WorkspaceDeiDati } from './cornice';
+import { ilPezzoDegliAvvisi, nelSelettore, pagineDiApp, piuRecente, senzaUndefined, vocePrivacy, type CorniceProps, type DatiDellaCornice, type GruppoDiVoci, type WorkspaceDeiDati } from './cornice';
 import { campanella, chiediLaCampanella, DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, nomePulito, testi, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { nelWorkspace, prodottoDelRegistro, registro } from './registro';
 import type { NotificaDellaCornice } from './servizi';
@@ -88,6 +88,12 @@ export interface CorniceDelClienteProps {
      * aziende, e «Nuovo workspace» se una delle sue aziende lo permette (`nuovo_workspace`); senza, non c'è.
      */
     nuovoWorkspace?: string | undefined;
+    /**
+     * La voce delle impostazioni in fondo alla barra laterale, anche nel cassetto (dalla `v5.121.0`, voce #5224), come nella `Cornice`:
+     * il testo e l'indirizzo di quelle del modulo (Home: «Impostazioni Home»), al posto di «Impostazioni» → `/impostazioni/preferenze`
+     * di app.zeiras.com. Sempre una voce sola, attiva con `active="settings"`. Senza, quella di sempre.
+     */
+    settings?: CorniceProps['settings'];
     /** «Esci»: la sessione la chiude il modulo. Obbligatorio: senza, «Esci» non farebbe niente. */
     onLogout: () => void;
     /** Come si apre un indirizzo (Profilo, Impostazioni, un workspace, «Crea il tuo workspace»): di norma il browser ci va. */
@@ -114,7 +120,7 @@ export function CorniceDelCliente(props: CorniceDelClienteProps) {
     return lingua === undefined ? null : <NellaSuaLingua {...props} lingua={lingua} />;
 }
 
-function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, onLogout, naviga = (indirizzo) => location.assign(indirizzo), children, ...pagina }: CorniceDelClienteProps & { lingua: string }) {
+function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settings, onLogout, naviga = (indirizzo) => location.assign(indirizzo), children, ...pagina }: CorniceDelClienteProps & { lingua: string }) {
     const t = testi(lingua);
     const { persona } = dati;
     // I rimedi provvisori di tastiera, come per la `Cornice`: arrivano a cornice montata.
@@ -270,7 +276,7 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, onLogo
             {...(nuovoWorkspace && (dati.aziende.length === 0 || dati.aziende.some((azienda) => azienda.nuovo_workspace)) ? { onNewWorkspace: () => naviga(nuovoWorkspace) } : {})}
             plan={false}
             search={false}
-            settingsHref={dashboard.indirizzo + pagineDiApp.settings}
+            settingsHref={settings?.href ?? dashboard.indirizzo + pagineDiApp.settings}
             accountItems={menu}
             unreadCount={nonLette}
             notifications={righe}
@@ -278,7 +284,7 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, onLogo
             // Coi dati ridotti la campanella non si apre su niente: le rotte risponderebbero 403. In assistenza mostra e non scrive:
             // niente «Segna tutte come lette», come nella `Cornice` (voce #3878).
             {...(dati.accettazione_richiesta ? {} : { onNotificationsOpen: carica, onRetryNotifications: carica, onOpenNotification: apri, ...(finoA && !dati.assistenza && { onMarkAllRead: segnaTutte }) })}
-            labels={{ ...t, ...dello }}
+            labels={{ ...t, ...dello, ...(settings && { settings: settings.label }) }}
         >
             {/* i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`) */}
             <LabelsProvider texts={testiDellaTabella(lingua)}>{children}</LabelsProvider>
