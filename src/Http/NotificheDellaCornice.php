@@ -28,7 +28,7 @@ use Zeiras\Core\Segno;
  * confronta con un elenco. `soggetto` resta qui, e di `dati` passano i soli id che alla cornice servono per aprire la risorsa
  * della notifica (`ids`): quelli del percorso che si apre — il primo che il registro dei moduli dà al suo tipo e che `dati`
  * soddisfa per intero —, e nessuno per un tipo che il registro non ha, o quando il percorso non chiede un id. Dalla `v4.16.0` passa
- * anche `esito`, com'è stata decisa la cosa (un Gate), se ha la forma di un pezzo di chiave (`esitoDi()`). Segnarle lette tutte insieme è una richiesta sola del browser, fino a un istante, non una per notifica: il backoffice ne
+ * anche `esito`, com'è stata decisa la cosa (un Gate), se ha la forma di un pezzo di chiave (`codiceDi()`). Segnarle lette tutte insieme è una richiesta sola del browser, fino a un istante, non una per notifica: il backoffice ne
  * segna 5000 per chiamata, e la parte server lo richiama finché ne restano, entro due tetti. Senza un workspace nella sessione
  * risponde ConWorkspace; un backoffice che non risponde è BackofficeNonRisponde, cioè un errore, mai un elenco vuoto: dalla `v5.30.0`
  * ogni rotta risponde 503 `backoffice_non_risponde` (GuastoDelBackoffice), non più un 500 dal gestore del frontend. Se la
@@ -461,13 +461,14 @@ final class NotificheDellaCornice
      *
      * `dati` non è fra le chiavi che fanno una notifica: gli id che servono ad aprire la risorsa li aggiunge l'elenco (`ids`), che
      * delle rotte delle notifiche è la sola a usare il registro dei moduli. Di `dati` qui si legge solo `esito` (dalla `v4.16.0`,
-     * `esitoDi()`), che passa come le altre chiavi facoltative: null quando manca o non ha la forma. La lettura di una notifica risponde senza.
+     * `codiceDi()`), che passa come le altre chiavi facoltative: null quando manca o non ha la forma. La lettura di una notifica risponde senza.
      *
      * Dalla voce #5140 (zr-project #5136) di `progetto` (le notifiche di Project: {id, nome}) e di `decisore` (gate.deciso e
      * richiesta.decisa: {nome}) passano i soli nomi, `progetto_nome` e `decisore_nome`, come `persona_nome`: null quando il
      * backoffice non li dà, e né l'id del progetto né l'oggetto arrivano in pagina. Un'altra forma è lo stesso guasto (`conUnNome`).
+     * Dalla voce #5212 passa anche `funzione`, la nomina di Project che chi legge ha perso (`dati.funzione`), come `esito` (`codiceDi`).
      *
-     * @return array{id: string, creata_il: string, letta: bool, app: string|null, tipo: string, autore_nome: string|null, risorsa_nome: string|null, per_me: bool|null, azioni: int, board_nome: string|null, quando: array{il: string, fuso: string}|null, esito: string|null, persona_nome: string|null, progetto_nome: string|null, decisore_nome: string|null}
+     * @return array{id: string, creata_il: string, letta: bool, app: string|null, tipo: string, autore_nome: string|null, risorsa_nome: string|null, per_me: bool|null, azioni: int, board_nome: string|null, quando: array{il: string, fuso: string}|null, esito: string|null, persona_nome: string|null, progetto_nome: string|null, decisore_nome: string|null, funzione: string|null}
      */
     private static function perLaCornice(mixed $notifica, string $metodo): array
     {
@@ -491,9 +492,10 @@ final class NotificheDellaCornice
             'autore_nome' => $notifica['autore']['nome'] ?? null, 'risorsa_nome' => $notifica['risorsa_nome'] ?? null,
             'per_me' => $notifica['per_me'] ?? null,
             'azioni' => $notifica['azioni'] ?? 1, 'board_nome' => $notifica['board']['nome'] ?? null,
-            'quando' => Quando::di($notifica['quando'] ?? null), 'esito' => self::esitoDi($notifica['dati'] ?? null),
+            'quando' => Quando::di($notifica['quando'] ?? null), 'esito' => self::codiceDi($notifica['dati'] ?? null, 'esito'),
             'persona_nome' => $notifica['persona']['nome'] ?? null,
             'progetto_nome' => $notifica['progetto']['nome'] ?? null, 'decisore_nome' => $notifica['decisore']['nome'] ?? null,
+            'funzione' => self::codiceDi($notifica['dati'] ?? null, 'funzione'),
         ];
     }
 
@@ -511,13 +513,14 @@ final class NotificheDellaCornice
      * dà a `board.gate.deciso` (`approvato`, `con_prescrizioni`, `respinto`). Passa solo come un testo di lettere minuscole e `_`,
      * da 1 a 40, perché nel browser è un pezzo della chiave di una frase (`notificationTitleOutcome.<tipo>.<esito>`); ogni altra
      * forma, o l'esito che manca, è null, e la notifica passa lo stesso. Quali esiti hanno un titolo lo dicono le lingue, non questo
-     * metodo: un esito nuovo arriva al browser, che gli dà il titolo del suo tipo.
+     * metodo: un esito nuovo arriva al browser, che gli dà il titolo del suo tipo. Dalla voce #5212 vale anche per `funzione`, la
+     * nomina di Project che chi legge ha perso (`notificationRole.<funzione>`): il suo nome lo dicono le lingue.
      */
-    private static function esitoDi(mixed $dati): ?string
+    private static function codiceDi(mixed $dati, string $chiave): ?string
     {
-        $esito = is_array($dati) ? ($dati['esito'] ?? null) : null;
+        $codice = is_array($dati) ? ($dati[$chiave] ?? null) : null;
 
-        return is_string($esito) && preg_match('/\A[a-z_]{1,40}\z/', $esito) === 1 ? $esito : null;
+        return is_string($codice) && preg_match('/\A[a-z_]{1,40}\z/', $codice) === 1 ? $codice : null;
     }
 
     /**

@@ -71,11 +71,13 @@ describe('la durata del design system: 5 s, 10 s con un\'azione (AC 1)', () => {
         expect(tutti()[0]!.className).toContain('zr-toast-success');
     });
 
-    it('è il Toast della cornice: in basso al centro, a --z-toast, nel body', () => {
+    it('è il Toast della cornice: in basso a sinistra sopra la StatusBar (voce 5211), a --z-toast, nel body', () => {
         mostra({ children: 'Salvato' });
         const stile = tutti()[0]!.parentElement!.getAttribute('style') ?? '';
 
         expect(stile).toContain('position: fixed');
+        expect(stile).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
+        expect(stile).toContain('bottom: calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))');
         expect(stile).toContain('z-index: var(--z-toast)');
         expect(tutti()[0]!.closest('body')).toBe(document.body);
     });

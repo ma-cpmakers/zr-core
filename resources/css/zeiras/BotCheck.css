@@ -13,9 +13,11 @@
 .zr-botcheck-box.is-passed { border-color: var(--pine); background: var(--pine); color: var(--on-pine); }
 .zr-botcheck-box.is-failed { border-color: var(--danger); color: var(--danger); }
 .zr-botcheck-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-botcheck-done { display: inline-flex; align-items: center; gap: var(--space-3); align-self: flex-start; max-width: 100%; min-height: 40px; margin: 0; color: var(--ink); overflow-wrap: anywhere; } /* senza onCheck: l'esito al posto del pulsante (richiesta 500) */
+.zr-botcheck-done:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-botcheck-alt { align-self: flex-start; max-width: 100%; padding: 0; border: 0; background: none; color: var(--pine); font: inherit; text-align: left; text-decoration: underline; overflow-wrap: anywhere; cursor: pointer; }
 .zr-botcheck-q { display: flex; align-items: flex-end; gap: var(--space-2); flex-wrap: wrap; }
 .zr-botcheck-q > .zr-field { flex: 1 1 160px; min-width: 0; }
 .zr-botcheck-wrong { flex: 1 0 100%; } /* la risposta sbagliata sotto la riga del campo e di «Verifica» */
-@media (pointer: coarse) { .zr-botcheck-btn { min-height: 44px; } .zr-botcheck-alt { position: relative; } .zr-botcheck-alt::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } } /* al tocco il pulsante alto un dito e il link preso su 44×44 senza cambiare l'aspetto */
+@media (pointer: coarse) { .zr-botcheck-btn { min-height: 44px; } .zr-botcheck-alt { position: relative; } .zr-botcheck-alt::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } .zr-botcheck-q > .zr-btn { min-height: 44px; } } /* al tocco il pulsante alto un dito e il link preso su 44×44 senza cambiare l'aspetto */
 }

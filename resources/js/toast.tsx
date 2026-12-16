@@ -33,11 +33,12 @@ export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
 /**
  * Si rende nel `body`, non dove lo mette la pagina: un antenato con `transform` — un pannello che scorre — sposterebbe un
  * `position: fixed`, e un contenitore con `overflow` lo taglierebbe. Lo stile sta sull'elemento, coi soli token; `max-content`
- * perché, da `left: 50%`, la larghezza disponibile sarebbe metà della finestra, e un testo lungo andrebbe a capo prima del
- * suo `max-width`. Il `body` si cerca dopo il montaggio: sul server (l'SSR di Inertia) non c'è, e il Toast arriva sul client.
+ * perché il Toast prenda la larghezza del suo testo fino al `max-width`. In basso a sinistra, a 72 px dal fondo, sopra la
+ * StatusBar dei moduli (#5211, come il mockup unico); il contenitore prende i clic, perché la pausa al passaggio del puntatore
+ * resti (WCAG 2.2.1). Il `body` si cerca dopo il montaggio: sul server (l'SSR di Inertia) non c'è, e il Toast arriva sul client.
  *
  * Con un `Dialog` aperto sta dentro il dialogo: il dialogo è `aria-modal` e trattiene il Tab, e lì «Annulla» si raggiunge e il
- * lettore di schermo lo vede; fuori resterebbe dietro. Il `position: fixed` lo tiene in basso al centro anche lì, finché né il
+ * lettore di schermo lo vede; fuori resterebbe dietro. Il `position: fixed` lo tiene nello stesso posto anche lì, finché né il
  * dialogo né chi lo contiene hanno un `transform`. Il portale va in un nodo suo, creato una volta e spostato con `append`: lo
  * stesso «Annulla» passa dal `body` al dialogo e torna, col fuoco se lo aveva, e chi se lo ricorda (i rimedi, alla chiusura di
  * un dialogo) non resta con un nodo staccato. Un osservatore del documento, acceso finché il Toast c'è, lo sposta quando un
@@ -87,13 +88,12 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
         <div
             style={{
                 position: 'fixed',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                bottom: 'calc(var(--space-5) + env(safe-area-inset-bottom, 0px))',
+                left: 'calc(var(--space-5) + env(safe-area-inset-left, 0px))',
+                bottom: 'calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))',
                 zIndex: 'var(--z-toast)',
                 opacity: colTesto ? undefined : 0,
                 width: 'max-content',
-                maxWidth: 'calc(100vw - 2 * var(--space-4))',
+                maxWidth: 'calc(100vw - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))',
             }}
         >
             {colTesto ? <Toast {...props} /> : <Toast {...(props.tone === undefined ? {} : { tone: props.tone })}>{null}</Toast>}

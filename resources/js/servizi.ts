@@ -34,6 +34,8 @@ export interface NotificaDellaCornice {
     /** Dalla voce 5140: il nome del progetto di una notifica di Project, e quello di chi ha deciso (gate e richieste decise). */
     progetto_nome?: string | null;
     decisore_nome?: string | null;
+    /** Dalla voce 5212: la funzione della nomina di Project che chi legge ha perso (`project.nomina.sostituita`), un codice dell'enum delle nomine di /v1; `null` se non c'è. */
+    funzione?: string | null;
     /**
      * Gli id che servono ad aprire la risorsa della notifica (`destinazioneDellaNotifica`), per chiave (`id`, `persona_id`…): dei
      * `dati` dell'evento la parte server dà solo quelli del percorso che si apre — il primo del suo tipo, nel registro, che

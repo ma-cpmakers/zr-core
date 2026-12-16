@@ -1467,8 +1467,8 @@ async function ricercaAllInvio(page, apri) {
 }
 
 // TO (dalla v3.17.0, #2910): il Toast della cornice. Sulla pagina coi parametri `toast=1` (e a 1280 px `dialogo=1`, un Dialog
-// aperto), che `staff.html` capisce: TO.1 e TO.3 il centro del Toast al centro della finestra e il fondo a 24 px dal fondo, a 1280 e a
-// 390 px; TO.2 sopra il Dialog, TO.4 sopra il cassetto aperto: al centro del Toast il punto è del Toast; TO.5 (v3.17.1) Tab dal
+// aperto), che `staff.html` capisce: TO.1 e TO.3 (dalla v5.120.0, #5211, Decisione 41414) il bordo sinistro a 24 px, il fondo a 72 px
+// dal fondo e almeno 8 px a destra, col testo dentro il riquadro, a 1280 e a 390 px; TO.2 sopra il Dialog, TO.4 sopra il cassetto aperto: al centro del Toast il punto è del Toast; TO.5 (v3.17.1) Tab dal
 // dialogo ad «Annulla» e Invio. Una pagina senza Toast: ➖ (TO.5 non si scrive).
 async function toastAlSuoPosto(page, apri, larghezza) {
     const dove = new URL(indirizzo);
@@ -1488,8 +1488,10 @@ async function toastAlSuoPosto(page, apri, larghezza) {
         const x = r.left + r.width / 2;
         const y = r.top + r.height / 2;
         return {
-            centro: Math.round(x - innerWidth / 2),
+            sinistra: Math.round(r.left),
             fondo: Math.round(innerHeight - r.bottom),
+            destra: Math.round(innerWidth - r.right),
+            testoDentro: [...toast.querySelectorAll('*')].every((e) => { const q = e.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1; }),
             dentro: r.left >= 0 && r.right <= innerWidth,
             sopra: document.elementFromPoint(x, y)?.closest('.zr-toast') === toast,
             dialogo: document.querySelector('.zr-dialog') !== null,
@@ -1500,12 +1502,12 @@ async function toastAlSuoPosto(page, apri, larghezza) {
     const sopraA = larghezza > 720 ? ['TO.2', 'il Dialog aperto', 'dialogo'] : ['TO.4', 'il cassetto aperto', 'cassetto'];
     let m = await misura();
     if (!m) {
-        scrivi('➖', posto, `a ${larghezza} px il Toast in basso al centro, a 24 px dal fondo (#2910)`, 'la pagina non mostra un Toast con ?toast=1');
+        scrivi('➖', posto, `a ${larghezza} px il Toast in basso a sinistra, a 24 px dal bordo e a 72 dal fondo, 8 liberi a destra (#5211)`, 'la pagina non mostra un Toast con ?toast=1');
         scrivi('➖', sopraA[0], `a ${larghezza} px il Toast sta sopra ${sopraA[1]} (#2910)`, 'la pagina non mostra un Toast con ?toast=1');
         return;
     }
     await page.screenshot({ path: join(cartella, `toast-${larghezza}.png`) });
-    scrivi(Math.abs(m.centro) <= 1 && Math.abs(m.fondo - 24) <= 1 && m.dentro ? '✅' : '❌', posto, `a ${larghezza} px il Toast in basso al centro, a 24 px dal fondo (#2910)`, `dal centro ${m.centro} px, dal fondo ${m.fondo} px, dentro la finestra: ${m.dentro}`);
+    scrivi(Math.abs(m.sinistra - 24) <= 1 && Math.abs(m.fondo - 72) <= 1 && m.destra >= 8 && m.testoDentro && m.dentro ? '✅' : '❌', posto, `a ${larghezza} px il Toast in basso a sinistra, a 24 px dal bordo e a 72 dal fondo, 8 liberi a destra (#5211)`, `da sinistra ${m.sinistra} px, dal fondo ${m.fondo} px, a destra ${m.destra} px liberi, testo dentro: ${m.testoDentro}, dentro la finestra: ${m.dentro}`);
     if (larghezza <= 720) {
         await page.focus('.zr-shell .zr-top-menu');
         await page.keyboard.press('Enter');

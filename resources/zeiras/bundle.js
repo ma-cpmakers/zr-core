@@ -1959,7 +1959,9 @@
     var os = useState(false), open = os[0];             /* l'alternativa in testo aperta */
     var as = useState(''), answer = as[0];
     var ws = useState(false), wrong = ws[0];          /* la risposta scritta è sbagliata: il testo si legge al render, nella lingua di adesso */
-    var busy = useRef(false), alive = useRef(true), moved = useRef(false), btn = useRef(null), box = useRef(null), wid = useId('bot');
+    var busy = useRef(false), alive = useRef(true), moved = useRef(false), btn = useRef(null), box = useRef(null), fin = useRef(null), wid = useId('bot');
+    var solo = !p.onCheck && !!(p.question && p.onAnswer); /* senza onCheck solo la domanda, aperta, senza il pulsante (richiesta 500) */
+    var pv = useState(solo); if (pv[0] !== solo) { pv[1](solo); if (pv[0] && !open && (answer || box.current && box.current.contains(document.activeElement))) os[1](true); } /* onCheck che arriva mentre si scrive: la domanda resta aperta, col testo e col fuoco */
     useEffect(function () { alive.current = true; return function () { alive.current = false; }; }, []);
     useEffect(function () { if (ok) setPhase('passed'); else { setPhase(function (f) { return f === 'passed' ? 'idle' : f; }); as[1](''); ws[1](false); } }, [ok]); /* il modulo che rimette value a false (un invio rifiutato) ricomincia da capo, senza la risposta di prima */
     useEffect(function () { var i = open && box.current && box.current.querySelector('.zr-botcheck-q input'); if (i) i.focus(); }, [open]); /* il link sparisce: il fuoco va al campo che lo sostituisce */
@@ -1968,7 +1970,7 @@
       var inside = box.current && box.current.contains(document.activeElement);
       if (v === true) {
         setPhase(ctrl ? 'idle' : 'passed'); ws[1](false); if (!ctrl) own[1](true); if (p.onChange) p.onChange(true); /* controllato: superata quando il modulo lo dice con value */
-        moved.current = how === 'answer' && inside && !!btn.current; if (moved.current) btn.current.focus(); /* il campo sparisce: il fuoco va al pulsante, che dice «Verifica completata», e la regione viva tace */
+        moved.current = how === 'answer' && inside && (!!btn.current || solo); if (moved.current && btn.current) btn.current.focus(); /* il campo sparisce: il fuoco va al pulsante, che dice «Verifica completata», e la regione viva tace; senza pulsante alla riga che lo dice */
       } else { setPhase('failed'); if (how === 'answer') ws[1](true); }
     }
     function run(fn, arg, how) {
@@ -1980,21 +1982,27 @@
     var passed = ctrl ? ok : phase === 'passed', state = passed ? 'passed' : phase === 'passed' ? 'idle' : phase,
       checking = state === 'checking', failed = state === 'failed', bfail = failed && via === 'check'; /* una risposta sbagliata lo dice sotto il campo, non sul pulsante */
     var shown = !passed && !(checking && via === 'check') && p.question && p.onAnswer, eid = wid + '-e';
+    useEffect(function () { if (passed && moved.current && fin.current) fin.current.focus(); }, [passed]);
+    if (!p.onCheck && !solo) return p.error && !passed ? h('div', { className: cx('zr-botcheck', 'is-error', p.className), role: 'group', 'aria-label': L.group },
+      h('p', { className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)) : null; /* né pulsante né domanda: nessun pulsante che non fa niente */
     return h('div', { ref: box, className: cx('zr-botcheck', (p.error && !passed || failed) && 'is-error', p.className), role: 'group', 'aria-label': L.group, 'data-state': state },
+      solo ? (passed ? h('p', { ref: fin, tabIndex: -1, className: 'zr-botcheck-done' },
+          h('span', { className: 'zr-botcheck-box is-passed', 'aria-hidden': true }, h(Icon, { name: 'check', size: 16 })), h('span', null, L.passed)) : null) :
       h('button', { ref: btn, type: 'button', className: 'zr-botcheck-btn', 'aria-pressed': passed, 'aria-busy': checking && via === 'check' || undefined, 'aria-disabled': checking || passed || undefined, 'aria-describedby': p.error && !passed ? eid : undefined,
         onClick: function () { if (!checking && !passed) run(p.onCheck, undefined, 'check'); } },
         h('span', { className: cx('zr-botcheck-box', 'is-' + (failed && !bfail ? 'idle' : state)), 'aria-hidden': true }, passed ? h(Icon, { name: 'check', size: 16 }) : bfail ? h(Icon, { name: 'alert', size: 16 }) : null),
         h('span', null, passed ? L.passed : checking && via === 'check' ? L.checking : bfail ? L.failed : L.check)),
-      h('p', { className: 'zr-botcheck-note' }, L.note),
-      shown ? (open
+      solo ? null : h('p', { className: 'zr-botcheck-note' }, L.note),
+      shown ? (open || solo
         ? h('div', { className: 'zr-botcheck-q' },
-            h(Field, { label: p.question, value: answer, inputMode: p.inputMode || 'text', autoComplete: 'off', 'aria-invalid': !!wrong || undefined, 'aria-describedby': wrong ? wid : undefined, readOnly: checking || undefined,
+            h(Field, { label: p.question, value: answer, inputMode: p.inputMode || 'text', autoComplete: 'off', 'aria-invalid': !!wrong || undefined, 'aria-describedby': [wrong && wid, solo && p.error && !passed && eid].filter(Boolean).join(' ') || undefined, readOnly: checking || undefined,
               onChange: function (e) { as[1](e.target.value); ws[1](''); },
               onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); run(p.onAnswer, answer, 'answer'); } } }), /* Invio verifica la risposta e non invia il form che contiene il campo */
             h(Button, { size: 'sm', variant: 'secondary', busy: checking && via === 'answer', onClick: function () { run(p.onAnswer, answer, 'answer'); } }, L.verify),
             wrong ? h('p', { id: wid, className: 'zr-field-msg is-error zr-botcheck-wrong' }, h(Icon, { name: 'alert', size: 14 }), L.wrong) : null) /* lo annuncia la regione viva, polite */ /* sotto la riga: il pulsante «Verifica» resta accanto al campo */
         : h('button', { type: 'button', className: 'zr-botcheck-alt', onClick: function () { os[1](true); } }, L.alternative)) : null,
-      h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, passed ? (moved.current ? '' : L.passed) : failed ? (via === 'check' ? L.failed : wrong ? L.wrong : '') : ''),
+      solo ? h('p', { className: 'zr-botcheck-note' }, L.note) : null, /* senza pulsante la nota sta sotto la domanda */
+      h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, passed ? (moved.current && !solo ? '' : L.passed) : failed ? (via === 'check' ? L.failed : wrong ? L.wrong : '') : ''),
       p.error && !passed ? h('p', { id: eid, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error) : null);
   }
 

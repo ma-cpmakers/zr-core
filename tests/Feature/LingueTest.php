@@ -178,7 +178,7 @@ function testiPiatti(array $testi): array
  */
 function problemiDeiDueFile(array $testi, array $frasi): array
 {
-    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action)\../', $chiave) === 1;
+    $eUnaFrase = fn (string $chiave): bool => preg_match('/^notification(Title(Who(What)?|WhatWhen|When|Outcome|Person(Who)?|In)?|Under|Action|Role)\../', $chiave) === 1;
 
     $problemi = [];
     foreach (array_diff(array_keys($testi), array_keys($frasi)) as $codice) {
@@ -429,6 +429,39 @@ function frasiConLaPersona(): array
 }
 
 /**
+ * Voce #5212: il nome in minuscolo di ogni funzione dell'enum delle nomine di /v1 (`Nomina.funzione`, 15 codici), coi nomi di
+ * zr-project (`gov.*`, `ruoli.*`), al posto di `{role}` nell'avviso a chi perde una nomina. Scritti qui, non letti dalle lingue.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function nomiDelleFunzioniDiProject(): array
+{
+    $nomi = [
+        'sponsor_responsabile' => ['sponsor responsabile', 'accountable sponsor', 'patrocinador responsable'],
+        'altro_sponsor' => ['sponsor', 'sponsor', 'patrocinador'],
+        'comitato' => ['comitato guida', 'steering committee', 'comité de dirección'],
+        'pm_responsabile' => ['project manager responsabile', 'lead project manager', 'director de proyecto responsable'],
+        'altro_pm' => ['project manager', 'project manager', 'director de proyecto'],
+        'utente_senior' => ['utente senior', 'senior user', 'usuario principal'],
+        'fornitore_senior' => ['fornitore senior', 'senior supplier', 'proveedor principal'],
+        'organizzazione_sponsor' => ['organizzazione sponsor', 'sponsoring organization', 'organización patrocinadora'],
+        'assicurazione' => ['assicurazione di progetto', 'project assurance', 'aseguramiento del proyecto'],
+        'project_office' => ['project office', 'project office', 'oficina de proyecto'],
+        'garanzia' => ['garanzia del progetto', 'project assurance', 'aseguramiento del proyecto'],
+        'supporto' => ['supporto al progetto', 'project support', 'apoyo al proyecto'],
+        'product_owner' => ['product owner', 'product owner', 'product owner'],
+        'scrum_master' => ['scrum master', 'scrum master', 'scrum master'],
+        'developer' => ['developer', 'developer', 'developer'],
+    ];
+    $chiavi = [];
+    foreach ($nomi as $funzione => [$it, $en, $es]) {
+        $chiavi["notificationRole.{$funzione}"] = ['it' => $it, 'en' => $en, 'es' => $es];
+    }
+
+    return $chiavi;
+}
+
+/**
  * Voce #5140 (zr-project #5136): le frasi delle notifiche di Project coi nomi che il contratto dà — `{who}` chi chiede
  * (`autore_nome`), `{what}` il gate, la riga o la voce (`risorsa_nome`; per la nomina, il nuovo titolare), `{project}` il
  * progetto (`progetto_nome`), `{by}` chi ha deciso (`decisore_nome`) —, una per ogni insieme di nomi (il nome della variante
@@ -499,6 +532,8 @@ function frasiDiProjectConINomi(): array
         'notificationTitleIn.project.decisione.registrata_a_nome/what-project' => ['it' => 'Una decisione su «{what}» in «{project}» è stata registrata a tuo nome', 'en' => 'A decision on “{what}” in “{project}” was recorded on your behalf', 'es' => 'Se registró en tu nombre una decisión sobre «{what}» en «{project}»'],
         'notificationTitleIn.project.decisione.registrata_a_nome/what' => ['it' => 'Una decisione su «{what}» è stata registrata a tuo nome', 'en' => 'A decision on “{what}” was recorded on your behalf', 'es' => 'Se registró en tu nombre una decisión sobre «{what}»'],
         'notificationTitleIn.project.decisione.registrata_a_nome/project' => ['it' => 'Una decisione in «{project}» è stata registrata a tuo nome', 'en' => 'A decision in “{project}” was recorded on your behalf', 'es' => 'Se registró en tu nombre una decisión en «{project}»'],
+        // Voce #5212 (zr-project #5210): chi perde la nomina legge quale, dove, chi la ha adesso e chi l'ha cambiata.
+        'notificationTitleIn.project.nomina.sostituita/role-who-what-project' => ['it' => 'Non sei più {role} di «{project}»: ora è {what}. L’ha cambiato {who}.', 'en' => 'You’re no longer {role} of “{project}”: it’s now {what}. Changed by {who}.', 'es' => 'Ya no eres {role} de «{project}»: ahora es {what}. Lo ha cambiado {who}.'],
         'notificationTitleIn.project.nomina.sostituita/who-what-project' => ['it' => '{who} ha passato una nomina di «{project}» a {what}', 'en' => '{who} handed over an appointment in “{project}” to {what}', 'es' => '{who} ha pasado un nombramiento de «{project}» a {what}'],
         'notificationTitleIn.project.nomina.sostituita/who-what' => ['it' => '{who} ha passato una nomina del progetto a {what}', 'en' => '{who} handed over a project appointment to {what}', 'es' => '{who} ha pasado un nombramiento del proyecto a {what}'],
         'notificationTitleIn.project.nomina.sostituita/who-project' => ['it' => '{who} ha sostituito una nomina di «{project}»', 'en' => '{who} replaced an appointment in “{project}”', 'es' => '{who} ha sustituido un nombramiento de «{project}»'],
@@ -1169,8 +1204,20 @@ it('le frasi di Project coi nomi e la riga che dice cosa fare sono quelle della 
     }
 
     expect(array_intersect_key($testi, frasiDiProjectConINomi()))->toBe(array_map(fn (array $frase): string => $frase[$codice], frasiDiProjectConINomi()))
-        ->and(frasiDiProjectConINomi())->toHaveCount(82)
+        ->and(frasiDiProjectConINomi())->toHaveCount(83)
         ->and($postiSbagliati)->toBe([]);
+})->with(['it', 'en', 'es']);
+
+it('ogni funzione dell\'enum delle nomine di /v1 ha il suo nome in minuscolo, quello della tabella, in ogni lingua (voce #5212, T1.3)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+    $nelleLingue = array_filter($testi, fn (string $chiave): bool => str_starts_with($chiave, 'notificationRole.'), ARRAY_FILTER_USE_KEY);
+    ksort($nelleLingue);
+    $attesi = array_map(fn (array $nome): string => $nome[$codice], nomiDelleFunzioniDiProject());
+    ksort($attesi);
+
+    expect($nelleLingue)->toBe($attesi)
+        ->and(nomiDelleFunzioniDiProject())->toHaveCount(15)
+        ->and(array_filter($attesi, fn (string $nome): bool => $nome !== mb_strtolower($nome)))->toBe([]);
 })->with(['it', 'en', 'es']);
 
 it('le due frasi col nome di chi è uscito dal workspace sono quelle della tabella, nelle tre lingue (voce 4333, T1.1, T1.2)', function (string $codice) {
@@ -1201,7 +1248,7 @@ function problemiDelleLingue(array $lingue, ?array $prodotti = null): array
         // Sprint 25 · T4: i due testi della ricerca dei workspace con le fonti, e il nome da elenco di ogni tipo di risorsa.
         // Dalla `v1.17.0` le fonti le nomina il solo invito: il segnaposto è uno, e la sua chiave resta.
         'searchPlaceholderSources', 'searchHintSources',
-        ...chiaviDeiTitoliDelleNotifiche(), ...chiaviDelleFrasiConChi(), ...array_keys(frasiSottoIlTitolo()), ...array_keys(titoliDelGatePerEsito()), ...array_keys(titoliPerEsitoDiProjectDellaV5321()), ...array_keys(frasiConLaPersona()), ...array_keys(frasiDiProjectConINomi()), ...$prodotti, ...tipiDiRisorsa(),
+        ...chiaviDeiTitoliDelleNotifiche(), ...chiaviDelleFrasiConChi(), ...array_keys(frasiSottoIlTitolo()), ...array_keys(titoliDelGatePerEsito()), ...array_keys(titoliPerEsitoDiProjectDellaV5321()), ...array_keys(frasiConLaPersona()), ...array_keys(frasiDiProjectConINomi()), ...array_keys(nomiDelleFunzioniDiProject()), ...$prodotti, ...tipiDiRisorsa(),
         ...array_map(fn (string $tipo): string => "searchSource.$tipo", tipiDiRisorsa()),
         // Sprint 74 · T2.5 (voce 2549): delle risorse di resources/registro/ricerca.json le lingue della cornice hanno il solo nome da elenco.
         ...array_map(fn (string $tipo): string => "searchSource.$tipo", tipiDellaRicerca()),
@@ -2301,7 +2348,8 @@ function testiCheNonDiconoModuli(array $lingue): array
             $trovati[] = "{$codice}: nessuna parola da cercare per questa lingua";
         }
         foreach ($testi as $chiave => $testo) {
-            if (preg_match($unaDiQueste, $testo) === 1) {
+            // Voce #5212: «product owner» è una funzione delle nomine di Project (Scrum), non un modulo: l'eccezione è questa chiave sola.
+            if ($chiave !== 'notificationRole.product_owner' && preg_match($unaDiQueste, $testo) === 1) {
                 $trovati[] = "{$codice}: {$chiave}";
             }
         }

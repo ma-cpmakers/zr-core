@@ -113,6 +113,8 @@ function nomiFuoriDallaFirma(notifica: object): { persona_nome: unknown; progett
 export function rigaDellaNotifica(notifica: { tipo?: unknown; autore_nome?: unknown; risorsa_nome?: unknown; azioni?: unknown; board_nome?: unknown; quando?: unknown; esito?: unknown; dati?: unknown }, lingua: string): { titolo: string; sotto?: string } {
     // La notifica com'è nel backoffice ha l'esito in `dati`; quella della parte server della cornice, in `esito`.
     const [queste, della] = frasi(lingua);
+    // Dalla voce 5212 anche la funzione di una nomina di Project: `funzione` nella cornice, `dati.funzione` nel backoffice.
+    const dati = notifica.dati as { esito?: unknown; funzione?: unknown } | null | undefined;
 
-    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? (notifica.dati as { esito?: unknown } | null | undefined)?.esito), ...nomiFuoriDallaFirma(notifica) }, della);
+    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? dati?.esito), funzione: inForma((notifica as { funzione?: unknown }).funzione) ?? inForma(dati?.funzione), ...nomiFuoriDallaFirma(notifica) }, della);
 }

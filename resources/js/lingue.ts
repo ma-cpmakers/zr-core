@@ -145,6 +145,8 @@ export type FrasiDelleNotifiche = {
      * nomi; il nome della variante dice quali posti ha. Vince la frase coi più posti che hanno tutti un nome, prima quelle dell'esito.
      */
     [conINomi: `notificationTitleIn.${string}`]: string | undefined;
+    /** Dalla voce 5212, il nome in minuscolo di una funzione delle nomine di Project (`notificationRole.<funzione>`, l'enum di /v1), al posto di `{role}`. */
+    [delRuolo: `notificationRole.${string}`]: string | undefined;
     /** Dalla voce 5140, la riga di sotto che dice cosa fare (`notificationAction.<tipo>`): sotto una frase di `notificationTitleIn`, o quando sotto non c'è altro. */
     [cosaFare: `notificationAction.${string}`]: string | undefined;
 };
