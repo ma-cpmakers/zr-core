@@ -49,6 +49,8 @@ export { SiteFooter } from './SiteFooter';
 export { LandingPage } from './LandingPage';
 export { Field } from './Field';
 export { ADDRESS_LABELS } from './ADDRESS_LABELS';
+export { BOTCHECK_LABELS } from './BOTCHECK_LABELS';
+export { BotCheck } from './BotCheck';
 export { AddressField } from './AddressField';
 export { MENTION_LABELS } from './MENTION_LABELS';
 export { MentionField } from './MentionField';
