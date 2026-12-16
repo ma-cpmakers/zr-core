@@ -41,7 +41,8 @@ const regola = (t: string, sel: string) => {
 };
 
 describe('lotto 0608: KanbanBoard con le viste del modulo (richiesta 494)', () => {
-    // In jsdom niente ha larghezza: il Tabs che «non ci sta» è il menu (T1.4), e la fila delle voci è quella che misura.
+    // In jsdom il CSS non arriva e la misura del Tabs non dà numeri: il Tabs fa il menu, e la fila delle voci è quella che misura.
+    // Il menu qui prova nome, scelta e onViewChange; la fila che ci sta e il passaggio al menu a 390 px (T1.4) li prova la UAT in Chromium.
     it('T1.1 T1.4 con due o più viste c\'è la fascia con un Tabs segmented sm, le viste nell\'ordine dato; se non ci stanno sono un menu di nome «Viste» che dice quella di `view`, e la scelta chiama onViewChange', async () => {
         const cambia = vi.fn();
         await mostra(<KanbanBoard title="UAT" lists={[]} crumbs={false} views={viste} view="mie" onViewChange={cambia} />);
@@ -140,7 +141,10 @@ describe('lotto 0608: il colore della scheda a striscia (richiesta 496)', () => 
             const t = css(file);
             expect(regola(t, '.zr-card.is-card-rose')).toContain('--zr-card-tint: var(--card-rose);');
             expect(regola(t, ':root .zr-card.has-color')).toContain('box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint');
-            expect(t).not.toMatch(/\.zr-(deal|card)\.is-card-[a-z]+ \{ background:/);
+            // nessuna regola delle carte colorate dà al fondo la tinta, in nessuna forma (background, background-color, var del colore)
+            const colorate = [...t.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /\.zr-(card|deal)[^,{]*(is-card-|has-color)/.test(sel));
+            expect(colorate.length).toBeGreaterThan(12);
+            for (const [, sel, corpo] of colorate) expect(corpo, sel.trim()).not.toMatch(/background[\w-]*:[^;]*(--card-|--zr-card-tint)/);
         });
     }
 });
