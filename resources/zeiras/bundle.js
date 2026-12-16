@@ -815,10 +815,10 @@
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
     cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
-  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', crumbBack: 'Torna a {parent}. Percorso: {path}', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', crumbBack: 'Torna a {parent}. Percorso: {path}', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
-    es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+    en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
+    es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
   /* il link «‹ genitore» che sotto i 720 px sostituisce il percorso: il nome intero, il percorso completo nel nome per il lettore di schermo, che contiene il testo visibile (richiesta 476) */
   function crumbBack(labels, up, text, href, onClick) {
@@ -832,12 +832,14 @@
   var DUE_ICONS = { later: 'calendar', soon: 'clock', today: 'bell', overdue: 'alert' }; /* ogni stato della scadenza ha la sua icona: mai il solo colore (richiesta 469) */
   function KanbanCard(p) {
     var T = kanbanTexts(p.texts);
+    /* il colore che una persona dà alla scheda (richiesta 496): una striscia a sinistra, il fondo resta bianco; il nome del colore per il lettore di schermo, come nella DealCard */
+    var cc = cardColorOf(p.color), ccn = useCompLabels(CARD_COLOR_TEXTS, p.colorNames);
     var cl = p.checklist;
     var done = cl && cl.total > 0 && cl.done >= cl.total;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
     var pt = useState(null), point = pt[0], at = useRef(null), keyAt = useRef(0); /* il punto del clic destro, dentro la scheda (richiesta 471) */
     var acts = p.actions && p.actions.length ? p.actions : null;
-    var rest = omit(p, ['title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel']);
+    var rest = omit(p, ['title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
     var ds = p.dueStatus && DUE_ICONS[p.dueStatus] ? p.dueStatus : null;
     /* il voto anonimo della retrospettiva: quanti e «hai votato», il pulsante premuto; senza onToggle solo il numero (richiesta 170) */
     var vt = p.votes, vn = vt ? Math.max(0, vt.count || 0) : 0, vs = vt ? (vn === 1 ? T.oneVote : textOf(T.votes, '{n}', String(vn))) : '';
@@ -863,7 +865,7 @@
       var b = e.currentTarget.getBoundingClientRect(); pt[1]({ x: e.clientX - b.left, y: e.clientY - b.top }); ms[1](true);
     };
     /* il menu sta accanto alla scheda, non dentro: un clic su una voce non apre la scheda */
-    var card = h('article', Object.assign({ tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
+    var card = h('article', Object.assign({ tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', cc && 'has-color is-card-' + cc, p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
       acts ? h('button', { ref: btn, type: 'button', tabIndex: -1, draggable: false, className: 'zr-card-actions', 'aria-label': p.actionsLabel || T.cardActions, 'aria-haspopup': 'menu', 'aria-expanded': menu,
         onMouseDown: function (e) { e.stopPropagation(); }, onClick: function (e) { e.stopPropagation(); kb.current = false; ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 })) : null,
       p.cover ? h('div', { className: cx('zr-card-cover', 'zr-cover-' + p.cover) }) : null,
@@ -871,6 +873,7 @@
       p.labels && p.labels.length ? h('div', { className: 'zr-card-labels' }, p.labels.map(function (l, i) { return h(Label, { key: i, tone: l.tone }, l.text); })) : null,
       p.meta != null && p.meta !== false ? h('div', { className: 'zr-card-extra' }, p.meta) : null, /* il contenuto del modulo sopra il titolo, coi componenti del design system (richiesta 301) */
       h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.number != null && p.number !== '' ? h('span', { className: 'zr-card-num' }, '#' + p.number + ' ') : null, p.title), /* il numero della scheda davanti al titolo, in grigio: per cercarla e citarla (richiesta 209) */
+      cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
       (p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
         p.due ? ds ? h('span', { className: cx('zr-meta', 'zr-due', 'is-' + ds) }, h(Icon, { name: DUE_ICONS[ds], size: 14 }), p.due) /* con dueStatus il testo è quello del modulo, la fascia la dice lui (richiesta 469) */
           : h('span', { className: cx('zr-meta', p.overdue && 'is-overdue') }, h(Icon, { name: p.overdue ? 'clock' : 'calendar', size: 14 }), p.overdue ? textOf(T.overdue, '{date}', p.due) : p.due) : null,
@@ -1145,7 +1148,6 @@
     var rf = useState(null), refused = rf[0], setRefused = rf[1], refusedRef = useRef(null); /* { list, reason }: la lista sotto la scheda che non la prende */
     var ad = useState(null), addingIn = ad[0], setAddingIn = ad[1];
     var tx = useState(''), draft = tx[0], setDraft = tx[1];
-    var vw = useState('board'), view = vw[0], setView = vw[1];
     var ed = useState(null), editingId = ed[0], setEditingId = ed[1];
     var jm = useState(false), jumpOpen = jm[0], jumpBtn = useRef(null), mo = useState(false), moreOpen = mo[0];
     var lv = useState(''), said = lv[0], setSaid = lv[1], told = useRef({ text: '', at: 0 });
@@ -1438,13 +1440,12 @@
       if (t) { t.focus(); if (t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     }
 
-    var views = [['board', HL.board, 'board'], ['list', HL.list, 'list'], ['calendar', HL.calendar, 'calendar']];
-
+    var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
     var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
     var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
-      p.header === false ? null : h('header', { className: 'zr-board-head' },
+      p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
         /* sotto i 720 px il percorso sta su una riga come quello della cornice (richiesta 474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel title e al lettore di schermo */
         p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', p.title && p.onCrumb && 'has-back'), 'aria-label': HL.crumbs },
           /* sotto i 720 px «‹ genitore» come nella cornice (richiesta 476) */
@@ -1463,13 +1464,16 @@
             p.onShare ? h(Button, { variant: 'secondary', size: 'sm', icon: 'share', onClick: p.onShare }, HL.share) : null,
             h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-btn-icon', 'aria-label': HL.more, 'aria-haspopup': 'menu', 'aria-expanded': moreOpen || jumpOpen,
               onClick: function () { if (jumpOpen) jm[1](false); else mo[1](!moreOpen); } }, h(Icon, { name: 'more', size: 16 })),
-            p.command ? h(Button, { variant: 'primary', size: 'sm', icon: p.command.icon || 'plus', onClick: p.command.onClick }, p.command.label) : null)),
-        h('div', { className: 'zr-tabs', role: 'tablist' },
-          views.map(function (v) {
-            return h('button', { key: v[0], type: 'button', role: 'tab', 'aria-selected': view === v[0], className: cx('zr-tab', view === v[0] && 'is-active'), onClick: function () { setView(v[0]); } }, h(Icon, { name: v[2], size: 16 }), v[1]);
-          }))),
-      p.header !== false && (p.onFilter || p.commands) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
-        p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, HL.filter) : null) : null,
+            p.command ? h(Button, { variant: 'primary', size: 'sm', icon: p.command.icon || 'plus', onClick: p.command.onClick }, p.command.label) : null))),
+      /* le viste del modulo nella fascia delle sottoviste (richiesta 494): 40 px, un Tabs segmented sm; con meno di due viste la fascia non c'è, e le viste fisse Board/Lista/Calendario non ci sono più */
+      p.header !== false && p.views && p.views.length > 1 ? h('div', { className: 'zr-board-subviews' },
+        h(Tabs, { size: 'sm', 'aria-label': HL.views, value: p.view, onChange: p.onViewChange, items: p.views.map(function (v) { return { value: v.id, label: v.label, count: v.count, countLabel: v.countLabel }; }) })) : null,
+      /* a destra «Filtra» col numero dei filtri attivi, come «Filtra» della FilterBar (richiesta 401), poi `aside` del modulo (richiesta 495) */
+      p.header !== false && (p.onFilter || p.commands || p.aside) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter || p.aside ? h('div', { className: 'zr-board-cmdbar-r' },
+          p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
+            HL.filter, fc > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, fc) : null) : null,
+          p.aside || null) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
       jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,

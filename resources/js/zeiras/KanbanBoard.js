@@ -18,14 +18,15 @@ import { useTouchDrag } from './interni/TOUCH_WAIT';
 import { KanbanColumn } from './KanbanColumn';
 import { AddList } from './AddList';
 import { useEffect } from './interni/useEffect';
+import { Tabs } from './Tabs';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
 import '../../css/zeiras/KanbanBoard.css';
 
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
-    es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+    en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
+    es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse quando il percorso si accorcia (richiesta 474) */
   /* ---------- KanbanBoard ---------- */
   var SAMPLE_LISTS = [
@@ -90,7 +91,6 @@ import '../../css/zeiras/KanbanBoard.css';
     var rf = useState(null), refused = rf[0], setRefused = rf[1], refusedRef = useRef(null); /* { list, reason }: la lista sotto la scheda che non la prende */
     var ad = useState(null), addingIn = ad[0], setAddingIn = ad[1];
     var tx = useState(''), draft = tx[0], setDraft = tx[1];
-    var vw = useState('board'), view = vw[0], setView = vw[1];
     var ed = useState(null), editingId = ed[0], setEditingId = ed[1];
     var jm = useState(false), jumpOpen = jm[0], jumpBtn = useRef(null), mo = useState(false), moreOpen = mo[0];
     var lv = useState(''), said = lv[0], setSaid = lv[1], told = useRef({ text: '', at: 0 });
@@ -383,13 +383,12 @@ import '../../css/zeiras/KanbanBoard.css';
       if (t) { t.focus(); if (t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     }
 
-    var views = [['board', HL.board, 'board'], ['list', HL.list, 'list'], ['calendar', HL.calendar, 'calendar']];
-
+    var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
     var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
     var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
-      p.header === false ? null : h('header', { className: 'zr-board-head' },
+      p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
         /* sotto i 720 px il percorso sta su una riga come quello della cornice (richiesta 474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel title e al lettore di schermo */
         p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', p.title && p.onCrumb && 'has-back'), 'aria-label': HL.crumbs },
           /* sotto i 720 px «‹ genitore» come nella cornice (richiesta 476) */
@@ -408,13 +407,16 @@ import '../../css/zeiras/KanbanBoard.css';
             p.onShare ? h(Button, { variant: 'secondary', size: 'sm', icon: 'share', onClick: p.onShare }, HL.share) : null,
             h('button', { ref: jumpBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-btn-icon', 'aria-label': HL.more, 'aria-haspopup': 'menu', 'aria-expanded': moreOpen || jumpOpen,
               onClick: function () { if (jumpOpen) jm[1](false); else mo[1](!moreOpen); } }, h(Icon, { name: 'more', size: 16 })),
-            p.command ? h(Button, { variant: 'primary', size: 'sm', icon: p.command.icon || 'plus', onClick: p.command.onClick }, p.command.label) : null)),
-        h('div', { className: 'zr-tabs', role: 'tablist' },
-          views.map(function (v) {
-            return h('button', { key: v[0], type: 'button', role: 'tab', 'aria-selected': view === v[0], className: cx('zr-tab', view === v[0] && 'is-active'), onClick: function () { setView(v[0]); } }, h(Icon, { name: v[2], size: 16 }), v[1]);
-          }))),
-      p.header !== false && (p.onFilter || p.commands) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
-        p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, HL.filter) : null) : null,
+            p.command ? h(Button, { variant: 'primary', size: 'sm', icon: p.command.icon || 'plus', onClick: p.command.onClick }, p.command.label) : null))),
+      /* le viste del modulo nella fascia delle sottoviste (richiesta 494): 40 px, un Tabs segmented sm; con meno di due viste la fascia non c'è, e le viste fisse Board/Lista/Calendario non ci sono più */
+      p.header !== false && p.views && p.views.length > 1 ? h('div', { className: 'zr-board-subviews' },
+        h(Tabs, { size: 'sm', 'aria-label': HL.views, value: p.view, onChange: p.onViewChange, items: p.views.map(function (v) { return { value: v.id, label: v.label, count: v.count, countLabel: v.countLabel }; }) })) : null,
+      /* a destra «Filtra» col numero dei filtri attivi, come «Filtra» della FilterBar (richiesta 401), poi `aside` del modulo (richiesta 495) */
+      p.header !== false && (p.onFilter || p.commands || p.aside) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter || p.aside ? h('div', { className: 'zr-board-cmdbar-r' },
+          p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
+            HL.filter, fc > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, fc) : null) : null,
+          p.aside || null) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
       jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,

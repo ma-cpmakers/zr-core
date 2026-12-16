@@ -7,8 +7,16 @@ import { describe, expect, it } from 'vitest';
 // --line-strong, anche senza una scheda scelta; il sottolineato resta com'è. Qui la regola nei due CSS che i moduli importano.
 
 const css = (file: string) => readFileSync(resolve(__dirname, '../css', file), 'utf8');
+// la regola il cui selettore è proprio questo, non una che lo contiene in coda (lotto 0608: «.zr-board-subviews .zr-seg {»)
+const inizio = (css: string, selettore: string) => {
+    for (let i = css.indexOf(`${selettore} {`); i >= 0; i = css.indexOf(`${selettore} {`, i + 1)) {
+        const prima = css.slice(0, i).trimEnd();
+        if (prima === '' || /(\}|\*\/|\{)$/.test(prima)) return i;
+    }
+    return -1;
+};
 const regola = (testo: string, selettore: string) => {
-    const i = testo.indexOf(`${selettore} {`);
+    const i = inizio(testo, selettore);
     return i < 0 ? null : testo.slice(i + selettore.length + 2, testo.indexOf('}', i)).trim();
 };
 

@@ -3,6 +3,7 @@
 @layer zeiras {
 .zr-board { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .zr-board-head { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-6) 0; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+.zr-board-head.is-tabless { padding-bottom: var(--space-5); } /* senza le viste fisse la testata chiude col suo margine (richiesta 494) */
 .zr-board-titlebar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .zr-board-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -.01em; }
 .zr-board-actions { display: flex; align-items: center; gap: var(--space-2); }
