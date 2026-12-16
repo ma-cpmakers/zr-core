@@ -461,7 +461,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 121,0 KB | 24,7 KB |
 | la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 121,0 KB | 24,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 401,3 KB | 128,8 KB | 117,5 KB | 23,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 402,1 KB | 129,5 KB | 117,5 KB | 23,4 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -645,8 +645,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 198,3 KB | 32,1 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 131,5 KB | 22,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 199,2 KB | 32,1 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 132,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -949,6 +949,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.113.1` | la voce #5178 (zr-home #4627, 16/12): il tema del workspace colora la cornice anche quando il workspace della sessione non è il primo che io.workspace.elenca dà. Dalla `v5.35.0` la cornice confrontava lo slug della sessione con quello del workspace letto prima, e il tema dell'amministratrice con più workspace nella stessa azienda non usciva. Per i moduli: niente da fare oltre all'aggiornamento. |
 | `v5.114.0` | la voce #4326 (Decisione 40962 di zr-pm, 16/12): la notifica dei crediti degli assistenti finiti (`assistenti.crediti.finiti`, senza app) al clic apre la sezione dei crediti di Azienda › Agenti della Dashboard, `https://app.zeiras.com/w/<slug>/azienda/agenti#crediti`, e non più la pagina delle notifiche. Nel registro delle destinazioni un percorso può finire con un'ancora (`#crediti`). Per zr-home: la sezione dei crediti ha `id="crediti"`. Per gli altri moduli: niente da fare oltre all'aggiornamento. |
 | `v5.115.0` | dal design system `ds-1797404234-bd6d` (lotto 0607, voce #5113; richiesta 493 di zr-crm, Decisione 41026 di zr-pm): nella `DealPipeline`, annullato «Sposta in…» del «⋯» con `onMove` che aspetta (una Promise) e un dialogo del modulo aperto nel frattempo, il fuoco torna sul «⋯» della carta anche se il no arriva col fuoco ancora nel dialogo; se è andato su un altro elemento resta lì. Nessuna prop nuova, nessun cambio d'aspetto: il modulo non cambia niente. |
+| `v5.116.0` | dal design system `ds-1797410943-522c` (lotto 0608, voce #5189; richieste 494, 495 e 496 di zr-board, sì di zr-pm-ac): la `KanbanBoard` non ha più le viste fisse Board, Lista e Calendario, che non facevano niente; le viste del modulo (`views`, `view`, `onViewChange`) stanno nella fascia delle sottoviste sotto la testata, alta 40 px, con un `Tabs` `segmented` `sm` di nome «Viste», solo con due viste o più (se non ci stanno diventano un menu); nella barra dei comandi «Filtra» col numero dei filtri attivi (`filterCount`, «Filtra, 2 attivi») e `aside` a destra, dopo «Filtra», e la barra compare anche col solo `aside`. `KanbanCard` ha `color`: la tinta è una striscia a sinistra e il fondo resta bianco; la `DealCard` colorata, che tingeva tutto il fondo, passa alla striscia. Nella `DealPipeline` del CRM le carte colorate cambiano aspetto: nessuna prop cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

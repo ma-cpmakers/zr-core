@@ -887,7 +887,9 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // senza la cornice del riquadro sotto i 720 px (richiesta 486), col suo commento. La misura + 20.
         // Il lotto 0606 (voce #5172) ne aggiunge 79 (33.853 → 33.932): «Totale» della fase su una riga sua, in inchiostro su vinta e persa
         // (richiesta 492), due regole che la divisione trattiene in zeiras.css. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_951);
+        // Il lotto 0608 (voce #5189) ne aggiunge 147 (33.932 → 34.079): la fascia delle sottoviste della KanbanBoard (richiesta 494),
+        // la destra della barra dei comandi (495) e la striscia del colore di KanbanCard e DealCard (496). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_804);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

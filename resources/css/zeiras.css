@@ -145,6 +145,9 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .zr-crumbs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .zr-crumbs [aria-current] { color: var(--ink); font-weight: 500; }
+.zr-board-subviews { flex: none; display: flex; align-items: center; min-width: 0; height: 40px; padding: 0 var(--space-6); box-sizing: border-box; border-bottom: 1px solid var(--line); background: var(--surface-raised); } /* la fascia delle sottoviste: le viste del modulo (richiesta 494) */
+.zr-board-subviews .zr-tabs-fit { min-width: 0; max-width: 100%; } .zr-board-subviews .zr-seg { padding: calc(var(--space-1) / 2); } .zr-board-subviews .zr-seg.is-sm .zr-seg-item { height: 32px; }
+@media (max-width: 720px) { .zr-main.is-flush .zr-board-subviews { padding-left: var(--space-4); padding-right: var(--space-4); } }
 .zr-board-actions .zr-avatars { margin-right: var(--space-2); }
 .zr-tabs { display: flex; gap: var(--space-4); }
 .zr-tab { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 40px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; margin-bottom: -1px; }
@@ -697,7 +700,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-dl > div { display: grid; grid-template-columns: 110px 1fr; gap: var(--space-3); font-size: 14px; }
 .zr-dl dt { color: var(--ink-muted); } .zr-dl dd { margin: 0; }
 .zr-deal { gap: var(--space-2); }
-.zr-deal.is-card-rose { background: var(--card-rose); } .zr-deal.is-card-peach { background: var(--card-peach); } .zr-deal.is-card-sand { background: var(--card-sand); } .zr-deal.is-card-lemon { background: var(--card-lemon); } .zr-deal.is-card-lime { background: var(--card-lime); } .zr-deal.is-card-mint { background: var(--card-mint); } .zr-deal.is-card-sage { background: var(--card-sage); } .zr-deal.is-card-aqua { background: var(--card-aqua); } .zr-deal.is-card-azure { background: var(--card-azure); } .zr-deal.is-card-lavender { background: var(--card-lavender); } .zr-deal.is-card-lilac { background: var(--card-lilac); } .zr-deal.is-card-stone { background: var(--card-stone); } .zr-deal.has-color .zr-card-actions:not(:hover):not([aria-expanded="true"]) { background: transparent; } /* il «⋯» sulla carta colorata non è un quadrato del fondo (R4) */ /* il colore scelto della carta (richiesta 297): tutto lo sfondo; testo, bordo e anello restano quelli del tema */
+.zr-card.is-card-rose { --zr-card-tint: var(--card-rose); } .zr-card.is-card-peach { --zr-card-tint: var(--card-peach); } .zr-card.is-card-sand { --zr-card-tint: var(--card-sand); } .zr-card.is-card-lemon { --zr-card-tint: var(--card-lemon); } .zr-card.is-card-lime { --zr-card-tint: var(--card-lime); } .zr-card.is-card-mint { --zr-card-tint: var(--card-mint); } .zr-card.is-card-sage { --zr-card-tint: var(--card-sage); } .zr-card.is-card-aqua { --zr-card-tint: var(--card-aqua); } .zr-card.is-card-azure { --zr-card-tint: var(--card-azure); } .zr-card.is-card-lavender { --zr-card-tint: var(--card-lavender); } .zr-card.is-card-lilac { --zr-card-tint: var(--card-lilac); } .zr-card.is-card-stone { --zr-card-tint: var(--card-stone); } /* il colore scelto della carta (richieste 297 e 496): la tinta è una striscia a sinistra, il fondo resta quello della carta; KanbanCard e DealCard, quindi anche nel Calendar e nella DealPipeline */
 .zr-col-sum strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-col.is-won { background: var(--success-soft); }
 .zr-col-more, .zr-col-see { align-self: stretch; justify-content: center; } /* «Mostra altre» in fondo alle schede, «Vedi tutte» sotto il totale di Vinte e Perse */
@@ -1253,10 +1256,10 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 :root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }
 :root .zr-grid { stroke: var(--chart-grid); }
 
-/* Le carte con un colore scelto (DealCard): la tinta piena dei token, il testo secondario più scuro perché resti sopra 4,5:1, il
-   filo a sinistra al posto del bordo (trasparente, per i colori forzati), e il rosso dell'errore più scuro (chiaro) o più chiaro
-   (scuro) perché resti sopra 4,5:1 su tutte e dodici le tinte (elenco fermo della versione 35, zr-pm-a0 26/11). */
-:root .zr-deal.has-color { --ink-muted: var(--ink-nav); --coral: var(--danger-on-card); --danger: var(--danger-on-card); border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--ink-muted), var(--shadow-card-ring); }
+/* Le carte con un colore scelto (DealCard e KanbanCard, richiesta 496): il fondo resta quello della carta, la tinta è una striscia a
+   sinistra larga una volta e mezzo il filo del tipo, al posto del bordo (trasparente, per i colori forzati); testo e rosso dell'errore
+   restano quelli del tema, perché stanno sul fondo della carta (Decisione di zr-pm-ac 16/12). */
+:root .zr-card.has-color { border-color: transparent; box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint, var(--ink-muted)), var(--shadow-card-ring); }
 
 
 /* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */
@@ -1387,5 +1390,5 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ---- la testata della KanbanBoard come l'Oggetto di lavoro della linea guida 50 (lotto 0548, richiesta 384): la barra dei comandi sotto le viste ---- */
-.zr-board-cmdbar > .zr-btn { margin-left: auto; }
+.zr-board-cmdbar-r { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; } /* «Filtra» e `aside` a destra (richiesta 495) */
 }

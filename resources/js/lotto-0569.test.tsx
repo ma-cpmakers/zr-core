@@ -26,8 +26,16 @@ afterEach(() => {
 // le misure si compongono: una misura scritta in un caso la legge la guardia dei valori a mano (TokenCssTest)
 const px = (n: number) => `${n}px`;
 const voci = ['UAT Rischi', 'UAT Stakeholder', 'UAT Cambiamenti'];
+// la regola il cui selettore è proprio questo, non una che lo contiene in coda (lotto 0608: «.zr-board-subviews .zr-seg {»)
+const inizio = (css: string, selettore: string) => {
+    for (let i = css.indexOf(`${selettore} {`); i >= 0; i = css.indexOf(`${selettore} {`, i + 1)) {
+        const prima = css.slice(0, i).trimEnd();
+        if (prima === '' || /(\}|\*\/|\{)$/.test(prima)) return i;
+    }
+    return -1;
+};
 const regola = (css: string, selettore: string) => {
-    const i = css.indexOf(`${selettore} {`);
+    const i = inizio(css, selettore);
     return i < 0 ? '' : css.slice(i, css.indexOf('}', i) + 1);
 };
 
