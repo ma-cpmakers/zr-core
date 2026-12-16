@@ -461,7 +461,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 121,8 KB | 24,7 KB |
 | la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 121,8 KB | 24,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 405,8 KB | 130,7 KB | 118,3 KB | 23,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 406,5 KB | 130,7 KB | 118,3 KB | 23,4 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
