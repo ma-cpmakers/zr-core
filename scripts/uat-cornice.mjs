@@ -1574,7 +1574,8 @@ async function toastSopraLeBarre(page, apri) {
     }
     const bene = misure.every((m) => !m.assente && m.altezzaDellaBarra === Number(m.fondo) && m.cimaDellaBarra === m.finestra - Number(m.fondo)
         && Math.abs(m.cimaDellaBarra - m.fondoDelToast - 24) <= 1);
-    scrivi(misure.some((m) => m.assente) ? '➖' : bene ? '✅' : '❌', 'TO.6',
+    // Sulla pagina dello staff la barra c'è sempre con `fondo`: una pagina che non la mette più è ❌, non ➖.
+    scrivi(bene ? '✅' : '❌', 'TO.6',
         'a 390×844 con --zr-barre-in-basso il Toast sta 24 px sopra la barra fissa in basso della pagina, con 94 e con 0 (#5227)', JSON.stringify(misure));
 }
 

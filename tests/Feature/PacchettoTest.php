@@ -5159,6 +5159,18 @@ it('il README non dice più che «Annulla» del Toast non si raggiunge da tastie
         ->and($readme)->toContain('| `v3.17.1` | con un `Dialog` aperto il Toast della cornice si rende dentro il dialogo');
 });
 
+it('il README dice `--zr-barre-in-basso` nella sezione del Toast, e non dice più che il Toast sta in basso al centro sul telefono (voce 5227 · T1.4)', function () {
+    $readme = File::get(__DIR__.'/../../README.md');
+    $inizio = strpos($readme, '### Il Toast della cornice');
+    $toast = suUnaRiga(substr($readme, (int) $inizio, (int) strpos($readme, "\n### ", (int) $inizio + 1) - (int) $inizio));
+
+    expect($inizio)->not->toBeFalse()
+        ->and(suUnaRiga($readme))->not->toContain('In basso al centro anche sul telefono')
+        ->and($toast)->toContain('`--zr-barre-in-basso` sul `:root`')
+        ->and($toast)->toContain('Senza la variabile vale `--space-7` (48 px)')
+        ->and($readme)->toContain('| `v5.122.0` | la variabile CSS `--zr-barre-in-basso`');
+});
+
 it('il README dice come si passa alla v4: la CSP di tutti senza Google, `^4`, i font del pacchetto prima, il caso della CSP intera, R.F e R.C; e non dice più che Google resta nella CSP (sprint 97 · T3.1, T3.2)', function () {
     $readme = (string) preg_replace('/\s+/', ' ', File::get(__DIR__.'/../../README.md'));
     preg_match('/### Passare alla v4 (.*?)(?= ## | ### )/', $readme, $sezione);

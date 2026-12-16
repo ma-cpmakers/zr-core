@@ -3459,7 +3459,8 @@ ascolta il pezzo dei rimedi, che c'è prima di ogni tasto, e K390.5 è ✅ su tu
 
 Dalla `v3.17.0` il pacchetto dà `ToastDellaCornice`: il `Toast` del design system, con le sue props, già messo al suo posto.
 Sta in basso a sinistra su tutte le larghezze (dalla `v5.120.0`, #5211, come il mockup unico; prima in basso al centro), a
-`--space-5` (24 px) da sinistra e a `--space-5` più `--space-7` (72 px) dal fondo, sopra la StatusBar dei moduli, più i bordi
+`--space-5` (24 px) da sinistra e, senza `--zr-barre-in-basso` (sotto), a `--space-5` più `--space-7` (72 px) dal fondo, sopra
+la StatusBar dei moduli, più i bordi
 sicuri del telefono, a `--z-toast`:
 sopra un `Dialog`, un pannello e il cassetto della barra. Si rende nel `body`, non dove lo mette la pagina, quindi un pannello
 che scorre (un antenato con `transform`) non lo sposta e un contenitore con `overflow` non lo taglia. Si prende dai due ingressi:
@@ -3479,8 +3480,9 @@ import { ToastDellaCornice } from '../../vendor/zeiras/zr-core/resources/js/app'
   sul `:root` (o con `style` sul `<html>`), perché il Toast si rende nel `body` o nel dialogo, non dentro la pagina, e la
   variabile gli arriva solo da lì; misura dal fondo della finestra, sopra il bordo sicuro del telefono, al bordo alto della
   barra fissa più alta. Il Toast si mette `--space-5` (24 px) sopra: con `:root { --zr-barre-in-basso: 94px; }` a 390×844 il suo
-  fondo sta a y = 726 e la barra comincia a 750. Senza la variabile vale `--space-7` (48 px), la StatusBar, e niente cambia;
-  `0px` vale zero, non «variabile assente». Quando la barra se ne va, la pagina toglie la variabile.
+  fondo sta a y = 726 e la barra comincia a 750. Senza la variabile vale `--space-7` (48 px), lo spazio della StatusBar, e niente
+  cambia; `0px` vale zero, non «variabile assente». Sempre con l'unità: `0` senza `px` rende il calcolo non valido e il Toast
+  perde il suo posto. Quando la barra se ne va, la pagina toglie la variabile.
 - **La durata è del modulo**, come dice il README del Toast: 5 secondi, 10 se c'è un'azione; poi lo si smonta. Un Toast alla
   volta: zr-core non tiene una coda. Dalla `v5.0.0` durata, pausa e «uno alla volta» li fa la cornice con `mostraToast` (sotto,
   «Il Toast di turno»): un modulo che passa lì toglie il suo involucro.

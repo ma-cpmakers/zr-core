@@ -66,6 +66,9 @@ function Pagina() {
         if (fondo !== null) {
             document.documentElement.style.setProperty('--zr-barre-in-basso', `${fondo}px`);
         }
+        return () => {
+            document.documentElement.style.removeProperty('--zr-barre-in-basso');
+        };
     }, [fondo]);
 
     return (
