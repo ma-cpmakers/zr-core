@@ -67,6 +67,8 @@ export async function sezioneDellAssistente(agente: AssistantId, workspace: stri
     if (!attivo && !indirizzo) return null;
     const id = `zr-asst-${agente}`;
     const etichetta = [h('span', { key: 'n', className: 'zr-asst-name' }, nome), h('small', { key: 'r' }, t[agente])];
+    // Voce 5198 (lotto 0610, richiesta 498): nome e mestiere si accorciano con «…», il testo intero sta nel suggerimento.
+    const title = `${nome} · ${t[agente]}`;
 
     return h(
         'div',
@@ -77,7 +79,7 @@ export async function sezioneDellAssistente(agente: AssistantId, workspace: stri
             'div',
             { className: 'zr-asst', 'data-asst': indirizzo ? agente : undefined },
             h('span', { className: 'zr-asst-open' }, h(AssistantAvatar, { assistant: agente, size: 28, decorative: true, muted: !attivo }), attivo && h('i', { className: 'zr-asst-dot', 'aria-hidden': 'true' })),
-            attivo && indirizzo ? h('a', { className: 'zr-asst-label', href: indirizzo, onClick: conNaviga(naviga) }, etichetta) : h('span', { className: 'zr-asst-label' }, etichetta),
+            attivo && indirizzo ? h('a', { className: 'zr-asst-label', href: indirizzo, title, onClick: conNaviga(naviga) }, etichetta) : h('span', { className: 'zr-asst-label', title }, etichetta),
             // Il non attivo tiene nome e mestiere, e «Attiva» accanto (R4).
             !attivo && h('a', { className: 'zr-btn zr-btn-secondary zr-btn-sm', href: indirizzo, 'aria-label': t.activateName.replace('{name}', nome), onClick: conNaviga(naviga) }, t.activate),
         ),

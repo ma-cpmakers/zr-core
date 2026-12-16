@@ -11,7 +11,8 @@
 .zr-asst-dot.is-writing { background: var(--citrus); }
 .zr-asst-label { flex: 1; min-width: 0; display: flex; flex-direction: column; color: inherit; text-decoration: none; font-size: 14px; line-height: 18px; font-weight: 600; }
 a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
-.zr-asst-label small { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); overflow-wrap: anywhere; }
+.zr-asst-label small { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.zr-asst-name, .zr-asst-label small { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* nome e riga sotto su una riga ciascuno, con «…» prima del numero; il testo intero è nel title della voce (richiesta 498) */
 .zr-asst-count { flex: none; min-width: 22px; height: 22px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--coral); color: var(--on-coral); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
 .zr-asst.is-alert .zr-bot { animation: zr-asst-wob .7s ease-in-out 4; }
 .zr-asst.is-alert .zr-asst-dot { animation: zr-asst-pulse 1s infinite; }

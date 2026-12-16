@@ -52,6 +52,7 @@ describe('la sezione «Assistenti» coi due indirizzi del registro (voce 4797, R
 
         expect(link?.getAttribute('href')).toBe('/azienda/agenti/ivy');
         expect(link?.textContent).toBe('IvySegreteria');
+        expect(link?.getAttribute('title')).toBe('Ivy · Segreteria'); // voce 5198, T1.5: il testo intero nel suggerimento, la riga si accorcia con «…»
         expect(sezione()?.querySelector('.zr-asst')?.getAttribute('data-asst')).toBe('ivy');
         await clic(link!);
         expect(naviga).toHaveBeenCalledWith(`${location.origin}/azienda/agenti/ivy`);
@@ -64,6 +65,7 @@ describe('la sezione «Assistenti» coi due indirizzi del registro (voce 4797, R
 
         expect(sezione()?.querySelector('.zr-asst-label small')?.textContent).toBe('Segreteria');
         expect(sezione()?.querySelector('a.zr-asst-label')).toBeNull();
+        expect(sezione()?.querySelector('.zr-asst-label')?.getAttribute('title')).toBe('Ivy · Segreteria');
         expect(attiva?.textContent).toBe('Attiva');
         expect(attiva?.getAttribute('aria-label')).toBe('Attiva Ivy');
         expect(attiva?.getAttribute('href')).toBe('/azienda/agenti');
