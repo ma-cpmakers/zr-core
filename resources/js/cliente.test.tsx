@@ -8,6 +8,7 @@ import * as dallIngressoDelleApp from './app';
 import { CorniceDelCliente, type CorniceDelClienteProps, type DatiDelCliente } from './cliente';
 import type { CorniceProps } from './cornice';
 import { CorniceDelloStaff } from './staff';
+import * as componenti from './zeiras/componenti';
 import { testi } from './lingue';
 import { nelWorkspace, registro } from './registro';
 import clienteInglese from '../lingue/cliente/en.json';
@@ -575,6 +576,17 @@ describe('la voce delle impostazioni del modulo (voce 5224)', () => {
     it('T1.1 con `settings` in fondo alla barra c\'è una voce sola, «Impostazioni Home» → /spazio/impostazioni, al posto di quella di app.zeiras.com', async () => {
         await mostra(<CorniceDelCliente dati={dati} nav={nav} settings={diHome} onLogout={esci} />);
         expect(impostazioni()).toStrictEqual([['Impostazioni Home', '/spazio/impostazioni']]);
+        // In tutta la barra, non solo in fondo: nessuna seconda voce delle impostazioni.
+        const diImpostazioni = tutti('aside.zr-side a.zr-nav-item').filter((voce) => voce.getAttribute('href') === '/spazio/impostazioni' || /Impostazioni/.test(voce.textContent ?? ''));
+        expect(diImpostazioni).toHaveLength(1);
+    });
+
+    it('T1.4 l\'oggetto `settings` non arriva all\'`AppShell` al posto del suo `settings` booleano: gli arrivano `settingsHref` e il testo', async () => {
+        const appShell = vi.spyOn(componenti, 'AppShell');
+        await mostra(<CorniceDelCliente dati={dati} nav={nav} settings={diHome} onLogout={esci} />);
+        const prop = appShell.mock.lastCall?.[0];
+        expect(prop).not.toHaveProperty('settings');
+        expect([prop?.settingsHref, prop?.labels?.settings]).toStrictEqual(['/spazio/impostazioni', 'Impostazioni Home']);
     });
 
     it.each(['it', 'en', 'es'])('T1.2 senza `settings` in %s resta la voce di sempre, verso le preferenze di app.zeiras.com', async (lingua) => {
@@ -587,7 +599,7 @@ describe('la voce delle impostazioni del modulo (voce 5224)', () => {
         await mostra(<CorniceDelCliente dati={dati} nav={nav} active="settings" onNavigate={onNavigate} naviga={vi.fn()} settings={diHome} onLogout={esci} />);
 
         const voce = uno('.zr-side-foot a.zr-nav-item');
-        expect(voce?.getAttribute('aria-current')).toBe('page');
+        expect([voce?.textContent, voce?.getAttribute('aria-current')]).toStrictEqual(['Impostazioni Home', 'page']);
         await clic(voce);
         expect(onNavigate).toHaveBeenLastCalledWith('settings');
     });
