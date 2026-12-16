@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import { Toast } from './zeiras/componenti';
 import type { Toast as TipoDelToast } from '../zeiras/index';
 
-// Il `Toast` della cornice (dalla `v3.17.0`, voce #2910): quello del design system com'è, già messo al suo posto. In basso al
-// centro su tutte le larghezze, a `--space-5` dal fondo più il bordo sicuro del telefono, a `--z-toast`, sopra dialoghi,
+// Il `Toast` della cornice (dalla `v3.17.0`, voce #2910): quello del design system com'è, già messo al suo posto. In basso a
+// sinistra su tutte le larghezze (dalla `v5.120.0`, #5211), `--space-5` sopra le barre fisse in basso della pagina
+// (`--zr-barre-in-basso`, dalla `v5.122.0`, #5227; senza vale `--space-7`) più il bordo sicuro del telefono, a `--z-toast`, sopra dialoghi,
 // pannelli e cassetto (Decisioni 19935 e 19940 di zr-pm). La durata resta di chi lo mostra. Dalla `v3.17.1` (voce #2951,
 // Decisione 19956) con un `Dialog` aperto sta dentro il dialogo, e il testo arriva nella regione dopo la regione.
 
@@ -33,8 +34,9 @@ export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
 /**
  * Si rende nel `body`, non dove lo mette la pagina: un antenato con `transform` — un pannello che scorre — sposterebbe un
  * `position: fixed`, e un contenitore con `overflow` lo taglierebbe. Lo stile sta sull'elemento, coi soli token; `max-content`
- * perché il Toast prenda la larghezza del suo testo fino al `max-width`. In basso a sinistra, a 72 px dal fondo, sopra la
- * StatusBar dei moduli (#5211, come il mockup unico); il contenitore prende i clic, perché la pausa al passaggio del puntatore
+ * perché il Toast prenda la larghezza del suo testo fino al `max-width`. In basso a sinistra, sopra la StatusBar dei moduli
+ * (#5211, come il mockup unico): a 72 px dal fondo, o `--space-5` sopra l'altezza che la pagina dichiara sul `:root` con
+ * `--zr-barre-in-basso` (#5227); il contenitore prende i clic, perché la pausa al passaggio del puntatore
  * resti (WCAG 2.2.1). Il `body` si cerca dopo il montaggio: sul server (l'SSR di Inertia) non c'è, e il Toast arriva sul client.
  *
  * Con un `Dialog` aperto sta dentro il dialogo: il dialogo è `aria-modal` e trattiene il Tab, e lì «Annulla» si raggiunge e il
@@ -89,7 +91,7 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
             style={{
                 position: 'fixed',
                 left: 'calc(var(--space-5) + env(safe-area-inset-left, 0px))',
-                bottom: 'calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))',
+                bottom: 'calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))',
                 zIndex: 'var(--z-toast)',
                 opacity: colTesto ? undefined : 0,
                 width: 'max-content',

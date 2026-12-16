@@ -1539,6 +1539,46 @@ async function toastAlSuoPosto(page, apri, larghezza) {
     }
 }
 
+// TO.6 (dalla v5.122.0, #5227, Decisione 41656): a 390×844 su `staff.html?toast=1&fondo=<px>`, che mette in basso una barra fissa
+// alta <px> e dichiara `--zr-barre-in-basso` sul `<html>`, il fondo del Toast sta 24 px (`--space-5`) sopra il bordo alto della barra
+// misurata, con 94 e con 0 (0px vale zero, non «variabile assente»). Si misura la barra della pagina, non un numero fisso del Toast:
+// la variabile ignorata (fondo a 72, dentro la barra) e la variabile al posto dello scarto (a filo) sono rosse.
+async function toastSopraLeBarre(page, apri) {
+    const prima = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const misure = [];
+    for (const fondo of ['94', '0']) {
+        const dove = new URL(indirizzo);
+        dove.searchParams.set('toast', '1');
+        dove.searchParams.set('fondo', fondo);
+        await apri(dove.href);
+        await page.waitForSelector('.zr-shell', { timeout: 15000 });
+        await pausa(500);
+        const m = await page.evaluate(() => {
+            const toast = document.querySelector('.zr-toast');
+            const barra = document.querySelector('#uat-barra-in-basso');
+            if (!toast || !barra) {
+                return null;
+            }
+            const t = toast.getBoundingClientRect();
+            const b = barra.getBoundingClientRect();
+            return { fondoDelToast: Math.round(t.bottom), cimaDellaBarra: Math.round(b.top), altezzaDellaBarra: Math.round(b.height), finestra: innerHeight };
+        });
+        if (fondo === '94') {
+            await page.screenshot({ path: join(cartella, 'toast-390-sopra-la-barra.png') });
+        }
+        misure.push({ fondo, ...(m ?? { assente: true }) });
+    }
+    if (prima) {
+        await page.setViewportSize(prima);
+    }
+    const bene = misure.every((m) => !m.assente && m.altezzaDellaBarra === Number(m.fondo) && m.cimaDellaBarra === m.finestra - Number(m.fondo)
+        && Math.abs(m.cimaDellaBarra - m.fondoDelToast - 24) <= 1);
+    // Sulla pagina dello staff la barra c'è sempre con `fondo`: una pagina che non la mette più è ❌, non ➖.
+    scrivi(bene ? '✅' : '❌', 'TO.6',
+        'a 390×844 con --zr-barre-in-basso il Toast sta 24 px sopra la barra fissa in basso della pagina, con 94 e con 0 (#5227)', JSON.stringify(misure));
+}
+
 // TT (dalla v5.0.0, #3537): il Toast di turno, `mostraToast`. Sulla pagina con `turno=1`, che `staff.html` capisce, due pulsanti lo
 // chiedono: `#uat-turno` con «Annulla», `#uat-turno-senza` senza azione. TT.1 col puntatore fuori c'è a 9 s e non c'è più a 10,6 s;
 // TT.2 col Tab su «Annulla» c'è ancora a 11 s, e Invio lo preme e lo chiude; TT.3 il secondo prende il posto del primo; TT.4
@@ -4344,6 +4384,7 @@ async function a390(page, apri, diGoogle, errori, csp) {
         await ruoloEFine(page, apri, 390);
         await fineDomani(page, apri, 390);
         await toastAlSuoPosto(page, apri, 390);
+        await toastSopraLeBarre(page, apri);
     }
 
     await fontDelPacchetto(page, diGoogle);

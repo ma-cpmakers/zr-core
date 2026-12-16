@@ -59,6 +59,17 @@ function Pagina() {
             document.documentElement.lang = lingua;
         }
     }, [conIlTurno, lingua]);
+    // Voce 5227: con `?fondo=<px>` la pagina ha una barra fissa in basso alta <px>, come la barra della voce scelta della WBS di
+    // zr-project, e dichiara la sua altezza sul `<html>` con `--zr-barre-in-basso`: il Toast della cornice si mette sopra (TO.6).
+    const fondo = scelti.get('fondo');
+    useEffect(() => {
+        if (fondo !== null) {
+            document.documentElement.style.setProperty('--zr-barre-in-basso', `${fondo}px`);
+        }
+        return () => {
+            document.documentElement.style.removeProperty('--zr-barre-in-basso');
+        };
+    }, [fondo]);
 
     return (
         <CorniceDelloStaff
@@ -92,6 +103,9 @@ function Pagina() {
                         UAT Toast senza azione
                     </button>
                 </p>
+            ) : null}
+            {fondo !== null ? (
+                <div id="uat-barra-in-basso" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, height: `${fondo}px`, background: 'var(--pine)' }} />
             ) : null}
             {toast ? <ToastDellaCornice actionLabel="Annulla" onAction={() => setUltima('annulla')} onClose={() => setToast(false)}>UAT fatto</ToastDellaCornice> : null}
         </CorniceDelloStaff>
