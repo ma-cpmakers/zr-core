@@ -587,7 +587,7 @@ la misura più 20. Dalla `v5.49.0` salgono a 1.278 e 1.436 byte, la misura più 
 colonna visibile (#4816, richiesta 423). Dalla `v5.56.0` a 1.604 e 1.803, la misura più 20: i testi del `TreeTable` (#4614,
 richiesta 390). Dalla `v5.98.0` a 1.627 e 1.828, la misura più 20: il nome del percorso «‹ genitore» (#5085, lotto 0594).
 Hanno
-un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.351 byte la campanella (3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.213 i rimedi (2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.376 byte la campanella (3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.213 i rimedi (2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
@@ -629,7 +629,8 @@ misura più 20: l'ora corta delle notifiche, uscita dal JS d'ingresso (#4088, re
 2.991, la misura più 20: la riga della menzione nel piano di Project nel registro delle destinazioni (#4626). Nella `v5.32.1` è salito a
 3.108, la misura più 20: i titoli e le righe delle sette notifiche di Project. Con la voce #4333 è salito a 3.148, la misura più
 20: il nome di chi è uscito dal workspace nel titolo della sua notifica. Con la `v5.111.0` (voce #5140) è salito a 3.351, la
-misura più 20: i nomi di Project nel titolo, e sotto cosa fare. Dalla `v2.0.0` l'eccezione per i
+misura più 20: i nomi di Project nel titolo, e sotto cosa fare. Con la `v5.114.0` (voce #4326) è salito a 3.376, la misura più
+20: la riga dei crediti degli assistenti finiti nel registro delle destinazioni. Dalla `v2.0.0` l'eccezione per i
 rimedi provvisori di tastiera è finita: ciò che compone le righe delle notifiche è uscito dal JS d'ingresso, e sta nel
 pezzo della campanella.
 
@@ -946,6 +947,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.112.0` | dal design system `ds-1797344434-0351` (lotto 0605, voce #5158; richiesta 491 di zr-project): nella `FilterBar` con `activeFilters` il pannello di «Filtra» chiuso resta montato (i campi del modulo tengono ciò che c'è scritto) ma non è più un dialogo: `role="dialog"` e il nome «Filtri» li ha solo aperto, così in una pagina con la barra chiusa e un `Dialog` aperto il primo `[role=dialog]` è il `Dialog`. Nessuna prop nuova, nessun cambio d'aspetto. Per i moduli: niente da fare; chi cercava il pannello chiuso per `role` lo trova per `.zr-filter-panel` o per l'id in `aria-controls` di «Filtra». |
 | `v5.113.0` | dal design system `ds-1797386883-dd4c` (lotto 0606, voce #5172; richiesta 492 di zr-crm): la `DealPipeline` ha la prop `stageWeighted` (predefinita `true`, come prima); con `stageWeighted={false}` le fasi aperte non mostrano il «Ponderato» in fondo, con `sums="foot"` o `"head"`, e il ponderato resta nella testata della lavagna; vinta e persa non cambiano («Vedi tutte» con `onSeeAll`), e con `sums="head"` senza `onSeeAll` in fondo alla colonna non resta niente. Con `sums="head"` il totale della fase sta su una riga sua sotto «n · %», scritto con la parola, «Totale 3000 €» (`labels.total`), grigio sulle aperte e in inchiostro su vinta e persa; il lettore di schermo sente la stessa frase di prima. Per i moduli: niente da fare; chi leggeva il totale di colonna con `.zr-col-meta strong` lo trova in `.zr-col-meta-tot`. |
 | `v5.113.1` | la voce #5178 (zr-home #4627, 16/12): il tema del workspace colora la cornice anche quando il workspace della sessione non è il primo che io.workspace.elenca dà. Dalla `v5.35.0` la cornice confrontava lo slug della sessione con quello del workspace letto prima, e il tema dell'amministratrice con più workspace nella stessa azienda non usciva. Per i moduli: niente da fare oltre all'aggiornamento. |
+| `v5.114.0` | la voce #4326 (Decisione 40962 di zr-pm, 16/12): la notifica dei crediti degli assistenti finiti (`assistenti.crediti.finiti`, senza app) al clic apre la sezione dei crediti di Azienda › Agenti della Dashboard, `https://app.zeiras.com/w/<slug>/azienda/agenti#crediti`, e non più la pagina delle notifiche. Nel registro delle destinazioni un percorso può finire con un'ancora (`#crediti`). Per zr-home: la sezione dei crediti ha `id="crediti"`. Per gli altri moduli: niente da fare oltre all'aggiornamento. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -1941,7 +1943,8 @@ cornice === null ? pagina : (
   campanella e non hanno un titolo. Con loro i titoli erano 65. Dalla `v5.30.0` (#4325) ha un titolo anche la notifica dei
   crediti degli assistenti finiti, che scrive il backoffice per gli amministratori dell'azienda e non è un evento
   (`assistenti.crediti.finiti`, coi `dati` vuoti): «I crediti degli assistenti sono finiti: si fermano finché l'azienda non li
-  ricarica», senza chi l'ha fatto, mai dai `dati`. Non ha ancora una destinazione: un clic apre la pagina delle notifiche.
+  ricarica», senza chi l'ha fatto, mai dai `dati`. Dalla `v5.114.0` (#4326) un clic apre la sezione dei crediti di Azienda › Agenti
+  della Dashboard (`/w/<slug>/azienda/agenti#crediti`); fino alla `v5.113.1` apriva la pagina delle notifiche.
   Con lei i titoli erano 66. Dalla `v5.32.0` (#4626) ha un titolo anche la menzione in un commento di una voce del piano di
   Project (`project.commento.menzione`, che non è un evento), con le parole di zr-project e non quelle della Board, perché
   ogni titolo è suo: «Ti hanno menzionato in un commento del piano», «{who} ti ha menzionato in un commento del piano» e
@@ -2652,12 +2655,15 @@ scheda nuova, modificata (`com.zeiras.board.scheda.creata`, `com.zeiras.board.sc
 (`board.commento.menzione`), con `/c/{id}` anche lei: l'id è quello della scheda, e `commento_id`, che i `dati` portano,
 non è nel percorso. Dalla `v3.6.1` Project Management ha anche le scadenze di una scheda (`board.scheda.scade_domani`,
 `board.scheda.scade_oggi`), con `/c/{id}`, e il promemoria di una To-do (`board.todo.promemoria`), con `/todo?todo={id}`:
-un percorso può finire con un parametro, uno, col suo segnaposto. Dalla `v4.12.0` anche il Gate deciso
+un percorso può finire con un parametro, uno, col suo segnaposto. Dalla `v5.114.0` (#4326) un percorso può finire anche con
+un'ancora, una sola, `#` e minuscole, cifre o trattini, senza segnaposto: il clic apre la sezione della pagina. Dalla `v4.12.0` anche il Gate deciso
 (`board.gate.deciso`), con `/c/{id}`: il Gate è una scheda. Dalla `v5.30.0` (#4331) anche le schede senza assegnatario
 (`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`,
 finché Board non ha una pagina delle schede senza assegnatario. E la voce della Dashboard, `home`, la prima del file,
 ha l'invito accettato (`io.invito.accettato`), con `/impostazioni/membri`: una notifica senza app (`app: null`) si cerca
-lì, e l'app `home` non c'è. Dalla `v4.23.0` (#3398) la voce `home` ha anche le quattro notifiche da cliente di
+lì, e l'app `home` non c'è. Dalla `v5.114.0` (#4326) ha anche i crediti degli assistenti finiti (`assistenti.crediti.finiti`),
+con `/azienda/agenti#crediti`: apre Azienda › Agenti alla sezione dei crediti, e l'id dell'azienda, se i `dati` lo portano,
+non è nel percorso. Dalla `v4.23.0` (#3398) la voce `home` ha anche le quattro notifiche da cliente di
 Bookings (`bookings.cliente.prenotazione.confermata`, `….spostata`, `….annullata`, `….promemoria`), con `/spazio/prenotazioni/{id}`:
 aprono la prenotazione in «Il mio spazio» di zr-home, e `pagina_id` e `calendario_id`, che i `dati` portano, non sono nel percorso;
 la cornice del cliente le cerca lì solo per una notifica che il backoffice dice da cliente. Dalla `v2.25.3` la voce del CRM ha anche il credito di un pacchetto sotto zero
