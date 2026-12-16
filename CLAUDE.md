@@ -26,7 +26,7 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
   dà la cornice senza `Zeiras`, e nella build del frontend entra solo ciò che usa. Dalla `v2.0.0` le tre funzioni per le
   pagine che mostrano le notifiche hanno un ingresso loro, `resources/js/frasi`, e dalla `v3.0.0` anche la quarta,
   `destinazioneDellaNotifica`. Dalla `v5.16.0` (#4225) l'aspetto delle pagine pubbliche ha il suo, `resources/js/aspetto`
-  (`PaginaPubblica`, `aspettoPubblico`, `rapportoDiContrasto`, `siLeggeBene`; in PHP `Zeiras\Core\Aspetto\Contrasto`, che dalla #4700 ha anche `siLeggeBene` e `sotto`), tetto 3.294 B con gzip (2.667 fino alla `v5.31.0`, 3.199 coi token nuovi dei lotti 0546 e 0547 nei due temi, 3.266 con `siLeggeBene`, 3.294 con gli stati che restano quelli del design system, voce 4702) in
+  (`PaginaPubblica`, `aspettoPubblico`, `rapportoDiContrasto`, `siLeggeBene`; in PHP `Zeiras\Core\Aspetto\Contrasto`, che dalla #4700 ha anche `siLeggeBene` e `sotto`), tetto 3.485 B con gzip (2.667 fino alla `v5.31.0`, 3.199 coi token nuovi dei lotti 0546 e 0547 nei due temi, 3.266 con `siLeggeBene`, 3.294 con gli stati che restano quelli del design system, voce 4702; 3.485 coi colori della striscia delle carte, #5195) in
   `peso.test.ts` (la misura + 20). Dalla `v5.60.0` (#4836) anche i testi degli assistenti per Azienda › Agenti di zr-home,
   `resources/js/squadra` (`assistenteDellaSquadra`, `SQUADRA`; testi in `resources/lingue/assistenti/profili/`, ogni lingua a richiesta), tetto 730 B
   con gzip in `peso.test.ts` (la misura + 20). Dalla `v5.69.0` (#4954) anche la lettura degli importi scritti nei campi, `resources/js/importi`
