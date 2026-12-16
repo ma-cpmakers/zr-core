@@ -66,13 +66,13 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-avatars > * + * { margin-left: -6px; }
 /* App shell */
 .zr-shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); grid-template-rows: var(--topbar-height) minmax(0, 1fr); height: 100vh; min-height: 560px; background: var(--surface); }
-.zr-side { grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-3); background: var(--surface-raised); box-shadow: inset -1px 0 0 var(--line); overflow-y: auto; } @media (forced-colors: active) { .zr-side { border-right: 1px solid CanvasText; } } /* il filo a destra è un'ombra interna, come nel mockup unico: la barra da 232 dà alla voce 208 px e non 207 (richiesta 463); coi colori forzati, che tolgono le ombre, un bordo */
+.zr-side { grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-3) var(--space-3); background: var(--surface-raised); box-shadow: inset -1px 0 0 var(--line); overflow-y: auto; } @media (forced-colors: active) { .zr-side { border-right: 1px solid CanvasText; } } /* il filo a destra è un'ombra interna, come nel mockup unico: la barra da 232 dà alla voce 208 px e non 207 (richiesta 463); coi colori forzati, che tolgono le ombre, un bordo */
 .zr-brand { display: flex; flex-direction: column; gap: 2px; padding: var(--space-1) var(--space-3) 0; }
 .zr-wordmark { font-family: var(--font-display); font-size: 24px; line-height: 28px; font-weight: 750; /* wordmark (richiesta 147) */ letter-spacing: -.02em; color: var(--ink); }
 .zr-workspace { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
-.zr-nav { display: flex; flex-direction: column; gap: var(--space-5); flex: 1; }
+.zr-nav { display: flex; flex-direction: column; gap: var(--space-3); flex: 1; margin-top: var(--space-2); }
 .zr-nav-group { display: flex; flex-direction: column; gap: 2px; }
-.zr-nav-title { padding: 0 var(--space-3) var(--space-1); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+.zr-nav-title { padding: 0 var(--space-3) var(--space-1); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
 .zr-nav-item { display: flex; align-items: center; gap: var(--space-2-5); min-height: 34px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--ink-muted); text-decoration: none; font-size: 14px; font-weight: 500; }
 .zr-nav-item:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-nav-item.is-active { background: var(--pine-soft); color: var(--pine); font-weight: 600; }
@@ -83,7 +83,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-nav-group:not(.is-products) { container: zr-voci / inline-size; } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* una riga, come nel mockup unico: il nome che non ci sta finisce con «…», intero nel title e nel nome della voce (richiesta 463) */ @container zr-voci (max-width: 10em) { .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; } } /* al più due righe, poi «…»: il testo intero resta nel nome della voce (Decisione: zr-pm-a0 22/11) */ /* un'etichetta lunga va a capo invece di finire subito in «…», anche col testo al 200% (richiesta 276) */
 .zr-nav-item.is-off .zr-icon { opacity: .6; }
 .zr-nav-soon { font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); }
-.zr-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 600; box-sizing: border-box; }
+.zr-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 500; box-sizing: border-box; }
 .zr-count.is-over { background: var(--coral-soft); color: var(--coral); }
 .zr-side-foot { display: flex; flex-direction: column; gap: var(--space-3); }
 .zr-plan { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--pine-soft); font-size: 12px; line-height: 16px; color: var(--ink); }
@@ -777,7 +777,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-product.is-open .zr-product-switch { border-color: var(--line-strong); background: var(--surface-sunken); }
 .zr-product-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); flex: none; display: inline-grid; place-items: center; }
 .zr-product-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.zr-product-over { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+.zr-product-over { font-size: 12px; line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
 .zr-product-name { font-size: 15px; line-height: 20px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zr-product-chev { color: var(--ink-muted); transition: transform .15s; }
 .zr-product.is-open .zr-product-chev { transform: rotate(180deg); }
@@ -891,9 +891,9 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 
 /* ---------- AppShell: workspace, ricerca, notifiche, profilo, percorso ---------- */
 .zr-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.zr-brand-v2 { gap: var(--space-2); padding: var(--space-1) 0 0; }
+.zr-brand-v2 { gap: var(--space-2); padding: 0; }
 .zr-brand-v2.has-create { padding-right: 0; }
-.zr-brand-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-3); min-height: 32px; }
+.zr-brand-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-1-5) var(--space-3); min-height: 32px; }
 .zr-brand-row .zr-create { position: relative; transform: none; } /* relative e non static: l'area di tocco della 150 resta sul «+» */
 .zr-side-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); } /* le azioni del modulo nel cassetto, quando nella barra in alto non ci stanno (richiesta 283) */
 .zr-side-actions > * { flex: none; max-width: 100%; }
@@ -907,7 +907,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-ws-switch:hover, .zr-ws.is-open .zr-ws-switch { background: var(--surface-sunken); }
 .zr-ws-switch:focus-visible, .zr-ws-item:focus-visible, .zr-avatar-btn:focus-visible, .zr-notif-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-ws-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.zr-ws-company { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); overflow-wrap: anywhere; }
+.zr-ws-company { font-size: 12px; line-height: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); overflow-wrap: anywhere; }
 .zr-ws-name { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .zr-ws-chev { color: var(--ink-muted); flex: none; transition: transform .15s; }
 .zr-ws.is-open .zr-ws-chev { transform: rotate(180deg); }
