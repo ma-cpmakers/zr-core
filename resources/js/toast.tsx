@@ -36,7 +36,9 @@ export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
  * `position: fixed`, e un contenitore con `overflow` lo taglierebbe. Lo stile sta sull'elemento, coi soli token; `max-content`
  * perché il Toast prenda la larghezza del suo testo fino al `max-width`. In basso a sinistra, sopra la StatusBar dei moduli
  * (#5211, come il mockup unico): a 72 px dal fondo, o `--space-5` sopra l'altezza che la pagina dichiara sul `:root` con
- * `--zr-barre-in-basso` (#5227); il contenitore prende i clic, perché la pausa al passaggio del puntatore
+ * `--zr-barre-in-basso` (#5227); con la barra laterale (da 1024 px, `.zr-shell > .zr-side`) dal bordo sinistro del contenuto più
+ * `--space-5`, senza coprire la barra né il selettore del workspace (#5225, richiesta 502), riletta a ogni cambio del documento e
+ * della finestra; il contenitore prende i clic, perché la pausa al passaggio del puntatore
  * resti (WCAG 2.2.1). Il `body` si cerca dopo il montaggio: sul server (l'SSR di Inertia) non c'è, e il Toast arriva sul client.
  *
  * Con un `Dialog` aperto sta dentro il dialogo: il dialogo è `aria-modal` e trattiene il Tab, e lì «Annulla» si raggiunge e il
@@ -55,12 +57,15 @@ export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
 export function ToastDellaCornice(props: ToastDellaCorniceProps) {
     const [nodo, setNodo] = useState<HTMLDivElement | null>(null);
     const [colTesto, setColTesto] = useState(false);
+    const [barra, setBarra] = useState(false);
 
     useEffect(() => {
         const suo = document.createElement('div');
         nodiDeiToast.add(suo);
         const segui = (): void => {
             const dove = doveStare();
+
+            setBarra(!!self.matchMedia?.('(min-width: 1024px)').matches && !!document.querySelector('.zr-shell > .zr-side'));
 
             if (suo.parentElement !== dove || altroDopo(suo)) {
                 const fuoco = document.activeElement instanceof HTMLElement && suo.contains(document.activeElement) ? document.activeElement : null;
@@ -72,12 +77,14 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
         const osservatore = new MutationObserver(segui);
 
         segui();
+        addEventListener('resize', segui);
         osservatore.observe(document.body, { childList: true, subtree: true, attributeFilter: ['class'] });
         setNodo(suo);
         const tempo = setTimeout(() => setColTesto(true), 100);
 
         return () => {
             osservatore.disconnect();
+            removeEventListener('resize', segui);
             clearTimeout(tempo);
             suo.remove();
         };
@@ -85,17 +92,18 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
     if (!nodo) {
         return null;
     }
+    const dentro = barra ? 'var(--sidebar-width) + ' : '';
 
     return createPortal(
         <div
             style={{
                 position: 'fixed',
-                left: 'calc(var(--space-5) + env(safe-area-inset-left, 0px))',
+                left: `calc(${dentro}var(--space-5) + env(safe-area-inset-left, 0px))`,
                 bottom: 'calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))',
                 zIndex: 'var(--z-toast)',
                 opacity: colTesto ? undefined : 0,
                 width: 'max-content',
-                maxWidth: 'calc(100vw - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))',
+                maxWidth: `calc(100vw - ${barra ? 'var(--sidebar-width) - ' : ''}var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))`,
             }}
         >
             {colTesto ? <Toast {...props} /> : <Toast {...(props.tone === undefined ? {} : { tone: props.tone })}>{null}</Toast>}

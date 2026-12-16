@@ -296,3 +296,52 @@ describe('due Toast della cornice insieme non si rincorrono in coda al body (voc
         expect([...document.querySelectorAll('.zr-toast-text')].map((testo) => testo.textContent)).toEqual(['Primo', 'Secondo']);
     });
 });
+
+describe('con la barra laterale il Toast parte dal bordo del contenuto (voce 5225 · T1.1-T1.3, richiesta 502)', () => {
+    let largo = true;
+    let shell: HTMLElement;
+    const stile = (): string => document.querySelector('.zr-toast')!.parentElement!.getAttribute('style') ?? '';
+
+    beforeEach(() => {
+        largo = true;
+        vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(min-width: 1024px)' && largo }));
+        shell = document.createElement('div');
+        shell.className = 'zr-shell';
+        shell.innerHTML = '<aside class="zr-side"></aside>';
+        document.body.prepend(shell);
+    });
+
+    afterEach(() => {
+        shell.remove();
+        vi.unstubAllGlobals();
+    });
+
+    it('T1.1: da 1024 px con la barra, a --sidebar-width + --space-5 da sinistra, e largo al più quanto il contenuto', () => {
+        mostra({ children: 'Fatto' });
+        expect(stile()).toContain('left: calc(var(--sidebar-width) + var(--space-5) + env(safe-area-inset-left, 0px))');
+        expect(stile()).toContain('max-width: calc(100vw - var(--sidebar-width) - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))');
+    });
+
+    it('T1.2: sotto i 1024 px, o senza barra, resta a --space-5 dal bordo della finestra; segue la finestra e la pagina', () => {
+        largo = false;
+        mostra({ children: 'Fatto' });
+        expect(stile()).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
+
+        largo = true;
+        act(() => { dispatchEvent(new Event('resize')); });
+        expect(stile()).toContain('left: calc(var(--sidebar-width) + var(--space-5)');
+
+        act(() => { shell.remove(); });
+        act(() => vi.advanceTimersByTime(0));
+        return Promise.resolve().then(() => {
+            act(() => { dispatchEvent(new Event('resize')); });
+            expect(stile()).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
+        });
+    });
+
+    it('T1.3: con la barra il fondo resta --space-5 + --space-7 più i bordi sicuri, e il contenitore prende i clic', () => {
+        mostra({ children: 'Fatto' });
+        expect(stile()).toContain('bottom: calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))');
+        expect(stile()).not.toContain('pointer-events');
+    });
+});

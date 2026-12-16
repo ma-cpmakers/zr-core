@@ -7,6 +7,6 @@
   /* quattro stati (idle, checking, passed, failed) e un'alternativa in testo; la verifica la fa il modulo, sul suo server: onCheck() e onAnswer(testo) rendono una promessa con true o false.
      Il componente non conosce la risposta giusta e non scrive cookie */
   var BOTCHECK_LABELS = { group: 'Verifica anti-bot', check: 'Non sono un robot', checking: 'Verifica in corso…', passed: 'Verifica completata', failed: 'Verifica non riuscita: riprova',
-    note: 'Verifica anti-bot · nessun cookie di tracciamento', alternative: 'Preferisco rispondere a una domanda', verify: 'Verifica', wrong: 'La risposta non è giusta. Riprova.' };
+    note: 'Verifica anti-bot · nessun cookie di tracciamento', alternative: 'Preferisco rispondere a una domanda', verify: 'Verifica', wrong: 'La risposta non è giusta. Riprova.', registered: 'Risposta registrata' };
 
 export { BOTCHECK_LABELS };

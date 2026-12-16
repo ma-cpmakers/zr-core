@@ -1489,6 +1489,8 @@ async function toastAlSuoPosto(page, apri, larghezza) {
         const y = r.top + r.height / 2;
         return {
             sinistra: Math.round(r.left),
+            // dalla v5.123.0 (#5225, richiesta 502): da 1024 px, con la barra laterale, i 24 px si contano dal bordo destro della barra
+            barra: innerWidth >= 1024 ? Math.round(document.querySelector('.zr-shell > .zr-side')?.getBoundingClientRect().right ?? 0) : 0,
             fondo: Math.round(innerHeight - r.bottom),
             destra: Math.round(innerWidth - r.right),
             testoDentro: [...toast.querySelectorAll('*')].every((e) => { const q = e.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1; }),
@@ -1507,7 +1509,7 @@ async function toastAlSuoPosto(page, apri, larghezza) {
         return;
     }
     await page.screenshot({ path: join(cartella, `toast-${larghezza}.png`) });
-    scrivi(Math.abs(m.sinistra - 24) <= 1 && Math.abs(m.fondo - 72) <= 1 && m.destra >= 8 && m.testoDentro && m.dentro ? '✅' : '❌', posto, `a ${larghezza} px il Toast in basso a sinistra, a 24 px dal bordo e a 72 dal fondo, 8 liberi a destra (#5211)`, `da sinistra ${m.sinistra} px, dal fondo ${m.fondo} px, a destra ${m.destra} px liberi, testo dentro: ${m.testoDentro}, dentro la finestra: ${m.dentro}`);
+    scrivi(Math.abs(m.sinistra - m.barra - 24) <= 1 && Math.abs(m.fondo - 72) <= 1 && m.destra >= 8 && m.testoDentro && m.dentro ? '✅' : '❌', posto, `a ${larghezza} px il Toast in basso a sinistra, a 24 px dal bordo (della barra laterale, se c'è, #5225) e a 72 dal fondo, 8 liberi a destra (#5211)`, `barra ${m.barra}, da sinistra ${m.sinistra} px, dal fondo ${m.fondo} px, a destra ${m.destra} px liberi, testo dentro: ${m.testoDentro}, dentro la finestra: ${m.dentro}`);
     if (larghezza <= 720) {
         await page.focus('.zr-shell .zr-top-menu');
         await page.keyboard.press('Enter');

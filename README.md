@@ -958,6 +958,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.120.0` | dal design system `ds-1797437183-2298` (lotto 0612, voce #5216; richiesta 500): il `BotCheck` senza `onCheck`, solo la domanda, senza il pulsante «Non sono un robot». Il Toast della cornice in basso a sinistra, sopra la StatusBar, come nel mockup unico (voce #5211, Decisione 41414). L'avviso a chi perde una nomina di Project dice quale, dove, chi la ha adesso e chi l'ha cambiata — «Non sei più {funzione} di «{progetto}»: ora è {nuovo}. L’ha cambiato {chi}.» — in italiano, inglese e spagnolo, coi nomi delle 15 funzioni delle nomine di /v1 nelle lingue delle notifiche (`notificationRole.<funzione>`); `GET /cornice/notifiche` passa `funzione` (voce #5212, zr-project #5210). Il pezzo della campanella a 3.438 B con gzip (la misura + 20); l'ingresso invariato. Chi usa `BotCheck` con `onCheck` lo toglie; per gli altri niente cambia. |
 | `v5.121.0` | la cornice del cliente prende `settings={{ label, href }}` come la `Cornice` (voce #5224, zr-home #5213): in fondo alla barra «Impostazioni Home», o il testo e l'indirizzo che il modulo dà, al posto di «Impostazioni» di app.zeiras.com; sempre una voce sola, che arriva a `onNavigate` come `settings`. L'ingresso invariato. Home passa `settings` alla `CorniceDelCliente` dello spazio del cliente; per gli altri niente cambia. |
 | `v5.122.0` | la variabile CSS `--zr-barre-in-basso` (voce #5227, zr-project, Decisione 41656): la pagina dichiara sul `:root` l'altezza delle sue barre fisse in basso, e il Toast della cornice (`ToastDellaCornice` e `mostraToast`) si mette `--space-5` sopra; senza la variabile vale `--space-7` e niente cambia. L'ingresso invariato. Un modulo con una barra fissa in basso (la barra della voce scelta della WBS di Project) la dichiara; per gli altri niente cambia. |
+| `v5.123.0` | dal design system `ds-1797463395-e644` (lotto 0613, voci #5226 e #5225; richieste 503, 501 e 502): il `BotCheck` con `onAnswer` che rende `'registered'` dice «Risposta registrata» (en «Answer recorded», es «Respuesta registrada»), per il modulo che verifica la risposta all'invio; senza `onCheck`, a risposta giusta il fuoco va sulla riga dell'esito e la regione viva tace, e l'esito si legge una volta sola. Il Toast della cornice, con la barra laterale, parte dal bordo sinistro del contenuto più `--space-5` e non copre il selettore del workspace. Niente da fare per chi installa: un `^5` la prende. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3461,7 +3462,9 @@ Dalla `v3.17.0` il pacchetto dà `ToastDellaCornice`: il `Toast` del design syst
 Sta in basso a sinistra su tutte le larghezze (dalla `v5.120.0`, #5211, come il mockup unico; prima in basso al centro), a
 `--space-5` (24 px) da sinistra e, senza `--zr-barre-in-basso` (sotto), a `--space-5` più `--space-7` (72 px) dal fondo, sopra
 la StatusBar dei moduli, più i bordi
-sicuri del telefono, a `--z-toast`:
+sicuri del telefono, a `--z-toast`. Con la barra laterale (da 1024 px, dalla `v5.123.0`, #5225, richiesta 502) i 24 px si
+contano dal bordo sinistro del contenuto, `--sidebar-width` più `--space-5`, e il Toast non copre la barra né il selettore del
+workspace; sotto i 1024 px, e nelle pagine senza barra, dal bordo della finestra:
 sopra un `Dialog`, un pannello e il cassetto della barra. Si rende nel `body`, non dove lo mette la pagina, quindi un pannello
 che scorre (un antenato con `transform`) non lo sposta e un contenitore con `overflow` non lo taglia. Si prende dai due ingressi:
 
