@@ -72,6 +72,18 @@
     --color-card-lavender: var(--card-lavender);
     --color-card-lilac: var(--card-lilac);
     --color-card-stone: var(--card-stone);
+    --color-card-rose-filo: var(--card-rose-filo);
+    --color-card-peach-filo: var(--card-peach-filo);
+    --color-card-sand-filo: var(--card-sand-filo);
+    --color-card-lemon-filo: var(--card-lemon-filo);
+    --color-card-lime-filo: var(--card-lime-filo);
+    --color-card-mint-filo: var(--card-mint-filo);
+    --color-card-sage-filo: var(--card-sage-filo);
+    --color-card-aqua-filo: var(--card-aqua-filo);
+    --color-card-azure-filo: var(--card-azure-filo);
+    --color-card-lavender-filo: var(--card-lavender-filo);
+    --color-card-lilac-filo: var(--card-lilac-filo);
+    --color-card-stone-filo: var(--card-stone-filo);
     --color-type-story: var(--type-story);
     --color-type-bug: var(--type-bug);
     --color-type-task: var(--type-task);

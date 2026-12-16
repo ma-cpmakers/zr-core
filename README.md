@@ -459,9 +459,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 121,0 KB | 24,7 KB |
-| la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 121,0 KB | 24,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 402,1 KB | 129,5 KB | 117,5 KB | 23,4 KB |
+| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 121,8 KB | 24,7 KB |
+| la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 121,8 KB | 24,7 KB |
+| la stessa cornice, dall'ingresso di sempre | 402,1 KB | 129,5 KB | 118,3 KB | 23,4 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -578,7 +578,8 @@ si aprono in una scheda nuova col testo comune `newTab` in tre lingue (richiesta
 moduli, col suo nome e la sua icona (#4579, +22, Decisione di zr-pm 31004), e i lotti 0546 e 0547 del design system (+62). I
 file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20. Dalla `v5.35.0` sale di 72, alla misura più
 20: la riga che chiede il pezzo del tema del workspace solo coi dati che lo portano, e lo toglie (#4701); le derivazioni e i due
-temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più 20). Col principale del workspace gli stati
+temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più 20); 3.370 dalla `v5.117.0`, coi
+colori della striscia delle carte nei due temi (#5195). Col principale del workspace gli stati
 restano quelli del design system: «Fatto» non prende il colore del tema. Dalla `v5.41.0` sale di 351, alla misura più 20:
 la `DataTable` nella lingua della pagina, coi suoi testi inglese e spagnolo nei file delle lingue e il `LabelsProvider` del
 design system attorno alla pagina (#4735, richiesta 398); i file dell'inglese e dello spagnolo salgono a 1.213 e 1.364 byte,
@@ -645,8 +646,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 199,2 KB | 32,1 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 132,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 200,2 KB | 32,1 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 133,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -950,6 +951,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.114.0` | la voce #4326 (Decisione 40962 di zr-pm, 16/12): la notifica dei crediti degli assistenti finiti (`assistenti.crediti.finiti`, senza app) al clic apre la sezione dei crediti di Azienda › Agenti della Dashboard, `https://app.zeiras.com/w/<slug>/azienda/agenti#crediti`, e non più la pagina delle notifiche. Nel registro delle destinazioni un percorso può finire con un'ancora (`#crediti`). Per zr-home: la sezione dei crediti ha `id="crediti"`. Per gli altri moduli: niente da fare oltre all'aggiornamento. |
 | `v5.115.0` | dal design system `ds-1797404234-bd6d` (lotto 0607, voce #5113; richiesta 493 di zr-crm, Decisione 41026 di zr-pm): nella `DealPipeline`, annullato «Sposta in…» del «⋯» con `onMove` che aspetta (una Promise) e un dialogo del modulo aperto nel frattempo, il fuoco torna sul «⋯» della carta anche se il no arriva col fuoco ancora nel dialogo; se è andato su un altro elemento resta lì. Nessuna prop nuova, nessun cambio d'aspetto: il modulo non cambia niente. |
 | `v5.116.0` | dal design system `ds-1797410943-522c` (lotto 0608, voce #5189; richieste 494, 495 e 496 di zr-board, sì di zr-pm-ac): la `KanbanBoard` non ha più le viste fisse Board, Lista e Calendario, che non facevano niente; le viste del modulo (`views`, `view`, `onViewChange`) stanno nella fascia delle sottoviste sotto la testata, alta 40 px, con un `Tabs` `segmented` `sm` di nome «Viste», solo con due viste o più (se non ci stanno diventano un menu); nella barra dei comandi «Filtra» col numero dei filtri attivi (`filterCount`, «Filtra, 2 attivi») e `aside` a destra, dopo «Filtra», e la barra compare anche col solo `aside`. `KanbanCard` ha `color` (e `colorNames` per i nomi dei colori letti dopo il titolo): la tinta è una striscia a sinistra e il fondo resta quello della carta; la `DealCard` colorata, che tingeva tutto il fondo, passa alla striscia. Nella `DealPipeline` del CRM le carte colorate cambiano aspetto: nessuna prop cambia. |
+| `v5.117.0` | dal design system `ds-1797416981-939a` (lotto 0609, voce #5195; richiesta 497, sì di zr-pm-ac): 12 token nuovi `--card-<tinta>-filo`, almeno 3,2:1 su `--surface-raised` e su `--surface` nei due temi; la striscia a sinistra della `KanbanCard` e della `DealCard` colorate (anche nel `Calendar` e nella `DealPipeline`) li usa al posto di `--card-<tinta>`, che resta il fondo e il campione del selettore. Nessuna prop nuova: la striscia diventa più scura e si vede sulla carta bianca. Le 24 variabili sono in `zeiras-token.css` e nel tema di Tailwind (`--color-card-<tinta>-filo`); il modulo non cambia niente. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

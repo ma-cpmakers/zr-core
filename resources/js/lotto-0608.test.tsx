@@ -139,7 +139,7 @@ describe('lotto 0608: il colore della scheda a striscia (richiesta 496)', () => 
     for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
         it(`T4.1 in ${file.slice(7)} la tinta è una striscia larga 1,5 volte il filo e nessuna carta prende la tinta come fondo`, () => {
             const t = css(file);
-            expect(regola(t, '.zr-card.is-card-rose')).toContain('--zr-card-tint: var(--card-rose);');
+            expect(regola(t, '.zr-card.is-card-rose')).toContain('--zr-card-tint: var(--card-rose-filo);');
             expect(regola(t, ':root .zr-card.has-color')).toContain('box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint');
             // nessuna regola delle carte colorate dà al fondo la tinta, in nessuna forma (background, background-color, var del colore)
             const colorate = [...t.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /\.zr-(card|deal)[^,{]*(is-card-|has-color)/.test(sel));
