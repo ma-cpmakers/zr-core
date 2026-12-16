@@ -2388,6 +2388,9 @@ describe('chi perde una nomina di Project legge quale, dove, chi la ha adesso e 
         for (const funzione of ['<b>pm_responsabile</b>', 'pm responsabile', 'p'.repeat(200), ['pm_responsabile'], { toString: () => 'pm_responsabile' }]) {
             expect(riga({ ...senza, funzione }, 'it')).toStrictEqual(prima);
             expect(rigaDellaNotifica({ ...senza, dati: { funzione } } as never, 'it')).toStrictEqual(prima);
+            // Una funzione fuori forma in cima non copre quella buona dei dati (R6 della revisione della PR 336).
+            expect(rigaDellaNotifica({ ...senza, funzione, dati: { funzione: 'pm_responsabile' } } as never, 'it')).toStrictEqual(attesa);
         }
+        expect(rigaDellaNotifica({ ...senza, funzione: '', dati: { funzione: 'pm_responsabile' } } as never, 'it')).toStrictEqual(attesa);
     });
 });

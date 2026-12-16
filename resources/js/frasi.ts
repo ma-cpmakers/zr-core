@@ -116,5 +116,5 @@ export function rigaDellaNotifica(notifica: { tipo?: unknown; autore_nome?: unkn
     // Dalla voce 5212 anche la funzione di una nomina di Project: `funzione` nella cornice, `dati.funzione` nel backoffice.
     const dati = notifica.dati as { esito?: unknown; funzione?: unknown } | null | undefined;
 
-    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? dati?.esito), funzione: inForma((notifica as { funzione?: unknown }).funzione ?? dati?.funzione), ...nomiFuoriDallaFirma(notifica) }, della);
+    return rigaConLeFrasi(queste, { ...notifica, esito: inForma(notifica.esito ?? dati?.esito), funzione: inForma((notifica as { funzione?: unknown }).funzione) ?? inForma(dati?.funzione), ...nomiFuoriDallaFirma(notifica) }, della);
 }

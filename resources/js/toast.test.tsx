@@ -7,8 +7,9 @@ import * as dallIngressoDelleApp from './app';
 import { ToastDellaCornice, type ToastDellaCorniceProps } from './toast';
 import { Dialog, Toast } from './zeiras/componenti';
 
-// Sprint 94 (voce #2910, Decisioni 19935 e 19940 di zr-pm-07): il `Toast` del design system già messo al suo posto, in basso
-// al centro su tutte le larghezze, sopra dialoghi, pannelli e cassetto. Il modulo non lo riposiziona col suo CSS.
+// Sprint 94 (voce #2910, Decisioni 19935 e 19940 di zr-pm-07): il `Toast` del design system già messo al suo posto, sopra
+// dialoghi, pannelli e cassetto. Il modulo non lo riposiziona col suo CSS. Dalla voce 5211 (Decisione 41414) in basso a
+// sinistra, a 24 px dal bordo e a 72 dal fondo, sopra la StatusBar, su tutte le larghezze (era in basso al centro).
 // Sprint 95 (voce #2951, Decisione 19956): con un `Dialog` aperto si rende dentro il dialogo, e il testo entra nella regione
 // `role="status"` 100 ms dopo la regione.
 
