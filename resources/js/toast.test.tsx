@@ -39,18 +39,23 @@ const mostra = (props: ToastDellaCorniceProps): HTMLElement => {
     return document.querySelector<HTMLElement>('.zr-toast')!;
 };
 
-describe('il Toast della cornice si mette da sé in basso al centro (sprint 94 · T1.1)', () => {
-    it('lo stile del contenitore, coi soli token: fisso, al centro, a --space-5 dal fondo più il bordo sicuro, a --z-toast', () => {
+describe('il Toast della cornice si mette da sé in basso a sinistra, sopra la StatusBar (sprint 94 · T1.1; voce #5211 · T1.1-T1.4)', () => {
+    it('lo stile del contenitore, coi soli token: fisso, a --space-5 da sinistra e a --space-5 + --space-7 dal fondo, più i bordi sicuri, a --z-toast', () => {
         const stile = mostra({ children: 'Fatto' }).parentElement!.getAttribute('style') ?? '';
 
         expect(stile).toContain('position: fixed');
-        expect(stile).toContain('left: 50%');
-        expect(stile).toContain('transform: translateX(-50%)');
-        expect(stile).toContain('bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px))');
+        // #5211 · T1.1: come il mockup unico (`.ag-toast`) e il README del Toast, non più centrato.
+        expect(stile).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
+        expect(stile).not.toContain('50%');
+        expect(stile).not.toContain('transform');
+        // #5211 · T1.1 e T1.2: il fondo a 72 px, sopra la StatusBar (36 px a 32 px dal fondo).
+        expect(stile).toContain('bottom: calc(var(--space-5) + var(--space-7) + env(safe-area-inset-bottom, 0px))');
         expect(stile).toContain('z-index: var(--z-toast)');
-        expect(stile).toContain('max-width: calc(100vw - 2 * var(--space-4))');
-        // Da `left: 50%` la larghezza disponibile è metà finestra: senza `max-content` un testo lungo va a capo a 280 px.
+        // #5211 · T1.3: 24 px a sinistra e 8 a destra, come il mockup.
+        expect(stile).toContain('max-width: calc(100vw - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))');
         expect(stile).toContain('width: max-content');
+        // #5211 · T1.4: la pausa al passaggio del puntatore resta: il Toast prende i clic, a differenza del mockup.
+        expect(stile).not.toContain('pointer-events');
     });
 
     it('nessun valore scritto a mano al posto di un token', () => {
@@ -154,6 +159,9 @@ describe('con un Dialog aperto il Toast sta dentro il dialogo, dove arrivano il 
 
         expect(doveSta()).toBe(document.querySelector('.zr-scrim > .zr-dialog'));
         expect(document.querySelector('.zr-toast')!.parentElement!.getAttribute('style')).toContain('z-index: var(--z-toast)');
+        // #5211 · T1.5: nel dialogo nello stesso posto, in basso a sinistra, non centrato.
+        expect(document.querySelector('.zr-toast')!.parentElement!.getAttribute('style')).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
+        expect(document.querySelector('.zr-toast')!.parentElement!.getAttribute('style')).not.toContain('50%');
     });
 
     it('un\'anteprima (`inline`) non lo prende: resta nel body', async () => {

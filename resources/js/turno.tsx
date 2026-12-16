@@ -7,7 +7,7 @@ import inglese from '../lingue/toast/en.json';
 // Il Toast di turno (dalla `v5.0.0`, voce #3537, Decisione 23090 di zr-pm-07): il modulo lo chiede con `mostraToast`, e ciò che
 // ogni modulo scriveva a modo suo lo fa la cornice. La durata del README del Toast nel design system — 5 secondi, 10 se c'è
 // un'azione —, la pausa finché il puntatore è sopra o il fuoco è dentro, «Annulla» nella lingua della pagina, un Toast alla
-// volta. Si vede col `ToastDellaCornice`, che resta com'è: in basso al centro, dentro un `Dialog` aperto.
+// volta. Si vede col `ToastDellaCornice`, che resta com'è: in basso a sinistra, sopra la StatusBar, dentro un `Dialog` aperto.
 
 /** Quanto resta un Toast, dal README del Toast nel design system: 5 secondi, 10 se c'è un'azione. */
 const DURATA = 5000;

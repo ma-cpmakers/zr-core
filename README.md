@@ -3452,7 +3452,9 @@ ascolta il pezzo dei rimedi, che c'è prima di ogni tasto, e K390.5 è ✅ su tu
 ### Il Toast della cornice
 
 Dalla `v3.17.0` il pacchetto dà `ToastDellaCornice`: il `Toast` del design system, con le sue props, già messo al suo posto.
-Sta in basso al centro su tutte le larghezze, a `--space-5` (24 px) dal fondo più il bordo sicuro del telefono, a `--z-toast`:
+Sta in basso a sinistra su tutte le larghezze (dalla `v5.120.0`, #5211, come il mockup unico; prima in basso al centro), a
+`--space-5` (24 px) da sinistra e a `--space-5` più `--space-7` (72 px) dal fondo, sopra la StatusBar dei moduli, più i bordi
+sicuri del telefono, a `--z-toast`:
 sopra un `Dialog`, un pannello e il cassetto della barra. Si rende nel `body`, non dove lo mette la pagina, quindi un pannello
 che scorre (un antenato con `transform`) non lo sposta e un contenitore con `overflow` non lo taglia. Si prende dai due ingressi:
 
@@ -3472,7 +3474,7 @@ import { ToastDellaCornice } from '../../vendor/zeiras/zr-core/resources/js/app'
 - **La durata è del modulo**, come dice il README del Toast: 5 secondi, 10 se c'è un'azione; poi lo si smonta. Un Toast alla
   volta: zr-core non tiene una coda. Dalla `v5.0.0` durata, pausa e «uno alla volta» li fa la cornice con `mostraToast` (sotto,
   «Il Toast di turno»): un modulo che passa lì toglie il suo involucro.
-- **Con un `Dialog` aperto** (dalla `v3.17.1`) il Toast si rende dentro il dialogo, e resta in basso al centro sopra il velo:
+- **Con un `Dialog` aperto** (dalla `v3.17.1`) il Toast si rende dentro il dialogo, e resta in basso a sinistra sopra il velo:
   il dialogo è `aria-modal` e trattiene il Tab, e da lì il Tab arriva ad «Annulla» e il lettore di schermo legge il Toast.
   Quando il dialogo si chiude torna nel `body`, e un dialogo che si apre dopo lo prende. Un'anteprima (`inline`) non lo prende.
   È lo stesso «Annulla» che si sposta, col fuoco se lo aveva, e resta in coda al dialogo anche se dopo arriva un piede coi
@@ -3515,7 +3517,7 @@ mostraToast({ children: 'Non salvato', tone: 'danger' });
 - **Il Toast resta dopo una visita di Inertia**, fino al suo tempo: un «Annulla» dopo un reindirizzamento (archiviata la board,
   si torna all'elenco) funziona. L'azione quindi non deve scrivere nello stato della pagina che c'era: chiede al server
   (`router.post`) e lascia a lui la pagina che segue. Un Toast che con la pagina non vale più si toglie con `chiudiToast()`.
-- **L'aspetto** è il Toast del design system com'è, al posto di `ToastDellaCornice` (in basso al centro, dentro un `Dialog`
+- **L'aspetto** è il Toast del design system com'è, al posto di `ToastDellaCornice` (in basso a sinistra, dentro un `Dialog`
   aperto), senza CSS in più. Un modulo che tiene il suo involucro e passa a `mostraToast` una pagina alla volta può averli tutti
   e due a schermo per un po': dalla `v5.0.0` due Toast della cornice insieme non si rincorrono più in coda al `body`.
 - La pagina di prova è `staff.html?turno=1`, e `scripts/uat-cornice.mjs --staff` lo misura (righe TT.1-TT.4): la durata,
