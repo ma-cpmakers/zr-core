@@ -40,7 +40,7 @@ describe('lotto 0574: DealPipeline sums="head" (richiesta 436)', () => {
         const meta = colonna('new').querySelector('.zr-col-meta')!;
         expect(meta).not.toBeNull();
         expect(meta.querySelector('.zr-col-meta-n')!.textContent).toBe('2 · 30%');
-        expect(meta.querySelector('strong')!.textContent).toMatch(/3\D?000\s€/);
+        expect(meta.querySelector('.zr-col-meta-tot')!.textContent).toMatch(/3\D?000\s€/); // dalla v5.113.0 (lotto 0606, richiesta 492) «Totale 3000 €» in una riga sua, non più uno strong
         expect(testa.querySelector('.zr-count')).toBeNull();
         expect(colonna('won').querySelector('.zr-col-meta-n')!.textContent).toBe('1');
     });

@@ -5065,21 +5065,22 @@
       h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
         var k = kindOf(s), sum = sumOf(s), wsum = weightOf(s);
         var top = p.sums === 'head', cnt = s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length;
-        /* sums="head": sotto il titolo «n · %» e il totale della fase, in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
+        /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
         var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
         var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
         var meta = top ? [h('span', { key: 'v', className: 'zr-col-meta-n', 'aria-hidden': true }, [ns + (plus ? '+' : ''), pct].filter(Boolean).join(' · ')),
-          sum != null ? h('strong', { key: 't', 'aria-hidden': true }, money(sum)) : null,
+          sum != null ? h('span', { key: 't', className: cx('zr-col-meta-tot', k !== 'open' && 'is-end'), 'aria-hidden': true }, HT.total + ' ' + money(sum)) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
           h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum != null ? HT.total + ' ' + money(sum) : null].filter(Boolean).join(', '))] : undefined;
+        /* stageWeighted={false}: niente ponderato in fondo alle fasi aperte, il ponderato sta solo nelle metriche in alto; predefinita true, come prima (richiesta 492) */
+        var foot = [!top && sum != null ? h('div', { key: 't', className: 'zr-col-sum' }, h('span', null, L.total), h('strong', null, money(sum))) : null,
+          k === 'open' && wsum != null && p.stageWeighted !== false ? h('div', { key: 'w', className: cx('zr-col-sum', !top && sum != null && 'is-sub') }, h('span', null, L.stageWeighted), h('strong', null, money(wsum, true))) : null,
+          k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { p.onSeeAll(s.id); } }, L.seeAll) : null];
         var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
         return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
           onDragOver: function (e) { e.preventDefault(); if (over !== s.id) setOver(s.id); },
           onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
           onDrop: function (e) { e.preventDefault(); if (drag) move(drag, s.id); setDrag(null); setOver(null); },
-          composer: h('div', { className: 'zr-col-sums' },
-            !top && sum != null ? h('div', { className: 'zr-col-sum' }, h('span', null, L.total), h('strong', null, money(sum))) : null,
-            k === 'open' && wsum != null ? h('div', { className: cx('zr-col-sum', !top && sum != null && 'is-sub') }, h('span', null, L.stageWeighted), h('strong', null, money(wsum, true))) : null,
-            k !== 'open' && p.onSeeAll ? h(Button, { variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { p.onSeeAll(s.id); } }, L.seeAll) : null) },
+          composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
           s.deals.map(function (d) {
             var acts = (p.onOpen ? [{ label: L.openDeal, onClick: function () { p.onOpen(d); } }, { sep: true }] : []).concat(stages.filter(function (x) { return x.id !== s.id; }).map(function (x) { return { label: textOf(L.moveTo, '{stage}', x.title), onClick: function () { move(d.id, x.id, true); } }; }));
             var extra = p.dealActions ? p.dealActions(d) || [] : [];

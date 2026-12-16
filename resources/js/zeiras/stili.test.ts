@@ -885,7 +885,9 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // Il lotto 0599 (voce #5099) ne aggiunge 105 (33.591 → 33.696): l'icona fra i figli dell'etichetta del Button sulla stessa riga
         // del testo (richiesta 485), col suo commento. Il lotto 0600 (voce #5097) altri 137 (33.696 → 33.833): le schede della DataTable
         // senza la cornice del riquadro sotto i 720 px (richiesta 486), col suo commento. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_050);
+        // Il lotto 0606 (voce #5172) ne aggiunge 79 (33.853 → 33.932): «Totale» della fase su una riga sua, in inchiostro su vinta e persa
+        // (richiesta 492), due regole che la divisione trattiene in zeiras.css. La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_951);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

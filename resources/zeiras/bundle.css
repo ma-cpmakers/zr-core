@@ -206,6 +206,8 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* sotto il titolo della colonna: «n · %» e il totale della fase (richiesta 436) */
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
+.zr-col-meta-tot { flex-basis: 100%; } /* «Totale 28.000 €» su una riga sua, sotto «n · %», grigio come lei (richiesta 492) */
+.zr-col-meta-tot.is-end { color: var(--ink); } /* su vinta e persa il totale in inchiostro (richiesta 492) */
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px fra le carte e i bordi che tagliano, ripresi dal margine: l'anello del fuoco (2 px più 2 di scostamento) si vede intero sui quattro lati, carte e colonna larghe come prima (richiesta 370) */
