@@ -909,7 +909,11 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
         // regole d'ingresso delle richieste 512 e 515 (`has-status` e `data-line-end`) restano qui. Sempre sotto i 34.100. La misura + 20.
         // Il lotto 0618 (voce #5200, v5.129.0) ne aggiunge 49 (33.673 → 33.722): l'andamento della StatCard torna qui, perché in
         // StatCard.css vincerebbe sui figli del nome nella testata dell'AssistantPanel (richiesta 520), in AssistantPanel.css. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_161);
+        // Il lotto 0619 (voce #5254, v5.130.0) ne aggiunge 255 (33.722 → 33.977): le quattro regole del filo delle carte senza colore
+        // (richiesta 516) vanno in KanbanBoard.css, ma quella del fantasma del tocco resta qui (`zr-card-ghost` non è fra le classi
+        // proprie della lavagna, e la mette il codice con `classList.add`: può stare con tutte), e trattiene qui anche lo stato d'errore del RadioGroup e la variante dei moduli della StepList, che nei
+        // loro CSS vincerebbero su di lei. Sempre sotto i 34.100. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_906);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
