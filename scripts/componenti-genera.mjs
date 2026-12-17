@@ -244,6 +244,10 @@ export const PER_CLASSI = {
     StatCard: ['zr-stat', 'zr-stat-top', 'zr-stat-label', 'zr-stat-icon', 'zr-stat-row', 'zr-stat-value', 'zr-stat-sub', 'zr-stat-foot', 'zr-delta'],
     StepList: ['zr-steps', 'zr-step', 'zr-step-n'],
     RadioGroup: ['zr-radio-group', 'zr-radio-list', 'zr-radio-card', 'zr-radio', 'zr-radio-dot', 'zr-radio-card-title', 'zr-radio-text', 'zr-radio-hint'],
+    // Dalla voce #5230 (contropartita del lotto 0614, Decisione di zr-pm-ac del 17/12): il ToggleGroup, che col tone e la variante
+    // soft del lotto 0614 pesava 470 B sul CSS del primo carico. Chi scrive a mano le classi .zr-toggle senza il componente importa
+    // resources/css/zeiras/ToggleGroup.css.
+    ToggleGroup: ['zr-toggle-field', 'zr-toggle-group', 'zr-toggle', 'zr-toggle-icon', 'zr-toggle-count'],
 };
 
 const senzaCommenti = (testo) => testo.replace(/\/\*[\s\S]*?\*\//g, '');

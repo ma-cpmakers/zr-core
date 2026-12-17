@@ -355,6 +355,12 @@ classi. Nel bundle non hanno un commento loro, e li segnano le loro classi propr
 Una regola che nel CSS a parte vincerebbe su una che nel bundle la segue (stessa specificità, una proprietà in comune, lo stesso
 elemento possibile) resta in `zeiras.css`: l'aspetto non cambia. `zeiras.css` scende da 35.903 a 32.867 byte con gzip -9.
 
+Dalla `v5.125.0` (#5230, contropartita del lotto 0614, Decisione di zr-pm-ac del 17/12) esce allo stesso modo anche il
+`ToggleGroup`, in `ToggleGroup.css`, che il suo modulo importa: chi usa il componente non cambia niente. Chi scrive a mano le
+classi `.zr-toggle` senza il componente importa `vendor/zeiras/zr-core/resources/css/zeiras/ToggleGroup.css` dopo
+`zeiras.css`. Sei regole restano in `zeiras.css` perché l'ordine le trattiene: `zeiras.css` scende da 34.567 a
+34.369 byte con gzip -9.
+
 **Il tema di Tailwind 4** (dalla `v5.0.0`, #3536): `resources/css/zeiras-tailwind.css` dà a Tailwind 4 i nomi dei token — ogni
 colore (`bg-surface-raised`, `text-ink-muted`, `border-line-strong`), le due famiglie (`font-display`, `font-sans`), i raggi
 (`rounded-md`, `rounded-pill`), le ombre (`shadow-card`) e gli stili di testo (`text-heading-1`) —, e ogni classe legge la
@@ -648,7 +654,7 @@ la pesa a ogni giro):
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | la cornice e i due campi a richiesta, con `bundle.css` | 203,4 KB | 32,7 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 134,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 132,9 KB | 22,6 KB | 10,8 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -960,6 +966,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.122.0` | la variabile CSS `--zr-barre-in-basso` (voce #5227, zr-project, Decisione 41656): la pagina dichiara sul `:root` l'altezza delle sue barre fisse in basso, e il Toast della cornice (`ToastDellaCornice` e `mostraToast`) si mette `--space-5` sopra; senza la variabile vale `--space-7` e niente cambia. L'ingresso invariato. Un modulo con una barra fissa in basso (la barra della voce scelta della WBS di Project) la dichiara; per gli altri niente cambia. |
 | `v5.123.0` | dal design system `ds-1797463395-e644` (lotto 0613, voci #5226 e #5225; richieste 503, 501 e 502): il `BotCheck` con `onAnswer` che rende `'registered'` dice «Risposta registrata» (en «Answer recorded», es «Respuesta registrada»), per il modulo che verifica la risposta all'invio; senza `onCheck`, a risposta giusta il fuoco va sulla riga dell'esito e la regione viva tace, e l'esito si legge una volta sola. Il Toast della cornice, con la barra laterale, parte dal bordo sinistro del contenuto più `--space-5` e non copre il selettore del workspace. Niente da fare per chi installa: un `^5` la prende. |
 | `v5.124.0` | dal design system `ds-1797471143-368c` (lotto 0614, voce #5199; richieste 504-508), la famiglia dei controlli come nel mockup unico: ogni `Button` pesa 500 e il secondario al passaggio prende il bordo `ink-muted` sul fondo `surface-raised` (in una `DataTable` `pine-soft` col bordo `pine`); il chip `Label` pesa 500; l'etichetta di un campo usa il token `label` col colore `ink-muted`; il `ToggleGroup` ha `tone` per opzione (`danger` e `warning` colorano solo l'icona) e `soft`, la scelta premuta col fondo chiaro per i gruppi che filtrano un elenco; il `Menu` ha `help`, una riga d'aiuto in fondo, sopra un filo, che non è una voce e che il menu nomina in `aria-describedby`. Il JS d'ingresso sale a 23.026 B (tetto 23.046), `zeiras.css` a 34.567 B con gzip -9 (sì di zr-pm, la contropartita è il CSS del `ToggleGroup` a parte). Minore: chi installa non cambia niente |
+| `v5.125.0` | gli stili del `ToggleGroup` escono da `zeiras.css` in `resources/css/zeiras/ToggleGroup.css`, che il suo modulo importa (voce #5230, contropartita del lotto 0614): `zeiras.css` da 34.567 a 34.369 byte con gzip -9. Chi usa il componente non cambia niente; chi scrive a mano le classi `.zr-toggle` senza il componente importa `ToggleGroup.css` |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

@@ -25,7 +25,8 @@ afterEach(() => {
 });
 
 const fogli = {
-    zeiras: readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8'),
+    // Dalla voce #5230 gli stili del ToggleGroup stanno in ToggleGroup.css, che il suo modulo importa dopo zeiras.css.
+    zeiras: readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8') + readFileSync(resolve(__dirname, '../css/zeiras/ToggleGroup.css'), 'utf8'),
     bundle: readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8'),
 };
 const regola = (css: string, selettore: string) => {
