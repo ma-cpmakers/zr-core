@@ -265,7 +265,8 @@ describe('la Cornice', () => {
         expect(voci.map((voce) => voce.querySelector('.zr-nav-soon')?.lastChild?.textContent ?? null)).toStrictEqual(presto.map((si) => (si ? 'Presto' : null)));
         expect(voci.map((voce) => voce.getAttribute('aria-disabled'))).toStrictEqual(presto.map((si) => (si ? 'true' : null)));
         expect(voci[0].getAttribute('aria-current')).toBe('page');
-        const icone: IconName[] = ['grid', 'board', 'users', 'calendar', 'euro', 'gantt', 'chart', 'bolt', 'sparkle'];
+        // Voce 5231 (zr-home, 17/12): la Dashboard ha la casa del set Zeiras, non la griglia.
+        const icone: IconName[] = ['home', 'board', 'users', 'calendar', 'euro', 'gantt', 'chart', 'bolt', 'sparkle'];
         expect(voci.map((voce) => voce.querySelector('path')?.getAttribute('d'))).toStrictEqual(fra(icone).map(tracciatoDi));
         expect(uno('.zr-product-switch')).toBeNull();
         expect(uno('main')?.textContent).toBe('La pagina');
@@ -353,6 +354,15 @@ describe('la Cornice', () => {
         expect(tutti('.zr-product-menu a.zr-nav-item').map((voce) => voce.querySelector('.zr-nav-label')?.textContent))
             .toStrictEqual(['Dashboard', 'Board', 'CRM', 'Finanze', 'Project', 'Report', 'Automazioni', 'Contenuti']);
         expect(uno('.zr-product-menu a[aria-current="true"]')?.querySelector('.zr-nav-label')?.textContent).toBe('CRM');
+    });
+
+    // Voce 5231 (zr-home, 17/12): nel modulo Home il pulsante della barra ha la casa, non la griglia (R1 della revisione).
+    it('con product="home" il pulsante del modulo nella barra ha la casa (voce 5231)', async () => {
+        await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} product="home" />);
+
+        const pulsante = uno('.zr-product-switch');
+        expect(pulsante?.querySelector('.zr-product-name')?.textContent).toBe('Home');
+        expect(pulsante?.querySelector('.zr-product-icon path')?.getAttribute('d')).toBe(tracciatoDi('home'));
     });
 
     it('con product="bookings" il menu si chiude nel pulsante di Bookings, e sotto ci sono le voci del prodotto (T6.2)', async () => {
