@@ -367,7 +367,7 @@ describe('la Cornice', () => {
 
     it('con statusBar la barra di stato del modulo sta in fondo al contenuto, fuori dall\'area che scorre, e la sua altezza va in --zr-barre-in-basso, sopra cui stanno i Toast (richiesta 512, voce 5247)', async () => {
         const altezza = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-            return { height: this.classList.contains('zr-main-status') ? 40 : 0, width: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+            return { height: this.classList.contains('zr-main-status') ? 37 : 0, width: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
         });
         onTestFinished(() => { altezza.mockRestore(); document.documentElement.style.removeProperty('--zr-barre-in-basso'); });
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} product="pm" statusBar={<p className="barra-di-prova">Salvato</p>}><p>La pagina</p></Cornice>);
@@ -377,7 +377,7 @@ describe('la Cornice', () => {
         // Accanto all'area che scorre, dopo di lei, non dentro.
         expect(uno('main > .zr-main-body .barra-di-prova')).toBeNull();
         expect(barra?.previousElementSibling?.classList.contains('zr-main-body')).toBe(true);
-        expect(document.documentElement.style.getPropertyValue('--zr-barre-in-basso')).toBe('40px');
+        expect(document.documentElement.style.getPropertyValue('--zr-barre-in-basso')).toBe('37px');
     });
 
     it('con product="bookings" il menu si chiude nel pulsante di Bookings, e sotto ci sono le voci del prodotto (T6.2)', async () => {
