@@ -356,7 +356,9 @@ Una regola che nel CSS a parte vincerebbe su una che nel bundle la segue (stessa
 elemento possibile) resta in `zeiras.css`: l'aspetto non cambia. `zeiras.css` scende da 35.903 a 32.867 byte con gzip -9.
 
 Dalla `v5.125.0` (#5230, contropartita del lotto 0614, Decisione di zr-pm-ac del 17/12) esce allo stesso modo anche il
-`ToggleGroup`, in `ToggleGroup.css`, che il suo modulo importa: chi usa il componente non cambia niente. Chi scrive a mano le
+`ToggleGroup`, in `ToggleGroup.css`, che il suo modulo importa: chi usa il componente non cambia niente, perché il CSS a parte
+arriva dopo `zeiras.css`, che i moduli collegano dal loro `app.css` (una pagina che importa nello stesso file i componenti e
+`zeiras.css` mette prima `zeiras.css`). Chi scrive a mano le
 classi `.zr-toggle` senza il componente importa `vendor/zeiras/zr-core/resources/css/zeiras/ToggleGroup.css` dopo
 `zeiras.css`. Sei regole restano in `zeiras.css` perché l'ordine le trattiene: `zeiras.css` scende da 34.567 a
 34.369 byte con gzip -9.
@@ -653,7 +655,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 203,4 KB | 32,7 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 203,4 KB | 32,9 KB | 10,8 KB | 3,5 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 132,9 KB | 22,6 KB | 10,8 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
