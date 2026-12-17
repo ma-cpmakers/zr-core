@@ -621,7 +621,7 @@ describe('la destinazione di una notifica, con un registro di prova', () => {
         vi.doMock('../registro/prodotti.json', () => ({
             default: {
                 prodotti: [
-                    { id: 'home', icona: 'grid', indirizzo: 'https://app.zeiras.com', presto: false, in_arrivo: false },
+                    { id: 'home', icona: 'home', indirizzo: 'https://app.zeiras.com', presto: false, in_arrivo: false },
                     { id: 'crm', icona: 'users', tono: 'sky', indirizzo: 'https://crm.zeiras.com', presto: true, in_arrivo: true },
                     { id: 'bookings', icona: 'calendar', tono: 'sky', indirizzo: 'https://bookings.zeiras.com', presto: false, in_arrivo: true },
                 ],
