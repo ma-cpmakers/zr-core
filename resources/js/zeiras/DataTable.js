@@ -73,11 +73,17 @@ import '../../css/zeiras/DataTable.css';
     React.useLayoutEffect(function () {
       var ultima = segnaFineRiga(), tb = body.current;
       if (!tb || p.mobile !== 'list') return;
-      var mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(function () { ultima = segnaFineRiga(); });
-      if (mo) mo.observe(body.current, { childList: true, subtree: true, characterData: true });
-      var ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { if (tb.offsetWidth + 'x' + tb.offsetHeight !== ultima) ultima = segnaFineRiga(); }); /* la misura che le celle cambiate hanno già fatto non si ripete */
-      if (ro) ro.observe(body.current);
-      return function () { if (mo) mo.disconnect(); if (ro) ro.disconnect(); };
+      var rimisura = function () { ultima = segnaFineRiga(); }, vivo = true;
+      /* anche i soli attributi che cambiano la disposizione di una cella (l'ultima colonna che prende o perde zr-td-end); data-line-end no, è la scrittura di qui */
+      var mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(rimisura);
+      if (mo) mo.observe(tb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+      var ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { if (tb.offsetWidth + 'x' + tb.offsetHeight !== ultima) rimisura(); }); /* la misura che le celle cambiate hanno già fatto non si ripete */
+      if (ro) ro.observe(tb);
+      /* un font che arriva dopo (font-display: swap) manda una cella a capo senza cambiare l'altezza della tabella */
+      var ff = tb.ownerDocument.fonts, carico = function () { if (vivo) rimisura(); };
+      if (ff && ff.addEventListener) ff.addEventListener('loadingdone', carico);
+      if (ff && ff.ready && ff.ready.then) ff.ready.then(carico);
+      return function () { vivo = false; if (mo) mo.disconnect(); if (ro) ro.disconnect(); if (ff && ff.removeEventListener) ff.removeEventListener('loadingdone', carico); };
     }, [p.mobile]);
     var L = useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable');
     var loc = p.locale, nf = null;

@@ -14,6 +14,11 @@ let radice: Root;
 let contenitore: HTMLElement;
 let letture = 0;
 let stretto = true;
+// T1.3 e i rilievi R1-R3 della revisione: l'altezza finta di ogni cella, per colonna (happy-dom dà top 0 a tutte)
+let alti: Record<string, number> | null = null;
+const colonnaDi = (td: Element) => (td.textContent?.includes('@') ? 'email' : td.textContent === 'Membro' ? 'ruolo' : td.textContent === 'Attivo' ? 'stato' : 'altro');
+const fonti = new EventTarget() as EventTarget & { ready: Promise<unknown> };
+fonti.ready = new Promise(() => {});
 
 // happy-dom (20.14) non trova niente con `:not(:empty)`, nemmeno una cella col testo: la DataTable sceglie con quel selettore le
 // celle da misurare. Qui `:not(:empty)` si legge come nei browser: l'elemento ha almeno un figlio che non è un commento.
@@ -29,12 +34,18 @@ beforeEach(() => {
     const vero = Element.prototype.getBoundingClientRect;
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
         if (this.tagName === 'TD') letture++;
+        if (alti && this.tagName === 'TD') {
+            const top = alti[colonnaDi(this)] ?? 0;
+            return { top, bottom: top + 18, left: 0, right: 10, width: 10, height: 18, x: 0, y: top, toJSON() {} } as DOMRect;
+        }
         return vero.call(this);
     });
     vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selettore: string) {
         if (!selettore.includes(':not(:empty)')) return confronta.call(this, selettore);
         return !vuoto(this) && confronta.call(this, selettore.split(':not(:empty)').join(''));
     });
+    alti = null;
+    Object.defineProperty(document, 'fonts', { configurable: true, value: fonti });
     contenitore = document.body.appendChild(document.createElement('div'));
     radice = createRoot(contenitore);
 });
@@ -44,6 +55,7 @@ afterEach(() => {
     contenitore.remove();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    delete (document as { fonts?: unknown }).fonts;
 });
 
 type Riga = { id: string; nome: string; email: string; ruolo: string; stato: string };
@@ -96,4 +108,33 @@ it('5250 sopra i 720 px non si misura nessuna cella, nemmeno quando le righe cam
     await tabella(righe(20));
     await tabella(righe(21));
     expect(letture).toBe(0);
+});
+
+// dove sta la fine della riga: la cella dopo la quale la successiva va a capo
+const fineRiga = () =>
+    Array.prototype.map.call(contenitore.querySelectorAll('tbody tr:first-child td[data-line-end]'), colonnaDi).join(',');
+
+it('5250 T1.3 il «·» si nasconde nella cella dopo cui la successiva va a capo, e solo lì', async () => {
+    alti = { email: 0, ruolo: 0, stato: 20 };
+    await tabella(righe(3));
+    expect(fineRiga()).toBe('ruolo');
+});
+
+it('5250 R1 un font che arriva dopo manda una cella a capo senza cambiare le righe: si rimisura', async () => {
+    alti = { email: 0, ruolo: 0, stato: 20 };
+    await tabella(righe(3));
+    alti = { email: 0, ruolo: 20, stato: 20 };
+    await act(async () => { fonti.dispatchEvent(new Event('loadingdone')); });
+    expect(fineRiga()).toBe('email');
+});
+
+it('5250 R2 la classe di una cella che cambia (l\'ultima colonna che prende zr-td-end) fa rimisurare', async () => {
+    alti = { email: 0, ruolo: 0, stato: 20 };
+    await tabella(righe(3));
+    alti = { email: 0, ruolo: 20, stato: 20 };
+    await act(async () => {
+        contenitore.querySelector('tbody tr:first-child td:last-child')!.classList.add('una-classe');
+        await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(fineRiga()).toBe('email');
 });
