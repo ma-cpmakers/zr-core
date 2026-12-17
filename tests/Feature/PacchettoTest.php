@@ -5171,6 +5171,12 @@ it('il README dice `--zr-barre-in-basso` nella sezione del Toast, e non dice pi�
         ->and($readme)->toContain('| `v5.122.0` | la variabile CSS `--zr-barre-in-basso`');
 });
 
+it('il README ha la riga della v5.124.0, il lotto 0614 (voce 5199 · T1.6)', function () {
+    $readme = File::get(__DIR__.'/../../README.md');
+
+    expect($readme)->toContain('| `v5.124.0` | dal design system `ds-1797471143-368c` (lotto 0614, voce #5199; richieste 504-508)');
+});
+
 it('il README dice che il Toast, con la barra laterale, conta i 24 px dal bordo del contenuto, e ha la riga della v5.123.0 (voce 5225 · T1.1, voce 5226)', function () {
     $readme = File::get(__DIR__.'/../../README.md');
 
@@ -5702,7 +5708,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso scende a ciò che l'ingresso pesa a fine sprint.
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` 17.478, con le righe delle destinazioni nel pezzo della campanella (Decisione 16181).
     // Patch v3.2.3 (voce #2544): 17.495, il modulo spento che non si mostra a chi non può attivarlo (Decisioni 16812 e 16828).
-    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.962 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
+    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.046 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
     // v4.26.0 (sì di zr-pm-07 del 07/11): +238 byte, i lotti 0522 e 0523 del design system, coi rimedi delle righe 4 e 136 tolti.
     'i pesi: i 238 byte della v4.26.0' => ['pesi', 'Dalla `v4.26.0` sono 238 byte in più, la misura più 20 (sì di zr-pm-07 del 07/11): il lotto 0522 del design system porta il `Dialog`'],
     // v4.25.0 (Decisione 22468 di zr-pm): +40 byte, «Il mio spazio» nella cornice dei membri, coi testi nel pezzo degli avvisi.

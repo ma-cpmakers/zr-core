@@ -12,7 +12,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 :where(.zr-btn, .zr-tile, .zr-nav-item, .zr-card, .zr-col-add, .zr-add-list, .zr-tab, .zr-folder-boards a, .zr-folder-new, .zr-search input, .zr-composer textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Button */
-.zr-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; white-space: normal; text-align: center; transition: background-color .15s, border-color .15s, color .15s; }
+.zr-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font: inherit; font-weight: 500; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; white-space: normal; text-align: center; transition: background-color .15s, border-color .15s, color .15s; }
 .zr-btn-md { min-height: 40px; padding: var(--space-1-5) var(--space-4); font-size: 14px; line-height: 20px; }
 .zr-btn-sm { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: 13px; line-height: 18px; border-radius: var(--radius-sm); }
 .zr-btn-icon.zr-btn-md { width: 40px; height: 40px; padding: 0; }
@@ -22,7 +22,8 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-btn-primary { background: var(--pine); color: var(--on-pine); }
 .zr-btn-primary:hover { background: var(--pine-hover); }
 .zr-btn-secondary { background: var(--surface-raised); color: var(--ink); border-color: var(--line-strong); }
-.zr-btn-secondary:hover { background: var(--surface-sunken); }
+.zr-btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--surface-raised); border-color: var(--ink-muted); } /* al passaggio il bordo si scurisce, il fondo resta (richiesta 504) */
+.zr-table .zr-btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--pine-soft); border-color: var(--pine); } /* nelle righe di una tabella il pulsante al passaggio si distingue dalla riga, che diventa grigia (504) */
 .zr-btn-ghost { background: transparent; color: var(--ink-muted); }
 .zr-btn-ghost:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-btn-danger { background: var(--coral); color: var(--on-coral); }
@@ -41,7 +42,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 @media (prefers-reduced-motion: reduce) { .zr-disclosure-chev { transition: none; } }
 
 /* Label + tone pairs (shared by avatar and icon boxes) */
-.zr-label { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.zr-label { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; } /* peso 500 (richiesta 505) */
 .zr-label-neutral { background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-label-pine { background: var(--pine-soft); color: var(--pine); }
 .zr-label-citrus { background: var(--citrus-soft); color: var(--citrus-ink); }
@@ -510,7 +511,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 
 /* Form */
 .zr-field { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; }
-.zr-field-label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
+.zr-field-label { font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: var(--text-label--font-weight); color: var(--ink-muted); } /* un'etichetta, non un titolo: token label, colore secondario (richiesta 506) */
 .zr-req { color: var(--danger); }
 .zr-input, .zr-select { position: relative; display: flex; align-items: center; }
 .zr-input > .zr-icon { position: absolute; left: var(--space-3); color: var(--ink-muted); pointer-events: none; }
@@ -640,6 +641,12 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-toggle:hover:not(:disabled) { background: var(--surface-sunken); }
 .zr-toggle.is-on, .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
 .zr-toggle-group.is-multi .zr-toggle.is-on, .zr-toggle-group.is-multi .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); }
+/* tone: l'icona dice lo stato (in ritardo, oggi), il testo e il numero restano del colore del testo; sul pine pieno della scelta singola l'icona torna on-pine (richiesta 507) */
+.zr-toggle.is-tone-danger > .zr-toggle-icon { color: var(--coral); }
+.zr-toggle.is-tone-warning > .zr-toggle-icon { color: var(--citrus-ink); }
+.zr-toggle-group:not(.is-multi):not(.is-soft) .zr-toggle.is-on > .zr-toggle-icon { color: inherit; }
+/* soft: la scelta premuta col fondo chiaro, per i gruppi che filtrano un elenco; l'anello di 1 px e il peso la distinguono senza il colore (507) */
+.zr-toggle-group.is-soft .zr-toggle.is-on, .zr-toggle-group.is-soft .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); box-shadow: inset 0 0 0 1px var(--pine); font-weight: 600; }
 .zr-toggle-count { font-size: 12px; font-weight: 500; color: inherit; opacity: .75; }
 .zr-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-toggle:disabled { opacity: .5; cursor: not-allowed; }
@@ -1198,6 +1205,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-menu-sep { flex: none; height: 1px; margin: var(--space-1) 0; background: var(--line); } /* nel menu con lo scroll il separatore non si schiaccia (216) */
 .zr-menu-group { display: flex; flex-direction: column; flex: none; }
 .zr-menu > *, .zr-menu-group > * { flex-shrink: 0; } /* nel menu che scorre (max-height) le voci non si schiacciano una sull'altra (420, testo al 200%) */ /* gruppi con l'intestazione (420) */
+.zr-menu-help { flex: none; box-sizing: border-box; max-width: 240px; margin: 0; padding: var(--space-1) var(--space-3); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); } /* la riga d'aiuto in fondo al menu, sotto un filo (.zr-menu-sep, da bordo a bordo): non è una voce (richiesta 508) */
 .zr-menu-heading { padding: var(--space-2) var(--space-3) var(--space-1); font-size: 12px; font-weight: 600; color: var(--ink-muted); }
 .zr-menu-item.is-note { color: var(--ink-muted); font-weight: 400; cursor: default; }
 .zr-menu-item.is-note:hover:not(:focus-visible) { background: transparent; }
