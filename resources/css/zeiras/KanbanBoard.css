@@ -60,6 +60,10 @@
 .zr-lanes .zr-deal { --zr-deal-filo: var(--type-task); } .zr-lanes .zr-deal.is-stale, .zr-lanes .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-lanes .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }
 :root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), var(--shadow-card-ring); }
 :root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); } /* col mouse sopra, l'anello --line-strong al posto del bordo, che qui è trasparente */
+:root .zr-lanes .zr-card:not(.zr-deal, .has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--type-task), var(--shadow-card-ring); }
+:root .zr-lanes .zr-card:not(.zr-deal, .has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--type-task), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); }
+:root .zr-lanes .zr-card:not(.zr-deal, .has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--type-task), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+:root .zr-lanes .zr-card:not(.zr-deal, .has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--type-task), var(--shadow-drag); }
 .zr-board-cmdbar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-6) 0; }
 .zr-board-cmds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
 .zr-board-actions { flex-wrap: wrap; }
