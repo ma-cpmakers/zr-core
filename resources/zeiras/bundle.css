@@ -728,6 +728,15 @@ select.zr-inline-edit-field { appearance: none; padding-right: calc(var(--space-
 .zr-cal-ev, .zr-cal-more { display: block; width: 100%; box-sizing: border-box; padding: 1px var(--space-1-5); border: 0; border-left: 3px solid var(--pine); border-radius: var(--radius-xs); background: var(--pine-soft); color: var(--ink); font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 button.zr-cal-ev, .zr-cal-more { cursor: pointer; }
 button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.zr-cal-ev.is-overdue { border-left-color: var(--coral); background: var(--coral-soft); color: var(--coral); font-weight: 600; } /* in ritardo: fondo e testo corallo con l'orologio (richiesta 524) */
+.zr-cal-ev.is-overdue .zr-icon { display: inline-block; vertical-align: -2px; margin-right: var(--space-1); }
+.zr-cal-ev[data-ev] { cursor: grab; }
+.zr-cal-ev.is-moving { opacity: .5; outline: 1px dashed currentColor; outline-offset: -1px; }
+.zr-cal.is-month .zr-cal-cell.is-drop { background: var(--pine-soft); box-shadow: inset 0 0 0 2px var(--pine); } /* il giorno dove l'evento si lascia (richiesta 524) */
+.zr-cal.is-month .zr-cal-cell.is-drop-off { background: var(--surface-sunken); box-shadow: inset 0 0 0 2px var(--coral); } /* un giorno che non si può scegliere: qui non si lascia */
+.zr-cal.is-dragging, .zr-cal.is-dragging :is(.zr-cal-day, .zr-cal-ev, .zr-cal-more) { cursor: grabbing; user-select: none; }
+.zr-cal.is-no-drop, .zr-cal.is-no-drop :is(.zr-cal-day, .zr-cal-ev, .zr-cal-more) { cursor: not-allowed; } /* solo le parti del calendario che hanno un cursore loro, niente selettore universale */
+@media (forced-colors: active) { .zr-cal.is-month .zr-cal-cell.is-drop { outline: 2px solid Highlight; outline-offset: -2px; } .zr-cal.is-month .zr-cal-cell.is-drop-off { outline: 2px dashed GrayText; outline-offset: -2px; } }
 .zr-cal-ev-citrus { border-left-color: var(--citrus); background: var(--citrus-soft); }
 .zr-cal-ev-coral { border-left-color: var(--coral); background: var(--coral-soft); }
 .zr-cal-ev-sky { border-left-color: var(--sky); background: var(--sky-soft); }
@@ -1349,7 +1358,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (pointer: coarse) { .zr-apanel-head > .zr-btn::after { width: max(100%, 40px); } } /* al tocco le aree dei comandi a icona, 8 px l'uno dall'altro, non si sovrappongono */
 .zr-apanel-head .zr-apanel-name { flex-wrap: nowrap; gap: var(--space-2); min-width: 0; }
 .zr-apanel-head .zr-apanel-name > * { flex: none; }
-.zr-apanel-head .zr-apanel-name > .zr-ai-label { flex: 0 1 auto; min-width: 0; overflow: hidden; } /* a 320 px l'etichetta si accorcia insieme al nome */
+.zr-apanel-head .zr-apanel-name > .zr-ai-label { display: block; flex: 0 1 auto; min-width: 40px; overflow: hidden; text-overflow: ellipsis; line-height: 20px; } /* a 320 px l'etichetta si accorcia insieme al nome, su una riga con «…», l'icona davanti; intera nel title (richiesta 523) */
+.zr-apanel-head .zr-apanel-name > .zr-ai-label .zr-icon { display: inline-block; vertical-align: -2px; margin-right: var(--space-1); }
 .zr-apanel-head .zr-apanel-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* lo stato su una riga con «…»: la testata non cambia altezza quando l'assistente scrive */
 .zr-apanel-head .zr-apanel-status > .zr-asst-dot { display: inline-block; margin-right: var(--space-1-5); vertical-align: middle; }
 .zr-apanel-head .zr-apanel-name b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
