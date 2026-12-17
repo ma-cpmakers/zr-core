@@ -321,11 +321,19 @@ import { PlusMark } from './PlusMark';
     var behind = open || pop === 'ws', navRef = useRef(null), footRef = useRef(null);
     useEffect(function () { [navRef.current, footRef.current].forEach(function (el) { if (el) { if (behind) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } }); }, [behind]);
     /* l'area che scorre (il main, o col percorso il suo corpo; flush non scorre) è nel giro del Tab quando dentro niente prende il fuoco: chi usa la tastiera la fa scorrere (richiesta 30) */
-    var hasCrumbs = !!crumbs;
+    var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null);
     useEffect(function () {
-      var m = mainRef.current; var el = m && (p.flush ? null : hasCrumbs ? m.querySelector(':scope > .zr-main-body') : m); if (!el) return;
+      var m = mainRef.current; var el = m && (p.flush ? null : hasBody ? m.querySelector(':scope > .zr-main-body') : m); if (!el) return;
       return scrollStop(el);
-    }, [p.flush, hasCrumbs]);
+    }, [p.flush, hasBody]);
+    /* la barra di stato (richiesta 512): in fondo alla colonna del contenuto, fuori dall'area che scorre; finché c'è, la sua altezza (senza il bordo sicuro) sta sul :root in --zr-barre-in-basso, dove i Toast della cornice la leggono (Decisione 41656) */
+    useEffect(function () {
+      var el = statusRef.current; if (!el) return;
+      var root = el.ownerDocument.documentElement, before = root.style.getPropertyValue('--zr-barre-in-basso'), mine = null;
+      var put = function () { var cs = getComputedStyle(el); mine = Math.max(0, el.getBoundingClientRect().height - (parseFloat(cs.paddingBottom) || 0)) + 'px'; root.style.setProperty('--zr-barre-in-basso', mine); };
+      put(); var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(put) : null; if (ro) ro.observe(el);
+      return function () { if (ro) ro.disconnect(); if (root.style.getPropertyValue('--zr-barre-in-basso') !== mine) return; /* un altro l'ha scritta dopo: resta la sua */ if (before) root.style.setProperty('--zr-barre-in-basso', before); else root.style.removeProperty('--zr-barre-in-basso'); };
+    }, [!!statusBar]);
     /* il pannello della ricerca, quando scorre, lo stesso: col fuoco su di lui la tastiera lo fa scorrere (richiesta 129) */
     useEffect(function () { var el = showPanel && searchRef.current && searchRef.current.querySelector(':scope > .zr-search-panel'); if (el) return scrollStop(el, true); }, [showPanel]);
     /* «Salta al contenuto» porta il fuoco al main: tabindex -1 solo per il salto, tolto quando il fuoco se ne va; un tabindex che ha già resta (richiesta 5) */
@@ -386,8 +394,9 @@ import { PlusMark } from './PlusMark';
           pop === 'profile' ? h(Menu, { anchor: avatarRef.current, inline: true, label: L.account, items: profileItems, className: 'zr-profile-menu',
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
-      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs'), 'aria-label': L.mainContent },
-        crumbs ? [h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs), h('div', { key: 'body', className: 'zr-main-body' }, p.children)] : p.children));
+      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', statusBar && 'has-status'), 'aria-label': L.mainContent },
+        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, p.children),
+          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : p.children));
   }
   var uid = 0; function useId(prefix) { var r = useRef(null); if (!r.current) { uid += 1; r.current = (prefix || 'zr') + '-' + uid; } return r.current; }
 

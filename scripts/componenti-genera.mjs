@@ -154,8 +154,10 @@ export function leggi(bundle) {
 // componenti, e le loro regole stanno insieme. Dalla `v5.45.0` (voce #4769) anche il Combobox, nuovo, per la stessa Decisione;
 // dalla `v5.49.0` il ColumnsMenu (voce #4800), dalla `v5.51.0` lo ShareDialog (voce #4613), dalla `v5.54.0` il SavedViewsMenu
 // (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle), dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390),
-// dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432) e dalla `v5.119.0` il BotCheck (voce #5204, richiesta 499).
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck'];
+// dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432), dalla `v5.119.0` il BotCheck (voce #5204, richiesta 499) e dalla
+// `v5.127.0` il SettingsLayout (lotto 0616, richiesta 510): le sue regole nominano anche `.zr-secnav`, e in zeiras.css
+// tratterrebbero quelle del SectionNav.
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout'];
 const PER_COMMENTO = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;

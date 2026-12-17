@@ -57,6 +57,9 @@
   @media (pointer: coarse) { .zr-board-head.is-compact .zr-page-head { row-gap: var(--space-3); } } /* a capo al tocco, le aree da 44 px delle due righe non si coprono, come in .zr-page-actions */
   :root .zr-board-head.is-compact .zr-page-head h1 { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); }
 }
+.zr-lanes .zr-deal { --zr-deal-filo: var(--type-task); } .zr-lanes .zr-deal.is-stale, .zr-lanes .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-lanes .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }
+:root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), var(--shadow-card-ring); }
+:root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); } /* col mouse sopra, l'anello --line-strong al posto del bordo, che qui è trasparente */
 .zr-board-cmdbar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-6) 0; }
 .zr-board-cmds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
 .zr-board-actions { flex-wrap: wrap; }

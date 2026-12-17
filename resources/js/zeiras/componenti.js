@@ -36,6 +36,7 @@ export { SiteHeader } from './SiteHeader';
 export { LanguageSwitch } from './LanguageSwitch';
 export { Breadcrumb } from './Breadcrumb';
 export { SectionNav } from './SectionNav';
+export { SettingsLayout } from './SettingsLayout';
 export { Hero } from './Hero';
 export { SectionHeading } from './SectionHeading';
 export { StepList } from './StepList';

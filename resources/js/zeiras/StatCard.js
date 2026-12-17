@@ -10,7 +10,7 @@ import '../../css/zeiras/StatCard.css';
 
   function StatCard(p) {
     var up = p.delta > 0, good = p.invert ? !up : up;
-    return h('div', { className: 'zr-stat' },
+    return h('div', { className: cx('zr-stat', p.compact && 'is-compact') },
       h('div', { className: 'zr-stat-top' }, h('span', { className: 'zr-stat-label' }, p.label), p.icon ? h('span', { className: 'zr-stat-icon' }, h(Icon, { name: p.icon, size: 16 })) : null),
       h('div', { className: 'zr-stat-row' },
         h('strong', { className: 'zr-stat-value' }, p.value),
