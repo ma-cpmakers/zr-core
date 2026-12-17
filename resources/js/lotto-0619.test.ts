@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 // Lotto 0619 del design system (tag ds-1797530187-6fc4, richiesta 516): le carte della KanbanBoard senza colore hanno il filo
 // di 3 px del tipo «attività» in ogni stato. Le quattro regole della lavagna arrivano una volta sola nel CSS che KanbanBoard e
-// DealPipeline importano; quella del fantasma del tocco, appeso al body e fuori dalla lavagna, resta nel CSS d'ingresso, dove lo
-// script la trattiene perché la classe la mette il codice (`classList.add`) e può stare con tutte. Deve fallire se le copie
+// DealPipeline importano; quella del fantasma del tocco resta nel CSS d'ingresso, perché
+// `zr-card-ghost` non è fra le classi proprie della lavagna (PER_CLASSI) e lo script non legge quelle dentro `:not(…)`. Deve fallire se le copie
 // derivate restano quelle del tag di prima, o se le regole della lavagna finiscono nell'ingresso.
 
 const leggi = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
