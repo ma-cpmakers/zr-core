@@ -10,7 +10,6 @@
 .zr-delta.is-flat { background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-1); padding: var(--space-2) var(--space-3); } /* il numero sopra e l'etichetta sotto a ogni larghezza, nel riquadro basso degli indicatori di Project (richiesta 458; dalla 345 alla 458 su una riga sopra i 720 px, sotto come la 454) */
 .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
-.zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
 .zr-stat.is-compact .zr-stat-row { order: 0; } /* compatta (richiesta 513): l'etichetta sopra e il valore sotto, come nel mockup unico */
 .zr-stat.is-compact .zr-stat-value { font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: 700; font-family: var(--font-sans); letter-spacing: normal; font-variation-settings: normal; } /* 18/24/700 nella sans, come heading-2 e .pz-stat > b nel mockup unico: la regola :root .zr-stat-value lo portava a heading-1, nel font display */
 }

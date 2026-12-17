@@ -7,7 +7,7 @@
   var ASSISTANT_LABELS = {
     aiLabel: 'Assistente AI', group: 'Assistenti', writing: 'sta scrivendo…', online: 'disponibile', unreadOne: '1 messaggio non letto', unreadMany: '{n} messaggi non letti',
     openChat: 'Apri la conversazione con {name}', openSession: 'Apri la sessione di {name} a schermo intero',
-    conversation: 'Conversazione con {name}', messages: 'Messaggi', fullScreen: 'Apri a schermo intero', closeChat: 'Chiudi la conversazione',
+    conversation: 'Conversazione con {name}', messages: 'Messaggi', fullScreen: 'Apri a schermo intero', settings: 'Impostazioni', closeChat: 'Chiudi la conversazione',
     sees: '{name} vede:', removeContext: 'Togli il contesto', noContext: '{name} non vede la pagina.', restoreContext: 'Rimetti il contesto',
     placeholder: 'Scrivi a {name}…', send: 'Invia',
     sessions: 'Sessioni', sessionsOf: 'Sessioni di {name}', newSession: 'Nuova sessione', newSessionWith: 'Nuova sessione con {name}', newShort: 'Nuova', view: 'Vista', chat: 'Chat', document: 'Documento', workArea: 'Area di lavoro',
