@@ -32,7 +32,8 @@ export interface LayoutDellaCorniceProps extends Omit<CorniceProps, 'dati'> {
 const nomiDellaPagina = ['nav', 'active', 'onNavigate', 'create', 'createLabel', 'actions', 'flush', 'product', 'settings', 'vetrina'] as const;
 
 /**
- * Ciò che una pagina dà alla cornice con `useCornice`. Il percorso no: sposta la pagina dentro un altro elemento dell'`AppShell`,
+ * Ciò che una pagina dà alla cornice con `useCornice`. Il percorso no, e nemmeno la barra di stato (`statusBar`, dalla `v5.127.0`):
+ * spostano la pagina dentro un altro elemento dell'`AppShell`,
  * e dato dopo il montaggio la pagina si monterebbe due volte. Si dà al layout, come «Esci» e `naviga`, che sono del modulo. Il
  * prodotto aperto (`product`) e la voce delle impostazioni (`settings`) si danno al layout o, dalla `v5.53.0`, anche dalla pagina; la vetrina di un modulo spento (`vetrina`) dalla `v5.68.0`.
  */
@@ -73,7 +74,7 @@ const lui = (persona: DatiDellaCornice['persona']) => `${persona.email} ${person
  */
 const stessaPersona = (uno: DatiDellaCornice, altro: DatiDellaCornice) => !!uno.persona.email && lui(uno.persona) === lui(altro.persona);
 
-export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, product, nav, active, onNavigate, crumbs, onCrumb, create, createLabel, actions, flush, onLogout, naviga, piano, spazio, settings, vetrina }: LayoutDellaCorniceProps) {
+export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, product, nav, active, onNavigate, crumbs, onCrumb, create, createLabel, actions, flush, onLogout, naviga, piano, spazio, settings, vetrina, statusBar }: LayoutDellaCorniceProps) {
     // Con `subito` i dati della cornice si compongono qui: quelli della sessione, e quelli del backoffice quando ci sono.
     // `dopo` sta sopra, con tutto ciò che porta (dalla `v2.9.0` meno la lingua, se `subito` è della stessa persona ed è più recente: qui sotto): è letto in un'altra richiesta, e dice di chi è (lingua, persona e il loro
     // segno) e di quale workspace. Così i dati di una persona non stanno sotto il nome che `subito` aveva di un'altra.
@@ -141,7 +142,7 @@ export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, pr
 
     // Per nome, una per una: Inertia dà al layout anche le props della pagina, e una che non è della cornice non deve arrivare
     // all'`AppShell`. Se `Cornice` ne prende una nuova, tsc si ferma qui finché il layout non la passa.
-    const dellaCornice = { product, nav, active, onNavigate, crumbs, onCrumb, create, createLabel, actions, flush, onLogout, naviga, piano, spazio, settings, vetrina } satisfies Record<keyof Omit<CorniceProps, 'dati' | 'children'>, unknown>;
+    const dellaCornice = { product, nav, active, onNavigate, crumbs, onCrumb, create, createLabel, actions, flush, onLogout, naviga, piano, spazio, settings, vetrina, statusBar } satisfies Record<keyof Omit<CorniceProps, 'dati' | 'children'>, unknown>;
 
     // La `key` è lo slug del workspace: ciò che la cornice tiene fra una pagina e l'altra (la ricerca coi suoi risultati, i
     // pannelli, le notifiche) è di quel workspace, e quando una visita ne porta un altro la cornice si rifà, e la pagina con

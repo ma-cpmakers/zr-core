@@ -28,6 +28,12 @@ describe('lotto 0616 del design system (richieste 510-515)', () => {
         expect(una(css, '.zr-lanes .zr-deal.is-stale, .zr-lanes .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); }')).toBe(1);
         expect(una(css, '.zr-lanes .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }')).toBe(1);
         expect(css).not.toMatch(/\.zr-deal[^{]*\{[^}]*border-left/);
+        // Il filo lo disegna questa regola, da 3 px (`--border-rule`, non i 4,5 px della carta colorata), e la tinta vince sullo
+        // stato: la carta colorata, trascinata o sollevata non la prende. Sta nel CSS della DealPipeline, non nell'ingresso.
+        const filo = ':root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), var(--shadow-card-ring); }';
+        expect(una(css, filo)).toBe(1);
+        expect(una(css, ':root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo),')).toBe(1);
+        expect(leggi('css/zeiras.css')).not.toContain('--zr-deal-filo');
     });
 
     it('512 la barra di stato nella cornice: la prop statusBar dell\'AppShell e le sue regole nel CSS d\'ingresso', () => {

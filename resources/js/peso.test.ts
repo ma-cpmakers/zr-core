@@ -255,8 +255,9 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  * 300 B), lo scheletro che ne tiene lo spazio, l'assistente di ogni modulo dal registro e la richiesta del pezzo degli
  * assistenti col suo foglio di stile. 22.514 misurati, 22.520 coi rilievi della revisione.
  *
- * v5.127.0: 23.262, 216 in più (la misura + 20): il lotto 0616 (voci #5247 e #5232), il SettingsLayout, gli stati della riga e le colonne a filo
- * della DataTable e degli altri componenti delle richieste 510-515 (entro i 300 B). 23.242 misurati.
+ * v5.127.0: 23.262, 216 in più (la misura + 20): il lotto 0616 (voci 5247 e 5232), quasi tutto la `statusBar` dell'`AppShell`
+ * con l'altezza in `--zr-barre-in-basso` (512), poi il «·» della `DataTable` in lista (515), la `StatCard` `compact` (513) e la casa
+ * in `MODULES_NAV` (514); il `SettingsLayout` (510) e il filo delle carte (511) stanno fuori dall'ingresso (entro i 300 B). 23.242 misurati.
  *
  * v5.124.0: 23.046, 84 in più (la misura + 20): il lotto 0614, la riga d'aiuto in fondo al `Menu` che il menu nomina in
  * `aria-describedby` (richiesta 508) e i controlli del mockup unico (504-507) (voce 5199, entro i 300 B). 23.026 misurati.
