@@ -475,8 +475,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 65,7 KB | 22,7 KB | 125,0 KB | 25,8 KB |
-| la cornice e due componenti per nome | 77,9 KB | 26,6 KB | 125,0 KB | 25,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 409,1 KB | 131,5 KB | 121,5 KB | 24,5 KB |
+| la cornice e due componenti per nome | 78,6 KB | 26,6 KB | 125,0 KB | 25,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 409,8 KB | 131,5 KB | 121,5 KB | 24,5 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -979,6 +979,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.126.0` | dal design system `ds-1797485915-985c` (lotto 0615, voce #5234; richiesta 509): sotto i 400 px la testata del `SetupFlow` tiene il titolo su una riga sua e mette tipo, stato e «Salta» su quella dopo, «Salta» a destra. E gli stili del `SetupFlow` escono da `zeiras.css` in `resources/css/zeiras/SetupFlow.css`, che il suo modulo importa: `zeiras.css` da 34.369 a 33.343 byte con gzip -9. Chi usa il componente non cambia niente; chi scrive a mano le classi `.zr-setup` senza il componente importa `SetupFlow.css` |
 | `v5.126.1` | la voce #5231 (zr-home, 17/12, confronto col mockup unico): nel registro dei prodotti la Dashboard (`home`) ha l'icona `home`, la casa del set Zeiras, non più `grid`: la mostrano il menu Moduli e il pulsante del modulo nella barra. Per i moduli: niente da fare oltre all'aggiornamento; un caso che cerca la griglia sulla voce della Dashboard trova la casa |
 | `v5.127.0` | dal design system `ds-1797505669-8368` (lotto 0616, voci #5247 e #5232; richieste 510-515): il `SettingsLayout` nuovo, la pagina «Impostazioni» con l'indice in una colonna da 240 px e le sezioni accanto, l'indice sopra sotto i 900 px del contenitore, con gli stili in `resources/css/zeiras/SettingsLayout.css` che il suo modulo importa (510); nella `DealPipeline` il filo a sinistra anche sulla carta senza colore, `pine` nelle fasi vinte, `coral` nelle perse e nella trattativa ferma (`stale` sulla `Deal`, `staleLabel` di `DealCard`) (511); l'`AppShell` con `statusBar`, la barra di stato fuori dall'area che scorre, con la sua altezza in `--zr-barre-in-basso`, che i moduli danno con la prop `statusBar` della `Cornice` (512); la `StatCard` `compact` (513); in `MODULES_NAV` la Dashboard con la casa (514); la `DataTable` in lista sotto i 720 px senza il «·» in fondo alla riga quando la cella dopo va a capo (515). Il JS d'ingresso a 23.242 byte con gzip (tetto 23.262), `zeiras.css` a 33.673. Per i moduli: niente da fare oltre all'aggiornamento; le prop nuove si usano quando servono |
+| `v5.128.0` | dal design system `ds-1797516765-9445` (lotto 0617, voce #5250; richiesta 518): nell'elenco compatto della `DataTable` (`mobile="list"`, sotto i 720 px) il «·» della 515 si ricalcola solo quando cambiano le celle (righe, testo, classe, stile, `hidden`), la misura della tabella o i font caricati, con una lettura per cella, e sopra i 720 px non si misura niente: con 500 righe un tasto in un filtro della pagina non rilegge più 3.000 rettangoli. Nessuna prop cambia e niente cambia d'aspetto. Per i moduli: niente da fare oltre all'aggiornamento. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
