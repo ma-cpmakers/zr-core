@@ -19,6 +19,7 @@ import { Dialog } from './Dialog';
 import { Progress } from './Progress';
 import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
 import '../../css/zeiras/DateField.css';
+import '../../css/zeiras/SetupFlow.css';
 
   function isThen(r) { return !!r && typeof r.then === 'function'; }
   /* «Salvato» solo quando i salvataggi partiti sono tutti arrivati e nessuno è stato rifiutato; al cambio di passo si riparte da «Si salva da solo» */

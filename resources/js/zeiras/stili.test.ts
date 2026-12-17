@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -62,6 +62,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             RadioGroup: expect.arrayContaining(['zr-radio-card']),
             // Dalla voce #5230.
             ToggleGroup: expect.arrayContaining(['zr-toggle', 'zr-toggle-group']),
+            SetupFlow: expect.arrayContaining(['zr-setup', 'zr-setup-head-r']),
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
@@ -849,10 +850,10 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // Voce #5064 (v5.92.0, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna, di StatCard, StepList e RadioGroup escono
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
-describe('gli stili di sei componenti escono da zeiras.css per le loro classi (voci 5064 e 5230)', () => {
+describe('gli stili di sette componenti escono da zeiras.css per le loro classi (voci 5064, 5230 e 5234)', () => {
     const divisi = dividiIlCss(bundleCss);
     const zeiras = corpo(divisi.zeiras);
-    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup'] as const;
+    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow'] as const;
     const selettori = (prima: string) => {
         const parti: string[] = [];
         let profondita = 0;
@@ -899,15 +900,23 @@ describe('gli stili di sei componenti escono da zeiras.css per le loro classi (v
         // La voce #5230 ne toglie 198 (34.567 → 34.369): le regole del ToggleGroup in ToggleGroup.css, meno sei che la divisione
         // trattiene (il campo e la griglia, che prendono il className di chi li usa; la scelta, che la regola per chi chiede meno movimento
         // segue; i due toni e il fuoco). La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_514);
+        // La voce #5234 ne toglie 1.026 (34.369 → 33.343): le regole del SetupFlow in SetupFlow.css, meno quelle che la divisione
+        // trattiene, e il lotto 0615 (richiesta 509, la testata a 390 px con «Salta» sulla riga dei chip), che con la sua regola
+        // riporta in zeiras.css anche quella della testata. Sotto i 34.100 della Decisione di zr-pm-ac del 17/12. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_540);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
     it('T1.1 in zeiras.css una regola che in ogni selettore nomina una classe di un gruppo c\'è solo se l\'ordine la trattiene', () => {
         const trattenute = new Set(divisi.trattenute.flatMap((testo: string) => testo.split('\n').map((riga) => riga.trim())));
         const restate = zeiras.split('\n').map((riga) => riga.replace(/\/\*.*?\*\//g, '').trim())
-            .filter((riga) => /^[^@{}][^{}]*\{[^{}]*\}$/.test(riga))
-            .filter((riga) => GRUPPI.some((nome) => selettori(riga.slice(0, riga.indexOf('{'))).every((selettore) => nomina(selettore, nome))));
+            .filter((riga) => /^[^@{}][^{}]*\{[^{}]*\}$/.test(riga) || /^@[^{}]+\{(\s*[^@{}][^{}]*\{[^{}]*\})+\s*\}$/.test(riga))
+            .filter((riga) => {
+                // Una regola @container o @media su una riga conta se tutte le regole che ha dentro nominano una classe dello stesso gruppo
+                // (revisione della PR 342, R3: il @container del lotto 0615 resta in zeiras.css, e solo l'ordine lo deve trattenere).
+                const interne = riga.startsWith('@') ? [...riga.slice(riga.indexOf('{') + 1, riga.lastIndexOf('}')).matchAll(/([^{}]+)\{[^{}]*\}/g)].map((r) => r[1]!.trim()) : [riga.slice(0, riga.indexOf('{'))];
+                return GRUPPI.some((nome) => interne.every((prima) => selettori(prima).every((selettore) => nomina(selettore, nome))));
+            });
         const originali = zeiras.split('\n').map((riga) => riga.trim());
 
         expect(restate.length).toBeGreaterThan(0);
@@ -932,8 +941,8 @@ describe('gli stili di sei componenti escono da zeiras.css per le loro classi (v
         expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
     });
 
-    it('T1.2 i dieci moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
-        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup' };
+    it('T1.2 gli undici moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
+        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup', SetupFlow: 'SetupFlow' };
         for (const [modulo, gruppo] of Object.entries(gruppoDi)) {
             expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/${gruppo}.css';`);
         }
