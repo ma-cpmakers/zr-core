@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -60,6 +60,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             StatCard: expect.arrayContaining(['zr-stat']),
             StepList: expect.arrayContaining(['zr-steps']),
             RadioGroup: expect.arrayContaining(['zr-radio-card']),
+            // Dalla voce #5230.
+            ToggleGroup: expect.arrayContaining(['zr-toggle', 'zr-toggle-group']),
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
@@ -140,7 +142,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0595 (voce #5087) anche SetupFlow: cerca il DateField con `closest('.zr-datefield, …')`, e `.zr-datefield` è ora
         // una classe del CSS del DateField (`is-beside`, `is-timed`); il CSS che porta in più non cambia niente senza un DateField.
         // Dal lotto 0592 (voce #5080) anche `interni/colCards.js`: le liste della lavagna, con le classi `zr-lanes` del suo CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -847,10 +849,10 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // Voce #5064 (v5.92.0, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna, di StatCard, StepList e RadioGroup escono
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
-describe('gli stili di cinque componenti escono da zeiras.css per le loro classi (voce 5064)', () => {
+describe('gli stili di sei componenti escono da zeiras.css per le loro classi (voci 5064 e 5230)', () => {
     const divisi = dividiIlCss(bundleCss);
     const zeiras = corpo(divisi.zeiras);
-    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup'] as const;
+    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup'] as const;
     const selettori = (prima: string) => {
         const parti: string[] = [];
         let profondita = 0;
@@ -894,7 +896,10 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // Il lotto 0614 (voce #5199) ne aggiunge 470 (34.097 → 34.567): i pesi 500, il passaggio del secondario, la riga d'aiuto del
         // Menu e, per il grosso, il tone e la variante soft del ToggleGroup (richieste 504-508). La misura + 20, oltre i 300 B col sì di
         // zr-pm-ac del 17/12 (nota 41848), e la contropartita subito dopo, voce #5230: il CSS del ToggleGroup a parte, e il tetto riscende.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_316);
+        // La voce #5230 ne toglie 198 (34.567 → 34.369): le regole del ToggleGroup in ToggleGroup.css, meno sei che la divisione
+        // trattiene (il campo e la griglia, che prendono il className di chi li usa; la scelta, che la regola per chi chiede meno movimento
+        // segue; i due toni e il fuoco). La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_514);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
@@ -927,8 +932,8 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
     });
 
-    it('T1.2 i nove moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
-        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup' };
+    it('T1.2 i dieci moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
+        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup' };
         for (const [modulo, gruppo] of Object.entries(gruppoDi)) {
             expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/${gruppo}.css';`);
         }

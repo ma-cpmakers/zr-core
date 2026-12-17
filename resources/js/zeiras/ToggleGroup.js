@@ -8,6 +8,7 @@ import { cx } from './interni/cx';
 import { countParts } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
+import '../../css/zeiras/ToggleGroup.css';
 
   /* ---------- ToggleGroup: scelte a pulsanti con lo stato premuto, una o più (richiesta 141) ---------- */
   function ToggleGroup(p) {

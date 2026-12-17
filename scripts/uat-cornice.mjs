@@ -3684,13 +3684,21 @@ async function campiSpenti(page) {
 
     // CS.4-CS.6 (voce #4703, zr-pm-a6 04/12, casi di zr-board): i chip del ToggleGroup spenti, e gli input di testo del modulo, senza
     // .zr-input, dentro un fieldset spento. Una classe di utilità fuori dagli strati (come Tailwind nel modulo) vince comunque.
-    const altri = await page.evaluate(() => {
+    // Dalla v5.125.0 (#5230) le regole dei chip spenti e scelti stanno in ToggleGroup.css: una pagina senza il componente (staff, cliente,
+    // un modulo) le prende come chi scrive a mano le classi .zr-toggle, che quel file lo importa (README; revisione della PR 341, R1).
+    const ilFoglio = readFileSync(fileURLToPath(new URL('../resources/css/zeiras/ToggleGroup.css', import.meta.url)), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^@layer [^{]*;$/m, '').trim();
+    const altri = await page.evaluate((toggle) => {
+        const regole = (fogli) => fogli.flatMap((f) => { try { return [...f.cssRules]; } catch { return []; } });
+        const tutte = (elenco) => elenco.flatMap((r) => [r, ...(r.cssRules ? tutte([...r.cssRules]) : [])]);
+        const ceIl = tutte(regole([...document.styleSheets])).some((r) => r.selectorText === '.zr-toggle:disabled');
         const scatola = document.createElement('div');
         const chip = (classi) => `<button type="button" class="zr-toggle${classi}">a</button>`;
         // La CSP di tutti non ammette stili scritti nella pagina: la classe di utilità entra in coda al primo foglio, fuori dagli strati,
         // e i campioni dei token prendono lo sfondo dal loro oggetto style.
         const foglio = [...document.styleSheets].find((f) => { try { return f.cssRules.length >= 0; } catch { return false; } });
         const posto = foglio.insertRule('.uat-cs-utilita { opacity: 1; }', foglio.cssRules.length);
+        const delToggle = ceIl ? null : foglio.insertRule(toggle, foglio.cssRules.length);
         scatola.innerHTML = `<div class="zr-toggle-group is-multi" data-cs="chip">${chip('')}${chip(' is-on')}</div>`
             + `<fieldset disabled><div class="zr-toggle-group is-multi" data-cs="chip-spenti">${chip('')}${chip(' is-on')}</div>`
             + '<input data-cs="testo" value="a"><input type="email" data-cs="email" value="a@b.it"><input data-cs="utilita" class="uat-cs-utilita" value="a">'
@@ -3710,9 +3718,10 @@ async function campiSpenti(page) {
             testo: campo('testo'), email: campo('email'), utilita: campo('utilita'), casella: campo('casella'), fuori: campo('fuori'),
         };
         scatola.remove();
+        if (delToggle !== null) foglio.deleteRule(delToggle);
         foglio.deleteRule(posto);
         return esito;
-    });
+    }, ilFoglio);
     const [spentoNo, spentoSi] = altri.spenti;
     const chipBuoni = altri.sunken !== altri.raised && spentoNo.op === '0.5' && spentoNo.cur === 'not-allowed' && spentoNo.bg === altri.sunken
         && spentoSi.op === '0.5' && spentoSi.bg === altri.soft && altri.chip[0].bg === altri.raised && altri.chip[0].op === '1' && altri.chip[1].bg === altri.soft;

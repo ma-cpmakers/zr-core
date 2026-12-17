@@ -6,9 +6,11 @@
 // UAT (righe PB di uat-cornice, `--pubblica`) ne misura i contrasti in Chromium.
 import { createRoot } from 'react-dom/client';
 import { aspettoPubblico, PaginaPubblica, type AspettoPubblico } from '../js/aspetto';
-import { Button, Checkbox, Field, PageHeader, ToggleGroup } from '../js/zeiras/componenti';
+// Prima gli stili del pacchetto, poi i componenti: il CSS a parte di un componente (ToggleGroup.css) viene dopo zeiras.css, come
+// nei moduli che lo collegano dal loro app.css (revisione della PR 341, R2: al tocco i chip restavano a 40 px).
 import '../css/zeiras.css';
 import '../css/zeiras-token.css';
+import { Button, Checkbox, Field, PageHeader, ToggleGroup } from '../js/zeiras/componenti';
 
 const scelti = new URLSearchParams(window.location.search);
 const colore = (nome: string) => {

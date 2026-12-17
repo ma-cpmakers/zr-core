@@ -1,5 +1,5 @@
 @layer theme, base, zeiras, components, utilities;
-/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
 @import './font.css';
 @import './movimento.css';
 @import './avanzamento.css';
@@ -506,24 +506,13 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 @media (forced-colors: active) { .zr-radio-card input:checked + .zr-radio-dot { border-color: Highlight; } .zr-radio-card input:checked + .zr-radio-dot::after { forced-color-adjust: none; background: Highlight; } }
 /* ToggleGroup (141) */
 .zr-toggle-field { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; }
-.zr-toggle-group { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .zr-toggle-group.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
 .zr-toggle { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5); min-height: 40px; padding: 0 var(--space-3-5); box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
-.zr-toggle:hover:not(:disabled) { background: var(--surface-sunken); }
-.zr-toggle.is-on, .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
-.zr-toggle-group.is-multi .zr-toggle.is-on, .zr-toggle-group.is-multi .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); }
 /* tone: l'icona dice lo stato (in ritardo, oggi), il testo e il numero restano del colore del testo; sul pine pieno della scelta singola l'icona torna on-pine (richiesta 507) */
 .zr-toggle.is-tone-danger > .zr-toggle-icon { color: var(--coral); }
 .zr-toggle.is-tone-warning > .zr-toggle-icon { color: var(--citrus-ink); }
-.zr-toggle-group:not(.is-multi):not(.is-soft) .zr-toggle.is-on > .zr-toggle-icon { color: inherit; }
 /* soft: la scelta premuta col fondo chiaro, per i gruppi che filtrano un elenco; l'anello di 1 px e il peso la distinguono senza il colore (507) */
-.zr-toggle-group.is-soft .zr-toggle.is-on, .zr-toggle-group.is-soft .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); box-shadow: inset 0 0 0 1px var(--pine); font-weight: 600; }
-.zr-toggle-count { font-size: 12px; font-weight: 500; color: inherit; opacity: .75; }
 .zr-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-toggle:disabled { opacity: .5; cursor: not-allowed; }
-.zr-toggle-group.is-sm .zr-toggle { min-height: 32px; padding: 0 var(--space-3); font-size: 13px; border-radius: var(--radius-sm); }
-.zr-toggle-group.is-error .zr-toggle:not(.is-on) { border-color: var(--danger); }
-@media (pointer: coarse) { .zr-toggle, .zr-toggle-group.is-sm .zr-toggle { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .zr-radio-dot::after, .zr-toggle, .zr-radio-card { transition: none; } }
 
 /* Feedback */
