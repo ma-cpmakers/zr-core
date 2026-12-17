@@ -459,9 +459,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 125,0 KB | 25,8 KB |
+| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,5 KB | 125,0 KB | 25,8 KB |
 | la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 125,0 KB | 25,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 406,5 KB | 130,7 KB | 121,5 KB | 24,5 KB |
+| la stessa cornice, dall'ingresso di sempre | 407,2 KB | 130,7 KB | 121,5 KB | 24,5 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -494,7 +494,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 22.962 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.046 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -647,8 +647,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 202,2 KB | 32,7 KB | 10,7 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 133,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 203,4 KB | 32,7 KB | 10,7 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 134,1 KB | 22,3 KB | 10,7 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -959,6 +959,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.121.0` | la cornice del cliente prende `settings={{ label, href }}` come la `Cornice` (voce #5224, zr-home #5213): in fondo alla barra «Impostazioni Home», o il testo e l'indirizzo che il modulo dà, al posto di «Impostazioni» di app.zeiras.com; sempre una voce sola, che arriva a `onNavigate` come `settings`. L'ingresso invariato. Home passa `settings` alla `CorniceDelCliente` dello spazio del cliente; per gli altri niente cambia. |
 | `v5.122.0` | la variabile CSS `--zr-barre-in-basso` (voce #5227, zr-project, Decisione 41656): la pagina dichiara sul `:root` l'altezza delle sue barre fisse in basso, e il Toast della cornice (`ToastDellaCornice` e `mostraToast`) si mette `--space-5` sopra; senza la variabile vale `--space-7` e niente cambia. L'ingresso invariato. Un modulo con una barra fissa in basso (la barra della voce scelta della WBS di Project) la dichiara; per gli altri niente cambia. |
 | `v5.123.0` | dal design system `ds-1797463395-e644` (lotto 0613, voci #5226 e #5225; richieste 503, 501 e 502): il `BotCheck` con `onAnswer` che rende `'registered'` dice «Risposta registrata» (en «Answer recorded», es «Respuesta registrada»), per il modulo che verifica la risposta all'invio; senza `onCheck`, a risposta giusta il fuoco va sulla riga dell'esito e la regione viva tace, e l'esito si legge una volta sola. Il Toast della cornice, con la barra laterale, parte dal bordo sinistro del contenuto più `--space-5` e non copre il selettore del workspace. Niente da fare per chi installa: un `^5` la prende. |
+| `v5.124.0` | dal design system `ds-1797471143-368c` (lotto 0614, voce #5199; richieste 504-508), la famiglia dei controlli come nel mockup unico: ogni `Button` pesa 500 e il secondario al passaggio prende il bordo `ink-muted` sul fondo `surface-raised` (in una `DataTable` `pine-soft` col bordo `pine`); il chip `Label` pesa 500; l'etichetta di un campo usa il token `label` col colore `ink-muted`; il `ToggleGroup` ha `tone` per opzione (`danger` e `warning` colorano solo l'icona) e `soft`, la scelta premuta col fondo chiaro per i gruppi che filtrano un elenco; il `Menu` ha `help`, una riga d'aiuto in fondo, sopra un filo, che non è una voce e che il menu nomina in `aria-describedby`. Il JS d'ingresso sale a 23.026 B (tetto 23.046), `zeiras.css` a 34.567 B con gzip -9 (sì di zr-pm, la contropartita è il CSS del `ToggleGroup` a parte). Minore: chi installa non cambia niente |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

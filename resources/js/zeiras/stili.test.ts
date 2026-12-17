@@ -891,7 +891,10 @@ describe('gli stili di cinque componenti escono da zeiras.css per le loro classi
         // (richiesta 492), due regole che la divisione trattiene in zeiras.css. La misura + 20, entro i 300 B.
         // Il lotto 0608 (voce #5189) ne aggiunge 147 (33.932 → 34.079): la fascia delle sottoviste della KanbanBoard (richiesta 494),
         // la destra della barra dei comandi (495) e la striscia del colore di KanbanCard e DealCard (496). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_804);
+        // Il lotto 0614 (voce #5199) ne aggiunge 470 (34.097 → 34.567): i pesi 500, il passaggio del secondario, la riga d'aiuto del
+        // Menu e, per il grosso, il tone e la variante soft del ToggleGroup (richieste 504-508). La misura + 20, oltre i 300 B col sì di
+        // zr-pm-ac del 17/12 (nota 41848), e la contropartita subito dopo, voce #5230: il CSS del ToggleGroup a parte, e il tetto riscende.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_316);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

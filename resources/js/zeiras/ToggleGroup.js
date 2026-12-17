@@ -28,13 +28,13 @@ import { useId } from './AppShell';
     var desc = p.error || p.hint ? id + '-d' : undefined;
     return h('div', { id: p.id, className: cx('zr-toggle-field', p.className) },
       p.label ? h('span', { id: id + '-l', className: 'zr-field-label' }, p.label) : null,
-      h('div', { role: 'group', className: cx('zr-toggle-group', multi && 'is-multi', p.size === 'sm' && 'is-sm', p.layout === 'grid' && 'is-grid', p.error && 'is-error'),
+      h('div', { role: 'group', className: cx('zr-toggle-group', multi && 'is-multi', p.soft && 'is-soft', p.size === 'sm' && 'is-sm', p.layout === 'grid' && 'is-grid', p.error && 'is-error'),
         'aria-labelledby': p.label ? id + '-l' : undefined, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': desc },
         opts.map(function (o) {
           var obj = typeof o === 'string' ? { value: o, label: o } : o;
           var on = isOn(obj.value);
-          return h('button', { key: obj.value, type: 'button', className: cx('zr-toggle', on && 'is-on'), 'aria-pressed': on, disabled: p.disabled || obj.disabled, 'aria-label': obj['aria-label'], 'aria-describedby': desc, onClick: function () { pick(obj.value); } },
-            multi && on && !obj.icon ? h(Icon, { name: 'check', size: 16 }) : obj.icon ? h(Icon, { name: obj.icon, size: 16 }) : null,
+          return h('button', { key: obj.value, type: 'button', className: cx('zr-toggle', on && 'is-on', (obj.tone === 'danger' || obj.tone === 'warning') && 'is-tone-' + obj.tone), /* tone: solo l'icona (richiesta 507) */ 'aria-pressed': on, disabled: p.disabled || obj.disabled, 'aria-label': obj['aria-label'], 'aria-describedby': desc, onClick: function () { pick(obj.value); } },
+            multi && on && !obj.icon ? h(Icon, { name: 'check', size: 16 }) : obj.icon ? h(Icon, { name: obj.icon, size: 16, className: 'zr-toggle-icon' }) : null,
             h('span', null, obj.label),
             obj.count != null ? countParts(obj.count, 'zr-toggle-count', obj.countLabel) : null);
         })),

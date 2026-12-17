@@ -57,8 +57,8 @@ import { useId } from './AppShell';
       var i = list.indexOf(document.activeElement);
       var n = e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; if (n) n.focus();
     }
-    return h('div', { ref: ref, className: cx('zr-menu', p.className), role: 'menu', 'aria-label': p.label, style: p.inline ? null : { top: top, left: left }, onKeyDown: move },
-      p.head ? h('div', { className: 'zr-menu-head', role: 'presentation' }, p.head) : null,
+    return h('div', { ref: ref, className: cx('zr-menu', p.className), role: 'menu', 'aria-label': p.label, 'aria-describedby': p.help ? mid + '-h' : undefined, style: p.inline ? null : { top: top, left: left }, onKeyDown: move },
+      p.head ? h('div', { className: 'zr-menu-head', role: 'presentation', onMouseDown: function (e) { if (!e.target.closest('input,textarea,select,button,a,[tabindex]')) e.preventDefault(); } }, p.head) : null,
       grouped(items.map(function (it, i) {
         if (it.heading) return { head: it.heading, i: i };
         if (it.sep) return h('div', { key: 'sep' + i, className: 'zr-menu-sep', role: 'separator' });
@@ -71,8 +71,12 @@ import { useId } from './AppShell';
           'aria-label': it.ariaLabel, title: it.clip ? it.label : undefined, /* clip: una riga sola con «…», il testo intero nel title e nel nome (richiesta 420) */
           onClick: function (e) { if (why) return; if (pick && p.multiple) { e.currentTarget.focus(); if (it.onClick) it.onClick(); return; } /* Safari e Firefox su macOS non danno il fuoco a un pulsante cliccato: lo diamo noi, e le frecce restano nel menu (R2) */ /* con multiple una voce da spuntare lascia il menu aperto e il fuoco sulla voce: si spuntano più voci di fila; Esc e il clic fuori chiudono (richiesta 461) */ p.onClose && p.onClose(); back(); if (it.onClick) it.onClick(); } },
           it.icon ? h(Icon, { name: it.icon, size: 16 }) : pick ? (it.checked ? h(Icon, { name: 'check', size: 16 }) : h('span', { className: 'zr-menu-check', 'aria-hidden': true })) : null, h('span', { className: 'zr-menu-label' }, it.label), it.meta ? h('span', { className: 'zr-menu-meta' }, it.meta) : null, it.hint ? h('kbd', { className: 'zr-kbd' }, it.hint) : null);
-        return why ? [item, h('p', { key: 'r' + i, id: wid, className: 'zr-menu-reason', 'aria-hidden': true }, it.reason)] : item;
-      })));
+        return why ? [item, h('p', { key: 'r' + i, id: wid, className: 'zr-menu-reason', 'aria-hidden': true, onMouseDown: noBlur }, it.reason)] : item;
+      })),
+      /* help: una riga d'aiuto in fondo, sopra un filo; non è una voce (le frecce non ci arrivano, il clic non chiude), il menu la nomina in aria-describedby (richiesta 508) */
+      p.help ? [h('div', { key: 'hs', className: 'zr-menu-sep', 'aria-hidden': true }), h('p', { key: 'h', id: mid + '-h', className: 'zr-menu-help', 'aria-hidden': true, onMouseDown: noBlur }, p.help)] : null);
+    /* un clic sul testo che non è una voce (la riga d'aiuto, il perché) lascia il fuoco sulla voce: frecce, Home, Fine e Tab restano nel menu (R3 del lotto 0614) */
+    function noBlur(e) { e.preventDefault(); }
     /* heading: l'intestazione di un gruppo, fino al filo o all'intestazione dopo; il gruppo ha il suo nome (role="group"), le frecce la saltano (richiesta 420) */
     function grouped(list) {
       var out = [], g = null;
