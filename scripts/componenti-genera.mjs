@@ -484,7 +484,6 @@ const ricordata = (funzione) => {
         return memoria.get(chiave);
     };
 };
-const specificitaDi = ricordata(specificita);
 const soggettiDi = ricordata(soggetti);
 const coppieDiProprieta = new Map();
 const toccano = (una, altra) => {
@@ -501,7 +500,7 @@ function siContendono(una, altra, insieme) {
     if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccano(proprieta, sua)))) return false;
 
     return una.selettori.some((selettore) => altra.selettori.some((suo) => {
-        const [a, b] = [specificitaDi(selettore), specificitaDi(suo)];
+        const [a, b] = [specificita(selettore), specificita(suo)];
         if (a.some((valore, posto) => valore !== b[posto])) return false;
         return soggettiDi(selettore).some((x) => soggettiDi(suo).some((y) => x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
             && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua)))));
