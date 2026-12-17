@@ -203,7 +203,7 @@
   var ASSISTANT_LABELS = {
     aiLabel: 'Assistente AI', group: 'Assistenti', writing: 'sta scrivendo…', online: 'disponibile', unreadOne: '1 messaggio non letto', unreadMany: '{n} messaggi non letti',
     openChat: 'Apri la conversazione con {name}', openSession: 'Apri la sessione di {name} a schermo intero',
-    conversation: 'Conversazione con {name}', messages: 'Messaggi', fullScreen: 'Apri a schermo intero', closeChat: 'Chiudi la conversazione',
+    conversation: 'Conversazione con {name}', messages: 'Messaggi', fullScreen: 'Apri a schermo intero', settings: 'Impostazioni', closeChat: 'Chiudi la conversazione',
     sees: '{name} vede:', removeContext: 'Togli il contesto', noContext: '{name} non vede la pagina.', restoreContext: 'Rimetti il contesto',
     placeholder: 'Scrivi a {name}…', send: 'Invia',
     sessions: 'Sessioni', sessionsOf: 'Sessioni di {name}', newSession: 'Nuova sessione', newSessionWith: 'Nuova sessione con {name}', newShort: 'Nuova', view: 'Vista', chat: 'Chat', document: 'Documento', workArea: 'Area di lavoro',
@@ -213,7 +213,7 @@
   var ASSISTANT_TEXTS = { it: ASSISTANT_LABELS,
     en: { aiLabel: 'AI assistant', group: 'Assistants', writing: 'typing…', online: 'available', unreadOne: '1 unread message', unreadMany: '{n} unread messages',
       openChat: 'Open the conversation with {name}', openSession: 'Open the session with {name} full screen',
-      conversation: 'Conversation with {name}', messages: 'Messages', fullScreen: 'Open full screen', closeChat: 'Close the conversation',
+      conversation: 'Conversation with {name}', messages: 'Messages', fullScreen: 'Open full screen', settings: 'Settings', closeChat: 'Close the conversation',
       sees: '{name} sees:', removeContext: 'Remove the context', noContext: '{name} can’t see the page.', restoreContext: 'Restore the context',
       placeholder: 'Write to {name}…', send: 'Send',
       sessions: 'Sessions', sessionsOf: 'Sessions with {name}', newSession: 'New session', newSessionWith: 'New session with {name}', newShort: 'New', view: 'View', chat: 'Chat', document: 'Document', workArea: 'Work area',
@@ -221,7 +221,7 @@
       writingDoc: '{name} is writing…', redo: 'Redo', redoSection: 'Redo the section {title}', editedBy: 'Edited by {name}', closeDocument: 'Close the document' },
     es: { aiLabel: 'Asistente de IA', group: 'Asistentes', writing: 'está escribiendo…', online: 'disponible', unreadOne: '1 mensaje sin leer', unreadMany: '{n} mensajes sin leer',
       openChat: 'Abrir la conversación con {name}', openSession: 'Abrir la sesión con {name} a pantalla completa',
-      conversation: 'Conversación con {name}', messages: 'Mensajes', fullScreen: 'Abrir a pantalla completa', closeChat: 'Cerrar la conversación',
+      conversation: 'Conversación con {name}', messages: 'Mensajes', fullScreen: 'Abrir a pantalla completa', settings: 'Configuración', closeChat: 'Cerrar la conversación',
       sees: '{name} ve:', removeContext: 'Quitar el contexto', noContext: '{name} no ve la página.', restoreContext: 'Volver a poner el contexto',
       placeholder: 'Escribe a {name}…', send: 'Enviar',
       sessions: 'Sesiones', sessionsOf: 'Sesiones con {name}', newSession: 'Nueva sesión', newSessionWith: 'Nueva sesión con {name}', newShort: 'Nueva', view: 'Vista', chat: 'Chat', document: 'Documento', workArea: 'Área de trabajo',
@@ -5620,23 +5620,26 @@
     useEffect(function () { if (!ctxMoved.current) return; ctxMoved.current = false; var b = ref.current && (ref.current.querySelector('.zr-actx button') || ref.current.querySelector('.zr-acomp-input') || ref.current); if (b) b.focus(); }, [!!p.contextOff]);
     var ctx = p.context == null ? null : p.contextOff
       ? h('div', { className: 'zr-actx is-off' }, h('span', null, tpl(T.noContext, { name: name })), p.onContextRestore ? h(Button, { variant: 'ghost', size: 'sm', onClick: function (e) { ctxMoved.current = true; p.onContextRestore(e); } }, T.restoreContext) : null)
-      : h('div', { className: 'zr-actx' }, h(Icon, { name: 'eye', size: 16 }), h('span', { className: 'zr-actx-text' }, h('b', null, tpl(T.sees, { name: name })), ' ', p.context),
+      : h('div', { className: 'zr-actx' }, h(Icon, { name: 'eye', size: 16 }), h('span', { className: 'zr-actx-text', title: typeof p.context === 'string' ? tpl(T.sees, { name: name }) + ' ' + p.context : undefined }, h('b', null, tpl(T.sees, { name: name })), ' ', p.context), /* una riga sola con «…»: il testo intero resta nel DOM e, se è una stringa, nel title (521) */
         p.onContextRemove ? h('button', { type: 'button', className: 'zr-actx-x', 'aria-label': T.removeContext, title: T.removeContext, onClick: function (e) { ctxMoved.current = true; p.onContextRemove(e); } }, h(Icon, { name: 'close', size: 16 })) : null);
-    var full_ = p.fullScreenHref ? h('a', { className: 'zr-btn zr-btn-secondary zr-btn-sm zr-apanel-full', href: p.fullScreenHref, onClick: p.onFullScreen }, h(Icon, { name: 'arrow', size: 16 }), h('span', null, T.fullScreen))
-      : p.onFullScreen ? h(Button, { variant: 'secondary', size: 'sm', icon: 'arrow', className: 'zr-apanel-full', onClick: p.onFullScreen }, T.fullScreen) : null;
+    /* la testata è una riga sola (520): i comandi sono a icona, ghost, col nome accessibile e il title dal loro testo — schermo intero, impostazioni, chiudi */
+    var full_ = p.fullScreenHref ? h('a', { className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-apanel-full', href: p.fullScreenHref, onClick: p.onFullScreen, 'aria-label': T.fullScreen, title: T.fullScreen }, h(Icon, { name: 'arrow', size: 16 }))
+      : p.onFullScreen ? h(Button, { variant: 'ghost', size: 'sm', icon: 'arrow', className: 'zr-apanel-full', 'aria-label': T.fullScreen, title: T.fullScreen, onClick: p.onFullScreen }) : null;
+    var settings_ = p.onSettings ? h(Button, { variant: 'ghost', size: 'sm', icon: 'settings', className: 'zr-apanel-settings', 'aria-label': T.settings, title: T.settings, onClick: p.onSettings }) : null;
+    var closeText = p.closeLabel || T.closeChat || C.close;
     return h('div', { ref: ref, tabIndex: -1, className: cx('zr-apanel', p.inline && 'is-inline', p.className), role: 'dialog', 'aria-modal': modal ? 'true' : 'false', 'aria-label': tpl(T.conversation, { name: name }), onKeyDown: trap },
       h('header', { className: 'zr-apanel-head' },
-        h(AssistantAvatar, { assistant: p.assistant, size: 40, decorative: true }),
+        h(AssistantAvatar, { assistant: p.assistant, size: 32, decorative: true }),
         h('div', { className: 'zr-apanel-who' },
-          h('div', { className: 'zr-apanel-name' }, h('b', null, name), h(AiLabel, { labels: p.labels })),
+          h('div', { className: 'zr-apanel-name' }, h('b', { title: name }, name), h(AiLabel, { labels: p.labels })),
           h('div', { className: 'zr-apanel-status' }, h('i', { className: cx('zr-asst-dot', 'is-inline', writing && 'is-writing'), 'aria-hidden': 'true' }), [writing ? T.writing : T.online, p.role].filter(Boolean).join(' · '))),
-        h(Button, { variant: 'ghost', size: 'sm', icon: 'close', className: 'zr-apanel-close', 'aria-label': p.closeLabel || T.closeChat || C.close, onClick: p.onClose }),
-        full_), /* «Apri a schermo intero» sotto il nome quando la riga non basta: a 400 px il nome e l'etichetta restano interi */
+        full_, settings_,
+        h(Button, { variant: 'ghost', size: 'sm', icon: 'close', className: 'zr-apanel-close', 'aria-label': closeText, title: closeText, onClick: p.onClose })),
       ctx,
       p.notice ? h('div', { className: 'zr-apanel-notice' }, p.notice) : null,
       h(AssistantMessages, { T: T, assistant: p.assistant, name: name, messages: p.messages, typing: p.typing }),
       h('div', { className: 'zr-apanel-foot' },
-        p.suggestions && p.suggestions.length ? h('div', { className: 'zr-asugg' }, p.suggestions.map(function (s, i) { return h(Button, { key: i, variant: 'secondary', size: 'sm', className: 'zr-asugg-item', onClick: function () { if (p.onSuggestion) p.onSuggestion(s); } }, s); })) : null,
+        p.suggestions && p.suggestions.length ? h('div', { className: 'zr-asugg' }, p.suggestions.map(function (s, i) { return h(Button, { key: i, variant: 'secondary', size: 'sm', className: 'zr-asugg-item', title: typeof s === 'string' ? s : undefined, onClick: function () { if (p.onSuggestion) p.onSuggestion(s); } }, s); })) : null,
         h(AssistantComposer, { T: T, name: name, autoFocus: true, onSend: p.onSend, value: p.draft, onChange: p.onDraftChange, disabled: p.disabled })));
   }
   /* la sessione con un assistente a tutta pagina: sessioni, chat, documento (308); sotto i 1180 px una colonna con le linguette Chat e Documento */
