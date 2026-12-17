@@ -12,7 +12,7 @@ import '../../css/zeiras/AssistantAvatar.css';
   /* «Assistente AI»: chi scrive è un assistente e non una persona (310) */
   function AiLabel(p) {
     var T = useCompLabels(ASSISTANT_TEXTS, p.labels);
-    return h('span', { className: cx('zr-ai-label', p.className) }, h(Icon, { name: 'sparkle', size: 12 }), p.label || T.aiLabel);
+    return h('span', { className: cx('zr-ai-label', p.className), title: p.title }, h(Icon, { name: 'sparkle', size: 12 }), p.label || T.aiLabel);
   }
 
 export { AiLabel };

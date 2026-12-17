@@ -66,7 +66,7 @@ import '../../css/zeiras/AssistantPanel.css';
       h('header', { className: 'zr-apanel-head' },
         h(AssistantAvatar, { assistant: p.assistant, size: 32, decorative: true }),
         h('div', { className: 'zr-apanel-who' },
-          h('div', { className: 'zr-apanel-name' }, h('b', { title: name }, name), h(AiLabel, { labels: p.labels })),
+          h('div', { className: 'zr-apanel-name' }, h('b', { title: name }, name), h(AiLabel, { labels: p.labels, title: (p.labels && p.labels.aiLabel) || T.aiLabel })), /* l'etichetta accorciata con «…» resta intera nel title (richiesta 523) */
           h('div', { className: 'zr-apanel-status' }, h('i', { className: cx('zr-asst-dot', 'is-inline', writing && 'is-writing'), 'aria-hidden': 'true' }), [writing ? T.writing : T.online, p.role].filter(Boolean).join(' · '))),
         full_, settings_,
         h(Button, { variant: 'ghost', size: 'sm', icon: 'close', className: 'zr-apanel-close', 'aria-label': closeText, title: closeText, onClick: p.onClose })),

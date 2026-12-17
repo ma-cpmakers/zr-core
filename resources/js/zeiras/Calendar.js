@@ -6,13 +6,16 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
+import { Icon } from './Icon';
 import { Button } from './Button';
 import { TONES } from './interni/TONES';
+import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { CALENDAR_LABELS } from './CALENDAR_LABELS';
-import { DAY_MS, addMonths, isoOfT } from './interni/DAY_MS';
+import { CALENDAR_MOVE_TEXTS, DAY_MS, addMonths, isoOfT } from './interni/CALENDAR_MOVE_TEXTS';
 import { localTodayIso, tOfIso } from './interni/tOfIso';
+import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/Calendar.css';
 
   function Calendar(p) {
@@ -20,6 +23,11 @@ import '../../css/zeiras/Calendar.css';
     var loc = p.locale || 'it-IT';
     var L = Object.assign({}, CALENDAR_LABELS, p.labels || {});
     var variant = p.variant === 'month' || p.variant === 'week' ? p.variant : 'picker';
+    var T = useCompLabels(CALENDAR_MOVE_TEXTS, p.labels, 'Calendar'), canMove = variant === 'month' && !!p.onEventMove;
+    var ms = useState(null), mv = ms[0], mvRef = useRef(null), drag = useRef(null), dragged = useRef(false), refocus = useRef(null), sd = useState('');
+    mvRef.current = mv;
+    function setMv(v) { mvRef.current = v; ms[1](v); }
+    function say(t, o) { var x = tpl(t, o); sd[1](function (v) { return v === x ? x + '\u00a0' : x; }); } /* lo stesso annuncio due volte di fila si sente due volte (R3 e R1 della revisione del lotto 0620) */
     var today = p.today || localTodayIso();
     var ctrl = p.value !== undefined;
     var vs = useState(p.defaultValue || null), sel = ctrl ? p.value : vs[0];
@@ -62,6 +70,10 @@ import '../../css/zeiras/Calendar.css';
       if (a && a !== document.body && !(root.contains(a) && a.classList.contains('zr-cal-day'))) { moveFocus.current = null; return; }
       var b = root.querySelector('[data-iso="' + cursor + '"]'); if (b) b.focus();
     }, [cursor, p.month]);
+    useEffect(function () { /* Esc durante lo spostamento rende il fuoco all'evento, anche dopo il ritorno al suo mese (richiesta 524) */
+      var r = refocus.current, root = rootRef.current; if (!r || !root) return;
+      var b = root.querySelector('[data-ev="' + (window.CSS && CSS.escape ? CSS.escape(r) : r) + '"]'); if (b) { refocus.current = null; b.focus(); }
+    });
     var fmt = function (o) { return new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)); };
     var fLong = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), fWdS = fmt({ weekday: 'short' }), fWdL = fmt({ weekday: 'long' });
     var titleText = fmt({ month: 'long', year: 'numeric' }).format(ct);
@@ -84,8 +96,42 @@ import '../../css/zeiras/Calendar.css';
     function step(k) { return variant === 'week' ? isoOfT(ct + k * 7 * DAY_MS) : addMonths(cursor, k); }
     function shift(k) { var t = step(k); if (!outside(t)) go(t, false); }
     var prevOff = outside(step(-1)), nextOff = outside(step(1));
+    var evIndex = {}, target = mv ? (mv.ptr ? mv.to : cursor) : null;
+    useEffect(function () { if (mv && mv.ptr && !evIndex[mv.key]) { drag.current = null; setMv(null); } }); /* l'evento trascinato non c'è più (events cambiati durante il trascinamento): il trascinamento finisce (R6) */
+    function dayText(iso) { return fLong.format(tOfIso(iso)); }
+    function pick(f) { setMv({ ev: f.ev, key: f.key, from: f.from }); if (f.from !== cursor) go(f.from, false); say(T.picked, { event: f.ev.label }); }
+    function endMove(m, back) { setMv(null); say(T.cancelled, { event: m.ev.label }); if (back) { if (m.from !== cursor) go(m.from, false); refocus.current = m.key; } }
+    function place(m, t, keep) { /* un solo onEventMove per rilascio; mai su un giorno che non si può scegliere */
+      if (!t || t === m.from) return endMove(m, keep);
+      if (off(t)) { say(T.refused, { day: dayText(t), event: m.ev.label }); if (!keep) setMv(null); return; }
+      setMv(null); p.onEventMove(m.ev, t); say(T.moved, { event: m.ev.label, day: dayText(t) });
+    }
+    function dayAt(x, y) { var el = document.elementFromPoint(x, y), root = rootRef.current, td = el && el.closest ? el.closest('.zr-cal-cell') : null; if (!td || !root || !root.contains(td)) return null; var b = td.querySelector('[data-iso]'); return b ? b.getAttribute('data-iso') : null; }
+    function evDown(ev, e, key, iso) {
+      dragged.current = false; if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      drag.current = { ev: e, key: key, from: iso, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, on: false };
+      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (er) {}
+    }
+    function evMove(ev) {
+      var d = drag.current; if (!d || d.pid !== ev.pointerId || d.dead) return;
+      if (!d.on) { if (Math.abs(ev.clientX - d.x) + Math.abs(ev.clientY - d.y) < 6) return; d.on = true; } /* sotto i 6 px è ancora un clic */
+      var t = dayAt(ev.clientX, ev.clientY), m = mvRef.current; if (!m || !m.ptr || m.to !== t) setMv({ ev: d.ev, key: d.key, from: d.from, to: t, ptr: true });
+    }
+    function evUp(ev) {
+      var d = drag.current; if (!d || d.pid !== ev.pointerId) return; drag.current = null; if (!d.on) return;
+      dragged.current = true; setTimeout(function () { dragged.current = false; }, 0); /* il clic che segue il rilascio non apre l'evento */
+      if (d.dead) return;
+      place(d, dayAt(ev.clientX, ev.clientY), false);
+    }
+    function evCancel() { var d = drag.current; drag.current = null; if (d && d.on) setMv(null); }
     function onKey(e) {
       var k = e.key, t = null;
+      if (canMove) {
+        var m = mvRef.current, evk = e.target && e.target.getAttribute ? e.target.getAttribute('data-ev') : null;
+        if (m && k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (m.ptr) { if (drag.current) drag.current.dead = true; endMove(m, false); } else endMove(m, true); return; } /* Esc col puntatore: il rilascio che segue non apre l'evento */
+        if (m && !m.ptr && (k === 'Enter' || k === ' ')) { e.preventDefault(); if (!e.repeat) place(m, cursor, true); return; }
+        if (!m && evk && evIndex[evk] && (k === ' ' || (k === 'Enter' && !p.onEventClick))) { e.preventDefault(); if (!e.repeat) pick(evIndex[evk]); return; }
+      }
       if (k === 'ArrowLeft') t = isoOfT(ct - DAY_MS);
       else if (k === 'ArrowRight') t = isoOfT(ct + DAY_MS);
       else if (k === 'ArrowUp' && variant !== 'week') t = isoOfT(ct - 7 * DAY_MS);
@@ -100,6 +146,8 @@ import '../../css/zeiras/Calendar.css';
           /* Pagina su e giù verso un mese in parte fuori: il giorno sceglibile più vicino (richiesta 488) */
           if (k === 'PageUp' || k === 'PageDown') { if (p.min && t < p.min) t = p.min; if (p.max && t > p.max) t = p.max; }
           go(t, true, e.repeat);
+          var mk = canMove ? mvRef.current : null; /* durante lo spostamento con la tastiera il giorno scelto si annuncia a ogni freccia */
+          if (mk && !mk.ptr) say(off(t) ? T.refused : '{day}', { day: dayText(t), event: mk.ev.label });
         }
       }
     }
@@ -129,14 +177,19 @@ import '../../css/zeiras/Calendar.css';
         rows.push(h('tr', { key: r }, Array.from({ length: 7 }, function (_, i) {
           var t = from + (r * 7 + i) * DAY_MS, iso = isoOfT(t), out = iso.slice(0, 7) !== month, list = evs[iso] || [];
           var max = p.maxEvents || 3, shown = list.length > max ? list.slice(0, max - 1) : list;
-          return h('td', { key: iso, role: 'gridcell', 'aria-selected': iso === sel, className: cx('zr-cal-cell', out && 'is-outside') },
+          return h('td', { key: iso, role: 'gridcell', 'aria-selected': iso === sel, className: cx('zr-cal-cell', out && 'is-outside', target === iso && (off(iso) ? 'is-drop-off' : 'is-drop')) },
             dayButton(iso, t),
             variant === 'month' && list.length ? h('ul', { className: 'zr-cal-evs' },
               shown.map(function (e, k) {
                 var tone = TONES.indexOf(e.tone) >= 0 ? e.tone : 'pine';
-                return h('li', { key: e.id || k }, p.onEventClick
-                  ? h('button', { type: 'button', tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-ev', 'zr-cal-ev-' + tone), onClick: function () { p.onEventClick(e); } }, e.label)
-                  : h('span', { className: cx('zr-cal-ev', 'zr-cal-ev-' + tone) }, e.label));
+                var ek = iso + '|' + (e.id != null ? e.id : k), cls = cx('zr-cal-ev', 'zr-cal-ev-' + tone, e.overdue && 'is-overdue', mv && mv.key === ek && 'is-moving');
+                var c = p.renderEvent ? p.renderEvent(e) : e.label; /* renderEvent: il contenuto dell'evento lo dà il modulo (richiesta 524) */
+                if (e.overdue) c = [h(Icon, { key: 'i', name: 'clock', size: 12 }), h('span', { key: 't' }, c), h('span', { key: 's', className: 'zr-visually-hidden' }, ', ' + T.overdue)]; /* in ritardo: corallo, l'orologio e il testo, mai il solo colore */
+                if (canMove) evIndex[ek] = { ev: e, key: ek, from: iso };
+                return h('li', { key: e.id || k }, p.onEventClick || canMove
+                  ? h('button', Object.assign({ type: 'button', tabIndex: iso === cursor ? 0 : -1, className: cls, onClick: function () { if (dragged.current) return; if (p.onEventClick) p.onEventClick(e); } },
+                      canMove ? { 'data-ev': ek, 'aria-describedby': id + '-mh', onPointerDown: function (ev) { evDown(ev, e, ek, iso); }, onPointerMove: evMove, onPointerUp: evUp, onPointerCancel: evCancel, onLostPointerCapture: function (ev) { var d = drag.current; if (d && d.pid === ev.pointerId) evCancel(); } } : null), c)
+                  : h('span', { className: cls }, c));
               }),
               list.length > shown.length ? h('li', { key: 'more' }, h('button', { type: 'button', tabIndex: iso === cursor ? 0 : -1, className: 'zr-cal-more', onClick: function () { if (p.onMore) p.onMore(iso); else choose(iso); } }, L.more(list.length - shown.length))) : null) : null);
         })));
@@ -146,8 +199,10 @@ import '../../css/zeiras/Calendar.css';
         h('tbody', null, rows));
     }
     /* chi porta il fuoco fuori dal calendario non se lo vede riportare dal mese che arriva dopo; un giorno tolto dal cambio di mese non conta (Chromium dà focusout anche lì) */
-    function onOut(e) { var t = e.target, r = e.relatedTarget, root = rootRef.current; if (root && r && root.contains(r)) return; Promise.resolve().then(function () { if (t.isConnected && !(rootRef.current && rootRef.current.contains(document.activeElement))) moveFocus.current = null; }); }
-    return h('div', { ref: rootRef, className: cx('zr-cal', 'is-' + variant, p.className), onBlur: onOut }, head, body);
+    function onOut(e) { var t = e.target, r = e.relatedTarget, root = rootRef.current; if (root && r && root.contains(r)) return; Promise.resolve().then(function () { if (t.isConnected && !(rootRef.current && rootRef.current.contains(document.activeElement))) { moveFocus.current = null; var m = mvRef.current; if (m && !m.ptr) endMove(m, false); } }); } /* il fuoco che esce annulla lo spostamento con la tastiera */
+    return h('div', { ref: rootRef, className: cx('zr-cal', 'is-' + variant, p.className, mv && mv.ptr && 'is-dragging', mv && mv.ptr && mv.to && off(mv.to) && 'is-no-drop'), onBlur: onOut }, head, body,
+      canMove ? h('span', { id: id + '-mh', hidden: true }, T.moveHint) : null,
+      canMove ? h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }, sd[0]) : null);
   }
 
 export { Calendar };
