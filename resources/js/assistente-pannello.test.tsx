@@ -55,13 +55,14 @@ describe('la testata dell\'AssistantPanel su una riga (richiesta 520)', () => {
     });
 
     it.each([
-        ['en', 'Open full screen', 'Settings'],
-        ['es', 'Abrir a pantalla completa', 'Configuración'],
-    ])('T1.1 i nomi dei comandi in %s', (lingua, intero, impostazioni) => {
+        ['en', 'Open full screen', 'Settings', 'Close the conversation'],
+        ['es', 'Abrir a pantalla completa', 'Configuración', 'Cerrar la conversación'],
+    ])('T1.1 i nomi e i title dei tre comandi in %s', (lingua, intero, impostazioni, chiudi) => {
         document.documentElement.lang = lingua;
         disegna({ onFullScreen: () => {}, onSettings: () => {} });
-        expect(contenitore.querySelector('.zr-apanel-full')?.getAttribute('aria-label')).toBe(intero);
-        expect(contenitore.querySelector('.zr-apanel-settings')?.getAttribute('title')).toBe(impostazioni);
+        const comandi = [...contenitore.querySelectorAll('.zr-apanel-head > button')];
+        expect(comandi.map((c) => c.getAttribute('aria-label'))).toStrictEqual([intero, impostazioni, chiudi]);
+        for (const c of comandi) expect(c.getAttribute('title')).toBe(c.getAttribute('aria-label'));
     });
 
     it('T1.1 il nome lungo resta intero nel title e si accorcia con «…» senza spingere fuori i comandi', () => {
@@ -91,6 +92,7 @@ describe('la riga del contesto (richiesta 521)', () => {
         const tolto = contenitore.querySelector('.zr-actx.is-off');
         expect([...(tolto?.children ?? [])].map((e) => e.tagName)).toStrictEqual(['SPAN', 'BUTTON']);
         expect(tolto?.querySelector('.zr-actx-text')).toBeNull();
+        expect(regola('.zr-actx.is-off')).toContain('padding-block: var(--space-1-5)');
     });
 });
 
@@ -103,5 +105,6 @@ describe('i suggerimenti (richiesta 522)', () => {
         expect(regola('.zr-asugg')).toMatch(/flex-wrap: nowrap;.*gap: var\(--space-2\);.*overflow-x: auto;.*scrollbar-width: none;.*scroll-padding/);
         expect(regola('.zr-asugg::-webkit-scrollbar')).toContain('display: none');
         expect(regola('.zr-asugg-item')).toMatch(/flex: none;.*max-width: 85%/);
+        expect(regola('.zr-asugg-item > span')).toMatch(/min-width: 0;.*overflow: hidden;.*text-overflow: ellipsis;.*white-space: nowrap/);
     });
 });
