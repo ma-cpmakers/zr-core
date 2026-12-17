@@ -145,7 +145,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0595 (voce #5087) anche SetupFlow: cerca il DateField con `closest('.zr-datefield, …')`, e `.zr-datefield` è ora
         // una classe del CSS del DateField (`is-beside`, `is-timed`); il CSS che porta in più non cambia niente senza un DateField.
         // Dal lotto 0592 (voce #5080) anche `interni/colCards.js`: le liste della lavagna, con le classi `zr-lanes` del suo CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js']);
+        // Dal lotto 0621 (voce #5260) anche `interni/TOUCH_WAIT.js`: il trascinamento col dito, che dà al fantasma `zr-card-ghost`, classe del CSS della lavagna.
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/TOUCH_WAIT.js', 'interni/assistantName.js', 'interni/colCards.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -913,7 +914,11 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
         // (richiesta 516) vanno in KanbanBoard.css, ma quella del fantasma del tocco resta qui (`zr-card-ghost` non è fra le classi
         // proprie della lavagna, e la mette il codice con `classList.add`: può stare con tutte), e trattiene qui anche lo stato d'errore del RadioGroup e la variante dei moduli della StepList, che nei
         // loro CSS vincerebbero su di lei. Sempre sotto i 34.100. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_906);
+        // Il lotto 0621 (voce #5260) ne toglie 143 (33.977 → 33.834): la DealCard tiene il filo presa, trascinata e nel fantasma
+        // (richiesta 525) con le regole della KanbanCard, e quella del fantasma va in KanbanBoard.css, con `zr-card-ghost` fra le
+        // classi della lavagna e la specificità delle altre sue regole (Decisione 42443 di zr-pm-ac, punto 2); con lei escono lo stato
+        // d'errore del RadioGroup e la variante dei moduli della StepList, che non trattiene più. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_049);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

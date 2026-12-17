@@ -4,6 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { useRef } from './useRef';
 import { useEffect } from './useEffect';
+import '../../../css/zeiras/KanbanBoard.css';
 
   /* il trascinamento col dito di DealPipeline e KanbanBoard (richieste 293 e 294): il drag HTML5 col tocco non parte. Una pressione ferma di 250 ms prende la scheda, e una copia segue il dito; sotto il dito la lavagna riceve gli stessi eventi del drag che il mouse le manda (dragstart sulla scheda, dragenter, dragover e dragleave dove passa il dito, drop dove l'ultimo dragover è stato fermato, dragend), così lo spostamento passa dagli stessi onMove e onChange del mouse. Vicino ai bordi la lavagna scorre da sola. Un dito che si muove prima dei 250 ms fa scorrere la pagina come sempre, e un tocco breve resta un clic. La penna come il dito; il mouse, la tastiera e «Sposta in…» come prima */
   var TOUCH_WAIT = 250, TOUCH_SLOP = 8, TOUCH_EDGE = 48, TOUCH_STEP = 16;

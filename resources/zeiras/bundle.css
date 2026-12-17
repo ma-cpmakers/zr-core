@@ -1992,15 +1992,13 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
    restano quelli del tema, perché stanno sul fondo della carta (Decisione di zr-pm-ac 16/12). */
 :root .zr-card.has-color { border-color: transparent; box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint, var(--ink-muted)), var(--shadow-card-ring); }
 /* le carte della DealPipeline senza colore: il filo di 3 px del tipo «attività»; in una fase vinta --pine, in una persa e sulla trattativa ferma --coral; la tinta scelta vince sullo stato, lo stato sul neutro; sempre box-shadow inset (richiesta 511) */
-.zr-lanes .zr-deal { --zr-deal-filo: var(--type-task); } .zr-lanes .zr-deal.is-stale, .zr-lanes .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-lanes .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }
-:root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), var(--shadow-card-ring); }
-:root .zr-lanes .zr-deal:not(.has-color, .is-dragging, .is-lifted):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); } /* col mouse sopra, l'anello --line-strong al posto del bordo, che qui è trasparente */
-/* le carte della KanbanBoard senza colore: il filo di 3 px del tipo «attività», come la DealCard (511) e il mockup unico, in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco (appeso al body, fuori dalla lavagna); sempre box-shadow inset, col bordo trasparente per i colori forzati (richiesta 516) */
-:root .zr-lanes .zr-card:not(.zr-deal, .has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--type-task), var(--shadow-card-ring); }
-:root .zr-lanes .zr-card:not(.zr-deal, .has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--type-task), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); }
-:root .zr-lanes .zr-card:not(.zr-deal, .has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--type-task), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
-:root .zr-lanes .zr-card:not(.zr-deal, .has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--type-task), var(--shadow-drag); }
-:root .zr-card-ghost:not(.zr-deal, .has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--type-task), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+.zr-deal { --zr-deal-filo: var(--type-task); } .zr-deal.is-stale, .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); } /* anche fuori dalla lavagna: il fantasma del tocco è appeso al body (richiesta 525) */
+/* le carte senza colore della KanbanBoard e della DealPipeline: il filo di 3 px a sinistra (nella KanbanCard del tipo «attività», nella DealCard del colore dello stato, 511) in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco, appeso al body; sempre box-shadow inset, col bordo trasparente per i colori forzati (richieste 516 e 525) */
+:root .zr-lanes .zr-card:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), var(--shadow-card-ring); }
+:root .zr-lanes .zr-card:not(.has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); }
+:root .zr-lanes .zr-card:not(.has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+:root .zr-lanes .zr-card:not(.has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), var(--shadow-drag); }
+:root .zr-card.zr-card-ghost:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
 
 
 /* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */

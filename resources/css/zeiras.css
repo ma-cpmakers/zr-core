@@ -273,7 +273,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
 .zr-step h3, .zr-audience h3, .zr-price h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-step p, .zr-audience p { margin: 0; color: var(--ink-muted); }
-.zr-steps.is-app .zr-step { padding: var(--space-4-5); border-radius: 16px; background: var(--surface-raised); box-shadow: var(--shadow-card); min-width: 0; } /* variante dei moduli (richiesta 435); raggio 16 dal mockup del benvenuto di Finanze, fuori scala: non c'è un token a 16 (radius-lg 12, radius-xl 20) */
 .zr-steps.is-app .zr-step-n { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--pine); font-family: var(--font-sans); font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: 600; margin-bottom: 0; }
 
 .zr-audience { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
@@ -491,13 +490,11 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 @media (pointer: coarse) { .zr-radio { min-height: 44px; padding: var(--space-3) 0; box-sizing: border-box; } .zr-radio input { top: calc(var(--space-3) - 2px); } } /* al tocco la riga è alta un dito, come Checkbox (183): 12 px sopra e sotto il testo, il campo nascosto da 24 resta sul pallino (richiesta 243) */
 .zr-radio input:checked + .zr-radio-dot { border-color: var(--pine); }
 .zr-radio input:focus-visible + .zr-radio-dot { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-radio-group.is-error .zr-radio-dot { border-color: var(--danger); }
 .zr-radio-text { display: flex; flex-direction: column; min-width: 0; }
 .zr-radio.is-disabled input, .zr-radio-group:disabled .zr-radio input { cursor: not-allowed; }
 /* RadioGroup variant="card": ogni scelta un riquadro col titolo e la descrizione (richiesta 177) */
 .zr-radio-group.is-card .zr-radio-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .zr-radio-card { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); font-size: 14px; line-height: 20px; color: var(--ink); cursor: pointer; transition: background-color .15s, border-color .15s; }
-.zr-radio-group.is-error .zr-radio-card { border-color: var(--danger); }
 /* la scelta fatta: bordo pine e un secondo filo dentro (2px in tutto, senza spostare niente), non solo il colore; anche con l'errore */
 .zr-radio-group .zr-radio-card:has(input:checked) { border-color: var(--pine); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine); }
 @media (forced-colors: active) { .zr-radio-group .zr-radio-card:has(input:checked) { border: 2px solid Highlight; padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px); } }
@@ -1268,8 +1265,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
    restano quelli del tema, perché stanno sul fondo della carta (Decisione di zr-pm-ac 16/12). */
 :root .zr-card.has-color { border-color: transparent; box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint, var(--ink-muted)), var(--shadow-card-ring); }
 /* le carte della DealPipeline senza colore: il filo di 3 px del tipo «attività»; in una fase vinta --pine, in una persa e sulla trattativa ferma --coral; la tinta scelta vince sullo stato, lo stato sul neutro; sempre box-shadow inset (richiesta 511) */
-/* le carte della KanbanBoard senza colore: il filo di 3 px del tipo «attività», come la DealCard (511) e il mockup unico, in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco (appeso al body, fuori dalla lavagna); sempre box-shadow inset, col bordo trasparente per i colori forzati (richiesta 516) */
-:root .zr-card-ghost:not(.zr-deal, .has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--type-task), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+/* le carte senza colore della KanbanBoard e della DealPipeline: il filo di 3 px a sinistra (nella KanbanCard del tipo «attività», nella DealCard del colore dello stato, 511) in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco, appeso al body; sempre box-shadow inset, col bordo trasparente per i colori forzati (richieste 516 e 525) */
 
 
 /* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */

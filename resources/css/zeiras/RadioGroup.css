@@ -3,12 +3,14 @@
 @layer zeiras {
 .zr-radio-list { display: flex; flex-direction: column; gap: var(--space-2); }
 .zr-radio input:checked + .zr-radio-dot::after { transform: scale(1); }
+.zr-radio-group.is-error .zr-radio-dot { border-color: var(--danger); }
 .zr-radio-hint { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-radio.is-disabled, .zr-radio-group:disabled .zr-radio { opacity: .5; cursor: not-allowed; }
 .zr-radio-group.is-card.is-grid { container-type: inline-size; min-width: 0; }
 @container (min-width: 480px) { .zr-radio-group.is-card.is-grid .zr-radio-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* la larghezza del gruppo, non della finestra: in un pannello stretto resta una colonna */
 .zr-radio-card:not(.is-disabled):hover { background: var(--surface-sunken); }
 .zr-radio-group:disabled .zr-radio-card:hover { background: var(--surface-raised); }
+.zr-radio-group.is-error .zr-radio-card { border-color: var(--danger); }
 .zr-radio-card-title { font-weight: 600; }
 .zr-radio-card.is-disabled, .zr-radio-group:disabled .zr-radio-card { opacity: .5; cursor: not-allowed; }
 .zr-radio-card.has-indicator > .zr-radio-dot { grid-column: 1; grid-row: 1; }
