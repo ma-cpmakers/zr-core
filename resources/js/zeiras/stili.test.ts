@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -93,6 +93,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             Disclosure: expect.arrayContaining(['zr-disclosure', 'zr-disclosure-chev', 'zr-disclosure-body']),
             // Dalla `v5.119.0` (voce #5204, richiesta 499) quelli del BotCheck.
             BotCheck: expect.arrayContaining(['zr-botcheck', 'zr-botcheck-btn', 'zr-botcheck-alt']),
+            // Dalla `v5.127.0` (lotto 0616, richiesta 510) quelli del SettingsLayout.
+            SettingsLayout: expect.arrayContaining(['zr-settings', 'zr-settings-grid', 'zr-settings-index', 'zr-settings-sections']),
         });
         expect(divisi.proprie.AddressField).not.toContain('zr-mention-x');
         expect(divisi.proprie.MentionField).not.toContain('zr-avatar');
@@ -143,7 +145,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0595 (voce #5087) anche SetupFlow: cerca il DateField con `closest('.zr-datefield, …')`, e `.zr-datefield` è ora
         // una classe del CSS del DateField (`is-beside`, `is-timed`); il CSS che porta in più non cambia niente senza un DateField.
         // Dal lotto 0592 (voce #5080) anche `interni/colCards.js`: le liste della lavagna, con le classi `zr-lanes` del suo CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -903,7 +905,9 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
         // La voce #5234 ne toglie 1.026 (34.369 → 33.343): le regole del SetupFlow in SetupFlow.css, meno quelle che la divisione
         // trattiene, e il lotto 0615 (richiesta 509, la testata a 390 px con «Salta» sulla riga dei chip), che con la sua regola
         // riporta in zeiras.css anche quella della testata. Sotto i 34.100 della Decisione di zr-pm-ac del 17/12. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_540);
+        // Il lotto 0616 (voce #5247, v5.127.0) ne aggiunge 330 (33.343 → 33.673): il SettingsLayout in SettingsLayout.css, ma le
+        // regole d'ingresso delle richieste 512 e 515 (`has-status` e `data-line-end`) restano qui. Sempre sotto i 34.100. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_210);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

@@ -7,7 +7,7 @@
   /* Menu dei moduli: unico, uguale in ogni schermata e su telefono (decisione del 21 ott 2026).
      «Modulo» = Board, CRM, Bookings, Finanze, Project…; «prodotto» e «servizio» sono solo le voci del Catalogo del CRM. */
   var MODULES_NAV = { group: 'Moduli', products: true, items: [
-    { id: 'home', label: 'Dashboard', icon: 'grid', home: true },
+    { id: 'home', label: 'Dashboard', icon: 'home', home: true },
     { id: 'pm', label: 'Board', icon: 'board' },
     { id: 'crm', label: 'CRM', icon: 'users', tone: 'sky' },
     { id: 'bookings', label: 'Bookings', icon: 'calendar', tone: 'sky' },

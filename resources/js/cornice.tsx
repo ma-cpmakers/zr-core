@@ -182,6 +182,13 @@ export interface CorniceProps {
     actions?: ReactNode;
     /** L'area della pagina senza margine (la board). */
     flush?: boolean | undefined;
+    /**
+     * La barra di stato della pagina (dalla `v5.127.0`, richiesta 512; di norma una `StatusBar` del design system): l'`AppShell`
+     * la mette in fondo alla colonna del contenuto, fuori dall'area che scorre, e ne scrive l'altezza in `--zr-barre-in-basso`,
+     * sopra cui stanno i Toast. Con `LayoutDellaCornice` si dà al layout, come il percorso: se va e viene in una pagina senza
+     * percorso, la pagina si rimonta (l'`AppShell` la sposta dentro l'area che scorre).
+     */
+    statusBar?: ReactNode;
     /** «Esci»: la sessione la chiude il frontend, ovunque. Obbligatorio: senza, «Esci» non farebbe niente. */
     onLogout: () => void;
     /** Come si apre un indirizzo: di norma il browser ci va. */

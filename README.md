@@ -474,9 +474,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,5 KB | 125,0 KB | 25,8 KB |
-| la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 125,0 KB | 25,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 407,2 KB | 130,7 KB | 121,5 KB | 24,5 KB |
+| solo la cornice, dall'ingresso per le app | 65,7 KB | 22,7 KB | 125,0 KB | 25,8 KB |
+| la cornice e due componenti per nome | 77,9 KB | 26,6 KB | 125,0 KB | 25,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 409,1 KB | 131,5 KB | 121,5 KB | 24,5 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -509,7 +509,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.046 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.262 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -662,8 +662,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 203,4 KB | 32,9 KB | 10,8 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 126,9 KB | 21,8 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 205,6 KB | 33,2 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 127,5 KB | 21,8 KB | 10,8 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -978,6 +978,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.125.0` | gli stili del `ToggleGroup` escono da `zeiras.css` in `resources/css/zeiras/ToggleGroup.css`, che il suo modulo importa (voce #5230, contropartita del lotto 0614): `zeiras.css` da 34.567 a 34.369 byte con gzip -9. Chi usa il componente non cambia niente; chi scrive a mano le classi `.zr-toggle` senza il componente importa `ToggleGroup.css` |
 | `v5.126.0` | dal design system `ds-1797485915-985c` (lotto 0615, voce #5234; richiesta 509): sotto i 400 px la testata del `SetupFlow` tiene il titolo su una riga sua e mette tipo, stato e «Salta» su quella dopo, «Salta» a destra. E gli stili del `SetupFlow` escono da `zeiras.css` in `resources/css/zeiras/SetupFlow.css`, che il suo modulo importa: `zeiras.css` da 34.369 a 33.343 byte con gzip -9. Chi usa il componente non cambia niente; chi scrive a mano le classi `.zr-setup` senza il componente importa `SetupFlow.css` |
 | `v5.126.1` | la voce #5231 (zr-home, 17/12, confronto col mockup unico): nel registro dei prodotti la Dashboard (`home`) ha l'icona `home`, la casa del set Zeiras, non più `grid`: la mostrano il menu Moduli e il pulsante del modulo nella barra. Per i moduli: niente da fare oltre all'aggiornamento; un caso che cerca la griglia sulla voce della Dashboard trova la casa |
+| `v5.127.0` | dal design system `ds-1797505669-8368` (lotto 0616, voci #5247 e #5232; richieste 510-515): il `SettingsLayout` nuovo, la pagina «Impostazioni» con l'indice in una colonna da 240 px e le sezioni accanto, l'indice sopra sotto i 900 px del contenitore, con gli stili in `resources/css/zeiras/SettingsLayout.css` che il suo modulo importa (510); nella `DealPipeline` il filo a sinistra anche sulla carta senza colore, `pine` nelle fasi vinte, `coral` nelle perse e nella trattativa ferma (`stale` sulla `Deal`, `staleLabel` di `DealCard`) (511); l'`AppShell` con `statusBar`, la barra di stato fuori dall'area che scorre, con la sua altezza in `--zr-barre-in-basso`, che i moduli danno con la prop `statusBar` della `Cornice` (512); la `StatCard` `compact` (513); in `MODULES_NAV` la Dashboard con la casa (514); la `DataTable` in lista sotto i 720 px senza il «·» in fondo alla riga quando la cella dopo va a capo (515). Il JS d'ingresso a 23.242 byte con gzip (tetto 23.262), `zeiras.css` a 33.673. Per i moduli: niente da fare oltre all'aggiornamento; le prop nuove si usano quando servono |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

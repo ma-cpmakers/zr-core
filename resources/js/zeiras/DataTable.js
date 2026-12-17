@@ -53,6 +53,21 @@ import '../../css/zeiras/DataTable.css';
       mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
       return function () { mo.disconnect(); };
     }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
+    /* elenco compatto: il «·» fra due celle sta in fondo alla prima; quando la seconda va a capo, quello della prima non si vede (richiesta 515).
+       visibility e non display: la cella tiene la sua larghezza e la riga non va e viene fra due disposizioni */
+    var segnaFineRiga = function () {
+      if (!body.current || p.mobile !== 'list') return;
+      Array.prototype.forEach.call(body.current.rows, function (tr) {
+        var cc = Array.prototype.filter.call(tr.cells, function (td) { return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty)'); });
+        cc.forEach(function (td, i) { var b = cc[i + 1]; td.toggleAttribute('data-line-end', !!b && b.getBoundingClientRect().top > td.getBoundingClientRect().top + 1); });
+      });
+    };
+    React.useLayoutEffect(segnaFineRiga);
+    React.useEffect(function () {
+      if (!body.current || p.mobile !== 'list' || typeof ResizeObserver === 'undefined') return;
+      var ro = new ResizeObserver(function () { segnaFineRiga(); }); ro.observe(body.current);
+      return function () { ro.disconnect(); };
+    }, [p.mobile]);
     var L = useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable');
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
