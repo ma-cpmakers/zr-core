@@ -1275,6 +1275,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 
 /* ---- la procedura d'avvio e la sua carta (lotto 0548, richiesta 379): SetupFlow e SetupCard ---- */
 .zr-setup { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.zr-setup-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
 .zr-setup-head-l { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
 .zr-setup-head-l h1 { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); overflow-wrap: anywhere; }
 .zr-setup-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
@@ -1301,6 +1302,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   /* richiesta 404: la barra con «Indietro» e «Avanti» resta in fondo alla finestra, nel flusso: alla fine del passo sta sotto l'ultimo campo e non lo copre;
      un campo che prende il fuoco scorre sopra la barra (2.4.11) */
 }
+@container (max-width: 399px) { .zr-setup-head { align-items: center; justify-content: flex-start; gap: var(--space-2); } .zr-setup-head-l { display: contents; } .zr-setup-head-l > :is(h1, h2, h3) { flex: 1 1 100%; } .zr-setup-head > :is(.zr-btn, .zr-setup-head-r) { margin-left: auto; } .zr-setup-head-r { justify-content: flex-end; } } /* sul telefono (sotto i 400 px) il titolo da solo, poi sulla stessa riga tipo, stato e «Salta» a destra: «Salta» non resta su una riga sua (richiesta 509, come nel mockup unico) */
 .zr-setupcard { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine); }
 .zr-setupcard-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); }
 .zr-setupcard-text { flex: 1 1 16rem; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }

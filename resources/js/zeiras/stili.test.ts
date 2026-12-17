@@ -900,7 +900,10 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
         // La voce #5230 ne toglie 198 (34.567 → 34.369): le regole del ToggleGroup in ToggleGroup.css, meno sei che la divisione
         // trattiene (il campo e la griglia, che prendono il className di chi li usa; la scelta, che la regola per chi chiede meno movimento
         // segue; i due toni e il fuoco). La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_514);
+        // La voce #5234 ne toglie 1.026 (34.369 → 33.343): le regole del SetupFlow in SetupFlow.css, meno quelle che la divisione
+        // trattiene, e il lotto 0615 (richiesta 509, la testata a 390 px con «Salta» sulla riga dei chip), che con la sua regola
+        // riporta in zeiras.css anche quella della testata. Sotto i 34.100 della Decisione di zr-pm-ac del 17/12. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_540);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
