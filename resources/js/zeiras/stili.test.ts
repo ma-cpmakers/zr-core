@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -62,6 +62,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             RadioGroup: expect.arrayContaining(['zr-radio-card']),
             // Dalla voce #5230.
             ToggleGroup: expect.arrayContaining(['zr-toggle', 'zr-toggle-group']),
+            SetupFlow: expect.arrayContaining(['zr-setup', 'zr-setup-head-r']),
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
@@ -849,10 +850,10 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // Voce #5064 (v5.92.0, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna, di StatCard, StepList e RadioGroup escono
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
-describe('gli stili di sei componenti escono da zeiras.css per le loro classi (voci 5064 e 5230)', () => {
+describe('gli stili di sette componenti escono da zeiras.css per le loro classi (voci 5064, 5230 e 5234)', () => {
     const divisi = dividiIlCss(bundleCss);
     const zeiras = corpo(divisi.zeiras);
-    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup'] as const;
+    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow'] as const;
     const selettori = (prima: string) => {
         const parti: string[] = [];
         let profondita = 0;
@@ -932,8 +933,8 @@ describe('gli stili di sei componenti escono da zeiras.css per le loro classi (v
         expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
     });
 
-    it('T1.2 i dieci moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
-        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup' };
+    it('T1.2 gli undici moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
+        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup', SetupFlow: 'SetupFlow' };
         for (const [modulo, gruppo] of Object.entries(gruppoDi)) {
             expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/${gruppo}.css';`);
         }

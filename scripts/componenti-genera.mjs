@@ -248,6 +248,16 @@ export const PER_CLASSI = {
     // soft del lotto 0614 pesava 470 B sul CSS del primo carico. Chi scrive a mano le classi .zr-toggle senza il componente importa
     // resources/css/zeiras/ToggleGroup.css.
     ToggleGroup: ['zr-toggle-field', 'zr-toggle-group', 'zr-toggle', 'zr-toggle-icon', 'zr-toggle-count'],
+    // Dalla voce #5234 (Decisione di zr-pm-ac del 17/12): il SetupFlow, la procedura guidata a passi, perché zeiras.css scenda sotto
+    // i 34.100 B. Non `zr-setupcard`, che è della SetupCard e resta in zeiras.css. Chi scrive a mano le classi .zr-setup senza il
+    // componente importa resources/css/zeiras/SetupFlow.css.
+    SetupFlow: [
+        'zr-setup', 'zr-setup-head', 'zr-setup-head-l', 'zr-setup-head-r', 'zr-setup-wrap', 'zr-setup-rail', 'zr-setup-rail-t',
+        'zr-setup-rail-n', 'zr-setup-steps', 'zr-setup-num', 'zr-setup-name', 'zr-setup-form', 'zr-setup-form-h', 'zr-setup-n',
+        'zr-setup-why', 'zr-setup-fields', 'zr-setup-group', 'zr-setup-chips', 'zr-setup-chip', 'zr-setup-chip-x', 'zr-setup-rows',
+        'zr-setup-row', 'zr-setup-row-gap', 'zr-setup-row-msg', 'zr-setup-sum', 'zr-setup-val', 'zr-setup-empty', 'zr-setup-note',
+        'zr-setup-foot', 'zr-setup-status', 'zr-setup-go', 'zr-setup-block', 'zr-setup-gap', 'zr-setup-aside', 'zr-setup-op',
+    ],
 };
 
 const senzaCommenti = (testo) => testo.replace(/\/\*[\s\S]*?\*\//g, '');
