@@ -474,14 +474,35 @@ export function classiInsieme(js) {
         || prefissi.some(([prefisso, classi]) => (altra.startsWith(prefisso) && classi.includes(una)) || (una.startsWith(prefisso) && classi.includes(altra)));
 }
 
+/** Una funzione di una stringa che ricorda le risposte: il punto fisso di `dividiPerClassi` rifà gli stessi confronti a ogni giro. */
+const ricordata = (funzione) => {
+    const memoria = new Map();
+
+    return (chiave) => {
+        if (!memoria.has(chiave)) memoria.set(chiave, funzione(chiave));
+
+        return memoria.get(chiave);
+    };
+};
+const soggettiDi = ricordata(soggetti);
+const coppieDiProprieta = new Map();
+const toccano = (una, altra) => {
+    let sue = coppieDiProprieta.get(una);
+    if (sue === undefined) coppieDiProprieta.set(una, (sue = new Map()));
+    let risposta = sue.get(altra);
+    if (risposta === undefined) sue.set(altra, (risposta = toccanoLoStesso(una, altra)));
+
+    return risposta;
+};
+
 /** Se una regola messa dopo l'altra può cambiare chi vince: una proprietà in comune, e un selettore per parte con la stessa specificità sullo stesso elemento. */
 function siContendono(una, altra, insieme) {
-    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccanoLoStesso(proprieta, sua)))) return false;
+    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccano(proprieta, sua)))) return false;
 
     return una.selettori.some((selettore) => altra.selettori.some((suo) => {
         const [a, b] = [specificita(selettore), specificita(suo)];
         if (a.some((valore, posto) => valore !== b[posto])) return false;
-        return soggetti(selettore).some((x) => soggetti(suo).some((y) => x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
+        return soggettiDi(selettore).some((x) => soggettiDi(suo).some((y) => x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
             && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua)))));
     }));
 }
