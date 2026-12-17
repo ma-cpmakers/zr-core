@@ -56,17 +56,28 @@ import '../../css/zeiras/DataTable.css';
     /* elenco compatto: il «·» fra due celle sta in fondo alla prima; quando la seconda va a capo, quello della prima non si vede (richiesta 515).
        visibility e non display: la cella tiene la sua larghezza e la riga non va e viene fra due disposizioni */
     var segnaFineRiga = function () {
-      if (!body.current || p.mobile !== 'list') return;
-      Array.prototype.forEach.call(body.current.rows, function (tr) {
-        var cc = Array.prototype.filter.call(tr.cells, function (td) { return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty)'); });
-        cc.forEach(function (td, i) { var b = cc[i + 1]; td.toggleAttribute('data-line-end', !!b && b.getBoundingClientRect().top > td.getBoundingClientRect().top + 1); });
+      var tb = body.current, win = tb && tb.ownerDocument.defaultView;
+      if (!tb) return '';
+      var misura = tb.offsetWidth + 'x' + tb.offsetHeight;
+      /* il «·» si nasconde solo nell'elenco compatto, sotto i 720 px: sopra non si misura niente */
+      if (p.mobile !== 'list' || (win && win.matchMedia && !win.matchMedia('(max-width: 720px)').matches)) return misura;
+      var righe = Array.prototype.map.call(tb.rows, function (tr) {
+        return Array.prototype.filter.call(tr.cells, function (td) { return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty)'); });
       });
+      /* prima tutte le letture, una per cella, poi tutte le scritture: una lettura dopo una scrittura farebbe ricalcolare il layout a ogni cella */
+      var alti = righe.map(function (cc) { return cc.map(function (td) { return td.getBoundingClientRect().top; }); });
+      righe.forEach(function (cc, r) { cc.forEach(function (td, i) { td.toggleAttribute('data-line-end', i + 1 < cc.length && alti[r][i + 1] > alti[r][i] + 1); }); });
+      return misura;
     };
-    React.useLayoutEffect(segnaFineRiga);
-    React.useEffect(function () {
-      if (!body.current || p.mobile !== 'list' || typeof ResizeObserver === 'undefined') return;
-      var ro = new ResizeObserver(function () { segnaFineRiga(); }); ro.observe(body.current);
-      return function () { ro.disconnect(); };
+    /* si rimisura quando cambiano le celle o la larghezza, non a ogni render: con 500 righe ogni tasto in un filtro della pagina rileggeva 3.000 rettangoli (voce #5250) */
+    React.useLayoutEffect(function () {
+      var ultima = segnaFineRiga(), tb = body.current;
+      if (!tb || p.mobile !== 'list') return;
+      var mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(function () { ultima = segnaFineRiga(); });
+      if (mo) mo.observe(body.current, { childList: true, subtree: true, characterData: true });
+      var ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { if (tb.offsetWidth + 'x' + tb.offsetHeight !== ultima) ultima = segnaFineRiga(); }); /* la misura che le celle cambiate hanno già fatto non si ripete */
+      if (ro) ro.observe(body.current);
+      return function () { if (mo) mo.disconnect(); if (ro) ro.disconnect(); };
     }, [p.mobile]);
     var L = useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable');
     var loc = p.locale, nf = null;
