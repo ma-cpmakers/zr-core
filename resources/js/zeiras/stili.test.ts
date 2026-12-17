@@ -910,8 +910,13 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
     it('T1.1 in zeiras.css una regola che in ogni selettore nomina una classe di un gruppo c\'è solo se l\'ordine la trattiene', () => {
         const trattenute = new Set(divisi.trattenute.flatMap((testo: string) => testo.split('\n').map((riga) => riga.trim())));
         const restate = zeiras.split('\n').map((riga) => riga.replace(/\/\*.*?\*\//g, '').trim())
-            .filter((riga) => /^[^@{}][^{}]*\{[^{}]*\}$/.test(riga))
-            .filter((riga) => GRUPPI.some((nome) => selettori(riga.slice(0, riga.indexOf('{'))).every((selettore) => nomina(selettore, nome))));
+            .filter((riga) => /^[^@{}][^{}]*\{[^{}]*\}$/.test(riga) || /^@[^{}]+\{(\s*[^@{}][^{}]*\{[^{}]*\})+\s*\}$/.test(riga))
+            .filter((riga) => {
+                // Una regola @container o @media su una riga conta se tutte le regole che ha dentro nominano una classe dello stesso gruppo
+                // (revisione della PR 342, R3: il @container del lotto 0615 resta in zeiras.css, e solo l'ordine lo deve trattenere).
+                const interne = riga.startsWith('@') ? [...riga.slice(riga.indexOf('{') + 1, riga.lastIndexOf('}')).matchAll(/([^{}]+)\{[^{}]*\}/g)].map((r) => r[1]!.trim()) : [riga.slice(0, riga.indexOf('{'))];
+                return GRUPPI.some((nome) => interne.every((prima) => selettori(prima).every((selettore) => nomina(selettore, nome))));
+            });
         const originali = zeiras.split('\n').map((riga) => riga.trim());
 
         expect(restate.length).toBeGreaterThan(0);
