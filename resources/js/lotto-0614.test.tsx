@@ -38,6 +38,8 @@ describe('CSS del lotto 0614 nei due fogli che i moduli importano', () => {
         it(`T1.1 (${nome}): ogni pulsante pesa 500; il secondario al passaggio surface-raised e ink-muted, in tabella pine-soft e pine`, () => {
             expect(regola(css, '.zr-btn')).toContain('font-weight: 500;');
             expect(regola(css, '.zr-btn')).not.toContain('font-weight: 600');
+            const pesanti = [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].filter(([, selettore, corpo]) => /\.zr-btn(?![\w-]*-(?:group|bar))/.test(selettore!) && /font-weight:\s*600/.test(corpo!));
+            expect(pesanti.map(([, selettore]) => selettore!.trim())).toStrictEqual([]);
             const passaggio = regola(css, '.zr-btn-secondary:hover:not(:disabled):not([aria-disabled="true"])');
             expect(passaggio).toContain('background: var(--surface-raised);');
             expect(passaggio).toContain('border-color: var(--ink-muted);');
@@ -60,6 +62,8 @@ describe('CSS del lotto 0614 nei due fogli che i moduli importano', () => {
             expect(regola(css, '.zr-toggle.is-tone-danger > .zr-toggle-icon')).toContain('color: var(--coral);');
             expect(regola(css, '.zr-toggle.is-tone-warning > .zr-toggle-icon')).toContain('color: var(--citrus-ink);');
             expect(regola(css, '.zr-toggle-group:not(.is-multi):not(.is-soft) .zr-toggle.is-on > .zr-toggle-icon')).toContain('color: inherit;');
+            const piena = regola(css, '.zr-toggle.is-on, .zr-toggle.is-on:hover:not(:disabled)');
+            for (const pezzo of ['background: var(--pine);', 'color: var(--on-pine);']) expect(piena).toContain(pezzo);
             const premuta = regola(css, '.zr-toggle-group.is-soft .zr-toggle.is-on, .zr-toggle-group.is-soft .zr-toggle.is-on:hover:not(:disabled)');
             for (const pezzo of ['background: var(--pine-soft);', 'border-color: var(--pine);', 'color: var(--ink);', 'box-shadow: inset 0 0 0 1px var(--pine);', 'font-weight: 600;']) {
                 expect(premuta).toContain(pezzo);

@@ -459,7 +459,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,4 KB | 125,0 KB | 25,8 KB |
+| solo la cornice, dall'ingresso per le app | 64,6 KB | 22,5 KB | 125,0 KB | 25,8 KB |
 | la cornice e due componenti per nome | 76,3 KB | 26,1 KB | 125,0 KB | 25,8 KB |
 | la stessa cornice, dall'ingresso di sempre | 407,2 KB | 130,7 KB | 121,5 KB | 24,5 KB |
 
