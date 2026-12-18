@@ -6180,8 +6180,8 @@
     }
     function at(r, k) { return function (e) { fa.current = { el: e.target, at: e.target.value, was: (r.values && r.values[k]) || '' }; }; }
     function esc(v) { v = String(v); return window.CSS && CSS.escape ? CSS.escape(v) : v.replace(/["\\]/g, '\\$&'); }
-    var desc = f.error || f.hint ? gid + '-d' : undefined;
-    return h('fieldset', { ref: box, className: cx('zr-setup-group', 'zr-setup-list', f.error && 'is-error', p.cls), 'aria-describedby': desc },
+    var desc = f.error || f.hint ? gid + '-d' : undefined, mx = full && f.maxHint ? gid + '-m' : undefined; /* al tetto, la frase del modulo al posto di «Aggiungi», e descrive il campo (richiesta 532) */
+    return h('fieldset', { ref: box, className: cx('zr-setup-group', 'zr-setup-list', f.error && 'is-error', p.cls), 'aria-describedby': [desc, mx].filter(Boolean).join(' ') || undefined },
       h('legend', { className: 'zr-field-label' }, f.label),
       f.hint && !f.error ? h('p', { id: desc, className: 'zr-field-msg' }, f.hint) : null,
       lists.map(function (c) { return h('datalist', { key: c.key, id: gid + '-' + c.key }, c.suggestions.map(function (s) { return h('option', { key: s, value: s }); })); }),
@@ -6205,6 +6205,7 @@
         }))),
       canAdd ? h('div', { className: 'zr-setup-add' }, h(Button, { variant: 'secondary', size: 'sm', icon: 'plus',
         onClick: function () { var d = draft(); dr.current.push(d); want.current = { tmp: d.tmp }; redraw(); } }, f.addLabel || L.add)) : null,
+      mx ? h('p', { id: mx, className: 'zr-field-msg zr-setup-max' }, f.maxHint) : null,
       f.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), f.error) : null);
   }
   /* un campo che disegna chi usa la procedura: etichetta, aiuto ed errore li mette il componente, il controllo col fuoco porta `id` */
