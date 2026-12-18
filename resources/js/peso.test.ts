@@ -259,8 +259,9 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  * con l'altezza in `--zr-barre-in-basso` (512), poi il «·» della `DataTable` in lista (515), la `StatCard` `compact` (513) e la casa
  * in `MODULES_NAV` (514); il `SettingsLayout` (510) e il filo delle carte (511) stanno fuori dall'ingresso (entro i 300 B). 23.242 misurati.
  *
- * v5.138.0: 23.518, 256 in più (la misura + 20): il lotto 0626 (voce 5201, richieste 533-537), la `StatCard` cliccabile, la
- * `SectionCard` coi numeri e il suo titolo, i primi passi dell'`EmptyState` e lo `StatGrid` (entro i 300 B). 23.498 misurati.
+ * v5.138.0: 23.518, 256 in più (la misura + 20): il lotto 0626 (voce 5201, richieste 533-537); nell'ingresso della sola cornice
+ * entrano i primi passi dell'`EmptyState`, che l'`AppShell` importa (536), e `open`/`start` dei testi comuni nelle tre lingue;
+ * `StatCard`, `SectionCard` e `StatGrid` non ci sono (entro i 300 B). 23.498 misurati.
  *
  * v5.124.0: 23.046, 84 in più (la misura + 20): il lotto 0614, la riga d'aiuto in fondo al `Menu` che il menu nomina in
  * `aria-describedby` (richiesta 508) e i controlli del mockup unico (504-507) (voce 5199, entro i 300 B). 23.026 misurati.
@@ -1276,8 +1277,9 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
 
 // Voce #4716 (v5.38.0): la pagina d'errore con la cornice, `PaginaDErrore`, è un ingresso a parte, `resources/js/errori`, come
 // l'aspetto: i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto.
-// Il suo tetto, con gzip, è la misura più 20: 2.435 byte, quasi tutti dell'`Icon` del design system che l'`EmptyState` porta;
-// dalla v5.138.0 3.481, coi primi passi dell'`EmptyState` che portano il `Button` (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12).
+// Il suo tetto, con gzip, è la misura più 20: 2.455 byte (2.435 misurati), quasi tutti dell'`Icon` del design system che l'`EmptyState`
+// porta; dalla v5.138.0 3.501 (3.481 misurati), coi primi passi dell'`EmptyState` che portano il `Button`, `useLabels` e i testi
+// comuni (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12).
 const PER_GLI_ERRORI = ['PaginaDErrore', 'default'];
 /** Ciò che nel codice costruito c'è solo nel pezzo degli errori: l'icona dei due stati del guasto. */
 const DEGLI_ERRORI = '503: "alert"';
