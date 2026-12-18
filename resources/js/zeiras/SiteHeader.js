@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { SITE_HEADER_LABELS, SITE_NAV } from './interni/SITE_NAV';
 import { LanguageSwitch } from './LanguageSwitch';
+import '../../css/zeiras/SiteHeader.css';
 
   function SiteHeader(p) {
     var nav = p.nav || SITE_NAV;

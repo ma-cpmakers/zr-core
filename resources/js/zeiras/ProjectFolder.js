@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
+import '../../css/zeiras/ProjectFolder.css';
 
   /* ---------- ProjectFolder ---------- */
   function ProjectFolder(p) {

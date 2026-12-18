@@ -370,6 +370,13 @@ lotto 0615 del design system: sotto i 400 px la testata tiene il titolo su una r
 dopo, «Salta» a destra (richiesta 509). Le regole che l'ordine trattiene restano in `zeiras.css`, compresa quella nuova della
 testata: `zeiras.css` scende da 34.369 a 33.343 byte con gzip -9.
 
+Dalla `v5.142.0` (#5283, contropartita del lotto 0629, Decisione 43203 di zr-pm-ac) escono allo stesso modo il sito pubblico, in
+`SiteHeader.css` (le classi `.zr-site` e `.zr-foot` e quelle delle sezioni della `LandingPage`), e la cartella di Project, in
+`ProjectFolder.css`: li importano i moduli dei componenti che li usano (`SiteHeader`, `SiteFooter`, `LandingPage`, `Hero` e le
+sezioni; `ProjectFolder`). Chi scrive a mano le classi `.zr-folder` o `.zr-site` senza il componente importa
+`vendor/zeiras/zr-core/resources/css/zeiras/ProjectFolder.css` o `…/SiteHeader.css` dopo `zeiras.css`. Le regole che l'ordine
+trattiene restano in `zeiras.css`, che scende da 34.635 a 33.992 byte con gzip -9.
+
 **Il tema di Tailwind 4** (dalla `v5.0.0`, #3536): `resources/css/zeiras-tailwind.css` dà a Tailwind 4 i nomi dei token — ogni
 colore (`bg-surface-raised`, `text-ink-muted`, `border-line-strong`), le due famiglie (`font-display`, `font-sans`), i raggi
 (`rounded-md`, `rounded-pill`), le ombre (`shadow-card`) e gli stili di testo (`text-heading-1`) —, e ogni classe legge la
@@ -663,7 +670,7 @@ la pesa a ogni giro):
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | la cornice e i due campi a richiesta, con `bundle.css` | 216,7 KB | 35,1 KB | 10,8 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 128,0 KB | 22,0 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 123,7 KB | 21,4 KB | 10,8 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -993,6 +1000,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.139.0` | dal design system `ds-1797588636-e394` (lotto 0627, voce #5273; richiesta 539): lo `StatGrid` è largo quanto il suo contenitore anche dentro un genitore flex o grid che non lo stira (`align-items: flex-start`), con `inline-size: 100%` e poi `stretch`, che tiene conto dei margini; prima si stringeva alla tessera più stretta. Cambia solo il CSS: `zeiras.css` passa da 33.927 a 33.959 B con gzip. Nessuna prop cambia. |
 | `v5.140.0` | dal design system `ds-1797599075-03a4` (lotto 0628, voce #5202; richieste 540-543, il mockup unico): il percorso è una fascia di 22 px anche a filo (prima 30); scorrendo il contenuto oltre 24 px, con più di 160 px da scorrere, l'`AppShell` nasconde il percorso e restano titolo e comandi, e in cima torna (il fuoco della tastiera dentro il percorso lo tiene visibile); le righe della `DataTable` sono alte 44 px, anche a filo; l'area del `LineChart` e le barre del `BarChart` della serie 1 sono sfumate, con un gradiente per grafico. Gli stili dei grafici (`LineChart`, `BarChart`, `DonutChart`, `Sparkline`) escono da `zeiras.css` in `resources/css/zeiras/LineChart.css`, che i loro moduli importano: chi scrive a mano le classi `.zr-chart` senza un grafico importa quel file. `zeiras.css` passa da 33.959 a 33.755 B con gzip, l'ingresso della sola cornice da 23.498 a 23.769 (tetto 23.789 B). Nessuna prop cambia. |
 | `v5.141.0` | dal design system `ds-1797610681-5704` (lotto 0629, voce #5203; richieste 545 e 546, il mockup unico): fra 720 e 1279 px la barra laterale è a icone, larga 64 px, con voci da 44 px, il nome di ogni voce nel `title` e, per il workspace, la sigla dal primo carattere come lo vede chi legge (`Intl.Segmenter`); i menu Moduli, dei workspace e del «+» si aprono accanto alla barra, larghi 240 px. Il cassetto, con lo scrim, resta solo fino a 720 px (prima fino a 1023): fra 721 e 1023 px la barra non è più un dialogo, e la fascia di assistenza e i rimedi della cornice seguono lo stesso confine. `zeiras.css` passa da 33.755 a 34.635 B con gzip, l'ingresso della sola cornice da 23.769 a 24.252 (tetto 24.272 byte). Nessuna prop cambia; un modulo che a 721-1023 px dava per scontato il cassetto lo riprova. |
+| `v5.142.0` | contropartita del lotto 0629 (voce #5283, Decisione 43203 di zr-pm-ac): gli stili del sito pubblico (`SiteHeader`, `SiteFooter`, le sezioni della `LandingPage`) escono da `zeiras.css` in `resources/css/zeiras/SiteHeader.css`, quelli della cartella di Project in `ProjectFolder.css`, e i moduli dei componenti li importano. `zeiras.css` passa da 34.635 a 33.992 B con gzip (tetto 34.012). Nessuna prop cambia; chi scrive a mano le classi `.zr-folder` o `.zr-site` senza il componente importa il CSS del gruppo dopo `zeiras.css`. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

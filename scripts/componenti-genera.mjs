@@ -283,6 +283,20 @@ export const PER_CLASSI = {
         'zr-bar-group', 'zr-donut', 'zr-donut-value', 'zr-legend', 'zr-legend-name', 'zr-legend-pct', 'zr-swatch', 'zr-tip', 'zr-tip-title',
         'zr-tip-row', 'zr-spark', 'zr-grad-area-top', 'zr-grad-area-bottom', 'zr-grad-bar-top', 'zr-grad-bar-bottom',
     ],
+    // Dalla voce #5283 (contropartita del lotto 0629, Decisione 43203 di zr-pm-ac): il sito pubblico e la cartella di Project, che
+    // la cornice non usa, perché zeiras.css torni sotto i 34.100 B. Le classi del sito (.zr-site, .zr-foot e quelle delle sezioni
+    // della LandingPage) vanno insieme con la SiteHeader: le loro regole si contendono l'una con l'altra, e divise in più gruppi la
+    // divisione le tratterrebbe quasi tutte (con le sole .zr-site, .zr-foot e .zr-folder zeiras.css scendeva a 34.142). Chi scrive a
+    // mano queste classi senza il componente importa resources/css/zeiras/SiteHeader.css o ProjectFolder.css.
+    SiteHeader: [
+        'zr-site', 'zr-site-burger', 'zr-site-cta', 'zr-site-foot', 'zr-site-head', 'zr-site-head-row', 'zr-site-logo', 'zr-site-nav',
+        'zr-site-wrap', 'zr-foot-brand', 'zr-foot-by', 'zr-foot-col', 'zr-foot-company', 'zr-foot-company-line', 'zr-foot-grid',
+        'zr-foot-legal', 'zr-foot-legal-links', 'zr-foot-missing', 'zr-foot-nolink', 'zr-foot-soon',
+        'zr-lang', 'zr-sector', 'zr-sectors', 'zr-sector-tags', 'zr-faq', 'zr-faq-item', 'zr-faq-wrap', 'zr-price', 'zr-price-amount',
+        'zr-price-desc', 'zr-price-list', 'zr-price-top', 'zr-prices', 'zr-audience', 'zr-sec', 'zr-sec-alt', 'zr-sec-head', 'zr-sec-sub',
+        'zr-sec-title', 'zr-cta-band', 'zr-cta-inner',
+    ],
+    ProjectFolder: ['zr-folder', 'zr-folder-board', 'zr-folder-boards', 'zr-folder-count', 'zr-folder-head', 'zr-folder-new', 'zr-folder-title'],
 };
 
 const senzaCommenti = (testo) => testo.replace(/\/\*[\s\S]*?\*\//g, '');

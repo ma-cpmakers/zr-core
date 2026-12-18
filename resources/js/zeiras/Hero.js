@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { Icon } from './Icon';
 import { HeroPreview } from './interni/HERO_PREVIEW';
 import '../../css/zeiras/Hero.css';
+import '../../css/zeiras/SiteHeader.css';
 
   function Hero(p) {
     return h('section', { className: 'zr-hero' },

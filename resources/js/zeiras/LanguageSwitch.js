@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { compact } from './interni/compact';
+import '../../css/zeiras/SiteHeader.css';
 
   /* ---------- LanguageSwitch: lingue del sito pubblico (link con hreflang) ---------- */
   function LanguageSwitch(p) {

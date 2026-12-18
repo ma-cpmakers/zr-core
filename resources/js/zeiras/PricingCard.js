@@ -7,6 +7,7 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { PRICING_LABELS } from './interni/PRICING_LABELS';
+import '../../css/zeiras/SiteHeader.css';
 
   function PricingCard(p) {
     var L = Object.assign({}, PRICING_LABELS, p.labels || {});

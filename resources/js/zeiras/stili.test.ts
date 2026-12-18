@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -75,6 +75,9 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             WorkflowBuilder: expect.arrayContaining(['zr-flow', 'zr-flow-canvas']),
             // Dalla voce #5202 (lotto 0628): i grafici.
             LineChart: expect.arrayContaining(['zr-chart', 'zr-legend', 'zr-spark', 'zr-grad-bar-top']),
+            // Dalla voce #5283: il sito pubblico e la cartella di Project.
+            SiteHeader: expect.arrayContaining(['zr-site', 'zr-foot-grid', 'zr-lang', 'zr-faq-item']),
+            ProjectFolder: expect.arrayContaining(['zr-folder', 'zr-folder-title']),
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
@@ -168,7 +171,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0622 (voce #5261) quel CSS lo importa `interni/useTouchDrag.js`, che prende touchPress, e non `interni/TOUCH_WAIT.js`, dove
         // sta anche lo stato del dito che il Calendar usa: il Calendar non porta il CSS della lavagna.
         // Dal lotto 0628 (voce #5202) anche i quattro grafici, coi loro stili in LineChart.css; non `interni/niceMax.js`, dove sta anche il passo degli assi.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LineChart.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/assistantName.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
+        // Dalla voce #5283 anche il sito pubblico (SiteHeader.css) e la cartella di Project (ProjectFolder.css).
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/assistantName.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -887,10 +891,10 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // Voce #5064 (v5.92.0, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna, di StatCard, StepList e RadioGroup escono
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
-describe('gli stili di dodici componenti escono da zeiras.css per le loro classi (voci 5064, 5230, 5234, 5201 e 5202)', () => {
+describe('gli stili di quattordici gruppi escono da zeiras.css per le loro classi (voci 5064, 5230, 5234, 5201, 5202 e 5283)', () => {
     const divisi = dividiIlCss(bundleCss);
     const zeiras = corpo(divisi.zeiras);
-    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart'] as const;
+    const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder'] as const;
     const selettori = (prima: string) => {
         const parti: string[] = [];
         let profondita = 0;
@@ -966,7 +970,9 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
         // il cassetto e la fascia di assistenza a 720 px; il @media misto della barra a icone resta qui. Oltre i 34.100 col sì di zr-pm-ac
         // (Decisione 43203), e la contropartita come prima voce dopo la v5.141.0, voce #5283: Site, Footer e Folder nei loro CSS, sotto i
         // 34.100, e il tetto riscende. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_248);
+        // La voce #5283 ne toglie 643 (34.635 → 33.992): il sito pubblico (SiteHeader, SiteFooter e le sezioni della LandingPage) in
+        // SiteHeader.css e la cartella di Project in ProjectFolder.css, meno le regole che la divisione trattiene. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_891);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
@@ -1004,10 +1010,14 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
         expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
     });
 
-    it('T1.2 i venti moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
-        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup', SetupFlow: 'SetupFlow', StatGrid: 'StatCard', SectionCard: 'SectionCard', EmptyState: 'EmptyState', Hero: 'Hero', WorkflowBuilder: 'WorkflowBuilder', LineChart: 'LineChart', BarChart: 'LineChart', DonutChart: 'LineChart', Sparkline: 'LineChart' };
+    it('T1.2 i moduli importano il CSS del loro gruppo, e le sezioni del sito anche SiteHeader.css; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
+        const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup', SetupFlow: 'SetupFlow', StatGrid: 'StatCard', SectionCard: 'SectionCard', EmptyState: 'EmptyState', Hero: 'Hero', WorkflowBuilder: 'WorkflowBuilder', LineChart: 'LineChart', BarChart: 'LineChart', DonutChart: 'LineChart', Sparkline: 'LineChart', SiteHeader: 'SiteHeader', SiteFooter: 'SiteHeader', LandingPage: 'SiteHeader', ProjectFolder: 'ProjectFolder' };
         for (const [modulo, gruppo] of Object.entries(gruppoDi)) {
             expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/${gruppo}.css';`);
+        }
+        // Voce #5283: Hero e le sezioni della LandingPage usano anche le classi del sito (`.zr-site-wrap`), in SiteHeader.css.
+        for (const modulo of ['Hero', 'CtaBand', 'FAQ', 'PricingCard', 'AudienceGrid', 'SectorGrid', 'SectionHeading', 'LanguageSwitch']) {
+            expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/SiteHeader.css';`);
         }
         expect(PER_CLASSI.KanbanBoard).not.toContain('zr-col-add');
         expect(zeiras).toMatch(/^\.zr-col-add \{/m);

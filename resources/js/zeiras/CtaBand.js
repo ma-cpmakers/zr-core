@@ -4,6 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { Icon } from './Icon';
+import '../../css/zeiras/SiteHeader.css';
 
   function CtaBand(p) {
     return h('section', { className: 'zr-cta-band' },
