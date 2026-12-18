@@ -2150,7 +2150,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-stat-cmd:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-stat.is-action:hover { border-color: var(--line-strong); }
 /* StatGrid (534): coppie dt/dd senza riquadro, colonne uguali che vanno a capo; al più tre dentro una SectionCard */
-.zr-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
+.zr-stat-grid { box-sizing: border-box; inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
 .zr-section-card .zr-stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5em, calc((100% - 2 * var(--space-4)) / 3))), 1fr)); } /* al più tre colonne; sotto le 6,5 em l'una vanno a capo, anche a 320 px col testo al 200% */
 .zr-stat-grid > .zr-stat { padding: 0; background: none; border: 0; box-shadow: none; border-radius: var(--radius-sm); }
 .zr-stat-grid .zr-stat-top { margin: 0; }

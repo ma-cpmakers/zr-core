@@ -1300,7 +1300,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-stat-cmd { appearance: none; margin: 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: inherit; text-decoration: none; cursor: pointer; } /* corpo, riga e colore (ink-muted) dell'etichetta restano quelli di .zr-stat-label */
 .zr-stat-cmd:focus-visible { outline: none; }
 /* StatGrid (534): coppie dt/dd senza riquadro, colonne uguali che vanno a capo; al più tre dentro una SectionCard */
-.zr-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
+.zr-stat-grid { box-sizing: border-box; inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
 .zr-stat-grid .zr-stat-top { margin: 0; }
 /* SectionCard numbers (535): testata, corpo e piede divisi da una linea da bordo a bordo */
 .zr-section-card-open, .zr-section-card-name { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; }
