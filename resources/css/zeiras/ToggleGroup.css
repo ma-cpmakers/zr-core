@@ -8,6 +8,7 @@
 .zr-toggle-group:not(.is-multi):not(.is-soft) .zr-toggle.is-on > .zr-toggle-icon { color: inherit; }
 .zr-toggle-group.is-soft .zr-toggle.is-on, .zr-toggle-group.is-soft .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); box-shadow: inset 0 0 0 1px var(--pine); font-weight: 600; }
 .zr-toggle-count { font-size: 12px; font-weight: 500; color: inherit; opacity: .75; }
+.zr-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-toggle:disabled { opacity: .5; cursor: not-allowed; }
 .zr-toggle-group.is-sm .zr-toggle { min-height: 32px; padding: 0 var(--space-3); font-size: 13px; border-radius: var(--radius-sm); }
 .zr-toggle-group.is-error .zr-toggle:not(.is-on) { border-color: var(--danger); }

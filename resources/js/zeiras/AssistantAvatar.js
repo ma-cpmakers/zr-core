@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { BOT_BASE, BOT_PARTS, assistantOf, botEl } from './interni/assistantOf';
+import '../../css/zeiras/AssistantAvatar.css';
 
   /* il personaggio: i blocchi del logo, quadrato con gli angoli arrotondati (le persone sono tonde), il colore del suo modulo (309) */
   function AssistantAvatar(p) {

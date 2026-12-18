@@ -2,11 +2,14 @@
 /* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di SectionCard di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
 @layer zeiras {
 .zr-section-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.zr-section-card-heading { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .zr-section-card-sub { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+.zr-section-card-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .zr-section-card-more { display: flex; margin-left: calc(-1 * var(--space-3)); }
 .zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
 .zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
 .zr-section-card:not(.is-standalone) .zr-section-card-foot { padding-top: var(--space-3); }
+:root .zr-section-card.is-numbers { padding: 0; gap: 0; overflow: hidden; }
 .zr-section-card.is-numbers > .zr-section-card-head { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); align-items: center; }
 :root .zr-section-card.is-numbers > .zr-section-card-body { padding: var(--space-3) var(--space-4); flex: 1 1 auto; }
 :root .zr-section-card.is-numbers > .zr-section-card-foot { padding: var(--space-2) var(--space-4); }

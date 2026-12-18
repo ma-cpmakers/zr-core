@@ -2,11 +2,14 @@
 /* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di SetupFlow di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
 @layer zeiras {
 .zr-setup-wrap { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: var(--space-6); align-items: start; width: 100%; max-width: 1080px; margin: 0 auto; }
+.zr-setup-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .zr-setup-rail-t { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: 600; color: var(--ink); }
 .zr-setup-rail-n { margin: 0 0 var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-setup-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .zr-setup-num { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .zr-setup-steps .is-current.is-done > button .zr-setup-num { background: var(--pine); color: var(--on-pine); }
+.zr-setup-name { min-width: 0; overflow-wrap: anywhere; }
+.zr-setup-form { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-card); }
 .zr-setup-form-h { display: flex; flex-direction: column; gap: var(--space-2); }
 .zr-setup-n { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--pine); font-variant-numeric: tabular-nums; }
 .zr-setup-form-h h2:focus { outline: none; } /* il fuoco arriva sul titolo a ogni passo per chi legge con un lettore di schermo: non è un comando */
@@ -31,15 +34,19 @@
 .zr-setup-val { min-width: 0; }
 .zr-setup-empty { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-muted); }
 .zr-setup-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: var(--space-4) 0 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 14px; line-height: 20px; color: var(--ink); }
+.zr-setup-note > svg { flex: none; margin-top: 2px; }
 .zr-setup-note.is-ok { background: var(--pine-soft); }
 .zr-setup-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .zr-setup-status { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-setup-status > svg { color: var(--pine); }
 .zr-setup-head-r { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .zr-setup-steps button.is-locked { cursor: not-allowed; opacity: .6; }
 .zr-setup-steps button.is-locked:hover { background: transparent; color: var(--ink-muted); }
 .zr-setup-steps button.is-locked .zr-setup-num { border-style: dashed; }
+.zr-setup-sum .zr-btn.is-locked { cursor: not-allowed; opacity: .5; }
 .zr-setup-go { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-left: auto; min-width: 0; }
 .zr-setup-block { font-size: 12px; line-height: 16px; color: var(--ink-muted); max-width: 32ch; text-align: right; }
+.zr-setup-foot .zr-btn.is-blocked { opacity: .5; cursor: not-allowed; }
 .zr-setup-gap { flex: none; }
 .zr-setup-wrap.has-aside { grid-template-columns: 248px minmax(0, 1fr) minmax(240px, 320px); max-width: 1400px; }
 .zr-setup-aside { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }

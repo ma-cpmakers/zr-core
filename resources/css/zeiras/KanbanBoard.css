@@ -13,26 +13,33 @@
 .zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-lanes .zr-card[draggable="true"] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .zr-card-actions { position: absolute; top: var(--space-1-5); right: var(--space-1-5); z-index: 1; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink-muted); cursor: pointer; opacity: 0; }
+.zr-card-actions:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-card:hover .zr-card-actions, .zr-card:focus-within .zr-card-actions, .zr-card-actions[aria-expanded="true"] { opacity: 1; }
+.zr-card-actions:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: none) { .zr-card-actions { opacity: 1; } }
 @media (pointer: coarse) { .zr-card-actions { top: var(--space-2); right: var(--space-2); } /* a 8 px dal bordo l'area da 44 sta tutta dentro la scheda */ .zr-card-actions::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } }
 .zr-card-cover { height: 32px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
 .zr-card-num { color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* «#12» davanti al titolo (richiesta 209) */
 .zr-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
 .zr-card-point { position: absolute; width: 0; height: 0; pointer-events: none; } /* il punto del clic destro, da cui si apre il menu delle azioni (richiesta 471) */
+.zr-card-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); min-width: 0; } .zr-card.has-actions .zr-card-extra { padding-right: var(--space-6); } /* il contenuto del modulo sopra il titolo (richiesta 301) */
 .zr-composer-error { margin: 0; font-size: 13px; line-height: 18px; color: var(--danger); } /* l'aggiunta rifiutata dal modulo (richiesta 465) */
 .zr-card-people { margin-left: auto; }
+.zr-col-handle:hover { background: var(--surface-raised); color: var(--ink); }
+.zr-col-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { .zr-col-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } } /* al tocco la maniglia si prende su 44 px senza cambiare aspetto */
 .zr-lanes.is-moving { user-select: none; }
 .zr-col.is-lifted .zr-col-handle { cursor: grabbing; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .zr-lanes.is-moving > .zr-col { transition: none; } }
 .zr-col-refused { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger); font-size: 13px; line-height: 18px; font-weight: 600; }
+.zr-col-refused svg { flex: none; }
 .zr-col-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0 var(--space-1) 0 var(--space-2); list-style: none; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
 .zr-deal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .zr-deal-company { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 12px; line-height: 16px; color: var(--ink-muted); font-weight: 500; }
 .zr-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .zr-deal-amount { font-size: 15px; font-variant-numeric: tabular-nums; }
 .zr-col-sum { display: flex; justify-content: space-between; padding: var(--space-2); font-size: 13px; color: var(--ink-muted); border-top: 1px solid var(--line); }
+.zr-col-sum strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-col-sum.is-sub { border-top: 0; padding-top: 0; } /* il ponderato sotto il totale della fase aperta (richiesta 1) */
 .zr-col-sums { display: flex; flex-direction: column; }
 @media (hover: none) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } } /* al tocco il «⋯» resta in vista: il responsabile si sposta accanto */

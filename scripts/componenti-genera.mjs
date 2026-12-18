@@ -356,9 +356,14 @@ function regoleDel(testo) {
                 return false;
             } else {
                 const corpo = css.slice(graffa + 1, fine - 1);
+                const dichiarazioni = aLivelloZero(corpo, /;/).filter((dichiarazione) => dichiarazione.trim() !== '');
+                const nomeDi = (dichiarazione) => dichiarazione.split(':')[0].trim().toLowerCase();
                 regole.push({
                     selettori: aLivelloZero(prima, /,/),
-                    proprieta: aLivelloZero(corpo, /;/).map((dichiarazione) => dichiarazione.split(':')[0].trim().toLowerCase()).filter(Boolean),
+                    proprieta: dichiarazioni.map(nomeDi).filter(Boolean),
+                    // Voce #5205 (lotto 0630): i valori di ogni proprietà, in ordine (una proprietà scritta due volte è un ripiego).
+                    valori: (nome) => dichiarazioni.filter((dichiarazione) => nomeDi(dichiarazione) === nome)
+                        .map((dichiarazione) => dichiarazione.slice(dichiarazione.indexOf(':') + 1).trim().replace(/\s+/g, ' ')).join(';'),
                 });
             }
             indice = fine;
@@ -536,7 +541,10 @@ const toccano = (una, altra) => {
 
 /** Se una regola messa dopo l'altra può cambiare chi vince: una proprietà in comune, e un selettore per parte con la stessa specificità sullo stesso elemento. */
 function siContendono(una, altra, insieme) {
-    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccano(proprieta, sua)))) return false;
+    // Voce #5205 (lotto 0630): la stessa proprietà con lo stesso valore non cambia niente, chiunque vinca (`flex: none` e
+    // `color: var(--pine)` delle icone del SetupFlow e della risposta dell'AssistantAsk).
+    const uguale = (proprieta) => una.valori(proprieta) === altra.valori(proprieta);
+    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccano(proprieta, sua) && !(proprieta === sua && uguale(proprieta))))) return false;
 
     return una.selettori.some((selettore) => altra.selettori.some((suo) => {
         const [a, b] = [specificita(selettore), specificita(suo)];
@@ -720,16 +728,22 @@ export function dividiIlCss(css, js = ilBundleJs()) {
             // Una classe della regola che una regola di zeiras.css nomina più avanti, e mai prima del commento (le azioni di
             // AppointmentItem nel `row-gap` al tocco della densità): nel CSS a parte, che arriva dopo, la regola vincerebbe su
             // quella che nel bundle la segue. Resta in zeiras.css, al suo posto.
-            const scavalca = classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
+            // Voce #5205 (lotto 0630): le ultime regole dell'AssistantNav, che il bundle mette sotto il commento dell'AssistantAsk,
+            // sono la coda del componente interrotto dal commento, che non si divide regola per regola: vanno nel suo CSS come le
+            // altre sue, dov'erano fino alla `v5.142.0`, anche se una regola di zeiras.css più avanti nomina le loro classi.
+            const interrotto = PER_COMMENTO.find((altro) => !REGOLA_PER_REGOLA.includes(altro) && regioni[altro][1] === inizio);
+            const coda = suoi.size > 0 && ![...suoi].some((prefisso) => prefissi[nome].has(prefisso))
+                && interrotto !== undefined && [...suoi].some((prefisso) => prefissi[interrotto].has(prefisso));
+            const di = coda ? interrotto : suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
+                ? nome
+                : PER_COMMENTO.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
+                    ?? undefined;
+            const scavalca = !coda && classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
                 && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
             if (scavalca) {
                 indice = ultima + 1;
                 continue;
             }
-            const di = suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
-                ? nome
-                : PER_COMMENTO.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
-                    ?? undefined;
             if (di !== undefined) for (let questa = indice; questa <= ultima; questa += 1) indici[di].push(questa);
             indice = ultima + 1;
         }

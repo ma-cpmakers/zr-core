@@ -101,8 +101,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 
 .zr-bubble-zone { position: fixed; top: 0; left: 0; width: 0; height: 0; } /* la zona del fumetto degli assistenti (306): fuori dalla griglia della cornice, resta per l'annuncio */
 .zr-side-actions.is-measuring .zr-ask.is-inline { flex: none; width: 44px; min-width: 0; overflow: hidden; } /* nella misura dell'AppShell conta quanto il pulsante che sarebbe nella barra: le azioni tornano nella barra quando ci stanno */
-@media (prefers-reduced-motion: reduce) { .zr-asst.is-alert .zr-bot, .zr-asst.is-alert .zr-asst-dot, .zr-asst-bubble { animation: none; } }
-@media (forced-colors: active) { .zr-asst.is-active { outline: 2px solid Highlight; outline-offset: -2px; } .zr-asst-count { border: 1px solid CanvasText; } }
 /* Dashboard */
 .zr-home { max-width: var(--content-max); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-7); }
 .zr-home-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
@@ -176,8 +174,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-card:active { cursor: grabbing; }
 .zr-card.is-dragging { opacity: .45; box-shadow: var(--shadow-lift); }
 /* il «⋯» delle azioni rapide (richiesta 157): in alto a destra, si vede al passaggio, col fuoco sulla scheda, a menu aperto; al tocco sempre */
-.zr-card-actions:hover { background: var(--surface-sunken); color: var(--ink); }
-.zr-card-actions:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-card.has-actions .zr-card-title, .zr-card.has-actions .zr-card-labels { padding-right: var(--space-6); } /* il «⋯» non copre il titolo né le etichette della prima riga */
 .zr-cover-pine { background: var(--pine); }
 .zr-cover-citrus { background: var(--citrus); }
@@ -192,7 +188,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-meta.is-done { color: var(--pine); font-weight: 600; }
 .zr-due.is-soon { color: var(--citrus-ink); background: var(--citrus-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
 .zr-due.is-today { color: var(--tang-text); background: var(--tang-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; } /* lo stato della scadenza coi toni dei token; il testo e l'icona lo dicono anche senza colore (richiesta 469) */
-.zr-card-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); min-width: 0; } .zr-card.has-actions .zr-card-extra { padding-right: var(--space-6); } /* il contenuto del modulo sopra il titolo (richiesta 301) */
 .zr-lanes .zr-card.is-lifted { box-shadow: var(--shadow-lift); border-color: var(--line-strong); cursor: grabbing; } /* la scheda presa dalla tastiera (richiesta 466) */
 .zr-card-vote { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-width: 24px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink-muted); font: inherit; cursor: pointer; } /* il voto della retrospettiva (richiesta 170) */
 .zr-card-vote:hover { background: var(--surface-sunken); color: var(--ink); }
@@ -208,13 +203,10 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-composer.is-error textarea { border-color: var(--danger); }
 /* richieste 224-231: la maniglia della lista, la lista presa, il rifiuto, le regole, la soglia */
 .zr-col-handle { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 28px; margin-left: calc(-1 * var(--space-1)); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: grab; touch-action: none; }
-.zr-col-handle:hover { background: var(--surface-raised); color: var(--ink); }
-.zr-col-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-col-head > .zr-inline-edit { flex: 1; min-width: 0; }
 .zr-lanes.is-moving > .zr-col { transition: transform .15s ease; }
 .zr-lanes > .zr-col.is-lifted { position: relative; z-index: 1; transition: none; box-shadow: var(--shadow-lift); }
 .zr-col.is-refused { border-color: var(--danger); }
-.zr-col-refused svg { flex: none; }
 .zr-col-rules li { display: inline-flex; align-items: center; gap: var(--space-1); }
 .zr-col-threshold { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--warning-soft); color: var(--warning); font-size: 13px; line-height: 18px; font-weight: 600; }
 .zr-col-action { align-self: stretch; justify-content: center; }
@@ -234,7 +226,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 
 .zr-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-7); align-items: center; }
 .zr-hero-sub { margin: 0; font-size: 18px; line-height: 28px; color: var(--ink-muted); max-width: 520px; }
-.zr-hero-shot { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); overflow: hidden; }
 .zr-hero-shot-bar i { width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--line); }
 .zr-hero-shot-bar span { margin-left: var(--space-2); font-weight: 600; }
 .zr-hero-lane .zr-card { cursor: default; }
@@ -257,7 +248,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 
 .zr-prices { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; gap: var(--space-5); }
 .zr-price-amount strong { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 700; }
-.zr-price-amount span { margin-left: var(--space-1); color: var(--ink-muted); }
 .zr-price-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
 .zr-price-list li { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 14px; line-height: 20px; }
 .zr-price-list .zr-icon { color: var(--pine); margin-top: 2px; }
@@ -265,8 +255,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 
 .zr-faq-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--space-7); align-items: start; }
 .zr-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) 0; font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer; list-style: none; }
-.zr-faq-item summary::-webkit-details-marker { display: none; }
-.zr-faq-item summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-faq-item summary .zr-icon { color: var(--ink-muted); transition: transform .15s; }
 .zr-faq-item[open] summary .zr-icon { transform: rotate(45deg); }
 .zr-faq-item p { margin: 0 0 var(--space-4); color: var(--ink-muted); max-width: 620px; }
@@ -280,7 +268,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-foot-col h3 { margin: 0 0 var(--space-1); font-size: 13px; line-height: 18px; font-weight: 600; }
 .zr-foot-col a { color: var(--ink-muted); text-decoration: none; font-size: 14px; line-height: 20px; }
 .zr-foot-col a:hover { color: var(--ink); text-decoration: underline; }
-.zr-foot-soon { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 11px; line-height: 18px; font-weight: 600; white-space: nowrap; }
 .zr-site-nav a:focus-visible, .zr-foot-col a:focus-visible, .zr-site-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 
 @media (max-width: 960px) {
@@ -311,7 +298,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 /* ---------- SectorGrid (verticali) ---------- */
 .zr-sectors > li { display: flex; }
 .zr-sector { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); box-sizing: border-box; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface-raised); border: 1px solid var(--line); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; transition: box-shadow .15s, border-color .15s; }
-a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-sector h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .zr-sector p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .zr-sector .zr-tile-go { margin-top: auto; padding-top: var(--space-1); }
@@ -430,8 +416,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 @media (pointer: coarse) { .zr-radio { min-height: 44px; padding: var(--space-3) 0; box-sizing: border-box; } .zr-radio input { top: calc(var(--space-3) - 2px); } } /* al tocco la riga è alta un dito, come Checkbox (183): 12 px sopra e sotto il testo, il campo nascosto da 24 resta sul pallino (richiesta 243) */
 .zr-radio input:checked + .zr-radio-dot { border-color: var(--pine); }
 .zr-radio input:focus-visible + .zr-radio-dot { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-radio-text { display: flex; flex-direction: column; min-width: 0; }
-.zr-radio.is-disabled input, .zr-radio-group:disabled .zr-radio input { cursor: not-allowed; }
 /* RadioGroup variant="card": ogni scelta un riquadro col titolo e la descrizione (richiesta 177) */
 .zr-radio-group.is-card .zr-radio-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .zr-radio-card { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); font-size: 14px; line-height: 20px; color: var(--ink); cursor: pointer; transition: background-color .15s, border-color .15s; }
@@ -452,7 +436,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-toggle.is-tone-danger > .zr-toggle-icon { color: var(--coral); }
 .zr-toggle.is-tone-warning > .zr-toggle-icon { color: var(--citrus-ink); }
 /* soft: la scelta premuta col fondo chiaro, per i gruppi che filtrano un elenco; l'anello di 1 px e il peso la distinguono senza il colore (507) */
-.zr-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .zr-radio-dot::after, .zr-toggle, .zr-radio-card { transition: none; } }
 
 /* Feedback */
@@ -497,11 +480,9 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 /* Panels */
 .zr-section-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); min-width: 0; box-sizing: border-box; color: var(--ink); }
 .zr-section-card.is-standalone { gap: var(--space-5); padding: var(--space-6); box-shadow: var(--shadow-card); }
-.zr-section-card-heading { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .zr-section-card-title { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; overflow-wrap: anywhere; } /* una parola lunga senza spazi va a capo: la pagina non scorre di lato (richiesta 290) */
 .zr-page-head h1, .zr-record-title h1, .zr-panel-head :is(h2, h3, h4), .zr-card-title, .zr-dialog-head h2 { overflow-wrap: anywhere; } .zr-panel-head { flex-wrap: wrap; } .zr-panel-head > :is(h2, h3, h4) { flex: 1 1 0%; } .zr-panel-head > div:not(.zr-panel-actions), .zr-dialog-head > h2 { min-width: 0; } /* lo stesso sui titoli degli altri riquadri che possono portare un dato: intestazione della pagina, RecordHeader, ChartCard, carte della lavagna, Dialog (richiesta 290) */
 .zr-section-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
-.zr-section-card-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .zr-section-card-more a.zr-btn { text-decoration: none; }
 .zr-section-card-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .zr-panel { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
@@ -571,21 +552,13 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-filter-active > li { max-width: 100%; }
 
 /* Charts */
-.zr-chart { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.zr-chart svg { display: block; overflow: visible; }
 .zr-legend li { display: inline-flex; align-items: center; gap: var(--space-1-5); }
-.zr-legend strong { color: var(--ink); font-weight: 600; }
 .zr-legend.is-list { flex-direction: column; flex-wrap: nowrap; flex: 1; min-width: 160px; gap: var(--space-2); }
 .zr-legend-name { flex: 1; color: var(--ink); }
 .zr-swatch { width: 10px; height: 10px; border-radius: var(--radius-xs); flex: none; }
 .zr-tip { position: absolute; z-index: var(--z-dropdown); min-width: 150px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-raised); border: 1px solid var(--line); box-shadow: var(--shadow-lift); font-size: 12px; line-height: 18px; pointer-events: none; }
-.zr-tip-row strong { margin-left: auto; padding-left: var(--space-3); color: var(--ink); font-variant-numeric: tabular-nums; }
-.zr-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
-.zr-stat-top { display: flex; align-items: center; justify-content: space-between; }
 .zr-stat-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
-.zr-stat-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
 .zr-spark { flex: none; }
-.zr-stat-foot { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 
 /* CRM */
 .zr-record { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
@@ -612,7 +585,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-dl dt { color: var(--ink-muted); } .zr-dl dd { margin: 0; }
 .zr-deal { gap: var(--space-2); }
 .zr-card.is-card-rose { --zr-card-tint: var(--card-rose-filo); } .zr-card.is-card-peach { --zr-card-tint: var(--card-peach-filo); } .zr-card.is-card-sand { --zr-card-tint: var(--card-sand-filo); } .zr-card.is-card-lemon { --zr-card-tint: var(--card-lemon-filo); } .zr-card.is-card-lime { --zr-card-tint: var(--card-lime-filo); } .zr-card.is-card-mint { --zr-card-tint: var(--card-mint-filo); } .zr-card.is-card-sage { --zr-card-tint: var(--card-sage-filo); } .zr-card.is-card-aqua { --zr-card-tint: var(--card-aqua-filo); } .zr-card.is-card-azure { --zr-card-tint: var(--card-azure-filo); } .zr-card.is-card-lavender { --zr-card-tint: var(--card-lavender-filo); } .zr-card.is-card-lilac { --zr-card-tint: var(--card-lilac-filo); } .zr-card.is-card-stone { --zr-card-tint: var(--card-stone-filo); } /* il colore scelto della carta (richieste 297 e 496): la tinta è una striscia a sinistra, il fondo resta quello della carta; KanbanCard e DealCard, quindi anche nel Calendar e nella DealPipeline */
-.zr-col-sum strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-col.is-won { background: var(--success-soft); }
 .zr-col-more, .zr-col-see { align-self: stretch; justify-content: center; } /* «Mostra altre» in fondo alle schede, «Vedi tutte» sotto il totale di Vinte e Perse */
 .zr-col-sums .zr-col-see { margin: 0 var(--space-2) var(--space-2); }
@@ -657,8 +629,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 }
 
 /* Footer: dati societari */
-.zr-foot-by strong { color: var(--ink); font-weight: 600; }
-.zr-foot-company-line strong { color: var(--ink); font-weight: 600; }
 .zr-foot-company-line a { color: var(--ink-muted); }
 .zr-foot-legal-links a, .zr-foot-legal-links button { padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--ink-muted); text-decoration: none; cursor: pointer; }
 .zr-foot-legal-links a:hover, .zr-foot-legal-links button:hover { color: var(--ink); text-decoration: underline; }
@@ -967,11 +937,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-filterbar.is-one-row > .zr-filter-tools > *, .zr-filterbar.is-one-row .zr-filter-items > *, .zr-filterbar.is-one-row > .zr-filter-views > :not(.zr-tabs-fit) { flex-shrink: 0; }
 .zr-filterbar.is-one-row .zr-filter-actions { flex-wrap: nowrap; }
 /* StatCard su una riga: etichetta a sinistra, numero a destra; la variazione sotto. Il numero che non ci sta va a capo invece di stringere l'etichetta */
-.zr-stat-top { justify-content: flex-start; gap: var(--space-2); min-width: 0; }
-.zr-stat-row { order: -1; min-width: 0; align-items: center; flex-wrap: wrap; justify-content: flex-start; column-gap: var(--space-2); } /* il numero in alto a sinistra, uguale in ogni tessera anche quando l'etichetta va su due righe; l'ordine di lettura resta etichetta, poi numero; numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
 .zr-stat-row > .zr-spark { flex: 1 1 48px; max-width: 96px; } /* l'andamento si stringe fino a 48 px prima di andare sotto il numero */
-.zr-stat-foot { flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta */
-.zr-stat-sub { min-width: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; } /* il sottotitolo (richiesta 438): una riga sua sotto l'etichetta, prima della variazione; va a capo e non allarga la carta */
 /* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
 .zr-section-card:not(.is-standalone) .zr-section-card-title { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); }
 /* RecordHeader: i contatti sotto il nome senza spazio in più. Lo stato va sotto il nome e un contatto lungo va a capo invece di uscire (320 px col testo al 200%) */
@@ -1185,24 +1151,17 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-setup-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
 .zr-setup-head-l { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
 .zr-setup-head-l h1 { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); overflow-wrap: anywhere; }
-.zr-setup-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .zr-setup-steps button { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 40px; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-muted); font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; transition: background-color .15s, color .15s; } /* posizionato: lo «, compilato» nascosto resta dentro il pulsante */
 .zr-setup-steps button:hover { background: var(--hover); color: var(--ink); }
 .zr-setup-steps button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-setup-steps .is-current button { background: var(--pine-soft); color: var(--ink); font-weight: 600; }
 .zr-setup-steps .is-current > button .zr-setup-num { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
 .zr-setup-steps .is-done > button .zr-setup-num { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
-.zr-setup-name { min-width: 0; overflow-wrap: anywhere; }
-.zr-setup-form { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-card); }
 .zr-setup-form-h h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); font-weight: var(--text-heading-1--font-weight); letter-spacing: var(--text-heading-1--letter-spacing); text-wrap: balance; overflow-wrap: anywhere; }
 .zr-setup-why { margin: 0; max-width: 62ch; color: var(--ink-muted); text-wrap: pretty; }
 .zr-setup-fields > * { grid-column: 1 / -1; min-width: 0; }
 .zr-setup-group > legend { padding: 0 0 var(--space-1); }
-.zr-setup-note > svg { flex: none; margin-top: 2px; }
-.zr-setup-status > svg { color: var(--pine); }
 /* richiesta 404: i passi che non si aprono ancora (sequential), «Avanti» che aspetta e dice perché, l'area accanto al passo */
-.zr-setup-sum .zr-btn.is-locked { cursor: not-allowed; opacity: .5; }
-.zr-setup-foot .zr-btn.is-blocked { opacity: .5; cursor: not-allowed; }
 /* richiesta 411: l'esito dell'operazione (riuscita, con errori, non riuscita) sotto i campi del passo */
 /* vuota la regione resta nell'albero, nascosta alla vista: un role=status che nasce col testo non si annuncia (R1) */
 .zr-setup-op:empty { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -1234,7 +1193,6 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-stat-grid { box-sizing: border-box; inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
 .zr-stat-grid .zr-stat-top { margin: 0; }
 /* SectionCard numbers (535): testata, corpo e piede divisi da una linea da bordo a bordo */
-:root .zr-section-card.is-numbers { padding: 0; gap: 0; overflow: hidden; }
 .zr-section-card-open, .zr-section-card-name { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; }
 .zr-section-card-open { cursor: pointer; border-radius: var(--radius-sm); }
 .zr-section-card-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
