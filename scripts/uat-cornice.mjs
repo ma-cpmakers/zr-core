@@ -893,7 +893,8 @@ async function cassetto(page) {
     await pausa(300);
     const daChiuso = await finestra();
     scrivi(/^dialog - [^-]/.test(daAperto) && /^- - [^-]/.test(daChiuso) ? '✅' : '❌', 'K390.10', 'il cassetto aperto ha `role="dialog"` col suo nome e senza `aria-modal`; chiuso col velo, nessun ruolo (riga 111, #2341)', `aperto: ${daAperto} · chiuso: ${daChiuso}`);
-    // La finestra che si allarga col cassetto aperto: l'`AppShell` lo tiene aperto, il ruolo no (T1.2 di #2341).
+    // La finestra che si allarga col cassetto aperto: il ruolo sparisce (T1.2 di #2341), e dal lotto 0629 (voce 5203) l'`AppShell`
+    // chiude il cassetto, quindi ristretta la barra non torna un dialogo e «Apri il menu» dice chiuso.
     const misura = page.viewportSize();
     await page.evaluate(() => document.querySelector('.zr-shell .zr-top-menu').click());
     await pausa(300);
@@ -903,7 +904,8 @@ async function cassetto(page) {
     await page.setViewportSize(misura);
     await pausa(300);
     const ristretta = await finestra();
-    scrivi(/^- /.test(allargata) && /^dialog /.test(ristretta) ? '✅' : '❌', 'K390.11', 'col cassetto aperto, la finestra allargata a 1280 px toglie il ruolo e ristretta lo rende (#2341)', `1280: ${allargata} · ${misura.width}: ${ristretta}`);
+    const espanso = await page.evaluate(() => document.querySelector('.zr-shell .zr-top-menu')?.getAttribute('aria-expanded'));
+    scrivi(/^- /.test(allargata) && /^- /.test(ristretta) && espanso === 'false' ? '✅' : '❌', 'K390.11', 'col cassetto aperto, la finestra allargata a 1280 px toglie il ruolo e chiude il cassetto: ristretta, niente ruolo e «Apri il menu» chiuso (#2341, voce 5203)', `1280: ${allargata} · ${misura.width}: ${ristretta} · aria-expanded ${espanso}`);
     if (await page.evaluate(() => document.querySelector('.zr-shell .zr-top-menu')?.getAttribute('aria-expanded')) === 'true') {
         await page.evaluate(() => document.querySelector('.zr-shell .zr-top-menu').click());
         await pausa(300);

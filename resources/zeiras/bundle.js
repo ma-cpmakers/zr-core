@@ -6,11 +6,11 @@
   var useRef = React.useRef;
 
   function cx() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
-  /* il fuoco che tornerebbe a un elemento del cassetto chiuso o che si sta chiudendo (sotto i 1024 px) va ad «Apri il menu» (richiesta 283): Dialog e DetailPanel */
+  /* il fuoco che tornerebbe a un elemento del cassetto chiuso o che si sta chiudendo (fino a 720 px, richiesta 546) va ad «Apri il menu» (richiesta 283): Dialog e DetailPanel */
   /* i dialoghi e i pannelli visibili fuori dalle azioni del cassetto (richiesta 283) */
   var SIDE_DLG = '[role="dialog"], [role="alertdialog"], dialog[open], .zr-scrim, .zr-detail';
   function sideShown(side) { return Array.prototype.filter.call(document.querySelectorAll(SIDE_DLG), function (x) { return !x.contains(side) && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden'; }); }
-  function drawerBack(el) { return el && el.closest && el.closest('.zr-side:not(.is-open)') && window.matchMedia && window.matchMedia('(max-width: 1023px)').matches ? (document.querySelector('.zr-shell .zr-top-menu') || el) : el; }
+  function drawerBack(el) { return el && el.closest && el.closest('.zr-side:not(.is-open)') && window.matchMedia && window.matchMedia(TOP_NARROW).matches ? (document.querySelector('.zr-shell .zr-top-menu') || el) : el; }
   function omit(o, keys) { var r = {}; for (var k in o) { if (keys.indexOf(k) < 0) r[k] = o[k]; } return r; }
 
   /* Icone: tratto 1.75 su griglia 24, angoli arrotondati */
@@ -252,7 +252,7 @@
   }
   /* la sezione «Assistenti» del menu (306): nello spazio assistantNav dell'AppShell, sotto i moduli e nel cassetto */
   function AssistantNav(p) {
-    var AT = useCompLabels(ASSISTANT_TEXTS, p.labels), sid = useId('asst');
+    var AT = useCompLabels(ASSISTANT_TEXTS, p.labels), sid = useId('asst'), rail = useRail();
     var assistants = p.assistants || [];
     function open(a, e) { if (p.onOpen) p.onOpen(a, e); }
     function row(a) {
@@ -262,7 +262,7 @@
       var openName = tpl(AT.openChat, { name: name }) + (a.role ? ', ' + a.role : '') + (writing ? ', ' + AT.writing : '') + (un ? ', ' + unText : '');
       return h('div', { key: a.id, 'data-asst': a.id, className: cx('zr-asst', a.id === p.active && 'is-active', a.alert && 'is-alert'),
         onClick: function (e) { if (e.target.closest && e.target.closest('a, button')) return; open(a, e); } /* il resto della riga (il numero) apre la conversazione col puntatore; dalla tastiera la apre l'avatar */ },
-        h('button', { type: 'button', className: 'zr-asst-open', 'aria-label': openName, 'aria-current': a.id === p.active ? 'true' : undefined, onClick: function (e) { open(a, e); } },
+        h('button', { type: 'button', className: 'zr-asst-open', 'aria-label': openName, title: rail ? full : undefined /* nella barra a icone il nome si vede nel suggerimento (richiesta 546) */, 'aria-current': a.id === p.active ? 'true' : undefined, onClick: function (e) { open(a, e); } },
           h(AssistantAvatar, { assistant: a.assistant, size: 28, decorative: true }),
           h('i', { className: cx('zr-asst-dot', writing && 'is-writing'), 'aria-hidden': 'true' })),
         a.href ? h('a', { className: 'zr-asst-label', href: a.href, title: full + ' (' + tpl(AT.openSession, { name: name }) + ')', onClick: function (e) { var l = e.currentTarget, to = p.navigate && !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && l.protocol === location.protocol && l.host === location.host ? l.href : null; if (to) e.preventDefault(); if (p.onSession) p.onSession(a, e); if (to) p.navigate(to); } },
@@ -321,6 +321,16 @@
   var SEARCH_SOURCES_TEXTS = { it: APPSHELL_LABELS.searchSources, en: 'You can search {sources}.', es: 'Aquí puedes buscar {sources}.' };
   function listOf(items, lang) { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch (e) { return items.join(', '); } }
   var TOP_NARROW = '(max-width: 720px)'; /* la stessa misura di bundle.css: sotto, la barra in alto ha il menu e la ricerca chiusa a icona */
+  /* la barra laterale a icone da 64 px (richieste 545 e 546): fra TOP_NARROW e la barra larga da 1280 px, la stessa misura di bundle.css */
+  var RAIL = '(min-width: 720.02px) and (max-width: 1279.98px)';
+  function useRail() {
+    var st = useState(false); /* letto nell'effetto: col disegno sul server e l'idratazione il primo valore è lo stesso (revisione del lotto 0629, R9) */
+    useEffect(function () { if (typeof window === 'undefined' || !window.matchMedia) return; var m = window.matchMedia(RAIL), f = function () { st[1](m.matches); }; f(); if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f); return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); }; }, []);
+    return st[0];
+  }
+  /* la sigla del workspace nella barra a icone: le iniziali delle prime due parole con la maiuscola («Officina Verde › Sede di Brescia» → «OV»), o della prima parola */
+  function grafema(x) { try { return new Intl.Segmenter().segment(x)[Symbol.iterator]().next().value.segment; } catch (e) { return Array.from(x)[0] || ''; } } /* il primo grafema intero: bandiere e sequenze ZWJ non si tagliano (revisione del lotto 0629, R10) */
+  function sigla(t) { var w = t.split(/\s+/).filter(Boolean), u = w.filter(function (x) { return /^\p{Lu}/u.test(x); }); return (u.length ? u : w).slice(0, 2).map(function (x) { return grafema(grafema(x).toUpperCase()); }).join(''); } /* «ß» → «S», non «SS» */
   var IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
 
   function useOutside(open, refs, onClose) {
@@ -398,6 +408,7 @@
     var current = prodGroup ? prodGroup.items.find(function (it) { return it.id === p.product; }) : null;
     var openSt = useState(false), open = openSt[0], setOpen = openSt[1];
     var drawerSt = useState(false), drawer = drawerSt[0], setDrawer = drawerSt[1];
+    var rail = useRail(); /* fra 720 e 1279 px la barra a icone: i nomi nel title (richiesta 546) */
     var popSt = useState(null), pop = popSt[0], setPop = popSt[1]; /* 'ws' | 'notif' | 'profile' | 'search' */
     var createSt = useState(null), createAt = createSt[0], setCreateAt = createSt[1];
     var qSt = useState(''), q = qSt[0], setQ = qSt[1];
@@ -441,6 +452,7 @@
     useEffect(function () { if (noBell && pop === 'notif') setPop(null); }, [noBell, pop]); /* la campanella che sparisce col pannello aperto lo chiude: Esc e onNotificationsClose non restano appesi (richiesta 437, R1) */
 
     /* un Esc già gestito da altri, o dato con un <dialog> del browser aperto sopra, non chiude anche il cassetto (richiesta 136) */
+    useEffect(function () { if (!drawer || typeof window === 'undefined' || !window.matchMedia) return; var m = window.matchMedia(TOP_NARROW), f = function () { if (!m.matches) { setDrawer(false); setPop(null); } }; f(); if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f); return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); }; }, [drawer]); /* il cassetto aperto si chiude quando la finestra passa sopra i 720 px (il telefono che ruota): fuori dal cassetto non c'è (revisione del lotto 0629, R2); come col clic sul velo si chiude anche il menu aperto dentro (seconda lettura, N2) */
     useEffect(function () { if (!drawer) return; function k(e) { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.zr-scrim, dialog:modal') && !pop) setDrawer(false); } document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); }; }, [drawer, pop]);
     /* Ctrl+K / Cmd+K apre la ricerca da ogni pagina; con search={false} la ricerca non c'è e il tasto resta della pagina (richiesta 201) */
     useEffect(function () {
@@ -472,7 +484,7 @@
       return h('a', {
         key: it.id, href: it.soon || it.inactive ? '#' : it.href || '#', className: cx('zr-nav-item', isActive && 'is-active', (it.soon || it.inactive) && 'is-soon', it.inactive && 'is-inactive', it.off && 'is-off'), /* inactive: si comporta come «Presto», col suo testo (richiesta 239) */
         'aria-current': isActive ? 'page' : undefined, 'aria-disabled': it.soon || it.inactive ? 'true' : undefined, tabIndex: it.soon || it.inactive ? -1 : undefined,
-        target: blank(it) ? '_blank' : undefined, rel: blank(it) ? 'noopener noreferrer' : undefined,
+        title: rail ? it.label : undefined /* nella barra a icone il nome di ogni voce, anche nel menu Moduli esteso della Dashboard (revisione del lotto 0629, R1); il title è il nome visibile, come chiede la 546 (R8: scelta dichiarata) */, target: blank(it) ? '_blank' : undefined, rel: blank(it) ? 'noopener noreferrer' : undefined,
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
@@ -500,13 +512,17 @@
       var i = list.indexOf(document.activeElement); var n = e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; if (n) n.focus(); /* Home e Fine: la prima e l'ultima voce (richiesta 48) */
     }
     /* in fondo alla barra l'elenco si apre verso l'alto: alto al più quanto lo spazio sopra il selettore che si vede, misurato all'apertura (revisione del lotto 0556, R2; richiesta 422), e la voce col fuoco si porta in vista se la barra scorre (richiesta 415) */
-    React.useLayoutEffect(function () { var w = wsRef.current; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m) { var sr = s.getBoundingClientRect(), top = Math.max(sr.top, 0) + (parseFloat(getComputedStyle(s).paddingTop) || 0), room = w.getBoundingClientRect().top - top - 8; if (room < 120 && s.scrollTop > 0) { s.scrollTop -= Math.max(0, Math.min(120 - room, Math.min(sr.bottom, window.innerHeight) - w.getBoundingClientRect().bottom)); room = w.getBoundingClientRect().top - top - 8; } m.style.maxHeight = Math.max(120, room) + 'px'; } /* il bordo alto è quello del contenuto della barra, dopo il suo padding (la tacca del telefono nel cassetto); con meno di 120 px sopra il selettore la barra scorre in giù quanto basta, senza portare il selettore fuori dalla barra (revisione del lotto 0558, R2 R3) */ /* lo spazio sopra il selettore che si vede: con la barra che scorre l'elenco non esce dallo schermo (richiesta 422) */ if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop]);
+    var wsPrev = React.useRef(null); /* il pop di prima: il fuoco va alla voce solo all'apertura, non quando cambia la barra col selettore aperto (seconda lettura del lotto 0629, N1) */
+    React.useLayoutEffect(function () { var w = wsRef.current, nuovo = wsPrev.current !== 'ws'; wsPrev.current = pop; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m && rail) m.style.maxHeight = ''; /* l'altezza misurata della barra larga non resta nella barra a icone (revisione del lotto 0629, R6) */ if (m && !rail) { /* nella barra a icone l'elenco si apre accanto alla barra, alto quanto la finestra lo lascia (richiesta 545) */ var sr = s.getBoundingClientRect(), top = Math.max(sr.top, 0) + (parseFloat(getComputedStyle(s).paddingTop) || 0), room = w.getBoundingClientRect().top - top - 8; if (room < 120 && s.scrollTop > 0) { s.scrollTop -= Math.max(0, Math.min(120 - room, Math.min(sr.bottom, window.innerHeight) - w.getBoundingClientRect().bottom)); room = w.getBoundingClientRect().top - top - 8; } m.style.maxHeight = Math.max(120, room) + 'px'; } /* il bordo alto è quello del contenuto della barra, dopo il suo padding (la tacca del telefono nel cassetto); con meno di 120 px sopra il selettore la barra scorre in giù quanto basta, senza portare il selettore fuori dalla barra (revisione del lotto 0558, R2 R3) */ /* lo spazio sopra il selettore che si vede: con la barra che scorre l'elenco non esce dallo schermo (richiesta 422) */ if (a && nuovo) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop, rail]);
     var wsSettings = !!(curWs && (p.workspaceSettingsHref || p.onWorkspaceSettings));
     var personalName = personal ? (personal.label || L.personal) : '';
+    var wsSigla = onPersonal ? '' : sigla((curCompany ? curCompany.name + ' ' : '') + (curWs ? curWs.name : '')); /* una volta per disegno (seconda lettura del lotto 0629, N3) */
+    var wsName = onPersonal ? L.personalGroup + ' › ' + personalName : (curCompany ? curCompany.name + ' › ' : '') + (curWs ? curWs.name : '');
     var wsSwitch = (companies.length || personal) ? h('div', { ref: wsRef, className: cx('zr-ws', pop === 'ws' && 'is-open'), onKeyDown: wsKeys, onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setPop(function (v) { return v === 'ws' ? null : v; }); } /* il fuoco esce verso un altro elemento: il selettore si chiude (richiesta 48) */ },
-      h('button', { ref: wsBtn, type: 'button', className: 'zr-ws-switch', 'aria-expanded': pop === 'ws' ? 'true' : 'false', 'aria-controls': pop === 'ws' ? sid + '-ws' : undefined /* solo quando l'elenco c'è (richiesta 286) */, 'aria-label': L.workspaceSwitch + ': ' + (onPersonal ? L.personalGroup + ' › ' + personalName : (curCompany ? curCompany.name + ' › ' : '') + (curWs ? curWs.name : '')),
+      h('button', { ref: wsBtn, type: 'button', className: 'zr-ws-switch', 'aria-expanded': pop === 'ws' ? 'true' : 'false', 'aria-controls': pop === 'ws' ? sid + '-ws' : undefined /* solo quando l'elenco c'è (richiesta 286) */, 'aria-label': L.workspaceSwitch + ': ' + wsName, title: rail ? wsName || L.workspaceSwitch : undefined, 'data-sigla': wsSigla || undefined /* richiesta 546; senza sigla l'icona building (revisione del lotto 0629, R3) */,
         onClick: function () { setPop(pop === 'ws' ? null : 'ws'); } },
         onPersonal ? h('span', { className: 'zr-iconbox zr-iconbox-sm zr-label-pine zr-ws-me', 'aria-hidden': 'true' }, h(Icon, { name: 'user', size: 16 })) : null,
+        rail && !onPersonal && !wsSigla ? h(Icon, { name: 'building', size: 18 }) : null,
         h('span', { className: 'zr-ws-text' },
           h('span', { className: 'zr-ws-company' }, onPersonal ? L.personalGroup : (curCompany ? curCompany.name : '')),
           h('span', { className: 'zr-ws-name' }, onPersonal ? personalName : (curWs ? curWs.name : ''))),
@@ -542,7 +558,7 @@
     /* ---- Menu Prodotti collassabile ---- */
     var switcher = current ? h('div', { ref: prodRef, className: cx('zr-product', open && 'is-open'), onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); } /* il fuoco esce dal pulsante e dalla lista: il menu si chiude, come selettore e ricerca (richiesta 212) */ },
       h('button', {
-        ref: switchRef, type: 'button', className: 'zr-product-switch', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? sid + '-products' : undefined /* solo quando il menu c'è (richiesta 286) */,
+        ref: switchRef, type: 'button', className: 'zr-product-switch', title: rail ? prodGroup.group + ': ' + current.label : undefined /* richiesta 546 */, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? sid + '-products' : undefined /* solo quando il menu c'è (richiesta 286) */,
         onClick: function () { setOpen(!open); },
         onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }
       },
@@ -732,10 +748,10 @@
         h('div', { className: cx('zr-brand', 'zr-brand-v2', hasCreate && 'has-create') },
           h('div', { className: 'zr-brand-row' },
             h(Logo, { size: 24 }),
-            hasCreate ? h(Button, { variant: 'ghost', size: 'sm', icon: 'plus', className: 'zr-create', 'aria-label': p.createLabel || L.create, 'aria-haspopup': 'menu', 'aria-expanded': createAt ? 'true' : 'false',
+            hasCreate ? h(Button, { variant: 'ghost', size: 'sm', icon: 'plus', className: 'zr-create', 'aria-label': p.createLabel || L.create, title: rail ? p.createLabel || L.create : undefined, 'aria-haspopup': 'menu', 'aria-expanded': createAt ? 'true' : 'false',
               onClick: function (e) { setCreateAt(createAt ? null : e.currentTarget); } }) : null)),
         actSide && hasActions ? h('div', { ref: sideActRef, className: 'zr-side-actions', onClickCapture: function (e) { sideSnap.current = sideShown(e.currentTarget); } /* la foto prima che il pulsante apra qualcosa */, onClick: function (e) { var b = e.target.closest && e.target.closest('button, a'), side = e.currentTarget, hp = b && b.getAttribute('aria-haspopup'); if (!b || (hp && hp !== 'false' && hp !== 'dialog')) return; var d = b.closest(SIDE_DLG.replace('dialog[open]', 'dialog')); if (d && side.contains(d)) return; /* un clic dentro un dialogo disegnato in actions (×, Annulla) non chiude il cassetto: il fuoco torna all'azione; il cassetto stesso, che può essere un dialogo, non conta */ var before = sideSnap.current || [], had = b.hasAttribute('aria-expanded'); setTimeout(function () { if (side.querySelector(SIDE_DLG)) return; if (had || b.hasAttribute('aria-expanded')) { /* prima o dopo il clic: un modulo può scriverlo solo da aperto */ var t = document.getElementById(b.getAttribute('aria-controls') || ''); if (t ? side.contains(t) : !sideShown(side).some(function (x) { return before.indexOf(x) < 0; })) return; } setDrawer(false); }, 0); } /* un'azione che apre un dialogo o un pannello chiude il cassetto, che starebbe sopra; restano aperti un menu col suo pulsante (aria-haspopup, non «dialog» né «false»), ciò che si apre o si chiude dentro il cassetto (aria-expanded con aria-controls dentro, o senza aria-controls nessun dialogo o pannello comparso fuori col clic) e un dialogo disegnato dentro actions, che il cassetto chiuso porterebbe via (richiesta 283) */ }, p.actions) : null,
-        createAt && hasCreate ? h(Menu, { anchor: createAt, items: p.create, label: p.createLabel || L.create, onClose: function () { setCreateAt(null); } }) : null,
+        createAt && hasCreate ? h(Menu, { anchor: createAt, align: rail ? 'beside' : undefined /* nella barra a icone accanto alla barra, non sopra (revisione del lotto 0629, R4) */, items: p.create, label: p.createLabel || L.create, onClose: function () { setCreateAt(null); } }) : null,
         switcher,
         h('nav', { ref: navRef, onClick: p.assistantNav ? slotClick : undefined, className: cx('zr-nav', behind && 'is-dimmed'), 'aria-label': L.sideNav, 'aria-hidden': behind ? 'true' : undefined }, /* il nome del nav della barra, accanto al «Percorso» (richiesta 223) */
           groups.map(function (g) {
@@ -5643,20 +5659,22 @@
     function anchorRect() { return p.anchor && p.anchor.getBoundingClientRect ? p.anchor.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0 }; }
     var r = anchorRect();
     var W = 240, vw = window.innerWidth || 1024, vh = window.innerHeight || 768;
-    var left = Math.max(8, Math.min(p.align === 'end' ? r.right - W : r.left, vw - W - 8));
-    var top = r.bottom + 6;
+    var bs = p.align === 'beside'; /* accanto al pulsante, a destra e alla sua altezza (la barra a icone dell'AppShell) */
+    function besideX() { var s = p.anchor && p.anchor.closest ? p.anchor.closest('.zr-side') : null; return (s ? s.getBoundingClientRect().right : r.right) + 8; } /* dentro la barra laterale dal suo bordo destro + 8, come il menu Moduli e quello dei workspace (seconda lettura del lotto 0629, R4) */
+    var left = Math.max(8, Math.min(bs ? besideX() : p.align === 'end' ? r.right - W : r.left, vw - W - 8));
+    var top = bs ? r.top : r.bottom + 6;
     /* il fuoco torna a returnFocus se è nella pagina (richiesta 217, come DetailPanel), altrimenti al pulsante che ha aperto il menu */
     function back() { var q = last.current, rf = q.returnFocus, t = rf && rf.current !== undefined ? rf.current : rf; if (!(t && t.focus && document.contains(t))) t = q.anchor; if (t && t.focus && document.contains(t)) t.focus(); }
     /* misurato (le righe del perché, richiesta 83; la testa): sotto se ci sta, altrimenti sopra se ci sta, altrimenti dal lato con più spazio, alto quanto quel lato e con lo scroll; dentro la finestra a 8 px dai bordi, anche col pulsante fuori vista o una voce lunga (richiesta 216) */
     React.useLayoutEffect(function () { var m = ref.current; if (p.inline || !m || (p.anchor && !document.contains(p.anchor))) return; r = anchorRect(); /* un pulsante uscito dalla pagina non sposta il menu */ vw = window.innerWidth || 1024; vh = window.innerHeight || 768; /* misurato dopo il commit: un pulsante spostato nello stesso disegno porta il menu con sé (richiesta 219) */ var st = m.scrollTop, cs = getComputedStyle(m); m.style.maxHeight = ''; m.style.overflowY = ''; m.style.maxWidth = ''; m.style.left = '0px'; /* misurato a sinistra: la larghezza non dipende da dov'era */
       var box = function () { return { width: m.offsetWidth, height: m.offsetHeight }; }; /* la scatola senza la scala dell'animazione d'apertura: getBoundingClientRect la misura rimpicciolita */
       var b = box(); if (b.width > vw - 16) { m.style.maxWidth = Math.max(vw - 16 - (b.width - parseFloat(cs.width)), 0) + 'px'; b = box(); } /* il max-width del CSS non conta padding e bordo */
-      var hgt = b.height, lo = Math.max(8, r.bottom + 6), hi = Math.min(vh - 8, r.top - 6), below = vh - 8 - lo, above = hi - 8;
+      var hgt = b.height, lo = Math.max(8, bs ? r.top : r.bottom + 6), hi = Math.min(vh - 8, bs ? r.bottom : r.top - 6), below = vh - 8 - lo, above = hi - 8;
       if (hgt <= below) m.style.top = lo + 'px';
       else if (hgt <= above) m.style.top = hi - hgt + 'px';
       else { var dn = below >= above, room = Math.max(dn ? below : above, 0); m.style.maxHeight = Math.max(room - (hgt - parseFloat(cs.height)), 0) + 'px'; m.style.overflowY = 'auto'; m.style.top = (dn ? lo : 8) + 'px'; m.scrollTop = st; }
       var bw = box().width; /* dopo lo scroll: la barra classica allarga il menu */
-      m.style.left = Math.max(8, Math.min(p.align === 'end' ? r.right - bw : r.left, vw - bw - 8)) + 'px';
+      m.style.left = Math.max(8, Math.min(bs ? besideX() : p.align === 'end' ? r.right - bw : r.left, vw - bw - 8)) + 'px';
     });
     function move(e) {
       if (e.key === 'Tab') { if (p.anchor && p.anchor.focus && document.contains(p.anchor)) { e.preventDefault(); if (p.onClose) p.onClose(); p.anchor.focus(); } return; } /* richiesta 93: col pulsante che l'ha aperto il fuoco torna lì; senza, il Tab resta del browser o di chi contiene il menu (un Dialog) */

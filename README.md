@@ -474,9 +474,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 67,2 KB | 23,2 KB | 125,0 KB | 25,8 KB |
-| la cornice e due componenti per nome | 80,2 KB | 27,4 KB | 125,0 KB | 25,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 421,7 KB | 135,9 KB | 121,5 KB | 24,5 KB |
+| solo la cornice, dall'ingresso per le app | 68,8 KB | 23,7 KB | 125,0 KB | 25,8 KB |
+| la cornice e due componenti per nome | 81,7 KB | 27,8 KB | 125,0 KB | 25,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 423,2 KB | 136,4 KB | 121,5 KB | 24,5 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -509,7 +509,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.789 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.272 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -662,8 +662,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 214,0 KB | 34,6 KB | 10,8 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 125,2 KB | 21,5 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 216,7 KB | 35,1 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 128,0 KB | 22,0 KB | 10,8 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -991,7 +991,8 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.137.0` | dal design system `ds-1797575166-481c` (lotto 0625, voce #5271; richiesta 532 di zr-project): il campo `list` di `SetupFlow` col tetto `max` ha `maxHint`, la frase del modulo che prende il posto di «Aggiungi» quando le righe salvate e le bozze arrivano al tetto, anche mentre l'ultima riga si sta salvando, e descrive il campo per il lettore di schermo; sotto il tetto non c'è. Anche una bozza vuota conta: la frase va scritta in modo che resti vera (nell'anteprima «Al massimo 5 rischi.»). Senza `maxHint` niente cambia. Nessuna prop cambia. |
 | `v5.138.0` | dal design system `ds-1797580595-03a0` (lotto 0626, voce #5201; richieste 533-537, il mockup unico): la `StatCard` con `href` o `onClick` è tutta un comando, link o pulsante, col nome letto etichetta e valore, e la riga del piede resta alta anche vuota, così in una fila le tessere sono alte uguali (533); un componente nuovo, `StatGrid`, la fila di numeri: un elenco di definizioni col nome `label`, le `StatCard` dentro senza riquadro, colonne uguali che vanno a capo, tre dentro una `SectionCard` (534); la `SectionCard` con `variant="numbers"` è la carta coi numeri, con `icon`, il titolo che apre (`href` o `onOpen`, nome letto «Apri <titolo>») e `attention` nel piede (535), e con `variant="overview"` la Panoramica, titolo a `heading-2` e testata compatta (537); l'`EmptyState` con `steps` (`EmptyStateStep`: testo e azione) ha sotto la sezione «Per cominciare», col titolo dalle etichette comuni nelle tre lingue (536). Senza le prop nuove niente cambia, salvo la riga del piede della `StatCard`. I CSS di `SectionCard`, `EmptyState`, `Hero` e `WorkflowBuilder` escono da `zeiras.css` nei moduli loro, e le regole dello `StatGrid` stanno con quelle della `StatCard`; `zeiras.css` passa da 33.866 a 33.927 B con gzip; la pagina d'errore porta l'`EmptyState` nuovo, tetto 3.501 B (sì di zr-pm-ac 18/12). Nessuna prop cambia. |
 | `v5.139.0` | dal design system `ds-1797588636-e394` (lotto 0627, voce #5273; richiesta 539): lo `StatGrid` è largo quanto il suo contenitore anche dentro un genitore flex o grid che non lo stira (`align-items: flex-start`), con `inline-size: 100%` e poi `stretch`, che tiene conto dei margini; prima si stringeva alla tessera più stretta. Cambia solo il CSS: `zeiras.css` passa da 33.927 a 33.959 B con gzip. Nessuna prop cambia. |
-| `v5.140.0` | dal design system `ds-1797599075-03a4` (lotto 0628, voce #5202; richieste 540-543, il mockup unico): il percorso è una fascia di 22 px anche a filo (prima 30); scorrendo il contenuto oltre 24 px, con più di 160 px da scorrere, l'`AppShell` nasconde il percorso e restano titolo e comandi, e in cima torna (il fuoco della tastiera dentro il percorso lo tiene visibile); le righe della `DataTable` sono alte 44 px, anche a filo; l'area del `LineChart` e le barre del `BarChart` della serie 1 sono sfumate, con un gradiente per grafico. Gli stili dei grafici (`LineChart`, `BarChart`, `DonutChart`, `Sparkline`) escono da `zeiras.css` in `resources/css/zeiras/LineChart.css`, che i loro moduli importano: chi scrive a mano le classi `.zr-chart` senza un grafico importa quel file. `zeiras.css` passa da 33.959 a 33.755 B con gzip, l'ingresso della sola cornice da 23.498 a 23.769 (tetto 23.789 byte). Nessuna prop cambia. |
+| `v5.140.0` | dal design system `ds-1797599075-03a4` (lotto 0628, voce #5202; richieste 540-543, il mockup unico): il percorso è una fascia di 22 px anche a filo (prima 30); scorrendo il contenuto oltre 24 px, con più di 160 px da scorrere, l'`AppShell` nasconde il percorso e restano titolo e comandi, e in cima torna (il fuoco della tastiera dentro il percorso lo tiene visibile); le righe della `DataTable` sono alte 44 px, anche a filo; l'area del `LineChart` e le barre del `BarChart` della serie 1 sono sfumate, con un gradiente per grafico. Gli stili dei grafici (`LineChart`, `BarChart`, `DonutChart`, `Sparkline`) escono da `zeiras.css` in `resources/css/zeiras/LineChart.css`, che i loro moduli importano: chi scrive a mano le classi `.zr-chart` senza un grafico importa quel file. `zeiras.css` passa da 33.959 a 33.755 B con gzip, l'ingresso della sola cornice da 23.498 a 23.769 (tetto 23.789 B). Nessuna prop cambia. |
+| `v5.141.0` | dal design system `ds-1797610681-5704` (lotto 0629, voce #5203; richieste 545 e 546, il mockup unico): fra 720 e 1279 px la barra laterale è a icone, larga 64 px, con voci da 44 px, il nome di ogni voce nel `title` e, per il workspace, la sigla dal primo carattere come lo vede chi legge (`Intl.Segmenter`); i menu Moduli, dei workspace e del «+» si aprono accanto alla barra, larghi 240 px. Il cassetto, con lo scrim, resta solo fino a 720 px (prima fino a 1023): fra 721 e 1023 px la barra non è più un dialogo, e la fascia di assistenza e i rimedi della cornice seguono lo stesso confine. `zeiras.css` passa da 33.755 a 34.635 B con gzip, l'ingresso della sola cornice da 23.769 a 24.252 (tetto 24.272 byte). Nessuna prop cambia; un modulo che a 721-1023 px dava per scontato il cassetto lo riprova. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -1722,23 +1723,23 @@ cornice === null ? pagina : (
   come i punti sopra: quando l'`AppShell` lo porta si toglie, e se il pezzo a richiesta non arriva la barra resta com'era. Dalla `v4.18.0` testa e piede sono `div` dell'`AppShell`, senza ruolo (richiesta 124), e la cornice non scrive più niente su di loro.
 - **Esc nella ricerca, il cassetto e i menu della barra da tastiera**: dalla `v3.10.0` Esc dal campo della ricerca chiude il pannello e il fuoco resta nel
   campo (#2800): prima l'`AppShell` lo toglieva al campo e finiva sul documento. Un secondo Esc, col pannello chiuso, non svuota
-  il campo: la parola resta, e si cancella come si scrive. Col menu a cassetto aperto (sotto i 1024 px) Esc lo chiude anche col
+  il campo: la parola resta, e si cancella come si scrive. Col menu a cassetto aperto (a 720 px o meno dalla `v5.141.0`, prima sotto i 1024) Esc lo chiude anche col
   fuoco nel campo della ricerca, che l'`AppShell` lasciava fuori, e il fuoco che era sulle sue voci torna ad «Apri il menu»
   (#2807): prima restava su una voce nascosta. Con un dialogo aperto, o un menu della barra (profilo, campanella, «+», Moduli)
   o il selettore aperti, Esc chiude prima quelli e il cassetto resta; dalla `v3.12.0` resta anche con un Esc dato in un `<dialog>`
   del browser o già gestito dalla pagina (`preventDefault`): si chiude solo il dialogo (riga 136, #2826). Dalla `v4.23.0` lo fa
   l'`AppShell`, per un `<dialog>` aperto con `showModal()`. Aperto con Invio o con lo spazio, il fuoco va alla prima voce del cassetto (col mouse resta
   sul pulsante), anche quando Invio è il primo tasto della pagina (dalla `v4.13.2`, #3329), e finché è aperto il Tab gira fra le voci e «Apri il menu», che lo chiude; da fuori rientra sulla prima voce
-  (#2806: prima il Tab usciva verso la ricerca); se la finestra si allarga a 1024 px o più col cassetto aperto, dove il pulsante non
+  (#2806: prima il Tab usciva verso la ricerca); se la finestra si allarga oltre i 720 px (dalla `v5.141.0`; prima a 1024 px o più) col cassetto aperto, dove il pulsante non
   si vede, il Tab torna del browser. Il menu del profilo, il menu «+» e il pannello delle notifiche si chiudono
   quando il fuoco va — col Tab — a un elemento che non è il loro pulsante né un menu o un pannello della cornice, e il fuoco
   resta dove è andato (#2804: prima restavano aperti), come il selettore dei workspace dalla `v3.8.1`. Il modulo non deve fare
   niente; un test del modulo che dopo Esc nella ricerca cerca il fuoco sul documento, che col cassetto aperto conta le fermate
   del Tab, o che col Tab esce da un menu della barra e lo cerca aperto, va riletto. Sta nel pezzo della tastiera: se Esc è il primo tasto, quello che chiede il pezzo, il fuoco va dove
   andava prima. È provvisorio, finché l'`AppShell` non lo fa da sé. Dalla `v4.18.0` Esc dal campo e dal pannello della ricerca li fa l'`AppShell` (richieste 47 e 131): della cornice resta Esc col cassetto aperto.
-- **Il menu a cassetto è una finestra**: dalla `v3.14.0`, sotto i 1024 px — dove la barra laterale è un menu a cassetto —
+- **Il menu a cassetto è una finestra**: dalla `v3.14.0`, a 720 px o meno dalla `v5.141.0` (prima sotto i 1024 px) — dove la barra laterale è un menu a cassetto —
   il cassetto aperto copre la pagina e lo dice: la barra laterale della cornice ha `role="dialog"`, accanto al suo nome; chiuso
-  — col pulsante, con Esc o col velo — o con la finestra allargata a 1024 px o più, torna senza (riga 111, #2341). Non ha
+  — col pulsante, con Esc o col velo — o con la finestra allargata oltre i 720 px (prima a 1024 px o più), torna senza (riga 111, #2341). Non ha
   `aria-modal`: il pulsante che chiude il cassetto sta nella barra in alto, fuori dal cassetto, e chi usa un lettore di schermo
   col tocco non lo troverebbe più. Un'`aside` della pagina con la stessa classe resta com'è. Il modulo non deve fare niente; un
   test del modulo che col cassetto aperto cerca la barra laterale per ruolo (`complementary`) la trova come `dialog`, e uno che
@@ -3495,9 +3496,9 @@ Dalla `v3.17.0` il pacchetto dà `ToastDellaCornice`: il `Toast` del design syst
 Sta in basso a sinistra su tutte le larghezze (dalla `v5.120.0`, #5211, come il mockup unico; prima in basso al centro), a
 `--space-5` (24 px) da sinistra e, senza `--zr-barre-in-basso` (sotto), a `--space-5` più `--space-7` (72 px) dal fondo, sopra
 la StatusBar dei moduli, più i bordi
-sicuri del telefono, a `--z-toast`. Con la barra laterale (da 1024 px, dalla `v5.123.0`, #5225, richiesta 502) i 24 px si
+sicuri del telefono, a `--z-toast`. Con la barra laterale (oltre i 720 px dalla `v5.141.0`, prima da 1024 px, dalla `v5.123.0`, #5225, richiesta 502) i 24 px si
 contano dal bordo sinistro del contenuto, `--sidebar-width` più `--space-5`, e il Toast non copre la barra né il selettore del
-workspace; sotto i 1024 px, e nelle pagine senza barra, dal bordo della finestra:
+workspace; a 720 px o meno, e nelle pagine senza barra, dal bordo della finestra:
 sopra un `Dialog`, un pannello e il cassetto della barra. Si rende nel `body`, non dove lo mette la pagina, quindi un pannello
 che scorre (un antenato con `transform`) non lo sposta e un contenitore con `overflow` non lo taglia. Si prende dai due ingressi:
 

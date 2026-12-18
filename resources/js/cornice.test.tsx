@@ -10346,7 +10346,14 @@ describe('il pannello della ricerca è una fermata del Tab, col suo nome (sprint
 // Sprint 78 · T2 (voci 2800 e 2807, giro di accessibilità del 27/10). Esc dal campo della ricerca: l'`AppShell` chiude il
 // pannello e toglie il fuoco al campo, che finiva sul documento. Esc col cassetto aperto: dalle sue voci l'`AppShell` lo chiude
 // e il fuoco restava su una voce nascosta; dal campo della ricerca non lo chiudeva.
+/** La finestra di happy-dom larga così (di suo 1024 px): dal lotto 0629 (voce 5203) il cassetto c'è fino a 720 px, e fra 720,02 e 1279 la barra è a icone. */
+const laFinestra = async (larghezza: number) => act(async () => {
+    (window as unknown as { happyDOM: { setViewport: (misura: { width: number; height: number }) => void } }).happyDOM.setViewport({ width: larghezza, height: 800 });
+    await prossimoGiro();
+});
+
 describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (sprint 78, voci 2800 e 2807)', () => {
+    afterEach(async () => laFinestra(1024));
     const laCornice = async () => {
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} />);
         await act(async () => {
@@ -10394,6 +10401,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.3 col cassetto aperto e il fuoco su una sua voce, Esc lo chiude e il fuoco torna ad «Apri il menu» (voce 2807)', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         expect(aperti()[2]).toBe('true');
@@ -10417,6 +10425,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.4 col cassetto aperto, Esc dal menu del profilo chiude il menu e lascia il cassetto aperto (voce 2807)', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         await clic(uno('.zr-avatar-btn'));
@@ -10429,6 +10438,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.4 col cassetto aperto, Esc dal menu «+» chiude il menu e lascia il cassetto aperto (voce 2807; revisione dello sprint 78, R2)', async () => {
+        await laFinestra(390);
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} create={[{ label: 'Una scheda' }, { label: 'Un elenco' }]} />);
         await act(async () => {
             await vi.dynamicImportSettled();
@@ -10445,6 +10455,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.4 col cassetto aperto, Esc dal menu Moduli lo richiude nel suo pulsante e lascia il cassetto aperto (voce 2807; revisione dello sprint 78, R2)', async () => {
+        await laFinestra(390);
         await mostra(<Cornice dati={dati} product="pm" onLogout={esciSenzaEffetto} />);
         await act(async () => {
             await vi.dynamicImportSettled();
@@ -10466,6 +10477,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     // `dialog:modal`: happy-dom quella pseudo-classe non la conosce, e qui la legge come `dialog[open]`. In Chromium lo prova il
     // banco del lotto (C1-C2).
     it('riga 136, T1.1: col cassetto aperto, Esc in un `<dialog>` modale aperto sopra lascia il cassetto aperto', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         const cerca = Document.prototype.querySelector;
@@ -10483,6 +10495,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('riga 136, T1.2: col cassetto aperto, un Esc che la pagina ha già gestito (`preventDefault`) lascia il cassetto aperto', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         const campoDelModulo = document.body.appendChild(document.createElement('input'));
@@ -10630,7 +10643,9 @@ describe('nel menu del profilo e nel «+» Home e Fine vanno alla prima e all\'u
 // Sprint 78 · T3 (voce 2806): il menu a cassetto aperto con la tastiera lasciava il fuoco su «Apri il menu», e il Tab usciva
 // verso la ricerca. Il Tab vero lo prova `scripts/uat-cornice.mjs` (K390.5-K390.7).
 describe('il menu a cassetto trattiene il fuoco (sprint 78, voce 2806)', () => {
+    afterEach(async () => laFinestra(1024));
     const laCornice = async () => {
+        await laFinestra(390);
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} />);
         await act(async () => {
             await vi.dynamicImportSettled();
@@ -10823,7 +10838,7 @@ describe('le linguette del pannello delle notifiche si scorrono con le frecce (s
 
 describe('il menu a cassetto aperto dice di essere una finestra (sprint 87, voce 2341, riga 111 delle richieste)', () => {
     // Qui il pezzo della tastiera c'è già, per i casi di prima: che il rimedio arrivi senza un tasto lo prova
-    // `rimedi-al-montaggio.test.ts`. La finestra è larga 390 px; il cassetto c'è fino a 1023.
+    // `rimedi-al-montaggio.test.ts`. La finestra è larga 390 px; il cassetto c'è fino a 720 (lotto 0629, voce 5203: fino alla v5.140.0 fino a 1023).
     const larga = async (larghezza: number) => act(async () => {
         (window as unknown as { happyDOM: { setViewport: (misura: { width: number; height: number }) => void } }).happyDOM.setViewport({ width: larghezza, height: 800 });
         await prossimoGiro();
@@ -10870,15 +10885,17 @@ describe('il menu a cassetto aperto dice di essere una finestra (sprint 87, voce
         expect([menu().getAttribute('aria-expanded'), ...finestra()]).toStrictEqual(['false', null, null, true]);
     });
 
-    it('T1.2 allargata la finestra a 1024 px col cassetto aperto il ruolo sparisce, e ristretta torna', async () => {
+    // Ristretta di nuovo a 720 il ruolo non torna: in Chromium l'AppShell del lotto 0629 chiude il cassetto quando la
+    // finestra si allarga (happy-dom non le manda il `change`), e il cassetto aperto a 720 è già T1.1.
+    it('T1.2 allargata la finestra a 721 px col cassetto aperto il ruolo sparisce (voce 5203 · T1.7: a 900 px la barra non è un dialogo)', async () => {
         await laCornice();
         await clic(menu());
 
-        await larga(1024);
-        const allargata = [menu().getAttribute('aria-expanded'), finestra()[0]];
-        await larga(1023);
+        await larga(900);
+        const a900 = finestra()[0];
+        await larga(721);
 
-        expect([...allargata, finestra()[0]]).toStrictEqual(['true', null, 'dialog']);
+        expect([a900, finestra()[0]]).toStrictEqual([null, null]);
     });
 
     it('T1.1 un\'`aside.zr-side.is-open` della pagina, fuori dalla cornice, resta com\'è', async () => {

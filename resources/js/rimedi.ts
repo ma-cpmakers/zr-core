@@ -100,7 +100,7 @@ function azioniSottoLaRicerca(tasto?: KeyboardEvent): void {
 }
 
 /**
- * Il menu a cassetto (sotto i 1024 px) aperto con la tastiera lasciava il fuoco su «Apri il menu» (#2806): aperto con Invio o
+ * Il menu a cassetto (fino a 720 px dal lotto 0629, voce #5203; prima sotto i 1024) aperto con la tastiera lasciava il fuoco su «Apri il menu» (#2806): aperto con Invio o
  * con lo spazio — il clic della tastiera, senza `detail` — il fuoco va alla prima voce che lo prende (una «Presto» no); col mouse
  * resta sul pulsante. Sta qui e non nel pezzo di tastiera (#3329): il primo tasto chiede quel pezzo, e il clic di un Invio
  * premuto per primo arrivava prima di lui. Il Tab che gira nel cassetto aperto resta del pezzo di tastiera. Provvisorio, finché
@@ -206,10 +206,10 @@ document.addEventListener('keydown', sceltoUnRisultato, true);
 document.addEventListener('focusout', () => setTimeout(azioniSottoLaRicerca));
 document.addEventListener('keydown', azioniSottoLaRicerca, true);
 document.addEventListener('keydown', spazioSullaRiga);
-self.matchMedia?.('(max-width: 1023px)').addEventListener('change', cassetto);
+self.matchMedia?.('(max-width: 720px)').addEventListener('change', cassetto);
 
 /**
- * Sotto i 1024 px la barra laterale è un menu a cassetto, che aperto copre la pagina ma non diceva di essere una finestra (riga
+ * Fino a 720 px (dal lotto 0629, voce #5203: fra 720,02 e 1279 c'è la barra a icone) la barra laterale è un menu a cassetto, che aperto copre la pagina ma non diceva di essere una finestra (riga
  * 111 delle richieste al design system, #2341): aperto ha `role="dialog"`, accanto al nome che l'`AppShell` gli dà; chiuso torna
  * com'era. Non `aria-modal`: il pulsante che lo chiude sta nella barra in alto, fuori dal cassetto, e il velo è nascosto ai
  * lettori di schermo, quindi chi usa il tocco resterebbe chiuso dentro (Decisione di zr-pm dopo la revisione della PR #145).
@@ -220,7 +220,7 @@ self.matchMedia?.('(max-width: 1023px)').addEventListener('change', cassetto);
  */
 function cassetto(): void {
     document.querySelectorAll('.zr-shell > .zr-side').forEach((lato) => {
-        if (lato.matches('.is-open') && self.matchMedia?.('(max-width: 1023px)').matches) {
+        if (lato.matches('.is-open') && self.matchMedia?.('(max-width: 720px)').matches) {
             lato.setAttribute('role', 'dialog');
         } else {
             lato.removeAttribute('role');

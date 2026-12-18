@@ -192,11 +192,11 @@ function fuocoAlPiu(): void {
 }
 
 /**
- * Il menu a cassetto (sotto i 1024 px) aperto con la tastiera lasciava il fuoco su «Apri il menu», e il Tab usciva verso la ricerca
+ * Il menu a cassetto (fino a 720 px dal lotto 0629, voce #5203; prima sotto i 1024) aperto con la tastiera lasciava il fuoco su «Apri il menu», e il Tab usciva verso la ricerca
  * e la pagina (#2806). Il fuoco che entra alla prima voce, aperto con la tastiera, lo dà il pezzo dei rimedi (`apertoIlCassetto`,
  * #3329). Finché è aperto il Tab gira fra il pulsante, che lo chiude, e le voci, e da fuori rientra sulla
  * prima. Con un dialogo aperto, o un `DetailPanel` che trattiene il fuoco, vale lui; dove il pulsante non si vede (la finestra
- * allargata a 1024 px o più col cassetto aperto) il Tab resta del browser. Chiuso con Esc il fuoco torna al pulsante
+ * allargata oltre i 720 px col cassetto aperto) il Tab resta del browser. Chiuso con Esc il fuoco torna al pulsante
  * (`escNellaBarra`). Provvisorio, finché l'`AppShell` non lo fa da sé (#2341, `role="dialog"`).
  */
 function giroDelCassetto(): HTMLElement[] {

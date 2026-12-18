@@ -4,6 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { cx } from './interni/cx';
+import { useRail } from './interni/SIDE_DLG';
 import { ASSISTANT_TEXTS } from './interni/ASSISTANT_TEXTS';
 import { tpl } from './interni/tpl';
 import { assistantOf } from './interni/assistantOf';
@@ -14,7 +15,7 @@ import '../../css/zeiras/AssistantNav.css';
 
   /* la sezione «Assistenti» del menu (306): nello spazio assistantNav dell'AppShell, sotto i moduli e nel cassetto */
   function AssistantNav(p) {
-    var AT = useCompLabels(ASSISTANT_TEXTS, p.labels), sid = useId('asst');
+    var AT = useCompLabels(ASSISTANT_TEXTS, p.labels), sid = useId('asst'), rail = useRail();
     var assistants = p.assistants || [];
     function open(a, e) { if (p.onOpen) p.onOpen(a, e); }
     function row(a) {
@@ -24,7 +25,7 @@ import '../../css/zeiras/AssistantNav.css';
       var openName = tpl(AT.openChat, { name: name }) + (a.role ? ', ' + a.role : '') + (writing ? ', ' + AT.writing : '') + (un ? ', ' + unText : '');
       return h('div', { key: a.id, 'data-asst': a.id, className: cx('zr-asst', a.id === p.active && 'is-active', a.alert && 'is-alert'),
         onClick: function (e) { if (e.target.closest && e.target.closest('a, button')) return; open(a, e); } /* il resto della riga (il numero) apre la conversazione col puntatore; dalla tastiera la apre l'avatar */ },
-        h('button', { type: 'button', className: 'zr-asst-open', 'aria-label': openName, 'aria-current': a.id === p.active ? 'true' : undefined, onClick: function (e) { open(a, e); } },
+        h('button', { type: 'button', className: 'zr-asst-open', 'aria-label': openName, title: rail ? full : undefined /* nella barra a icone il nome si vede nel suggerimento (richiesta 546) */, 'aria-current': a.id === p.active ? 'true' : undefined, onClick: function (e) { open(a, e); } },
           h(AssistantAvatar, { assistant: a.assistant, size: 28, decorative: true }),
           h('i', { className: cx('zr-asst-dot', writing && 'is-writing'), 'aria-hidden': 'true' })),
         a.href ? h('a', { className: 'zr-asst-label', href: a.href, title: full + ' (' + tpl(AT.openSession, { name: name }) + ')', onClick: function (e) { var l = e.currentTarget, to = p.navigate && !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && l.protocol === location.protocol && l.host === location.host ? l.href : null; if (to) e.preventDefault(); if (p.onSession) p.onSession(a, e); if (to) p.navigate(to); } },

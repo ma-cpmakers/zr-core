@@ -23,7 +23,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-asst-bubble-text { min-width: 0; overflow-wrap: anywhere; }
 .zr-asst-bubble small { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pine); }
 @keyframes zr-asst-pop { from { transform: translateY(6px) scale(.96); opacity: 0; } }
-@media (max-width: 1023px) { .zr-asst-bubble { left: var(--space-4); right: var(--space-4); top: auto; bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); max-width: none; } .zr-asst-bubble::before { display: none; } }
+@media (max-width: 720px) { .zr-asst-bubble { left: var(--space-4); right: var(--space-4); top: auto; bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); max-width: none; } .zr-asst-bubble::before { display: none; } }
 @media (prefers-reduced-motion: reduce) { .zr-asst.is-alert .zr-bot, .zr-asst.is-alert .zr-asst-dot, .zr-asst-bubble { animation: none; } }
 @media (forced-colors: active) { .zr-asst.is-active { outline: 2px solid Highlight; outline-offset: -2px; } .zr-asst-count { border: 1px solid CanvasText; } }
 }

@@ -716,7 +716,26 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         blocchi[nome] = suoi.map((indice) => righe[indice]);
     }
     const resto = righe.filter((_riga, indice) => !tolte.has(indice));
-    const restoFuori = righe.filter((_riga, indice) => !tolte.has(indice) && !dentro.has(indice));
+    const restoFuori = righe.flatMap((riga, indice) => (!tolte.has(indice) && !dentro.has(indice) ? [[indice, riga]] : []));
+    // Voce #5203 (lotto 0629): un `@media` su più righe fuori dai componenti a parte che nomina le classi di più componenti (la
+    // barra a icone dell'AppShell, con le righe dell'assistente `.zr-asst` accanto a quelle di `.zr-side` e `.zr-nav`) è dell'AppShell
+    // e resta in zeiras.css, intero: le sue righe coi prefissi di un componente a parte non sono un blocco spezzato.
+    const prefissiDelBlocco = new Map();
+    for (let indice = 0; indice < righe.length; indice += 1) {
+        if (!righe[indice].startsWith('@') || dentro.has(indice)) continue;
+        let ultima = indice;
+        let profondita = (righe[indice].match(/\{/g) ?? []).length - (righe[indice].match(/\}/g) ?? []).length;
+        while (profondita > 0 && ultima + 1 < righe.length) {
+            ultima += 1;
+            profondita += (righe[ultima].match(/\{/g) ?? []).length - (righe[ultima].match(/\}/g) ?? []).length;
+        }
+        const suoi = prefissiDi(righe.slice(indice, ultima + 1).join('\n'));
+        // Solo i blocchi della barra laterale dell'AppShell (`.zr-side`): un altro `@media` misto resta sotto il controllo
+        // del blocco spezzato (revisione della PR #359).
+        if (!suoi.has('zr-side')) { indice = ultima; continue; }
+        for (let questa = indice + 1; questa < ultima; questa += 1) prefissiDelBlocco.set(questa, suoi);
+        indice = ultima;
+    }
     // Il prefisso delle classi di un blocco (`zr-mention` da `.zr-mention-anchor`) fuori dal blocco vuol dire un blocco spezzato:
     // un commento in mezzo agli stili del componente, e il resto dei suoi stili lasciato in zeiras.css.
     // Il prefisso viene dalla prima classe del blocco che il resto non ha (revisione della PR #134, seconda lettura).
@@ -731,7 +750,10 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         const delPrefisso = new RegExp(`\\.${prefisso}(?![a-z])`);
         const altrove = new Set(classiIn(resto.filter((riga) => !delPrefisso.test(riga))));
         // Le righe lasciate apposta in zeiras.css da sotto il commento di un componente (voce #4562) non sono un blocco spezzato.
-        const fuori = restoFuori.filter((riga) => delPrefisso.test(riga) && !classiIn([riga]).some((classe) => !classe.startsWith(prefisso) && altrove.has(classe)));
+        const fuori = restoFuori
+            .filter(([indice, riga]) => delPrefisso.test(riga) && !classiIn([riga]).some((classe) => !classe.startsWith(prefisso) && altrove.has(classe))
+                && ![...(prefissiDelBlocco.get(indice) ?? [])].some((altro) => altro !== prefisso))
+            .map(([, riga]) => riga);
         vuole(fuori.length === 0, `in bundle.css ${fuori.length} righe con le classi .${prefisso} stanno fuori dagli stili di ${nome}, dopo un commento: «${fuori[0]?.slice(0, 60)}»`);
     }
     const prese = new Set(classiIn(resto));

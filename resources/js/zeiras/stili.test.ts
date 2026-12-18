@@ -50,7 +50,12 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect([...piene(delCss), ...NOMI.flatMap((nome) => piene(corpo(divisi.stili[nome])))].filter((riga) => !involucro(riga)).sort()).toStrictEqual(piene(coiCssDelPacchetto(bundleCss)).filter((riga) => !involucro(riga)).sort());
         expect(delCss).not.toMatch(/\.zr-(mention|address)/);
         // Dalla `v5.6.0` (voce 4088): degli assistenti nel CSS del primo carico c'è solo la zona del fumetto, che è dell'AppShell.
-        expect(delCss).not.toMatch(/\.zr-(asst|bot|amsg|ases)\b/);
+        // Dal lotto 0629 (voce #5203) anche le tre righe dell'assistente nella barra a icone dell'AppShell, fra 720,02 e 1279 px, che
+        // restano col loro `@media` (`:root .zr-asst…`); nessun'altra.
+        const barra = delCss.slice(delCss.indexOf('@media (min-width: 720.02px) and (max-width: 1279.98px) {'));
+        const dellaBarra = barra.slice(0, barra.indexOf('\n}') + 2);
+        expect(dellaBarra.match(/^ {2}:root \.zr-asst/gm)).toHaveLength(3);
+        expect(delCss.replace(dellaBarra, '')).not.toMatch(/\.zr-(asst|bot|amsg|ases)\b/);
         expect(delCss).toContain('.zr-bubble-zone');
         expect(piene(corpo(divisi.stili.MentionField!)).every((riga) => /^\/\* MentionField[: ]|zr-mention/.test(riga))).toBe(true);
         expect(piene(corpo(divisi.stili.AddressField!)).every((riga) => /^\/\* AddressField[: ]|zr-address/.test(riga))).toBe(true);
@@ -73,7 +78,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
-            AssistantNav: expect.arrayContaining(['zr-asst', 'zr-asst-dot', 'zr-asst-bubble']),
+            // Dalla voce #5203 (lotto 0629) `zr-asst` non è più sua: la barra a icone la nomina in zeiras.css.
+            AssistantNav: expect.arrayContaining(['zr-asst-open', 'zr-asst-dot', 'zr-asst-bubble']),
             AssistantPanel: expect.arrayContaining(['zr-amsg', 'zr-typing']),
             AssistantSession: expect.arrayContaining(['zr-ases']),
             // Dalla `v5.34.0` (voce #4562).
@@ -127,6 +133,12 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(conCommento.zeiras).toBe(dividiIlCss(bundleCss).zeiras);
         // deve fallire se: sotto il commento c'è una regola d'altri, e il resto degli stili resterebbe in zeiras.css
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n.zr-nessuno { color: var(--ink); }\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
+        // Revisione della PR #359: fuori dai componenti a parte, un `@media` misto è dell'AppShell solo se nomina la barra
+        // laterale (`.zr-side`, la barra a icone del lotto 0629); un altro `@media` misto con le classi di un componente a parte
+        // resta un blocco spezzato. deve fallire se: l'esenzione vale per ogni `@media` che nomina più prefissi
+        const misto = (lato: string) => `@media print {\n  .${lato} { color: var(--ink); }\n  .zr-address-list { color: var(--ink); }\n}\n`;
+        expect(() => dividiIlCss(`${bundleCss}\n${misto('zr-top')}`)).toThrow(/righe con le classi \.zr-address stanno fuori dagli stili di AddressField/);
+        expect(() => dividiIlCss(`${bundleCss}\n${misto('zr-side')}`)).not.toThrow();
         // Revisione della PR #313, R1: conta solo i prefissi che le regole sopra il commento del componente non usano. `zr-input`
         // è della prima regola del DateField ma è comune: un blocco d'altri dopo il DateField coi soli `.zr-input…` non è suo.
         // deve fallire se: il blocco `/* Field: … */` finisce in DateField.css e sparisce da zeiras.css
@@ -763,7 +775,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(regole).not.toMatch(/z-index: *\d/);
         // Anche lo spessore del testo viene da un token (revisione della v4.34.0, R4).
         expect(regole).not.toMatch(/font-weight: *\d/);
-        expect(regole.match(/\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg)\b/g)).toStrictEqual(['0px', '0px', '320px', '1023px', '720px', '0px']);
+        expect(regole.match(/\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg)\b/g)).toStrictEqual(['0px', '0px', '320px', '720px', '720px', '0px']);
     });
 
     it('il pannello di dettaglio e, sotto i 721 px, ricerca, notifiche e profilo cominciano sotto la barra in alto: contati dal corpo, con `100cqh`, senza spostare i `fixed` (voce 3723, UAT del 14/11)', () => {
@@ -792,13 +804,15 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(regole).not.toMatch(/@media[^{]*\{ *\.zr-assist \.zr-scrim/);
     });
 
-    it('sotto i 1024 px il cassetto e il suo velo si ancorano al corpo, sotto la barra: `absolute` solo in assistenza, allo stesso punto di rottura dell\'AppShell, senza `contain` che sposti menu e dialoghi (scostamento dal design di admin, decisione di zr-pm-97 del 13/11)', () => {
+    it('sotto i 721 px (fino al lotto 0628 sotto i 1024) il cassetto e il suo velo si ancorano al corpo, sotto la barra: `absolute` solo in assistenza, allo stesso punto di rottura dell\'AppShell, senza `contain` che sposti menu e dialoghi (scostamento dal design di admin, decisione di zr-pm-97 del 13/11)', () => {
         const delDesignSystem = bundleCss.replace(/\s+/g, ' ');
 
         // L'AppShell mette cassetto e velo in `fixed` da `top: 0` a questo punto di rottura: è ciò che la regola del pacchetto sposta.
-        expect(delDesignSystem).toContain('@media (max-width: 1023px) { .zr-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zr-side { position: fixed; top: 0;');
-        expect(delDesignSystem).toContain('.zr-side-scrim { position: fixed; inset: 0;');
-        expect(regole).toContain('@media (max-width: 1023px) { .zr-assist .zr-side, .zr-assist .zr-side-scrim { position: absolute; } }');
+        // Dal lotto 0629 (voce #5203, richiesta 545) il cassetto c'è fino a 720 px: fra 721 e 1279 la barra a icone sta nella griglia.
+        expect(delDesignSystem.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ')).toContain('@media (max-width: 720px) { .zr-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zr-side { position: fixed; top: 0;');
+        expect(delDesignSystem).toContain('.zr-side-scrim { display: block; position: fixed; inset: 0;');
+        expect(delDesignSystem).not.toMatch(/@media \(max-width: 1023px\) \{[^}]*\.zr-shell \{/);
+        expect(regole).toContain('@media (max-width: 720px) { .zr-assist .zr-side, .zr-assist .zr-side-scrim { position: absolute; } }');
         // Il corpo è il riferimento della posizione, e non crea un contesto che sposti i `fixed` di menu e dialoghi.
         expect(blocco('.zr-assist > :not(.zr-assist-bar)')).toContain('position: relative;');
         expect(regole).not.toMatch(/\bcontain\s*:|\btransform\s*:|\bfilter\s*:|will-change/);
@@ -898,7 +912,7 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
     const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
-    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.128 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 1.248 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
         // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) aggiunge 213 B (32.883 → 33.096): le regole nuove della lavagna che nel CSS a parte
         // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
         // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20, entro i 300 B che un lotto porta senza
@@ -948,7 +962,11 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
         // Il lotto 0628 (voce #5202) ne toglie 204 netti (33.959 → 33.755): il percorso da 22 px e la testata che si riduce scorrendo
         // (540, 541), le righe da 44 della DataTable (542) e le sfumature dei grafici (543) ne portavano 352, oltre i 34.100; i grafici
         // escono in LineChart.css (592 B), meno le regole che la divisione trattiene. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_128);
+        // Il lotto 0629 (voce #5203, v5.141.0) ne aggiunge 880 (33.755 → 34.635): la barra laterale a icone da 64 px fra 720 e 1279 px,
+        // il cassetto e la fascia di assistenza a 720 px; il @media misto della barra a icone resta qui. Oltre i 34.100 col sì di zr-pm-ac
+        // (Decisione 43203), e la contropartita come prima voce dopo la v5.141.0, voce #5283: Site, Footer e Folder nei loro CSS, sotto i
+        // 34.100, e il tetto riscende. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_248);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
