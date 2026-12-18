@@ -50,7 +50,7 @@ export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
  * `position: fixed`, e un contenitore con `overflow` lo taglierebbe. Lo stile sta sull'elemento, coi soli token; `max-content`
  * perché il Toast prenda la larghezza del suo testo fino al `max-width`. In basso a sinistra, sopra la StatusBar dei moduli
  * (#5211, come il mockup unico): a 72 px dal fondo, o `--space-5` sopra l'altezza che la pagina dichiara sul `:root` con
- * `--zr-barre-in-basso` (#5227); con la barra laterale (da 1024 px, `.zr-shell > .zr-side`) dal bordo sinistro del contenuto più
+ * `--zr-barre-in-basso` (#5227); con la barra laterale (da 720,02 px, anche quella a icone da 64 px della voce #5203; `.zr-shell > .zr-side`) dal bordo sinistro del contenuto più
  * `--space-5`, senza coprire la barra né il selettore del workspace (#5225, richiesta 502), riletta a ogni cambio del documento e
  * della finestra; il contenitore prende i clic, perché la pausa al passaggio del puntatore
  * resti (WCAG 2.2.1). Il `body` si cerca dopo il montaggio: sul server (l'SSR di Inertia) non c'è, e il Toast arriva sul client.
@@ -90,7 +90,7 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
             }
             const dove = doveStare(ordine);
 
-            setBarra(!!self.matchMedia?.('(min-width: 1024px)').matches && !!document.querySelector('.zr-shell > .zr-side'));
+            setBarra(!!self.matchMedia?.('(min-width: 720.02px)').matches && !!document.querySelector('.zr-shell > .zr-side'));
 
             if (suo.parentElement !== dove || altroDopo(suo)) {
                 const fuoco = document.activeElement instanceof HTMLElement && suo.contains(document.activeElement) ? document.activeElement : null;

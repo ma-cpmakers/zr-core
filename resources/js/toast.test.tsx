@@ -304,7 +304,7 @@ describe('con la barra laterale il Toast parte dal bordo del contenuto (voce 522
 
     beforeEach(() => {
         largo = true;
-        vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(min-width: 1024px)' && largo }));
+        vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(min-width: 720.02px)' && largo }));
         shell = document.createElement('div');
         shell.className = 'zr-shell';
         shell.innerHTML = '<aside class="zr-side"></aside>';
@@ -316,13 +316,13 @@ describe('con la barra laterale il Toast parte dal bordo del contenuto (voce 522
         vi.unstubAllGlobals();
     });
 
-    it('T1.1: da 1024 px con la barra, a --sidebar-width + --space-5 da sinistra, e largo al più quanto il contenuto', () => {
+    it('T1.1: da 720,02 px con la barra (anche quella a icone da 64 px, voce #5203), a --sidebar-width + --space-5 da sinistra, e largo al più quanto il contenuto', () => {
         mostra({ children: 'Fatto' });
         expect(stile()).toContain('left: calc(var(--sidebar-width) + var(--space-5) + env(safe-area-inset-left, 0px))');
         expect(stile()).toContain('max-width: calc(100vw - var(--sidebar-width) - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))');
     });
 
-    it('T1.2: sotto i 1024 px, o senza barra, resta a --space-5 dal bordo della finestra; segue la finestra e la pagina', () => {
+    it('T1.2: fino a 720 px, o senza barra, resta a --space-5 dal bordo della finestra; segue la finestra e la pagina', () => {
         largo = false;
         mostra({ children: 'Fatto' });
         expect(stile()).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
