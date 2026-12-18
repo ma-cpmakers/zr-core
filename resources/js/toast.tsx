@@ -12,8 +12,14 @@ import type { Toast as TipoDelToast } from '../zeiras/index';
 /** Un `Dialog` aperto che non è un'anteprima, dentro il suo velo: lo stesso selettore del Tab che resta nel dialogo (`tastiera.ts`). */
 const DIALOGO_APERTO = '.zr-scrim:not(.is-inline) > .zr-dialog';
 
-/** Dove sta il Toast: nell'ultimo dialogo aperto, che sta sopra a tutto; senza, nel `body`. */
-const doveStare = (): HTMLElement => [...document.querySelectorAll<HTMLElement>(DIALOGO_APERTO)].at(-1) ?? document.body;
+/**
+ * Dove sta il Toast: nell'ultimo dialogo aperto, che sta sopra a tutto; senza, nel `body`. Dalla voce #5262 (zr-board) anche
+ * un `<dialog>` nativo aperto con `showModal()` (`:modal`): sta nel top layer, sopra ogni `z-index`, e il resto è inerte; uno
+ * aperto con `show()` non è modale e non lo prende.
+ */
+const doveStare = (): HTMLElement =>
+    [...document.querySelectorAll<HTMLElement>(`${DIALOGO_APERTO}, dialog[open]`)].filter((dialogo) => dialogo.localName != 'dialog' || dialogo.matches(':modal')).at(-1) ??
+    document.body;
 
 /** I nodi dei Toast della cornice a schermo: uno dopo l'altro stanno in coda insieme (voce #3537). */
 const nodiDeiToast = new WeakSet<Element>();
@@ -78,7 +84,7 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
 
         segui();
         addEventListener('resize', segui);
-        osservatore.observe(document.body, { childList: true, subtree: true, attributeFilter: ['class'] });
+        osservatore.observe(document.body, { childList: true, subtree: true, attributeFilter: ['class', 'open'] });
         setNodo(suo);
         const tempo = setTimeout(() => setColTesto(true), 100);
 
