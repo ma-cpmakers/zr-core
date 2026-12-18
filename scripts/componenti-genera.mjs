@@ -730,6 +730,9 @@ export function dividiIlCss(css, js = ilBundleJs()) {
             profondita += (righe[ultima].match(/\{/g) ?? []).length - (righe[ultima].match(/\}/g) ?? []).length;
         }
         const suoi = prefissiDi(righe.slice(indice, ultima + 1).join('\n'));
+        // Solo i blocchi della barra laterale dell'AppShell (`.zr-side`): un altro `@media` misto resta sotto il controllo
+        // del blocco spezzato (revisione della PR #359).
+        if (!suoi.has('zr-side')) { indice = ultima; continue; }
         for (let questa = indice + 1; questa < ultima; questa += 1) prefissiDelBlocco.set(questa, suoi);
         indice = ultima;
     }

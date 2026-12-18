@@ -1723,23 +1723,23 @@ cornice === null ? pagina : (
   come i punti sopra: quando l'`AppShell` lo porta si toglie, e se il pezzo a richiesta non arriva la barra resta com'era. Dalla `v4.18.0` testa e piede sono `div` dell'`AppShell`, senza ruolo (richiesta 124), e la cornice non scrive più niente su di loro.
 - **Esc nella ricerca, il cassetto e i menu della barra da tastiera**: dalla `v3.10.0` Esc dal campo della ricerca chiude il pannello e il fuoco resta nel
   campo (#2800): prima l'`AppShell` lo toglieva al campo e finiva sul documento. Un secondo Esc, col pannello chiuso, non svuota
-  il campo: la parola resta, e si cancella come si scrive. Col menu a cassetto aperto (sotto i 1024 px) Esc lo chiude anche col
+  il campo: la parola resta, e si cancella come si scrive. Col menu a cassetto aperto (a 720 px o meno dalla `v5.141.0`, prima sotto i 1024) Esc lo chiude anche col
   fuoco nel campo della ricerca, che l'`AppShell` lasciava fuori, e il fuoco che era sulle sue voci torna ad «Apri il menu»
   (#2807): prima restava su una voce nascosta. Con un dialogo aperto, o un menu della barra (profilo, campanella, «+», Moduli)
   o il selettore aperti, Esc chiude prima quelli e il cassetto resta; dalla `v3.12.0` resta anche con un Esc dato in un `<dialog>`
   del browser o già gestito dalla pagina (`preventDefault`): si chiude solo il dialogo (riga 136, #2826). Dalla `v4.23.0` lo fa
   l'`AppShell`, per un `<dialog>` aperto con `showModal()`. Aperto con Invio o con lo spazio, il fuoco va alla prima voce del cassetto (col mouse resta
   sul pulsante), anche quando Invio è il primo tasto della pagina (dalla `v4.13.2`, #3329), e finché è aperto il Tab gira fra le voci e «Apri il menu», che lo chiude; da fuori rientra sulla prima voce
-  (#2806: prima il Tab usciva verso la ricerca); se la finestra si allarga a 1024 px o più col cassetto aperto, dove il pulsante non
+  (#2806: prima il Tab usciva verso la ricerca); se la finestra si allarga oltre i 720 px (dalla `v5.141.0`; prima a 1024 px o più) col cassetto aperto, dove il pulsante non
   si vede, il Tab torna del browser. Il menu del profilo, il menu «+» e il pannello delle notifiche si chiudono
   quando il fuoco va — col Tab — a un elemento che non è il loro pulsante né un menu o un pannello della cornice, e il fuoco
   resta dove è andato (#2804: prima restavano aperti), come il selettore dei workspace dalla `v3.8.1`. Il modulo non deve fare
   niente; un test del modulo che dopo Esc nella ricerca cerca il fuoco sul documento, che col cassetto aperto conta le fermate
   del Tab, o che col Tab esce da un menu della barra e lo cerca aperto, va riletto. Sta nel pezzo della tastiera: se Esc è il primo tasto, quello che chiede il pezzo, il fuoco va dove
   andava prima. È provvisorio, finché l'`AppShell` non lo fa da sé. Dalla `v4.18.0` Esc dal campo e dal pannello della ricerca li fa l'`AppShell` (richieste 47 e 131): della cornice resta Esc col cassetto aperto.
-- **Il menu a cassetto è una finestra**: dalla `v3.14.0`, sotto i 1024 px — dove la barra laterale è un menu a cassetto —
+- **Il menu a cassetto è una finestra**: dalla `v3.14.0`, a 720 px o meno dalla `v5.141.0` (prima sotto i 1024 px) — dove la barra laterale è un menu a cassetto —
   il cassetto aperto copre la pagina e lo dice: la barra laterale della cornice ha `role="dialog"`, accanto al suo nome; chiuso
-  — col pulsante, con Esc o col velo — o con la finestra allargata a 1024 px o più, torna senza (riga 111, #2341). Non ha
+  — col pulsante, con Esc o col velo — o con la finestra allargata oltre i 720 px (prima a 1024 px o più), torna senza (riga 111, #2341). Non ha
   `aria-modal`: il pulsante che chiude il cassetto sta nella barra in alto, fuori dal cassetto, e chi usa un lettore di schermo
   col tocco non lo troverebbe più. Un'`aside` della pagina con la stessa classe resta com'è. Il modulo non deve fare niente; un
   test del modulo che col cassetto aperto cerca la barra laterale per ruolo (`complementary`) la trova come `dialog`, e uno che
@@ -3496,9 +3496,9 @@ Dalla `v3.17.0` il pacchetto dà `ToastDellaCornice`: il `Toast` del design syst
 Sta in basso a sinistra su tutte le larghezze (dalla `v5.120.0`, #5211, come il mockup unico; prima in basso al centro), a
 `--space-5` (24 px) da sinistra e, senza `--zr-barre-in-basso` (sotto), a `--space-5` più `--space-7` (72 px) dal fondo, sopra
 la StatusBar dei moduli, più i bordi
-sicuri del telefono, a `--z-toast`. Con la barra laterale (da 1024 px, dalla `v5.123.0`, #5225, richiesta 502) i 24 px si
+sicuri del telefono, a `--z-toast`. Con la barra laterale (oltre i 720 px dalla `v5.141.0`, prima da 1024 px, dalla `v5.123.0`, #5225, richiesta 502) i 24 px si
 contano dal bordo sinistro del contenuto, `--sidebar-width` più `--space-5`, e il Toast non copre la barra né il selettore del
-workspace; sotto i 1024 px, e nelle pagine senza barra, dal bordo della finestra:
+workspace; a 720 px o meno, e nelle pagine senza barra, dal bordo della finestra:
 sopra un `Dialog`, un pannello e il cassetto della barra. Si rende nel `body`, non dove lo mette la pagina, quindi un pannello
 che scorre (un antenato con `transform`) non lo sposta e un contenitore con `overflow` non lo taglia. Si prende dai due ingressi:
 

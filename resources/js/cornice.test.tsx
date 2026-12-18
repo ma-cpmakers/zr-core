@@ -10885,17 +10885,17 @@ describe('il menu a cassetto aperto dice di essere una finestra (sprint 87, voce
         expect([menu().getAttribute('aria-expanded'), ...finestra()]).toStrictEqual(['false', null, null, true]);
     });
 
-    it('T1.2 allargata la finestra a 721 px col cassetto aperto il ruolo sparisce, e ristretta a 720 torna (voce 5203 · T1.7: a 900 px la barra non è un dialogo)', async () => {
+    // Ristretta di nuovo a 720 il ruolo non torna: in Chromium l'AppShell del lotto 0629 chiude il cassetto quando la
+    // finestra si allarga (happy-dom non le manda il `change`), e il cassetto aperto a 720 è già T1.1.
+    it('T1.2 allargata la finestra a 721 px col cassetto aperto il ruolo sparisce (voce 5203 · T1.7: a 900 px la barra non è un dialogo)', async () => {
         await laCornice();
         await clic(menu());
 
         await larga(900);
         const a900 = finestra()[0];
         await larga(721);
-        const a721 = finestra()[0];
-        await larga(720);
 
-        expect([a900, a721, finestra()[0]]).toStrictEqual([null, null, 'dialog']);
+        expect([a900, finestra()[0]]).toStrictEqual([null, null]);
     });
 
     it('T1.1 un\'`aside.zr-side.is-open` della pagina, fuori dalla cornice, resta com\'è', async () => {

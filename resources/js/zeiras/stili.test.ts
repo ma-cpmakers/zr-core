@@ -133,6 +133,12 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(conCommento.zeiras).toBe(dividiIlCss(bundleCss).zeiras);
         // deve fallire se: sotto il commento c'è una regola d'altri, e il resto degli stili resterebbe in zeiras.css
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n.zr-nessuno { color: var(--ink); }\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
+        // Revisione della PR #359: fuori dai componenti a parte, un `@media` misto è dell'AppShell solo se nomina la barra
+        // laterale (`.zr-side`, la barra a icone del lotto 0629); un altro `@media` misto con le classi di un componente a parte
+        // resta un blocco spezzato. deve fallire se: l'esenzione vale per ogni `@media` che nomina più prefissi
+        const misto = (lato: string) => `@media print {\n  .${lato} { color: var(--ink); }\n  .zr-address-list { color: var(--ink); }\n}\n`;
+        expect(() => dividiIlCss(`${bundleCss}\n${misto('zr-top')}`)).toThrow(/righe con le classi \.zr-address stanno fuori dagli stili di AddressField/);
+        expect(() => dividiIlCss(`${bundleCss}\n${misto('zr-side')}`)).not.toThrow();
         // Revisione della PR #313, R1: conta solo i prefissi che le regole sopra il commento del componente non usano. `zr-input`
         // è della prima regola del DateField ma è comune: un blocco d'altri dopo il DateField coi soli `.zr-input…` non è suo.
         // deve fallire se: il blocco `/* Field: … */` finisce in DateField.css e sparisce da zeiras.css
