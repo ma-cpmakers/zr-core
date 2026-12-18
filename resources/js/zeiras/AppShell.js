@@ -322,6 +322,21 @@ import { PlusMark } from './PlusMark';
     useEffect(function () { [navRef.current, footRef.current].forEach(function (el) { if (el) { if (behind) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } }); }, [behind]);
     /* l'area che scorre (il main, o col percorso il suo corpo; flush non scorre) è nel giro del Tab quando dentro niente prende il fuoco: chi usa la tastiera la fa scorrere (richiesta 30) */
     var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null);
+    /* la testata che si riduce scorrendo (richiesta 541): un'area del contenuto scesa oltre 24 px, con più di 160 px da scorrere, nasconde il percorso; in cima (≤ 2 px) torna. Conta il corpo, o con flush un suo figlio diretto, l'area che il modulo mette dentro */
+    var sc0 = useState(false), scorso = sc0[0], setScorso = sc0[1], giuRef = useRef(null);
+    /* un'area scesa che smette di scorrere (un filtro accorcia l'elenco), torna in cima o esce dal documento (il modulo la sostituisce) non tiene nascosto il percorso */
+    var contaGiu = function () { var giu = giuRef.current; if (!giu) return; giu.forEach(function (x) { if (!x.isConnected || x.scrollHeight - x.clientHeight <= 0 || x.scrollTop <= 2) giu.delete(x); }); setScorso(giu.size > 0); };
+    useEffect(function () {
+      var m = mainRef.current, body = hasCrumbs && m && m.querySelector(':scope > .zr-main-body'); if (!body) { giuRef.current = null; setScorso(false); return; }
+      var giu = giuRef.current = new Set();
+      var on = function (e) { var t = e.target; if (!t || t.nodeType !== 1 || !(t === body || (p.flush && t.parentElement === body))) { if (giu.size) contaGiu(); return; } /* solo l'area del contenuto: un Menu, una textarea, una colonna o una conversazione che scorre dentro di lei non conta, ma ricontrolla l'area scesa (un componente dentro il modulo può averla sostituita) */
+        var room = t.scrollHeight - t.clientHeight;
+        if (room > 160 && t.scrollTop > 24) giu.add(t); else if (room <= 0 || t.scrollTop <= 2) giu.delete(t);
+        contaGiu(); };
+      body.addEventListener('scroll', on, true);
+      return function () { body.removeEventListener('scroll', on, true); giuRef.current = null; setScorso(false); };
+    }, [hasCrumbs, hasBody, !!p.flush]);
+    useEffect(contaGiu, [p.crumbs, p.children]);
     useEffect(function () {
       var m = mainRef.current; var el = m && (p.flush ? null : hasBody ? m.querySelector(':scope > .zr-main-body') : m); if (!el) return;
       return scrollStop(el);
@@ -394,7 +409,7 @@ import { PlusMark } from './PlusMark';
           pop === 'profile' ? h(Menu, { anchor: avatarRef.current, inline: true, label: L.account, items: profileItems, className: 'zr-profile-menu',
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
-      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', statusBar && 'has-status'), 'aria-label': L.mainContent },
+      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
         hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, p.children),
           statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : p.children));
   }

@@ -962,6 +962,8 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-skip:not(:focus) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .zr-skip:focus { position: fixed; top: var(--space-2); left: var(--space-2); z-index: var(--z-toast); }
 .zr-main.is-flush .zr-crumbbar { padding-bottom: var(--space-2); }
+.zr-main.is-scorso > .zr-crumbbar:not(:focus-within) { block-size: 0; padding-block: 0; overflow: hidden; } /* scorrendo il percorso non si vede e restano titolo e comandi; il fuoco della tastiera su un suo link lo fa vedere (non è display: none: il link resta nel giro del Tab). Nessuna transizione: la pagina non si muove con prefers-reduced-motion (richiesta 541) */
+@media (pointer: fine) and (max-width: 720px) { .zr-crumbs.has-back > .zr-crumb-back { min-height: 24px; margin-block: -3px; } } /* col mouse sotto i 720 px il link «‹ genitore» è alto 24 (2.5.8) e occupa 18 px, e non sporge sul contenuto (al tocco resta da 44): il percorso è una fascia di 22 come sopra i 720 (richiesta 540: prima 24) */
 .zr-main.is-flush .zr-main-body { --zr-main-body-pt: 0px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 
 @media (pointer: coarse) { .zr-ws-item, .zr-notif-item, .zr-search-item, .zr-menu-item, .zr-nav-item { min-height: 44px; } .zr-bell, .zr-avatar-btn { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; } } /* col dito anche sopra i 1024 px (un tablet in orizzontale): voci dei menu, campanella e profilo a 44 px (richiesta 244) */
@@ -1055,6 +1057,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-record-toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-5); transform: translateX(-50%); max-width: calc(100vw - 2 * var(--space-4)); } /* la conferma di «Copia link» in basso al centro, dentro la finestra anche a 320 px */
 @media (pointer: fine) {
   .zr-crumbbar { padding-top: var(--space-1); }
+  .zr-main.is-flush .zr-crumbbar { padding-bottom: 0; } /* il percorso è una fascia di 22 px anche a filo (richiesta 540: prima 30) */
   .zr-main.has-crumbs:not(.is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-1); }
   .zr-page-head { padding-bottom: var(--space-1); }
   /* RecordHeader alto come PageHeader (36: 32 e 4 sotto): nome e stato, sottotitolo e contatti su una riga quando ci stanno, e ciò che non ci sta va alla riga sotto; sopra i 720 px l'avatar da 32 (regola sotto). Con le sottoviste il contenuto parte a 198 come con PageHeader */
@@ -1076,7 +1079,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 @media (pointer: fine) and (min-width: 721px) {
   .zr-record > .zr-avatar-lg { width: 32px; height: 32px; font-size: 12px; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 32px; }
-  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 36px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* 1 sotto più il bordo: con la riga secondaria (36 di contenuto) la riga è alta 40 */
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* righe da 44 col testo su una riga, il bordo dentro; la riga secondaria (36 di contenuto) ci sta (richiesta 542, Decisione 41254: prima 36) */
 }
 /* Al tocco i gruppi di pulsanti che vanno a capo hanno 12 px fra le righe, come la paginazione (richiesta 233): con 8 l'area da 44 di un pulsante sm (32 px) è coperta da quella della riga sotto. In fondo al file perché vale su tutti i gap di prima; un gruppo che il modulo fa da sé usa lo stesso row-gap (richiesta 273) */
 @media (pointer: coarse) { .zr-page-actions, .zr-side-actions, .zr-section-card-actions, .zr-section-card-foot, .zr-detail-foot, .zr-dialog-foot, .zr-variant-actions, .zr-appt-actions, .zr-tl-actions { row-gap: var(--space-3); } .zr-tl-actions { column-gap: var(--space-3); } }
@@ -1222,10 +1225,13 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   .zr-table-wrap.is-flush .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > tr.is-selected > td { background: var(--pine-soft); }
   .zr-table-wrap.is-flush .zr-table.is-sticky-first > tbody > tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface); }
 }
-@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 33px; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 33 */
+@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 44, come senza flush (richiesta 542: prima 33, richiesta 416) */
 @media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
 
-/* Grafici: la linea più piena, la griglia leggera (le sfumature vogliono il JS del grafico: fuori da qui). */
+/* Grafici: la linea più piena, la griglia leggera; l'area e le barre della serie 1 sfumate, coi gradienti che il grafico mette nel suo <defs> (richiesta 543). */
+.zr-area.is-grad { opacity: 1; }
+.zr-grad-area-top { stop-color: var(--chart-1); stop-opacity: .3; } .zr-grad-area-bottom { stop-color: var(--chart-1); stop-opacity: 0; }
+.zr-grad-bar-top { stop-color: var(--chart-1); } .zr-grad-bar-bottom { stop-color: var(--chart-bar-bottom); }
 :root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }
 :root .zr-grid { stroke: var(--chart-grid); }
 

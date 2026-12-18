@@ -17,7 +17,7 @@ import { compact } from './interni/compact';
     var mini = !!p.mini, P = mini ? PADM : PAD;
     var wr = useWidth(mini ? 24 : 0), ref = wr[0], W = wr[1], H = p.height || (mini ? 60 : 240);
     var tt = useState(null), tip = tt[0], setTip = tt[1];
-    var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc');
+    var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc'), gid = useId('zr-grad'); /* l'id della sfumatura dell'area: uno per grafico, due grafici nella stessa pagina non si prendono i colori (richiesta 543) */
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
     var ih = H - P.t - P.b;
@@ -67,6 +67,7 @@ import { compact } from './interni/compact';
       series.length > 1 && !mini ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': name, 'aria-describedby': desc && !mini ? did : undefined, onMouseMove: move, onMouseLeave: function () { setTip(null); } },
+          p.area && series[0] && (series[0].color || 1) === 1 ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-area-top' }), h('stop', { offset: 1, className: 'zr-grad-area-bottom' }))) : null, /* l'area della serie 1 sfuma da chart-1 a .30 in alto a 0 in basso (richiesta 543) */
           mini ? null : h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true, onCut: ds[1], l: L, onY: yws[1] }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: P.t, y2: P.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
@@ -79,7 +80,7 @@ import { compact } from './interni/compact';
             var d = tratti.map(dOf).join(' ');
             var tv = tip ? s.data[tip.i] : null;
             return h('g', { key: s.name },
-              p.area && k === 0 && tratti.length ? h('path', { d: tratti.map(function (t) { return dOf(t) + ' L' + xAt(t[t.length - 1]) + ' ' + base + ' L' + xAt(t[0]) + ' ' + base + 'Z'; }).join(' '), className: 'zr-area zr-fill-chart-' + c }) : null,
+              p.area && k === 0 && tratti.length ? h('path', { d: tratti.map(function (t) { return dOf(t) + ' L' + xAt(t[t.length - 1]) + ' ' + base + ' L' + xAt(t[0]) + ' ' + base + 'Z'; }).join(' '), className: cx('zr-area', 'zr-fill-chart-' + c, c === 1 && 'is-grad'), style: c === 1 ? { fill: 'url(#' + gid + ')' } : undefined }) : null,
               h('path', { d: d, className: cx('zr-line', 'zr-stroke-chart-' + c, s.dashed && 'is-dashed') }),
               tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
               mk != null && s.data[mk] != null && !(tip && tip.i === mk) ? h('circle', { cx: xAt(mk).toFixed(1), cy: yAt(s.data[mk]).toFixed(1), r: 4.5, className: 'zr-dot zr-mark zr-fill-chart-' + c }) : null, /* il punto di oggi (richiesta 430) */

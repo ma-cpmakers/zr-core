@@ -687,6 +687,21 @@
     useEffect(function () { [navRef.current, footRef.current].forEach(function (el) { if (el) { if (behind) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } }); }, [behind]);
     /* l'area che scorre (il main, o col percorso il suo corpo; flush non scorre) è nel giro del Tab quando dentro niente prende il fuoco: chi usa la tastiera la fa scorrere (richiesta 30) */
     var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null);
+    /* la testata che si riduce scorrendo (richiesta 541): un'area del contenuto scesa oltre 24 px, con più di 160 px da scorrere, nasconde il percorso; in cima (≤ 2 px) torna. Conta il corpo, o con flush un suo figlio diretto, l'area che il modulo mette dentro */
+    var sc0 = useState(false), scorso = sc0[0], setScorso = sc0[1], giuRef = useRef(null);
+    /* un'area scesa che smette di scorrere (un filtro accorcia l'elenco), torna in cima o esce dal documento (il modulo la sostituisce) non tiene nascosto il percorso */
+    var contaGiu = function () { var giu = giuRef.current; if (!giu) return; giu.forEach(function (x) { if (!x.isConnected || x.scrollHeight - x.clientHeight <= 0 || x.scrollTop <= 2) giu.delete(x); }); setScorso(giu.size > 0); };
+    useEffect(function () {
+      var m = mainRef.current, body = hasCrumbs && m && m.querySelector(':scope > .zr-main-body'); if (!body) { giuRef.current = null; setScorso(false); return; }
+      var giu = giuRef.current = new Set();
+      var on = function (e) { var t = e.target; if (!t || t.nodeType !== 1 || !(t === body || (p.flush && t.parentElement === body))) { if (giu.size) contaGiu(); return; } /* solo l'area del contenuto: un Menu, una textarea, una colonna o una conversazione che scorre dentro di lei non conta, ma ricontrolla l'area scesa (un componente dentro il modulo può averla sostituita) */
+        var room = t.scrollHeight - t.clientHeight;
+        if (room > 160 && t.scrollTop > 24) giu.add(t); else if (room <= 0 || t.scrollTop <= 2) giu.delete(t);
+        contaGiu(); };
+      body.addEventListener('scroll', on, true);
+      return function () { body.removeEventListener('scroll', on, true); giuRef.current = null; setScorso(false); };
+    }, [hasCrumbs, hasBody, !!p.flush]);
+    useEffect(contaGiu, [p.crumbs, p.children]);
     useEffect(function () {
       var m = mainRef.current; var el = m && (p.flush ? null : hasBody ? m.querySelector(':scope > .zr-main-body') : m); if (!el) return;
       return scrollStop(el);
@@ -759,7 +774,7 @@
           pop === 'profile' ? h(Menu, { anchor: avatarRef.current, inline: true, label: L.account, items: profileItems, className: 'zr-profile-menu',
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
-      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', statusBar && 'has-status'), 'aria-label': L.mainContent },
+      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
         hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, p.children),
           statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : p.children));
   }
@@ -4920,7 +4935,7 @@
     var mini = !!p.mini, P = mini ? PADM : PAD;
     var wr = useWidth(mini ? 24 : 0), ref = wr[0], W = wr[1], H = p.height || (mini ? 60 : 240);
     var tt = useState(null), tip = tt[0], setTip = tt[1];
-    var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc');
+    var ds = useState(''), desc = ds[0], did = useId('zr-chart-desc'), gid = useId('zr-grad'); /* l'id della sfumatura dell'area: uno per grafico, due grafici nella stessa pagina non si prendono i colori (richiesta 543) */
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
     var ih = H - P.t - P.b;
@@ -4970,6 +4985,7 @@
       series.length > 1 && !mini ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': name, 'aria-describedby': desc && !mini ? did : undefined, onMouseMove: move, onMouseLeave: function () { setTip(null); } },
+          p.area && series[0] && (series[0].color || 1) === 1 ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-area-top' }), h('stop', { offset: 1, className: 'zr-grad-area-bottom' }))) : null, /* l'area della serie 1 sfuma da chart-1 a .30 in alto a 0 in basso (richiesta 543) */
           mini ? null : h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, fit: true, onCut: ds[1], l: L, onY: yws[1] }),
           tip ? h('line', { x1: xAt(tip.i), x2: xAt(tip.i), y1: P.t, y2: P.t + ih, className: 'zr-crosshair' }) : null,
           series.map(function (s, k) {
@@ -4982,7 +4998,7 @@
             var d = tratti.map(dOf).join(' ');
             var tv = tip ? s.data[tip.i] : null;
             return h('g', { key: s.name },
-              p.area && k === 0 && tratti.length ? h('path', { d: tratti.map(function (t) { return dOf(t) + ' L' + xAt(t[t.length - 1]) + ' ' + base + ' L' + xAt(t[0]) + ' ' + base + 'Z'; }).join(' '), className: 'zr-area zr-fill-chart-' + c }) : null,
+              p.area && k === 0 && tratti.length ? h('path', { d: tratti.map(function (t) { return dOf(t) + ' L' + xAt(t[t.length - 1]) + ' ' + base + ' L' + xAt(t[0]) + ' ' + base + 'Z'; }).join(' '), className: cx('zr-area', 'zr-fill-chart-' + c, c === 1 && 'is-grad'), style: c === 1 ? { fill: 'url(#' + gid + ')' } : undefined }) : null,
               h('path', { d: d, className: cx('zr-line', 'zr-stroke-chart-' + c, s.dashed && 'is-dashed') }),
               tratti.map(function (t) { var i = t[0]; return t.length === 1 && (i > 0 && s.data[i - 1] == null || i < labels.length - 1 && s.data[i + 1] == null) ? h('circle', { key: i, cx: xAt(i).toFixed(1), cy: yAt(s.data[i]).toFixed(1), r: 2.5, className: 'zr-fill-chart-' + c }) : null; }), /* un punto fra due dati che mancano: senza un tratto non si vedrebbe */
               mk != null && s.data[mk] != null && !(tip && tip.i === mk) ? h('circle', { cx: xAt(mk).toFixed(1), cy: yAt(s.data[mk]).toFixed(1), r: 4.5, className: 'zr-dot zr-mark zr-fill-chart-' + c }) : null, /* il punto di oggi (richiesta 430) */
@@ -4996,7 +5012,7 @@
   function barPath(x, y, w, hgt) { var r = Math.min(4, w / 2, hgt); return 'M' + x + ' ' + (y + hgt) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + (y + hgt) + 'Z'; }
 
   function BarChart(p) {
-    var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240;
+    var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240, gid = useId('zr-grad'); /* l'id della sfumatura delle barre, uno per grafico (richiesta 543) */
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
@@ -5009,13 +5025,14 @@
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
+          series.some(function (s, k) { return (s.color || k + 1) === 1; }) ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-bar-top' }), h('stop', { offset: 1, className: 'zr-grad-bar-bottom' }))) : null, /* le barre della serie 1 sfumano da chart-1 a chart-bar-bottom (richiesta 543) */
           h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }, fmt: fmt, labels: labels, xAt: xAt, every: every }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
               onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) }); } },
               h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih, fill: 'transparent' }),
-              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1) }); }));
+              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1), style: (s.color || k + 1) === 1 ? { fill: 'url(#' + gid + ')' } : undefined }); }));
           })),
         h(ChartTooltip, { data: tip })));
   }
