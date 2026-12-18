@@ -153,7 +153,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0621 (voce #5260) anche `interni/TOUCH_WAIT.js`: il trascinamento col dito, che dà al fantasma `zr-card-ghost`, classe del CSS della lavagna.
         // Dal lotto 0622 (voce #5261) quel CSS lo importa `interni/useTouchDrag.js`, che prende touchPress, e non `interni/TOUCH_WAIT.js`, dove
         // sta anche lo stato del dito che il Calendar usa: il Calendar non porta il CSS della lavagna.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'EmptyState.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/assistantName.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -893,7 +893,7 @@ describe('gli stili di undici componenti escono da zeiras.css per le loro classi
     const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
-    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.017 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 1.956 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
         // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) aggiunge 213 B (32.883 → 33.096): le regole nuove della lavagna che nel CSS a parte
         // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
         // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20, entro i 300 B che un lotto porta senza
@@ -935,10 +935,10 @@ describe('gli stili di undici componenti escono da zeiras.css per le loro classi
         // d'errore del RadioGroup e la variante dei moduli della StepList, che non trattiene più. La misura + 20.
         // Il lotto 0624 (voce #5268) ne aggiunge 35 (33.831 → 33.866): «Ferma» della DealCard si vede, un'etichetta allineata in alto
         // (.zr-deal-stale, richiesta 517), col suo commento. La misura + 20, entro i 300 B.
-        // Il lotto 0626 (voce #5201) ne aggiunge 67 netti (33.824 → 33.891): le varianti numbers e overview della SectionCard, i primi
+        // Il lotto 0626 (voce #5201) ne aggiunge 61 netti (33.866 → 33.927): le varianti numbers e overview della SectionCard, i primi
         // passi dell'EmptyState e lo StatGrid (richieste 533-537) ne portavano 949; SectionCard ed EmptyState (sì di zr-pm-ac del 18/12),
         // Hero e WorkflowBuilder escono nei loro CSS, e le classi dello StatGrid vanno con la StatCard. Sotto i 34.100. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_992);
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_956);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
