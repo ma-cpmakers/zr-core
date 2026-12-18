@@ -5,12 +5,14 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { useId } from './AppShell';
 import { Axes, ChartTooltip, Legend, PAD, niceMax, useWidth } from './interni/niceMax';
 import { compact } from './interni/compact';
 import { barPath } from './interni/barPath';
+import '../../css/zeiras/LineChart.css';
 
   function BarChart(p) {
-    var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240;
+    var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240, gid = useId('zr-grad'); /* l'id della sfumatura delle barre, uno per grafico (richiesta 543) */
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
@@ -23,13 +25,14 @@ import { barPath } from './interni/barPath';
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
+          series.some(function (s, k) { return (s.color || k + 1) === 1; }) ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-bar-top' }), h('stop', { offset: 1, className: 'zr-grad-bar-bottom' }))) : null, /* le barre della serie 1 sfumano da chart-1 a chart-bar-bottom (richiesta 543) */
           h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }, fmt: fmt, labels: labels, xAt: xAt, every: every }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
               onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) }); } },
               h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih, fill: 'transparent' }),
-              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1) }); }));
+              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1), style: (s.color || k + 1) === 1 ? { fill: 'url(#' + gid + ')' } : undefined }); }));
           })),
         h(ChartTooltip, { data: tip })));
   }

@@ -275,6 +275,14 @@ export const PER_CLASSI = {
     // la divisione trattiene); i due componenti di una pagina sola lo portano sotto i 34.100 della Decisione di zr-pm-ac del 18/12.
     Hero: ['zr-hero', 'zr-hero-actions', 'zr-hero-copy', 'zr-hero-grid', 'zr-hero-kicker', 'zr-hero-lane', 'zr-hero-lane-t', 'zr-hero-note', 'zr-hero-shot', 'zr-hero-shot-bar', 'zr-hero-shot-lanes', 'zr-hero-sub', 'zr-hero-title'],
     WorkflowBuilder: ['zr-flow', 'zr-flow-add', 'zr-flow-body', 'zr-flow-canvas', 'zr-flow-end', 'zr-flow-head', 'zr-flow-link', 'zr-flow-panel', 'zr-flow-title', 'zr-flow-wrap'],
+    // Dalla voce #5202 (lotto 0628): i grafici, LineChart, BarChart, DonutChart e Sparkline, col riquadro, gli assi, la legenda e il
+    // suggerimento che hanno in comune. Le sfumature della richiesta 543 portavano zeiras.css oltre i 34.100 B della Decisione di
+    // zr-pm-ac del 17/12. Chi scrive a mano le classi .zr-chart senza un grafico importa resources/css/zeiras/LineChart.css.
+    LineChart: [
+        'zr-chart', 'zr-chart-plot', 'zr-grid', 'zr-axis', 'zr-line', 'zr-area', 'zr-dot', 'zr-chart-mark-value', 'zr-crosshair', 'zr-zero',
+        'zr-bar-group', 'zr-donut', 'zr-donut-value', 'zr-legend', 'zr-legend-name', 'zr-legend-pct', 'zr-swatch', 'zr-tip', 'zr-tip-title',
+        'zr-tip-row', 'zr-spark', 'zr-grad-area-top', 'zr-grad-area-bottom', 'zr-grad-bar-top', 'zr-grad-bar-bottom',
+    ],
 };
 
 const senzaCommenti = (testo) => testo.replace(/\/\*[\s\S]*?\*\//g, '');

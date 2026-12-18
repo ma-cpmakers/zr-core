@@ -3,6 +3,7 @@
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
+import '../../css/zeiras/LineChart.css';
 
   function Sparkline(p) {
     var d = p.data || [], W = p.width || 96, H = p.height || 32;

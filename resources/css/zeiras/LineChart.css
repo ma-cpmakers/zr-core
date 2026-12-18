@@ -1,0 +1,30 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di LineChart di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+.zr-chart-plot { position: relative; }
+.zr-grid { stroke: var(--chart-grid); stroke-width: 1; }
+.zr-axis { fill: var(--ink-muted); font-size: 11px; font-family: var(--font-sans); }
+.zr-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zr-line.is-dashed { stroke-dasharray: 4 4; }
+.zr-area { opacity: .12; }
+.zr-dot { stroke: var(--surface-raised); stroke-width: 2; }
+.zr-chart-mark-value { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: var(--font-sans); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; } /* il valore sopra il punto di oggi, leggibile anche sopra la linea (richiesta 457) */
+.zr-crosshair { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.zr-zero { stroke: var(--ink-muted); stroke-width: 1.5; } /* la linea dello zero quando l'asse scende sotto zero: più marcata della griglia (richiesta 335) */
+.zr-bar-group path { stroke: var(--surface-raised); stroke-width: 0; transition: opacity .15s; }
+.zr-bar-group.is-dim path, .zr-donut path.is-dim { opacity: .35; }
+.zr-donut { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.zr-donut path { stroke: var(--surface-raised); stroke-width: 2; transition: opacity .15s; cursor: default; }
+.zr-donut-value { fill: var(--ink); font-size: 22px; font-weight: 700; font-family: var(--font-display); }
+.zr-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-legend.is-list li { font-size: 13px; }
+.zr-legend-pct { width: 36px; text-align: right; }
+.zr-tip-title { font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+.zr-tip-row { display: flex; align-items: center; gap: var(--space-1-5); color: var(--ink-muted); }
+.zr-spark .zr-line { stroke-width: 1.75; }
+.zr-area.is-grad { opacity: 1; }
+.zr-grad-area-top { stop-color: var(--chart-1); stop-opacity: .3; } .zr-grad-area-bottom { stop-color: var(--chart-1); stop-opacity: 0; }
+.zr-grad-bar-top { stop-color: var(--chart-1); } .zr-grad-bar-bottom { stop-color: var(--chart-bar-bottom); }
+:root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }
+:root .zr-grid { stroke: var(--chart-grid); }
+}
