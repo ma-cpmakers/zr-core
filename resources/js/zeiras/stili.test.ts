@@ -891,7 +891,7 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // Voce #5064 (v5.92.0, Decisione 38786 di zr-pm-ac): gli stili di DataTable, della lavagna, di StatCard, StepList e RadioGroup escono
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
-describe('gli stili di dodici componenti escono da zeiras.css per le loro classi (voci 5064, 5230, 5234, 5201 e 5202)', () => {
+describe('gli stili di quattordici gruppi escono da zeiras.css per le loro classi (voci 5064, 5230, 5234, 5201, 5202 e 5283)', () => {
     const divisi = dividiIlCss(bundleCss);
     const zeiras = corpo(divisi.zeiras);
     const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder'] as const;
@@ -970,7 +970,7 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
         // il cassetto e la fascia di assistenza a 720 px; il @media misto della barra a icone resta qui. Oltre i 34.100 col sì di zr-pm-ac
         // (Decisione 43203), e la contropartita come prima voce dopo la v5.141.0, voce #5283: Site, Footer e Folder nei loro CSS, sotto i
         // 34.100, e il tetto riscende. La misura + 20.
-        // La voce #5283 ne toglie 623 (34.615 → 33.992): il sito pubblico (SiteHeader, SiteFooter e le sezioni della LandingPage) in
+        // La voce #5283 ne toglie 643 (34.635 → 33.992): il sito pubblico (SiteHeader, SiteFooter e le sezioni della LandingPage) in
         // SiteHeader.css e la cartella di Project in ProjectFolder.css, meno le regole che la divisione trattiene. La misura + 20.
         expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_891);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
@@ -1010,10 +1010,14 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
         expect(zeiras).toMatch(/:root :is\(\.zr-count, \.zr-bell-count,/);
     });
 
-    it('T1.2 i venti moduli importano il CSS del loro gruppo; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
+    it('T1.2 i moduli importano il CSS del loro gruppo, e le sezioni del sito anche SiteHeader.css; zr-col-add, che zr-board scrive a mano, resta in zeiras.css', () => {
         const gruppoDi = { DataTable: 'DataTable', KanbanBoard: 'KanbanBoard', KanbanColumn: 'KanbanBoard', KanbanCard: 'KanbanBoard', DealPipeline: 'KanbanBoard', DealCard: 'KanbanBoard', StatCard: 'StatCard', StepList: 'StepList', RadioGroup: 'RadioGroup', ToggleGroup: 'ToggleGroup', SetupFlow: 'SetupFlow', StatGrid: 'StatCard', SectionCard: 'SectionCard', EmptyState: 'EmptyState', Hero: 'Hero', WorkflowBuilder: 'WorkflowBuilder', LineChart: 'LineChart', BarChart: 'LineChart', DonutChart: 'LineChart', Sparkline: 'LineChart', SiteHeader: 'SiteHeader', SiteFooter: 'SiteHeader', LandingPage: 'SiteHeader', ProjectFolder: 'ProjectFolder' };
         for (const [modulo, gruppo] of Object.entries(gruppoDi)) {
             expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/${gruppo}.css';`);
+        }
+        // Voce #5283: Hero e le sezioni della LandingPage usano anche le classi del sito (`.zr-site-wrap`), in SiteHeader.css.
+        for (const modulo of ['Hero', 'CtaBand', 'FAQ', 'PricingCard', 'AudienceGrid', 'SectorGrid', 'SectionHeading', 'LanguageSwitch']) {
+            expect(readFileSync(delRepo(`resources/js/zeiras/${modulo}.js`), 'utf8'), modulo).toContain(`import '../../css/zeiras/SiteHeader.css';`);
         }
         expect(PER_CLASSI.KanbanBoard).not.toContain('zr-col-add');
         expect(zeiras).toMatch(/^\.zr-col-add \{/m);
