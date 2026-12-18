@@ -346,7 +346,7 @@ export type SetupField = SetupFieldBase & (
   | { kind: 'people'; options: { value: string; label: string }[]; values: string[]; onSave: SetupSave<string[]> }
   | { /** la riga nuova è una bozza finché non si scrive la prima colonna; allora `onAdd`, una volta sola, che rende l'id; la bozza sparisce quando la riga con quell'id è in `rows` */
       kind: 'list'; columns: { key: string; label: string; placeholder?: string; suggestions?: string[] }[]; rows: { id: string; values: Record<string, string>; error?: string }[];
-      max?: number; /** default «Aggiungi» */ addLabel?: string; onAdd: (values: Record<string, string>) => string | Promise<string>;
+      max?: number; /** con `max`: la frase al posto di «Aggiungi» quando righe e bozze arrivano al tetto, descrizione del campo per il lettore di schermo; sotto il tetto non c'è (richiesta 532) */ maxHint?: string; /** default «Aggiungi» */ addLabel?: string; onAdd: (values: Record<string, string>) => string | Promise<string>;
       onChange: (id: string, key: string, value: string) => void | Promise<unknown>; onRemove: (id: string) => void | Promise<unknown> }
   | { /** etichetta, aiuto ed errore li disegna il componente; `id` va sull'elemento che prende il fuoco */ kind: 'custom';
       render: (ctx: { id: string; labelId: string; describedBy?: string; invalid: boolean; save: (p?: Promise<unknown> | void) => unknown }) => React.ReactNode });
