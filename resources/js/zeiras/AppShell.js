@@ -9,12 +9,13 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { CRUMB_BACK_TEXTS, DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, crumbBack, listOf, sideShown, sigla, useOutside, useRail } from './interni/SIDE_DLG';
+import { CRUMB_BACK_TEXTS, DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, crumbBack, listOf, sideShown, sigla, useOutside, useRail } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Avatar } from './interni/Avatar';
 import { APPSHELL_LABELS } from './APPSHELL_LABELS';
 import { TOP_NARROW } from './interni/TOP_NARROW';
+import { IS_MAC } from './interni/IS_MAC';
 import { Logo } from './Logo';
 import { NotificationItem } from './NotificationItem';
 import { scrollStop } from './interni/SHELL_FOCUSABLE';
@@ -83,7 +84,7 @@ import { PlusMark } from './PlusMark';
     /* Ctrl+K / Cmd+K apre la ricerca da ogni pagina; con search={false} la ricerca non c'è e il tasto resta della pagina (richiesta 201) */
     useEffect(function () {
       if (noSearch) return;
-      function k(e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); setDrawer(false); setPop('search'); if (inputRef.current) { inputRef.current.focus(); inputRef.current.select(); } } }
+      function k(e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey /* Ctrl+Maiusc+K è dell'AssistantAsk (richiesta 547) */ && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); setDrawer(false); setPop('search'); if (inputRef.current) { inputRef.current.focus(); inputRef.current.select(); } } }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
     }, [noSearch]);
     useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);

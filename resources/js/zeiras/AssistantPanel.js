@@ -17,8 +17,8 @@ import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { PANEL_FULL } from './interni/PANEL_FULL';
 import { FOCUSABLE } from './interni/FOCUSABLE';
-import { AssistantComposer, AssistantMessages, assistantName } from './interni/assistantName';
-import '../../css/zeiras/AssistantNav.css';
+import { assistantName } from './interni/assistantName';
+import { AssistantComposer, AssistantMessages } from './interni/AssistantMessages';
 import '../../css/zeiras/AssistantPanel.css';
 
   /* la conversazione con un assistente: il pannello a destra sopra la pagina, sul modello del DetailPanel (307) */

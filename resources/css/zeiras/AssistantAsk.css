@@ -1,0 +1,38 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di AssistantAsk di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/AssistantAsk.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* AssistantAsk: il campo «Chiedi a <assistente>…» nella barra in alto (richiesta 547, mockup unico E2) */
+.zr-ask { position: relative; display: flex; align-items: center; flex: 0 1 auto; width: 420px; max-width: 100%; min-width: 240px; }
+.zr-ask.is-compact { flex: none; width: auto; min-width: 0; }
+.zr-ask-field { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
+.zr-ask-av { position: absolute; left: var(--space-2); display: inline-flex; pointer-events: none; }
+.zr-ask-in { box-sizing: border-box; width: 100%; min-width: 0; height: 40px; margin: 0; padding: 0 calc(var(--space-7) + var(--space-5)) 0 calc(var(--space-6) + var(--space-3)); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); text-overflow: ellipsis; }
+.zr-ask-in::placeholder { color: var(--ink-muted); opacity: 1; }
+.zr-ask-in:focus-visible, .zr-ask-btn:focus-visible, .zr-ask-x:focus-visible, .zr-ask-sug button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-ask-k { position: absolute; right: var(--space-2-5); padding: 0 var(--space-1-5); border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); color: var(--ink-muted); font: inherit; font-size: var(--text-caption); line-height: var(--text-caption--line-height); white-space: nowrap; pointer-events: none; }
+.zr-ask-pop, .zr-ask-res { position: absolute; top: calc(100% + var(--space-2)); right: 0; width: min(420px, calc(100vw - var(--space-4))); z-index: var(--z-dropdown); box-sizing: border-box; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md-lg); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-lift); display: flex; flex-direction: column; gap: var(--space-2); }
+.zr-ask-res { z-index: calc(var(--z-dropdown) + 1); }
+.zr-ask-res.is-empty { padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; }
+.zr-ask-pop p, .zr-ask-res p { margin: 0; font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); overflow-wrap: anywhere; }
+.zr-ask-done { display: flex; align-items: center; gap: var(--space-2); }
+.zr-ask-done .zr-icon, .zr-ask-done svg { flex: none; color: var(--pine); }
+.zr-ask-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.zr-ask-sug { display: flex; flex-direction: column; gap: var(--space-1); }
+.zr-ask-sug button { min-height: 36px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); text-align: left; cursor: pointer; }
+.zr-ask-sug button:hover { background: var(--surface-sunken); }
+.zr-ask-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+.zr-ask-btn:hover { background: var(--surface-sunken); }
+.zr-ask-field.is-over { position: fixed; left: 0; right: 0; top: 0; width: auto; height: var(--topbar-height); z-index: calc(var(--z-dialog) + 2); padding: var(--space-2) var(--space-3); box-sizing: border-box; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+.zr-ask-field.is-over .zr-ask-av { left: calc(var(--space-3) + var(--space-2)); }
+.zr-ask-field.is-over .zr-ask-in { height: 44px; padding-right: var(--space-8); }
+.zr-ask-x { position: absolute; right: var(--space-3); display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.zr-ask-field.is-over .zr-ask-pop, .zr-ask-res.is-over { position: fixed; left: var(--space-2); right: var(--space-2); top: calc(var(--topbar-height) + var(--space-2)); width: auto; }
+.zr-ask-field.is-over .zr-ask-pop { z-index: calc(var(--z-dialog) + 3); }
+@media (pointer: coarse) { .zr-ask-sug button { min-height: 44px; } }
+/* nel cassetto dell'AppShell (le azioni che non stanno nella barra): il campo a tutta larghezza, riquadro e risposta sotto, nel flusso */
+.zr-ask.is-inline { flex-direction: column; align-items: stretch; width: 100%; min-width: 0; gap: var(--space-2); }
+.zr-ask.is-inline .zr-ask-field { flex-wrap: wrap; row-gap: var(--space-2); }
+.zr-ask.is-inline .zr-ask-av { top: 8px; }
+.zr-ask.is-inline .zr-ask-pop, .zr-ask.is-inline .zr-ask-res { position: static; flex: 1 1 100%; width: auto; box-shadow: none; }
+.zr-ask.is-inline .zr-ask-res.is-empty { margin-top: calc(-1 * var(--space-2)); }
+}

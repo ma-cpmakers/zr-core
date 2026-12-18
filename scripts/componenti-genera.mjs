@@ -157,7 +157,7 @@ export function leggi(bundle) {
 // dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432), dalla `v5.119.0` il BotCheck (voce #5204, richiesta 499) e dalla
 // `v5.127.0` il SettingsLayout (lotto 0616, richiesta 510): le sue regole nominano anche `.zr-secnav`, e in zeiras.css
 // tratterrebbero quelle del SectionNav.
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout'];
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk'];
 const PER_COMMENTO = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
@@ -650,6 +650,12 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         const [inizio] = inizi;
         const commentoDopo = (da) => righe.findIndex((riga, indice) => indice > da && riga.startsWith('/* '));
         let seguente = commentoDopo(inizio);
+        const prefissiAltrui = new Set(PER_COMMENTO.filter((altro) => altro !== nome).flatMap((altro) => {
+            const da = righe.findIndex((riga) => INIZIO_DEGLI_STILI(altro).test(riga));
+            const prima = righe.slice(da + 1).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
+
+            return [...prima.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean);
+        }));
         // Voce #5087 (lotto 0595): un commento in mezzo agli stili del componente (sotto DateField `/* calendar="beside" …`)
         // non li chiude quando ogni regola che lo segue, fino al commento dopo, nomina una classe coi prefissi della prima
         // regola del componente che nessuna regola sopra il suo commento usa (`zr-datefield`, non `zr-input`, che è comune:
@@ -660,7 +666,12 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         while (seguente !== -1 && !PER_COMMENTO.some((altro) => INIZIO_DEGLI_STILI(altro).test(righe[seguente]))) {
             const dopo = commentoDopo(seguente);
             const regole = righe.slice(seguente + 1, dopo === -1 ? righe.length : dopo).filter((riga) => /\.zr-[a-z]/.test(riga));
-            const sue = regole.length > 0 && regole.every((riga) => [...riga.matchAll(CLASSE)].some((trovata) => suoiPrefissi.has(/^zr-[a-z]+/.exec(trovata[1])?.[0])));
+            const delComponente = (riga) => [...riga.matchAll(CLASSE)].some((trovata) => suoiPrefissi.has(/^zr-[a-z]+/.exec(trovata[1])?.[0]));
+            // Voce #5205 (lotto 0630): dopo il commento in mezzo agli stili dell'AssistantAsk, che il bundle ha messo dentro quelli
+            // dell'AssistantNav, ci sono le ultime regole dell'AssistantNav: per un componente diviso regola per regola sono ancora
+            // nella sua zona, e la divisione le manda nel CSS del componente a parte di cui hanno i prefissi.
+            const dAltri = (riga) => REGOLA_PER_REGOLA.includes(nome) && [...riga.matchAll(CLASSE)].every((trovata) => prefissiAltrui.has(/^zr-[a-z]+/.exec(trovata[1])?.[0]));
+            const sue = regole.length > 0 && regole.some(delComponente) && regole.every((riga) => delComponente(riga) || dAltri(riga));
             if (!sue) break;
             seguente = dopo;
         }
@@ -702,7 +713,10 @@ export function dividiIlCss(css, js = ilBundleJs()) {
                 profondita += (righe[ultima].match(/\{/g) ?? []).length - (righe[ultima].match(/\}/g) ?? []).length;
             }
             const regola = righe.slice(indice, ultima + 1);
-            const suoi = prefissiDi(regola.join('\n'));
+            // Voce #5205 (lotto 0630): un `@keyframes` non ha classi, ma il suo nome ha il prefisso del componente che lo usa
+            // (`zr-asst-pop`, dell'AssistantNav, sotto il commento dell'AssistantAsk): va nel suo CSS, non in quello del commento.
+            const animazione = /^@keyframes (zr-[a-z]+)/.exec(regola[0])?.[1];
+            const suoi = animazione !== undefined ? new Set([animazione]) : prefissiDi(regola.join('\n'));
             // Una classe della regola che una regola di zeiras.css nomina più avanti, e mai prima del commento (le azioni di
             // AppointmentItem nel `row-gap` al tocco della densità): nel CSS a parte, che arriva dopo, la regola vincerebbe su
             // quella che nel bundle la segue. Resta in zeiras.css, al suo posto.

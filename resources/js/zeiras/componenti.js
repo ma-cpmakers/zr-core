@@ -17,6 +17,7 @@ export { AssistantAvatar } from './AssistantAvatar';
 export { AiLabel } from './AiLabel';
 export { AssistantNav } from './AssistantNav';
 export { AssistantBubble } from './AssistantBubble';
+export { AssistantAsk } from './AssistantAsk';
 export { MODULES_NAV } from './MODULES_NAV';
 export { APPSHELL_LABELS } from './APPSHELL_LABELS';
 export { Logo } from './Logo';

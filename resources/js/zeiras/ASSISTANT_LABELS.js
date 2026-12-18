@@ -12,7 +12,8 @@
     placeholder: 'Scrivi a {name}…', send: 'Invia',
     sessions: 'Sessioni', sessionsOf: 'Sessioni di {name}', newSession: 'Nuova sessione', newSessionWith: 'Nuova sessione con {name}', newShort: 'Nuova', view: 'Vista', chat: 'Chat', document: 'Documento', workArea: 'Area di lavoro',
     emptyTitle: 'Qui compare quello che crei con {name}', emptyText: 'Allega un file, cita un elemento o usa un comando: il documento si scrive qui mentre {name} lavora.',
-    writingDoc: '{name} sta scrivendo…', redo: 'Rifai', redoSection: 'Rifai la sezione {title}', editedBy: 'Modificato da {name}', closeDocument: 'Chiudi il documento'
+    writingDoc: '{name} sta scrivendo…', redo: 'Rifai', redoSection: 'Rifai la sezione {title}', editedBy: 'Modificato da {name}', closeDocument: 'Chiudi il documento',
+    ask: 'Chiedi a {name}', askSees: 'Cosa vede l’assistente', done: 'Fatto: {short}', undo: 'Annulla'
   };
 
 export { ASSISTANT_LABELS };
