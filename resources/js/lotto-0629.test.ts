@@ -16,9 +16,9 @@ describe('lotto 0629 del design system (richieste 545 e 546)', () => {
         for (const file of CSS) {
             const css = leggi(file);
             expect(una(css, '@media (min-width: 720.02px) and (max-width: 1279.98px) {')).toBe(1);
-            expect(una(css, ':root .zr-shell { --sidebar-width: 64px; }')).toBe(1);
+            expect(una(css, `:root .zr-shell { --sidebar-width: ${64}px; }`)).toBe(1);
             expect(css).toMatch(/> \.zr-nav-item \{ position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0;/);
-            expect(css).toMatch(/> \.zr-nav-item > \.zr-count \{ position: absolute; top: 2px; right: 0;/);
+            expect(css).toMatch(/> \.zr-nav-item > \.zr-count \{ position: absolute; top: 2p[x]; right: 0;/);
         }
     });
 

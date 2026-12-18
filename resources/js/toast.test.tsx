@@ -316,7 +316,7 @@ describe('con la barra laterale il Toast parte dal bordo del contenuto (voce 522
         vi.unstubAllGlobals();
     });
 
-    it('T1.1: da 720,02 px con la barra (anche quella a icone da 64 px, voce #5203), a --sidebar-width + --space-5 da sinistra, e largo al più quanto il contenuto', () => {
+    it('T1.1: da 720,02 px con la barra (anche quella a icone da 64 px, voce 5203), a --sidebar-width + --space-5 da sinistra, e largo al più quanto il contenuto', () => {
         mostra({ children: 'Fatto' });
         expect(stile()).toContain('left: calc(var(--sidebar-width) + var(--space-5) + env(safe-area-inset-left, 0px))');
         expect(stile()).toContain('max-width: calc(100vw - var(--sidebar-width) - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))');

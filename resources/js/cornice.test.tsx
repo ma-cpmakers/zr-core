@@ -10346,7 +10346,7 @@ describe('il pannello della ricerca è una fermata del Tab, col suo nome (sprint
 // Sprint 78 · T2 (voci 2800 e 2807, giro di accessibilità del 27/10). Esc dal campo della ricerca: l'`AppShell` chiude il
 // pannello e toglie il fuoco al campo, che finiva sul documento. Esc col cassetto aperto: dalle sue voci l'`AppShell` lo chiude
 // e il fuoco restava su una voce nascosta; dal campo della ricerca non lo chiudeva.
-/** La finestra di happy-dom larga così (di suo 1024 px): dal lotto 0629 (voce #5203) il cassetto c'è fino a 720 px, e fra 720,02 e 1279 la barra è a icone. */
+/** La finestra di happy-dom larga così (di suo 1024 px): dal lotto 0629 (voce 5203) il cassetto c'è fino a 720 px, e fra 720,02 e 1279 la barra è a icone. */
 const laFinestra = async (larghezza: number) => act(async () => {
     (window as unknown as { happyDOM: { setViewport: (misura: { width: number; height: number }) => void } }).happyDOM.setViewport({ width: larghezza, height: 800 });
     await prossimoGiro();
@@ -10838,7 +10838,7 @@ describe('le linguette del pannello delle notifiche si scorrono con le frecce (s
 
 describe('il menu a cassetto aperto dice di essere una finestra (sprint 87, voce 2341, riga 111 delle richieste)', () => {
     // Qui il pezzo della tastiera c'è già, per i casi di prima: che il rimedio arrivi senza un tasto lo prova
-    // `rimedi-al-montaggio.test.ts`. La finestra è larga 390 px; il cassetto c'è fino a 720 (lotto 0629, voce #5203: fino alla v5.140.0 fino a 1023).
+    // `rimedi-al-montaggio.test.ts`. La finestra è larga 390 px; il cassetto c'è fino a 720 (lotto 0629, voce 5203: fino alla v5.140.0 fino a 1023).
     const larga = async (larghezza: number) => act(async () => {
         (window as unknown as { happyDOM: { setViewport: (misura: { width: number; height: number }) => void } }).happyDOM.setViewport({ width: larghezza, height: 800 });
         await prossimoGiro();
@@ -10885,7 +10885,7 @@ describe('il menu a cassetto aperto dice di essere una finestra (sprint 87, voce
         expect([menu().getAttribute('aria-expanded'), ...finestra()]).toStrictEqual(['false', null, null, true]);
     });
 
-    it('T1.2 allargata la finestra a 721 px col cassetto aperto il ruolo sparisce, e ristretta a 720 torna (voce #5203 · T1.7: a 900 px la barra non è un dialogo)', async () => {
+    it('T1.2 allargata la finestra a 721 px col cassetto aperto il ruolo sparisce, e ristretta a 720 torna (voce 5203 · T1.7: a 900 px la barra non è un dialogo)', async () => {
         await laCornice();
         await clic(menu());
 
