@@ -4,6 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './h';
 import { KanbanCard } from '../KanbanCard';
+import '../../../css/zeiras/Hero.css';
 
   var HERO_PREVIEW = { title: 'Lancio corso · Board', lanes: [
     { title: 'Da fare', cards: [{ title: 'Definire gli obiettivi', labels: [{ text: 'Strategia', tone: 'plum' }], due: '3 ott', assignees: ['Luciano Castro'] }, { title: 'Raccogliere testimonianze', labels: [{ text: 'Marketing', tone: 'sky' }], comments: 2 }] },

@@ -1,0 +1,15 @@
+// Generato da scripts/componenti.mjs: non si ritocca a mano.
+// È StatGrid di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
+// righe del bundle e quelle private che usa lui solo; il resto lo importa.
+// A un riallineamento si rigenera con `npm run componenti`.
+import { h } from './interni/h';
+import { cx } from './interni/cx';
+import { statGridContext } from './interni/statGridCtx';
+import '../../css/zeiras/StatCard.css';
+
+  /* Fila di numeri (richiesta 534, GrigliaMetriche del mockup unico): un elenco di definizioni col nome `label`, colonne uguali che vanno a capo, tre dentro una SectionCard */
+  function StatGrid(p) {
+    return h(statGridContext().Provider, { value: true }, h('dl', { className: cx('zr-stat-grid', p.className), 'aria-label': p.label }, p.children));
+  }
+
+export { StatGrid };

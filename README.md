@@ -474,9 +474,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 65,7 KB | 22,7 KB | 125,0 KB | 25,8 KB |
-| la cornice e due componenti per nome | 78,6 KB | 26,6 KB | 125,0 KB | 25,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 417,7 KB | 134,5 KB | 121,5 KB | 24,5 KB |
+| solo la cornice, dall'ingresso per le app | 66,5 KB | 23,0 KB | 125,0 KB | 25,8 KB |
+| la cornice e due componenti per nome | 79,5 KB | 27,1 KB | 125,0 KB | 25,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 420,4 KB | 135,4 KB | 121,5 KB | 24,5 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -509,7 +509,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.262 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 23.518 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -662,8 +662,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 208,6 KB | 33,5 KB | 10,8 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 127,9 KB | 21,9 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 213,3 KB | 34,4 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 126,4 KB | 21,8 KB | 10,8 KB | 3,5 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -989,6 +989,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.135.0` | dal design system `ds-1797563376-425a` (lotto 0623, voce #5263; richieste 530 e 531, zr-crm #5233, Decisione di zr-pm-ac del 18/12): in `SettingsLayout` le sezioni accanto all'indice sono larghe al più 720 px, come nel mockup unico; senza indice restano larghe quanto la pagina (530). Il filo di 3 px delle carte senza colore della `KanbanBoard` e della `DealPipeline` è neutro, `--ink-muted`, e non più il colore del tipo «attività»: ferme, al passaggio, prese, trascinate e nel fantasma del tocco; i colori degli stati della `DealCard` (ferma o persa, vinta) e le carte colorate restano quelli di prima (531). Cambia solo il CSS: nessuna prop, nessun peso dell'ingresso. Da fare nei moduli: niente; un caso di prova che legge il filo `--type-task` di una carta senza colore ora trova `--ink-muted`. |
 | `v5.136.0` | dal design system `ds-1797570631-a1c0` (lotto 0624, voce #5268; richiesta 517, R6 della revisione del lotto 0616): la trattativa ferma si vede, un'etichetta coral «Ferma» sotto il titolo della `DealCard` (`staleLabel`, o `labels.stale` della `DealPipeline`; in spagnolo «Estancada», in inglese «Stalled»), al posto del testo che sentiva solo il lettore di schermo; coi colori forzati la carta ferma o persa della `DealPipeline`, dove il filo sparisce, ha un contorno tratteggiato. `staleLabel` e `labels.stale` sono ora testo visibile, con la maiuscola: un modulo che li passa in minuscolo li vede così sulla carta. `zeiras.css` sale da 33.831 a 33.866 byte con gzip -9. Nessuna prop cambia. |
 | `v5.137.0` | dal design system `ds-1797575166-481c` (lotto 0625, voce #5271; richiesta 532 di zr-project): il campo `list` di `SetupFlow` col tetto `max` ha `maxHint`, la frase del modulo che prende il posto di «Aggiungi» quando le righe salvate e le bozze arrivano al tetto, anche mentre l'ultima riga si sta salvando, e descrive il campo per il lettore di schermo; sotto il tetto non c'è. Anche una bozza vuota conta: la frase va scritta in modo che resti vera (nell'anteprima «Al massimo 5 rischi.»). Senza `maxHint` niente cambia. Nessuna prop cambia. |
+| `v5.138.0` | dal design system `ds-1797580595-03a0` (lotto 0626, voce #5201; richieste 533-537, il mockup unico): la `StatCard` con `href` o `onClick` è tutta un comando, link o pulsante, col nome letto etichetta e valore, e la riga del piede resta alta anche vuota, così in una fila le tessere sono alte uguali (533); un componente nuovo, `StatGrid`, la fila di numeri: un elenco di definizioni col nome `label`, le `StatCard` dentro senza riquadro, colonne uguali che vanno a capo, tre dentro una `SectionCard` (534); la `SectionCard` con `variant="numbers"` è la carta coi numeri, con `icon`, il titolo che apre (`href` o `onOpen`, nome letto «Apri <titolo>») e `attention` nel piede (535), e con `variant="overview"` la Panoramica, titolo a `heading-2` e testata compatta (537); l'`EmptyState` con `steps` (`EmptyStateStep`: testo e azione) ha sotto la sezione «Per cominciare», col titolo dalle etichette comuni nelle tre lingue (536). Senza le prop nuove niente cambia, salvo la riga del piede della `StatCard`. I CSS di `SectionCard`, `EmptyState`, `Hero` e `WorkflowBuilder` escono da `zeiras.css` nei moduli loro, e le regole dello `StatGrid` stanno con quelle della `StatCard`; `zeiras.css` passa da 33.866 a 33.927 B con gzip; la pagina d'errore porta l'`EmptyState` nuovo, tetto 3.501 B (sì di zr-pm-ac 18/12). Nessuna prop cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3760,7 +3761,7 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   globale del modulo tocca anche il foglio: allora la pagina esce coi soli stili del browser, leggibile ma senza i colori.
 - **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
-  tetto, con gzip, è 2.455 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
+  tetto, con gzip, è 3.501 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
   del suo provider con la closure che rende la pagina. Le props le prepara il pacchetto (`stato`, `testi` con `titolo`, `testo`
   e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403

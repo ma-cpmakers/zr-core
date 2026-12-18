@@ -106,6 +106,7 @@ export { BarChart } from './BarChart';
 export { DonutChart } from './DonutChart';
 export { Sparkline } from './Sparkline';
 export { StatCard } from './StatCard';
+export { StatGrid } from './StatGrid';
 export { SectionCard } from './SectionCard';
 export { ChartCard } from './ChartCard';
 export { StatusLabel } from './StatusLabel';

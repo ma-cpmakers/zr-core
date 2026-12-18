@@ -1,0 +1,12 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di EmptyState di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+.zr-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); }
+.zr-empty.is-compact { padding: var(--space-5); }
+.zr-empty-steps { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 var(--space-5) var(--space-5); box-sizing: border-box; }
+.zr-empty-steps-list { margin: 0; padding: 0; list-style: none; }
+.zr-empty-step { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.zr-empty-step:first-child { border-top: 0; }
+.zr-empty-step-text { flex: 1 1 12em; min-width: 0; font-size: var(--text-body); line-height: var(--text-body--line-height); overflow-wrap: anywhere; }
+.zr-empty-step a.zr-btn { text-decoration: none; }
+}

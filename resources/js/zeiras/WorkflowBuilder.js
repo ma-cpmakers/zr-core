@@ -11,6 +11,7 @@ import { Field } from './Field';
 import { Switch } from './Switch';
 import { useLabels } from './useLabels';
 import { AutomationStep } from './AutomationStep';
+import '../../css/zeiras/WorkflowBuilder.css';
 
   var SAMPLE_FLOW = [
     { id: 's1', type: 'trigger', title: 'Nuovo contatto da modulo', detail: 'Modulo "Scarica la guida Agile"', icon: 'form', stats: '312 esecuzioni' },

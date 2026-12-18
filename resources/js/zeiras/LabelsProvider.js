@@ -17,7 +17,7 @@ import { labelsContext, labelsLang, pageLabels } from './interni/labelsCtx';
       Object.keys(l).forEach(function (k) { if (l[k] != null) o[k] = l[k]; });
       if (su || p.texts) { o.texts = Object.assign({}, su); Object.keys(t).forEach(function (k) { o.texts[k] = senzaVuoti(Object.assign({}, su && su[k]), t[k]); }); } /* per componente, testo per testo: quelli di qui vincono */
       return o;
-    }, [base, up, p.texts, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab]);
+    }, [base, up, p.texts, l.close, l.cancel, l.back, l.add, l.remove, l.unread, l.newTab, l.open, l.start]);
     return h(labelsContext().Provider, { value: value }, p.children);
   }
 

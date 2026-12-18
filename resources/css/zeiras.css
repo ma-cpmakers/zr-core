@@ -1,5 +1,5 @@
 @layer theme, base, zeiras, components, utilities;
-/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
 @import './font.css';
 @import './movimento.css';
 @import './avanzamento.css';
@@ -242,21 +242,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-site-cta { display: flex; align-items: center; gap: var(--space-2); }
 .zr-site-burger { display: none; margin-left: auto; }
 
-.zr-hero { padding: var(--space-8) 0; }
 .zr-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-7); align-items: center; }
-.zr-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
-.zr-hero-kicker { display: inline-flex; align-items: center; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--citrus); color: var(--on-citrus); font-size: 13px; font-weight: 600; }
-.zr-hero-title { margin: 0; font-family: var(--font-display); font-size: 56px; line-height: 60px; font-weight: 700; letter-spacing: -.02em; }
 .zr-hero-sub { margin: 0; font-size: 18px; line-height: 28px; color: var(--ink-muted); max-width: 520px; }
-.zr-hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
-.zr-hero-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .zr-hero-shot { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); overflow: hidden; }
-.zr-hero-shot-bar { display: flex; align-items: center; gap: var(--space-1-5); height: 40px; padding: 0 var(--space-4); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-muted); }
 .zr-hero-shot-bar i { width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--line); }
 .zr-hero-shot-bar span { margin-left: var(--space-2); font-weight: 600; }
-.zr-hero-shot-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-4); background: var(--pine-soft); }
-.zr-hero-lane { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface-sunken); }
-.zr-hero-lane-t { padding: 2px var(--space-1); font-size: 13px; font-weight: 600; }
 .zr-hero-lane .zr-card { cursor: default; }
 
 .zr-sec { padding: var(--space-8) 0; }
@@ -333,9 +323,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
   .zr-site-head.is-open .zr-site-nav { display: flex; flex-direction: column; order: 3; flex-basis: 100%; gap: var(--space-3); }
   .zr-site-head.is-open .zr-site-cta { display: flex; order: 4; flex-basis: 100%; }
   .zr-site-head-row { height: 64px; }
-  .zr-hero { padding: var(--space-6) 0; }
-  .zr-hero-title { font-size: 40px; line-height: 44px; }
-  .zr-hero-shot-lanes { grid-template-columns: 1fr 1fr; }
   .zr-hero-lane:last-child { display: none; }
   .zr-sec { padding: var(--space-7) 0; }
   .zr-sec-title, .zr-cta-band h2 { font-size: 28px; line-height: 34px; }
@@ -543,8 +530,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-dialog-desc { margin: var(--space-1) var(--space-5) 0; color: var(--ink-muted); font-size: 14px; }
 .zr-dialog-body { padding: var(--space-5); overflow: auto; display: flex; flex-direction: column; gap: var(--space-4); }
 .zr-dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); }
-.zr-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); }
-.zr-empty.is-compact { padding: var(--space-5); }
 .zr-empty h3, .zr-empty-title { margin: var(--space-2) 0 0; font-size: 15px; line-height: 22px; font-weight: 600; } /* heading-3 (richiesta 147) */
 .zr-empty p { margin: 0 0 var(--space-2); max-width: 360px; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
 .zr-progress { display: flex; flex-direction: column; gap: var(--space-1-5); }
@@ -559,14 +544,11 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 /* Panels */
 .zr-section-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); min-width: 0; box-sizing: border-box; color: var(--ink); }
 .zr-section-card.is-standalone { gap: var(--space-5); padding: var(--space-6); box-shadow: var(--shadow-card); }
-.zr-section-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .zr-section-card-heading { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .zr-section-card-title { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; overflow-wrap: anywhere; } /* una parola lunga senza spazi va a capo: la pagina non scorre di lato (richiesta 290) */
 .zr-page-head h1, .zr-record-title h1, .zr-panel-head :is(h2, h3, h4), .zr-card-title, .zr-dialog-head h2 { overflow-wrap: anywhere; } .zr-panel-head { flex-wrap: wrap; } .zr-panel-head > :is(h2, h3, h4) { flex: 1 1 0%; } .zr-panel-head > div:not(.zr-panel-actions), .zr-dialog-head > h2 { min-width: 0; } /* lo stesso sui titoli degli altri riquadri che possono portare un dato: intestazione della pagina, RecordHeader, ChartCard, carte della lavagna, Dialog (richiesta 290) */
-.zr-section-card-sub { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
 .zr-section-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .zr-section-card-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.zr-section-card-more { display: flex; margin-left: calc(-1 * var(--space-3)); }
 .zr-section-card-more a.zr-btn { text-decoration: none; }
 .zr-section-card-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .zr-panel { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
@@ -667,6 +649,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-tip-row strong { margin-left: auto; padding-left: var(--space-3); color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
 .zr-stat-top { display: flex; align-items: center; justify-content: space-between; }
+.zr-stat-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
 .zr-stat-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
 .zr-spark { flex: none; }
 .zr-spark .zr-line { stroke-width: 1.75; }
@@ -705,17 +688,8 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-deal-stale { align-self: flex-start; } /* «Ferma» si vede, non solo nel filo --coral (richiesta 517) */
 
 /* Automations */
-.zr-flow-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.zr-flow-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-4) var(--space-6); background: var(--surface-raised); border-bottom: 1px solid var(--line); }
-.zr-flow-title { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 650; }
 .zr-flow-body { flex: 1; min-height: 0; display: flex; }
 .zr-flow-canvas { flex: 1; overflow: auto; padding: var(--space-6); background-color: var(--surface); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 16px 16px; }
-.zr-flow { list-style: none; margin: 0 auto; padding: 0; width: min(420px, 100%); display: flex; flex-direction: column; align-items: stretch; }
-.zr-flow-link { position: relative; height: 40px; display: grid; place-items: center; }
-.zr-flow-link::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--line-strong); }
-.zr-flow-add { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); border: var(--border-strong, 1.5px) solid var(--line-strong); background: var(--surface-raised); color: var(--ink-muted); cursor: pointer; }
-.zr-flow-add:hover { border-color: var(--pine); color: var(--pine); }
-.zr-flow-end { align-self: center; font-size: 12px; font-weight: 600; color: var(--ink-muted); padding: 4px 12px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
 .zr-step-node { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-card); cursor: pointer; }
 .zr-step-node:hover { border-color: var(--line-strong); }
 .zr-step-node.is-selected { border-color: var(--pine); box-shadow: 0 0 0 1px var(--pine), var(--shadow-card); }
@@ -739,8 +713,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 @media (max-width: 1100px) {
   .zr-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .zr-grid-report, .zr-split, .zr-studio { grid-template-columns: 1fr; }
-  .zr-flow-panel { position: absolute; right: 0; top: 0; bottom: 0; box-shadow: var(--shadow-overlay); }
-  .zr-flow-body { position: relative; }
 }
 @media (max-width: 720px) {
   .zr-grid-4 { grid-template-columns: 1fr; }
@@ -1071,10 +1043,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-stat-foot { flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta */
 .zr-stat-sub { min-width: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; } /* il sottotitolo (richiesta 438): una riga sua sotto l'etichetta, prima della variazione; va a capo e non allarga la carta */
 /* SectionCard (section): riquadri più bassi e più vicini; standalone (il modulo d'ingresso) resta com'era */
-.zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
-.zr-section-card:not(.is-standalone) .zr-section-card-body { gap: var(--space-2); }
 .zr-section-card:not(.is-standalone) .zr-section-card-title { font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); }
-.zr-section-card:not(.is-standalone) .zr-section-card-foot { padding-top: var(--space-3); }
 /* RecordHeader: i contatti sotto il nome senza spazio in più. Lo stato va sotto il nome e un contatto lungo va a capo invece di uscire (320 px col testo al 200%) */
 .zr-record { gap: var(--space-3); }
 .zr-record-meta { margin-top: 0; }
@@ -1234,7 +1203,6 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 :root .zr-tile.is-soon .zr-tile-head .zr-iconbox { background: var(--surface-sunken); color: var(--ink-muted); } /* un prodotto «Presto» non si colora come uno aperto */
 :root :is(.zr-menu, .zr-pop, .zr-profile-menu, .zr-ws-menu) { border-color: transparent; border-radius: var(--radius-lg); box-shadow: var(--shadow-menu); } /* menu, riquadri e tendine aperti: come .zr-menu, popover e dropdown della fonte */
 :root .zr-col { border-radius: var(--radius-xl); } :root .zr-col:not(.is-over, .is-won) { background: var(--surface-lane); } /* la corsia della lavagna: --sg-corsia e --sg-r-corsia; la lista di rilascio e quella vinta tengono il loro fondo */
-:root .zr-hero-lane { background: var(--surface-lane); } /* le corsie della lavagna nell'anteprima della homepage, come quelle della board: nello scuro surface-sunken è più chiaro delle carte (rilievo di zr-sito, 30 nov) */
 :root .zr-card.is-dragging { box-shadow: var(--shadow-drag); }
 :root .zr-dialog { border: 1px solid transparent; border-radius: var(--radius-lg); }
 
@@ -1326,4 +1294,24 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 
 /* ---- la testata della KanbanBoard come l'Oggetto di lavoro della linea guida 50 (lotto 0548, richiesta 384): la barra dei comandi sotto le viste ---- */
 .zr-board-cmdbar-r { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; } /* «Filtra» e `aside` a destra (richiesta 495) */
+
+/* ---- numeri e sezioni come nel mockup unico (lotto 0626, richieste 533-537) ---- */
+/* StatCard (533): la riga del piede riservata anche vuota; con href o onClick tutta la tessera è il comando */
+.zr-stat-cmd { appearance: none; margin: 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: inherit; text-decoration: none; cursor: pointer; } /* corpo, riga e colore (ink-muted) dell'etichetta restano quelli di .zr-stat-label */
+.zr-stat-cmd:focus-visible { outline: none; }
+/* StatGrid (534): coppie dt/dd senza riquadro, colonne uguali che vanno a capo; al più tre dentro una SectionCard */
+.zr-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
+.zr-stat-grid .zr-stat-top { margin: 0; }
+/* SectionCard numbers (535): testata, corpo e piede divisi da una linea da bordo a bordo */
+.zr-section-card-open, .zr-section-card-name { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; }
+.zr-section-card-open { cursor: pointer; border-radius: var(--radius-sm); }
+.zr-section-card-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-section-card-icon { flex: none; color: var(--pine); }
+.zr-section-card-arrow { flex: none; color: var(--ink-muted); }
+@media (prefers-reduced-motion: no-preference) { .zr-section-card-arrow { transition: transform 150ms ease-out; } .zr-section-card-open:hover .zr-section-card-arrow { transform: translateX(2px); } }
+.zr-section-card-attn-icon { flex: none; }
+@media (pointer: coarse) { .zr-section-card-open { min-height: 44px; } }
+/* SectionCard overview (537): il titolo a heading-2, la testata alta 32 px con le azioni sulla stessa riga a destra */
+/* EmptyState coi primi passi (536): «Per cominciare» sotto lo stato vuoto, una riga per passo divisa da una linea */
+.zr-empty-steps-title { margin: 0 0 var(--space-2); font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: var(--text-heading-3--font-weight); }
 }

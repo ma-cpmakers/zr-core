@@ -244,7 +244,8 @@ export const PER_CLASSI = {
     DataTable: ['zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-pager'],
     // `zr-card-ghost` dalla voce #5260 (lotto 0621, Decisione 42443 di zr-pm-ac): il fantasma del tocco, che la lavagna appende al body.
     KanbanBoard: ['zr-col-menu', 'zr-col-handle', 'zr-board', 'zr-board-head', 'zr-board-titlebar', 'zr-board-title', 'zr-board-actions', 'zr-board-cmdbar', 'zr-board-cmds', 'zr-col-head', 'zr-col-title', 'zr-col-warn', 'zr-col-meta', 'zr-col-rules', 'zr-col-threshold', 'zr-col-action', 'zr-col-refused', 'zr-card-actions', 'zr-card-cover', 'zr-card-title', 'zr-card-num', 'zr-card-meta', 'zr-card-people', 'zr-deal-pipeline', 'zr-board-head-acts', 'zr-board-head-plain', 'zr-col-meta-n', 'zr-col-more', 'zr-col-sums', 'zr-col-sum', 'zr-col-see', 'zr-col-empty', 'zr-deal', 'zr-deal-top', 'zr-deal-company', 'zr-deal-spin', 'zr-deal-foot', 'zr-deal-amount', 'zr-card-point', 'zr-card-extra', 'zr-lanes', 'zr-composer-error', 'zr-due', 'zr-card-ghost'],
-    StatCard: ['zr-stat', 'zr-stat-top', 'zr-stat-label', 'zr-stat-icon', 'zr-stat-row', 'zr-stat-value', 'zr-stat-sub', 'zr-stat-foot', 'zr-delta'],
+    // `zr-stat-cmd`, `zr-stat-grid` e `zr-stat-dd` dalla voce #5201 (lotto 0626): la tessera che è un comando e lo StatGrid (533, 534).
+    StatCard: ['zr-stat', 'zr-stat-top', 'zr-stat-label', 'zr-stat-icon', 'zr-stat-row', 'zr-stat-value', 'zr-stat-sub', 'zr-stat-foot', 'zr-delta', 'zr-stat-cmd', 'zr-stat-grid', 'zr-stat-dd'],
     StepList: ['zr-steps', 'zr-step', 'zr-step-n'],
     RadioGroup: ['zr-radio-group', 'zr-radio-list', 'zr-radio-card', 'zr-radio', 'zr-radio-dot', 'zr-radio-card-title', 'zr-radio-text', 'zr-radio-hint'],
     // Dalla voce #5230 (contropartita del lotto 0614, Decisione di zr-pm-ac del 17/12): il ToggleGroup, che col tone e la variante
@@ -261,6 +262,19 @@ export const PER_CLASSI = {
         'zr-setup-row', 'zr-setup-row-gap', 'zr-setup-row-msg', 'zr-setup-sum', 'zr-setup-val', 'zr-setup-empty', 'zr-setup-note',
         'zr-setup-foot', 'zr-setup-status', 'zr-setup-go', 'zr-setup-block', 'zr-setup-gap', 'zr-setup-aside', 'zr-setup-op',
     ],
+    // Dalla voce #5201 (lotto 0626, sì di zr-pm-ac del 18/12): SectionCard ed EmptyState, che con le varianti numbers e overview
+    // e coi primi passi (richieste 535-537) portavano zeiras.css oltre i 34.100 B. Chi scrive a mano le loro classi senza il
+    // componente importa resources/css/zeiras/SectionCard.css o EmptyState.css.
+    SectionCard: [
+        'zr-section-card', 'zr-section-card-actions', 'zr-section-card-arrow', 'zr-section-card-attn', 'zr-section-card-attn-icon',
+        'zr-section-card-body', 'zr-section-card-foot', 'zr-section-card-head', 'zr-section-card-heading', 'zr-section-card-icon',
+        'zr-section-card-more', 'zr-section-card-name', 'zr-section-card-open', 'zr-section-card-sub', 'zr-section-card-title',
+    ],
+    EmptyState: ['zr-empty', 'zr-empty-title', 'zr-empty-steps', 'zr-empty-steps-title', 'zr-empty-steps-list', 'zr-empty-step', 'zr-empty-step-text'],
+    // Hero e WorkflowBuilder dalla stessa voce: con SectionCard ed EmptyState a parte zeiras.css scendeva solo a 34.328 B (le regole che
+    // la divisione trattiene); i due componenti di una pagina sola lo portano sotto i 34.100 della Decisione di zr-pm-ac del 18/12.
+    Hero: ['zr-hero', 'zr-hero-actions', 'zr-hero-copy', 'zr-hero-grid', 'zr-hero-kicker', 'zr-hero-lane', 'zr-hero-lane-t', 'zr-hero-note', 'zr-hero-shot', 'zr-hero-shot-bar', 'zr-hero-shot-lanes', 'zr-hero-sub', 'zr-hero-title'],
+    WorkflowBuilder: ['zr-flow', 'zr-flow-add', 'zr-flow-body', 'zr-flow-canvas', 'zr-flow-end', 'zr-flow-head', 'zr-flow-link', 'zr-flow-panel', 'zr-flow-title', 'zr-flow-wrap'],
 };
 
 const senzaCommenti = (testo) => testo.replace(/\/\*[\s\S]*?\*\//g, '');
