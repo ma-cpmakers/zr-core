@@ -14,12 +14,20 @@ const DIALOGO_APERTO = '.zr-scrim:not(.is-inline) > .zr-dialog';
 
 /**
  * Dove sta il Toast: nell'ultimo dialogo aperto, che sta sopra a tutto; senza, nel `body`. Dalla voce #5262 (zr-board) anche
- * un `<dialog>` nativo aperto con `showModal()` (`:modal`): sta nel top layer, sopra ogni `z-index`, e il resto è inerte; uno
+ * in un `<dialog>` nativo aperto con `showModal()` (`:modal`): sta nel top layer, sopra ogni `z-index`, e il resto è inerte,
+ * anche un `Dialog` del design system che non sta dentro di lui. Fra più dialoghi modali sta in cima l'ultimo aperto, non
+ * l'ultimo nel documento: `ordine` è l'ordine in cui l'osservatore li ha visti aprirsi, e quelli già aperti prima del Toast
+ * vengono prima, nell'ordine del documento. Dentro il dialogo in cima, un `Dialog` del design system aperto lo prende. Uno
  * aperto con `show()` non è modale e non lo prende.
  */
-const doveStare = (): HTMLElement =>
-    [...document.querySelectorAll<HTMLElement>(`${DIALOGO_APERTO}, dialog[open]`)].filter((dialogo) => dialogo.localName != 'dialog' || dialogo.matches(':modal')).at(-1) ??
-    document.body;
+const doveStare = (ordine: Element[]): HTMLElement => {
+    const sopra = [...document.querySelectorAll<HTMLElement>('dialog[open]')]
+        .filter((dialogo) => dialogo.matches(':modal'))
+        .sort((uno, altro) => ordine.indexOf(uno) - ordine.indexOf(altro))
+        .at(-1);
+
+    return [...(sopra ?? document).querySelectorAll<HTMLElement>(DIALOGO_APERTO)].at(-1) ?? sopra ?? document.body;
+};
 
 /** I nodi dei Toast della cornice a schermo: uno dopo l'altro stanno in coda insieme (voce #3537). */
 const nodiDeiToast = new WeakSet<Element>();
@@ -67,9 +75,20 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
 
     useEffect(() => {
         const suo = document.createElement('div');
+        // Fuori dal flusso: nel dialogo di un modulo il nodo non è un figlio che prende spazio (un `flex-1`, un `gap`).
+        suo.style.display = 'contents';
         nodiDeiToast.add(suo);
-        const segui = (): void => {
-            const dove = doveStare();
+        const ordine: Element[] = [];
+        const segui = (cambi: MutationRecord[] = []): void => {
+            for (const { target, attributeName } of cambi) {
+                if (attributeName == 'open' && target instanceof HTMLDialogElement) {
+                    ordine.splice(ordine.indexOf(target) >>> 0, 1);
+                    if (target.open) {
+                        ordine.push(target);
+                    }
+                }
+            }
+            const dove = doveStare(ordine);
 
             setBarra(!!self.matchMedia?.('(min-width: 1024px)').matches && !!document.querySelector('.zr-shell > .zr-side'));
 
@@ -82,15 +101,17 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
         };
         const osservatore = new MutationObserver(segui);
 
+        const allaFinestra = (): void => segui();
+
         segui();
-        addEventListener('resize', segui);
+        addEventListener('resize', allaFinestra);
         osservatore.observe(document.body, { childList: true, subtree: true, attributeFilter: ['class', 'open'] });
         setNodo(suo);
         const tempo = setTimeout(() => setColTesto(true), 100);
 
         return () => {
             osservatore.disconnect();
-            removeEventListener('resize', segui);
+            removeEventListener('resize', allaFinestra);
             clearTimeout(tempo);
             suo.remove();
         };

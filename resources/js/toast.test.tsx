@@ -349,7 +349,7 @@ describe('con la barra laterale il Toast parte dal bordo del contenuto (voce 522
 describe('con un <dialog> nativo aperto con showModal() il Toast sta dentro, nel top layer (voce 5262 · T1, richiesta di zr-board)', () => {
     // happy-dom apre allo stesso modo con show() e con showModal() e non conosce `:modal`: il dialogo di prova fa come il
     // browser, `:modal` vero solo se aperto con showModal() e finché è aperto. Nel browser vero lo prova la UAT.
-    const nativo = (): HTMLDialogElement => {
+    const nativo = (prima = false): HTMLDialogElement => {
         const dialogo = document.createElement('dialog');
         let modale = false;
         const confronta = dialogo.matches.bind(dialogo);
@@ -360,7 +360,7 @@ describe('con un <dialog> nativo aperto con showModal() il Toast sta dentro, nel
         };
         dialogo.matches = ((selettore: string) => (selettore === ':modal' ? modale && dialogo.open : confronta(selettore))) as HTMLDialogElement['matches'];
         dialogo.append(document.createElement('button'));
-        document.body.append(dialogo);
+        document.body[prima ? 'prepend' : 'append'](dialogo);
 
         return dialogo;
     };
@@ -417,5 +417,47 @@ describe('con un <dialog> nativo aperto con showModal() il Toast sta dentro, nel
         await act(async () => secondo.showModal());
 
         expect(doveSta()).toBe(secondo);
+    });
+
+    it('R2 della revisione: sta nell\'ultimo aperto, che è in cima al top layer, anche se nel documento viene prima', async () => {
+        await act(async () => radice.render(<ConDialogo aperto={false} />));
+        const sotto = nativo();
+        const sopra = nativo(true);
+        await act(async () => sotto.showModal());
+        await act(async () => sopra.showModal());
+
+        expect(doveSta()).toBe(sopra);
+
+        await act(async () => sopra.close());
+        expect(doveSta()).toBe(sotto);
+    });
+
+    it('R2 della revisione: con un Dialog del design system aperto, un <dialog> modale aperto dopo lo prende anche se nel documento viene prima', async () => {
+        await act(async () => radice.render(<ConDialogo aperto />));
+        const dialogo = nativo(true);
+        await act(async () => dialogo.showModal());
+
+        expect(doveSta()).toBe(dialogo);
+    });
+
+    it('dentro il <dialog> modale, un Dialog del design system aperto lo prende', async () => {
+        const dialogo = nativo();
+        dialogo.showModal();
+        const dentro = createRoot(dialogo);
+        await act(async () => dentro.render(<Dialog open title="Conferma" onClose={() => undefined}><button type="button">Sì</button></Dialog>));
+        await act(async () => radice.render(<ConDialogo aperto={false} />));
+
+        expect(doveSta()).toBe(dialogo.querySelector('.zr-dialog'));
+        act(() => dentro.unmount());
+    });
+
+    it('R1 della revisione: il nodo del Toast non prende spazio nel dialogo del modulo (`display: contents`)', async () => {
+        await act(async () => radice.render(<ConDialogo aperto={false} />));
+        const dialogo = nativo();
+        await act(async () => dialogo.showModal());
+
+        const nodo = document.querySelector('.zr-toast')!.parentElement!.parentElement!;
+        expect(nodo.parentElement).toBe(dialogo);
+        expect(nodo.style.display).toBe('contents');
     });
 });
