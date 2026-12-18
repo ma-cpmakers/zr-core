@@ -906,7 +906,7 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
     const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
-    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.128 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 1.248 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
         // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) aggiunge 213 B (32.883 → 33.096): le regole nuove della lavagna che nel CSS a parte
         // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
         // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20, entro i 300 B che un lotto porta senza
@@ -956,7 +956,11 @@ describe('gli stili di dodici componenti escono da zeiras.css per le loro classi
         // Il lotto 0628 (voce #5202) ne toglie 204 netti (33.959 → 33.755): il percorso da 22 px e la testata che si riduce scorrendo
         // (540, 541), le righe da 44 della DataTable (542) e le sfumature dei grafici (543) ne portavano 352, oltre i 34.100; i grafici
         // escono in LineChart.css (592 B), meno le regole che la divisione trattiene. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_128);
+        // Il lotto 0629 (voce #5203, v5.141.0) ne aggiunge 880 (33.755 → 34.635): la barra laterale a icone da 64 px fra 720 e 1279 px,
+        // il cassetto e la fascia di assistenza a 720 px; il @media misto della barra a icone resta qui. Oltre i 34.100 col sì di zr-pm-ac
+        // (Decisione 43203), e la contropartita come prima voce dopo la v5.141.0, voce #5283: Site, Footer e Folder nei loro CSS, sotto i
+        // 34.100, e il tetto riscende. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_248);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
