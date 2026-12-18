@@ -4,6 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { cx } from './interni/cx';
+import '../../css/zeiras/SiteHeader.css';
 
   function SectionHeading(p) {
     return h('div', { className: cx('zr-sec-head', p.align === 'center' && 'is-center', p.level === 1 && 'is-page') },

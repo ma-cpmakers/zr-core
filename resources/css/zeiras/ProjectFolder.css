@@ -1,0 +1,11 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di ProjectFolder di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+.zr-folder { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.zr-folder-head { display: flex; align-items: center; gap: var(--space-3); }
+.zr-folder-boards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.zr-folder-boards a:hover, .zr-folder-new:hover { background: var(--surface-sunken); }
+@media (pointer: coarse) { .zr-folder-boards a, .zr-folder-new { height: 44px; } } /* al tocco i link delle board e «Nuova board» alti un dito (richiesta 245) */
+.zr-folder-count { font-size: 12px; color: var(--ink-muted); }
+.zr-folder-new { color: var(--ink-muted); font-weight: 500; }
+}

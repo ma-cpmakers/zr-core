@@ -12,6 +12,7 @@ import { PricingCard } from './PricingCard';
 import { FAQ } from './FAQ';
 import { CtaBand } from './CtaBand';
 import { SiteFooter } from './SiteFooter';
+import '../../css/zeiras/SiteHeader.css';
 
   function LandingPage(p) {
     var products = p.products || [

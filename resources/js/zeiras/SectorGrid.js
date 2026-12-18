@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Label } from './Label';
+import '../../css/zeiras/SiteHeader.css';
 
   /* ---------- SectorGrid: le verticalizzazioni, ognuna con la sua pagina ---------- */
   var SAMPLE_SECTORS = [

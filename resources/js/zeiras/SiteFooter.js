@@ -7,6 +7,7 @@ import { Logo } from './Logo';
 import { LanguageSwitch } from './LanguageSwitch';
 import { PUBLISHER } from './PUBLISHER';
 import { SITE_FOOTER_LABELS } from './interni/SITE_FOOTER_LABELS';
+import '../../css/zeiras/SiteHeader.css';
 
   function SiteFooter(p) {
     var L = Object.assign({}, SITE_FOOTER_LABELS, p.labels || {});
