@@ -10,7 +10,7 @@ import { cx } from './interni/cx';
 import { textOf } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
-import { useTouchDrag } from './interni/TOUCH_WAIT';
+import { useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
 import { NF } from './interni/NF';
 import { fmtMoney } from './interni/MONEY';

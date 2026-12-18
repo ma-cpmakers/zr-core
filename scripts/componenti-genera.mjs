@@ -1051,10 +1051,34 @@ export function moduli({ corpo, nomi }, divisi = undefined) {
         ...[...nomi].sort((a, b) => dove.get(a) - dove.get(b)).map((nome) => `export { ${nome} } from './${nome}';`),
         '',
     ].join('\n');
+    // Gli stili di ogni modulo: quelli di cui le sue righe usano una classe. In un modulo di interni/ una classe che usano solo
+    // alcune righe non arriva a chi ne importa soltanto le altre (lotto 0622, voce #5261: in interni/TOUCH_WAIT.js touchPress fa il
+    // fantasma delle lavagne con `zr-card-ghost`, e il Calendar, che importa di lì solo lo stato del tocco, portava i 10 kB del CSS
+    // della lavagna). Se un modulo che lo importa non prende nessun nome che arriva a quelle righe, il CSS lo importa chi li prende,
+    // al posto suo; quello che un modulo riceve così non si divide di nuovo.
+    const stiliDi = new Map(tutti.map((uno) => [uno, divisi === undefined ? [] : stiliUsati(uno.unita.flatMap((indice) => unita[indice].testo), divisi)]));
+    const ricevuti = new Set();
+    for (const uno of divisi === undefined ? [] : tutti.filter((suo) => suo.interno && !suo.conProprieta)) {
+        for (const altro of stiliDi.get(uno).filter((stile) => !ricevuti.has(`${fileDi(uno)} ${stile}`))) {
+            const usano = new Set(uno.unita.filter((indice) => stiliUsati(unita[indice].testo, divisi).includes(altro)));
+            for (let prima = -1; prima !== usano.size;) {
+                prima = usano.size;
+                for (const indice of uno.unita) if ([...unita[indice].usati].some((nome) => dove.has(nome) && usano.has(dove.get(nome)))) usano.add(indice);
+            }
+            const portano = (nomi) => [...nomi].some((nome) => usano.has(dove.get(nome)));
+            const chi = tutti.filter((suo) => importa.get(suo).has(uno));
+            if (chi.every((suo) => portano(importa.get(suo).get(uno)))) continue;
+            stiliDi.set(uno, stiliDi.get(uno).filter((stile) => stile !== altro));
+            for (const suo of chi.filter((suo) => portano(importa.get(suo).get(uno)) && !stiliDi.get(suo).includes(altro))) {
+                ricevuti.add(`${fileDi(suo)} ${altro}`);
+                stiliDi.set(suo, STILI_A_PARTE.filter((stile) => stile === altro || stiliDi.get(suo).includes(stile)));
+            }
+        }
+    }
     for (const uno of tutti) {
         const righe = uno.unita.sort((a, b) => a - b).flatMap((indice) => unita[indice].testo);
         const usaReact = uno.unita.some((indice) => unita[indice].usati.has('React') && !dove.has('React'));
-        const stili = divisi === undefined ? [] : stiliUsati(righe, divisi);
+        const stili = stiliDi.get(uno);
         const quanti = new Set(uno.unita.flatMap((indice) => [...diChi[conChi[indice]]])).size;
         file[fileDi(uno)] = [
             ...(uno.conProprieta

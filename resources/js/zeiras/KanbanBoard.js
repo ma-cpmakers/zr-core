@@ -14,7 +14,7 @@ import { useId } from './AppShell';
 import { KANBAN_HEAD_LABELS } from './KANBAN_HEAD_LABELS';
 import { kanbanTexts } from './interni/kanbanTexts';
 import { KanbanCard } from './KanbanCard';
-import { useTouchDrag } from './interni/TOUCH_WAIT';
+import { useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
 import { AddList } from './AddList';
 import { useEffect } from './interni/useEffect';

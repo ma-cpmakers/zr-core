@@ -916,6 +916,7 @@
   /* il trascinamento col dito di DealPipeline e KanbanBoard (richieste 293 e 294): il drag HTML5 col tocco non parte. Una pressione ferma di 250 ms prende la scheda, e una copia segue il dito; sotto il dito la lavagna riceve gli stessi eventi del drag che il mouse le manda (dragstart sulla scheda, dragenter, dragover e dragleave dove passa il dito, drop dove l'ultimo dragover è stato fermato, dragend), così lo spostamento passa dagli stessi onMove e onChange del mouse. Vicino ai bordi la lavagna scorre da sola. Un dito che si muove prima dei 250 ms fa scorrere la pagina come sempre, e un tocco breve resta un clic. La penna come il dito; il mouse, la tastiera e «Sposta in…» come prima */
   var TOUCH_WAIT = 250, TOUCH_SLOP = 8, TOUCH_EDGE = 48, TOUCH_STEP = 16;
   var touchBusy = false, touchHeld = false, touchNow = null; /* una pressione alla volta (touchNow: la sua lavagna e come finirla); presa la scheda, il dito non fa più scorrere la pagina */
+  function touchState(busy, held) { touchBusy = busy; touchHeld = held; } /* chi non è la lavagna (il Calendar) cambia lo stato da qui: lo stato resta uno, accanto a touchPress, e chi usa le lavagne non porta il Calendar */
   function touchHold(e) { if (touchHeld) e.preventDefault(); }
   /* un evento del drag come lo manda il browser; false se chi lo riceve l'ha fermato */
   function touchSend(el, type, x, y, rel) {
@@ -2633,7 +2634,7 @@
     var L = Object.assign({}, CALENDAR_LABELS, p.labels || {});
     var variant = p.variant === 'month' || p.variant === 'week' ? p.variant : 'picker';
     var T = useCompLabels(CALENDAR_MOVE_TEXTS, p.labels, 'Calendar'), canMove = variant === 'month' && !!p.onEventMove;
-    var ms = useState(null), mv = ms[0], mvRef = useRef(null), drag = useRef(null), dragged = useRef(false), refocus = useRef(null), sd = useState('');
+    var ms = useState(null), mv = ms[0], mvRef = useRef(null), drag = useRef(null), tapWait = useRef(null), dragged = useRef(false), refocus = useRef(null), sd = useState('');
     mvRef.current = mv;
     function setMv(v) { mvRef.current = v; ms[1](v); }
     function say(t, o) { var x = tpl(t, o); sd[1](function (v) { return v === x ? x + '\u00a0' : x; }); } /* lo stesso annuncio due volte di fila si sente due volte (R3 e R1 della revisione del lotto 0620) */
@@ -2706,7 +2707,10 @@
     function shift(k) { var t = step(k); if (!outside(t)) go(t, false); }
     var prevOff = outside(step(-1)), nextOff = outside(step(1));
     var evIndex = {}, target = mv ? (mv.ptr ? mv.to : cursor) : null;
-    useEffect(function () { if (mv && mv.ptr && !evIndex[mv.key]) { drag.current = null; setMv(null); } }); /* l'evento trascinato non c'è più (events cambiati durante il trascinamento): il trascinamento finisce (R6) */
+    useEffect(function () { if (mv && mv.ptr && !evIndex[mv.key]) { holdEnd(drag.current); drag.current = null; setMv(null); } }); /* l'evento trascinato non c'è più (events cambiati durante il trascinamento): il trascinamento finisce (R6) */
+    /* gli eventi che si spostano, e i giorni che li hanno, ascoltano il dito dal loro primo disegno, senza passive: Chromium decide quando il dito si posa se i suoi touchmove si possono fermare. Il giorno sempre, a ogni larghezza (il telefono girato non ridisegna il calendario; touchHold ferma la pagina solo a evento preso): sugli altri giorni la pagina scorre senza aspettare (richiesta 526, R4; terza lettura, R1) */
+    useEffect(function () { var el = rootRef.current; if (canMove && el) el.querySelectorAll('.zr-cal-ev[data-ev]').forEach(function (b) { var c = b.closest('.zr-cal-cell'); b.addEventListener('touchmove', touchHold, { passive: false }); if (c) c.addEventListener('touchmove', touchHold, { passive: false }); }); }); /* sotto i 720 px il dito si posa accanto al punto: ascolta anche il giorno che ha i punti (N1) */
+    useEffect(function () { return function () { holdEnd(drag.current); clearTimeout(tapWait.current); }; }, []); /* smontato mentre il dito tiene un evento: la copia e gli ascolti finiscono con lui */
     function dayText(iso) { return fLong.format(tOfIso(iso)); }
     function pick(f) { setMv({ ev: f.ev, key: f.key, from: f.from }); if (f.from !== cursor) go(f.from, false); say(T.picked, { event: f.ev.label }); }
     function endMove(m, back) { setMv(null); say(T.cancelled, { event: m.ev.label }); if (back) { if (m.from !== cursor) go(m.from, false); refocus.current = m.key; } }
@@ -2716,28 +2720,78 @@
       setMv(null); p.onEventMove(m.ev, t); say(T.moved, { event: m.ev.label, day: dayText(t) });
     }
     function dayAt(x, y) { var el = document.elementFromPoint(x, y), root = rootRef.current, td = el && el.closest ? el.closest('.zr-cal-cell') : null; if (!td || !root || !root.contains(td)) return null; var b = td.querySelector('[data-iso]'); return b ? b.getAttribute('data-iso') : null; }
-    function evDown(ev, e, key, iso) {
+    function evDown(ev, e, key, iso, el) {
+      var near = !!el; el = el || ev.currentTarget;
+      if (drag.current || (ev.pointerType !== 'mouse' && touchBusy)) return; /* un puntatore alla volta: un secondo dito, il palmo o il mouse durante una presa non la tolgono al primo (revisione del lotto 0622, R1) */
       dragged.current = false; if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-      drag.current = { ev: e, key: key, from: iso, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, on: false };
-      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (er) {}
+      var d = drag.current = { ev: e, key: key, from: iso, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, pid: ev.pointerId, on: false, near: near };
+      if (ev.pointerType !== 'mouse') { /* col dito e con la penna una pressione ferma di 250 ms prende l'evento, come le schede di DealPipeline e KanbanBoard; prima la pagina scorre (richiesta 526) */
+        d.touch = true; touchState(true, false); d.el = el; d.timer = setTimeout(function () { holdTake(d); }, TOUCH_WAIT);
+      }
+      try { el.setPointerCapture(ev.pointerId); } catch (er) {}
+    }
+    /* sotto i 720 px l'evento è un punto di 6 px: col dito e con la penna la pressione ferma accanto al punto (entro 12 px dal centro) prende il punto più vicino, e nessuna area più larga copre i punti vicini, il «+N» o il giorno (revisione del lotto 0622, N1) */
+    function cellDown(ev) {
+      if (ev.pointerType === 'mouse' || drag.current || touchBusy || (ev.target.closest && ev.target.closest('button'))) return;
+      var best = null, bd = 12, day = ev.currentTarget.querySelector('[data-iso]'), r0 = day && day.getBoundingClientRect();
+      if (r0) bd = Math.min(bd, Math.hypot(Math.max(r0.left - ev.clientX, 0, ev.clientX - r0.right), Math.max(r0.top - ev.clientY, 0, ev.clientY - r0.bottom))); /* il numero del giorno è un candidato, dal suo bordo: il dito che lo manca di poco non prende un punto (terza lettura, R3) */
+      ev.currentTarget.querySelectorAll('.zr-cal-ev, .zr-cal-more').forEach(function (b) { var r = b.getBoundingClientRect(), dd = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2); if (r.width < 48 && dd <= bd) { bd = dd; best = b; } });
+      var f = best && evIndex[best.getAttribute('data-ev')]; if (f) evDown(ev, f.ev, f.key, f.from, best); /* il «+N» più vicino: niente presa, il tocco resta suo */
+    }
+    /* presa col dito: una copia dell'evento segue il dito, la pagina non scorre più (touchHold), e vicino ai bordi di ciò che scorre il dito lo fa scorrere */
+    function holdTake(d) {
+      if (drag.current !== d || !d.el.isConnected) { holdEnd(d); if (drag.current === d) drag.current = null; return; }
+      var r = d.el.getBoundingClientRect(), g = d.el.cloneNode(true);
+      ['data-ev', 'aria-describedby', 'id'].forEach(function (a) { g.removeAttribute(a); });
+      g.setAttribute('aria-hidden', 'true'); g.setAttribute('tabindex', '-1'); g.inert = true; g.classList.add('zr-cal-ghost'); g.classList.remove('is-moving');
+      var dot = r.width < 48; if (!dot) g.style.width = r.width + 'px'; /* sotto i 720 px l'evento è un punto: la copia ha il suo testo */
+      d.dx = d.x - r.left; d.dy = d.y - r.top; d.ghost = g; document.body.appendChild(g);
+      if (dot) { var gr = g.getBoundingClientRect(); d.dx = gr.width / 2; d.dy = gr.height + 16; } /* sopra il dito, che altrimenti la copre (R3) */
+      holdFollow(d);
+      d.on = true; touchState(true, true);
+      d.block = function (e) { e.preventDefault(); }; addEventListener('contextmenu', d.block, true); addEventListener('selectstart', d.block, true);
+      holdAim(d); d.raf = requestAnimationFrame(function roll() {
+        var col = touchScroller(rootRef.current || d.el), page = col === document.scrollingElement || col === document.documentElement;
+        var b = page ? { top: 0, bottom: innerHeight } : col.getBoundingClientRect(), vy = touchSpeed(d.y, Math.max(b.top, 0), Math.min(b.bottom, innerHeight));
+        if (vy && d.moved) { col.scrollTop += vy; holdAim(d); } /* il bordo fa scorrere chi trascina, non chi tiene fermo il dito (terza lettura, R2) */
+        d.raf = requestAnimationFrame(roll);
+      });
+    }
+    function holdFollow(d) { if (d.ghost) d.ghost.style.transform = 'translate(' + Math.max(0, Math.min(d.x - d.dx, innerWidth - d.ghost.offsetWidth)) + 'px, ' + Math.max(0, d.y - d.dy) + 'px)'; } /* la copia resta nello schermo */
+    function holdAim(d) { var t = dayAt(d.x, d.y), m = mvRef.current; if (!m || !m.ptr || m.to !== t) setMv({ ev: d.ev, key: d.key, from: d.from, to: t, ptr: true }); }
+    function holdEnd(d) {
+      if (!d || !d.touch || d.ended) return; d.ended = true;
+      clearTimeout(d.timer); cancelAnimationFrame(d.raf);
+      if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+      if (d.block) { removeEventListener('contextmenu', d.block, true); removeEventListener('selectstart', d.block, true); }
+      touchState(false, false);
     }
     function evMove(ev) {
       var d = drag.current; if (!d || d.pid !== ev.pointerId || d.dead) return;
+      if (d.touch) { /* prima della presa il dito che si muove fa scorrere la pagina: l'evento non si prende */
+        if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > TOUCH_SLOP) { holdEnd(d); drag.current = null; } return; }
+        d.x = ev.clientX; d.y = ev.clientY; if (Math.hypot(d.x - d.x0, d.y - d.y0) > TOUCH_SLOP) d.moved = true; holdFollow(d); holdAim(d); return;
+      }
       if (!d.on) { if (Math.abs(ev.clientX - d.x) + Math.abs(ev.clientY - d.y) < 6) return; d.on = true; } /* sotto i 6 px è ancora un clic */
       var t = dayAt(ev.clientX, ev.clientY), m = mvRef.current; if (!m || !m.ptr || m.to !== t) setMv({ ev: d.ev, key: d.key, from: d.from, to: t, ptr: true });
     }
     function evUp(ev) {
-      var d = drag.current; if (!d || d.pid !== ev.pointerId) return; drag.current = null; if (!d.on) return;
-      dragged.current = true; setTimeout(function () { dragged.current = false; }, 0); /* il clic che segue il rilascio non apre l'evento */
+      var d = drag.current; if (!d || d.pid !== ev.pointerId) return; drag.current = null; holdEnd(d);
+      if (!d.on) { if (d.near) { dragged.current = true; setTimeout(function () { dragged.current = false; }, 400); } return; } /* il tocco breve accanto al punto non lo apre, in nessun browser: il clic che segue andrebbe al punto catturato solo in alcuni (terza lettura, R3) */
+      var t = d.touch ? dayAt(d.x, d.y) : dayAt(ev.clientX, ev.clientY); /* col dito e con la penna il giorno è quello già segnato dal bordo (terza lettura, R6) */
+      if (d.touch && !d.moved && !d.dead && t === d.from) { /* fermo e lasciato sul giorno di partenza (N2: non sul giorno accanto, che il bordo segnava) */ /* tenuto fermo e lasciato lì: è un tocco lento, e il clic è l'alternativa di chi non trascina (WCAG 2.5.7, R2); se il browser non lo manda dopo la pressione lunga, lo fa il calendario */
+        setMv(null); clearTimeout(tapWait.current); tapWait.current = setTimeout(function () { tapWait.current = null; if (p.onEventClick) p.onEventClick(d.ev); }, 350); return;
+      }
+      dragged.current = true; setTimeout(function () { dragged.current = false; }, d.touch ? 400 : 0); /* il clic che segue il rilascio non apre l'evento (col dito il browser lo manda più tardi) */
       if (d.dead) return;
-      place(d, dayAt(ev.clientX, ev.clientY), false);
+      place(d, t, false);
     }
-    function evCancel() { var d = drag.current; drag.current = null; if (d && d.on) setMv(null); }
+    function evCancel() { var d = drag.current; drag.current = null; holdEnd(d); if (d && d.on) setMv(null); }
     function onKey(e) {
       var k = e.key, t = null;
       if (canMove) {
         var m = mvRef.current, evk = e.target && e.target.getAttribute ? e.target.getAttribute('data-ev') : null;
-        if (m && k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (m.ptr) { if (drag.current) drag.current.dead = true; endMove(m, false); } else endMove(m, true); return; } /* Esc col puntatore: il rilascio che segue non apre l'evento */
+        if (m && k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (m.ptr) { if (drag.current) { drag.current.dead = true; holdEnd(drag.current); } endMove(m, false); } else endMove(m, true); return; } /* Esc col puntatore: il rilascio che segue non apre l'evento */
         if (m && !m.ptr && (k === 'Enter' || k === ' ')) { e.preventDefault(); if (!e.repeat) place(m, cursor, true); return; }
         if (!m && evk && evIndex[evk] && (k === ' ' || (k === 'Enter' && !p.onEventClick))) { e.preventDefault(); if (!e.repeat) pick(evIndex[evk]); return; }
       }
@@ -2786,7 +2840,7 @@
         rows.push(h('tr', { key: r }, Array.from({ length: 7 }, function (_, i) {
           var t = from + (r * 7 + i) * DAY_MS, iso = isoOfT(t), out = iso.slice(0, 7) !== month, list = evs[iso] || [];
           var max = p.maxEvents || 3, shown = list.length > max ? list.slice(0, max - 1) : list;
-          return h('td', { key: iso, role: 'gridcell', 'aria-selected': iso === sel, className: cx('zr-cal-cell', out && 'is-outside', target === iso && (off(iso) ? 'is-drop-off' : 'is-drop')) },
+          return h('td', { key: iso, role: 'gridcell', 'aria-selected': iso === sel, className: cx('zr-cal-cell', out && 'is-outside', target === iso && (off(iso) ? 'is-drop-off' : 'is-drop')), onPointerDown: canMove && list.length ? cellDown : undefined },
             dayButton(iso, t),
             variant === 'month' && list.length ? h('ul', { className: 'zr-cal-evs' },
               shown.map(function (e, k) {
@@ -2796,7 +2850,7 @@
                 if (e.overdue) c = [h(Icon, { key: 'i', name: 'clock', size: 12 }), h('span', { key: 't' }, c), h('span', { key: 's', className: 'zr-visually-hidden' }, ', ' + T.overdue)]; /* in ritardo: corallo, l'orologio e il testo, mai il solo colore */
                 if (canMove) evIndex[ek] = { ev: e, key: ek, from: iso };
                 return h('li', { key: e.id || k }, p.onEventClick || canMove
-                  ? h('button', Object.assign({ type: 'button', tabIndex: iso === cursor ? 0 : -1, className: cls, onClick: function () { if (dragged.current) return; if (p.onEventClick) p.onEventClick(e); } },
+                  ? h('button', Object.assign({ type: 'button', tabIndex: iso === cursor ? 0 : -1, className: cls, onClick: function () { if (tapWait.current) { clearTimeout(tapWait.current); tapWait.current = null; } if (dragged.current) return; if (p.onEventClick) p.onEventClick(e); } },
                       canMove ? { 'data-ev': ek, 'aria-describedby': id + '-mh', onPointerDown: function (ev) { evDown(ev, e, ek, iso); }, onPointerMove: evMove, onPointerUp: evUp, onPointerCancel: evCancel, onLostPointerCapture: function (ev) { var d = drag.current; if (d && d.pid === ev.pointerId) evCancel(); } } : null), c)
                   : h('span', { className: cls }, c));
               }),
