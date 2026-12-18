@@ -50,7 +50,12 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect([...piene(delCss), ...NOMI.flatMap((nome) => piene(corpo(divisi.stili[nome])))].filter((riga) => !involucro(riga)).sort()).toStrictEqual(piene(coiCssDelPacchetto(bundleCss)).filter((riga) => !involucro(riga)).sort());
         expect(delCss).not.toMatch(/\.zr-(mention|address)/);
         // Dalla `v5.6.0` (voce 4088): degli assistenti nel CSS del primo carico c'è solo la zona del fumetto, che è dell'AppShell.
-        expect(delCss).not.toMatch(/\.zr-(asst|bot|amsg|ases)\b/);
+        // Dal lotto 0629 (voce #5203) anche le tre righe dell'assistente nella barra a icone dell'AppShell, fra 720,02 e 1279 px, che
+        // restano col loro `@media` (`:root .zr-asst…`); nessun'altra.
+        const barra = delCss.slice(delCss.indexOf('@media (min-width: 720.02px) and (max-width: 1279.98px) {'));
+        const dellaBarra = barra.slice(0, barra.indexOf('\n}') + 2);
+        expect(dellaBarra.match(/^ {2}:root \.zr-asst/gm)).toHaveLength(3);
+        expect(delCss.replace(dellaBarra, '')).not.toMatch(/\.zr-(asst|bot|amsg|ases)\b/);
         expect(delCss).toContain('.zr-bubble-zone');
         expect(piene(corpo(divisi.stili.MentionField!)).every((riga) => /^\/\* MentionField[: ]|zr-mention/.test(riga))).toBe(true);
         expect(piene(corpo(divisi.stili.AddressField!)).every((riga) => /^\/\* AddressField[: ]|zr-address/.test(riga))).toBe(true);

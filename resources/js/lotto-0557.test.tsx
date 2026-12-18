@@ -22,7 +22,10 @@ beforeEach(() => {
 afterEach(() => {
     act(() => radice.unmount());
     contenitore.remove();
+    finestra(1024);
 });
+
+const finestra = (larghezza: number) => (window as unknown as { happyDOM: { setViewport: (misura: { width: number; height: number }) => void } }).happyDOM.setViewport({ width: larghezza, height: 800 });
 
 const lungo = 'Gestione dei progetti e delle attività della squadra commerciale';
 
@@ -36,6 +39,9 @@ describe('lotto 0557 del design system nel pacchetto (voci 4612 e 4790)', () => 
     });
 
     it('T1.2 nel menu Moduli il nome lungo ha il title intero sul nome e non sulla voce (richiesta 419)', () => {
+        // Nella barra larga, da 1280 px: fra 720,02 e 1279 (la barra a icone del lotto 0629, voce #5203) il title sta anche sulla
+        // voce, col nome, perché il nome non si vede; happy-dom di suo è largo 1024.
+        finestra(1280);
         act(() => radice.render(
             <AppShell nav={[
                 { group: 'Moduli', products: true, items: [{ id: 'crm', label: lungo, icon: 'board' }, { id: 'project', label: 'Project', icon: 'gantt', soon: true }] },

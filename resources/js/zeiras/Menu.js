@@ -34,20 +34,22 @@ import { useId } from './AppShell';
     function anchorRect() { return p.anchor && p.anchor.getBoundingClientRect ? p.anchor.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0 }; }
     var r = anchorRect();
     var W = 240, vw = window.innerWidth || 1024, vh = window.innerHeight || 768;
-    var left = Math.max(8, Math.min(p.align === 'end' ? r.right - W : r.left, vw - W - 8));
-    var top = r.bottom + 6;
+    var bs = p.align === 'beside'; /* accanto al pulsante, a destra e alla sua altezza (la barra a icone dell'AppShell) */
+    function besideX() { var s = p.anchor && p.anchor.closest ? p.anchor.closest('.zr-side') : null; return (s ? s.getBoundingClientRect().right : r.right) + 8; } /* dentro la barra laterale dal suo bordo destro + 8, come il menu Moduli e quello dei workspace (seconda lettura del lotto 0629, R4) */
+    var left = Math.max(8, Math.min(bs ? besideX() : p.align === 'end' ? r.right - W : r.left, vw - W - 8));
+    var top = bs ? r.top : r.bottom + 6;
     /* il fuoco torna a returnFocus se è nella pagina (richiesta 217, come DetailPanel), altrimenti al pulsante che ha aperto il menu */
     function back() { var q = last.current, rf = q.returnFocus, t = rf && rf.current !== undefined ? rf.current : rf; if (!(t && t.focus && document.contains(t))) t = q.anchor; if (t && t.focus && document.contains(t)) t.focus(); }
     /* misurato (le righe del perché, richiesta 83; la testa): sotto se ci sta, altrimenti sopra se ci sta, altrimenti dal lato con più spazio, alto quanto quel lato e con lo scroll; dentro la finestra a 8 px dai bordi, anche col pulsante fuori vista o una voce lunga (richiesta 216) */
     React.useLayoutEffect(function () { var m = ref.current; if (p.inline || !m || (p.anchor && !document.contains(p.anchor))) return; r = anchorRect(); /* un pulsante uscito dalla pagina non sposta il menu */ vw = window.innerWidth || 1024; vh = window.innerHeight || 768; /* misurato dopo il commit: un pulsante spostato nello stesso disegno porta il menu con sé (richiesta 219) */ var st = m.scrollTop, cs = getComputedStyle(m); m.style.maxHeight = ''; m.style.overflowY = ''; m.style.maxWidth = ''; m.style.left = '0px'; /* misurato a sinistra: la larghezza non dipende da dov'era */
       var box = function () { return { width: m.offsetWidth, height: m.offsetHeight }; }; /* la scatola senza la scala dell'animazione d'apertura: getBoundingClientRect la misura rimpicciolita */
       var b = box(); if (b.width > vw - 16) { m.style.maxWidth = Math.max(vw - 16 - (b.width - parseFloat(cs.width)), 0) + 'px'; b = box(); } /* il max-width del CSS non conta padding e bordo */
-      var hgt = b.height, lo = Math.max(8, r.bottom + 6), hi = Math.min(vh - 8, r.top - 6), below = vh - 8 - lo, above = hi - 8;
+      var hgt = b.height, lo = Math.max(8, bs ? r.top : r.bottom + 6), hi = Math.min(vh - 8, bs ? r.bottom : r.top - 6), below = vh - 8 - lo, above = hi - 8;
       if (hgt <= below) m.style.top = lo + 'px';
       else if (hgt <= above) m.style.top = hi - hgt + 'px';
       else { var dn = below >= above, room = Math.max(dn ? below : above, 0); m.style.maxHeight = Math.max(room - (hgt - parseFloat(cs.height)), 0) + 'px'; m.style.overflowY = 'auto'; m.style.top = (dn ? lo : 8) + 'px'; m.scrollTop = st; }
       var bw = box().width; /* dopo lo scroll: la barra classica allarga il menu */
-      m.style.left = Math.max(8, Math.min(p.align === 'end' ? r.right - bw : r.left, vw - bw - 8)) + 'px';
+      m.style.left = Math.max(8, Math.min(bs ? besideX() : p.align === 'end' ? r.right - bw : r.left, vw - bw - 8)) + 'px';
     });
     function move(e) {
       if (e.key === 'Tab') { if (p.anchor && p.anchor.focus && document.contains(p.anchor)) { e.preventDefault(); if (p.onClose) p.onClose(); p.anchor.focus(); } return; } /* richiesta 93: col pulsante che l'ha aperto il fuoco torna lì; senza, il Tab resta del browser o di chi contiene il menu (un Dialog) */

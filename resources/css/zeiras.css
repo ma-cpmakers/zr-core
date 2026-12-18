@@ -790,12 +790,15 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-shell { height: 100vh; height: 100dvh; }
 .zr-top-menu { display: none; gap: var(--space-2); padding: 0 var(--space-2); font-weight: 600; }
 .zr-top-product { font-size: 15px; white-space: nowrap; flex: none; }
-@media (max-width: 1023px) {
+.zr-side-scrim { display: none; } /* solo col cassetto (revisione del lotto 0629, R2) */
+@media (max-width: 720px) { /* il cassetto: fino a 720 px (richiesta 545; fino al lotto 0628 fino a 1023) */
   .zr-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .zr-side { position: fixed; top: 0; left: 0; bottom: 0; z-index: calc(var(--z-dialog) + 2); width: min(320px, 86vw); box-sizing: border-box; overflow-y: auto; padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); transform: translateX(-102%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
   .zr-side.is-open { transform: none; visibility: visible; box-shadow: inset -1px 0 0 var(--line), var(--shadow-overlay); transition: transform .2s ease; }
-  .zr-side-scrim { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 1); background: var(--scrim); }
+  .zr-side-scrim { display: block; position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 1); background: var(--scrim); }
   .zr-top-menu { display: inline-flex; flex: none; }
+}
+@media (max-width: 1023px) {
   .zr-top { padding: 0 var(--space-3); gap: var(--space-2); }
   .zr-search kbd { display: none; }
   .zr-nav-item, .zr-product-switch { min-height: 44px; }
@@ -1283,6 +1286,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-stat-grid { box-sizing: border-box; inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
 .zr-stat-grid .zr-stat-top { margin: 0; }
 /* SectionCard numbers (535): testata, corpo e piede divisi da una linea da bordo a bordo */
+:root .zr-section-card.is-numbers { padding: 0; gap: 0; overflow: hidden; }
 .zr-section-card-open, .zr-section-card-name { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; }
 .zr-section-card-open { cursor: pointer; border-radius: var(--radius-sm); }
 .zr-section-card-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -1294,4 +1298,32 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* SectionCard overview (537): il titolo a heading-2, la testata alta 32 px con le azioni sulla stessa riga a destra */
 /* EmptyState coi primi passi (536): «Per cominciare» sotto lo stato vuoto, una riga per passo divisa da una linea */
 .zr-empty-steps-title { margin: 0 0 var(--space-2); font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: var(--text-heading-3--font-weight); }
+
+/* ---------- AppShell: la barra laterale a icone da 64 px fra 720 e 1279 px (richieste 545 e 546, voce #5203; come segnale.css r. 194 e 338-368 del mockup unico) ----------
+   Da 720,02 px: fino a 720 compresi c'è il cassetto (TOP_NARROW). Il nome di ogni voce resta per il lettore di schermo e, dall'AppShell, nel title;
+   il menu Moduli e quello dei workspace si aprono accanto alla barra; il «+» resta, come icona da 44 sotto il logo. Le regole cominciano con :root per vincere su Segnale. */
+@media (min-width: 720.02px) and (max-width: 1279.98px) {
+  :root .zr-shell { --sidebar-width: 64px; }
+  :root .zr-side { align-items: center; padding: var(--space-3) var(--space-2); gap: var(--space-1); overflow-x: hidden; }
+  :root .zr-brand { align-self: stretch; }
+  :root .zr-brand-row { flex-direction: column; justify-content: center; gap: var(--space-1); padding: 0 0 var(--space-2); }
+  :root .zr-brand-row .zr-create { top: auto; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; } /* top: la posizione della barra larga (has-create) non vale nella colonna */
+  :root :is(.zr-wordmark, .zr-product-text, :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > :is(.zr-nav-label, .zr-nav-soon, .zr-nav-plus), .zr-asst-label:not(:focus-visible), .zr-nav-title, .zr-workspace) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :root .zr-asst-label:focus-visible { position: fixed; left: calc(var(--sidebar-width) + var(--space-2)); z-index: var(--z-dropdown); padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-lift); } /* il collegamento alla sessione si vede accanto alla barra quando ha il fuoco */
+  :root :is(.zr-product-chev, .zr-ws-text, .zr-ws-chev, .zr-search kbd, .zr-plan) { display: none; }
+  :root .zr-product { align-self: center; }
+  :root .zr-product-switch { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  :root :is(.zr-nav, .zr-nav-group, .zr-side-foot) { align-items: center; align-self: stretch; }
+  :root .zr-nav { gap: var(--space-2); }
+  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item { position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
+  :root .zr-asst { position: relative; width: 44px; min-height: 48px; padding: 0; justify-content: center; }
+  :root .zr-asst .zr-asst-count { position: absolute; top: 0; right: -4px; min-width: 20px; height: 18px; line-height: 18px; font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
+  :root .zr-ws { align-self: stretch; align-items: center; }
+  :root .zr-ws-switch { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  :root .zr-ws-switch[data-sigla]::before { content: attr(data-sigla); display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--ink); color: var(--surface-raised); font-size: var(--text-caption); font-weight: 700; }
+  :root :is(.zr-product-menu, .zr-side > .zr-ws > .zr-ws-menu) { position: fixed; left: calc(var(--sidebar-width) + var(--space-2)); right: auto; z-index: var(--z-dropdown); width: 240px; max-height: calc(100vh - var(--space-5)); max-height: calc(100dvh - var(--space-5)); overflow-y: auto; box-sizing: border-box; }
+  :root .zr-product-menu { top: var(--space-3); }
+  :root .zr-side > .zr-ws > .zr-ws-menu { top: auto; bottom: var(--space-3); }
+}
 }

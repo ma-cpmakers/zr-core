@@ -10346,7 +10346,14 @@ describe('il pannello della ricerca è una fermata del Tab, col suo nome (sprint
 // Sprint 78 · T2 (voci 2800 e 2807, giro di accessibilità del 27/10). Esc dal campo della ricerca: l'`AppShell` chiude il
 // pannello e toglie il fuoco al campo, che finiva sul documento. Esc col cassetto aperto: dalle sue voci l'`AppShell` lo chiude
 // e il fuoco restava su una voce nascosta; dal campo della ricerca non lo chiudeva.
+/** La finestra di happy-dom larga così (di suo 1024 px): dal lotto 0629 (voce #5203) il cassetto c'è fino a 720 px, e fra 720,02 e 1279 la barra è a icone. */
+const laFinestra = async (larghezza: number) => act(async () => {
+    (window as unknown as { happyDOM: { setViewport: (misura: { width: number; height: number }) => void } }).happyDOM.setViewport({ width: larghezza, height: 800 });
+    await prossimoGiro();
+});
+
 describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (sprint 78, voci 2800 e 2807)', () => {
+    afterEach(async () => laFinestra(1024));
     const laCornice = async () => {
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} />);
         await act(async () => {
@@ -10394,6 +10401,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.3 col cassetto aperto e il fuoco su una sua voce, Esc lo chiude e il fuoco torna ad «Apri il menu» (voce 2807)', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         expect(aperti()[2]).toBe('true');
@@ -10417,6 +10425,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.4 col cassetto aperto, Esc dal menu del profilo chiude il menu e lascia il cassetto aperto (voce 2807)', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         await clic(uno('.zr-avatar-btn'));
@@ -10429,6 +10438,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.4 col cassetto aperto, Esc dal menu «+» chiude il menu e lascia il cassetto aperto (voce 2807; revisione dello sprint 78, R2)', async () => {
+        await laFinestra(390);
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} create={[{ label: 'Una scheda' }, { label: 'Un elenco' }]} />);
         await act(async () => {
             await vi.dynamicImportSettled();
@@ -10445,6 +10455,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('T2.4 col cassetto aperto, Esc dal menu Moduli lo richiude nel suo pulsante e lascia il cassetto aperto (voce 2807; revisione dello sprint 78, R2)', async () => {
+        await laFinestra(390);
         await mostra(<Cornice dati={dati} product="pm" onLogout={esciSenzaEffetto} />);
         await act(async () => {
             await vi.dynamicImportSettled();
@@ -10466,6 +10477,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     // `dialog:modal`: happy-dom quella pseudo-classe non la conosce, e qui la legge come `dialog[open]`. In Chromium lo prova il
     // banco del lotto (C1-C2).
     it('riga 136, T1.1: col cassetto aperto, Esc in un `<dialog>` modale aperto sopra lascia il cassetto aperto', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         const cerca = Document.prototype.querySelector;
@@ -10483,6 +10495,7 @@ describe('Esc nella ricerca e nel cassetto: il fuoco non finisce sul documento (
     });
 
     it('riga 136, T1.2: col cassetto aperto, un Esc che la pagina ha già gestito (`preventDefault`) lascia il cassetto aperto', async () => {
+        await laFinestra(390);
         await laCornice();
         await clic(menu());
         const campoDelModulo = document.body.appendChild(document.createElement('input'));
@@ -10630,7 +10643,9 @@ describe('nel menu del profilo e nel «+» Home e Fine vanno alla prima e all\'u
 // Sprint 78 · T3 (voce 2806): il menu a cassetto aperto con la tastiera lasciava il fuoco su «Apri il menu», e il Tab usciva
 // verso la ricerca. Il Tab vero lo prova `scripts/uat-cornice.mjs` (K390.5-K390.7).
 describe('il menu a cassetto trattiene il fuoco (sprint 78, voce 2806)', () => {
+    afterEach(async () => laFinestra(1024));
     const laCornice = async () => {
+        await laFinestra(390);
         await mostra(<Cornice dati={dati} onLogout={esciSenzaEffetto} />);
         await act(async () => {
             await vi.dynamicImportSettled();

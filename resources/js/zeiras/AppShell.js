@@ -9,11 +9,12 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { CRUMB_BACK_TEXTS, DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, TOP_NARROW, capCount, countParts, crumbBack, listOf, sideShown, useOutside } from './interni/SIDE_DLG';
+import { CRUMB_BACK_TEXTS, DEFAULT_NAV, IS_MAC, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, crumbBack, listOf, sideShown, sigla, useOutside, useRail } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Avatar } from './interni/Avatar';
 import { APPSHELL_LABELS } from './APPSHELL_LABELS';
+import { TOP_NARROW } from './interni/TOP_NARROW';
 import { Logo } from './Logo';
 import { NotificationItem } from './NotificationItem';
 import { scrollStop } from './interni/SHELL_FOCUSABLE';
@@ -33,6 +34,7 @@ import { PlusMark } from './PlusMark';
     var current = prodGroup ? prodGroup.items.find(function (it) { return it.id === p.product; }) : null;
     var openSt = useState(false), open = openSt[0], setOpen = openSt[1];
     var drawerSt = useState(false), drawer = drawerSt[0], setDrawer = drawerSt[1];
+    var rail = useRail(); /* fra 720 e 1279 px la barra a icone: i nomi nel title (richiesta 546) */
     var popSt = useState(null), pop = popSt[0], setPop = popSt[1]; /* 'ws' | 'notif' | 'profile' | 'search' */
     var createSt = useState(null), createAt = createSt[0], setCreateAt = createSt[1];
     var qSt = useState(''), q = qSt[0], setQ = qSt[1];
@@ -76,6 +78,7 @@ import { PlusMark } from './PlusMark';
     useEffect(function () { if (noBell && pop === 'notif') setPop(null); }, [noBell, pop]); /* la campanella che sparisce col pannello aperto lo chiude: Esc e onNotificationsClose non restano appesi (richiesta 437, R1) */
 
     /* un Esc già gestito da altri, o dato con un <dialog> del browser aperto sopra, non chiude anche il cassetto (richiesta 136) */
+    useEffect(function () { if (!drawer || typeof window === 'undefined' || !window.matchMedia) return; var m = window.matchMedia(TOP_NARROW), f = function () { if (!m.matches) { setDrawer(false); setPop(null); } }; f(); if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f); return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); }; }, [drawer]); /* il cassetto aperto si chiude quando la finestra passa sopra i 720 px (il telefono che ruota): fuori dal cassetto non c'è (revisione del lotto 0629, R2); come col clic sul velo si chiude anche il menu aperto dentro (seconda lettura, N2) */
     useEffect(function () { if (!drawer) return; function k(e) { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.zr-scrim, dialog:modal') && !pop) setDrawer(false); } document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); }; }, [drawer, pop]);
     /* Ctrl+K / Cmd+K apre la ricerca da ogni pagina; con search={false} la ricerca non c'è e il tasto resta della pagina (richiesta 201) */
     useEffect(function () {
@@ -107,7 +110,7 @@ import { PlusMark } from './PlusMark';
       return h('a', {
         key: it.id, href: it.soon || it.inactive ? '#' : it.href || '#', className: cx('zr-nav-item', isActive && 'is-active', (it.soon || it.inactive) && 'is-soon', it.inactive && 'is-inactive', it.off && 'is-off'), /* inactive: si comporta come «Presto», col suo testo (richiesta 239) */
         'aria-current': isActive ? 'page' : undefined, 'aria-disabled': it.soon || it.inactive ? 'true' : undefined, tabIndex: it.soon || it.inactive ? -1 : undefined,
-        target: blank(it) ? '_blank' : undefined, rel: blank(it) ? 'noopener noreferrer' : undefined,
+        title: rail ? it.label : undefined /* nella barra a icone il nome di ogni voce, anche nel menu Moduli esteso della Dashboard (revisione del lotto 0629, R1); il title è il nome visibile, come chiede la 546 (R8: scelta dichiarata) */, target: blank(it) ? '_blank' : undefined, rel: blank(it) ? 'noopener noreferrer' : undefined,
         onClick: function (e) { go(it, e); }
       },
         h(Icon, { name: it.icon, size: 18 }),
@@ -135,13 +138,17 @@ import { PlusMark } from './PlusMark';
       var i = list.indexOf(document.activeElement); var n = e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; if (n) n.focus(); /* Home e Fine: la prima e l'ultima voce (richiesta 48) */
     }
     /* in fondo alla barra l'elenco si apre verso l'alto: alto al più quanto lo spazio sopra il selettore che si vede, misurato all'apertura (revisione del lotto 0556, R2; richiesta 422), e la voce col fuoco si porta in vista se la barra scorre (richiesta 415) */
-    React.useLayoutEffect(function () { var w = wsRef.current; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m) { var sr = s.getBoundingClientRect(), top = Math.max(sr.top, 0) + (parseFloat(getComputedStyle(s).paddingTop) || 0), room = w.getBoundingClientRect().top - top - 8; if (room < 120 && s.scrollTop > 0) { s.scrollTop -= Math.max(0, Math.min(120 - room, Math.min(sr.bottom, window.innerHeight) - w.getBoundingClientRect().bottom)); room = w.getBoundingClientRect().top - top - 8; } m.style.maxHeight = Math.max(120, room) + 'px'; } /* il bordo alto è quello del contenuto della barra, dopo il suo padding (la tacca del telefono nel cassetto); con meno di 120 px sopra il selettore la barra scorre in giù quanto basta, senza portare il selettore fuori dalla barra (revisione del lotto 0558, R2 R3) */ /* lo spazio sopra il selettore che si vede: con la barra che scorre l'elenco non esce dallo schermo (richiesta 422) */ if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop]);
+    var wsPrev = React.useRef(null); /* il pop di prima: il fuoco va alla voce solo all'apertura, non quando cambia la barra col selettore aperto (seconda lettura del lotto 0629, N1) */
+    React.useLayoutEffect(function () { var w = wsRef.current, nuovo = wsPrev.current !== 'ws'; wsPrev.current = pop; if (pop === 'ws' && w) { var m = w.querySelector('.zr-ws-menu'), s = w.parentElement, a = w.querySelector('.zr-ws-item[aria-current]') || w.querySelector('.zr-ws-item'); if (m && rail) m.style.maxHeight = ''; /* l'altezza misurata della barra larga non resta nella barra a icone (revisione del lotto 0629, R6) */ if (m && !rail) { /* nella barra a icone l'elenco si apre accanto alla barra, alto quanto la finestra lo lascia (richiesta 545) */ var sr = s.getBoundingClientRect(), top = Math.max(sr.top, 0) + (parseFloat(getComputedStyle(s).paddingTop) || 0), room = w.getBoundingClientRect().top - top - 8; if (room < 120 && s.scrollTop > 0) { s.scrollTop -= Math.max(0, Math.min(120 - room, Math.min(sr.bottom, window.innerHeight) - w.getBoundingClientRect().bottom)); room = w.getBoundingClientRect().top - top - 8; } m.style.maxHeight = Math.max(120, room) + 'px'; } /* il bordo alto è quello del contenuto della barra, dopo il suo padding (la tacca del telefono nel cassetto); con meno di 120 px sopra il selettore la barra scorre in giù quanto basta, senza portare il selettore fuori dalla barra (revisione del lotto 0558, R2 R3) */ /* lo spazio sopra il selettore che si vede: con la barra che scorre l'elenco non esce dallo schermo (richiesta 422) */ if (a && nuovo) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } }, [pop, rail]);
     var wsSettings = !!(curWs && (p.workspaceSettingsHref || p.onWorkspaceSettings));
     var personalName = personal ? (personal.label || L.personal) : '';
+    var wsSigla = onPersonal ? '' : sigla((curCompany ? curCompany.name + ' ' : '') + (curWs ? curWs.name : '')); /* una volta per disegno (seconda lettura del lotto 0629, N3) */
+    var wsName = onPersonal ? L.personalGroup + ' › ' + personalName : (curCompany ? curCompany.name + ' › ' : '') + (curWs ? curWs.name : '');
     var wsSwitch = (companies.length || personal) ? h('div', { ref: wsRef, className: cx('zr-ws', pop === 'ws' && 'is-open'), onKeyDown: wsKeys, onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setPop(function (v) { return v === 'ws' ? null : v; }); } /* il fuoco esce verso un altro elemento: il selettore si chiude (richiesta 48) */ },
-      h('button', { ref: wsBtn, type: 'button', className: 'zr-ws-switch', 'aria-expanded': pop === 'ws' ? 'true' : 'false', 'aria-controls': pop === 'ws' ? sid + '-ws' : undefined /* solo quando l'elenco c'è (richiesta 286) */, 'aria-label': L.workspaceSwitch + ': ' + (onPersonal ? L.personalGroup + ' › ' + personalName : (curCompany ? curCompany.name + ' › ' : '') + (curWs ? curWs.name : '')),
+      h('button', { ref: wsBtn, type: 'button', className: 'zr-ws-switch', 'aria-expanded': pop === 'ws' ? 'true' : 'false', 'aria-controls': pop === 'ws' ? sid + '-ws' : undefined /* solo quando l'elenco c'è (richiesta 286) */, 'aria-label': L.workspaceSwitch + ': ' + wsName, title: rail ? wsName || L.workspaceSwitch : undefined, 'data-sigla': wsSigla || undefined /* richiesta 546; senza sigla l'icona building (revisione del lotto 0629, R3) */,
         onClick: function () { setPop(pop === 'ws' ? null : 'ws'); } },
         onPersonal ? h('span', { className: 'zr-iconbox zr-iconbox-sm zr-label-pine zr-ws-me', 'aria-hidden': 'true' }, h(Icon, { name: 'user', size: 16 })) : null,
+        rail && !onPersonal && !wsSigla ? h(Icon, { name: 'building', size: 18 }) : null,
         h('span', { className: 'zr-ws-text' },
           h('span', { className: 'zr-ws-company' }, onPersonal ? L.personalGroup : (curCompany ? curCompany.name : '')),
           h('span', { className: 'zr-ws-name' }, onPersonal ? personalName : (curWs ? curWs.name : ''))),
@@ -177,7 +184,7 @@ import { PlusMark } from './PlusMark';
     /* ---- Menu Prodotti collassabile ---- */
     var switcher = current ? h('div', { ref: prodRef, className: cx('zr-product', open && 'is-open'), onBlur: function (e) { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); } /* il fuoco esce dal pulsante e dalla lista: il menu si chiude, come selettore e ricerca (richiesta 212) */ },
       h('button', {
-        ref: switchRef, type: 'button', className: 'zr-product-switch', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? sid + '-products' : undefined /* solo quando il menu c'è (richiesta 286) */,
+        ref: switchRef, type: 'button', className: 'zr-product-switch', title: rail ? prodGroup.group + ': ' + current.label : undefined /* richiesta 546 */, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? sid + '-products' : undefined /* solo quando il menu c'è (richiesta 286) */,
         onClick: function () { setOpen(!open); },
         onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }
       },
@@ -367,10 +374,10 @@ import { PlusMark } from './PlusMark';
         h('div', { className: cx('zr-brand', 'zr-brand-v2', hasCreate && 'has-create') },
           h('div', { className: 'zr-brand-row' },
             h(Logo, { size: 24 }),
-            hasCreate ? h(Button, { variant: 'ghost', size: 'sm', icon: 'plus', className: 'zr-create', 'aria-label': p.createLabel || L.create, 'aria-haspopup': 'menu', 'aria-expanded': createAt ? 'true' : 'false',
+            hasCreate ? h(Button, { variant: 'ghost', size: 'sm', icon: 'plus', className: 'zr-create', 'aria-label': p.createLabel || L.create, title: rail ? p.createLabel || L.create : undefined, 'aria-haspopup': 'menu', 'aria-expanded': createAt ? 'true' : 'false',
               onClick: function (e) { setCreateAt(createAt ? null : e.currentTarget); } }) : null)),
         actSide && hasActions ? h('div', { ref: sideActRef, className: 'zr-side-actions', onClickCapture: function (e) { sideSnap.current = sideShown(e.currentTarget); } /* la foto prima che il pulsante apra qualcosa */, onClick: function (e) { var b = e.target.closest && e.target.closest('button, a'), side = e.currentTarget, hp = b && b.getAttribute('aria-haspopup'); if (!b || (hp && hp !== 'false' && hp !== 'dialog')) return; var d = b.closest(SIDE_DLG.replace('dialog[open]', 'dialog')); if (d && side.contains(d)) return; /* un clic dentro un dialogo disegnato in actions (×, Annulla) non chiude il cassetto: il fuoco torna all'azione; il cassetto stesso, che può essere un dialogo, non conta */ var before = sideSnap.current || [], had = b.hasAttribute('aria-expanded'); setTimeout(function () { if (side.querySelector(SIDE_DLG)) return; if (had || b.hasAttribute('aria-expanded')) { /* prima o dopo il clic: un modulo può scriverlo solo da aperto */ var t = document.getElementById(b.getAttribute('aria-controls') || ''); if (t ? side.contains(t) : !sideShown(side).some(function (x) { return before.indexOf(x) < 0; })) return; } setDrawer(false); }, 0); } /* un'azione che apre un dialogo o un pannello chiude il cassetto, che starebbe sopra; restano aperti un menu col suo pulsante (aria-haspopup, non «dialog» né «false»), ciò che si apre o si chiude dentro il cassetto (aria-expanded con aria-controls dentro, o senza aria-controls nessun dialogo o pannello comparso fuori col clic) e un dialogo disegnato dentro actions, che il cassetto chiuso porterebbe via (richiesta 283) */ }, p.actions) : null,
-        createAt && hasCreate ? h(Menu, { anchor: createAt, items: p.create, label: p.createLabel || L.create, onClose: function () { setCreateAt(null); } }) : null,
+        createAt && hasCreate ? h(Menu, { anchor: createAt, align: rail ? 'beside' : undefined /* nella barra a icone accanto alla barra, non sopra (revisione del lotto 0629, R4) */, items: p.create, label: p.createLabel || L.create, onClose: function () { setCreateAt(null); } }) : null,
         switcher,
         h('nav', { ref: navRef, onClick: p.assistantNav ? slotClick : undefined, className: cx('zr-nav', behind && 'is-dimmed'), 'aria-label': L.sideNav, 'aria-hidden': behind ? 'true' : undefined }, /* il nome del nav della barra, accanto al «Percorso» (richiesta 223) */
           groups.map(function (g) {
