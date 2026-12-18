@@ -1,7 +1,6 @@
 @layer theme, base, zeiras, components, utilities;
 /* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di StatCard di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
 @layer zeiras {
-.zr-stat-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
 .zr-stat-icon { color: var(--ink-muted); }
 .zr-stat-value { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .zr-delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
@@ -12,4 +11,13 @@
 .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
 .zr-stat.is-compact .zr-stat-row { order: 0; } /* compatta (richiesta 513): l'etichetta sopra e il valore sotto, come nel mockup unico */
 .zr-stat.is-compact .zr-stat-value { font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: 700; font-family: var(--font-sans); letter-spacing: normal; font-variation-settings: normal; } /* 18/24/700 nella sans, come heading-2 e .pz-stat > b nel mockup unico: la regola :root .zr-stat-value lo portava a heading-1, nel font display */
+.zr-stat-foot { min-height: calc(var(--space-4) + 2px); } /* alta quanto la variazione: la riga da 16 px più il suo padding */
+.zr-stat.is-action { position: relative; }
+.zr-stat.is-action:hover { border-color: var(--line-strong); }
+.zr-stat-grid > .zr-stat { padding: 0; background: none; border: 0; box-shadow: none; border-radius: var(--radius-sm); }
+.zr-stat-grid .zr-stat-row { order: 0; flex-wrap: nowrap; }
+:root .zr-stat-grid .zr-stat-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
+@container (max-width: 560px) { :root .zr-stat-grid .zr-stat-value { font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); } }
+.zr-stat-grid .zr-stat.is-action:hover .zr-stat-value { text-decoration: underline; text-underline-offset: 4px; }
+@media (forced-colors: active) { .zr-stat.is-action:hover { border-color: Highlight; } }
 }

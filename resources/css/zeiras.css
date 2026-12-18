@@ -667,6 +667,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-tip-row strong { margin-left: auto; padding-left: var(--space-3); color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
 .zr-stat-top { display: flex; align-items: center; justify-content: space-between; }
+.zr-stat-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
 .zr-stat-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
 .zr-spark { flex: none; }
 .zr-spark .zr-line { stroke-width: 1.75; }
@@ -1326,4 +1327,46 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 
 /* ---- la testata della KanbanBoard come l'Oggetto di lavoro della linea guida 50 (lotto 0548, richiesta 384): la barra dei comandi sotto le viste ---- */
 .zr-board-cmdbar-r { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; } /* «Filtra» e `aside` a destra (richiesta 495) */
+
+/* ---- numeri e sezioni come nel mockup unico (lotto 0626, richieste 533-537) ---- */
+/* StatCard (533): la riga del piede riservata anche vuota; con href o onClick tutta la tessera è il comando */
+.zr-stat-cmd { appearance: none; margin: 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: inherit; text-decoration: none; cursor: pointer; } /* corpo, riga e colore (ink-muted) dell'etichetta restano quelli di .zr-stat-label */
+.zr-stat-cmd::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.zr-stat-grid .zr-stat-cmd::after { border-radius: var(--radius-sm); }
+.zr-stat-cmd:focus-visible { outline: none; }
+.zr-stat-cmd:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* StatGrid (534): coppie dt/dd senza riquadro, colonne uguali che vanno a capo; al più tre dentro una SectionCard */
+.zr-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-8) * 3)), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
+.zr-section-card .zr-stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5em, calc((100% - 2 * var(--space-4)) / 3))), 1fr)); } /* al più tre colonne; sotto le 6,5 em l'una vanno a capo, anche a 320 px col testo al 200% */
+.zr-stat-grid .zr-stat-top { margin: 0; }
+.zr-stat-dd { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+/* SectionCard numbers (535): testata, corpo e piede divisi da una linea da bordo a bordo */
+:root .zr-section-card.is-numbers { padding: 0; gap: 0; overflow: hidden; }
+.zr-section-card.is-numbers > .zr-section-card-head { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); align-items: center; }
+:root .zr-section-card.is-numbers > .zr-section-card-body { padding: var(--space-3) var(--space-4); flex: 1 1 auto; }
+:root .zr-section-card.is-numbers > .zr-section-card-foot { padding: var(--space-2) var(--space-4); }
+.zr-section-card-open, .zr-section-card-name { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; }
+.zr-section-card-open { cursor: pointer; border-radius: var(--radius-sm); }
+.zr-section-card-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-section-card-open:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.zr-section-card-icon { flex: none; color: var(--pine); }
+.zr-section-card-arrow { flex: none; color: var(--ink-muted); }
+@media (prefers-reduced-motion: no-preference) { .zr-section-card-arrow { transition: transform 150ms ease-out; } .zr-section-card-open:hover .zr-section-card-arrow { transform: translateX(2px); } }
+.zr-section-card-attn { display: flex; align-items: center; gap: var(--space-2); min-height: calc(var(--space-6) + var(--space-1)); margin: 0; padding: var(--space-1-5) var(--space-4); box-sizing: border-box; border-top: 1px solid var(--line); font-size: var(--text-label); line-height: var(--text-label--line-height); color: var(--ink); overflow-wrap: anywhere; }
+.zr-section-card-attn-icon { flex: none; }
+.zr-section-card-attn.is-citrus .zr-section-card-attn-icon { color: var(--citrus-ink); }
+.zr-section-card-attn.is-coral .zr-section-card-attn-icon { color: var(--coral); }
+@media (pointer: coarse) { .zr-section-card-open { min-height: 44px; } }
+/* SectionCard overview (537): il titolo a heading-2, la testata alta 32 px con le azioni sulla stessa riga a destra */
+:root .zr-section-card.is-overview > .zr-section-card-head .zr-section-card-title { font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); }
+.zr-section-card.is-overview > .zr-section-card-head { align-items: center; min-height: 32px; }
+.zr-section-card.is-overview > .zr-section-card-head > .zr-section-card-actions { margin-left: auto; justify-content: flex-end; }
+/* EmptyState coi primi passi (536): «Per cominciare» sotto lo stato vuoto, una riga per passo divisa da una linea */
+.zr-empty-steps { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 var(--space-5) var(--space-5); box-sizing: border-box; }
+.zr-empty-steps-title { margin: 0 0 var(--space-2); font-size: var(--text-heading-3); line-height: var(--text-heading-3--line-height); font-weight: var(--text-heading-3--font-weight); }
+.zr-empty-steps-list { margin: 0; padding: 0; list-style: none; }
+.zr-empty-step { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.zr-empty-step:first-child { border-top: 0; }
+.zr-empty-step-text { flex: 1 1 12em; min-width: 0; font-size: var(--text-body); line-height: var(--text-body--line-height); overflow-wrap: anywhere; }
+.zr-empty-step a.zr-btn { text-decoration: none; }
 }
