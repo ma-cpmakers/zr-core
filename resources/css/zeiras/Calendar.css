@@ -32,7 +32,9 @@ button.zr-cal-ev, .zr-cal-more { cursor: pointer; }
 button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .zr-cal-ev.is-overdue { border-left-color: var(--coral); background: var(--coral-soft); color: var(--coral); font-weight: 600; } /* in ritardo: fondo e testo corallo con l'orologio (richiesta 524) */
 .zr-cal-ev.is-overdue .zr-icon { display: inline-block; vertical-align: -2px; margin-right: var(--space-1); }
-.zr-cal-ev[data-ev] { cursor: grab; }
+.zr-cal-ev[data-ev] { cursor: grab; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* col dito e con la penna la pressione ferma prende l'evento, senza il menu né la selezione del browser (richiesta 526) */
+.zr-cal-ev.zr-cal-ghost { position: fixed; top: 0; left: 0; z-index: var(--z-toast); width: auto; max-width: 240px; margin: 0; pointer-events: none; box-shadow: var(--shadow-lift); } /* la copia che segue il dito */
+@media (forced-colors: active) { .zr-cal-ev.zr-cal-ghost { outline: 2px solid Highlight; } }
 .zr-cal-ev.is-moving { opacity: .5; outline: 1px dashed currentColor; outline-offset: -1px; }
 .zr-cal.is-month .zr-cal-cell.is-drop { background: var(--pine-soft); box-shadow: inset 0 0 0 2px var(--pine); } /* il giorno dove l'evento si lascia (richiesta 524) */
 .zr-cal.is-month .zr-cal-cell.is-drop-off { background: var(--surface-sunken); box-shadow: inset 0 0 0 2px var(--coral); } /* un giorno che non si può scegliere: qui non si lascia */

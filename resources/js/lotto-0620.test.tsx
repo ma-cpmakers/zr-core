@@ -138,7 +138,10 @@ describe('lotto 0620 del design system (richieste 523 e 524)', () => {
         const cella = (iso: string) => contenitore.querySelector(`button[data-iso="${iso}"]`) as HTMLElement;
         const puntatore = (tipo: string, x: number) => {
             act(() => {
-                (contenitore.querySelector('[data-ev="2026-11-05|3"]') as HTMLElement).dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, clientX: x, clientY: 0, button: 0 }));
+                // col mouse: dal lotto 0622 (richiesta 526) il dito e la penna prendono l'evento solo dopo una pressione ferma
+                const evento = new MouseEvent(tipo, { bubbles: true, cancelable: true, clientX: x, clientY: 0, button: 0 });
+                Object.defineProperty(evento, 'pointerType', { value: 'mouse' });
+                (contenitore.querySelector('[data-ev="2026-11-05|3"]') as HTMLElement).dispatchEvent(evento);
             });
         };
         let sotto: string;
@@ -191,7 +194,7 @@ describe('lotto 0620 del design system (richieste 523 e 524)', () => {
     it('524 gli stili dello spostamento nel CSS del Calendar, non nell\'ingresso, e senza selettore universale', () => {
         const css = leggi('css/zeiras/Calendar.css');
         const ingresso = leggi('css/zeiras.css');
-        for (const regola of ['.zr-cal-ev[data-ev] { cursor: grab; }', '.zr-cal.is-dragging, .zr-cal.is-dragging :is(.zr-cal-day, .zr-cal-ev, .zr-cal-more) { cursor: grabbing; user-select: none; }']) {
+        for (const regola of ['.zr-cal-ev[data-ev] { cursor: grab; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }', '.zr-cal.is-dragging, .zr-cal.is-dragging :is(.zr-cal-day, .zr-cal-ev, .zr-cal-more) { cursor: grabbing; user-select: none; }']) {
             expect(una(css, regola)).toBe(1);
             expect(una(ingresso, regola)).toBe(0);
         }

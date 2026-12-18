@@ -1,14 +1,12 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 2 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 6 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
-import { useRef } from './useRef';
-import { useEffect } from './useEffect';
-import '../../../css/zeiras/KanbanBoard.css';
 
   /* il trascinamento col dito di DealPipeline e KanbanBoard (richieste 293 e 294): il drag HTML5 col tocco non parte. Una pressione ferma di 250 ms prende la scheda, e una copia segue il dito; sotto il dito la lavagna riceve gli stessi eventi del drag che il mouse le manda (dragstart sulla scheda, dragenter, dragover e dragleave dove passa il dito, drop dove l'ultimo dragover è stato fermato, dragend), così lo spostamento passa dagli stessi onMove e onChange del mouse. Vicino ai bordi la lavagna scorre da sola. Un dito che si muove prima dei 250 ms fa scorrere la pagina come sempre, e un tocco breve resta un clic. La penna come il dito; il mouse, la tastiera e «Sposta in…» come prima */
   var TOUCH_WAIT = 250, TOUCH_SLOP = 8, TOUCH_EDGE = 48, TOUCH_STEP = 16;
   var touchBusy = false, touchHeld = false, touchNow = null; /* una pressione alla volta (touchNow: la sua lavagna e come finirla); presa la scheda, il dito non fa più scorrere la pagina */
+  function touchState(busy, held) { touchBusy = busy; touchHeld = held; } /* chi non è la lavagna (il Calendar) cambia lo stato da qui: lo stato resta uno, accanto a touchPress, e chi usa le lavagne non porta il Calendar */
   function touchHold(e) { if (touchHeld) e.preventDefault(); }
   /* un evento del drag come lo manda il browser; false se chi lo riceve l'ha fermato */
   function touchSend(el, type, x, y, rel) {
@@ -112,23 +110,5 @@ import '../../../css/zeiras/KanbanBoard.css';
     }
     listen.forEach(function (l) { addEventListener(l[0], l[1], { capture: true, passive: false }); });
   }
-  /* la lavagna ascolta il dito dal suo primo disegno: Chromium decide quando il dito si posa se i suoi touchmove si possono fermare, e lo sono solo se chi sta sotto ha già chi li ascolta senza passive */
-  function useTouchDrag(ref, key, side) {
-    var held = useRef(null);
-    /* il touchmove senza passive solo da quando la lavagna ha schede che si trascinano: una board in sola lettura lascia scorrere il dito senza aspettare la pagina (revisione del lotto 0536, R2) */
-    useEffect(function () {
-      var el = ref.current; if (!el || held.current === el || !el.querySelector('.zr-card[draggable="true"]')) return;
-      held.current = el; el.addEventListener('touchmove', touchHold, { passive: false });
-    });
-    useEffect(function () {
-      var el = ref.current; if (!el) return;
-      function down(e) { if (/touch|pen/.test(e.pointerType)) touchPress(e, el, key, side); }
-      el.addEventListener('pointerdown', down, true);
-      return function () {
-        el.removeEventListener('pointerdown', down, true); el.removeEventListener('touchmove', touchHold, { passive: false }); held.current = null;
-        if (touchNow && touchNow.lanes === el) touchNow.end(); /* smontata mentre il dito tiene una scheda (una navigazione): la copia, gli ascolti e lo scorrimento finiscono con lei (R3) */
-      };
-    }, []);
-  }
 
-export { useTouchDrag };
+export { TOUCH_SLOP, TOUCH_WAIT, touchBusy, touchHold, touchNow, touchPress, touchScroller, touchSpeed, touchState };

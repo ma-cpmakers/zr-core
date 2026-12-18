@@ -146,7 +146,9 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // una classe del CSS del DateField (`is-beside`, `is-timed`); il CSS che porta in più non cambia niente senza un DateField.
         // Dal lotto 0592 (voce #5080) anche `interni/colCards.js`: le liste della lavagna, con le classi `zr-lanes` del suo CSS.
         // Dal lotto 0621 (voce #5260) anche `interni/TOUCH_WAIT.js`: il trascinamento col dito, che dà al fantasma `zr-card-ghost`, classe del CSS della lavagna.
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/TOUCH_WAIT.js', 'interni/assistantName.js', 'interni/colCards.js']);
+        // Dal lotto 0622 (voce #5261) quel CSS lo importa `interni/useTouchDrag.js`, che prende touchPress, e non `interni/TOUCH_WAIT.js`, dove
+        // sta anche lo stato del dito che il Calendar usa: il Calendar non porta il CSS della lavagna.
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'MentionField.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionNav.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'StatCard.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/assistantName.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -814,17 +816,25 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
         }
     });
 
+    // Dal lotto 0622 (voce #5261): in `interni/TOUCH_WAIT.js` la classe del fantasma della lavagna la usa solo touchPress, e il CSS lo
+    // importa chi prende touchPress, non chi prende lo stato del dito (il Calendar).
+    const A_CHI_LE_USA: Record<string, string> = { 'resources/js/zeiras/interni/TOUCH_WAIT.js': 'KanbanBoard' };
+
     it('T1.1 ogni modulo che usa una classe propria di un componente a parte ne importa il CSS', () => {
         const mancano = [];
         for (const percorso of ['resources/js/zeiras', 'resources/js/zeiras/interni'].flatMap((cartella) => readdirSync(delRepo(cartella)).filter((file) => file.endsWith('.js')).map((file) => `${cartella}/${file}`))) {
             const testo = readFileSync(delRepo(percorso), 'utf8');
             const codice = testo.split('\n').filter((riga) => !riga.startsWith('import ') && !riga.startsWith('//')).join('\n');
             for (const nome of NOMI) {
-                if (divisi.proprie[nome]!.some((classe) => usa(codice, classe)) && !testo.includes(`/css/zeiras/${nome}.css';`)) mancano.push(`${percorso} → ${nome}`);
+                if (divisi.proprie[nome]!.some((classe) => usa(codice, classe)) && !testo.includes(`/css/zeiras/${nome}.css';`) && A_CHI_LE_USA[percorso] !== nome) mancano.push(`${percorso} → ${nome}`);
             }
         }
 
         expect(mancano).toStrictEqual([]);
+        const prendono = ['resources/js/zeiras', 'resources/js/zeiras/interni'].flatMap((cartella) => readdirSync(delRepo(cartella)).filter((file) => file.endsWith('.js')).map((file) => `${cartella}/${file}`))
+            .filter((percorso) => /^import \{[^}]*\btouchPress\b[^}]*\} from '[^']*TOUCH_WAIT';$/m.test(readFileSync(delRepo(percorso), 'utf8')));
+        expect(prendono).toStrictEqual(['resources/js/zeiras/interni/useTouchDrag.js']);
+        for (const percorso of prendono) expect(readFileSync(delRepo(percorso), 'utf8'), percorso).toContain("/css/zeiras/KanbanBoard.css';");
     });
 
     it('le regole d\'altri sotto i commenti degli otto restano in zeiras.css, o vanno nel CSS del loro componente', () => {
