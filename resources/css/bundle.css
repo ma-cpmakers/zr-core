@@ -1127,6 +1127,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-deal.has-actions .zr-card-title { padding-right: 0; }
 .zr-deal.is-busy { cursor: progress; }
 .zr-deal-spin { color: var(--ink-muted); }
+.zr-deal-stale { align-self: flex-start; } /* «Ferma» si vede, non solo nel filo --coral (richiesta 517) */
 .zr-board-head-plain { padding-bottom: var(--space-5); }
 
 /* Automations */
@@ -2007,6 +2008,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root .zr-lanes .zr-card:not(.has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
 :root .zr-lanes .zr-card:not(.has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), var(--shadow-drag); }
 :root .zr-card.zr-card-ghost:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+@media (forced-colors: active) { :root .zr-lanes .zr-deal:is(.is-stale, .is-stage-lost):not(:focus-visible), :root .zr-card-ghost.zr-deal:is(.is-stale, .is-stage-lost) { border-color: Canvas; outline: var(--border-ring) dashed CanvasText; outline-offset: calc(-1 * var(--border-ring)); } } /* coi colori forzati il filo (un'ombra) sparisce: la carta ferma o persa ha un contorno tratteggiato, un outline che non sposta niente, e il bordo trasparente, che lì diventa una linea piena, prende il colore del fondo e non si vede fra i tratti; la carta col fuoco tiene il suo anello (richiesta 517) */
 
 
 /* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */

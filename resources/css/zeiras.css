@@ -702,6 +702,7 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-col-more, .zr-col-see { align-self: stretch; justify-content: center; } /* «Mostra altre» in fondo alle schede, «Vedi tutte» sotto il totale di Vinte e Perse */
 .zr-col-sums .zr-col-see { margin: 0 var(--space-2) var(--space-2); }
 .zr-deal.has-actions .zr-card-title { padding-right: 0; }
+.zr-deal-stale { align-self: flex-start; } /* «Ferma» si vede, non solo nel filo --coral (richiesta 517) */
 
 /* Automations */
 .zr-flow-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }

@@ -5135,7 +5135,7 @@
   }
 
   function dealMoney(p) { if (p.formatAmount) try { return p.formatAmount(p.amount); } catch (e) {} return fmtMoney(p.amount, p.currency); }
-  var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato', stale: 'ferma' }, en: { noAmount: 'value not specified', stale: 'stalled' }, es: { noAmount: 'valor no indicado', stale: 'estancada' } };
+  var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato', stale: 'Ferma' }, en: { noAmount: 'value not specified', stale: 'Stalled' }, es: { noAmount: 'valor no indicado', stale: 'Estancada' } };
   function DealCard(p) {
     var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames', 'headingLevel', 'stale', 'staleLabel']);
     var cIcon = p.companyIcon === undefined ? 'building' : p.companyIcon;
@@ -5161,7 +5161,7 @@
         p.busy ? h('span', { className: 'zr-btn-spin zr-deal-spin', 'aria-hidden': true }) : p.owner ? h(Avatar, { name: p.owner, size: 'sm' }) : null),
       h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.title), /* richiesta 470 */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
-      p.stale ? h('span', { className: 'zr-visually-hidden' }, dct.stale) : null, /* la trattativa ferma: il filo --coral nella DealPipeline, e il lettore di schermo lo sente (richiesta 511) */
+      p.stale ? h(Label, { tone: 'coral', className: 'zr-deal-stale' }, dct.stale) : null, /* la trattativa ferma: un'etichetta che si vede sotto il titolo, non il solo filo --coral della DealPipeline, e il lettore di schermo la sente una volta (richieste 511 e 517) */
       h('div', { className: 'zr-deal-foot' },
         h('strong', { className: 'zr-deal-amount' }, amt === '—' ? [h('span', { key: 'v', 'aria-hidden': true }, '—'), h('span', { key: 'n', className: 'zr-visually-hidden' }, noAmt)] : amt), /* l'importo già scritto dal modulo, nella sua valuta e lingua (richiesta 68) */
         h('span', { className: 'zr-card-meta' }, p.probability != null ? h('span', { className: 'zr-meta' }, h(Icon, { name: 'target', size: 14 }), p.probability + '%') : null,

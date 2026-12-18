@@ -63,6 +63,7 @@
 :root .zr-lanes .zr-card:not(.has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
 :root .zr-lanes .zr-card:not(.has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), var(--shadow-drag); }
 :root .zr-card.zr-card-ghost:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+@media (forced-colors: active) { :root .zr-lanes .zr-deal:is(.is-stale, .is-stage-lost):not(:focus-visible), :root .zr-card-ghost.zr-deal:is(.is-stale, .is-stage-lost) { border-color: Canvas; outline: var(--border-ring) dashed CanvasText; outline-offset: calc(-1 * var(--border-ring)); } } /* coi colori forzati il filo (un'ombra) sparisce: la carta ferma o persa ha un contorno tratteggiato, un outline che non sposta niente, e il bordo trasparente, che lì diventa una linea piena, prende il colore del fondo e non si vede fra i tratti; la carta col fuoco tiene il suo anello (richiesta 517) */
 .zr-board-cmdbar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-6) 0; }
 .zr-board-cmds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
 .zr-board-actions { flex-wrap: wrap; }
