@@ -78,7 +78,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             MentionField: expect.arrayContaining(['zr-mention', 'zr-mention-x', 'zr-mention-list', 'zr-mention-opt']),
             AddressField: expect.arrayContaining(['zr-address-box', 'zr-address-list', 'zr-address-ok']),
             AssistantAvatar: expect.arrayContaining(['zr-bot']),
-            AssistantNav: expect.arrayContaining(['zr-asst', 'zr-asst-dot', 'zr-asst-bubble']),
+            // Dalla voce #5203 (lotto 0629) `zr-asst` non è più sua: la barra a icone la nomina in zeiras.css.
+            AssistantNav: expect.arrayContaining(['zr-asst-open', 'zr-asst-dot', 'zr-asst-bubble']),
             AssistantPanel: expect.arrayContaining(['zr-amsg', 'zr-typing']),
             AssistantSession: expect.arrayContaining(['zr-ases']),
             // Dalla `v5.34.0` (voce #4562).
@@ -768,7 +769,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(regole).not.toMatch(/z-index: *\d/);
         // Anche lo spessore del testo viene da un token (revisione della v4.34.0, R4).
         expect(regole).not.toMatch(/font-weight: *\d/);
-        expect(regole.match(/\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg)\b/g)).toStrictEqual(['0px', '0px', '320px', '1023px', '720px', '0px']);
+        expect(regole.match(/\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg)\b/g)).toStrictEqual(['0px', '0px', '320px', '720px', '720px', '0px']);
     });
 
     it('il pannello di dettaglio e, sotto i 721 px, ricerca, notifiche e profilo cominciano sotto la barra in alto: contati dal corpo, con `100cqh`, senza spostare i `fixed` (voce 3723, UAT del 14/11)', () => {
@@ -797,13 +798,15 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(regole).not.toMatch(/@media[^{]*\{ *\.zr-assist \.zr-scrim/);
     });
 
-    it('sotto i 1024 px il cassetto e il suo velo si ancorano al corpo, sotto la barra: `absolute` solo in assistenza, allo stesso punto di rottura dell\'AppShell, senza `contain` che sposti menu e dialoghi (scostamento dal design di admin, decisione di zr-pm-97 del 13/11)', () => {
+    it('sotto i 721 px (fino al lotto 0628 sotto i 1024) il cassetto e il suo velo si ancorano al corpo, sotto la barra: `absolute` solo in assistenza, allo stesso punto di rottura dell\'AppShell, senza `contain` che sposti menu e dialoghi (scostamento dal design di admin, decisione di zr-pm-97 del 13/11)', () => {
         const delDesignSystem = bundleCss.replace(/\s+/g, ' ');
 
         // L'AppShell mette cassetto e velo in `fixed` da `top: 0` a questo punto di rottura: è ciò che la regola del pacchetto sposta.
-        expect(delDesignSystem).toContain('@media (max-width: 1023px) { .zr-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zr-side { position: fixed; top: 0;');
-        expect(delDesignSystem).toContain('.zr-side-scrim { position: fixed; inset: 0;');
-        expect(regole).toContain('@media (max-width: 1023px) { .zr-assist .zr-side, .zr-assist .zr-side-scrim { position: absolute; } }');
+        // Dal lotto 0629 (voce #5203, richiesta 545) il cassetto c'è fino a 720 px: fra 721 e 1279 la barra a icone sta nella griglia.
+        expect(delDesignSystem.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ')).toContain('@media (max-width: 720px) { .zr-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zr-side { position: fixed; top: 0;');
+        expect(delDesignSystem).toContain('.zr-side-scrim { display: block; position: fixed; inset: 0;');
+        expect(delDesignSystem).not.toMatch(/@media \(max-width: 1023px\) \{[^}]*\.zr-shell \{/);
+        expect(regole).toContain('@media (max-width: 720px) { .zr-assist .zr-side, .zr-assist .zr-side-scrim { position: absolute; } }');
         // Il corpo è il riferimento della posizione, e non crea un contesto che sposti i `fixed` di menu e dialoghi.
         expect(blocco('.zr-assist > :not(.zr-assist-bar)')).toContain('position: relative;');
         expect(regole).not.toMatch(/\bcontain\s*:|\btransform\s*:|\bfilter\s*:|will-change/);
