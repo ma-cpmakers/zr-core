@@ -888,7 +888,7 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
     const nomina = (selettore: string, nome: (typeof GRUPPI)[number]): boolean => delGruppo(fuori(selettore), nome)
         || [...selettore.matchAll(/:is\(((?:[^()]|\([^()]*\))*)\)/g)].some((scelta) => selettori(scelta[1]!).every((alternativa) => nomina(alternativa, nome)));
 
-    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.050 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
+    it('T1.1 zeiras.css pesa con gzip -9 almeno 2.017 byte meno della v5.91.0 (35.903), e ogni gruppo ha il suo CSS', () => {
         // 3.000 fino alla v5.95.0; il lotto 0592 (voce #5080) aggiunge 213 B (32.883 → 33.096): le regole nuove della lavagna che nel CSS a parte
         // vincerebbero su una regola che nel bundle le segue (lo stato della scadenza, il titolo, il contenuto del modulo nella
         // scheda), e il corpo della colonna, che zr-board scrive a mano. La misura + 20, entro i 300 B che un lotto porta senza
@@ -928,7 +928,9 @@ describe('gli stili di sette componenti escono da zeiras.css per le loro classi 
         // (richiesta 525) con le regole della KanbanCard, e quella del fantasma va in KanbanBoard.css, con `zr-card-ghost` fra le
         // classi della lavagna e la specificità delle altre sue regole (Decisione 42443 di zr-pm-ac, punto 2); con lei escono lo stato
         // d'errore del RadioGroup e la variante dei moduli della StepList, che non trattiene più. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_049);
+        // Il lotto 0624 (voce #5268) ne aggiunge 35 (33.831 → 33.866): «Ferma» della DealCard si vede, un'etichetta allineata in alto
+        // (.zr-deal-stale, richiesta 517), col suo commento. La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 2_017);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
