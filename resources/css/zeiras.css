@@ -1261,11 +1261,11 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 :root .zr-grid { stroke: var(--chart-grid); }
 
 /* Le carte con un colore scelto (DealCard e KanbanCard, richiesta 496): il fondo resta quello della carta, la tinta è una striscia a
-   sinistra larga una volta e mezzo il filo del tipo, al posto del bordo (trasparente, per i colori forzati); testo e rosso dell'errore
+   sinistra larga una volta e mezzo il filo neutro, al posto del bordo (trasparente, per i colori forzati); testo e rosso dell'errore
    restano quelli del tema, perché stanno sul fondo della carta (Decisione di zr-pm-ac 16/12). */
 :root .zr-card.has-color { border-color: transparent; box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint, var(--ink-muted)), var(--shadow-card-ring); }
-/* le carte della DealPipeline senza colore: il filo di 3 px del tipo «attività»; in una fase vinta --pine, in una persa e sulla trattativa ferma --coral; la tinta scelta vince sullo stato, lo stato sul neutro; sempre box-shadow inset (richiesta 511) */
-/* le carte senza colore della KanbanBoard e della DealPipeline: il filo di 3 px a sinistra (nella KanbanCard del tipo «attività», nella DealCard del colore dello stato, 511) in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco, appeso al body; sempre box-shadow inset, col bordo trasparente per i colori forzati (richieste 516 e 525) */
+/* le carte della DealPipeline senza colore: il filo di 3 px neutro, ink-muted (richiesta 531); in una fase vinta --pine, in una persa e sulla trattativa ferma --coral; la tinta scelta vince sullo stato, lo stato sul neutro; sempre box-shadow inset (richiesta 511) */
+/* le carte senza colore della KanbanBoard e della DealPipeline: il filo di 3 px a sinistra (neutro, ink-muted, richiesta 531; nella DealCard del colore dello stato, 511) in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco, appeso al body; sempre box-shadow inset, col bordo trasparente per i colori forzati (richieste 516 e 525) */
 
 
 /* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */

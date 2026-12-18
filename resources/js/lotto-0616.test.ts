@@ -15,7 +15,7 @@ describe('lotto 0616 del design system (richieste 510-515)', () => {
         expect(modulo).toContain("import '../../css/zeiras/SettingsLayout.css';");
         expect(leggi('js/zeiras/componenti.js')).toMatch(/\bSettingsLayout\b/);
         const css = leggi('css/zeiras/SettingsLayout.css');
-        expect(una(css, '.zr-settings-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr);')).toBe(1);
+        expect(una(css, '.zr-settings-grid { display: grid; grid-template-columns: 240px minmax(0, 720px);')).toBe(1); // dal lotto 0623 (richiesta 530) le sezioni al più 720 px
         expect(una(css, '@container (max-width: 899.98px)')).toBe(1);
         expect(leggi('css/zeiras.css')).not.toContain('.zr-settings-grid');
     });
@@ -25,16 +25,17 @@ describe('lotto 0616 del design system (richieste 510-515)', () => {
         expect(leggi('js/zeiras/DealPipeline.js')).toContain("'is-stage-' + k");
         const css = leggi('css/zeiras/KanbanBoard.css');
         // Dal lotto 0621 (richiesta 525) il colore dello stato sta sulla carta anche fuori dalla lavagna: il fantasma del tocco è nel body.
-        expect(una(css, '\n.zr-deal { --zr-deal-filo: var(--type-task); }')).toBe(1);
+        // Dal lotto 0623 (richiesta 531) il filo neutro è --ink-muted, non più il tipo «attività».
+        expect(una(css, '\n.zr-deal { --zr-deal-filo: var(--ink-muted); }')).toBe(1);
         expect(una(css, '} .zr-deal.is-stale, .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); }')).toBe(1);
         expect(una(css, '} .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }')).toBe(1);
         expect(css).not.toMatch(/\.zr-deal[^{]*\{[^}]*border-left/);
         // Il filo lo disegna questa regola, da 3 px (`--border-rule`, non i 4,5 px della carta colorata), e la tinta vince sullo
         // stato: la carta colorata non la prende. Sta nel CSS della DealPipeline, non nell'ingresso. Dal lotto 0621 (richiesta 525) è la
         // regola comune delle carte senza colore della lavagna, anche presa e trascinata (lotto-0621.test.ts).
-        const filo = ':root .zr-lanes .zr-card:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), var(--shadow-card-ring); }';
+        const filo = ':root .zr-lanes .zr-card:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), var(--shadow-card-ring); }';
         expect(una(css, filo)).toBe(1);
-        expect(una(css, ':root .zr-lanes .zr-card:not(.has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)),')).toBe(1);
+        expect(una(css, ':root .zr-lanes .zr-card:not(.has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)),')).toBe(1);
         expect(leggi('css/zeiras.css')).not.toContain('--zr-deal-filo');
     });
 
