@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { statGridContext } from './interni/statGridCtx';
+import '../../css/zeiras/StatCard.css';
 
   /* Fila di numeri (richiesta 534, GrigliaMetriche del mockup unico): un elenco di definizioni col nome `label`, colonne uguali che vanno a capo, tre dentro una SectionCard */
   function StatGrid(p) {

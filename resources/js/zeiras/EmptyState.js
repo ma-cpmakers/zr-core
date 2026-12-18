@@ -8,6 +8,7 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { useLabels } from './useLabels';
+import '../../css/zeiras/EmptyState.css';
 
   var emptyStepsUid = 0;
   function EmptyState(p) {

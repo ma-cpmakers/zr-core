@@ -8,6 +8,7 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { useLabels } from './useLabels';
+import '../../css/zeiras/SectionCard.css';
 
   /* Riquadro di sezione: titolo, azioni a destra, contenuto qualsiasi (dati di una scheda, un elenco, un modulo d'ingresso) */
   var sectionCardUid = 0;
