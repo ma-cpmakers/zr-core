@@ -466,9 +466,9 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
   .zr-secnav { width: 100%; }
   .zr-secnav-list { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); } /* 8 px: l'anello del fuoco (4 px) non tocca la voce accanto */
 }
-/* SettingsLayout (richiesta 510): l'indice in una colonna da 240 px e le sezioni accanto; sotto i 900 px della pagina (container: vale anche col pannello aperto) l'indice sta sopra e le voci vanno a capo */
+/* SettingsLayout (richiesta 510): l'indice in una colonna da 240 px e le sezioni accanto, larghe al più 720 px (richiesta 530, come nel mockup unico); sotto i 900 px della pagina (container: vale anche col pannello aperto) l'indice sta sopra e le voci vanno a capo */
 .zr-settings { container-type: inline-size; min-width: 0; }
-.zr-settings-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.zr-settings-grid { display: grid; grid-template-columns: 240px minmax(0, 720px); gap: var(--space-6); align-items: start; }
 .zr-settings-grid.is-solo { grid-template-columns: minmax(0, 1fr); }
 .zr-settings-index, .zr-settings-sections { min-width: 0; }
 .zr-settings-sections { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -1990,17 +1990,17 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 :root .zr-grid { stroke: var(--chart-grid); }
 
 /* Le carte con un colore scelto (DealCard e KanbanCard, richiesta 496): il fondo resta quello della carta, la tinta è una striscia a
-   sinistra larga una volta e mezzo il filo del tipo, al posto del bordo (trasparente, per i colori forzati); testo e rosso dell'errore
+   sinistra larga una volta e mezzo il filo neutro, al posto del bordo (trasparente, per i colori forzati); testo e rosso dell'errore
    restano quelli del tema, perché stanno sul fondo della carta (Decisione di zr-pm-ac 16/12). */
 :root .zr-card.has-color { border-color: transparent; box-shadow: inset calc(var(--border-rule) * 1.5) 0 0 var(--zr-card-tint, var(--ink-muted)), var(--shadow-card-ring); }
-/* le carte della DealPipeline senza colore: il filo di 3 px del tipo «attività»; in una fase vinta --pine, in una persa e sulla trattativa ferma --coral; la tinta scelta vince sullo stato, lo stato sul neutro; sempre box-shadow inset (richiesta 511) */
-.zr-deal { --zr-deal-filo: var(--type-task); } .zr-deal.is-stale, .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); } /* anche fuori dalla lavagna: il fantasma del tocco è appeso al body (richiesta 525) */
-/* le carte senza colore della KanbanBoard e della DealPipeline: il filo di 3 px a sinistra (nella KanbanCard del tipo «attività», nella DealCard del colore dello stato, 511) in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco, appeso al body; sempre box-shadow inset, col bordo trasparente per i colori forzati (richieste 516 e 525) */
-:root .zr-lanes .zr-card:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), var(--shadow-card-ring); }
-:root .zr-lanes .zr-card:not(.has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); }
-:root .zr-lanes .zr-card:not(.has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
-:root .zr-lanes .zr-card:not(.has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), var(--shadow-drag); }
-:root .zr-card.zr-card-ghost:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+/* le carte della DealPipeline senza colore: il filo di 3 px neutro, ink-muted (richiesta 531); in una fase vinta --pine, in una persa e sulla trattativa ferma --coral; la tinta scelta vince sullo stato, lo stato sul neutro; sempre box-shadow inset (richiesta 511) */
+.zr-deal { --zr-deal-filo: var(--ink-muted); } .zr-deal.is-stale, .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); } /* anche fuori dalla lavagna: il fantasma del tocco è appeso al body (richiesta 525) */
+/* le carte senza colore della KanbanBoard e della DealPipeline: il filo di 3 px a sinistra (neutro, ink-muted, richiesta 531; nella DealCard del colore dello stato, 511) in ogni stato: ferma, al passaggio, presa dalla tastiera, trascinata e nel fantasma del tocco, appeso al body; sempre box-shadow inset, col bordo trasparente per i colori forzati (richieste 516 e 525) */
+:root .zr-lanes .zr-card:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), var(--shadow-card-ring); }
+:root .zr-lanes .zr-card:not(.has-color):hover { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-card-ring); }
+:root .zr-lanes .zr-card:not(.has-color).is-lifted { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
+:root .zr-lanes .zr-card:not(.has-color).is-dragging { box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), var(--shadow-drag); }
+:root .zr-card.zr-card-ghost:not(.has-color) { border-color: transparent; box-shadow: inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted)), 0 0 0 1px var(--line-strong), var(--shadow-lift); }
 
 
 /* Il movimento: aperture sobrie, solo per chi non chiede meno movimento (movimento.css spegne il resto). */

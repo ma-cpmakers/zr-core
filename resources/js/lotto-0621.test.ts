@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 const leggi = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
 const una = (testo: string, regola: string) => testo.split(regola).length - 1;
-const filo = 'inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--type-task))';
+const filo = 'inset var(--border-rule) 0 0 var(--zr-deal-filo, var(--ink-muted))'; // dal lotto 0623 (richiesta 531) il filo neutro è ink-muted
 
 describe('lotti 0619 e 0621 del design system (richieste 516 e 525)', () => {
     it('516 e 525 le carte senza colore della lavagna: filo ferme, al passaggio, prese, trascinate e nel fantasma, nel CSS della lavagna', () => {
@@ -21,7 +21,7 @@ describe('lotti 0619 e 0621 del design system (richieste 516 e 525)', () => {
         const css = leggi('css/zeiras/KanbanBoard.css');
         const ingresso = leggi('css/zeiras.css');
         const regole = [
-            '.zr-deal { --zr-deal-filo: var(--type-task); } .zr-deal.is-stale, .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }',
+            '.zr-deal { --zr-deal-filo: var(--ink-muted); } .zr-deal.is-stale, .zr-deal.is-stage-lost { --zr-deal-filo: var(--coral); } .zr-deal.is-stage-won { --zr-deal-filo: var(--pine); }',
             `:root .zr-lanes .zr-card:not(.has-color) { border-color: transparent; box-shadow: ${filo}, var(--shadow-card-ring); }`,
             `:root .zr-lanes .zr-card:not(.has-color):hover { box-shadow: ${filo}, 0 0 0 1px var(--line-strong), var(--shadow-card-ring); }`,
             `:root .zr-lanes .zr-card:not(.has-color).is-lifted { box-shadow: ${filo}, 0 0 0 1px var(--line-strong), var(--shadow-lift); }`,
