@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
 import { fmtNum } from './interni/fmtNum';
+import '../../css/zeiras/LineChart.css';
 
   function DonutChart(p) {
     var data = p.data || [], fmt = p.format || fmtNum;

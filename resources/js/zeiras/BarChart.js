@@ -9,6 +9,7 @@ import { useId } from './AppShell';
 import { Axes, ChartTooltip, Legend, PAD, niceMax, useWidth } from './interni/niceMax';
 import { compact } from './interni/compact';
 import { barPath } from './interni/barPath';
+import '../../css/zeiras/LineChart.css';
 
   function BarChart(p) {
     var wr = useWidth(), ref = wr[0], W = wr[1], H = p.height || 240, gid = useId('zr-grad'); /* l'id della sfumatura delle barre, uno per grafico (richiesta 543) */

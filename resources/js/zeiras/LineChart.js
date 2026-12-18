@@ -12,6 +12,7 @@ import { useEffect } from './interni/useEffect';
 import { Axes, ChartTooltip, Legend, PAD, useWidth } from './interni/niceMax';
 import { PADM, yScale } from './interni/niceStep';
 import { compact } from './interni/compact';
+import '../../css/zeiras/LineChart.css';
 
   function LineChart(p) {
     var mini = !!p.mini, P = mini ? PADM : PAD;

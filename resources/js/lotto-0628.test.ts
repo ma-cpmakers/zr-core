@@ -40,12 +40,14 @@ describe('lotto 0628 del design system (richieste 540-543)', () => {
     });
 
     it('543 area e barre della serie 1 sfumate, con un id per grafico', () => {
-        for (const file of CSS) {
+        // In zeiras.css no: dalla stessa voce gli stili dei grafici stanno in css/zeiras/LineChart.css.
+        for (const file of ['zeiras/bundle.css', 'css/bundle.css', 'css/zeiras/LineChart.css']) {
             const css = leggi(file);
             expect(una(css, '.zr-area.is-grad { opacity: 1; }')).toBe(1);
             expect(una(css, '.zr-grad-area-top { stop-color: var(--chart-1); stop-opacity: .3; }')).toBe(1);
             expect(una(css, '.zr-grad-bar-bottom { stop-color: var(--chart-bar-bottom); }')).toBe(1);
         }
+        expect(leggi('css/zeiras.css')).not.toContain('.zr-grad-');
         expect(leggi('js/zeiras/LineChart.js')).toContain("gid = useId('zr-grad')");
         expect(leggi('js/zeiras/LineChart.js')).toContain("className: 'zr-grad-area-top'");
         expect(leggi('js/zeiras/BarChart.js')).toContain("gid = useId('zr-grad')");

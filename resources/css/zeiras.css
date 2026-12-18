@@ -1,5 +1,5 @@
 @layer theme, base, zeiras, components, utilities;
-/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder e di LineChart, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
 @import './font.css';
 @import './movimento.css';
 @import './avanzamento.css';
@@ -619,40 +619,19 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 
 /* Charts */
 .zr-chart { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.zr-chart-plot { position: relative; }
 .zr-chart svg { display: block; overflow: visible; }
-.zr-grid { stroke: var(--chart-grid); stroke-width: 1; }
-.zr-axis { fill: var(--ink-muted); font-size: 11px; font-family: var(--font-sans); }
-.zr-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.zr-line.is-dashed { stroke-dasharray: 4 4; }
-.zr-area { opacity: .12; }
-.zr-dot { stroke: var(--surface-raised); stroke-width: 2; }
-.zr-chart-mark-value { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: var(--font-sans); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; } /* il valore sopra il punto di oggi, leggibile anche sopra la linea (richiesta 457) */
-.zr-crosshair { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
-.zr-zero { stroke: var(--ink-muted); stroke-width: 1.5; } /* la linea dello zero quando l'asse scende sotto zero: più marcata della griglia (richiesta 335) */
-.zr-bar-group path { stroke: var(--surface-raised); stroke-width: 0; transition: opacity .15s; }
-.zr-bar-group.is-dim path, .zr-donut path.is-dim { opacity: .35; }
-.zr-donut { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
-.zr-donut path { stroke: var(--surface-raised); stroke-width: 2; transition: opacity .15s; cursor: default; }
-.zr-donut-value { fill: var(--ink); font-size: 22px; font-weight: 700; font-family: var(--font-display); }
-.zr-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-legend li { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .zr-legend strong { color: var(--ink); font-weight: 600; }
 .zr-legend.is-list { flex-direction: column; flex-wrap: nowrap; flex: 1; min-width: 160px; gap: var(--space-2); }
-.zr-legend.is-list li { font-size: 13px; }
 .zr-legend-name { flex: 1; color: var(--ink); }
-.zr-legend-pct { width: 36px; text-align: right; }
 .zr-swatch { width: 10px; height: 10px; border-radius: var(--radius-xs); flex: none; }
 .zr-tip { position: absolute; z-index: var(--z-dropdown); min-width: 150px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-raised); border: 1px solid var(--line); box-shadow: var(--shadow-lift); font-size: 12px; line-height: 18px; pointer-events: none; }
-.zr-tip-title { font-weight: 600; margin-bottom: 4px; color: var(--ink); }
-.zr-tip-row { display: flex; align-items: center; gap: var(--space-1-5); color: var(--ink-muted); }
 .zr-tip-row strong { margin-left: auto; padding-left: var(--space-3); color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
 .zr-stat-top { display: flex; align-items: center; justify-content: space-between; }
 .zr-stat-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
 .zr-stat-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
 .zr-spark { flex: none; }
-.zr-spark .zr-line { stroke-width: 1.75; }
 .zr-stat-foot { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 
 /* CRM */
@@ -1229,11 +1208,6 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 @media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
 
 /* Grafici: la linea più piena, la griglia leggera; l'area e le barre della serie 1 sfumate, coi gradienti che il grafico mette nel suo <defs> (richiesta 543). */
-.zr-area.is-grad { opacity: 1; }
-.zr-grad-area-top { stop-color: var(--chart-1); stop-opacity: .3; } .zr-grad-area-bottom { stop-color: var(--chart-1); stop-opacity: 0; }
-.zr-grad-bar-top { stop-color: var(--chart-1); } .zr-grad-bar-bottom { stop-color: var(--chart-bar-bottom); }
-:root .zr-line.zr-stroke-chart-1 { stroke-width: 2.5; }
-:root .zr-grid { stroke: var(--chart-grid); }
 
 /* Le carte con un colore scelto (DealCard e KanbanCard, richiesta 496): il fondo resta quello della carta, la tinta è una striscia a
    sinistra larga una volta e mezzo il filo neutro, al posto del bordo (trasparente, per i colori forzati); testo e rosso dell'errore
