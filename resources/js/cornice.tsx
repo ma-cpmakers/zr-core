@@ -5,7 +5,7 @@ import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeD
 import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, registro, type IdDiProdotto } from './registro';
 import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicerca, mostra, ricerca as laRicerca, segno, type NotificaDellaCornice, type RisultatoDellaRicerca } from './servizi';
 import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
-import type { CampoDellAssistente } from './assistenti';
+import type { CampoDellAssistente } from './chiedi';
 import { AppShell, Button, LabelsProvider } from './zeiras/componenti';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
@@ -625,10 +625,10 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // Dove la risposta di questa pagina non è ancora arrivata, l'ultima sezione per lo stesso assistente, workspace e lingua, o lo
     // scheletro dopo `assistentiCambiati()`; dove l'ultima risposta non aveva niente da mostrare, niente (R2 della revisione).
     const assistenti = !agente ? undefined : (sezione && sezione.di === diChi ? sezione.nodo : sezioni.get(diChi!)) || undefined;
-    // Il campo «Chiedi al <mestiere>» (voce #5205): il componente arriva col pezzo degli assistenti, e lo stato lo guarda lui.
+    // Il campo «Chiedi al <mestiere>» (voce #5205): il componente arriva col suo pezzo, e lo stato lo guarda lui.
     const [Campo, setCampo] = useState<typeof CampoDellAssistente>();
     const conCampo = alCampo && agente && !vetrina;
-    useLayoutEffect(() => void (conCampo && import('./assistenti').then((pezzo) => setCampo(() => pezzo.CampoDellAssistente), () => 0)), [!conCampo]);
+    useLayoutEffect(() => void (conCampo && import('./chiedi').then((pezzo) => setCampo(() => pezzo.CampoDellAssistente), () => 0)), [!conCampo]);
     const prodotti = {
         group: t.products,
         products: true,
