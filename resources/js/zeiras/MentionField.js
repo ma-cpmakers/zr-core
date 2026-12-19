@@ -24,17 +24,19 @@ import '../../css/zeiras/MentionField.css';
     React.useLayoutEffect(function () {
       var pop = open && ref.current, anchor = pop && pop.parentElement; if (!pop) return;
       if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
-      var root = document.documentElement, raf, was;
+      var root = document.documentElement, raf, was, areas = [];
+      for (var e = anchor.parentElement; e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') areas.push(e); if (cs.position === 'fixed') break; } /* le aree che tagliano il campo: oltre un elemento fisso (il Dialog) non contano */
       function look() { /* a ogni fotogramma, ma si riscrive solo se il campo o la finestra si sono mossi: il campo si sposta anche senza uno scorrimento (il percorso dell'AppShell che esce, un avviso che arriva sopra) */
-        var v = window.visualViewport, y = v ? v.offsetTop : 0, end = y + (v ? v.height : root.clientHeight), b = anchor.getBoundingClientRect(), now = [b.left, b.top, b.width, b.height, y, end, root.clientWidth].join();
+        var v = window.visualViewport, y = v ? v.offsetTop : 0, end = y + (v ? v.height : root.clientHeight), b = anchor.getBoundingClientRect();
+        var out = [{ top: y, bottom: end, left: 0, right: root.clientWidth }].concat(areas.map(function (a) { return a.getBoundingClientRect(); })).some(function (a) { return b.bottom <= a.top || b.top >= a.bottom || b.right <= a.left || b.left >= a.right; });
+        var now = [b.left, b.top, b.width, b.height, y, end, root.clientWidth, pop.scrollHeight, out].join();
         raf = requestAnimationFrame(look); if (now === was) return; was = now;
         var st = pop.scrollTop; pop.style.minWidth = Math.round(b.width) + 'px'; pop.style.maxHeight = '';
         var under = end - b.bottom - 12, over = b.top - y - 12, up = pop.offsetHeight > under && over > under;
         pop.style.maxHeight = Math.max(72, Math.min(360, up ? over : under)) + 'px';
         pop.style.left = Math.max(8, Math.min(b.left, root.clientWidth - pop.offsetWidth - 8)) + 'px';
         pop.style.top = (up ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + 'px'; pop.scrollTop = st;
-        var hit = document.elementFromPoint && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-        pop.style.visibility = document.elementFromPoint && !anchor.contains(hit) ? 'hidden' : ''; /* il campo è scorso sotto la barra in alto, o fuori dalla vista: l'elenco non resta sopra le altre cose, e torna con lui */
+        pop.style.visibility = out ? 'hidden' : ''; /* il campo è uscito dall'area che scorre o dalla finestra: l'elenco non resta sopra le altre cose, e torna con lui */
       }
       look();
       return function () { cancelAnimationFrame(raf); };

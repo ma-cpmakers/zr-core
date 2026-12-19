@@ -73,7 +73,37 @@ describe('lotto 0635: MentionField in riga, per la cella di una tabella (richies
         expect(contenitore.querySelector('label:not(.zr-visually-hidden)')).toBeNull();
         expect(campo().getAttribute('aria-required')).toBe('true');
         expect(contenitore.querySelector('.zr-mention-chip [title="Ada Conti"], .zr-mention-chip[title="Ada Conti"]')).not.toBeNull();
-        expect(contenitore.querySelector('.zr-help, .zr-hint, .zr-field-hint')).toBeNull();
+        expect(contenitore.querySelector('.zr-field-msg')).toBeNull();
+        expect(campo().hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('l\'elenco in riga sta sopra la pagina, non è una fermata del Tab, e con le frecce la persona attiva si porta in vista', () => {
+        const bea = { id: 'p2', name: 'Bea Riva' };
+        const inVista: string[] = [];
+        const diPrima = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (this: Element) { inVista.push(this.textContent ?? ''); };
+        const apri = (inline: boolean) => {
+            monta(<MentionField key={String(inline)} label="Responsabile" multiple={false} inline={inline} suggestions={[ada, bea]} />);
+            act(() => campo().focus());
+            act(() => {
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(campo(), '@');
+                campo().dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            act(() => void campo().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })));
+            return contenitore.querySelector('[role="listbox"]');
+        };
+        try {
+            const elenco = apri(true);
+            // deve fallire se: la tabella taglia l'elenco, Tab ci entra, o Invio sceglie una persona che non si vede
+            expect([elenco?.getAttribute('popover'), elenco?.getAttribute('tabindex')]).toEqual(['manual', '-1']);
+            expect(inVista.at(-1)).toContain('Bea Riva');
+            inVista.length = 0;
+            const diSempre = apri(false);
+            // deve fallire se: il campo di sempre cambia con la variante
+            expect([diSempre?.hasAttribute('popover'), diSempre?.hasAttribute('tabindex'), inVista]).toEqual([false, false, []]);
+        } finally {
+            Element.prototype.scrollIntoView = diPrima;
+        }
     });
 
     it('senza inline, o con più persone, è quello di sempre', () => {

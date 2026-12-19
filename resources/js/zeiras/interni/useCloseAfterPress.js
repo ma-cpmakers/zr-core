@@ -39,7 +39,7 @@ import '../../../css/zeiras/Combobox.css';
         if (!left || pop.offsetWidth > back) pop.style.minWidth = Math.max(0, left ? back : room) + 'px';
       }
       function fit() { return Math.floor(sc.clientHeight - (pop.getBoundingClientRect().top - pop.parentElement.getBoundingClientRect().top) - (pop.offsetHeight - list.offsetHeight)) - 8; }
-      if (!flow && list.offsetHeight > fit()) pop.classList.add('is-in-flow');
+      if (!flow && list.offsetHeight > fit()) { pop.classList.add('is-in-flow'); pop.style.minWidth = pop.style.left = pop.style.right = ''; } /* nel flusso è largo come il campo */
       if (list.offsetHeight > fit()) list.style.maxHeight = Math.max(72, fit()) + 'px'; /* almeno due voci */
       box = pop.parentElement.getBoundingClientRect(); top = sc.getBoundingClientRect().top + sc.clientTop;
       var over = pop.getBoundingClientRect().bottom + 4 - (top + sc.clientHeight);
