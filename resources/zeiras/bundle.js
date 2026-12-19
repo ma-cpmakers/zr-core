@@ -2199,12 +2199,15 @@
       if (p.place === undefined) ps[1](pl); if (p.onSelect) p.onSelect(pl);
       if (p.open === undefined) os[1](false);
     }
+    function close() { if (p.open === undefined) os[1](false); }
+    var leave = useCloseAfterPress(showList, close, function () { var a = document.activeElement; return !!a && a.id === id; });
+    useEffect(function () { var el = showList && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce il suggerimento attivo resta in vista (richiesta 560) */
     function onKey(e) {
+      if (e.key === 'Escape' && showList && p.open === undefined) { e.preventDefault(); e.stopPropagation(); close(); return; } /* Esc chiude l'elenco, anche vuoto, non il dialogo intorno (richiesta 560) */
       if (!showList || !list.length) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); as[1]((active + 1) % list.length); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); as[1]((active - 1 + list.length) % list.length); }
       else if (e.key === 'Enter') { e.preventDefault(); pick(list[active]); }
-      else if (e.key === 'Escape') { e.preventDefault(); if (p.open === undefined) os[1](false); }
     }
     var desc = id + '-d';
     var status = place ? (place.kind === 'citta' ? L.city : L.address) + ' · ' + place.label : (text.trim() && !showList ? L.freeText : '');
@@ -2216,12 +2219,12 @@
             'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
             'aria-activedescendant': showList && list.length ? id + '-o' + active : undefined,
             onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey, onFocus: function () { if (p.open === undefined) os[1](true); },
-            onBlur: function () { if (p.open === undefined) setTimeout(function () { os[1](false); }, 120); } }),
+            onBlur: leave }),
           text ? h('button', { type: 'button', className: 'zr-mention-x', 'aria-label': L.clear, onClick: function () { setText(''); } }, h(Icon, { name: 'close', size: 14 })) : null),
-        showList ? h('ul', { id: id + '-l', role: 'listbox', className: 'zr-mention-list zr-address-list', 'aria-label': L.results },
+        showList ? h('ul', { id: id + '-l', role: 'listbox', className: 'zr-mention-list zr-address-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
           list.map(function (s, i) {
             return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
-              onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseEnter: function () { as[1](i); } },
+              onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
               h('span', { className: 'zr-address-ico', 'aria-hidden': true }, h(Icon, { name: s.kind === 'citta' ? 'globe' : 'home', size: 16 })),
               h('span', { className: 'zr-mention-opt-text' }, h('strong', null, s.main), s.secondary ? h('span', null, s.secondary) : null),
               h(Label, { tone: s.kind === 'citta' ? 'sky' : 'neutral' }, s.kind === 'citta' ? L.city : L.address));
@@ -2261,11 +2264,10 @@
       while (sc && sc !== root && sc !== document.body && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
       if (!sc || sc === root || sc === document.body) return;
       var box = pop.parentElement.getBoundingClientRect(), s = sc.getBoundingClientRect(), top = s.top + sc.clientTop;
-      var room = Math.floor(s.left + sc.clientLeft + sc.clientWidth - box.left) - 4;
-      if (pop.offsetWidth > room) { /* al bordo destro si apre verso sinistra, se lì c'è più posto; dove non ci sta si stringe al posto che c'è */
-        var back = Math.floor(box.right - s.left - sc.clientLeft) - 4, left = !flow && back > room;
-        if (left) { pop.style.left = 'auto'; pop.style.right = '0'; }
-        if (!left || pop.offsetWidth > back) pop.style.minWidth = Math.max(0, left ? back : room) + 'px';
+      var gl = box.left - s.left - sc.clientLeft, gr = sc.clientWidth - gl - box.width, edge = Math.max(4, Math.min(gl, gr, 24)); /* ai bordi dell'area resta il margine che ha il campo */
+      if (!flow && pop.offsetWidth > box.width + gr - edge) { /* al bordo destro si apre verso sinistra, se lì ci sta; dove non ci sta da nessuna parte è largo come il campo, con gli stessi bordi (richiesta 560) */
+        if (pop.offsetWidth <= box.width + gl - edge) { pop.style.left = 'auto'; pop.style.right = '0'; }
+        else pop.style.minWidth = '0';
       }
       function fit() { return Math.floor(sc.clientHeight - (pop.getBoundingClientRect().top - pop.parentElement.getBoundingClientRect().top) - (pop.offsetHeight - list.offsetHeight)) - 8; }
       if (!flow && list.offsetHeight > fit()) { pop.classList.add('is-in-flow'); pop.style.minWidth = pop.style.left = pop.style.right = ''; } /* nel flusso è largo come il campo */
@@ -2326,19 +2328,21 @@
     function setValues(v) { if (!ctrlVal) vs[1](v); if (p.onChange) p.onChange(v); }
     function pick(s) { setValues(multiple ? values.concat([s]) : [s]); setText(at >= 0 ? text.slice(0, at) : ''); if (p.open === undefined) os[1](false); }
     function create() { var name = text.slice(at + 1).trim(); if (p.onCreate) p.onCreate(name); setText(text.slice(0, at)); }
+    function close() { if (p.open === undefined) os[1](false); }
+    var leave = useCloseAfterPress(showList, close, function () { var a = document.activeElement; return !!a && a.id === id; }); /* a 390 px l'elenco sta nel flusso: si chiude dopo il clic, se no il pulsante premuto sotto si sposta (richiesta 560) */
     function remove(v) { setValues(values.filter(function (x) { return x.id !== v.id; })); }
     function onKey(e) {
       if (e.key === 'Backspace' && !text && values.length) { remove(values[values.length - 1]); return; }
+      if (e.key === 'Escape' && showList && p.open === undefined) { e.preventDefault(); e.stopPropagation(); close(); return; } /* Esc chiude l'elenco, anche vuoto, non il dialogo intorno (richiesta 560) */
       if (!showList || !count) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); as[1]((active + 1) % count); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); as[1]((active - 1 + count) % count); }
       else if (e.key === 'Enter') { e.preventDefault(); if (active < list.length) pick(list[active]); else create(); }
-      else if (e.key === 'Escape') { e.preventDefault(); if (p.open === undefined) os[1](false); }
     }
     /* in riga, per modificare la cella di una tabella (richiesta 558): una persona sola, senza etichetta visibile né suggerimento se il modulo non lo chiede */
     var inline = !!p.inline && !multiple, hint = p.hint === false || (inline && !p.hint) ? null : p.hint || L.hint;
     var popRef = useRef(null); usePopOver(showList && inline, count, popRef);
-    useEffect(function () { var el = showList && inline && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista */
+    useEffect(function () { var el = showList && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista: Invio non sceglie chi non si vede (richiesta 560) */
     var desc = p.error || hint ? id + '-d' : undefined;
     return h('div', { className: cx('zr-field', 'zr-mention', inline && 'is-inline', p.error && 'is-error', p.className) },
       p.label && !inline ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
@@ -2353,11 +2357,11 @@
           'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
           'aria-activedescendant': showList && count ? id + '-o' + active : undefined,
           onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey,
-          onBlur: function () { if (p.open === undefined) setTimeout(function () { os[1](false); }, 120); } })),
-      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results },
+          onBlur: leave })),
+      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
         list.map(function (s, i) {
           return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
-            onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseEnter: function () { as[1](i); } },
+            onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
             h(Avatar, { name: s.name, size: 'md' }),
             h('span', { className: 'zr-mention-opt-text' }, h('strong', null, s.name), h('span', null, [s.email, s.sub].filter(Boolean).join(' · '))),
             s.tag ? h(Label, { tone: s.tagTone || 'neutral' }, s.tag) : null);
@@ -3865,7 +3869,12 @@
       if (!p.open) return;
       /* un dialogo distruttivo senza description non ha descrizione: in sviluppo lo si dice in console (richiesta 409); process manca fuori da una build */
       if (p.destructive && !p.description) try { if (process.env.NODE_ENV !== 'production') console.warn('Dialog destructive senza description: dai sempre la domanda come description'); } catch (e) {}
-      function k(e) { if (e.key === 'Escape' && p.onClose) p.onClose(); }
+      /* un Esc già usato da un elenco, un menu o un calendario dentro il dialogo non lo chiude, come nel DetailPanel; di due dialoghi uno dentro l'altro si chiude solo quello sopra (richiesta 560) */
+      function k(e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return;
+        if (!last.current.inline && ref.current && Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop() !== ref.current.parentNode) return;
+        e.preventDefault(); last.current.onClose();
+      }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
     }, [p.open]);
     /* il fuoco entra all'apertura e torna a chi lo aveva alla chiusura (richiesta 4): a [data-autofocus], o al primo elemento che lo prende
@@ -4353,7 +4362,7 @@
     }, [open]);
     function fbtn() { return document.getElementById(id + '-b'); } /* per id: Button non passa ref con React 18 */
     function close() { setOpen(false); var b = fbtn(); if (b) b.focus(); }
-    function shut(e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); close(); } }
+    function shut(e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); close(); } } /* Esc chiude il pannello, non il Dialog intorno (richiesta 560) */
     /* il pannello (richiesta 453) sta sotto «Filtra», non modale: un clic fuori lo chiude, e il fuoco che resterebbe a nessuno (o nel pannello chiuso) torna a «Filtra»;
        un clic su un comando fuori lascia il fuoco a quel comando. Si ascolta il clic, non il pointerdown: al tocco il fuoco si sposta dopo */
     React.useEffect(function () {
@@ -4781,6 +4790,7 @@
       var id = tr.getAttribute('data-tt'), i = pos[id], v = vis[i], k = e.key, own = t === tr || (t.tagName === 'TD' && t.parentNode === tr), ci = t === tr ? null : t.closest('td') ? t.closest('td').cellIndex : null;
       want.current = null;
       if (i == null || t.closest('input, select, textarea, [contenteditable="true"]')) return;
+      if (k === 'Escape' && t.closest('.zr-dialog')) return; /* in un Dialog Esc, a menu chiuso, chiude il dialogo e non torna prima alla riga (richiesta 560) */
       if (canMv && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key(k)) { e.preventDefault(); stepBy(id, key(k), ci); return; } /* la tastiera dello spostamento, anche dal pulsante «Sposta» */
       if (!own) { if (k === 'Escape' && ci != null) { e.preventDefault(); focusAt(id, ci); } return; } /* Esc da un comando dentro la cella: torna alla cella */
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

@@ -20,7 +20,12 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       if (!p.open) return;
       /* un dialogo distruttivo senza description non ha descrizione: in sviluppo lo si dice in console (richiesta 409); process manca fuori da una build */
       if (p.destructive && !p.description) try { if (process.env.NODE_ENV !== 'production') console.warn('Dialog destructive senza description: dai sempre la domanda come description'); } catch (e) {}
-      function k(e) { if (e.key === 'Escape' && p.onClose) p.onClose(); }
+      /* un Esc già usato da un elenco, un menu o un calendario dentro il dialogo non lo chiude, come nel DetailPanel; di due dialoghi uno dentro l'altro si chiude solo quello sopra (richiesta 560) */
+      function k(e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return;
+        if (!last.current.inline && ref.current && Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop() !== ref.current.parentNode) return;
+        e.preventDefault(); last.current.onClose();
+      }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
     }, [p.open]);
     /* il fuoco entra all'apertura e torna a chi lo aveva alla chiusura (richiesta 4): a [data-autofocus], o al primo elemento che lo prende

@@ -13,6 +13,7 @@ import { Avatar } from './interni/Avatar';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { MENTION_LABELS } from './MENTION_LABELS';
+import { useCloseAfterPress } from './interni/useCloseAfterPress';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/MentionField.css';
 
@@ -70,19 +71,21 @@ import '../../css/zeiras/MentionField.css';
     function setValues(v) { if (!ctrlVal) vs[1](v); if (p.onChange) p.onChange(v); }
     function pick(s) { setValues(multiple ? values.concat([s]) : [s]); setText(at >= 0 ? text.slice(0, at) : ''); if (p.open === undefined) os[1](false); }
     function create() { var name = text.slice(at + 1).trim(); if (p.onCreate) p.onCreate(name); setText(text.slice(0, at)); }
+    function close() { if (p.open === undefined) os[1](false); }
+    var leave = useCloseAfterPress(showList, close, function () { var a = document.activeElement; return !!a && a.id === id; }); /* a 390 px l'elenco sta nel flusso: si chiude dopo il clic, se no il pulsante premuto sotto si sposta (richiesta 560) */
     function remove(v) { setValues(values.filter(function (x) { return x.id !== v.id; })); }
     function onKey(e) {
       if (e.key === 'Backspace' && !text && values.length) { remove(values[values.length - 1]); return; }
+      if (e.key === 'Escape' && showList && p.open === undefined) { e.preventDefault(); e.stopPropagation(); close(); return; } /* Esc chiude l'elenco, anche vuoto, non il dialogo intorno (richiesta 560) */
       if (!showList || !count) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); as[1]((active + 1) % count); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); as[1]((active - 1 + count) % count); }
       else if (e.key === 'Enter') { e.preventDefault(); if (active < list.length) pick(list[active]); else create(); }
-      else if (e.key === 'Escape') { e.preventDefault(); if (p.open === undefined) os[1](false); }
     }
     /* in riga, per modificare la cella di una tabella (richiesta 558): una persona sola, senza etichetta visibile né suggerimento se il modulo non lo chiede */
     var inline = !!p.inline && !multiple, hint = p.hint === false || (inline && !p.hint) ? null : p.hint || L.hint;
     var popRef = useRef(null); usePopOver(showList && inline, count, popRef);
-    useEffect(function () { var el = showList && inline && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista */
+    useEffect(function () { var el = showList && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista: Invio non sceglie chi non si vede (richiesta 560) */
     var desc = p.error || hint ? id + '-d' : undefined;
     return h('div', { className: cx('zr-field', 'zr-mention', inline && 'is-inline', p.error && 'is-error', p.className) },
       p.label && !inline ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
@@ -97,11 +100,11 @@ import '../../css/zeiras/MentionField.css';
           'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
           'aria-activedescendant': showList && count ? id + '-o' + active : undefined,
           onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey,
-          onBlur: function () { if (p.open === undefined) setTimeout(function () { os[1](false); }, 120); } })),
-      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results },
+          onBlur: leave })),
+      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
         list.map(function (s, i) {
           return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
-            onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseEnter: function () { as[1](i); } },
+            onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
             h(Avatar, { name: s.name, size: 'md' }),
             h('span', { className: 'zr-mention-opt-text' }, h('strong', null, s.name), h('span', null, [s.email, s.sub].filter(Boolean).join(' · '))),
             s.tag ? h(Label, { tone: s.tagTone || 'neutral' }, s.tag) : null);
