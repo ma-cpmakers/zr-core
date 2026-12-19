@@ -5,7 +5,8 @@
 import * as React from 'react';
 import { h } from './interni/h';
 import { COMMON_LABELS } from './COMMON_LABELS';
-import { labelsContext, labelsLang, pageLabels } from './interni/labelsCtx';
+import { labelsContext } from './interni/labelsCtx';
+import { labelsLang, pageLabels } from './interni/labelsLang';
 
   function senzaVuoti(o, da) { if (da) Object.keys(da).forEach(function (k) { if (da[k] != null) o[k] = da[k]; }); return o; } /* un testo null o undefined manca: resta quello di sotto (revisione del lotto 0552, R1) */
   function LabelsProvider(p) {

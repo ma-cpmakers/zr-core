@@ -1894,6 +1894,22 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-timefield-pair { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .zr-timefield-pair > .zr-timefield { flex: 0 1 160px; }
 .zr-timefield-range > .zr-field-msg { margin-top: var(--space-1-5); }
+/* RecurrenceField: la ripetizione di una data (richiesta 548, mockup unico SerieDate). I due campi su una riga da 480 px di larghezza in su, uno sotto l'altro sotto */
+.zr-recurrence { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.zr-recurrence-legend { padding: 0 0 var(--space-2); font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: var(--text-label--font-weight); color: var(--ink); }
+.zr-recurrence-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 234px), 1fr)); gap: var(--space-3); }
+.zr-recurrence-days-label { display: block; margin-bottom: var(--space-1-5); }
+.zr-recurrence-days-row { display: flex; flex-wrap: wrap; gap: var(--space-1-5); }
+.zr-recurrence-day { box-sizing: border-box; min-width: 36px; min-height: 36px; padding: 0 var(--space-1); border-radius: var(--radius-pill); border: var(--border-strong) solid var(--line-strong); background: var(--surface-raised); font: inherit; font-weight: var(--text-label--font-weight); color: var(--ink-muted); cursor: pointer; }
+.zr-recurrence-day:hover { border-color: var(--pine); }
+.zr-recurrence-day.is-on { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.zr-recurrence-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .zr-recurrence-day { min-width: 44px; min-height: 44px; } }
+@media (forced-colors: active) { .zr-recurrence-day.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } } /* come .zr-toggle.is-on */
+.zr-recurrence-skip { display: flex; flex-direction: column; gap: var(--space-2); }
+.zr-recurrence-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.zr-recurrence-summary { margin: 0; overflow-wrap: anywhere; }
+.zr-recurrence-out { list-style: none; margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--coral-soft); color: var(--ink); font-size: var(--text-caption); line-height: var(--text-caption--line-height); display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: anywhere; }
 .zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }
 /* il segno e lo stato «Plus» (lotto 0546, richiesta 374) */
 .zr-plus { display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle; color: var(--plus); line-height: 0; }

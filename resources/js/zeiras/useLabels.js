@@ -3,7 +3,8 @@
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
-import { labelsContext, pageLabels } from './interni/labelsCtx';
+import { labelsContext } from './interni/labelsCtx';
+import { pageLabels } from './interni/labelsLang';
 
   function useLabels() { return React.useContext(labelsContext()) || pageLabels(); }
 

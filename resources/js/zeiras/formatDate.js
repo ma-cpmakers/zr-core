@@ -2,7 +2,8 @@
 // È formatDate di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
-import { dfNorm, dfShow } from './interni/DF_DMY';
+import { dfNorm } from './interni/DF_DMY';
+import { dfShow } from './interni/dfShow';
 
   /* la data come la scrive il DateField: la stessa dfNorm che legge i dati e la stessa dfShow che li mostra nel campo, gg/mm/aaaa in ogni lingua (e con mode 'datetime' l'ora dopo); '' se non è una data (richiesta 478).
      Con mode 'short' la forma corta dei registri, giorno e mese abbreviato nella lingua dell'app (options.locale, altrimenti <html lang>, mai quella del browser), l'anno solo se non è quello di oggi: «7 dic», «Dec 7, 2025» (richiesta 484) */

@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 3 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 4 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
@@ -15,7 +15,8 @@ import { Field } from '../Field';
 import { localTodayIso } from './tOfIso';
 import { Calendar } from '../Calendar';
 import { DATE_FIELD_LABELS } from '../DATE_FIELD_LABELS';
-import { dfDay, dfNorm, dfShow, dfTime } from './DF_DMY';
+import { dfDay, dfNorm, dfTime } from './DF_DMY';
+import { dfShow } from './dfShow';
 import '../../../css/zeiras/DateField.css';
 import '../../../css/zeiras/Calendar.css';
 

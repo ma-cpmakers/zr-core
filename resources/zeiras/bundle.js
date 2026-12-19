@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"BotCheck"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"StatGrid"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantAsk"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"SettingsLayout"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"BotCheck"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RecurrenceField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"StatGrid"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantAsk"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"SettingsLayout"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -6182,6 +6182,133 @@
     return p.mode === 'range' ? h(TimeFieldRange, Object.assign({}, p, { L: L })) : h(TimeFieldOne, Object.assign({}, p, { L: L }));
   }
 
+  /* ---- la ripetizione di una data (lotto 0631, richiesta 548; mockup unico, SerieDate) ----
+     Il valore: { repeat: 'none' | 'day' | 'week' | 'month', every: 1-52, days: [0..6] (0 = lunedì; solo 'week'), end: 'never' | 'date' | 'count', until: 'AAAA-MM-GG', count, except: ['AAAA-MM-GG'], time: 'hh:mm' }.
+     expandRecurrence dà le date, describeRecurrence la frase, checkRecurrence quali date entrano e il motivo di quelle che non entrano: funzioni pure, per chi usa le date
+     fuori dal campo (Bookings, le landing del Web, le scadenze, le spese ricorrenti). I testi nella lingua dell'app (LabelsProvider o <html lang>); labels vince */
+  var RECURRENCE_LABELS = { legend: 'Ripetizione', repeat: 'Si ripete', none: 'Non si ripete', day: 'Ogni giorno', week: 'Ogni settimana', month: 'Ogni mese',
+    everyDays: 'Ogni {n} giorni', everyWeeks: 'Ogni {n} settimane', everyMonths: 'Ogni {n} mesi', howManyDays: 'Ogni quanti giorni', howManyWeeks: 'Ogni quante settimane', howManyMonths: 'Ogni quanti mesi',
+    whichDays: 'Quali giorni', dayShort: ['L', 'M', 'M', 'G', 'V', 'S', 'D'], dayNames: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+    daysOn: ['il lunedì', 'il martedì', 'il mercoledì', 'il giovedì', 'il venerdì', 'il sabato', 'la domenica'], onDays: ', {list}', and: ' e ', onMonthDay: ', il giorno {d}',
+    untilDate: ', fino al {date}', times: ', per {n} volte', once: ', per 1 volta', exceptMany: ', tranne {n} date', exceptOne: ', tranne 1 data',
+    ends: 'Finisce', never: 'Mai (le prime {max} date)', onDate: 'Il giorno', after: 'Dopo un numero di volte', until: 'Fino al', count: 'Quante volte',
+    skip: 'Salta una data', skipHint: 'Una data in cui non si ripete.', skipped: 'Date saltate', remove: 'Togli', time: 'Ora d’inizio', at: ' alle {time}',
+    datesMany: ' · {n} date: ', datesOne: ' · 1 data: ', outMany: ' · {n} non entrano', outOne: ' · 1 non entra', excluded: 'Date che non entrano', unavailable: 'Non è disponibile' };
+  var RECURRENCE_TEXTS = { it: RECURRENCE_LABELS,
+    en: { legend: 'Repeat', repeat: 'Repeats', none: 'Doesn’t repeat', day: 'Every day', week: 'Every week', month: 'Every month',
+      everyDays: 'Every {n} days', everyWeeks: 'Every {n} weeks', everyMonths: 'Every {n} months', howManyDays: 'Repeat every (days)', howManyWeeks: 'Repeat every (weeks)', howManyMonths: 'Repeat every (months)',
+      whichDays: 'Which days', dayShort: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      daysOn: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], onDays: ', on {list}', and: ' and ', onMonthDay: ', on day {d}',
+      untilDate: ', until {date}', times: ', {n} times', once: ', once', exceptMany: ', except {n} dates', exceptOne: ', except 1 date',
+      ends: 'Ends', never: 'Never (the first {max} dates)', onDate: 'On a date', after: 'After a number of times', until: 'Until', count: 'How many times',
+      skip: 'Skip a date', skipHint: 'A date when it doesn’t repeat.', skipped: 'Skipped dates', remove: 'Remove', time: 'Start time', at: ' at {time}',
+      datesMany: ' · {n} dates: ', datesOne: ' · 1 date: ', outMany: ' · {n} don’t fit', outOne: ' · 1 doesn’t fit', excluded: 'Dates that don’t fit', unavailable: 'Not available' },
+    es: { legend: 'Repetición', repeat: 'Se repite', none: 'No se repite', day: 'Cada día', week: 'Cada semana', month: 'Cada mes',
+      everyDays: 'Cada {n} días', everyWeeks: 'Cada {n} semanas', everyMonths: 'Cada {n} meses', howManyDays: 'Cada cuántos días', howManyWeeks: 'Cada cuántas semanas', howManyMonths: 'Cada cuántos meses',
+      whichDays: 'Qué días', dayShort: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], dayNames: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
+      daysOn: ['el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado', 'el domingo'], onDays: ', {list}', and: ' y ', onMonthDay: ', el día {d}',
+      untilDate: ', hasta el {date}', times: ', {n} veces', once: ', 1 vez', exceptMany: ', excepto {n} fechas', exceptOne: ', excepto 1 fecha',
+      ends: 'Termina', never: 'Nunca (las primeras {max} fechas)', onDate: 'El día', after: 'Tras un número de veces', until: 'Hasta el', count: 'Cuántas veces',
+      skip: 'Omitir una fecha', skipHint: 'Una fecha en la que no se repite.', skipped: 'Fechas omitidas', remove: 'Quitar', time: 'Hora de inicio', at: ' a las {time}',
+      datesMany: ' · {n} fechas: ', datesOne: ' · 1 fecha: ', outMany: ' · {n} no entran', outOne: ' · 1 no entra', excluded: 'Fechas que no entran', unavailable: 'No está disponible' } };
+  var REC0 = { repeat: 'none', every: 1, days: [], end: 'never', until: '', count: 10, except: [] };
+  function recLabels(o) { var C = pageLabels(); return Object.assign({}, RECURRENCE_TEXTS[o && o.lang] || RECURRENCE_TEXTS[C.lang] || RECURRENCE_LABELS, (o && o.labels) || {}); } /* fuori da React: la lingua di <html lang> */
+  function recOf(v) { return Object.assign({}, REC0, v || {}); }
+  function recT(iso) { return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }
+  function recIso(t) { return new Date(t).toISOString().slice(0, 10); }
+  function recOk(iso) { return typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso) && recIso(recT(iso)) === iso; }
+  function recPlus(iso, n) { return recIso(recT(iso) + n * 86400000); }
+  function recWeekday(iso) { return (new Date(recT(iso)).getUTCDay() + 6) % 7; } /* 0 = lunedì */
+  function recMonths(iso, n) { var y = +iso.slice(0, 4), m = +iso.slice(5, 7) - 1, d = +iso.slice(8, 10), last = new Date(Date.UTC(y, m + n + 1, 0)).getUTCDate(); return recIso(Date.UTC(y, m + n, Math.min(d, last))); } /* il 31 di un mese corto cade sull'ultimo giorno */
+  function recEvery(v) { return Math.min(52, Math.max(1, Math.floor(+v.every) || 1)); } /* da 1 a 52 */
+  function recCount(v, max) { return Math.min(max, Math.max(1, Math.floor(+v.count) || 1)); } /* da 1 a max */
+  function recMax(o) { return Math.max(1, Math.floor(+(o && o.max)) || 60); }
+  function recDays(v, start) { var d = (v.days || []).filter(function (x, i, a) { return Number.isInteger(x) && x >= 0 && x <= 6 && a.indexOf(x) === i; }); /* interi da 0 a 6, una volta sola */ return (d.length ? d.slice() : recOk(start) ? [recWeekday(start)] : []).sort(function (a, b) { return a - b; }); }
+  /* le date della serie e quante date saltate cadono nella serie: con «Dopo N volte» una data saltata conta fra le N, con «Mai» e «Il giorno» no (le prime max date restano max) */
+  function recRun(start, v, max) {
+    var out = [], skipped = 0, ex = v.except || [];
+    if (!recOk(start)) return { dates: out, skipped: 0 };
+    var every = recEvery(v), counted = v.end === 'count', limit = counted ? recCount(v, max) : max;
+    var until = v.end === 'date' && recOk(v.until) ? v.until : null;
+    function inside(d) { return !until || d <= until; }
+    function full() { return out.length + (counted ? skipped : 0) >= limit; }
+    function add(d) { if (ex.indexOf(d) >= 0) skipped++; else out.push(d); }
+    if (v.repeat === 'day') { for (var d = start, n = 0; !full() && inside(d) && n < 20000; d = recPlus(d, every), n++) add(d); }
+    else if (v.repeat === 'week') {
+      var days = recDays(v, start), mon = recPlus(start, -recWeekday(start));
+      for (var w = 0, n2 = 0; !full() && n2 < 2000; w += every, n2++) {
+        if (!inside(recPlus(mon, w * 7))) break;
+        for (var i = 0; i < days.length && !full(); i++) { var x = recPlus(mon, w * 7 + days[i]); if (x >= start && inside(x)) add(x); } /* mai prima dell'inizio */
+      }
+    } else if (v.repeat === 'month') { for (var k = 0, n3 = 0; !full() && n3 < 2000; k += every, n3++) { var y = recMonths(start, k); if (!inside(y)) break; add(y); } }
+    else add(start);
+    return { dates: out, skipped: skipped };
+  }
+  function expandRecurrence(start, value, options) { return recRun(start, recOf(value), recMax(options)).dates; }
+  function describeRecurrence(value, start, options) {
+    var v = recOf(value), L = options && options.L || recLabels(options), every = recEvery(v);
+    if (v.repeat !== 'day' && v.repeat !== 'week' && v.repeat !== 'month') return L.none;
+    var t = v.repeat === 'day' ? (every === 1 ? L.day : tpl(L.everyDays, { n: every })) : v.repeat === 'week' ? (every === 1 ? L.week : tpl(L.everyWeeks, { n: every })) : (every === 1 ? L.month : tpl(L.everyMonths, { n: every }));
+    if (v.repeat === 'week') { var g = recDays(v, start).map(function (d) { return L.daysOn[d]; }); if (g.length) t += tpl(L.onDays, { list: g.length > 1 ? g.slice(0, -1).join(', ') + L.and + g[g.length - 1] : g[0] }); }
+    if (v.repeat === 'month' && recOk(start)) t += tpl(L.onMonthDay, { d: +start.slice(8, 10) });
+    if (v.end === 'date' && recOk(v.until)) t += tpl(L.untilDate, { date: dfShow(v.until) });
+    else if (v.end === 'count') { var n = recCount(v, recMax(options)); t += n === 1 ? L.once : tpl(L.times, { n: n }); }
+    var e = recOk(start) ? recRun(start, v, recMax(options)).skipped : (v.except || []).length; /* le date saltate che cadono nella serie */ if (e) t += e === 1 ? L.exceptOne : tpl(L.exceptMany, { n: e });
+    return t;
+  }
+  /* check(data): null, undefined o true se la data entra; false se non entra («Non è disponibile»); una frase, il motivo */
+  function checkRecurrence(dates, check, options) {
+    var L = options && options.L || recLabels(options), included = [], excluded = [];
+    (dates || []).forEach(function (d) { var r = check ? check(d) : null; if (r == null || r === true) included.push(d); else excluded.push({ date: d, reason: typeof r === 'string' && r.trim() ? r : L.unavailable }); /* senza una frase, «Non è disponibile» */ });
+    return { included: included, excluded: excluded };
+  }
+  /* un intero da min a max scritto a cifre: il campo tiene le sole cifre, fino a max; il valore cambia solo con un numero da min in su, e lasciando il campo torna quello del valore */
+  function RecNumber(p) {
+    var dSt = useState(null), draft = dSt[0];
+    return h(Field, { label: p.label, inputMode: 'numeric', autoComplete: 'off', value: draft != null ? draft : String(p.value),
+      onChange: function (e) { var s = e.target.value.replace(/\D/g, '').slice(0, 4), n = +s; if (s && n > p.max) { s = String(p.max); n = p.max; } dSt[1](s); if (s && n >= 1) p.onChange(n); },
+      onBlur: function () { dSt[1](null); } });
+  }
+  function RecurrenceField(p) {
+    var L = useCompLabels(RECURRENCE_TEXTS, p.labels, 'RecurrenceField'), max = recMax(p), skipRef = useRef(null);
+    var ctrl = p.value !== undefined, iSt = useState(function () { return recOf(p.defaultValue); });
+    var v = ctrl ? recOf(p.value) : iSt[0], start = p.start, id = useId('rec');
+    var mSt = useState(false); useEffect(function () { var t = setTimeout(function () { mSt[1](true); }, 100); return function () { clearTimeout(t); }; }, []); /* la sintesi si monta vuota e si riempie in un altro momento: il primo testo è un cambiamento, e si annuncia (con React 18 l'effetto cade nello stesso compito della resa) */
+    function change(o) { var n = Object.assign({}, v, o); if (!ctrl) iSt[1](n); if (p.onChange) p.onChange(n); } /* onChange riceve la serie intera */
+    var all = expandRecurrence(start, v, { max: max }), res = checkRecurrence(all, p.check, { L: L }), dates = res.included, out = res.excluded;
+    var rep = v.repeat === 'day' || v.repeat === 'week' || v.repeat === 'month' ? v.repeat : 'none', on = rep !== 'none';
+    var days = recDays(v, start), except = v.except || [];
+    var sum = describeRecurrence(v, start, { L: L, max: max }) + (p.time && /^\d{2}:\d{2}$/.test(v.time || '') ? tpl(L.at, { time: v.time }) : '')
+      + (on && dates.length ? (dates.length === 1 ? L.datesOne : tpl(L.datesMany, { n: dates.length })) + dates.slice(0, 4).map(function (d) { return dfShow(d); }).join(', ') + (dates.length > 4 ? '…' : '') : '')
+      + (out.length ? (out.length === 1 ? L.outOne : tpl(L.outMany, { n: out.length })) : '');
+    return h('fieldset', { className: cx('zr-recurrence', p.className) },
+      h('legend', { className: 'zr-recurrence-legend' }, p.label || L.legend),
+      h('div', { className: 'zr-recurrence-row' },
+        h(Field, { as: 'select', label: L.repeat, value: rep, options: [{ value: 'none', label: L.none }, { value: 'day', label: L.day }, { value: 'week', label: L.week }, { value: 'month', label: L.month }],
+          onChange: function (e) { change({ repeat: e.target.value }); } }),
+        on ? h(RecNumber, { key: rep, label: rep === 'day' ? L.howManyDays : rep === 'week' ? L.howManyWeeks : L.howManyMonths, value: recEvery(v), max: 52, onChange: function (n) { change({ every: n }); } }) : null),
+      rep === 'week' ? h('div', { className: 'zr-recurrence-days', role: 'group', 'aria-labelledby': id + '-days' },
+        h('span', { className: 'zr-field-label zr-recurrence-days-label', id: id + '-days' }, L.whichDays),
+        h('div', { className: 'zr-recurrence-days-row' }, L.dayShort.map(function (s, j) {
+          var lit = days.indexOf(j) >= 0;
+          return h('button', { key: j, type: 'button', className: cx('zr-recurrence-day', lit && 'is-on'), 'aria-pressed': lit, 'aria-label': L.dayNames[j],
+            onClick: function () { var n = lit ? days.filter(function (x) { return x !== j; }) : days.concat([j]).sort(function (a, b) { return a - b; }); if (n.length) change({ days: n }); } }, s); /* l'ultimo giorno acceso non si spegne */
+        }))) : null,
+      on ? h(RadioGroup, { label: L.ends, value: v.end === 'date' || v.end === 'count' ? v.end : 'never', onChange: function (x) { change({ end: x }); },
+        options: [{ value: 'never', label: tpl(L.never, { max: max }) }, { value: 'date', label: L.onDate }, { value: 'count', label: L.after }] }) : null,
+      on && v.end === 'date' ? h(DateField, { label: L.until, value: v.until || '', min: recOk(start) ? start : undefined, onChange: function (x) { change({ until: x }); } }) : null,
+      on && v.end === 'count' ? h(RecNumber, { label: L.count, value: recCount(v, max), max: max, onChange: function (n) { change({ count: n }); } }) : null,
+      on ? h('div', { className: 'zr-recurrence-skip', ref: skipRef },
+        h(DateField, { label: L.skip, hint: L.skipHint, value: '', min: recOk(start) ? start : undefined, isDisabled: function (x) { return all.indexOf(x) < 0 && except.indexOf(x) < 0; }, onChange: function (x) { if (x && except.indexOf(x) < 0 && all.indexOf(x) >= 0) change({ except: except.concat([x]).sort() }); } }),
+        except.length ? h('ul', { className: 'zr-recurrence-chips', 'aria-label': L.skipped }, except.map(function (d) {
+          return h('li', { key: d }, h(Label, { onRemove: function () { change({ except: except.filter(function (x) { return x !== d; }) }); var f = skipRef.current && skipRef.current.querySelector('input'); if (f) f.focus(); }, removeLabel: L.remove }, dfShow(d)));
+        })) : null) : null,
+      p.time ? h(TimeField, { label: L.time, value: v.time || '', onChange: function (x) { change({ time: x }); } }) : null,
+      h('p', { className: 'zr-field-msg zr-recurrence-summary', 'aria-live': 'polite' }, mSt[0] ? sum : ''),
+      out.length ? h('ul', { className: 'zr-recurrence-out', 'aria-label': L.excluded }, out.map(function (x) { return h('li', { key: x.date }, h('b', null, dfShow(x.date)), ' · ' + x.reason); })) : null,
+      p.hint ? h('p', { className: 'zr-field-msg' }, p.hint) : null);
+  }
+
   /* ---- il segno e lo stato «Plus» (lotto 0546, richiesta 374; sostituisce la forma della 368) ----
      Il segno: l'icona `gem` (una gemma, coi token plus e plus-soft), senza testo visibile, col nome «Plus» per chi legge con un lettore di schermo e nel suggerimento,
      accanto al nome di una funzione o di un modulo a pagamento (Project). Lo stato: per chi non ha Plus, cosa fa la funzione e l'azione, che dice chi usa il componente
@@ -6609,7 +6736,7 @@
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb, SectionNav: SectionNav, SettingsLayout: SettingsLayout,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, BotCheck: BotCheck, BOTCHECK_LABELS: BOTCHECK_LABELS, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, formatDate: formatDate, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, TreeTable: TreeTable, TREETABLE_LABELS: TREETABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, StatGrid: StatGrid, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
-    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
+    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantAsk: AssistantAsk, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });
 })();

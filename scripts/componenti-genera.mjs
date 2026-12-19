@@ -156,8 +156,8 @@ export function leggi(bundle) {
 // (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle), dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390),
 // dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432), dalla `v5.119.0` il BotCheck (voce #5204, richiesta 499) e dalla
 // `v5.127.0` il SettingsLayout (lotto 0616, richiesta 510): le sue regole nominano anche `.zr-secnav`, e in zeiras.css
-// tratterrebbero quelle del SectionNav.
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk'];
+// tratterrebbero quelle del SectionNav. Dalla `v5.144.0` il RecurrenceField (voce #5206, lotto 0631, richiesta 548).
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField'];
 const PER_COMMENTO = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
@@ -754,7 +754,15 @@ export function dividiIlCss(css, js = ilBundleJs()) {
                     ?? undefined;
             const scavalca = !coda && classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
                 && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
-            if (scavalca) {
+            // Voce #5206 (lotto 0631): sotto il commento del RecurrenceField il bundle ha lasciato l'ultima regola del TimeField
+            // (`.zr-timefield-range.is-error .zr-input`), che coi prefissi di `.zr-input` sarebbe andata nel CSS del DateField. Una
+            // regola d'altri va nel CSS di un componente a parte solo se nomina un suo prefisso proprio: uno della sua prima regola
+            // che nessuna regola di zeiras.css usa prima del commento (`zr-input`, `zr-btn`, `zr-field` sono di tutti). Se non ne
+            // nomina, è la coda delle regole di zeiras.css che la precedono: resta in zeiras.css, al suo posto (revisione, R1).
+            const diZeirasPrima = (prefisso) => fuori.some(([dove, classi]) => dove < inizio && [...classi].some((classe) => classe.startsWith(`${prefisso}-`) || classe === prefisso));
+            const codaDiZeiras = !coda && di !== undefined && di !== nome
+                && ![...suoi].some((prefisso) => prefissi[di].has(prefisso) && !diZeirasPrima(prefisso));
+            if (scavalca || codaDiZeiras) {
                 indice = ultima + 1;
                 continue;
             }
