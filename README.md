@@ -2852,6 +2852,14 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   niente, niente pulsante delle notifiche né pannello. Senza i loro gestori non chiama le rotte delle notifiche, non chiede le
   frasi né il pezzo della ricerca. Il resto (menu Moduli, profilo, «+», azioni) resta quello che la pagina dà. Senza, la
   cornice di sempre.
+- **Il campo «Chiedi al <mestiere>»** (dalla `v5.143.0`, voce #5205, richiesta 547): con `chiedi` (dal layout o dalla
+  `<Cornice>`, non da Inertia: porta funzioni) la barra in alto ha, prima delle `actions` della pagina, l'`AssistantAsk` del
+  design system per l'assistente del modulo, solo quando è attivo nel workspace; mai nella cornice ridotta, per l'ospite o nella
+  vetrina. `chiedi` è `{ onAsk(testo), contesto?, suggerimenti?, risposta?, onAnnulla?, onScelta?, onChiudi? }`: Invio o un
+  suggerimento chiamano `onAsk` col testo, la `risposta` (`{ kind: 'done' | 'choices', short?, text?, choices? }`) si legge
+  sotto il campo, e le risposte le calcola il modulo. Ctrl/Cmd+Maiusc+K porta al campo, Ctrl/Cmd+K resta della ricerca; sotto
+  i 1100 px c'è il pulsante con l'avatar, che apre il campo sopra la barra. Il campo e i suoi testi stanno in un pezzo a
+  richiesta, `resources/js/chiedi.ts`, che la cornice chiede solo con `chiedi`. Senza, nessun campo.
 - **Il modulo Home** (dalla `v5.53.0`, voce #4832): anche il modulo aperto (`product`) e la voce delle impostazioni
   (`settings`) si danno dal layout o con `useCornice`. Con `product: 'home'` il selettore della barra dice «Moduli › Home» e
   sotto ci sono le voci di `nav` della pagina; nel menu Moduli Home c'è una volta sola, aperta. Senza `product` (la

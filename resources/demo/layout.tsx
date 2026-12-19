@@ -3,7 +3,7 @@ import '../css/bundle.css';
 import '../css/zeiras-token.css';
 import { createInertiaApp, http, router } from '@inertiajs/react';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
-import type { DatiDellaCornice, GruppoDiVoci } from '../js/cornice';
+import type { Chiedi, DatiDellaCornice, GruppoDiVoci } from '../js/cornice';
 import { PaginaDErrore } from '../js/errori';
 import { LayoutDellaCornice, useCornice, type LayoutDellaCorniceProps } from '../js/layout';
 import erroriEn from '../lingue/errori/en.json';
@@ -749,6 +749,26 @@ const propsScritteUndefined = {
  * Di ciò che Inertia gli passa (le props della pagina, e quelle di `Percorso.layout`) prende per nome i dati e il percorso.
  */
 function Layout({ cornice, subito, dopo, crumbs, children }: Pick<LayoutDellaCorniceProps, 'cornice' | 'subito' | 'dopo' | 'crumbs' | 'children'>) {
+    // Voce #5205: con `?chiedi=1` la pagina dà `chiedi`, e con `?assistente=attivo` lo Zed di Project è attivo e il campo c'è.
+    // All'Invio la risposta finta: «Fatto» col testo, o le scelte se la domanda finisce con «?»; «Annulla», una scelta e
+    // «Chiudi» la tolgono, e la console dice chi ha chiamato cosa.
+    const [risposta, setRisposta] = useState<Chiedi['risposta']>(null);
+    const chiedi: Chiedi | undefined =
+        scelti.get('chiedi') === '1'
+            ? {
+                  onAsk: (testo) => {
+                      console.info('UAT chiedi', testo);
+                      setRisposta(testo.endsWith('?') ? { kind: 'choices', text: `UAT: ${testo}`, choices: ['UAT oggi', 'UAT domani'] } : { kind: 'done', short: testo, text: 'UAT: fatto nella pagina di prova.' });
+                  },
+                  contesto: 'Project › Oggi',
+                  suggerimenti: ['UAT sposta le scadenze di oggi', 'UAT chi è in ritardo?'],
+                  risposta,
+                  onAnnulla: () => (console.info('UAT annulla'), setRisposta(null)),
+                  onScelta: (scelta) => (console.info('UAT scelta', scelta), setRisposta(null)),
+                  onChiudi: () => (console.info('UAT chiudi'), setRisposta(null)),
+              }
+            : undefined;
+
     return (
         <LayoutDellaCornice
             {...propsScritteUndefined}
@@ -761,6 +781,7 @@ function Layout({ cornice, subito, dopo, crumbs, children }: Pick<LayoutDellaCor
             crumbs={crumbs}
             // Sprint 118 (#3417): con `?spazio=1` la persona è anche cliente, e il selettore ha in cima «Il mio spazio».
             spazio={scelti.has('spazio') ? { href: '/spazio' } : undefined}
+            chiedi={chiedi}
             onLogout={() => console.info('UAT esci')}
             naviga={(indirizzo) => {
                 console.info('UAT naviga', indirizzo);

@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --errori | --schede] [--spazio] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -81,6 +81,8 @@ const conLaBarra = argomenti.includes('--barra') && argomenti.splice(argomenti.i
 // --assistente (dalla v5.57.0, voce #4797): la barra del modulo ha la sezione «Assistenti», e girano le righe AS. Prima del tag
 // zr-core la lancia su `layout.html?assistente=attivo` e `layout.html?assistente=spento`, in italiano, spagnolo e inglese.
 const colLAssistente = argomenti.includes('--assistente') && argomenti.splice(argomenti.indexOf('--assistente'), 1).length > 0;
+// --chiedi (dalla v5.143.0, voce #5205): la pagina dà `chiedi` (`layout.html?chiedi=1&assistente=attivo`), e girano le righe CH.
+const colCampoChiedi = argomenti.includes('--chiedi') && argomenti.splice(argomenti.indexOf('--chiedi'), 1).length > 0;
 // --tocco (dalla v4.35.2, richiesta 293): la pagina ha una `DealPipeline`, e girano le righe TC col dito, in un telefono emulato
 // (390 × 844, `hasTouch` e `isMobile`, in un contesto suo; con UAT_PAGE sono ➖). Prima del tag zr-core la lancia
 // su `layout.html?lavagna=1`; su una pagina del modulo sposta una carta davvero, quindi solo su dati di prova.
@@ -2698,6 +2700,10 @@ async function uat(page, apri) {
         await sezioneDegliAssistenti(page);
         await tornaAllaPagina();
     }
+    if (colCampoChiedi) {
+        await campoChiedi(page);
+        await tornaAllaPagina();
+    }
     if (colDito) {
         await carteColDito();
         await schedeColDito();
@@ -3364,6 +3370,61 @@ async function schedeColDito() {
         scrivi('❌', 'TK.3', 'una scheda per il bordo', '');
     }
     await page.context().close();
+}
+
+// CH (dalla v5.143.0, voce #5205, richiesta 547): il campo «Chiedi al <mestiere>» della barra, con `--chiedi`. A 1280 px: CH.1 il
+// campo sta fra le azioni della barra, col nome «Chiedi al…» («Pregunta…», «Ask…»), aperto e visibile; CH.2 Ctrl+Maiusc+K porta il
+// fuoco nel campo e non apre la ricerca, Ctrl+K resta della ricerca; CH.3 un testo e Invio: la risposta della pagina sotto il
+// campo, in una zona `role=status`, e «Chiudi» la toglie; CH.4 axe col riquadro aperto. A 390 px: CH.5 il pulsante con l'avatar
+// col nome del campo, che apre il campo sopra la barra col fuoco dentro, ed Esc lo chiude e rende il fuoco al pulsante.
+async function campoChiedi(page) {
+    const prima = page.viewportSize();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await ricarica(page);
+    await page.waitForTimeout(1500);
+    const nome = /^(Chiedi a|Pregunta a|Ask )/;
+    const campo = page.locator('.zr-shell .zr-top-actions .zr-ask').first();
+    const testo = campo.locator('input').first();
+    const etichetta = (await testo.count()) ? ((await testo.getAttribute('aria-label')) ?? (await testo.getAttribute('placeholder')) ?? '') : '';
+    scrivi((await testo.isVisible().catch(() => false)) && nome.test(etichetta) ? '✅' : '❌', 'CH.1', 'a 1280 px il campo «Chiedi…» sta fra le azioni della barra, aperto, col suo nome', etichetta || 'nessun campo');
+
+    await page.locator('main').first().click({ position: { x: 5, y: 5 } }).catch(() => undefined);
+    await page.keyboard.press('Control+Shift+K');
+    await page.waitForTimeout(200);
+    const dopoMaiuscolo = await page.evaluate((stato) => ({ fuoco: !!document.activeElement?.closest('.zr-ask'), ricerca: new Function(`return (${stato})()`)() }), statoDellaRicerca.toString());
+    await page.keyboard.press('Escape');
+    await page.locator('main').first().click({ position: { x: 5, y: 5 } }).catch(() => undefined);
+    await page.keyboard.press('Control+K');
+    await page.waitForTimeout(200);
+    const dopoCtrlK = await page.evaluate((stato) => new Function(`return (${stato})()`)(), statoDellaRicerca.toString());
+    await page.keyboard.press('Escape');
+    scrivi(dopoMaiuscolo.fuoco && dopoMaiuscolo.ricerca === 'chiuso' && dopoCtrlK !== 'chiuso' ? '✅' : '❌', 'CH.2', 'Ctrl+Maiusc+K porta il fuoco nel campo e non apre la ricerca; Ctrl+K apre la ricerca', JSON.stringify({ ...dopoMaiuscolo, ctrlK: dopoCtrlK }));
+
+    await testo.click().catch(() => undefined);
+    await testo.fill('UAT sposta le scadenze').catch(() => undefined);
+    await testo.press('Enter').catch(() => undefined);
+    await page.waitForTimeout(300);
+    const zona = campo.locator('[role=status]').first();
+    const risposta = ((await zona.textContent().catch(() => '')) ?? '').trim();
+    await controllaAxe(page, 'CH.4', 'col campo e la sua risposta');
+    await zona.locator('button').last().click().catch(() => undefined);
+    await page.waitForTimeout(200);
+    const dopoChiudi = ((await zona.textContent().catch(() => '')) ?? '').trim();
+    scrivi(risposta.includes('UAT: fatto nella pagina di prova.') && !dopoChiudi.includes('UAT: fatto') ? '✅' : '❌', 'CH.3', 'Invio manda il testo alla pagina, la sua risposta si legge sotto il campo e «Chiudi» la toglie', JSON.stringify({ risposta, dopoChiudi }));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ricarica(page);
+    await page.waitForTimeout(1500);
+    const pulsante = page.locator('.zr-shell .zr-ask .zr-ask-btn').first();
+    const nomeDelPulsante = (await pulsante.getAttribute('aria-label').catch(() => null)) ?? '';
+    await pulsante.click().catch(() => undefined);
+    await page.waitForTimeout(300);
+    const aperto = await page.evaluate(() => ({ fuoco: document.activeElement?.tagName === 'INPUT' && !!document.activeElement.closest('.zr-ask'), largo: document.documentElement.scrollWidth <= window.innerWidth }));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const tornato = await page.evaluate(() => !!document.activeElement?.classList.contains('zr-ask-btn'));
+    scrivi(nome.test(nomeDelPulsante) && aperto.fuoco && aperto.largo && tornato ? '✅' : '❌', 'CH.5', 'a 390 px il pulsante con l\'avatar apre il campo sopra la barra col fuoco dentro, senza scorrere di lato, ed Esc rende il fuoco al pulsante', JSON.stringify({ nomeDelPulsante, ...aperto, tornato }));
+    await page.setViewportSize(prima ?? { width: 1280, height: 800 });
 }
 
 // AS (dalla v5.57.0, voce #4797): la sezione «Assistenti» della barra, con `--assistente`; lo stato lo dice `?assistente=` della
