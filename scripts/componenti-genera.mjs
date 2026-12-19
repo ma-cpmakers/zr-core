@@ -358,12 +358,18 @@ function regoleDel(testo) {
                 const corpo = css.slice(graffa + 1, fine - 1);
                 const dichiarazioni = aLivelloZero(corpo, /;/).filter((dichiarazione) => dichiarazione.trim() !== '');
                 const nomeDi = (dichiarazione) => dichiarazione.split(':')[0].trim().toLowerCase();
+                // Voce #5205 (lotto 0630): i valori di ogni proprietà, in ordine (una proprietà scritta due volte è un ripiego),
+                // letti una volta sola: lo script li confronta per ogni coppia di regole.
+                const perNome = new Map();
+                for (const dichiarazione of dichiarazioni) {
+                    const nome = nomeDi(dichiarazione);
+                    perNome.set(nome, [...(perNome.get(nome) ?? []), dichiarazione.slice(dichiarazione.indexOf(':') + 1).trim().replace(/\s+/g, ' ')]);
+                }
+                const valori = new Map([...perNome].map(([nome, suoi]) => [nome, suoi.join(';')]));
                 regole.push({
                     selettori: aLivelloZero(prima, /,/),
                     proprieta: dichiarazioni.map(nomeDi).filter(Boolean),
-                    // Voce #5205 (lotto 0630): i valori di ogni proprietà, in ordine (una proprietà scritta due volte è un ripiego).
-                    valori: (nome) => dichiarazioni.filter((dichiarazione) => nomeDi(dichiarazione) === nome)
-                        .map((dichiarazione) => dichiarazione.slice(dichiarazione.indexOf(':') + 1).trim().replace(/\s+/g, ' ')).join(';'),
+                    valori: (nome) => valori.get(nome) ?? '',
                 });
             }
             indice = fine;
@@ -652,19 +658,26 @@ export function dividiIlCss(css, js = ilBundleJs()) {
     // Le righe di ogni componente, per indice: quelle sotto il suo commento e quelle che vi stanno sotto un altro (voce #4562).
     const indici = Object.fromEntries(PER_COMMENTO.map((nome) => [nome, []]));
     const regioni = {};
+    // I prefissi delle classi della prima regola di ogni componente, letti una volta sola (voce #5205: lo script raddoppiava i tempi).
+    const giaLetti = new Map();
+    const primiPrefissi = (altro) => {
+        if (!giaLetti.has(altro)) {
+            const inizio = INIZIO_DEGLI_STILI(altro);
+            const da = righe.findIndex((riga) => inizio.test(riga));
+            vuole(da >= 0, `il commento «/* ${altro} …», che segna gli stili di ${altro} in bundle.css, c'è 0 volte`);
+            const prima = righe.slice(da + 1).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
+            giaLetti.set(altro, [...prima.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean));
+        }
+
+        return giaLetti.get(altro);
+    };
     for (const nome of PER_COMMENTO) {
         const inizi = righe.flatMap((riga, indice) => (INIZIO_DEGLI_STILI(nome).test(riga) ? [indice] : []));
         vuole(inizi.length === 1, `il commento «/* ${nome} …», che segna gli stili di ${nome} in bundle.css, c'è ${inizi.length} volte`);
         const [inizio] = inizi;
         const commentoDopo = (da) => righe.findIndex((riga, indice) => indice > da && riga.startsWith('/* '));
         let seguente = commentoDopo(inizio);
-        const prefissiAltrui = new Set(PER_COMMENTO.filter((altro) => altro !== nome).flatMap((altro) => {
-            const da = righe.findIndex((riga) => INIZIO_DEGLI_STILI(altro).test(riga));
-            vuole(da >= 0, `il commento «/* ${altro} …», che segna gli stili di ${altro} in bundle.css, non c'è`);
-            const prima = righe.slice(da + 1).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
-
-            return [...prima.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean);
-        }));
+        const prefissiAltrui = new Set(PER_COMMENTO.filter((altro) => altro !== nome).flatMap((altro) => primiPrefissi(altro)));
         // Voce #5087 (lotto 0595): un commento in mezzo agli stili del componente (sotto DateField `/* calendar="beside" …`)
         // non li chiude quando ogni regola che lo segue, fino al commento dopo, nomina una classe coi prefissi della prima
         // regola del componente che nessuna regola sopra il suo commento usa (`zr-datefield`, non `zr-input`, che è comune:
