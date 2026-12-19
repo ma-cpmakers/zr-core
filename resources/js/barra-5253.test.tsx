@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { LayoutDellaCornice, useCornice, type CorniceDellaPagina, type DatiDellaCornice, type LayoutDellaCorniceProps } from './index';
 import { chiediLaRicerca } from './servizi';
 
-// Voce #5253 (richiesta di zr-project #5252): la pagina dà la barra di stato (`statusBar`) con `useCornice`, come `actions` e
+// Voce 5253 (richiesta di zr-project #5252): la pagina dà la barra di stato (`statusBar`) con `useCornice`, come `actions` e
 // `flush`. Vale solo col percorso dato dal layout: lì la pagina sta già in `.zr-main-body` e la barra le si mette accanto senza
 // spostarla; senza percorso la sposterebbe dentro un altro elemento e la pagina si monterebbe due volte, e quindi non si mostra.
 
@@ -72,7 +72,7 @@ async function visita(pagina: ReactElement, delLayout: Partial<LayoutDellaCornic
 
 const uno = (selettore: string) => contenitore.querySelector<HTMLElement>(selettore);
 
-describe('la barra di stato data dalla pagina (voce #5253)', () => {
+describe('la barra di stato data dalla pagina (voce 5253)', () => {
     it('col percorso del layout la barra della pagina sta in .zr-main-status, accanto a .zr-main-body, e la pagina si monta una volta sola (T1.1, T1.2)', async () => {
         const conta = { montaggi: 0 };
         await visita(<PaginaConLaBarra key="1" conta={conta} cose={{ statusBar: barraDellaPagina }} />, { crumbs: percorso });
