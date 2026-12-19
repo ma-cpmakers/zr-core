@@ -1278,9 +1278,9 @@ describe('il colore di ogni workspace nel selettore', () => {
 // crearvi un workspace (`nuovo_workspace`: un booleano, il ruolo non arriva al browser), e conta l'azienda del workspace dei dati,
 // quella che l'`AppShell` mostra in cima al selettore. Il pulsante apre la pagina di zr-home nel workspace dei dati: una pagina di
 // app.zeiras.com da ogni prodotto. Il pulsante, il suo testo e la sua icona sono dell'`AppShell`: la cornice gli dà solo che cosa
+// fare al clic.
 // Dalla `v5.147.0` (voce 5285) chi amministra ha nel selettore anche «Impostazioni del workspace»: i casi qui, e quelli del selettore qui
 // sopra, hanno i dati di un membro, e quella voce ha i suoi in impostazioni-5285.test.tsx.
-// fare al clic.
 describe('«Nuovo workspace» in fondo al selettore', () => {
     type Aziende = NonNullable<DatiDellaCornice['aziende']>;
     const [zeta, acme] = aziende;

@@ -99,6 +99,32 @@ describe('«Impostazioni del workspace» nel selettore (voce 5285)', () => {
         expect(voce()).toStrictEqual([]);
     });
 
+    it.each<[string, Partial<DatiDellaCornice>]>([
+        ['nella cornice ridotta', { accettazione_richiesta: true }],
+        ['coi dati che il backoffice non ha dato', { non_letti: true }],
+        ['in attesa dei dati', { in_attesa: true }],
+    ])('%s non c\'è, nemmeno a chi amministra (T1.3)', async (_caso, altri) => {
+        await mostra({ ...diChiAmministra, ...altri }, 'pm');
+        await apri();
+        expect(contenitore.querySelector('.zr-ws-menu')).not.toBeNull();
+        expect(voce()).toStrictEqual([]);
+    });
+
+    it('se ne va quando una rotta della cornice risponde 403 `accettazione_richiesta` a pagina aperta (T1.3, R1 della revisione)', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 403, json: async () => ({ errore: 'accettazione_richiesta' }) }) as unknown as Response));
+        await mostra(diChiAmministra, 'pm');
+        await apri();
+        expect(voce()).toHaveLength(1);
+        await act(async () => contenitore.querySelector<HTMLElement>('.zr-bell')!.click());
+        await vi.waitFor(async () => {
+            await act(async () => {});
+            expect(contenitore.querySelector('.zr-alert')).not.toBeNull();
+        });
+        await apri();
+        expect(contenitore.querySelector('.zr-ws-menu')).not.toBeNull();
+        expect(voce()).toStrictEqual([]);
+    });
+
     it('un clic semplice su un indirizzo di questa origine (da Home) passa da `naviga`, una volta sola; con Ctrl, Cmd, Maiusc o Alt fa il browser (T1.4)', async () => {
         vi.stubGlobal('location', new URL('https://app.zeiras.com/w/acme-marketing'));
         await mostra(diChiAmministra, 'home');

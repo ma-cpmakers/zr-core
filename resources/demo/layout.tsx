@@ -59,6 +59,9 @@ const marketing: DatiDellaCornice = {
     ...(scelti.has('assistenza') && { assistenza: { persona: { nome: 'UAT Anna', cognome: 'Bianchi', email: 'uat-anna@example.com' }, sola_lettura: scelti.get('assistenza') === 'lettura' } }),
     // v4.32.0 (#3686): con `?ospite=1` la persona è ospite del workspace, e il menu Moduli ha i soli moduli `attivo`.
     ...(scelti.has('ospite') && { ospite: true as const }),
+    // v5.147.0 (#5285): con `?amministra=1` la persona amministra il workspace (`moduli` nei dati): nel selettore c'è «Impostazioni
+    // del workspace», e il CRM spento porta a Impostazioni › Moduli.
+    ...(scelti.has('amministra') && { moduli: 'https://app.zeiras.com/w/uat-marketing/impostazioni/moduli' }),
     // v5.35.0 (#4701): con `?principale=6a1b9a` (e `&sfondo=101820`), i colori senza il cancelletto come in pubblica.html, il
     // workspace ha un tema, che la cornice mette sui token di <html>; con `&theme=dark` la persona è in scuro.
     ...((scelti.has('principale') || scelti.has('sfondo')) && { tema: { sfondo: scelti.has('sfondo') ? `#${scelti.get('sfondo')}` : null, principale: scelti.has('principale') ? `#${scelti.get('principale')}` : null } }),

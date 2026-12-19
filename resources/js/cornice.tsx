@@ -678,8 +678,8 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // una pagina di app.zeiras.com anche da un prodotto: il dialogo è suo, e se la persona può davvero lo decide il backoffice.
     const nuovoWorkspace = delWorkspace?.nuovo_workspace === true ? () => naviga(nelWorkspace(dashboard.indirizzo, dati.workspace.slug) + paginaNuovoWorkspace) : undefined;
     // «Impostazioni del workspace» in fondo al selettore (dalla `v5.147.0`, #5285): la pagina è di zr-home, nel workspace dei dati. La
-    // vede chi lo amministra, e lo dice `moduli`, che la parte server dà a proprietario e amministratore e a nessun altro.
-    const impostazioni = dati.moduli && nelWorkspace(dashboard.indirizzo, dati.workspace.slug) + '/impostazioni';
+    // vede chi lo amministra, e lo dice `moduli`, che la parte server dà a proprietario e amministratore e a nessun altro; nello stato ridotto non c'è.
+    const impostazioni = ridotta || !dati.moduli ? undefined : nelWorkspace(dashboard.indirizzo, dati.workspace.slug) + '/impostazioni';
 
     // Le notifiche si caricano a ogni apertura del pannello, non con la pagina. Conta l'ultima richiesta partita: una più vecchia
     // che risponde dopo non sovrascrive la lista. Dell'ultimo elenco arrivato restano le non lette, coi dati che la cornice aveva
