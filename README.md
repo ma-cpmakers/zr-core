@@ -483,7 +483,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 69,2 KB | 23,9 KB | 134,6 KB | 29,5 KB |
 | la cornice e due componenti per nome | 82,1 KB | 28,0 KB | 134,6 KB | 29,6 KB |
-| la stessa cornice, dall'ingresso di sempre | 440,9 KB | 142,0 KB | 122,7 KB | 25,1 KB |
+| la stessa cornice, dall'ingresso di sempre | 444,0 KB | 143,4 KB | 122,7 KB | 25,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -516,7 +516,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.363 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.476 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -671,7 +671,7 @@ la pesa a ogni giro):
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | la cornice e i due campi a richiesta, con `bundle.css` | 223,3 KB | 36,0 KB | 14,8 KB | 4,6 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 120,5 KB | 21,0 KB | 14,8 KB | 4,6 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 119,8 KB | 21,0 KB | 14,8 KB | 4,6 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -1008,6 +1008,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.146.0` | la barra di stato dalla pagina (voce #5253, richiesta di zr-project #5252): `statusBar` fra ciò che si dà con `useCornice`, come `actions` e `flush`, e col percorso del layout (`crumbs`, non vuoto) vince sulla sua; senza percorso non si mostra, che la pagina non si rimonti. Per chi installa: niente da fare; un modulo con una barra propria in fondo alla pagina la può dare alla cornice e togliere la sua |
 | `v5.147.0` | due cose (voci #5285 e #5286). In fondo al selettore «Azienda › workspace», in ogni modulo, il link «Impostazioni del workspace» verso `/w/<slug>/impostazioni` di zr-home, per chi è proprietario o amministratore (quando nei dati c'è `moduli`): un clic semplice da Home passa da `naviga`. `CorniceDelloStaff` ha `statusBar`, e la pagina la dà anche con `useCornice`, con le regole della `v5.146.0`. Per chi installa: niente da fare; chi nei test conta le voci `.zr-ws-new` del selettore con `moduli` nei dati ne trova una in più |
 | `v5.148.0` | dal design system `ds-1797677680-6ed0` (lotto 0633; voci #5218, #5294, #5295 e #5296; richieste 550-553) e la cornice del cliente. Il percorso dell'`AppShell` sotto i 720 px si legge intero e va a capo, al posto di «‹ genitore», senza la prima voce quando è il nome del modulo scritto accanto ad «Apri il menu»; se resta solo la pagina aperta non c'è (quello interno della `KanbanBoard` resta «‹ genitore»). Il selettore del workspace chiuso ha la freccia in giù. `SetupFlow`: i campi `text`, `longtext` e `amount` hanno `maxLength`, il contatore «9.951 di 10.000 caratteri» da nove decimi in su, e il testo non si taglia. `SavedViewsMenu`: nel dialogo il messaggio dell'`Error` con cui il modulo rifiuta `onSave`, `onRename` o `onDelete` (un `Error` col `name` «Error»), se no il testo fisso. `DataTable` a schede sotto i 720 px: anche i numeri a sinistra, come già nel `TreeTable`. `CorniceDelCliente`: chi è solo cliente non ha il selettore, e «Crea il tuo workspace» sta nel menu del profilo. Per chi installa: un modulo che rifiuta una vista salvata con un `Error` scrive nel messaggio ciò che la persona deve leggere; chi nei test cerca `.zr-crumb-back` nel percorso della cornice, o il selettore nella `CorniceDelCliente` senza aziende, non li trova più; `labels.crumbBack` non si usa più |
+| `v5.149.0` | dal design system `ds-1797683903-936c` (lotto 0634; voci #5306, #5313 e #5315; richieste 554-556). `AddField` con `suggestions`: l'elenco delle voci mentre si scrive, senza «@», filtrato sul testo, oppure dal server con `onQuery` e `filter={false}`. `onSelect` riceve la voce scelta, col clic o con Invio su quella evidenziata dalle frecce; `onCreate` (senza, `onAdd`) il testo nuovo, con Invio senza una voce evidenziata, con «Aggiungi «testo»» in fondo all'elenco o col pulsante. Coi suggerimenti uscendo dal campo non si aggiunge niente; senza, `AddField` è quello della `v5.145.0`. `Avatar`: le iniziali non contano ciò che sta fra parentesi, «Davide Conti (PM 2)» è DC. `KanbanBoard`: sotto i 720 px il percorso interno si legge intero e va a capo, al posto di «‹ genitore»; dentro l'`AppShell` è senza il nome del modulo quando è quello scritto in alto, e se resta solo la board il percorso non c'è. Per chi installa: niente da cambiare; chi nei test cerca `.zr-crumb-back` nella `KanbanBoard` non lo trova più, e il suo `labels.crumbBack` non si usa più |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
