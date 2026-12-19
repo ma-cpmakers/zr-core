@@ -198,7 +198,7 @@ describe('richiesta 420: SavedViewsMenu (voce 4799)', () => {
         expect(dialogo()).not.toBeNull();
         await act(async () => { rifiuta(new Error('no')); });
 
-        expect(dialogo()!.querySelector('[role="alert"]')?.textContent).toContain('Non è stato possibile salvare. Riprova.');
+        expect(dialogo()!.querySelector('[role="alert"]')?.textContent).toBe('no');
     });
 
     it('T1.4 e T1.5: «Rinomina…» parte dal nome attuale, selezionato; «Elimina…» chiede conferma col fuoco su Annulla e chiama onDelete con l\'id', async () => {

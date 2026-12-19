@@ -6,13 +6,12 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { crumbBack, textOf } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { AvatarStack } from './AvatarStack';
 import { useId } from './AppShell';
 import { KANBAN_HEAD_LABELS } from './KANBAN_HEAD_LABELS';
-import { kanbanTexts } from './interni/kanbanTexts';
+import { kanbanTexts, textOf } from './interni/kanbanTexts';
 import { KanbanCard } from './KanbanCard';
 import { useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
@@ -27,6 +26,12 @@ import '../../css/zeiras/KanbanBoard.css';
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
     en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
     es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+  /* il link «‹ genitore» che sotto i 720 px sostituisce il percorso: il nome intero, il percorso completo nel nome per il lettore di schermo, che contiene il testo visibile (richiesta 476) */
+  function crumbBack(labels, up, text, href, onClick) {
+    var s = function (x) { return typeof x === 'string' ? x : ''; }, path = labels.map(s).filter(Boolean).join(' › ');
+    return h('a', { key: 'back', className: 'zr-crumb-back', href: href, 'aria-label': s(up) ? textOf(textOf(text, '{parent}', up), '{path}', path) : undefined, onClick: onClick },
+      h(Icon, { name: 'chevronLeft', size: 14 }), h('span', { className: 'zr-crumb-text' }, up));
+  }
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse quando il percorso si accorcia (richiesta 474) */
   /* ---------- KanbanBoard ---------- */
   var SAMPLE_LISTS = [

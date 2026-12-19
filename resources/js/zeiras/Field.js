@@ -7,6 +7,7 @@ import { useState } from './interni/useState';
 import { cx } from './interni/cx';
 import { omit } from './interni/omit';
 import { Icon } from './Icon';
+import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 
@@ -38,7 +39,7 @@ import { useEffect } from './interni/useEffect';
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       control,
       cnt ? h('div', { className: 'zr-field-foot' }, msg,
-        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, n + '/' + cnt.max) : null,
+        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, cnt.text ? tpl(cnt.text, { n: cnt.format ? cnt.format(n) : n, max: cnt.format ? cnt.format(cnt.max) : cnt.max }) : n + '/' + cnt.max) : null,
         h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, n >= cnt.max ? (cnt.full || 'Limite raggiunto: {max} caratteri').replace('{max}', function () { return cnt.max; }) : '')) : msg);
   }
 

@@ -14,6 +14,7 @@ import { SETUP_LABELS } from '../SETUP_LABELS';
       cardTitle: 'Complete the starting information', cardCount: '{done} of {total}', cardNext: 'Next step: {step}.', cardThenOne: 'Then one more.', cardThenMany: 'Then {n} more.', start: 'Start', resume: 'Continue',
       preview: 'Preview', locked: ', available after “{step}”', nextBlocked: 'Complete this step to continue.', nextWait: 'Next turns on once the operation has succeeded, even with errors.',
       running: 'Operation in progress…', opOk: 'Operation completed.', opPartial: 'Completed with errors: see them below.', opFailed: 'The operation failed.', opFailedRetry: 'The operation failed. Try again.',
+      counter: '{n} of {max} characters', counterFull: 'Limit reached: {max} characters',
       retry: 'Try again', cancel: 'Cancel', done: 'Done', runningLocked: ', not available during the operation', reportLocked: ', the setup is finished' },
     es: { skip: 'Saltar', skipName: 'Saltar el procedimiento', stepOf: 'Paso {n} de {total}', progress: '{done} de {total} pasos completados', stepDone: ', completado',
       summary: 'Resumen', summaryTitle: 'Revisa y crea', summaryText: 'Esto es lo que has escrito. Puedes cambiar cualquier dato después.', create: 'Crear', back: 'Atrás', next: 'Siguiente',
@@ -24,6 +25,7 @@ import { SETUP_LABELS } from '../SETUP_LABELS';
       cardTitle: 'Completa la información inicial', cardCount: '{done} de {total}', cardNext: 'El próximo paso: {step}.', cardThenOne: 'Después queda uno.', cardThenMany: 'Después quedan {n}.', start: 'Empezar', resume: 'Continuar',
       preview: 'Vista previa', locked: ', disponible después de «{step}»', nextBlocked: 'Completa este paso para continuar.', nextWait: 'Siguiente se activa cuando la operación se haya completado, aunque sea con errores.',
       running: 'Operación en curso…', opOk: 'Operación completada.', opPartial: 'Completada con errores: los tienes abajo.', opFailed: 'La operación no se ha completado.', opFailedRetry: 'La operación no se ha completado. Vuelve a intentarlo.',
+      counter: '{n} de {max} caracteres', counterFull: 'Límite alcanzado: {max} caracteres',
       retry: 'Reintentar', cancel: 'Cancelar', done: 'Hecho', runningLocked: ', no disponible durante la operación', reportLocked: ', el procedimiento ha terminado' } };
 
 export { SETUP_TEXTS };

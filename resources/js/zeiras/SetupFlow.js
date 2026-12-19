@@ -14,6 +14,7 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { Field } from './Field';
 import { DateField } from './DateField';
+import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { Dialog } from './Dialog';
 import { Progress } from './Progress';
@@ -41,9 +42,12 @@ import '../../css/zeiras/SetupFlow.css';
   /* testo, testo lungo, importo: si salva al blur se è cambiato; il valore di fuori entra solo a campo senza fuoco, e dopo un rifiuto resta il testo scritto
      finché value non cambia: anche entrando e uscendo senza scrivere */
   function SetupText(p) {
-    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext';
+    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext', lang = useLabels().lang;
+    /* maxLength: il contatore «9.951 di 10.000 caratteri» da nove decimi del tetto in su; il campo non taglia niente, il rifiuto lo dice il modulo con `error` (richiesta 551) */
+    var max = f.maxLength > 0 ? f.maxLength : 0, fmt = function (n) { return new Intl.NumberFormat(lang, { useGrouping: 'always' }).format(n); };
     useEffect(function () { if (focus.current == null) ts[1](own); }, [own]);
     return h(Field, { className: p.cls, as: long ? 'textarea' : undefined, rows: long ? 3 : undefined, label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder,
+      counter: max ? { max: max, from: Math.ceil(max * 0.9), text: p.L.counter, format: fmt, full: tpl(p.L.counterFull, { max: fmt(max) }) } : undefined,
       inputMode: f.kind === 'amount' ? 'numeric' : undefined, autoComplete: 'off', value: ts[0],
       onFocus: function (e) { focus.current = e.target.value; at.current = own; },
       onChange: function (e) { ts[1](e.target.value); },

@@ -45,14 +45,14 @@ describe('lotto 0580: il percorso su una riga sotto i 720 px (richiesta 449)', (
         }
     });
 
-    it('T1.1 e T1.2 il CSS fino a 720 px compresi tiene il percorso su una riga e accorcia prima le voci di mezzo', () => {
+    it('T1.1 e T1.2 il CSS fino a 720 px compresi tiene il percorso interno della KanbanBoard su una riga e accorcia prima le voci di mezzo (dalla v5.148.0 quello dell\'AppShell va a capo, richiesta 550)', () => {
         const css = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
-        const blocco = css.split('\n').find((riga) => riga.startsWith('@media (max-width: 720px) { .zr-shell-crumbs, .zr-board-crumbs { flex-wrap: nowrap; }'));
-        // deve fallire se: sotto i 720 px il percorso va ancora a capo
+        const blocco = css.split('\n').find((riga) => riga.startsWith('@media (max-width: 720px) { .zr-board-crumbs { flex-wrap: nowrap; }'));
+        // deve fallire se: sotto i 720 px il percorso della lavagna va ancora a capo
         expect(blocco).toBeDefined();
         // deve fallire se: la pagina corrente si accorcia insieme alle voci di mezzo
-        expect(blocco).toContain('.zr-shell-crumbs > a, .zr-board-crumbs > a { flex: 0 1000000 auto; min-width: 2.5em; max-width: 10em; }');
-        expect(blocco).toContain('.zr-shell-crumbs > [aria-current], .zr-board-crumbs > [aria-current] { flex: 0 1 auto; min-width: 0; }');
+        expect(blocco).toContain('.zr-board-crumbs > a { flex: 0 1000000 auto; min-width: 2.5em; max-width: 10em; }');
+        expect(blocco).toContain('.zr-board-crumbs > [aria-current] { flex: 0 1 auto; min-width: 0; }');
         expect(blocco).toContain('text-overflow: ellipsis; white-space: nowrap;');
     });
 });

@@ -69,7 +69,7 @@ const parola = opzione('--parola', 'pro');
 const conLoStaff = argomenti.includes('--staff') && argomenti.splice(argomenti.indexOf('--staff'), 1).length > 0;
 // --cliente (dalla v4.13.0, #3319): la pagina ha la cornice del cliente (`CorniceDelCliente`), senza la ricerca, che non si vede, e
 // senza «+»: girano axe, i menu, le linguette della campanella vuota, il selettore, il percorso, il cassetto, i font, la CSP e le
-// righe CL. Prima del tag zr-core la lancia su `cliente.html`, e su `cliente.html?aziende=1&nuovo=1` per il selettore con le aziende.
+// righe CL. Prima del tag zr-core la lancia su `cliente.html`, su `cliente.html?nuovo=1` per «Crea il tuo workspace», e su `cliente.html?aziende=1&nuovo=1` per il selettore con le aziende.
 const colCliente = argomenti.includes('--cliente') && argomenti.splice(argomenti.indexOf('--cliente'), 1).length > 0;
 // --spazio (dalla v4.25.0, #3417): la cornice dei membri ha la prop `spazio`, e girano le righe SP. Prima del tag zr-core la lancia
 // su `layout.html?spazio=1` in italiano, spagnolo e inglese.
@@ -2830,8 +2830,9 @@ async function informativaPrivacy(page) {
 }
 
 // CL (dalla v4.13.0, #3319): la cornice del cliente. CL.1 il campo della ricerca non si vede e Ctrl+K non porta il fuoco da nessuna
-// parte che non si veda; CL.2 il selettore dice «Come cliente › Il mio spazio» e non c'è il riquadro del piano; CL.3 il menu del
-// profilo è Profilo, Impostazioni, (dalla v4.35.0) Informativa privacy, una linea, Esci, e «Esci» chiama il modulo (la pagina di prova
+// parte che non si veda; CL.2 con le aziende (`?aziende=1`) il selettore dice «Come cliente › Il mio spazio», senza non
+// c'è (dalla v5.148.0, #5218), e non c'è il riquadro del piano; CL.3 il menu del profilo è Profilo, Impostazioni, per chi è solo
+// cliente con `?nuovo=1` «Crea il tuo workspace», (dalla v4.35.0) Informativa privacy, una linea, Esci, e «Esci» chiama il modulo (la pagina di prova
 // scrive in `#uat-ultima`); CL.4
 // (dalla v4.13.1) campanella e profilo stanno a destra della barra in alto, a 1280 e a 390 px.
 // SP (dalla v4.25.0, #3417): «Il mio spazio» nella cornice dei membri, con `--spazio`. SP.1 aperto il selettore, il primo gruppo è
@@ -3708,8 +3709,9 @@ async function menoMovimento(page) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const solito = await misura();
     await page.emulateMedia({ reducedMotion: null });
-    // La freccia del selettore manca solo nella cornice dello staff, che il selettore non ce l'ha: altrove manca = ❌.
-    const frecciaBuona = (misurata, buona) => (misurata === null ? conLoStaff : buona(misurata));
+    // La freccia del selettore manca solo dove il selettore non c'è: nella cornice dello staff e, dalla v5.148.0, in quella di chi è
+    // solo cliente (se lì il selettore manca a ragione lo dice CL.2): altrove manca = ❌.
+    const frecciaBuona = (misurata, buona) => (misurata === null ? conLoStaff || colCliente : buona(misurata));
     scrivi(meno.massima === 0 && meno.cassetto === 0 && meno.modulo === 0 && frecciaBuona(meno.freccia, (durata) => durata === 0) ? '✅' : '❌', 'MV.1', 'con prefers-reduced-motion: reduce nessuna transizione, anche sul cassetto, sulla freccia del selettore e su un elemento del modulo', `la più lunga ${meno.massima}s; cassetto ${meno.cassetto}s, freccia ${meno.freccia ?? '—'}s, modulo ${meno.modulo}s`);
     scrivi(solito.cassetto > 0 && solito.modulo === 1 && frecciaBuona(solito.freccia, (durata) => durata > 0) ? '✅' : '❌', 'MV.2', 'senza la preferenza il cassetto, la freccia del selettore e l\'elemento del modulo hanno la loro transizione', `cassetto ${solito.cassetto}s, freccia ${solito.freccia ?? 'non c\'è'}${solito.freccia === null ? '' : 's'}, modulo ${solito.modulo}s`);
     scrivi(meno.spinner === 'zr-spin 2.4s' ? '✅' : '❌', 'MV.3', 'con la preferenza lo spinner del Button gira ancora, a 2,4 s per giro', meno.spinner);
@@ -3946,21 +3948,27 @@ async function ilCliente(page, larghezza) {
             moduli: document.querySelector('.zr-shell .zr-product-switch') !== null,
         };
     });
-    scrivi(/^[^:]+: \S.* › \S/.test(barra.selettore ?? '') && !barra.selettore.includes('null') && !barra.piano && !barra.moduli ? '✅' : '❌', 'CL.2', 'il selettore dice lo spazio del cliente; niente riquadro del piano, niente menu Moduli', `selettore: «${barra.selettore}», piano: ${barra.piano}, menu Moduli: ${barra.moduli}`);
+    const cerca = new URL(page.url()).searchParams;
+    const diProva = await page.locator('#uat-ultima').count() > 0;
+    // Sulla pagina di prova si sa se la persona ha aziende; su una pagina vera il selettore può esserci o no, ma non dire altro.
+    const atteso = diProva ? cerca.get('aziende') === '1' : barra.selettore !== null;
+    const selettoreGiusto = atteso ? /^[^:]+: \S.* › \S/.test(barra.selettore ?? '') && !barra.selettore.includes('null') : barra.selettore === null;
+    scrivi(selettoreGiusto && !barra.piano && !barra.moduli ? '✅' : '❌', 'CL.2', 'il selettore dice lo spazio del cliente, e chi è solo cliente non lo ha; niente riquadro del piano, niente menu Moduli', `selettore: ${barra.selettore === null ? 'assente' : `«${barra.selettore}»`}, piano: ${barra.piano}, menu Moduli: ${barra.moduli}`);
     await page.click('.zr-shell .zr-avatar-btn');
     await pausa(300);
     const voci = await page.evaluate(() => [...document.querySelectorAll('.zr-profile-menu > [role="menuitem"], .zr-profile-menu > .zr-menu-sep')].map((voce) => (voce.matches('.zr-menu-sep') ? '—' : voce.textContent?.trim())));
     // Su una pagina vera (senza `#uat-ultima`, che c'è solo sulla pagina di prova) «Esci» chiuderebbe la sessione di chi lancia
     // lo script, e il giro a 390 px non entrerebbe più (giro di zr-bookings-f6 su app.zeiras.com, 07/11/2026): lì non si clicca.
-    if (!(await page.locator('#uat-ultima').count())) {
+    const giuste = diProva ? (!atteso && cerca.get('nuovo') === '1' ? voci.length === 6 : voci.length === 5) : [5, 6].includes(voci.length);
+    if (!diProva) {
         await page.keyboard.press('Escape');
-        scrivi(voci.length === 5 && voci[3] === '—' ? '➖' : '❌', 'CL.3', 'il menu del profilo è Profilo, Impostazioni, Informativa privacy, una linea, Esci; «Esci» chiama il modulo', `${voci.join(' | ')}; «Esci» non cliccato: la pagina non è quella di prova`);
+        scrivi(giuste && voci.at(-2) === '—' ? '➖' : '❌', 'CL.3', 'il menu del profilo è Profilo, Impostazioni, («Crea il tuo workspace» per chi è solo cliente), Informativa privacy, una linea, Esci; «Esci» chiama il modulo', `${voci.join(' | ')}; «Esci» non cliccato: la pagina non è quella di prova`);
         return;
     }
     await page.locator('.zr-profile-menu [role="menuitem"]').last().click();
     await pausa(300);
     const uscito = await page.evaluate(() => document.querySelector('#uat-ultima')?.textContent ?? '');
-    scrivi(voci.length === 5 && voci[3] === '—' && uscito === 'esci' ? '✅' : '❌', 'CL.3', 'il menu del profilo è Profilo, Impostazioni, Informativa privacy, una linea, Esci; «Esci» chiama il modulo', `${voci.join(' | ')}; dopo Esci: «${uscito}»`);
+    scrivi(giuste && voci.at(-2) === '—' && uscito === 'esci' ? '✅' : '❌', 'CL.3', 'il menu del profilo è Profilo, Impostazioni, («Crea il tuo workspace» per chi è solo cliente), Informativa privacy, una linea, Esci; «Esci» chiama il modulo', `${voci.join(' | ')}; dopo Esci: «${uscito}»`);
 }
 
 /** A 390 px: axe, la ricerca, Esc, il cassetto; la campanella solo fuori dalla cornice dello staff. Poi i font, la CSP e la console. */
