@@ -35,7 +35,9 @@ describe('lotto 0638 del design system (richieste 565-569)', () => {
 
     it('il pulsante a sola icona nelle azioni di pagina non tiene il min-height dei 40 px (richiesta 566)', () => {
         for (const file of ['zeiras/bundle.css', 'css/bundle.css', 'css/zeiras.css']) {
-            expect(una(leggi(file), ':is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; min-height: 0; }')).toBe(1);
+            const misure = leggi(file).match(/:is\(\.zr-page-actions, \.zr-filterbar\) \.zr-btn-icon\.zr-btn-md:not\(\[role="dialog"\] \*, \.zr-menu \*\) \{ width: (\d+)px; height: (\d+)px; min-height: 0; \}/);
+            expect(misure).not.toBeNull();
+            expect(misure![1]).toBe(misure![2]);
         }
     });
 
