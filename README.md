@@ -2853,7 +2853,7 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   frasi né il pezzo della ricerca. Il resto (menu Moduli, profilo, «+», azioni) resta quello che la pagina dà. Senza, la
   cornice di sempre.
 - **Il campo «Chiedi al <mestiere>»** (dalla `v5.143.0`, voce #5205, richiesta 547): con `chiedi` (dal layout o dalla
-  `<Cornice>`, non da Inertia: porta funzioni) la barra in alto ha, prima delle `actions` della pagina, l'`AssistantAsk` del
+  `<Cornice>`) la barra in alto ha, prima delle `actions` della pagina, l'`AssistantAsk` del
   design system per l'assistente del modulo, solo quando è attivo nel workspace; mai nella cornice ridotta, per l'ospite o nella
   vetrina. `chiedi` è `{ onAsk(testo), contesto?, suggerimenti?, risposta?, onAnnulla?, onScelta?, onChiudi? }`: Invio o un
   suggerimento chiamano `onAsk` col testo, la `risposta` (`{ kind: 'done' | 'choices', short?, text?, choices? }`) si legge

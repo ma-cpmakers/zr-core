@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import assistentiDeiModuli from '../registro/assistenti-dei-moduli.json';
 import type { AccountAction, AssistantAskResult, AssistantId, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
 import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
@@ -1107,7 +1107,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
             // nessuna lista del profilo: vale quella che l'`AppShell` mette da sé, con la voce «Piano».
             {...senzaUndefined({
                 ...pagina,
-                actions: Campo && conCampo ? [<Campo key="c" agente={agente} workspace={dati.workspace.slug} lingua={lingua} persona={persona} giro={giro} chiedi={alCampo} />, pagina.actions] : pagina.actions,
+                // Con `chiedi` le azioni hanno sempre la stessa forma, col campo o senza: quelle della pagina non si rimontano
+                // quando il campo arriva o se ne va (R1 della revisione della PR #361).
+                actions: alCampo ? [Campo && conCampo ? <Campo key="c" agente={agente} workspace={dati.workspace.slug} lingua={lingua} persona={persona} giro={giro} chiedi={alCampo} /> : null, <Fragment key="p">{pagina.actions}</Fragment>] : pagina.actions,
                 active: active === null || (ridotta && aperto !== undefined && !active) ? null : active,
                 companies,
                 searchState: ridotta ?? ricerca?.stato ?? 'ready',

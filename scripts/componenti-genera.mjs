@@ -660,6 +660,7 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         let seguente = commentoDopo(inizio);
         const prefissiAltrui = new Set(PER_COMMENTO.filter((altro) => altro !== nome).flatMap((altro) => {
             const da = righe.findIndex((riga) => INIZIO_DEGLI_STILI(altro).test(riga));
+            vuole(da >= 0, `il commento «/* ${altro} …», che segna gli stili di ${altro} in bundle.css, non c'è`);
             const prima = righe.slice(da + 1).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
 
             return [...prima.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean);

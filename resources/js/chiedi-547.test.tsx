@@ -88,11 +88,14 @@ describe('il campo «Chiedi al <mestiere>» nella barra in alto (voce 5205)', ()
     it('T2.1 nella cornice ridotta e per l\'ospite nessun campo', async () => {
         await mostra({ chiedi: conChiedi() }, { accettazione_richiesta: true } as Partial<DatiDellaCornice>);
         expect(contenitore.querySelector('.zr-ask')).toBeNull();
+        // Né lo stato degli assistenti: senza assistente il campo non si chiede (R4 della revisione della PR #361).
+        expect(vi.mocked(fetch).mock.calls.filter(([indirizzo]) => indirizzo === '/cornice/assistenti')).toHaveLength(0);
 
         await act(async () => radice.unmount());
         radice = createRoot(contenitore);
         await mostra({ chiedi: conChiedi() }, { ospite: true } as Partial<DatiDellaCornice>);
         expect(contenitore.querySelector('.zr-ask')).toBeNull();
+        expect(vi.mocked(fetch).mock.calls.filter(([indirizzo]) => indirizzo === '/cornice/assistenti')).toHaveLength(0);
     });
 
     it('T2.2 Invio nel campo chiama `onAsk` col testo; la risposta si vede, «Annulla» e «Chiudi» chiamano le funzioni della pagina', async () => {
@@ -118,6 +121,24 @@ describe('il campo «Chiedi al <mestiere>» nella barra in alto (voce 5205)', ()
         await act(async () => pulsanti.find((b) => b.textContent === 'Chiudi')!.click());
         expect(chiedi.onAnnulla).toHaveBeenCalledTimes(1);
         expect(chiedi.onChiudi).toHaveBeenCalledTimes(1);
+    });
+
+    it('T2.2 una risposta con le scelte: il clic su una chiama `onScelta` con quella scelta', async () => {
+        const chiedi = conChiedi({ risposta: { kind: 'choices', text: 'Quale?', choices: ['UAT oggi', 'UAT domani'] }, onScelta: vi.fn() });
+        await mostra({ chiedi });
+
+        const scelta = [...campo()!.querySelectorAll<HTMLButtonElement>('[role="status"] button')].find((b) => b.textContent === 'UAT domani')!;
+        await act(async () => scelta.click());
+        expect(chiedi.onScelta).toHaveBeenCalledWith('UAT domani');
+    });
+
+    it('T2.2 i testi del campo sono nella lingua della cornice anche se il documento ne dice un\'altra (R2)', async () => {
+        document.documentElement.lang = 'it';
+        await mostra({ chiedi: conChiedi({ risposta: { kind: 'done', short: 'ok', text: 'ok' }, onChiudi: vi.fn() }) }, { lingua: 'en' });
+
+        const pulsanti = [...campo()!.querySelectorAll('[role="status"] button')].map((b) => b.textContent);
+        expect(pulsanti).toContain('Close');
+        expect(pulsanti).not.toContain('Chiudi');
     });
 
     it('T2.2 Ctrl+Maiusc+K non apre la ricerca della cornice (è del campo); Ctrl+K sì', async () => {

@@ -3382,7 +3382,10 @@ async function campoChiedi(page) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await ricarica(page);
     await page.waitForTimeout(1500);
-    const nome = /^(Chiedi a|Pregunta a|Ask )/;
+    // Il nome è uno di quelli di resources/lingue/chiedi (R8 della revisione della PR #361): «Chiedi a Zed», il nome di riserva del
+    // design system, vuol dire che i testi della cornice non sono arrivati.
+    const nomi = new Set(['it', 'es', 'en'].flatMap((lingua) => Object.values(JSON.parse(readFileSync(new URL(`../resources/lingue/chiedi/${lingua}.json`, import.meta.url), 'utf8')))));
+    const nome = { test: (testo) => nomi.has(testo) };
     const campo = page.locator('.zr-shell .zr-top-actions .zr-ask').first();
     const testo = campo.locator('input').first();
     const etichetta = (await testo.count()) ? ((await testo.getAttribute('aria-label')) ?? (await testo.getAttribute('placeholder')) ?? '') : '';
