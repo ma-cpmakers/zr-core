@@ -29,13 +29,15 @@ export interface LayoutDellaCorniceProps extends Omit<CorniceProps, 'dati'> {
 
 // `product` e `settings` dalla `v5.53.0` (#4832): Home li dà dalla pagina, non dal layout.
 // `vetrina` dalla `v5.68.0` (#4865): la pagina della vetrina di un modulo spento spegne ricerca e campanella.
-const nomiDellaPagina = ['nav', 'active', 'onNavigate', 'create', 'createLabel', 'actions', 'flush', 'product', 'settings', 'vetrina'] as const;
+// `statusBar` dalla `v5.146.0` (#5253, richiesta di zr-project #5252): la barra di stato coi dati che ha solo la pagina.
+const nomiDellaPagina = ['nav', 'active', 'onNavigate', 'create', 'createLabel', 'actions', 'flush', 'product', 'settings', 'vetrina', 'statusBar'] as const;
 
 /**
- * Ciò che una pagina dà alla cornice con `useCornice`. Il percorso no, e nemmeno la barra di stato (`statusBar`, dalla `v5.127.0`):
- * spostano la pagina dentro un altro elemento dell'`AppShell`,
+ * Ciò che una pagina dà alla cornice con `useCornice`. Il percorso no: sposta la pagina dentro un altro elemento dell'`AppShell`,
  * e dato dopo il montaggio la pagina si monterebbe due volte. Si dà al layout, come «Esci» e `naviga`, che sono del modulo. Il
  * prodotto aperto (`product`) e la voce delle impostazioni (`settings`) si danno al layout o, dalla `v5.53.0`, anche dalla pagina; la vetrina di un modulo spento (`vetrina`) dalla `v5.68.0`.
+ * La barra di stato (`statusBar`) dal layout, e dalla `v5.146.0` anche dalla pagina, ma solo dove il layout dà il percorso: lì la
+ * pagina sta già in `.zr-main-body` e la barra le va accanto; senza percorso la sposterebbe, e quella della pagina non si mostra.
  */
 export type CorniceDellaPagina = Partial<Pick<CorniceProps, (typeof nomiDellaPagina)[number]>>;
 
@@ -203,7 +205,7 @@ function CorniceMontata({ children, ...dellaCornice }: CorniceProps) {
     // Ciò che ha dato la pagina va dopo le props del layout: finché è montata, vince lei.
     return (
         <ContestoDellaCornice value={daLaPagina}>
-            <Cornice {...dellaCornice} {...dellaPagina}>
+            <Cornice {...dellaCornice} {...dellaPagina} statusBar={dellaCornice.crumbs && 'statusBar' in dellaPagina ? dellaPagina.statusBar : dellaCornice.statusBar}>
                 {children}
             </Cornice>
         </ContestoDellaCornice>
@@ -212,8 +214,8 @@ function CorniceMontata({ children, ...dellaCornice }: CorniceProps) {
 
 /**
  * Dalla pagina, o dal suo involucro, mentre è montata sotto `LayoutDellaCornice`: dà alla cornice le voci del prodotto (`nav`),
- * la voce attiva (`active`; `null`: nessuna), `onNavigate`, le voci del menu «+» (`create`) e il suo nome (`createLabel`), le azioni in topbar (`actions`) e
- * l'area senza margine (`flush`). Vince sulle props del layout, e quando la pagina se ne va ciò che aveva dato sparisce. Le
+ * la voce attiva (`active`; `null`: nessuna), `onNavigate`, le voci del menu «+» (`create`) e il suo nome (`createLabel`), le azioni in topbar (`actions`),
+ * l'area senza margine (`flush`) e, dalla `v5.146.0`, la barra di stato (`statusBar`), che si mostra solo se il layout dà il percorso. Vince sulle props del layout, e quando la pagina se ne va ciò che aveva dato sparisce. Le
  * funzioni possono essere nuove a ogni render. Una chiamata sola per pagina, nella pagina o nel suo involucro, non in tutti e
  * due: due chiamate non si sommano (ognuna sostituisce tutto ciò che ha dato l'altra, e quando una si smonta sparisce anche
  * quello dell'altra). Dove la cornice non c'è (fuori dal layout, o senza dati) non fa niente.
