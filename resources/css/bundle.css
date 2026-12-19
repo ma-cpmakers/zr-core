@@ -104,7 +104,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-nav-item.is-soon { cursor: default; }
 .zr-nav-item.is-soon:hover { background: transparent; color: var(--ink-muted); }
 .zr-nav-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.zr-nav-group:not(.is-products) { container: zr-voci / inline-size; } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* una riga, come nel mockup unico: il nome che non ci sta finisce con «…», intero nel title e nel nome della voce (richiesta 463) */ @container zr-voci (max-width: 12em) { .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { white-space: normal; } } /* col testo ingrandito l'etichetta lunga va a capo e si legge intera, su quante righe servono (richieste 276 e 572) */
+.zr-nav-group:not(.is-products) { container: zr-voci / inline-size; } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* una riga, come nel mockup unico: il nome che non ci sta finisce con «…», intero nel title e nel nome della voce (richiesta 463) */ @container zr-voci (min-width: 4em) and (max-width: 12em) { .zr-nav-group:not(.is-products) .zr-nav-item { flex-wrap: wrap; row-gap: 0; padding-inline-start: calc(var(--space-3) + 18px + var(--space-2-5)); } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-icon:first-child { margin-inline-start: calc(-18px - var(--space-2-5)); } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { flex: 1 1 100%; white-space: normal; } .zr-nav-group:not(.is-products) .zr-nav-item > :is(.zr-nav-plus, .zr-nav-soon, .zr-count) { flex: none; margin-block-end: var(--space-1); } } /* col testo ingrandito il nome ha tutta la voce e si legge intero, su quante righe servono; «Presto» e il numero sotto di lui (richieste 276, 572 e 577) */
 .zr-nav-item.is-off .zr-icon { opacity: .6; }
 .zr-nav-soon { font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 500; box-sizing: border-box; }
@@ -1344,6 +1344,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (pointer: coarse) { .zr-tt-tree { align-items: center; } .zr-tt-toggle, .zr-tt-handle { position: relative; } .zr-tt-toggle::after, .zr-tt-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } .zr-tt-main { margin-inline-start: var(--space-3); } } /* al tocco ogni comando si prende su 44×44, centrato, e il contenuto sta 12 px più in là: le due aree non si coprono */
 @media (max-width: 720px) {
   .zr-tt-tree { --tt-step: var(--space-2); padding-inline-start: calc(min(var(--tt-level, 0), 3) * var(--tt-step)); } /* nella scheda il rientro è corto e si ferma al quarto livello: il nome tiene la larghezza */
+  @media (pointer: coarse) { .zr-tt-tree { align-items: baseline; } .zr-tt-spacer { align-self: flex-start; } .zr-tt-toggle { font: inherit; } .zr-tt-toggle::before { content: '\200b'; } } /* la freccia sulla prima riga del nome: il carattere senza larghezza le dà la linea del testo (richiesta 578) */
   .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; } .zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-start; } /* etichetta e valore dallo stesso lato, come negli altri campi della scheda */
   .zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-first { background-image: none; }
   .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { float: left; width: auto; margin-right: var(--space-3); padding: 0; } /* nella scheda la maniglia sta a sinistra del nome, come la casella della DataTable: il Tab segue l'ordine di lettura */
@@ -1536,6 +1537,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (max-width: 720px) {
   .zr-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
   .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+  .zr-table-sortbar .zr-select select { height: auto; min-height: 40px; padding-block: 9px; white-space: normal; overflow-wrap: anywhere; } @media (pointer: coarse) { .zr-table-sortbar .zr-select select { min-height: 44px; padding-block: 11px; } } /* la scelta lunga va a capo e si legge intera (richiesta 574) */
   .zr-table-selectall { padding-block: var(--space-1-5); } /* la riga con la sola casella è alta al più 36 px (richiesta 424) */
   .zr-table, .zr-table > tbody, .zr-table > :where(thead,tbody,tfoot) > tr, .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { display: block; width: 100%; box-sizing: border-box; }
   .zr-table > :where(thead,tbody,tfoot) > tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
@@ -1550,6 +1552,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check { float: left; width: auto; margin-right: var(--space-3); } /* a sinistra del nome, come sopra i 720 px: il Tab segue l'ordine di lettura (richiesta 285) */
   .zr-table-wrap:not(.is-mobile-list) > .zr-table-scroll > .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-td-check + td { padding-inline-start: calc(18px + var(--space-3)); } /* il nome su più righe resta accanto alla casella (richiesta 573). Un rientro e non un riquadro a parte: così il dito accanto alla casella la spunta, e non apre la riga */
   .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td.zr-td-check + td.zr-td-first { flex-basis: min(12ch, calc(100% - 18px - var(--space-3) - 2px)); } /* a 320 px col testo al 200% il nome resta accanto alla casella invece di scendere sotto (richiesta 573) */
+  @media (pointer: coarse) { .zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr > td.zr-td-check .zr-check input { left: -13px; width: 44px; height: 44px; margin-top: -22px; } } /* qui i 44×44 sono la casella stessa: Chromium sposta il tocco sul bersaglio vicino, e a destra o sotto apriva la riga (richiesta 576) */
   .zr-table-scroll { overflow: visible; }
   .zr-table.is-sticky-first .zr-td-first, .zr-table.is-sticky-first .zr-td-check { position: static; background: none; }
   .zr-table.is-sticky-first .zr-td-check { min-width: 0; } /* nelle schede lo stesso rientro con e senza stickyFirst */
@@ -1834,8 +1837,8 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-appt-day { font-size: 20px; line-height: 24px; }
 }
 
-/* ---------- Densità (richiesta 345, Luciano 23/11: «ridurre tutto quello che sta sopra le liste in tutte le schermate»). Col mouse la parte sopra il contenuto è bassa e uguale dappertutto: percorso 22 px, titolo e comandi 40, schede 36, barra dei filtri 40 (con le schede su una riga dai 1240 px della barra), intestazione della tabella 32 e righe da 36 (40 con la riga secondaria). Al tocco restano le misure da 44 px: le regole stanno sotto (pointer: fine) ---------- */
-/* FilterBar con le schede (views): sopra le schede, sotto ricerca, filtri e azioni; da oneRowFrom px tutto su una riga */
+/* ---------- Densità (richiesta 345, Luciano 23/11: «ridurre tutto quello che sta sopra le liste in tutte le schermate»). Col mouse la parte sopra il contenuto è bassa e uguale dappertutto: percorso 22 px, titolo e comandi 40, schede 36, barra dei filtri 40 (con le schede su una riga quando ci stanno), intestazione della tabella 32 e righe da 36 (40 con la riga secondaria). Al tocco restano le misure da 44 px: le regole stanno sotto (pointer: fine) ---------- */
+/* FilterBar con le schede (views): sopra le schede, sotto ricerca, filtri e azioni; tutto su una riga quando ci sta (da oneRowFrom px, se c'è) */
 .zr-filterbar.has-views { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; }
 .zr-filter-views { display: flex; align-items: center; min-width: 0; }
 .zr-filter-tools { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }

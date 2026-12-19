@@ -4412,10 +4412,9 @@
     /* il nome del campo e la frase d'aiuto legata li dà il modulo, nella sua lingua (richieste 173 e 19) */
     var search = p.search !== false ? h('label', { className: 'zr-input has-icon zr-filter-search' }, h(Icon, { name: 'search', size: 16 }),
       h('input', { type: 'search', placeholder: p.searchPlaceholder || 'Cerca…', 'aria-label': p.searchLabel || 'Cerca', 'aria-describedby': p.searchHint ? id + '-h' : undefined, value: p.query, onChange: p.onQuery ? function (e) { p.onQuery(e.target.value); } : undefined })) : null;
-    /* views (richiesta 345): le schede dell'elenco (o le sottoviste di un oggetto) nella barra. Da oneRowFrom px di larghezza della barra (1192, 1352 per un oggetto di lavoro:
-       il contenuto della pagina da 1240 e 1400 meno i 48 px di margine di .zr-main-body) schede, ricerca, filtri e azioni stanno su una riga sola, se ci stanno interi:
-       la fila intera delle schede più ricerca, filtri e azioni alla loro larghezza; se no, e sotto la soglia, le schede sopra e il resto sotto. Si misura la barra, non la finestra */
-    var bar = useRef(null), or = useState(false), oneRow = or[0], setOneRow = or[1], flips = useRef(0), cur = useRef(false), from = p.oneRowFrom != null ? p.oneRowFrom : 1192, hasViews = p.views != null && p.views !== false;
+    /* views (richiesta 345): le schede dell'elenco (o le sottoviste di un oggetto) nella barra. Schede, ricerca, filtri e azioni stanno su una riga sola quando ci stanno interi (richiesta 575; prima solo dai 1192 px della barra):
+       la fila intera delle schede più ricerca, filtri e azioni alla loro larghezza; se no, e sotto oneRowFrom se la pagina lo dà, le schede sopra e il resto sotto. Si misura la barra, non la finestra */
+    var bar = useRef(null), or = useState(false), oneRow = or[0], setOneRow = or[1], flips = useRef(0), cur = useRef(false), from = p.oneRowFrom || 0, hasViews = p.views != null && p.views !== false;
     /* la larghezza di ciò che sta in una fila: un Tabs con la sua fila intera di linguette (anche quando è un menu), il resto alla sua larghezza */
     function row(box, list) {
       var t = 0, n = 0;
