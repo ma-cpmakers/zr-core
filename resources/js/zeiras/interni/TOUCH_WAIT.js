@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 6 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 7 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 
   /* il trascinamento col dito di DealPipeline e KanbanBoard (richieste 293 e 294): il drag HTML5 col tocco non parte. Una pressione ferma di 250 ms prende la scheda, e una copia segue il dito; sotto il dito la lavagna riceve gli stessi eventi del drag che il mouse le manda (dragstart sulla scheda, dragenter, dragover e dragleave dove passa il dito, drop dove l'ultimo dragover è stato fermato, dragend), così lo spostamento passa dagli stessi onMove e onChange del mouse. Vicino ai bordi la lavagna scorre da sola. Un dito che si muove prima dei 250 ms fa scorrere la pagina come sempre, e un tocco breve resta un clic. La penna come il dito; il mouse, la tastiera e «Sposta in…» come prima */

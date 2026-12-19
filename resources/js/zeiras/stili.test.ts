@@ -32,12 +32,25 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
             expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8')).toBe(divisi.stili[nome]);
         }
+    });
+
+    it('la coda del TimeField sotto il commento del RecurrenceField resta in zeiras.css, non va nel CSS del DateField (voce #5206)', () => {
+        // Lotto 0631: il bundle mette il blocco del RecurrenceField prima dell'ultima regola del TimeField, che nomina `.zr-input` come
+        // il DateField. È la coda delle regole del TimeField che stanno in zeiras.css: ci resta, e il TimeField senza DateField la porta.
+        const divisi = dividiIlCss(bundleCss);
+        const errore = '.zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }';
+
+        expect(bundleCss.indexOf('/* RecurrenceField')).toBeLessThan(bundleCss.indexOf(errore));
+        expect(divisi.zeiras).toContain(errore);
+        expect(divisi.stili.DateField).not.toContain('zr-timefield');
+        expect(divisi.stili.RecurrenceField).not.toContain('zr-timefield');
+        expect(divisi.zeiras).not.toMatch(/\.zr-recurrence/); // `.zr-rec` dell'AC è anche `.zr-record` del RecordHeader
     });
 
     it('ogni riga del bundle sta in uno solo dei tre CSS: in zeiras.css nessuna regola dei due componenti, nei loro CSS nessuna d\'altri', () => {
@@ -113,6 +126,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             SettingsLayout: expect.arrayContaining(['zr-settings', 'zr-settings-grid', 'zr-settings-index', 'zr-settings-sections']),
             // Dalla `v5.143.0` (lotto 0630, richiesta 547) quelli dell'AssistantAsk, che il bundle mette dentro gli stili dell'AssistantNav.
             AssistantAsk: expect.arrayContaining(['zr-ask-field', 'zr-ask-pop', 'zr-ask-res', 'zr-ask-done']),
+            // Dalla `v5.144.0` (lotto 0631, richiesta 548) quelli del RecurrenceField.
+            RecurrenceField: expect.arrayContaining(['zr-recurrence', 'zr-recurrence-day', 'zr-recurrence-summary', 'zr-recurrence-out']),
         });
         expect(divisi.proprie.AddressField).not.toContain('zr-mention-x');
         expect(divisi.proprie.MentionField).not.toContain('zr-avatar');
@@ -174,7 +189,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // sta anche lo stato del dito che il Calendar usa: il Calendar non porta il CSS della lavagna.
         // Dal lotto 0628 (voce #5202) anche i quattro grafici, coi loro stili in LineChart.css; non `interni/niceMax.js`, dove sta anche il passo degli assi.
         // Dalla voce #5283 anche il sito pubblico (SiteHeader.css) e la cartella di Project (ProjectFolder.css).
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
