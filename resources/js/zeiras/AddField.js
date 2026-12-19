@@ -14,7 +14,7 @@ import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { textOf } from './interni/textOf';
 import { useEffect } from './interni/useEffect';
-import { comboFold } from './interni/comboFold';
+import { comboFold, useCloseAfterPress, usePopInView } from './interni/useCloseAfterPress';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/Combobox.css';
@@ -31,7 +31,7 @@ import '../../css/zeiras/AddField.css';
     en: { results: 'Suggestions', create: 'Add “{q}”', countOne: '1 suggestion', countMany: '{n} suggestions', none: 'No suggestions' },
     es: { results: 'Sugerencias', create: 'Añadir «{q}»', countOne: '1 sugerencia', countMany: '{n} sugerencias', none: 'Ninguna sugerencia' } };
   function AddField(p) {
-    var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), pressed = useRef(false), late = useRef(false);
+    var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), popRef = useRef(null);
     var ctl = p.value !== undefined && p.value !== null;
     var st = useState(p.defaultValue || ''), own = st[0], setOwn = st[1];
     var bs = useState(false), busy = bs[0];
@@ -44,16 +44,9 @@ import '../../css/zeiras/AddField.css';
     if (pk[0] !== lk) { pk[1](lk); if (as[0] !== -1) as[1](-1); }
     var active = open && pk[0] === lk && as[0] < count ? as[0] : -1;
     useEffect(function () { var el = active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [active]);
-    function close() { late.current = false; os[1](false); as[1](-1); }
-    /* stretto l'elenco sta nel flusso: se il campo perde il fuoco perché si preme un pulsante sotto, l'elenco si chiude dopo il clic, se no il pulsante si sposta e il clic va perso */
-    useEffect(function () {
-      if (!open) return;
-      var timer;
-      function press() { pressed.current = true; }
-      function release() { pressed.current = false; timer = setTimeout(function () { if (late.current && document.activeElement !== inp.current) close(); late.current = false; }, 0); }
-      document.addEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.addEventListener(n, release, true); });
-      return function () { clearTimeout(timer); pressed.current = late.current = false; document.removeEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.removeEventListener(n, release, true); }); };
-    }, [open]);
+    function close() { os[1](false); as[1](-1); }
+    var leaveList = useCloseAfterPress(open, close, function () { return document.activeElement === inp.current; });
+    usePopInView(open, count, popRef);
     function change(e) { tried.current = null; refocus.current = false; if (!ctl) setOwn(e.target.value); if (p.onChange) p.onChange(e.target.value); if (sug) { os[1](true); as[1](-1); if (p.onQuery) p.onQuery(e.target.value.trim() || null); } }
     function run(call) {
       if (sug) close();
@@ -81,7 +74,7 @@ import '../../css/zeiras/AddField.css';
     useEffect(function () { if (refocus.current && !t) { refocus.current = false; var a = document.activeElement; if (inp.current && (!a || a === document.body || (box.current && box.current.contains(a)))) inp.current.focus(); } }, [t]); /* non quando la persona è già altrove, con un salvataggio lento */
     /* uscendo dal campo, o da «Aggiungi» senza premerlo (Tab, Tab), verso fuori: si salva; non quando è la finestra a perdere il fuoco (scheda o app) */
     function leave(e) {
-      if (sug) { if (document.activeElement === e.target) return; if (pressed.current) late.current = true; else close(); return; } /* coi suggerimenti uscire chiude l'elenco, anche andando su «Aggiungi» */
+      if (sug) { if (document.activeElement === e.target) return; leaveList(); return; } /* coi suggerimenti uscire chiude l'elenco, anche andando su «Aggiungi» */
       var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true);
     }
     function key(e) {
@@ -105,7 +98,7 @@ import '../../css/zeiras/AddField.css';
       h(Button, { size: 'sm', variant: 'secondary', icon: 'plus', className: 'zr-addfield-btn', busy: busy, disabled: !t || p.disabled || (sug && !create),
         'aria-label': name ? verb + ': ' + name : verb, onMouseDown: function (e) { e.preventDefault(); }, /* il clic non toglie il fuoco al campo (Safari e Firefox non lo danno al pulsante): niente salvataggio dall'uscita prima del clic */
         onClick: function () { refocus.current = true; add(false); }, onBlur: leave }, verb),
-      open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sull'elenco lascia il fuoco nel campo */
+      open ? h('div', { ref: popRef, className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sull'elenco lascia il fuoco nel campo */
         h('div', { id: id + '-l', role: 'listbox', tabIndex: -1, 'aria-label': L.results, className: 'zr-combo-list' },
           list.map(function (s, i) {
             var sub = [s.email, s.sub].filter(Boolean).join(' · ');
