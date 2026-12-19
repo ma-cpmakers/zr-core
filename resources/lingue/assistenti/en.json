@@ -6,5 +6,12 @@
     "dex": "Administration",
     "rio": "Marketing",
     "activate": "Activate",
-    "activateName": "Activate {name}"
+    "activateName": "Activate {name}",
+    "ask": {
+        "zed": "Ask the project manager",
+        "kai": "Ask sales",
+        "ivy": "Ask the front office",
+        "dex": "Ask administration",
+        "rio": "Ask marketing"
+    }
 }

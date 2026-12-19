@@ -10,15 +10,16 @@
 // design system non ha una riga senza conversazione e quella di un assistente da attivare. Nessun ingresso riesporta niente da qui.
 
 import '../css/zeiras/AssistantNav.css';
-import { createElement as h, type MouseEvent, type ReactNode } from 'react';
+import { createElement as h, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import registro from '../registro/assistenti.json';
 import { chiama, type Persona } from './chiamate';
 import { linguaDeiTesti } from './lingue';
 import type { AssistantId } from '../zeiras/index';
-import { ASSISTANTS, AssistantAvatar } from './zeiras/componenti';
+import type { Chiedi } from './cornice';
+import { ASSISTANTS, AssistantAsk, AssistantAvatar } from './zeiras/componenti';
 
 /** I testi della sezione: un file per lingua in `resources/lingue/assistenti/`; una lingua che lì non c'è è in inglese. */
-type Testi = Record<'group' | 'activate' | 'activateName', string> & Partial<Record<AssistantId, string>>;
+type Testi = Record<'group' | 'activate' | 'activateName', string> & Partial<Record<AssistantId, string>> & { ask?: Partial<Record<AssistantId, string>> };
 const lingue = import.meta.glob<Testi>('../lingue/assistenti/*.json', { eager: true, import: 'default' });
 const testi = (lingua: string) => lingue[`../lingue/assistenti/${linguaDeiTesti(lingua)}.json`] ?? lingue['../lingue/assistenti/en.json']!;
 
@@ -84,4 +85,38 @@ export async function sezioneDellAssistente(agente: AssistantId, workspace: stri
             !attivo && h('a', { className: 'zr-btn zr-btn-secondary zr-btn-sm', href: indirizzo, 'aria-label': t.activateName.replace('{name}', nome), onClick: conNaviga(naviga) }, t.activate),
         ),
     );
+}
+
+/**
+ * Il campo «Chiedi al <mestiere>» nella barra in alto (dalla `v5.143.0`, voce #5205, richiesta 547): l'`AssistantAsk` del design
+ * system per l'assistente del modulo, solo quando è attivo nel workspace (lo stato è quello della sezione, chiesto una volta). Le
+ * risposte le dà la pagina: `chiedi` passa com'è, coi nomi del design system.
+ */
+export function CampoDellAssistente({ agente, workspace, lingua, persona, giro, chiedi }: { agente: AssistantId; workspace: string; lingua: string; persona: Persona; giro: number; chiedi: Chiedi }) {
+    const [attivo, setAttivo] = useState<boolean>();
+    useEffect(() => {
+        let vale = true;
+        stati(workspace, persona, giro).then(
+            (stato) => vale && setAttivo(stato[agente] === 'attivo'),
+            () => vale && setAttivo(false),
+        );
+
+        return () => void (vale = false);
+    }, [agente, workspace, giro]);
+    const t = testi(lingua);
+
+    return attivo
+        ? h(AssistantAsk, {
+              assistant: agente,
+              role: t[agente],
+              label: t.ask?.[agente],
+              context: chiedi.contesto,
+              suggestions: chiedi.suggerimenti,
+              onAsk: chiedi.onAsk,
+              result: chiedi.risposta,
+              onUndo: chiedi.onAnnulla,
+              onChoice: chiedi.onScelta,
+              onClear: chiedi.onChiudi,
+          } as Parameters<typeof AssistantAsk>[0])
+        : null;
 }

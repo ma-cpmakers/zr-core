@@ -6,5 +6,12 @@
     "dex": "Amministrazione",
     "rio": "Marketing",
     "activate": "Attiva",
-    "activateName": "Attiva {name}"
+    "activateName": "Attiva {name}",
+    "ask": {
+        "zed": "Chiedi al project manager",
+        "kai": "Chiedi al commerciale",
+        "ivy": "Chiedi alla segreteria",
+        "dex": "Chiedi all’amministrazione",
+        "rio": "Chiedi al marketing"
+    }
 }
