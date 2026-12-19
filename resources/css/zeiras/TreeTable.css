@@ -31,6 +31,7 @@
   .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; } .zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right .zr-inline-edit:not(.is-editing) { align-items: flex-start; } /* etichetta e valore dallo stesso lato, come negli altri campi della scheda */
   .zr-tt-row.is-drop-after.is-drop-out > td.zr-tt-first { background-image: none; }
   .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { float: left; width: auto; margin-right: var(--space-3); padding: 0; } /* nella scheda la maniglia sta a sinistra del nome, come la casella della DataTable: il Tab segue l'ordine di lettura */
+  .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd:not(:empty) + td { padding-inline-start: calc(24px + var(--space-3)); } /* il nome su più righe resta accanto alla maniglia (richiesta 573) */
   .zr-tt-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .zr-tt-row.is-drop-before > td, .zr-tt-row.is-drop-after > td, .zr-tt-row.is-drop-into > td { box-shadow: none; } .zr-tt-row.is-no-drop > td, .zr-tt-row.is-drop-into > td, .zr-tt-row.is-moving > td { background: none; } /* nelle schede il segno sta sulla scheda, non su ogni riga di testo */
   .zr-tt-row.is-moving { background: var(--selected); } .zr-tt-row.is-no-drop { background: var(--danger-soft); } .zr-tt-row.is-drop-into { background: var(--pine-soft); box-shadow: inset 0 var(--border-ring) 0 var(--pine), inset 0 calc(-1 * var(--border-ring)) 0 var(--pine); }
@@ -44,6 +45,6 @@
   .zr-tt-handle, .zr-tt-toggle { border: 1px solid ButtonBorder; }
 }
 @media (pointer: coarse) { .zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { padding-inline-end: var(--space-1); } } /* al tocco la maniglia e il segno del ramo stanno 20 px lontani: le due aree da 44 non si coprono */
-@media (pointer: coarse) and (max-width: 720px) { .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { margin-right: var(--space-4-5); padding: 0; } }
+@media (pointer: coarse) and (max-width: 720px) { .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd { margin-right: var(--space-4-5); padding: 0; } .zr-table.zr-tt-table > :where(thead,tbody,tfoot) > :where(tr) > td.zr-tt-hd:not(:empty) + td { padding-inline-start: calc(24px + var(--space-4-5)); } }
 @media (forced-colors: active) and (max-width: 720px) { .zr-tt-row.is-drop-before > td { border-top: 0; } .zr-tt-row.is-drop-after > td { border-bottom: 0; } .zr-tt-row.is-drop-before { border-top: var(--border-ring) solid Highlight; } .zr-tt-row.is-drop-after { border-bottom: var(--border-ring) solid Highlight; } } /* nella scheda la linea sta sulla scheda, non su ogni riga di testo */
 }

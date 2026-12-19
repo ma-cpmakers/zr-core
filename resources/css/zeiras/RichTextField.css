@@ -18,6 +18,7 @@
 .zr-rte-btn:disabled, .zr-rte-btn[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
 .zr-rte-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .zr-rte-glyph { font-size: 16px; line-height: 1; }
+.zr-rte-sep[data-line-end] { visibility: hidden; } /* Annulla e Ripeti sono andati a capo: il segno non resta solo in fondo alla riga, e tiene il suo posto (richiesta 570) */
 .zr-rte-sep { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-1); background: var(--line); }
 @media (pointer: coarse) { .zr-rte-btn { min-width: 44px; height: 44px; } } /* al tocco ogni pulsante della barra è largo e alto un dito */
 @media (forced-colors: active) { .zr-rte-btn { border-color: Canvas; } .zr-rte-btn.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } .zr-rte-box.is-focus { outline-color: Highlight; } } /* coi colori forzati il bordo trasparente si vedrebbe su tutti: il pulsante acceso ha il contorno, come .zr-toggle.is-on (richiesta 288) */
