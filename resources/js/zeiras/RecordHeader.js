@@ -36,7 +36,7 @@ import { Menu } from './Menu';
           ty && ty.label && p.status ? h('span', { className: 'zr-record-gap' }, ' ') : null, /* uno spazio di testo, non un margine: a capo lo stato non rientra */
           p.status ? h(StatusLabel, { status: p.status, tone: p.statusTone }) : null), /* statusTone come tone nelle liste (richiesta 174) */
         p.subtitle ? h('p', null, p.subtitle) : null,
-        p.meta ? h('ul', { className: 'zr-record-meta' }, p.meta.map(function (m) { return h('li', { key: m.text }, h(Icon, { name: m.icon, size: 14 }), m.href ? h('a', { href: m.href }, m.text) : m.text); })) : null),
+        p.meta ? h('ul', { className: 'zr-record-meta' }, p.meta.map(function (m) { return h('li', { key: m.text }, h(Icon, { name: m.icon, size: 14 }), m.href ? h('a', { className: 'zr-link', href: m.href }, m.text) : m.text); })) : null),
       p.actions || acts.length ? h('div', { className: 'zr-page-actions' }, p.actions,
         acts.length ? h('button', { ref: btn, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon', 'aria-label': L.more, 'aria-haspopup': 'menu', 'aria-expanded': open, onClick: function () { mo[1](!open); } }, h(Icon, { name: 'more', size: 16 })) : null) : null,
       open ? h(Menu, { anchor: btn.current, align: 'end', label: L.more, items: acts, onClose: function () { mo[1](false); } }) : null,

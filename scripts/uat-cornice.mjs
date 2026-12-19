@@ -2733,6 +2733,8 @@ async function uat(page, apri) {
     await tornaAllaPagina();
     await escNellaBarra(page, true);
     await tornaAllaPagina();
+    await logoERicerca(page, true);
+    await tornaAllaPagina();
     if (conLoStaff) {
         await fuoriDaiMenu(page);
         await tornaAllaPagina();
@@ -3971,6 +3973,47 @@ async function ilCliente(page, larghezza) {
     scrivi(giuste && voci.at(-2) === '—' && uscito === 'esci' ? '✅' : '❌', 'CL.3', 'il menu del profilo è Profilo, Impostazioni, («Crea il tuo workspace» per chi è solo cliente), Informativa privacy, una linea, Esci; «Esci» chiama il modulo', `${voci.join(' | ')}; dopo Esci: «${uscito}»`);
 }
 
+/**
+ * LG e CE (dalla v5.152.0, voci #5341 e #5342, richieste 562 e 563). LG.1: il centro del «+» sta all'altezza di quello del logo, scarto
+ * massimo 1 px (a 390 px nel cassetto); ➖ senza il «+». CE.1: col cursore nella ricerca l'anello del fuoco è uno, attorno al campo
+ * intero, e il testo non ne ha uno suo. CE.2: il clic sulla × svuota il campo. CE.3, con `--al-tocco`: la × si prende
+ * su 44 px anche a 1024 px.
+ */
+async function logoERicerca(page, largo) {
+    const id = (sigla) => `${sigla}${largo ? '' : '390'}`;
+    const dove = largo ? 'a 1280 px' : 'a 390 px';
+    if (!largo) {
+        await page.click('.zr-shell .zr-top-menu');
+        await pausa(500);
+    }
+    const centri = await page.evaluate(() => {
+        const centro = (e) => { const r = e?.getBoundingClientRect(); return r && r.width ? Math.round((r.top + r.height / 2) * 10) / 10 : null; };
+        return [centro(document.querySelector('.zr-shell .zr-brand-row :is(svg, img)')), centro(document.querySelector('.zr-shell .zr-brand-row .zr-create'))];
+    });
+    scrivi(centri[1] === null ? '➖' : centri[0] !== null && Math.abs(centri[0] - centri[1]) <= 1 ? '✅' : '❌', `${id('LG')}.1`, `${dove} il «+» sta alla stessa altezza del logo (#5341, richiesta 562)`,
+        centri[1] === null ? 'la cornice non ha il «+»' : `centro del logo a ${centri[0]}, del «+» a ${centri[1]}`);
+    await page.screenshot({ path: join(cartella, `logo-e-piu-${largo ? 1280 : 390}.png`) });
+    await tornaAllaPagina();
+    if (!(await page.locator('.zr-shell .zr-top > .zr-search').count())) return;
+
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('uat');
+    await pausa(300);
+    const anelli = await page.evaluate(() => {
+        const campo = document.querySelector('.zr-shell .zr-top > .zr-search');
+        const testo = campo.querySelector('input');
+        const anello = (e) => { const s = getComputedStyle(e); return s.outlineStyle === 'none' ? 'nessuno' : `${s.outlineStyle} ${s.outlineWidth}`; };
+        return { campo: anello(campo), testo: anello(testo), fuoco: document.activeElement === testo };
+    });
+    scrivi(anelli.fuoco && anelli.campo === 'solid 2px' && anelli.testo === 'nessuno' ? '✅' : '❌', `${id('CE')}.1`, `${dove} col cursore nella ricerca l'anello è uno, attorno al campo intero (#5342, richiesta 563)`,
+        `attorno al campo ${anelli.campo}, attorno al testo ${anelli.testo}`);
+    await page.screenshot({ path: join(cartella, `cerca-anello-${largo ? 1280 : 390}.png`) });
+    const testo = await page.locator('.zr-shell .zr-top > .zr-search input').boundingBox();
+    await page.mouse.click(testo.x + testo.width - 8, testo.y + testo.height / 2);
+    const rimasto = await page.inputValue('.zr-shell .zr-top > .zr-search input');
+    scrivi(rimasto === '' ? '✅' : '❌', `${id('CE')}.2`, `${dove} la × della ricerca svuota il campo (#5342, richiesta 563)`, `nel campo: «${rimasto}»`);
+}
+
 /** A 390 px: axe, la ricerca, Esc, il cassetto; la campanella solo fuori dalla cornice dello staff. Poi i font, la CSP e la console. */
 /**
  * AZ (dalla v5.8.0, voce #4095, richiesta 283 nel lotto 0530 del design system): le azioni del modulo (`actions`, nella pagina di
@@ -4151,6 +4194,19 @@ async function alTocco(page, apri) {
         const nelCampo = await tablet.evaluate(() => document.activeElement?.matches('.zr-top .zr-search input') ?? false);
         scrivi(presoIlCampo && nelCampo ? '✅' : '❌', 'AT.5', 'al tocco il campo della ricerca si prende a 21 px dal centro, dentro i suoi 44 px (richiesta 298)', `il punto sul campo: ${presoIlCampo}, fuoco nel campo: ${nelCampo}`);
 
+        // CE.3 (dalla v5.152.0, voce #5342): sul tablet, dove il testo della ricerca non era alto come il campo, la × si prende su 44 px:
+        // il dito tocca 18 px sopra e 18 sotto il suo centro, e ogni volta il campo resta vuoto.
+        const ricerca = '.zr-shell .zr-top > .zr-search input';
+        const restati = [];
+        for (const scarto of [-18, 18]) {
+            await tablet.fill(ricerca, 'uat');
+            const testo = await tablet.locator(ricerca).boundingBox();
+            await tablet.touchscreen.tap(testo.x + testo.width - 22, testo.y + testo.height / 2 + scarto);
+            await pausa(200);
+            restati.push(await tablet.inputValue(ricerca));
+        }
+        scrivi(restati.every((valore) => valore === '') ? '✅' : '❌', 'CE.3', 'a 1024 px al tocco la × della ricerca si prende a 18 px dal centro, dentro i suoi 44 px (#5342, richiesta 563)', `nel campo dopo i due tocchi: ${restati.map((valore) => `«${valore}»`).join(', ')}`);
+
         // AT.8: le azioni del pannello e la ✕, una accanto all'altra.
         const azioni = await tablet.evaluate((s) => {
             const pulsanti = [...document.querySelectorAll(`${s} .zr-detail-actions > *, ${s} .zr-detail-close`)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
@@ -4218,31 +4274,48 @@ async function alTocco(page, apri) {
             'a 390 px la DataTable a schede (senza prop) non ha la cornice del riquadro (bordo, angoli, fondo); la linea da 1 px fra le schede e il padding 12/16 restano (richiesta 486)', laCornice(stretta));
 
         // RL.1 e RL.2 (voce #3952, richiesta 396): il link del meta di RecordHeader e quelli del Breadcrumb, come li rende il bundle
-        // (senza .zr-link), messi nella pagina col CSS del pacchetto. Il dito tocca 18 px sotto il centro, fuori dai 18 px del testo
-        // e dentro i 44 dell'area; la riga resta alta come senza l'area.
+        // (il primo con .zr-link dalla v5.152.0, richiesta 561), messi nella pagina col CSS del pacchetto. Il dito tocca 18 px sopra il
+        // centro del primo, 18 sotto quello del secondo, fuori dai 18 px del testo e dentro i 44 dell'area; la riga resta alta come senza
+        // l'area. RL.3 (voce #5340): di due contatti uno sotto l'altro, il dito in cima e in fondo al testo di uno apre il suo.
         await telefono.evaluate((s) => {
             const scatola = document.createElement('div');
             scatola.dataset.uat = 'link-al-tocco';
             scatola.style.padding = '40px 16px';
             scatola.innerHTML = '<nav class="zr-breadcrumb" aria-label="Percorso"><ol><li><a href="#rl-crm">CRM</a></li><li><a href="#rl-aziende">Aziende</a></li><li><span aria-current="page">Rossi</span></li></ol></nav>'
-                + '<ul class="zr-record-meta"><li><a href="#rl-email">mario@rossi.it</a></li><li>Milano</li></ul>';
+                + '<ul class="zr-record-meta"><li><a class="zr-link" href="#rl-email">mario.rossi@costruzioni-rossi.it</a></li><li><a class="zr-link" href="#rl-sito">www.costruzioni-rossi-e-figli.it</a></li></ul>';
             // Lo spazio fra le due righe dal CSSOM: con la CSP di tutti un attributo style scritto nell'HTML non vale, e le due aree si toccavano.
             const spazio = document.createElement('div');
             spazio.style.height = '40px';
             scatola.querySelector('.zr-record-meta').before(spazio);
             document.querySelector(s).prepend(scatola);
         }, dentro);
-        for (const [id, link, nome] of [['RL.1', '[data-uat="link-al-tocco"] .zr-record-meta a', 'il link del meta di RecordHeader'], ['RL.2', '[data-uat="link-al-tocco"] .zr-breadcrumb li:nth-child(2) a', 'un link del Breadcrumb']]) {
+        for (const [id, link, nome, lato] of [['RL.1', '[data-uat="link-al-tocco"] .zr-record-meta a', 'il link del meta di RecordHeader', -18], ['RL.2', '[data-uat="link-al-tocco"] .zr-breadcrumb li:nth-child(2) a', 'un link del Breadcrumb', 18]]) {
             const punto = await riquadro(telefono, link);
             const riga = await telefono.evaluate((l) => { const li = document.querySelector(l).closest('li'); return Math.round(li.getBoundingClientRect().height); }, link);
-            const preso = await colpito(telefono, link, punto.x, punto.y + 18);
-            await telefono.touchscreen.tap(punto.x, punto.y + 18);
+            const preso = await colpito(telefono, link, punto.x, punto.y + lato);
+            await telefono.touchscreen.tap(punto.x, punto.y + lato);
             await pausa(300);
             const arrivato = await telefono.evaluate(() => location.hash);
             const atteso = await telefono.evaluate((l) => document.querySelector(l).getAttribute('href'), link);
             scrivi(preso && arrivato === atteso && punto.area >= 44 && riga <= 20 ? '✅' : '❌', id, `a 390 px al tocco ${nome} si prende a 18 px dal centro, dentro i suoi 44 px, e la riga resta alta come il testo (#3952, richiesta 396)`,
                 `il punto sul link: ${preso}, indirizzo: «${arrivato}», area ${punto.area} px, riga ${riga} px`);
         }
+        const contatti = await telefono.evaluate(() => [...document.querySelectorAll('[data-uat="link-al-tocco"] .zr-record-meta a')].map((a) => {
+            const r = a.getBoundingClientRect();
+            return { href: a.getAttribute('href'), x: r.left + r.width / 2, su: r.top + 2, giu: r.bottom - 2 };
+        }));
+        const aperti = [];
+        for (const contatto of contatti) {
+            for (const y of [contatto.su, contatto.giu]) {
+                await telefono.evaluate(() => { location.hash = ''; });
+                await telefono.touchscreen.tap(contatto.x, y);
+                await pausa(300);
+                aperti.push([contatto.href, await telefono.evaluate(() => location.hash)]);
+            }
+        }
+        const distanza = Math.round(contatti[1].su - contatti[0].su);
+        scrivi(distanza > 0 && distanza < 44 && aperti.every(([atteso, arrivato]) => atteso === arrivato) ? '✅' : '❌', 'RL.3', 'a 390 px al tocco, di due contatti uno sotto l\'altro, il dito in cima e in fondo al testo di uno apre il suo e non l\'altro (#5340, richiesta 561)',
+            `righe a ${distanza} px; ${aperti.map(([atteso, arrivato]) => `${atteso} → «${arrivato}»`).join(', ')}`);
         writeFileSync(join(cartella, 'al-tocco-link-390.png'), await telefono.screenshot());
         // IE.3 (voce #4624, richiesta 391, rimedio R14): al tocco, a 390 px.
         const valore = await inlineEditInCella(telefono, dentro);
@@ -4454,6 +4527,8 @@ async function a390(page, apri, diGoogle, errori, csp) {
         await ricerca(page, false);
         await tornaAllaPagina();
         await escNellaBarra(page, false);
+        await tornaAllaPagina();
+        await logoERicerca(page, false);
         await tornaAllaPagina();
     }
     await cassetto(page);

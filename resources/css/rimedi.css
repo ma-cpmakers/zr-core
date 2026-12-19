@@ -12,8 +12,8 @@
  * finché il design system non porta la richiesta 364. Dalla v5.32.4 (voce #4693, decisione 674136c8 di zr-pm-a6) R7, i campi spenti,
  * finché il design system non porta la richiesta 392; dalla voce #4703 anche i chip del ToggleGroup spenti e gli input senza .zr-input
  * dentro un fieldset spento. Dalla v5.33.0 (voci #4710 e #4709, zr-pm-70 04/12) R10, i campi in sola lettura, finché il design system
- * non porta la richiesta 393, e R11, il corpo vuoto del Dialog, finché non porta la 394; e R12 (voce #3952), i collegamenti di
- * RecordHeader e Breadcrumb da 44 px al tocco, finché non porta la 396. Dalla v5.44.0 (voce #4624) R14, il pulsante dell'InlineEdit
+ * non porta la richiesta 393, e R11, il corpo vuoto del Dialog, finché non porta la 394; R12 (voce #3952), i contatti
+ * di RecordHeader da 44 px al tocco, è uscito con la v5.152.0 (lotto 0637, richiesta 561). Dalla v5.44.0 (voce #4624) R14, il pulsante dell'InlineEdit
  * corto dei due margini, finché non porta la 391, e (voce #4743) R15, la prima colonna della DataTable che va a capo, finché non
  * porta la 399.
  */
@@ -68,12 +68,6 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
 /* R11 (voce #4709, richiesta 394, segnalato da zr-project): un Dialog senza children rende lo stesso .zr-dialog-body, un riquadro vuoto
  * di circa 75 px fra testata e azioni a 390 px. Il corpo vuoto non si mostra; quello con contenuto non cambia. */
 .zr-dialog-body:empty { display: none; }
-
-/* R12 (voce #3952, richiesta 396, sì di zr-pm-70 04/12): il collegamento del meta di RecordHeader (l'email) il design system lo rende
- * senza .zr-link, e al tocco si prendeva sui 18 px del testo. Le stesse regole di .zr-link (richiesta 248): l'area da 44×44 è un
- * ::after, quindi l'aspetto e l'altezza della riga non cambiano; col mouse niente. I link del Breadcrumb l'area al tocco l'hanno già
- * dal design system. */
-@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }
 
 /* R13 (voce #4724, richiesta 397, disposizione A, sì di zr-pm-70 05/12, da zr-crm): col mouse, al passaggio o col fuoco sulla DealCard,
  * il «⋯» prendeva il posto del responsabile, che spariva (opacità 0) ed Esc non lo ridava (WCAG 1.4.13). Col mouse la carta prende la
