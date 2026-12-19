@@ -276,6 +276,16 @@ import '../../css/zeiras/RichTextField.css';
       if (r && ref.current.contains(r.startContainer)) { var s = document.getSelection(); s.removeAllRanges(); s.addRange(r); }
       insertPlain(t);
     }
+    /* il separatore resta in fondo alla riga quando Annulla e Ripeti vanno a capo: lì non si vede (richiesta 570). visibility e non display: la barra tiene la stessa disposizione */
+    React.useLayoutEffect(function () {
+      var bar = barRef.current, win = bar && bar.ownerDocument.defaultView;
+      if (!bar) return undefined;
+      var segna = function () { var s = bar.querySelector('.zr-rte-sep'); s.toggleAttribute('data-line-end', s.nextElementSibling.offsetTop > s.previousElementSibling.offsetTop + 1); };
+      segna();
+      var ro = win && win.ResizeObserver ? new win.ResizeObserver(segna) : null;
+      if (ro) [bar].concat(Array.prototype.slice.call(bar.children)).forEach(function (el) { ro.observe(el); }); /* anche i pulsanti: un testo o un font che cambia li allarga senza cambiare la barra */
+      return function () { if (ro) ro.disconnect(); };
+    }, [!!p.readOnly]);
     var label = p.label, named = label || p['aria-label'];
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var msg = p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)

@@ -2465,12 +2465,14 @@
     var setRef = React.useMemo(function () { return function (el) { ref.current = el;
       if (typeof own === 'function') { var c = own(el); if (typeof c === 'function') return function () { ref.current = null; c(); }; } /* la pulizia che il ref del modulo restituisce (React 19) resta sua */
       else if (own) own.current = el; }; }, [own]);
-    useEffect(function () { if (ref.current) ref.current.indeterminate = !!p.indeterminate; });
+    var parte = useRef(false);
+    useEffect(function () { parte.current = !!p.indeterminate; if (ref.current) ref.current.indeterminate = parte.current; });
     var desc = p.error || p.hint ? id + '-d' : undefined; /* aiuto ed errore sotto, come Field (richiesta 144) */
     var wrap = 'hint' in p || 'error' in p; /* dalle props passate, non dal valore: l'errore che sparisce non rimonta la casella */
     var box = h('label', { className: cx('zr-check', p.error && 'is-error', !wrap && p.className) },
-      h('input', Object.assign({ type: 'checkbox', 'aria-describedby': desc, 'aria-invalid': p.error ? true : undefined }, rest, { ref: setRef })),
-      h('span', { className: 'zr-check-box', 'aria-hidden': true }, h(Icon, { name: p.indeterminate ? 'close' : 'check', size: 14 })),
+      h('input', Object.assign({ type: 'checkbox', 'aria-describedby': desc, 'aria-invalid': p.error ? true : undefined }, rest, { ref: setRef }, p.indeterminate ? { onChange: function (e) { if (p.onChange) p.onChange(e); setTimeout(function () { if (ref.current) ref.current.indeterminate = parte.current; }, 0); } } /* il clic toglie indeterminate: se la pagina non accetta la scelta, la casella torna in parte (richiesta 571) */ : null)),
+      h('span', { className: 'zr-check-box', 'aria-hidden': true }, p.indeterminate ? h('svg', { className: 'zr-icon', width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', focusable: 'false' }, h('path', { d: 'M5 12h14' })) /* selezionata in parte: un trattino, non la × (richiesta 571) */
+        : h(Icon, { name: 'check', size: 14 })),
       p.label ? h('span', null, p.label) : null);
     if (!wrap) return box;
     return h('div', { className: cx('zr-check-field', p.className) }, box,
@@ -3600,6 +3602,16 @@
       if (r && ref.current.contains(r.startContainer)) { var s = document.getSelection(); s.removeAllRanges(); s.addRange(r); }
       insertPlain(t);
     }
+    /* il separatore resta in fondo alla riga quando Annulla e Ripeti vanno a capo: lì non si vede (richiesta 570). visibility e non display: la barra tiene la stessa disposizione */
+    React.useLayoutEffect(function () {
+      var bar = barRef.current, win = bar && bar.ownerDocument.defaultView;
+      if (!bar) return undefined;
+      var segna = function () { var s = bar.querySelector('.zr-rte-sep'); s.toggleAttribute('data-line-end', s.nextElementSibling.offsetTop > s.previousElementSibling.offsetTop + 1); };
+      segna();
+      var ro = win && win.ResizeObserver ? new win.ResizeObserver(segna) : null;
+      if (ro) [bar].concat(Array.prototype.slice.call(bar.children)).forEach(function (el) { ro.observe(el); }); /* anche i pulsanti: un testo o un font che cambia li allarga senza cambiare la barra */
+      return function () { if (ro) ro.disconnect(); };
+    }, [!!p.readOnly]);
     var label = p.label, named = label || p['aria-label'];
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var msg = p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
@@ -4141,8 +4153,9 @@
     var pages = more ? 1 : Math.max(1, Math.ceil(sorted.length / size));
     var shown = more ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
     var rid = function (r, i) { return r.id != null ? r.id : i; };
-    var allOn = shown.length > 0 && shown.every(function (r, i) { return sel.indexOf(rid(r, i)) >= 0; });
-    function all() { var ids = shown.map(rid), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
+    var allOn = shown.length > 0 && shown.every(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; });
+    var someOn = !allOn && shown.some(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
+    function all() { var ids = shown.map(function (r, i) { return rid(r, from + i); }), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
     var off = !!p.selectionDisabled; /* durante un'operazione sulle righe scelte la selezione non cambia: caselle e «Deseleziona» spenti (richiesta 215) */
     /* una riga sola: «1 selezionato»; se la pagina ha dato solo il suo «selected», resta quello (richiesta 214) */
     var selText = sel.length === 1 && !(p.labels && p.labels.selected && !p.labels.selectedOne) ? L.selectedOne : L.selected;
@@ -4159,11 +4172,11 @@
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
       sortCols.length && rows.length > 1 ? h(Field, { className: 'zr-table-sortbar', label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
         onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); setPage(0); } }) : null,
-      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: L.selectAll, checked: allOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
+      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: L.selectAll, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
       h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },
         h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first') }, /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
           h('thead', null, h('tr', null,
-            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': L.selectAll, checked: allOn, disabled: off, onChange: all })) : null,
+            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': L.selectAll, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null,
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },

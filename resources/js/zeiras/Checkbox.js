@@ -18,12 +18,14 @@ import { useEffect } from './interni/useEffect';
     var setRef = React.useMemo(function () { return function (el) { ref.current = el;
       if (typeof own === 'function') { var c = own(el); if (typeof c === 'function') return function () { ref.current = null; c(); }; } /* la pulizia che il ref del modulo restituisce (React 19) resta sua */
       else if (own) own.current = el; }; }, [own]);
-    useEffect(function () { if (ref.current) ref.current.indeterminate = !!p.indeterminate; });
+    var parte = useRef(false);
+    useEffect(function () { parte.current = !!p.indeterminate; if (ref.current) ref.current.indeterminate = parte.current; });
     var desc = p.error || p.hint ? id + '-d' : undefined; /* aiuto ed errore sotto, come Field (richiesta 144) */
     var wrap = 'hint' in p || 'error' in p; /* dalle props passate, non dal valore: l'errore che sparisce non rimonta la casella */
     var box = h('label', { className: cx('zr-check', p.error && 'is-error', !wrap && p.className) },
-      h('input', Object.assign({ type: 'checkbox', 'aria-describedby': desc, 'aria-invalid': p.error ? true : undefined }, rest, { ref: setRef })),
-      h('span', { className: 'zr-check-box', 'aria-hidden': true }, h(Icon, { name: p.indeterminate ? 'close' : 'check', size: 14 })),
+      h('input', Object.assign({ type: 'checkbox', 'aria-describedby': desc, 'aria-invalid': p.error ? true : undefined }, rest, { ref: setRef }, p.indeterminate ? { onChange: function (e) { if (p.onChange) p.onChange(e); setTimeout(function () { if (ref.current) ref.current.indeterminate = parte.current; }, 0); } } /* il clic toglie indeterminate: se la pagina non accetta la scelta, la casella torna in parte (richiesta 571) */ : null)),
+      h('span', { className: 'zr-check-box', 'aria-hidden': true }, p.indeterminate ? h('svg', { className: 'zr-icon', width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', focusable: 'false' }, h('path', { d: 'M5 12h14' })) /* selezionata in parte: un trattino, non la × (richiesta 571) */
+        : h(Icon, { name: 'check', size: 14 })),
       p.label ? h('span', null, p.label) : null);
     if (!wrap) return box;
     return h('div', { className: cx('zr-check-field', p.className) }, box,
