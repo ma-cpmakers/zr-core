@@ -1298,8 +1298,8 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
 // l'aspetto: i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto.
 // Il suo tetto, con gzip, è la misura più 20: 2.455 byte (2.435 misurati), quasi tutti dell'`Icon` del design system che l'`EmptyState`
 // porta; dalla v5.138.0 3.501 (3.481 misurati), coi primi passi dell'`EmptyState` che portano il `Button`, `useLabels` e i testi
-// comuni (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12); dalla v5.144.0 3.530 (3.510 misurati), i testi comuni del lotto 0631
-// (voce 5206), la misura + 20.
+// comuni (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12); dalla v5.144.0 3.530 (3.510 misurati): nel lotto 0631
+// (voce 5206) il contesto delle etichette si divide in `labelsCtx` e `labelsLang`, la misura + 20 (revisione, R5).
 const PER_GLI_ERRORI = ['PaginaDErrore', 'default'];
 /** Ciò che nel codice costruito c'è solo nel pezzo degli errori: l'icona dei due stati del guasto. */
 const DEGLI_ERRORI = '503: "alert"';

@@ -53,6 +53,19 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.zeiras).not.toMatch(/\.zr-recurrence/); // `.zr-rec` dell'AC è anche `.zr-record` del RecordHeader
     });
 
+    it('una regola d\'altri sotto un commento va nel CSS del componente di cui nomina un prefisso proprio, anche se nomina `.zr-input` come zeiras.css (voce 5206, revisione R1)', () => {
+        // La coda del TimeField resta in zeiras.css perché i suoi prefissi o non sono del DateField (`zr-timefield`) o sono di tutti
+        // (`zr-input`). Una regola del MentionField nello stesso punto nomina `zr-mention`, che zeiras.css non usa: va nel suo CSS.
+        const errore = '.zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }';
+        const mention = '.zr-mention-list .zr-input input { border-color: var(--danger); }';
+        const divisi = dividiIlCss(bundleCss.replace(errore, `${errore}\n${mention}`));
+
+        expect(bundleCss.split(errore)).toHaveLength(2);
+        expect(divisi.zeiras).toContain(errore);
+        expect(divisi.zeiras).not.toContain(mention);
+        expect(divisi.stili.MentionField).toContain(mention);
+    });
+
     it('ogni riga del bundle sta in uno solo dei tre CSS: in zeiras.css nessuna regola dei due componenti, nei loro CSS nessuna d\'altri', () => {
         const divisi = dividiIlCss(bundleCss);
         const delCss = corpo(divisi.zeiras);

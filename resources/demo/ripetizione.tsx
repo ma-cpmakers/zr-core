@@ -10,16 +10,22 @@ import '../css/zeiras-token.css';
 
 const scelti = new URLSearchParams(window.location.search);
 document.documentElement.lang = scelti.get('lingua') ?? 'it';
+// Revisione, R7: anche i testi della pagina nella lingua scelta.
+const TESTI = {
+    it: { titolo: 'UAT Nuovo appuntamento', festa: 'UAT Chiuso per festa', nessuna: 'nessuna' },
+    es: { titolo: 'UAT Nueva cita', festa: 'UAT Cerrado por fiesta', nessuna: 'ninguna' },
+    en: { titolo: 'UAT New appointment', festa: 'UAT Closed for the holiday', nessuna: 'none' },
+}[document.documentElement.lang === 'es' || document.documentElement.lang === 'en' ? document.documentElement.lang : 'it'];
 
 const INIZIO = '2026-12-21';
-const controlla = (data: string) => (data.endsWith('-12-25') ? 'UAT Chiuso per festa' : new Date(`${data}T12:00:00Z`).getUTCDay() === 0 ? false : null);
+const controlla = (data: string) => (data.endsWith('-12-25') ? TESTI.festa : new Date(`${data}T12:00:00Z`).getUTCDay() === 0 ? false : null);
 
 function Pagina() {
     const [valore, mettiValore] = useState<RecurrenceValue | null>(null);
 
     return (
         <main style={{ maxWidth: '640px', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
-            <PageHeader title="UAT Nuovo appuntamento" />
+            <PageHeader title={TESTI.titolo} />
             <form onSubmit={(e) => e.preventDefault()}>
                 <RecurrenceField
                     start={INIZIO}
@@ -31,7 +37,7 @@ function Pagina() {
                     }}
                 />
             </form>
-            <p data-uat-ripetizione="">{valore ? JSON.stringify(valore) : 'nessuna'}</p>
+            <p data-uat-ripetizione="" style={{ overflowWrap: 'anywhere' }}>{valore ? JSON.stringify(valore) : TESTI.nessuna}</p>
         </main>
     );
 }

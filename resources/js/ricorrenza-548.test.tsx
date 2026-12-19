@@ -46,6 +46,11 @@ const scrivi = (testo: string, valore: string) => {
     const imposta = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
     act(() => { imposta.call(i, valore); i.dispatchEvent(new Event('input', { bubbles: true })); });
 };
+const scriviEdEsci = (testo: string, valore: string) => {
+    act(() => (campo(testo) as HTMLInputElement).focus());
+    scrivi(testo, valore);
+    act(() => (campo(testo) as HTMLInputElement).blur());
+};
 const giorni = () => [...contenitore.querySelectorAll<HTMLButtonElement>('.zr-recurrence-day')];
 const sintesi = () => contenitore.querySelector('.zr-recurrence-summary') as HTMLElement;
 
@@ -88,6 +93,26 @@ describe('RecurrenceField (lotto 0631, richiesta 548)', () => {
         expect(giorni().filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     });
 
+    it('T1.2 il giorno acceso è quello di start: con start giovedì è acceso il quarto pulsante (revisione R2)', () => {
+        const onChange = vi.fn();
+        monta(<RecurrenceField start="2026-12-24" defaultValue={{ repeat: 'week' }} onChange={onChange} />);
+        expect(giorni().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'true', 'false', 'false', 'false']);
+        act(() => giorni()[0]!.click());
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ days: [0, 3] }));
+    });
+
+    it('«Ogni quanti giorni» con «Ogni giorno», «Ogni quanti mesi» con «Ogni mese»; i giorni a 36 px, 44 al tocco (revisione R6)', () => {
+        monta(<RecurrenceField start={LUNEDI} />);
+        scegli('Si ripete', 'day');
+        expect(campo('Ogni quanti giorni')).not.toBeNull();
+        scegli('Si ripete', 'month');
+        expect(campo('Ogni quanti mesi')).not.toBeNull();
+        expect(campo('Ogni quanti giorni')).toBeNull();
+        const css = readFileSync('resources/css/zeiras/RecurrenceField.css', 'utf8');
+        expect(css).toMatch(/\.zr-recurrence-day \{[^}]*min-width: 36p[x]; min-height: 36p[x]/);
+        expect(css).toMatch(/@media \(pointer: coarse\) \{ \.zr-recurrence-day \{ min-width: 44p[x]; min-height: 44p[x]; \} \}/);
+    });
+
     it('T1.3 «Finisce»: «Quante volte» non supera max; le date saltate sono etichette con «Togli <data>» in «Date saltate»', () => {
         const onChange = vi.fn();
         monta(<RecurrenceField start={LUNEDI} max={12} defaultValue={{ repeat: 'day', end: 'count', count: 5, except: ['2026-12-22', '2026-12-23'] }} onChange={onChange} />);
@@ -109,6 +134,24 @@ describe('RecurrenceField (lotto 0631, richiesta 548)', () => {
         expect(campo('Quante volte')).toBeNull();
     });
 
+    it('T1.3 «Salta una data»: una data della serie entra in ordine e il campo si svuota; una già saltata o fuori serie no; «Fino al» e «Salta una data» non prima di start (revisione R3)', () => {
+        const onChange = vi.fn();
+        monta(<RecurrenceField start={LUNEDI} defaultValue={{ repeat: 'day', end: 'date', until: '2026-12-25' }} onChange={onChange} />);
+        scriviEdEsci('Salta una data', '23/12/2026');
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ except: ['2026-12-23'] }));
+        expect((campo('Salta una data') as HTMLInputElement).value).toBe('');
+        scriviEdEsci('Salta una data', '22/12/2026');
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ except: ['2026-12-22', '2026-12-23'] }));
+        onChange.mockClear();
+        scriviEdEsci('Salta una data', '23/12/2026');
+        scriviEdEsci('Salta una data', '27/12/2026');
+        scriviEdEsci('Salta una data', '20/12/2026');
+        scriviEdEsci('Fino al', '20/12/2026');
+        expect(onChange).not.toHaveBeenCalled();
+        scriviEdEsci('Fino al', '24/12/2026');
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ until: '2026-12-24', except: ['2026-12-22', '2026-12-23'] }));
+    });
+
     it('T1.5 la sintesi aria-live si monta vuota, poi dice la frase, l\'ora, le prime quattro date e quante non entrano, col motivo sotto', () => {
         act(() => radice.render(<RecurrenceField start={LUNEDI} time defaultValue={{ repeat: 'day', end: 'count', count: 6, time: '09:30' }}
             check={(d) => (d === '2026-12-25' ? 'UAT Chiuso per festa' : d === '2026-12-26' ? false : null)} />));
@@ -120,6 +163,14 @@ describe('RecurrenceField (lotto 0631, richiesta 548)', () => {
         expect(fuori.getAttribute('aria-label')).toBe('Date che non entrano');
         expect([...fuori.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['25/12/2026 · UAT Chiuso per festa', '26/12/2026 · Non è disponibile']);
         expect(campo('Ora d’inizio')).not.toBeNull();
+    });
+
+    it('T1.5 oltre quattro date la sintesi chiude con «…»; l\'ora scritta arriva a onChange (revisione R6)', () => {
+        const onChange = vi.fn();
+        monta(<RecurrenceField start={LUNEDI} time defaultValue={{ repeat: 'day', end: 'count', count: 6 }} onChange={onChange} />);
+        expect(sintesi().textContent).toBe('Ogni giorno, per 6 volte · 6 date: 21/12/2026, 22/12/2026, 23/12/2026, 24/12/2026…');
+        scriviEdEsci('Ora d’inizio', '10:15');
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ time: '10:15' }));
     });
 
     it('T1.5 onChange riceve sempre la serie intera; T1.6 controllato, il valore resta quello del genitore', () => {
@@ -135,10 +186,15 @@ describe('RecurrenceField (lotto 0631, richiesta 548)', () => {
         const testo = contenitore.textContent ?? '';
         expect(testo).toContain('Repeat');
         expect(testo).toContain('Every week, on Monday and Thursday, 3 times');
-        for (const it of ['Ripetizione', 'Si ripete', 'Ogni', 'Quali giorni', 'Finisce', 'Mai', 'Quante volte', 'Salta una data', 'Date saltate', 'Ora d’inizio', 'volte', 'date:']) {
+        for (const it of ['Ripetizione', 'Si ripete', 'Ogni', 'Quali giorni', 'Finisce', 'Mai', 'Quante volte', 'Salta una data', 'Date saltate', 'Ora d’inizio', 'volte', 'date:', 'Togli']) {
             expect(testo, it).not.toContain(it);
         }
         expect(giorni().map((b) => b.getAttribute('aria-label'))).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+        const attributi = [...contenitore.querySelectorAll('[aria-label], [title], [placeholder]')]
+            .flatMap((el) => ['aria-label', 'title', 'placeholder'].map((nome) => el.getAttribute(nome) ?? '')).join(' | ');
+        for (const it of ['Apri', 'calendario', 'Togli', 'Date saltate', 'Date che non entrano', 'lunedì', 'gg/mm', 'Ripetizione']) {
+            expect(attributi, it).not.toContain(it);
+        }
 
         act(() => radice.render(<LabelsProvider lang="es"><RecurrenceField label="UAT Turno" start={LUNEDI} labels={{ repeat: 'UAT Cadencia' }} /></LabelsProvider>));
         expect(contenitore.querySelector('legend')?.textContent).toBe('UAT Turno');
@@ -165,6 +221,13 @@ describe('expandRecurrence, describeRecurrence, checkRecurrence (lotto 0631, ric
         expect(describeRecurrence({ repeat: 'day', every: 2, end: 'count', count: 4, except: ['2026-12-23', '2026-12-25'] }, LUNEDI)).toBe('Ogni 2 giorni, per 4 volte, tranne 2 date');
         expect(describeRecurrence({ repeat: 'week', days: [0, 3], end: 'date', until: '2026-12-31' }, LUNEDI, { lang: 'en' })).toMatch(/^Every week, on Monday and Thursday, until /);
         expect(describeRecurrence({ repeat: 'month' }, LUNEDI, { lang: 'es' })).toMatch(/^Cada mes/);
+        document.documentElement.lang = 'es';
+        try {
+            expect(describeRecurrence({ repeat: 'month' }, LUNEDI)).toMatch(/^Cada mes/);
+        } finally {
+            document.documentElement.lang = '';
+        }
+        expect(describeRecurrence({ repeat: 'month' }, LUNEDI)).toMatch(/^Ogni mese/);
     });
 
     it('T1.5 checkRecurrence: null e true entrano, false «Non è disponibile», una stringa è il motivo', () => {

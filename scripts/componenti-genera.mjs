@@ -756,10 +756,12 @@ export function dividiIlCss(css, js = ilBundleJs()) {
                 && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
             // Voce #5206 (lotto 0631): sotto il commento del RecurrenceField il bundle ha lasciato l'ultima regola del TimeField
             // (`.zr-timefield-range.is-error .zr-input`), che coi prefissi di `.zr-input` sarebbe andata nel CSS del DateField. Una
-            // regola d'altri con un prefisso che il componente di destinazione non ha e che regole di zeiras.css usano prima del
-            // commento è la coda di quelle regole: resta in zeiras.css, al suo posto.
+            // regola d'altri va nel CSS di un componente a parte solo se nomina un suo prefisso proprio: uno della sua prima regola
+            // che nessuna regola di zeiras.css usa prima del commento (`zr-input`, `zr-btn`, `zr-field` sono di tutti). Se non ne
+            // nomina, è la coda delle regole di zeiras.css che la precedono: resta in zeiras.css, al suo posto (revisione, R1).
+            const diZeirasPrima = (prefisso) => fuori.some(([dove, classi]) => dove < inizio && [...classi].some((classe) => classe.startsWith(`${prefisso}-`) || classe === prefisso));
             const codaDiZeiras = !coda && di !== undefined && di !== nome
-                && [...suoi].some((prefisso) => !prefissi[di].has(prefisso) && fuori.some(([dove, classi]) => dove < inizio && [...classi].some((classe) => classe.startsWith(`${prefisso}-`) || classe === prefisso)));
+                && ![...suoi].some((prefisso) => prefissi[di].has(prefisso) && !diZeirasPrima(prefisso));
             if (scavalca || codaDiZeiras) {
                 indice = ultima + 1;
                 continue;
