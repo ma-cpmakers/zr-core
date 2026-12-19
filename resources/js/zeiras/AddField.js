@@ -27,10 +27,10 @@ import '../../css/zeiras/AddField.css';
   /* con suggestions (richiesta 554) mentre si scrive si apre l'elenco di ciò che corrisponde, senza «@». Si collega solo ciò che la persona sceglie, col clic o con Invio su una voce evidenziata
      dalle frecce: il mouse fermo dove l'elenco si apre non evidenzia. Invio senza una voce evidenziata, «Aggiungi «testo»» in fondo all'elenco e il pulsante aggiungono il testo, anche uguale a un
      suggerimento. Uscendo dal campo non si aggiunge niente, perché il testo può essere una ricerca a metà: resta scritto */
-  var ADDFIELD_LABELS = { results: 'Suggerimenti', create: 'Aggiungi «{q}»', countOne: '1 suggerimento', countMany: '{n} suggerimenti', none: 'Nessun suggerimento' };
+  var ADDFIELD_LABELS = { results: 'Suggerimenti', create: 'Aggiungi «{q}»', countOne: '1 suggerimento', countMany: '{n} suggerimenti', none: 'Nessun suggerimento', present: 'Già presente' };
   var ADDFIELD_TEXTS = { it: ADDFIELD_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come Combobox; labels vince */
-    en: { results: 'Suggestions', create: 'Add “{q}”', countOne: '1 suggestion', countMany: '{n} suggestions', none: 'No suggestions' },
-    es: { results: 'Sugerencias', create: 'Añadir «{q}»', countOne: '1 sugerencia', countMany: '{n} sugerencias', none: 'Ninguna sugerencia' } };
+    en: { results: 'Suggestions', create: 'Add “{q}”', countOne: '1 suggestion', countMany: '{n} suggestions', none: 'No suggestions', present: 'Already added' },
+    es: { results: 'Sugerencias', create: 'Añadir «{q}»', countOne: '1 sugerencia', countMany: '{n} sugerencias', none: 'Ninguna sugerencia', present: 'Ya está' } };
   function AddField(p) {
     var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), popRef = useRef(null);
     var ctl = p.value !== undefined && p.value !== null;
@@ -68,7 +68,7 @@ import '../../css/zeiras/AddField.css';
       tried.current = t;
       run(function () { return create(t); });
     }
-    function pick(s) { if (busy || p.disabled) return; run(function () { return p.onSelect ? p.onSelect(s) : false; }); }
+    function pick(s) { if (busy || p.disabled || s.disabled) return; /* s.disabled, già presente: si legge e non si sceglie, l'elenco resta (richiesta 579) */ run(function () { return p.onSelect ? p.onSelect(s) : false; }); }
     function choose(i) { if (inp.current) inp.current.focus(); if (i < list.length) pick(list[i]); else add(false); }
     useEffect(function () { if (!busy && queued.current) { queued.current = false; if (!(box.current && box.current.contains(document.activeElement))) add(true); } }, [busy]);
     /* salvato da «Aggiungi», il pulsante si spegne col campo vuoto: il fuoco torna al campo, non alla pagina */
@@ -88,7 +88,7 @@ import '../../css/zeiras/AddField.css';
         as[1](active < 0 ? (down ? 0 : count - 1) : down ? (active + 1) % count : (active - 1 + count) % count);
       } else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } /* Esc chiude l'elenco, non il dialogo intorno; il testo resta */
     }
-    function opt(i, kids, cls, k) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
+    function opt(i, kids, cls, k, off) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, 'aria-disabled': off ? true : undefined, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
     var name = p.label || p.placeholder, verb = p.addLabel || C.add;
     return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', p.className) },
       h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
@@ -105,7 +105,7 @@ import '../../css/zeiras/AddField.css';
             var sub = [s.email, s.sub].filter(Boolean).join(' · ');
             return opt(i, [p.avatars === false ? null : h(Avatar, { key: 'a', name: s.name, src: s.src, size: 'sm', decorative: true }),
               h('span', { key: 't', className: 'zr-combo-opt-text' }, s.name, sub ? h('span', { className: 'zr-combo-opt-sub' }, sub) : null),
-              s.tag ? h(Label, { key: 'g', tone: s.tagTone || 'neutral' }, s.tag) : null], null, s.id);
+              s.disabled ? h(Label, { key: 'g', tone: 'neutral' }, s.disabledNote || L.present) : s.tag ? h(Label, { key: 'g', tone: s.tagTone || 'neutral' }, s.tag) : null], null, s.id, s.disabled);
           }),
           create ? opt(list.length, [h(Icon, { key: 'i', name: 'plus', size: 16 }), h('span', { key: 't', className: 'zr-combo-opt-text' }, textOf(L.create, '{q}', t))], cx('zr-addfield-new', list.length > 0 && 'is-after'), '+new') : null)) : null,
       sug ? h('span', { className: 'zr-visually-hidden', role: 'status' }, asked ? (!list.length ? L.none : list.length === 1 ? L.countOne : tpl(L.countMany, { n: list.length })) : '') : null);

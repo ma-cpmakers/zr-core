@@ -18,8 +18,8 @@ import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/MentionField.css';
 
   var MENTION_TEXTS = { it: MENTION_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit (richiesta 263) */
-    en: { remove: 'Remove', create: 'Create “{q}” in the CRM', empty: 'No client with this name', hint: 'Type @ and the name to choose a client from the CRM', results: 'CRM clients', placeholder: '@name' },
-    es: { remove: 'Quitar', create: 'Crear «{q}» en el CRM', empty: 'Ningún cliente con este nombre', hint: 'Escribe @ y el nombre para elegir un cliente del CRM', results: 'Clientes del CRM', placeholder: '@nombre' } };
+    en: { remove: 'Remove', create: 'Create “{q}” in the CRM', empty: 'No client with this name', hint: 'Type @ and the name to choose a client from the CRM', results: 'CRM clients', placeholder: '@name', present: 'Already added' },
+    es: { remove: 'Quitar', create: 'Crear «{q}» en el CRM', empty: 'Ningún cliente con este nombre', hint: 'Escribe @ y el nombre para elegir un cliente del CRM', results: 'Clientes del CRM', placeholder: '@nombre', present: 'Ya está' } };
   /* l'elenco di un campo nella cella di una tabella: sopra la pagina, agganciato al campo. La tabella scorre e taglia ciò che esce, quindi l'elenco sta nel top layer (popover), sotto il campo o sopra se sotto non ci sta, e non sposta niente (richiesta 558) */
   function usePopOver(open, n, ref) {
     React.useLayoutEffect(function () {
@@ -69,7 +69,7 @@ import '../../css/zeiras/MentionField.css';
     var showList = open && q !== null;
     function setText(t) { if (p.query == null) ts[1](t); var i = t.lastIndexOf('@'); if (p.onQuery) p.onQuery(i >= 0 ? t.slice(i + 1) : null); if (p.open === undefined) os[1](i >= 0); as[1](0); }
     function setValues(v) { if (!ctrlVal) vs[1](v); if (p.onChange) p.onChange(v); }
-    function pick(s) { setValues(multiple ? values.concat([s]) : [s]); setText(at >= 0 ? text.slice(0, at) : ''); if (p.open === undefined) os[1](false); }
+    function pick(s) { if (s.disabled) return; /* già presente: si legge e non si sceglie, l'elenco resta (richiesta 579) */ setValues(multiple ? values.concat([s]) : [s]); setText(at >= 0 ? text.slice(0, at) : ''); if (p.open === undefined) os[1](false); }
     function create() { var name = text.slice(at + 1).trim(); if (p.onCreate) p.onCreate(name); setText(text.slice(0, at)); }
     function close() { if (p.open === undefined) os[1](false); }
     var leave = useCloseAfterPress(showList, close, function () { var a = document.activeElement; return !!a && a.id === id; }); /* a 390 px l'elenco sta nel flusso: si chiude dopo il clic, se no il pulsante premuto sotto si sposta (richiesta 560) */
@@ -103,11 +103,11 @@ import '../../css/zeiras/MentionField.css';
           onBlur: leave })),
       showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: -1, className: 'zr-mention-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
         list.map(function (s, i) {
-          return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
+          return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, 'aria-disabled': s.disabled ? true : undefined, className: cx('zr-mention-opt', i === active && 'is-active'),
             onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
             h(Avatar, { name: s.name, size: 'md' }),
             h('span', { className: 'zr-mention-opt-text' }, h('strong', null, s.name), h('span', null, [s.email, s.sub].filter(Boolean).join(' · '))),
-            s.tag ? h(Label, { tone: s.tagTone || 'neutral' }, s.tag) : null);
+            s.disabled ? h(Label, { tone: 'neutral' }, s.disabledNote || L.present) : s.tag ? h(Label, { tone: s.tagTone || 'neutral' }, s.tag) : null);
         }),
         canCreate ? h('li', { id: id + '-o' + list.length, role: 'option', 'aria-selected': active === list.length, className: cx('zr-mention-opt', 'is-create', active === list.length && 'is-active'),
           onMouseDown: function (e) { e.preventDefault(); create(); } },
