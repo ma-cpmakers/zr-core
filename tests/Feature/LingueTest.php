@@ -1167,12 +1167,13 @@ function italianoAtteso(): array
  * pezzo della ricerca (`resources/lingue/ricerca/`), che la cornice dà all'`AppShell` solo coi risultati. Dalla `v4.31.0` anche i due
  * del riquadro del piano (`planTitle`, `planText`): la cornice dei membri non lo mostra, perché nei moduli non si parla di prezzo
  * (regola di Luciano del 10/11, zr-pm-97); la cornice dello staff ha i suoi, in `resources/lingue/staff/`.
+ * Né `crumbBack`: dalla `v5.148.0` l'`AppShell` non ha più «‹ genitore» (richiesta 550).
  *
  * @return list<string>
  */
 function testiDellAppShellCheLaCorniceNonUsa(): array
 {
-    return ['searchSubmitHint', 'searchPressEnter', 'searchCount', 'off', 'personal', 'personalGroup', 'firstWorkspace', 'planTitle', 'planText'];
+    return ['searchSubmitHint', 'searchPressEnter', 'searchCount', 'off', 'personal', 'personalGroup', 'firstWorkspace', 'planTitle', 'planText', 'crumbBack'];
 }
 
 /**
@@ -1391,7 +1392,8 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
 
     // Le letture del design system non sono vuote: chiavi, testi con l'apostrofo, menu di partenza coi nomi dei prodotti.
     expect(chiaviDiAppShellLabels())->toContain('soon', 'logout', 'crumbs')
-        ->and(array_keys($italiano))->toEqualCanonicalizing([...chiaviDiAppShellLabels(), 'products', 'dashboard', ...idDeiProdotti()])
+        // `crumbBack` sta ancora nei tipi del design system, deprecata, ma un testo non ce l'ha più (lotto 0633).
+        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...idDeiProdotti()])
         ->and($italiano['searchEmptyText'])->toStartWith("Prova con un'altra parola")
         ->and($italiano['dashboard'])->toBe('Dashboard')
         ->and($italiano['automations'])->toBe('Automazioni')

@@ -89,7 +89,7 @@ const dettoDal = (pulsante: string, ...testi: string[]) => {
 };
 
 describe('la cornice del cliente', () => {
-    it('T2.1 chi è solo cliente non ha il selettore (dalla v5.148.0, #5218 T1.4); niente riquadro del piano; nome ed email nell\'avatar e nel menu del profilo', async () => {
+    it('T2.1 chi è solo cliente non ha il selettore (dalla v5.148.0, voce 5218 T1.4); niente riquadro del piano; nome ed email nell\'avatar e nel menu del profilo', async () => {
         await mostra(<CorniceDelCliente dati={dati} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci}><p>La pagina</p></CorniceDelCliente>);
 
         expect(uno('.zr-ws')).toBeNull();
@@ -155,7 +155,7 @@ describe('la cornice del cliente', () => {
         expect(uno('.zr-nav a.zr-nav-item[aria-current="page"]')).toBeNull();
     });
 
-    it('T2.3 con nuovoWorkspace «Crea il tuo workspace» sta nel menu del profilo, dopo Impostazioni, e porta a quell\'indirizzo (dalla v5.148.0, #5218 T1.4)', async () => {
+    it('T2.3 con nuovoWorkspace «Crea il tuo workspace» sta nel menu del profilo, dopo Impostazioni, e porta a quell\'indirizzo (dalla v5.148.0, voce 5218 T1.4)', async () => {
         const naviga = vi.fn();
         await mostra(<CorniceDelCliente dati={dati} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" naviga={naviga} onLogout={esci} />);
 
@@ -165,7 +165,7 @@ describe('la cornice del cliente', () => {
         expect(naviga.mock.calls).toEqual([['/spazio/nuovo-workspace']]);
     });
 
-    it('T2.3 con le aziende «Crea il tuo workspace» non è nel menu del profilo: il selettore c\'è, col suo «Nuovo workspace» (#5218 T1.5)', async () => {
+    it('T2.3 con le aziende «Crea il tuo workspace» non è nel menu del profilo: il selettore c\'è, col suo «Nuovo workspace» (voce 5218 T1.5)', async () => {
         await mostra(<CorniceDelCliente dati={conAziende} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
 
         expect(uno('.zr-ws-switch .zr-ws-company')?.textContent).toBe(clienteItaliano.personalGroup);
@@ -173,7 +173,7 @@ describe('la cornice del cliente', () => {
         expect(vociDelProfilo()).not.toContain(clienteItaliano.firstWorkspace);
     });
 
-    it('T2.3 coi dati ridotti dall\'accettazione non si sa se ha aziende: il selettore resta, e «Crea il tuo workspace» non c\'è (#5218 T1.5, revisione R1)', async () => {
+    it('T2.3 coi dati ridotti dall\'accettazione non si sa se ha aziende: il selettore resta, e «Crea il tuo workspace» non c\'è (voce 5218 T1.5, revisione R1)', async () => {
         await mostra(<CorniceDelCliente dati={{ ...dati, accettazione_richiesta: true }} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
 
         // deve fallire se: un membro che deve riaccettare i documenti passa per chi è solo cliente
