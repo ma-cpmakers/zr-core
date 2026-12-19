@@ -14,6 +14,7 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { MENTION_LABELS } from './MENTION_LABELS';
 import { useCloseAfterPress } from './interni/useCloseAfterPress';
+import { fitOptions } from './interni/fitOptions';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/MentionField.css';
 
@@ -55,12 +56,12 @@ import '../../css/zeiras/MentionField.css';
     var at = text.lastIndexOf('@');
     var q = at >= 0 ? text.slice(at + 1).trim().toLowerCase() : null;
     var taken = values.map(function (v) { return v.id; });
-    var list = q === null ? [] : (p.suggestions || []).filter(function (s) {
+    var list = q === null ? [] : fitOptions((p.suggestions || []).filter(function (s) {
       if (taken.indexOf(s.id) >= 0) return false;
       if (p.filter === false) return true;
       var hay = [s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ').toLowerCase();
       return !q || hay.indexOf(q) >= 0;
-    }).slice(0, p.maxResults || 8);
+    }), p.maxResults || 8);
     var canCreate = !!(p.onCreate || p.createLabel) && q;
     var count = list.length + (canCreate ? 1 : 0);
     var lk = list.map(function (x) { return x.id; }).join('\n'), pk = useState(lk); /* risultati nuovi (anche dal server, con filter={false}): l'opzione attiva torna la prima */

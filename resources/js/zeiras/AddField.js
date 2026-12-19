@@ -16,6 +16,7 @@ import { textOf } from './interni/textOf';
 import { useEffect } from './interni/useEffect';
 import { useCloseAfterPress } from './interni/useCloseAfterPress';
 import { comboFold, usePopInView } from './interni/usePopInView';
+import { fitOptions } from './interni/fitOptions';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/Combobox.css';
@@ -39,7 +40,7 @@ import '../../css/zeiras/AddField.css';
     var v = ctl ? String(p.value) : own, t = v.trim();
     var sug = !!p.suggestions, create = sug && p.onCreate || p.onAdd;
     var os = useState(false), as = useState(-1), q = comboFold(t);
-    var list = sug && t ? p.suggestions.filter(function (s) { return p.filter === false || comboFold([s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ')).indexOf(q) >= 0; }).slice(0, p.maxResults || 8) : [];
+    var list = sug && t ? fitOptions(p.suggestions.filter(function (s) { return p.filter === false || comboFold([s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ')).indexOf(q) >= 0; }), p.maxResults || 8) : [];
     var count = list.length + (create ? 1 : 0), asked = sug && os[0] && !!t && !p.disabled && !busy, open = asked && count > 0; /* durante un salvataggio l'elenco aspetta: una voce non si potrebbe scegliere */
     var lk = list.map(function (s) { return s.id; }).join('\n'), pk = useState(lk); /* risultati nuovi, anche dal server con filter={false}: niente resta evidenziato, Invio non collega una voce che non si è scelta */
     if (pk[0] !== lk) { pk[1](lk); if (as[0] !== -1) as[1](-1); }

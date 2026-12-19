@@ -223,6 +223,36 @@ describe('l\'anello di un campo può stare sul suo contenitore (voce 5394)', () 
         expect(anelloDi(contorno)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
     });
 
+    it('un campo nascosto accanto non conta come un secondo campo', () => {
+        const nascosto = document.createElement('input');
+        nascosto.type = 'hidden';
+        const ingresso = campo({}, ANELLO_SUL_CAMPO, nascosto);
+        A_RIPOSO();
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'outline 2px sul contenitore .zr-search', rapporto: 9.36 });
+    });
+
+    it('un contenitore che cambia aspetto dopo A_RIPOSO, senza fuoco, si rilegge: ciò che ha preso da solo non è l\'anello', async () => {
+        const ingresso = campo({}, {});
+        const contenitore = ingresso.parentElement!;
+        A_RIPOSO();
+        aRiposo.set(contenitore, ANELLO_SUL_CAMPO);
+        contenitore.classList.add('is-on');
+        await Promise.resolve();
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    it('col contenitore non letto a riposo, e nessun altro anello, la misura esce col segno', () => {
+        const ingresso = campo({}, ANELLO_SUL_CAMPO, document.createElement('button'));
+        ingresso.parentElement!.querySelector('button')!.focus();
+        A_RIPOSO();
+        // A_RIPOSO toglie il fuoco; qui il contenitore entra quando il fuoco è già dentro.
+        (window as unknown as { zrAnelliARiposo: WeakMap<Element, unknown> }).zrAnelliARiposo.delete(ingresso.parentElement!);
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'nessuno', nonLetto: true });
+    });
+
     it('un contenitore con più campi, o uno non letto a riposo, non dà l\'anello a un campo solo', () => {
         const due = campo({}, ANELLO_SUL_CAMPO, document.createElement('input'));
         A_RIPOSO();

@@ -2300,6 +2300,8 @@
       return function () { cancelAnimationFrame(raf); };
     }, [open, n]);
   }
+  /* le prime n voci, nel loro ordine: dove non ci stanno tutte escono prima quelle già presenti, se no coprirebbero chi si può scegliere (richiesta 579) */
+  function fitOptions(l, n) { for (var i = l.length - 1; i >= 0 && l.length > n; i--) if (l[i].disabled) l.splice(i, 1); return l.slice(0, n); }
   function MentionField(p) {
     var id = useId('mnt');
     var L = useCompLabels(MENTION_TEXTS, p.labels);
@@ -2312,12 +2314,12 @@
     var at = text.lastIndexOf('@');
     var q = at >= 0 ? text.slice(at + 1).trim().toLowerCase() : null;
     var taken = values.map(function (v) { return v.id; });
-    var list = q === null ? [] : (p.suggestions || []).filter(function (s) {
+    var list = q === null ? [] : fitOptions((p.suggestions || []).filter(function (s) {
       if (taken.indexOf(s.id) >= 0) return false;
       if (p.filter === false) return true;
       var hay = [s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ').toLowerCase();
       return !q || hay.indexOf(q) >= 0;
-    }).slice(0, p.maxResults || 8);
+    }), p.maxResults || 8);
     var canCreate = !!(p.onCreate || p.createLabel) && q;
     var count = list.length + (canCreate ? 1 : 0);
     var lk = list.map(function (x) { return x.id; }).join('\n'), pk = useState(lk); /* risultati nuovi (anche dal server, con filter={false}): l'opzione attiva torna la prima */
@@ -5976,7 +5978,7 @@
     var v = ctl ? String(p.value) : own, t = v.trim();
     var sug = !!p.suggestions, create = sug && p.onCreate || p.onAdd;
     var os = useState(false), as = useState(-1), q = comboFold(t);
-    var list = sug && t ? p.suggestions.filter(function (s) { return p.filter === false || comboFold([s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ')).indexOf(q) >= 0; }).slice(0, p.maxResults || 8) : [];
+    var list = sug && t ? fitOptions(p.suggestions.filter(function (s) { return p.filter === false || comboFold([s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ')).indexOf(q) >= 0; }), p.maxResults || 8) : [];
     var count = list.length + (create ? 1 : 0), asked = sug && os[0] && !!t && !p.disabled && !busy, open = asked && count > 0; /* durante un salvataggio l'elenco aspetta: una voce non si potrebbe scegliere */
     var lk = list.map(function (s) { return s.id; }).join('\n'), pk = useState(lk); /* risultati nuovi, anche dal server con filter={false}: niente resta evidenziato, Invio non collega una voce che non si è scelta */
     if (pk[0] !== lk) { pk[1](lk); if (as[0] !== -1) as[1](-1); }

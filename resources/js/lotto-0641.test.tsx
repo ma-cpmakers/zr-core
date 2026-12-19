@@ -88,6 +88,14 @@ describe.each(['AddField', 'MentionField'] as const)('lotto 0641: %s con una voc
         expect(scelta).toHaveBeenCalledTimes(1);
     });
 
+    it('dove le voci non ci stanno tutte escono prima le spente: chi si può scegliere resta', () => {
+        apri([...Array.from({ length: 8 }, (_, i) => ({ id: `k${i}`, name: `Anna ${i}`, disabled: true })), { id: 'l', name: 'Anna Libera' }], 'anna');
+
+        expect(voci()).toHaveLength(9);
+        expect(voci()[7].textContent).toContain('Anna Libera');
+        expect(voci()[7].hasAttribute('aria-disabled')).toBe(false);
+    });
+
     it('con le voci tutte spente, o con un omonimo già presente, «Aggiungi» si raggiunge coi tasti', () => {
         apri([GIULIA, { ...GIULIO, disabled: true }]);
         tasto('ArrowUp');
