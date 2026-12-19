@@ -69,7 +69,8 @@ export interface DatiDellaCornice {
     aziende?: { id: string; nome: string; workspace: WorkspaceDeiDati[]; nuovo_workspace?: boolean | undefined }[] | undefined;
     /**
      * Dove si attiva un modulo (dalla `v2.25.0`): l'indirizzo di Impostazioni › Moduli nel workspace dei dati, che la parte server dà
-     * solo a chi lo amministra. Un modulo `disponibile` nel menu Moduli porta lì; senza, non porta da nessuna parte.
+     * solo a chi lo amministra. Un modulo `disponibile` nel menu Moduli porta lì; senza, non porta da nessuna parte. Dalla `v5.147.0`
+     * dice anche chi vede «Impostazioni del workspace» nel selettore (#5285).
      */
     moduli?: string | undefined;
     /**
@@ -676,6 +677,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // `true`, perché i dati di una parte server di prima non lo dicono. Apre la pagina di zr-home nel workspace dei dati, che è
     // una pagina di app.zeiras.com anche da un prodotto: il dialogo è suo, e se la persona può davvero lo decide il backoffice.
     const nuovoWorkspace = delWorkspace?.nuovo_workspace === true ? () => naviga(nelWorkspace(dashboard.indirizzo, dati.workspace.slug) + paginaNuovoWorkspace) : undefined;
+    // «Impostazioni del workspace» in fondo al selettore (dalla `v5.147.0`, #5285): la pagina è di zr-home, nel workspace dei dati. La
+    // vede chi lo amministra, e lo dice `moduli`, che la parte server dà a proprietario e amministratore e a nessun altro.
+    const impostazioni = dati.moduli && nelWorkspace(dashboard.indirizzo, dati.workspace.slug) + '/impostazioni';
 
     // Le notifiche si caricano a ogni apertura del pannello, non con la pagina. Conta l'ultima richiesta partita: una più vecchia
     // che risponde dopo non sovrascrive la lista. Dell'ultimo elenco arrivato restano le non lette, coi dati che la cornice aveva
@@ -1116,6 +1120,14 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 searchState: ridotta ?? ricerca?.stato ?? 'ready',
                 // Senza la chiave l'`AppShell` non mette «Nuovo workspace» in fondo al selettore.
                 onNewWorkspace: nuovoWorkspace,
+                workspaceSettingsHref: impostazioni,
+                // Un clic semplice su un indirizzo di questa origine passa da `naviga`, come nella barra: l'`AppShell` qui non lo fa da sé.
+                onWorkspaceSettings: impostazioni ? (clic: MouseEvent) => {
+                    if (!clic.ctrlKey && !clic.metaKey && !clic.shiftKey && !clic.altKey && (clic.currentTarget as HTMLAnchorElement).host === location.host) {
+                        clic.preventDefault();
+                        naviga(impostazioni);
+                    }
+                } : undefined,
                 // La foto della persona, se ce l'ha (dalla `v4.2.0`): senza, l'`Avatar` mette le iniziali.
                 userPhoto: persona.foto,
                 personal: mio?.personal,

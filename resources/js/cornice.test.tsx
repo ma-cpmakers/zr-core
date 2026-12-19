@@ -1107,7 +1107,7 @@ describe('la Cornice', () => {
 describe('il selettore «Azienda › workspace» e la campanella', () => {
     it('in cima alla sidebar azienda e workspace attivo; aperto, ogni azienda coi suoi workspace nell\'ordine dei dati, la ✓ sull\'attivo; senza `nuovo_workspace` nei dati, nessun «Nuovo workspace» (T2.1)', async () => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende }} onLogout={esciSenzaEffetto} />);
 
         const pulsante = uno('.zr-ws-switch');
         expect(pulsante?.querySelector('.zr-ws-company')?.textContent).toBe('Acme');
@@ -1142,7 +1142,7 @@ describe('il selettore «Azienda › workspace» e la campanella', () => {
         ['board', 'Vendite', 'https://app.zeiras.com/w/acme-vendite'],
     ])('con product=%s scegliere «%s» porta allo stesso prodotto nel workspace scelto, o alla Dashboard (T2.2)', async (product, nome, indirizzo) => {
         const naviga = vi.fn();
-        await mostra(<Cornice dati={{ ...dati, aziende }} product={product} naviga={naviga} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende }} product={product} naviga={naviga} onLogout={esciSenzaEffetto} />);
 
         await clic(uno('.zr-ws-switch'));
         await clic(tutti('.zr-ws-menu .zr-ws-item').find((voce) => voce.textContent === nome) ?? null);
@@ -1156,7 +1156,7 @@ describe('il selettore «Azienda › workspace» e la campanella', () => {
         ['col workspace dei dati in nessuna azienda', [aziende[0], { id: '3', nome: 'Acme', workspace: [{ nome: 'Vendite', slug: 'acme-vendite' }] }]],
     ])('%s il workspace resta testo, senza selettore (T2.3)', async (_caso, aziendeDeiDati) => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
 
         expect(uno('.zr-workspace')?.textContent).toBe('Marketing');
         expect(uno('.zr-ws-switch')).toBeNull();
@@ -1194,7 +1194,7 @@ describe('il colore di ogni workspace nel selettore', () => {
 
     it('ogni workspace ha il pallino del suo tono, quello che la regola esportata dà per il suo id (sprint 17 · T4.1, T4.6)', async () => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende }} onLogout={esciSenzaEffetto} />);
 
         expect(appShell.mock.lastCall?.[0].companies?.map((azienda) => azienda.workspaces.map((ws) => ws.tone))).toStrictEqual([['citrus'], ['coral', 'plum']]);
         // Lo stesso tono che la regola esportata dà a chi mostra un workspace fuori dalla cornice.
@@ -1211,7 +1211,7 @@ describe('il colore di ogni workspace nel selettore', () => {
         ['da solo nella sua azienda', [{ ...acme, workspace: [marketing] }], 'acme-marketing'],
     ])('%s il workspace «ws-4» ha lo stesso tono (sprint 17 · T4.1)', async (_caso, aziendeDeiDati, slug) => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, workspace: { nome: 'Marketing', slug }, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, workspace: { nome: 'Marketing', slug }, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
 
         const workspace = appShell.mock.lastCall?.[0].companies?.flatMap((azienda) => azienda.workspaces).filter((ws) => ws.slug === slug);
         expect(workspace?.map((ws) => ws.tone)).toStrictEqual(['plum']);
@@ -1219,7 +1219,7 @@ describe('il colore di ogni workspace nel selettore', () => {
 
     it('lo stesso nome, lo stesso slug e lo stesso posto con un altro id: un altro tono (sprint 17 · T4.1)', async () => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende: [zeta, { ...acme, workspace: [vendite, { ...marketing, id: 'ws-5' }] }] }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: [zeta, { ...acme, workspace: [vendite, { ...marketing, id: 'ws-5' }] }] }} onLogout={esciSenzaEffetto} />);
 
         expect(appShell.mock.lastCall?.[0].companies?.map((azienda) => azienda.workspaces.map((ws) => ws.tone))).toStrictEqual([['citrus'], ['coral', 'sky']]);
     });
@@ -1233,7 +1233,7 @@ describe('il colore di ogni workspace nel selettore', () => {
         const appShell = vi.spyOn(componenti, 'AppShell');
         // Nome e slug sono testi che come id avrebbero un tono (sky e coral): senza id non se ne ricava uno da lì, né dal posto.
         const senzaId = { nome: 'ws-5', slug: 'ws-2', ...(id === undefined ? {} : { id: id as string }) };
-        await mostra(<Cornice dati={{ ...dati, aziende: [{ ...acme, workspace: [marketing, senzaId] }] }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: [{ ...acme, workspace: [marketing, senzaId] }] }} onLogout={esciSenzaEffetto} />);
 
         expect(appShell.mock.lastCall?.[0].companies).toStrictEqual([
             { id: '3', name: 'Acme', workspaces: [{ slug: 'acme-marketing', name: 'Marketing', tone: 'plum' }, { slug: 'ws-2', name: 'ws-5' }] },
@@ -1247,7 +1247,7 @@ describe('il colore di ogni workspace nel selettore', () => {
     it('un workspace col suo colore ha il pallino di quel colore, non quello del suo id; gli altri restano col tono della regola (voce 2730)', async () => {
         const appShell = vi.spyOn(componenti, 'AppShell');
         // «ws-4» per la regola è plum: col colore scelto è sky.
-        await mostra(<Cornice dati={{ ...dati, aziende: [zeta, { ...acme, workspace: [vendite, { ...marketing, colore: 'sky' }] }] }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: [zeta, { ...acme, workspace: [vendite, { ...marketing, colore: 'sky' }] }] }} onLogout={esciSenzaEffetto} />);
 
         expect(appShell.mock.lastCall?.[0].companies?.map((azienda) => azienda.workspaces.map((ws) => ws.tone))).toStrictEqual([['citrus'], ['coral', 'sky']]);
         await clic(uno('.zr-ws-switch'));
@@ -1256,7 +1256,7 @@ describe('il colore di ogni workspace nel selettore', () => {
 
     it('un workspace senza id col suo colore ha il pallino di quel colore (voce 2730)', async () => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende: [{ ...acme, workspace: [marketing, { nome: 'ws-5', slug: 'ws-2', colore: 'pine' }] }] }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: [{ ...acme, workspace: [marketing, { nome: 'ws-5', slug: 'ws-2', colore: 'pine' }] }] }} onLogout={esciSenzaEffetto} />);
 
         expect(appShell.mock.lastCall?.[0].companies?.[0]?.workspaces).toStrictEqual([
             { slug: 'acme-marketing', name: 'Marketing', tone: 'plum' },
@@ -1278,6 +1278,8 @@ describe('il colore di ogni workspace nel selettore', () => {
 // crearvi un workspace (`nuovo_workspace`: un booleano, il ruolo non arriva al browser), e conta l'azienda del workspace dei dati,
 // quella che l'`AppShell` mostra in cima al selettore. Il pulsante apre la pagina di zr-home nel workspace dei dati: una pagina di
 // app.zeiras.com da ogni prodotto. Il pulsante, il suo testo e la sua icona sono dell'`AppShell`: la cornice gli dà solo che cosa
+// Dalla `v5.147.0` (voce 5285) chi amministra ha nel selettore anche «Impostazioni del workspace»: i casi qui, e quelli del selettore qui
+// sopra, hanno i dati di un membro, e quella voce ha i suoi in impostazioni-5285.test.tsx.
 // fare al clic.
 describe('«Nuovo workspace» in fondo al selettore', () => {
     type Aziende = NonNullable<DatiDellaCornice['aziende']>;
@@ -1292,7 +1294,7 @@ describe('«Nuovo workspace» in fondo al selettore', () => {
         ['es', 'Nuevo workspace'],
         ['en', 'New workspace'],
     ])('con `nuovo_workspace` vero nell\'azienda del workspace dei dati, in %s il selettore aperto finisce con una riga di separazione e col pulsante «%s», col «+» (sprint 19 · T1.2)', async (lingua, testo) => {
-        await mostra(<Cornice dati={{ ...dati, lingua, aziende: soloInAcme }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, lingua, aziende: soloInAcme }} onLogout={esciSenzaEffetto} />);
 
         await clic(uno('.zr-ws-switch'));
         // In fondo: dopo l'ultima azienda la riga di separazione, e per ultimo il pulsante.
@@ -1316,7 +1318,7 @@ describe('«Nuovo workspace» in fondo al selettore', () => {
         ['vero nella prima delle due aziende che hanno quel workspace e falso nell\'ultima', [{ ...holding, nuovo_workspace: true }, { ...acme, nuovo_workspace: false }]],
     ])('con `nuovo_workspace` %s, nell\'azienda del workspace dei dati il pulsante non c\'è (sprint 19 · T1.2)', async (_caso, aziendeDeiDati) => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
 
         expect(uno('.zr-ws-switch .zr-ws-company')?.textContent).toBe('Acme');
         expect(appShell.mock.lastCall?.[0].onNewWorkspace).toBeUndefined();
@@ -1325,7 +1327,7 @@ describe('«Nuovo workspace» in fondo al selettore', () => {
     });
 
     it('con lo stesso workspace in due aziende, falso nella prima e vero nell\'ultima, il pulsante c\'è: conta quella che l\'`AppShell` mostra in cima (sprint 19 · T1.2)', async () => {
-        await mostra(<Cornice dati={{ ...dati, aziende: [{ ...holding, nuovo_workspace: false }, { ...acme, nuovo_workspace: true }] }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: [{ ...holding, nuovo_workspace: false }, { ...acme, nuovo_workspace: true }] }} onLogout={esciSenzaEffetto} />);
 
         expect(uno('.zr-ws-switch .zr-ws-company')?.textContent).toBe('Acme');
         await clic(uno('.zr-ws-switch'));
@@ -1337,7 +1339,7 @@ describe('«Nuovo workspace» in fondo al selettore', () => {
         ['col workspace dei dati in nessuna azienda', [{ ...zeta, nuovo_workspace: true }, { id: '3', nome: 'Acme', workspace: [{ nome: 'Vendite', slug: 'acme-vendite' }], nuovo_workspace: true }]],
     ])('%s il workspace resta testo e la cornice non dà «Nuovo workspace» all\'`AppShell`, nemmeno se ogni azienda lo permette (sprint 19 · T1.2)', async (_caso, aziendeDeiDati) => {
         const appShell = vi.spyOn(componenti, 'AppShell');
-        await mostra(<Cornice dati={{ ...dati, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: aziendeDeiDati }} onLogout={esciSenzaEffetto} />);
 
         expect(uno('.zr-workspace')?.textContent).toBe('Marketing');
         expect(uno('.zr-ws-switch')).toBeNull();
@@ -1346,7 +1348,7 @@ describe('«Nuovo workspace» in fondo al selettore', () => {
 
     it.each([[undefined], ['pm'], ['bookings'], ['board']])('con product=%s un clic apre la pagina di zr-home nel workspace dei dati, su app.zeiras.com, una volta sola, e chiude il selettore (sprint 19 · T1.3)', async (product) => {
         const naviga = vi.fn();
-        await mostra(<Cornice dati={{ ...dati, aziende: soloInAcme }} product={product} naviga={naviga} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, aziende: soloInAcme }} product={product} naviga={naviga} onLogout={esciSenzaEffetto} />);
 
         await clic(uno('.zr-ws-switch'));
         await clic(uno('.zr-ws-new'));
@@ -1359,7 +1361,7 @@ describe('«Nuovo workspace» in fondo al selettore', () => {
         const naviga = vi.fn();
         const slug = 'acme marketing/è?#';
         const conQuelloSlug: Aziende = [zeta, { ...acme, workspace: [acme.workspace[0], { ...acme.workspace[1], slug }], nuovo_workspace: true }];
-        await mostra(<Cornice dati={{ ...dati, workspace: { nome: 'Marketing', slug }, aziende: conQuelloSlug }} naviga={naviga} onLogout={esciSenzaEffetto} />);
+        await mostra(<Cornice dati={{ ...datiDiUnMembro, workspace: { nome: 'Marketing', slug }, aziende: conQuelloSlug }} naviga={naviga} onLogout={esciSenzaEffetto} />);
 
         await clic(uno('.zr-ws-switch'));
         await clic(uno('.zr-ws-new'));
@@ -7555,10 +7557,11 @@ describe('chi non ha accettato i documenti legali', () => {
         const senza = await date(diSempre);
         // Le prop che la cornice dà all'`AppShell` a una pagina così, com'erano nella `v1.13.0`, più `navigate` dalla `v4.17.0` e
         // `plan` (sempre `false`: niente riquadro del piano) dalla `v4.31.0`, e `searchSources` (le fonti del workspace per il
-        // pannello senza risultati) dalla `v5.12.0`.
+        // pannello senza risultati) dalla `v5.12.0`, e dalla `v5.147.0` le due di «Impostazioni del workspace»
+        // (i dati hanno `moduli`).
         expect(Object.keys(senza).sort()).toStrictEqual([
             'accountItems', 'children', 'companies', 'email', 'flush', 'labels', 'nav', 'navigate', 'notifications', 'notificationsState', 'onAccount', 'onAllNotifications', 'onNotificationsOpen',
-            'onOpenNotification', 'onRetryNotifications', 'onSearch', 'onSelectResult', 'onSelectWorkspace', 'plan', 'product', 'searchResults', 'searchSources', 'searchState', 'settingsHref', 'unreadCount', 'user', 'workspace', 'workspaceSlug',
+            'onOpenNotification', 'onRetryNotifications', 'onSearch', 'onSelectResult', 'onSelectWorkspace', 'onWorkspaceSettings', 'plan', 'product', 'searchResults', 'searchSources', 'searchState', 'settingsHref', 'unreadCount', 'user', 'workspace', 'workspaceSettingsHref', 'workspaceSlug',
         ]);
         expect([senza.product, senza.flush, senza.unreadCount, senza.notificationsState, senza.searchState]).toStrictEqual(['pm', true, 7, 'ready', 'ready']);
         expect([avviso(), uno('main')?.textContent]).toStrictEqual([null, 'La pagina']);

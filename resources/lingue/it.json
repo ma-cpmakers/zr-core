@@ -9,6 +9,7 @@
     "create": "Crea",
     "workspaceSwitch": "Cambia workspace",
     "newWorkspace": "Nuovo workspace",
+    "workspaceSettings": "Impostazioni del workspace",
     "search": "Cerca",
     "searchPlaceholder": "Cerca…",
     "searchHint": "Scrivi almeno 2 caratteri.",

@@ -516,7 +516,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.444 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.506 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -1005,6 +1005,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.144.0` | dal design system `ds-1797648096-f37d` (lotto 0631, voce #5206; richiesta 548, la SerieDate del mockup unico): un componente nuovo, `RecurrenceField`, la ripetizione di una data. «Si ripete» (non si ripete, ogni giorno, ogni settimana, ogni mese) con «Ogni quanti…» da 1 a 52, i giorni della settimana, «Finisce» (mai, le prime `max` date; il giorno; dopo un numero di volte), le date saltate, l'ora d'inizio con `time`, e una sintesi che si annuncia con le prime date e quelle che il `check` del modulo tiene fuori, col motivo. Con lui tre funzioni pure per chi usa le date fuori dal campo: `expandRecurrence` (le date), `describeRecurrence` (la frase) e `checkRecurrence` (quali date entrano), e `RECURRENCE_LABELS`. Testi in italiano, inglese e spagnolo dalla lingua dell'app (`labels` o `LabelsProvider`, chiave `RecurrenceField`). I suoi stili stanno in `resources/css/zeiras/RecurrenceField.css`, che il modulo del componente importa: `zeiras.css` e il JS d'ingresso della cornice non cambiano. Pagina di prova `ripetizione.html` (`?lingua=es`, `?lingua=en`). Niente cambia per chi non lo usa. |
 | `v5.145.0` | dal design system `ds-1797657484-2c47` (lotto 0632, voce #5207; richiesta 549, il CampoAggiungi del mockup unico): un componente nuovo, `AddField`, il campo «aggiungi una riga». Un campo di testo senza etichetta visibile (`label` è il suo nome) e accanto «Aggiungi» (nome «Aggiungi: <label>»), alto 36 px, 44 col dito. Salva, col testo senza spazi ai bordi, con Invio, col clic su «Aggiungi» e uscendo dal campo, una volta sola; vuoto, non salva e «Aggiungi» è spento; l'Invio non invia il modulo attorno. Non controllato (`defaultValue`) si svuota dopo l'aggiunta, tranne quando `onAdd` torna `false` (o una Promise rifiutata o risolta a `false`); controllato con `value` e `onChange`. Testi in italiano, inglese e spagnolo dalla lingua dell'app. I suoi stili stanno in `resources/css/zeiras/AddField.css`, che il modulo del componente importa: `zeiras.css` e il JS d'ingresso della cornice non cambiano. Pagina di prova `aggiungi.html` (`?lingua=es`, `?lingua=en`). Niente cambia per chi non lo usa. |
 | `v5.146.0` | la barra di stato dalla pagina (voce #5253, richiesta di zr-project #5252): `statusBar` fra ciò che si dà con `useCornice`, come `actions` e `flush`, e col percorso del layout (`crumbs`, non vuoto) vince sulla sua; senza percorso non si mostra, che la pagina non si rimonti. Per chi installa: niente da fare; un modulo con una barra propria in fondo alla pagina la può dare alla cornice e togliere la sua |
+| `v5.147.0` | due cose (voci #5285 e #5286). In fondo al selettore «Azienda › workspace», in ogni modulo, il link «Impostazioni del workspace» verso `/w/<slug>/impostazioni` di zr-home, per chi è proprietario o amministratore (quando nei dati c'è `moduli`): un clic semplice da Home passa da `naviga`. `CorniceDelloStaff` ha `statusBar`, e la pagina la dà anche con `useCornice`, con le regole della `v5.146.0`. Per chi installa: niente da fare; chi nei test conta le voci `.zr-ws-new` del selettore con `moduli` nei dati ne trova una in più |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -1176,7 +1177,7 @@ saperlo non parte nessuna lettura in più, e al browser arriva solo il booleano,
 `moduli` è l'indirizzo di Impostazioni › Moduli nel workspace dei dati (`https://app.zeiras.com/w/<slug>/impostazioni/moduli`), e
 c'è dalla `v2.25.0`, solo se il ruolo della sessione è `proprietario` o `amministratore`, come `puoAmministrare()` di zr-home; per
 ogni altro ruolo la chiave manca, e non c'è nei dati ridotti. La cornice lo usa per i moduli `disponibile` del menu Moduli, che
-senza la chiave non mostra. Il ruolo
+senza la chiave non mostra, e dalla `v5.147.0` per sapere a chi mostrare «Impostazioni del workspace» nel selettore. Il ruolo
 è quello della sessione: per saperlo non parte nessuna lettura in più, e al browser arriva l'indirizzo, mai il `ruolo`. La pagina è
 di zr-home: se la persona può davvero attivare un modulo lo decide il backoffice.
 `persone` è l'indirizzo di Home › Persone nel workspace dei dati (`https://app.zeiras.com/w/<slug>/impostazioni/membri`), e c'è
@@ -1867,7 +1868,10 @@ cornice === null ? pagina : (
   dei dati (dalla `v1.9.0`): apre `https://app.zeiras.com/w/<slug>/nuovo-workspace`, con lo slug del workspace dei dati, ed
   è una pagina di app.zeiras.com da ogni prodotto. Il dialogo è di zr-home, e se la persona può davvero lo decide il
   backoffice (`io.workspace.crea`): la cornice mostra solo la strada. Un frontend non deve fare niente per averlo. Senza
-  `nuovo_workspace` nei dati, o con `false`, il pulsante non c'è. Ogni workspace ha il pallino del suo colore:
+  `nuovo_workspace` nei dati, o con `false`, il pulsante non c'è. Sopra, dalla `v5.147.0` (#5285), c'è «Impostazioni del
+  workspace», un link a `https://app.zeiras.com/w/<slug>/impostazioni`, per chi amministra il workspace: c'è quando nei dati c'è
+  `moduli`, e quindi non per un membro, per un ospite o nella cornice ridotta. Un clic semplice da una pagina di
+  app.zeiras.com passa da `naviga`; dagli altri moduli, e con Ctrl, lo segue il browser. Ogni workspace ha il pallino del suo colore:
   quello che il workspace ha scelto (`colore` nei dati, dalla `v3.6.0`); se non ne ha scelto uno, lo decide zr-core
   dall'`id` del workspace, con una regola sola. Lo stesso workspace ha lo stesso colore
   in ogni prodotto, per ogni persona e a ogni visita: cambiargli nome, slug o posto nell'elenco non glielo cambia, sceglierne
@@ -3364,6 +3368,10 @@ import { CorniceDelloStaff } from '../../vendor/zeiras/zr-core/resources/js/app'
   c'è, come prima. Una voce di `nav` con
   `href` della stessa origine, al clic, va anche a `naviga`: o `href` o `onNavigate` per quella voce, non
   tutti e due, o si naviga due volte.
+- **La barra di stato** (dalla `v5.147.0`, #5286): `statusBar`, in fondo alla cornice. Con un percorso (`crumbs`, non vuoto) la dà
+  anche la pagina, con `useCornice({ statusBar: <Conteggi /> })`: vince lei, `null` o `false` la toglie, e quando la pagina se ne va
+  torna quella della cornice. Senza percorso quella della pagina non si mostra, che la pagina non si rimonti. Delle altre cose di
+  `useCornice` questa cornice non ne prende nessuna.
 - **La ricerca dello staff**: dal secondo carattere, 300 ms dopo l'ultimo tasto, la cornice chiama `cerca(parola, segnale)` e mostra il
   caricamento; la funzione dà i risultati come li vuole l'`AppShell` (`ShellSearchResult`, con `href`), o rifiuta, e la ricerca
   è in errore. Una parola nuova annulla il segnale di quella di prima, e la sua risposta non entra; dal tasto la ricerca è già

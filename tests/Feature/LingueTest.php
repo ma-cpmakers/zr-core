@@ -1160,8 +1160,7 @@ function italianoAtteso(): array
  * ds-1793812748-4f74): l'invito e il «Premi Invio» della ricerca che parte solo a Invio (`searchOn: 'submit'`, riga 164), che la
  * cornice non chiede. Nelle lingue della cornice, che stanno nel JS d'ingresso, costerebbero 85 byte con gzip; li ha la cornice
  * dello staff, con le sue lingue, quando cerca all'invio (voce #2965). Dal lotto 0512 del design system anche «Da attivare» (`off`,
- * richiesta 78) e «Impostazioni del workspace» (`workspaceSettings`, richiesta 128): la cornice non segna moduli `off` e non passa
- * le impostazioni del workspace. Dal design system 1793914149-8632 anche i tre testi dello spazio cliente di zr-account («Il mio
+ * richiesta 78): la cornice non segna moduli `off`. «Impostazioni del workspace» la mostra dalla `v5.147.0` (voce #5285). Dal design system 1793914149-8632 anche i tre testi dello spazio cliente di zr-account («Il mio
  * spazio», «Come cliente», «Crea il tuo workspace»): nelle lingue della cornice non ci sono, e senza aziende non ha il selettore;
  * dalla `v4.25.0` (#3417) la cornice dei membri passa `personal` con la prop `spazio`, e i due testi stanno nel pezzo degli avvisi. Dal
  * lotto 0518 (`v4.18.0`) anche quanti risultati ha la ricerca (`searchCount`): non sta nelle lingue della cornice ma coi testi del
@@ -1173,7 +1172,7 @@ function italianoAtteso(): array
  */
 function testiDellAppShellCheLaCorniceNonUsa(): array
 {
-    return ['searchSubmitHint', 'searchPressEnter', 'searchCount', 'off', 'workspaceSettings', 'personal', 'personalGroup', 'firstWorkspace', 'planTitle', 'planText'];
+    return ['searchSubmitHint', 'searchPressEnter', 'searchCount', 'off', 'personal', 'personalGroup', 'firstWorkspace', 'planTitle', 'planText'];
 }
 
 /**

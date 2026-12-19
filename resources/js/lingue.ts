@@ -17,8 +17,7 @@ import type { IdDiProdotto, TipoDellaRicerca, TipoDiRisorsa, VoceDelRegistro } f
  * testi del pezzo della ricerca, in `resources/lingue/ricerca/`, perché lo mostra solo una riga dei risultati. Le frasi delle
  * notifiche non sono qui: stanno in un file loro (`FrasiDelleNotifiche`), che la cornice carica quando si apre la campanella.
  * Non ci sono nemmeno i due testi dell'`AppShell` che mostra solo la ricerca all'invio (`searchOn: 'submit'`, dalla `v4.2.0`), che la
- * cornice non chiede, né quelli del modulo «Da attivare» (`off`) e di «Impostazioni del workspace» (`workspaceSettings`, dal lotto
- * 0512 del design system): la cornice non segna moduli `off` e non passa le impostazioni del workspace. Né i tre dello spazio
+ * cornice non chiede, né quello del modulo «Da attivare» (`off`, dal lotto 0512 del design system): la cornice non segna moduli `off`. Né i tre dello spazio
  * cliente di zr-account (`personal`, `personalGroup`, `firstWorkspace`, dal design system 1793914149-8632): la cornice dei membri
  * passa `personal` solo con la prop `spazio` (dalla `v4.25.0`), coi due testi dal pezzo degli avvisi, e senza aziende non ha il selettore. Né quanti risultati ha la ricerca (`searchCount`, dal lotto 0518): lo dice
  * l'`AppShell` solo coi risultati, che arrivano col pezzo della ricerca, e il testo sta coi suoi (`resources/lingue/ricerca/`). Né i due
@@ -26,7 +25,7 @@ import type { IdDiProdotto, TipoDellaRicerca, TipoDiRisorsa, VoceDelRegistro } f
  * parla di prezzo (regola di Luciano del 10/11, zr-pm-97); quella dello staff ha i suoi, in `resources/lingue/staff/`.
  */
 export type TestiDellaCornice = Required<
-    Omit<AppShellLabels, 'searchSubmitHint' | 'searchPressEnter' | 'searchCount' | 'off' | 'workspaceSettings' | 'personal' | 'personalGroup' | 'firstWorkspace' | 'planTitle' | 'planText'>
+    Omit<AppShellLabels, 'searchSubmitHint' | 'searchPressEnter' | 'searchCount' | 'off' | 'personal' | 'personalGroup' | 'firstWorkspace' | 'planTitle' | 'planText'>
 > &
     Record<IdDiProdotto, string> &
     Record<TipoDiRisorsa, string> &
