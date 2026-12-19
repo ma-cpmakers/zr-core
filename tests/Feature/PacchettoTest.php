@@ -2759,13 +2759,15 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     '«Presto» è anche in arrivo' => ['Ogni prodotto «Presto» è anche in arrivo'],
     'quali, lo dice il registro' => ['quali prodotti lo sono lo dice il registro (`resources/registro/prodotti.json`)'],
     // Sprint 26 · T8.4 (voce #1792): dal 12/10/2026 il CRM è per tutti. Chi legge che cosa, e quali restano in arrivo.
-    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Bookings è in arrivo e non è «Presto»'],
+    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: oggi nessun modulo è in arrivo senza essere «Presto»'],
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
     // Voce #4692 (zr-pm-a6, 04/12/2026): project.zeiras.com è aperto a tutti, e Project non è più in arrivo.
     'dalla v5.32.3 nemmeno Project' => ['Dalla `v5.32.3` nemmeno Project è in arrivo (`in_arrivo: false`): project.zeiras.com è aperto a tutti dal 4/12/2026'],
-    'quali restano in arrivo' => ['in arrivo restano Bookings e i tre «Presto»'],
+    // Voce #5365 (zr-pm-ac, 19/12/2026): Bookings è aperta a tutti, e in arrivo restano i soli «Presto».
+    'dalla v5.153.0 nemmeno Bookings' => ['Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti'],
+    'quali restano in arrivo' => ['in arrivo restano i tre «Presto»'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2797,7 +2799,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), e lo restano Bookings e i tre «Presto»', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano i tre «Presto»', PASSO_DEL_REGISTRO],
     ];
 }
 
@@ -2829,7 +2831,7 @@ it('le frasi dell\'errore pagato del registro si cercano nel solo passo 8 della 
         ->and(passoDellaGuida($guida, '## 8. Un passo che la guida non ha'))->toBe('');
 });
 
-// Sprint 27 · T5.4 (seconda lettura della PR #59, S3). README e guida elencano chi è in arrivo — «Bookings è in arrivo e non è
+// Sprint 27 · T5.4 (seconda lettura della PR #59, S3). README e guida elencano chi è in arrivo — fino alla v5.152.0 «Bookings è in arrivo e non è
 // «Presto»», «in arrivo restano Bookings e i tre «Presto»», «e lo restano Bookings e i tre «Presto»» —, e i casi qui sopra
 // fissano quelle parole senza guardare il registro: il giorno che un prodotto esce per tutti le frasi diventano false e i casi
 // restano verdi. Questo controllo ricava i due elenchi dal registro e li cerca nelle tre frasi, là dove sono scritte.
@@ -2887,13 +2889,14 @@ function difettiDiChiEInArrivo(array $registro, string $readme, string $guida): 
     return $difetti;
 }
 
-it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in arrivo che non sono «Presto», per nome, e quanti sono i «Presto» si ricavano dal registro e si cercano nelle tre frasi che li elencano; col primo di loro uscito per tutti le tre frasi non tornano più, e con un «Presto» in meno non tornano le due che li contano (sprint 27 · T5.4)', function () {
+it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in arrivo che non sono «Presto», per nome, e quanti sono i «Presto» si ricavano dal registro e si cercano nelle tre frasi che li elencano; con un prodotto che torna in arrivo le tre frasi non tornano più, e con un «Presto» in meno non tornano le due che li contano (sprint 27 · T5.4; voce #5365)', function () {
     $readme = (string) file_get_contents(__DIR__.'/../../README.md');
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
     $registro = registroDeiProdotti();
-    // Il registro del pacchetto col primo prodotto in arrivo che non è «Presto» uscito per tutti (oggi Bookings)…
-    $uscito = array_column(array_filter($registro, fn (array $voce): bool => $voce['in_arrivo'] && ! $voce['presto']), 'id')[0] ?? null;
-    $conUnoUscito = array_map(fn (array $voce): array => $voce['id'] === $uscito ? [...$voce, 'in_arrivo' => false] : $voce, $registro);
+    // Il registro del pacchetto col primo prodotto che non è né in arrivo né «Presto», Dashboard a parte, rimesso in arrivo (dalla
+    // v5.153.0 nessuno è in arrivo senza essere «Presto», voce #5365)…
+    $rimesso = array_column(array_filter($registro, fn (array $voce): bool => $voce['id'] !== 'home' && ! $voce['in_arrivo'] && ! $voce['presto']), 'id')[0] ?? null;
+    $conUnoInPiu = array_map(fn (array $voce): array => $voce['id'] === $rimesso ? [...$voce, 'in_arrivo' => true] : $voce, $registro);
     // … e senza il primo dei «Presto» (oggi Report): gli altri prodotti restano com'erano.
     $tolto = array_column(array_filter($registro, fn (array $voce): bool => $voce['presto']), 'id')[0] ?? null;
     $conUnPrestoInMeno = array_values(array_filter($registro, fn (array $voce): bool => $voce['id'] !== $tolto));
@@ -2908,14 +2911,13 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
     };
 
     // Prima i documenti col registro di oggi: se non tornano, il rosso dice quale frase. I due registri di prova valgono finché
-    // nel registro un prodotto è in arrivo senza essere «Presto» e uno è «Presto»: chi sono, non conta.
+    // nel registro un prodotto non è in arrivo e uno è «Presto»: chi sono, non conta.
     expect(difettiDiChiEInArrivo($registro, $readme, $guida))->toBe([])
-        // Sprint 28 · T5.5 (seconda lettura della PR #60, residuo di R4): il giorno che l'ultimo esce, il rosso dice che cosa fare.
-        ->and($uscito !== null && $tolto !== null)->toBe(true, 'Nel registro non c\'è più un prodotto in arrivo che non sia «Presto», o non c\'è più un «Presto»: i due registri di prova di questo caso (uno uscito per tutti, un «Presto» in meno) non si ricavano più. README e guida sono a posto, lo dice il controllo qui sopra: si riscrive questo caso, e con lui quello dopo, che ricava i documenti «di quel giorno» da quelli di oggi.')
-        ->and(difettiDiChiEInArrivo($conUnoUscito, $readme, $guida))->toBe([
-            $nonDice('README, «in arrivo e non «Presto»»', $conUnoUscito),
-            $nonDice('README, «in arrivo restano»', $conUnoUscito),
-            $nonDice('guida, «e lo restano»', $conUnoUscito),
+        ->and($rimesso !== null && $tolto !== null)->toBe(true, 'Nel registro ogni prodotto è in arrivo, o non c\'è più un «Presto»: i due registri di prova di questo caso non si ricavano più, e il caso si riscrive. README e guida sono a posto, lo dice il controllo qui sopra.')
+        ->and(difettiDiChiEInArrivo($conUnoInPiu, $readme, $guida))->toBe([
+            $nonDice('README, «in arrivo e non «Presto»»', $conUnoInPiu),
+            $nonDice('README, «in arrivo restano»', $conUnoInPiu),
+            $nonDice('guida, «e lo restano»', $conUnoInPiu),
         ])
         ->and(difettiDiChiEInArrivo($conUnPrestoInMeno, $readme, $guida))->toBe([
             $nonDice('README, «in arrivo restano»', $conUnPrestoInMeno),
@@ -2923,27 +2925,27 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
         ]);
 });
 
-// Lettura della PR #60, R4. Il giorno che l'ultimo prodotto in arrivo esce per tutti, README e guida devono poterlo dire: la
-// frase che li nomina non c'è più, e le altre due contano i soli «Presto». Il controllo conosce anche quella forma: prima, con
-// un registro così, le tre frasi non si potevano più scrivere in un modo che tornasse.
-it('README e guida possono dire che nessun prodotto è in arrivo senza essere «Presto»: con un registro così il controllo accetta i documenti senza la frase che li nomina e con le due che contano i soli «Presto», e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4)', function () {
+// Lettura della PR #60, R4, riscritto con la voce #5365: dalla v5.153.0 nessun prodotto è in arrivo senza essere «Presto», e i
+// documenti di oggi sono quelli senza nomi. Il giorno che un prodotto torna in arrivo il controllo deve accettare le tre frasi che
+// lo nominano, con quel registro e non con quello di oggi.
+it('README e guida possono tornare a nominare chi è in arrivo senza essere «Presto»: con un registro in cui un prodotto lo è il controllo accetta i documenti con le tre frasi che lo nominano, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voce #5365)', function () {
     $readme = (string) file_get_contents(__DIR__.'/../../README.md');
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
-    $senzaNessuno = array_map(fn (array $voce): array => $voce['presto'] ? $voce : [...$voce, 'in_arrivo' => false], registroDeiProdotti());
-    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, senza i nomi.
+    $nomi = json_decode(File::get(__DIR__.'/../../resources/lingue/it.json'), true, flags: JSON_THROW_ON_ERROR);
+    $conUno = array_map(fn (array $voce): array => $voce['id'] === 'bookings' ? [...$voce, 'in_arrivo' => true] : $voce, registroDeiProdotti());
+    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, col nome.
     $readmeDiQuelGiorno = (string) preg_replace(
-        ['/non\s+`presto`:\s+[^.;]+?\s+(?:è|sono)\s+in\s+arrivo\s+e\s+non\s+(?:è|sono)\s+«Presto»/u', '/in\s+arrivo\s+restano\s+[^.;]+?\s+e\s+i\s+(\pL+)\s+«Presto»/u'],
-        ['non `presto`: oggi nessuno', 'in arrivo restano i $1 «Presto»'],
+        ['/non\s+`presto`:\s+oggi\s+nessun\s+modulo\s+è\s+in\s+arrivo\s+senza\s+essere\s+«Presto»/u', '/in\s+arrivo\s+restano\s+i\s+(\pL+)\s+«Presto»/u'],
+        ["non `presto`: {$nomi['bookings']} è in arrivo e non è «Presto»", "in arrivo restano {$nomi['bookings']} e i \$1 «Presto»"],
         $readme,
         -1,
         $nelReadme,
     );
-    $guidaDiQuelGiorno = (string) preg_replace('/e\s+lo\s+restano\s+[^.;]+?\s+e\s+i\s+(\pL+)\s+«Presto»/u', 'e lo restano i $1 «Presto»', $guida, -1, $nellaGuida);
+    $guidaDiQuelGiorno = (string) preg_replace('/e\s+lo\s+restano\s+i\s+(\pL+)\s+«Presto»/u', "e lo restano {$nomi['bookings']} e i \$1 «Presto»", $guida, -1, $nellaGuida);
 
-    // Sprint 28 · T5.5 (residuo di R4): quel giorno i documenti sono già nella forma «nessuno», e qui non c'è più niente da sostituire.
-    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi che nominano chi è in arrivo senza essere «Presto» (due nel README, una nella guida): se nel registro non ce n\'è più nessuno i documenti sono già quelli «di quel giorno», e questo caso si riscrive partendo da loro. Le frasi coi nomi non si rimettono.')
-        ->and(difettiDiChiEInArrivo($senzaNessuno, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
-        ->and(count(difettiDiChiEInArrivo($senzaNessuno, $readme, $guida)))->toBe(3)
+    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi senza nomi (due nel README, una nella guida): se un prodotto è tornato in arrivo, questo caso si riscrive partendo dai documenti che lo nominano.')
+        ->and(difettiDiChiEInArrivo($conUno, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
+        ->and(count(difettiDiChiEInArrivo($conUno, $readme, $guida)))->toBe(3)
         ->and(count(difettiDiChiEInArrivo(registroDeiProdotti(), $readmeDiQuelGiorno, $guidaDiQuelGiorno)))->toBe(3);
 });
 

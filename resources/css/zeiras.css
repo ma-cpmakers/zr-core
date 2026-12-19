@@ -967,7 +967,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   /* i pulsanti medi dell'intestazione e della barra dei filtri sono alti come i piccoli (32 px): la riga non si alza */
   /* non dentro un dialogo, un pannello o un menu che il modulo mette fra le azioni o i filtri: lì i pulsanti restano quelli di sempre */
   :is(.zr-page-actions, .zr-filterbar) .zr-btn-md:not(.zr-btn-icon):not([role="dialog"] *, .zr-menu *) { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: 13px; line-height: 18px; border-radius: var(--radius-sm); }
-  :is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; }
+  :is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; min-height: 0; }
   .zr-filterbar { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
   /* il campo cresce col testo (al 200% non si taglia): 32 px col testo normale */
   .zr-filterbar :is(.zr-input input, .zr-select select):not([role="dialog"] *) { height: auto; min-height: 32px; padding-top: var(--space-1); padding-bottom: var(--space-1); }
