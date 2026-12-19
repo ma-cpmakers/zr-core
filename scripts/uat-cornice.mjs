@@ -4194,15 +4194,6 @@ async function alTocco(page, apri) {
         const nelCampo = await tablet.evaluate(() => document.activeElement?.matches('.zr-top .zr-search input') ?? false);
         scrivi(presoIlCampo && nelCampo ? '✅' : '❌', 'AT.5', 'al tocco il campo della ricerca si prende a 21 px dal centro, dentro i suoi 44 px (richiesta 298)', `il punto sul campo: ${presoIlCampo}, fuoco nel campo: ${nelCampo}`);
 
-        // AT.8: le azioni del pannello e la ✕, una accanto all'altra.
-        const azioni = await tablet.evaluate((s) => {
-            const pulsanti = [...document.querySelectorAll(`${s} .zr-detail-actions > *, ${s} .zr-detail-close`)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
-
-            return pulsanti.slice(1).map((r, i) => Math.round((r.left - pulsanti[i].right) * 10) / 10);
-        }, dentro);
-        scrivi(azioni.length >= 2 && azioni.every((distanza) => distanza >= 12) ? '✅' : '❌', 'AT.8', 'al tocco le azioni del DetailPanel e la ✕ stanno a 12 px l\'una dall\'altra (richiesta 305)', `distanze: ${azioni.join(', ')} px`);
-        await tablet.context().close();
-
         // CE.3 (dalla v5.152.0, voce #5342): sul tablet, dove il testo della ricerca non era alto come il campo, la × si prende su 44 px:
         // il dito tocca 18 px sopra e 18 sotto il suo centro, e ogni volta il campo resta vuoto.
         const ricerca = '.zr-shell .zr-top > .zr-search input';
@@ -4215,6 +4206,15 @@ async function alTocco(page, apri) {
             restati.push(await tablet.inputValue(ricerca));
         }
         scrivi(restati.every((valore) => valore === '') ? '✅' : '❌', 'CE.3', 'a 1024 px al tocco la × della ricerca si prende a 18 px dal centro, dentro i suoi 44 px (#5342, richiesta 563)', `nel campo dopo i due tocchi: ${restati.map((valore) => `«${valore}»`).join(', ')}`);
+
+        // AT.8: le azioni del pannello e la ✕, una accanto all'altra.
+        const azioni = await tablet.evaluate((s) => {
+            const pulsanti = [...document.querySelectorAll(`${s} .zr-detail-actions > *, ${s} .zr-detail-close`)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+
+            return pulsanti.slice(1).map((r, i) => Math.round((r.left - pulsanti[i].right) * 10) / 10);
+        }, dentro);
+        scrivi(azioni.length >= 2 && azioni.every((distanza) => distanza >= 12) ? '✅' : '❌', 'AT.8', 'al tocco le azioni del DetailPanel e la ✕ stanno a 12 px l\'una dall\'altra (richiesta 305)', `distanze: ${azioni.join(', ')} px`);
+        await tablet.context().close();
 
         // AT.6: a 390 px le azioni vanno a capo.
         const telefono = await dispositivoNuovo(390, 844);
