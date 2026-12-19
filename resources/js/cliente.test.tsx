@@ -173,6 +173,15 @@ describe('la cornice del cliente', () => {
         expect(vociDelProfilo()).not.toContain(clienteItaliano.firstWorkspace);
     });
 
+    it('T2.3 coi dati ridotti dall\'accettazione non si sa se ha aziende: il selettore resta, e «Crea il tuo workspace» non c\'è (#5218 T1.5, revisione R1)', async () => {
+        await mostra(<CorniceDelCliente dati={{ ...dati, accettazione_richiesta: true }} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
+
+        // deve fallire se: un membro che deve riaccettare i documenti passa per chi è solo cliente
+        expect(uno('.zr-ws-switch .zr-ws-name')?.textContent).toBe(clienteItaliano.personal);
+        await clic(uno('.zr-avatar-btn'));
+        expect(vociDelProfilo()).not.toContain(clienteItaliano.firstWorkspace);
+    });
+
     it('T2.3 con le aziende in fondo al selettore c\'è un workspace nuovo solo se una di quelle lo permette (`nuovo_workspace`): a chi è solo membro no (revisione R5)', async () => {
         const naviga = vi.fn();
         await mostra(<CorniceDelCliente dati={conAziende} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" naviga={naviga} onLogout={esci} />);

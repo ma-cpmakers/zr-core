@@ -122,15 +122,12 @@ describe('552 SavedViewsMenu: il messaggio del rifiuto nel dialogo', () => {
         return testo;
     }
 
-    for (const azione of ['onRename', 'onDelete'] as const) {
+    for (const [azione, fisso] of [['onRename', 'Non è stato possibile salvare. Riprova.'], ['onDelete', 'Non è stato possibile eliminare. Riprova.']] as const) {
         it(`T1.1 a T1.3 ${azione}: il messaggio dell'Error del modulo, se no il testo fisso`, async () => {
             // deve fallire se: il dialogo si chiude, o dice il testo fisso al posto del messaggio del modulo
             expect(await rifiuta(azione, new Error('Nome già usato'))).toBe('Nome già usato');
-            const fisso = await rifiuta(azione, undefined);
-            // deve fallire se: l'avviso è vuoto, o mostra il messaggio di un errore che non è del modulo
-            expect(fisso).toMatch(/\S/);
-            expect(fisso).not.toBe('Nome già usato');
-            for (const altro of [new Error(''), new Error('  '), new TypeError('Failed to fetch'), 'Nome già usato', { message: 'Nome già usato' }]) {
+            // deve fallire se: l'avviso è vuoto, mostra il messaggio di un errore che non è del modulo, o il testo dell'altra azione
+            for (const altro of [undefined, new Error(''), new Error('  '), new TypeError('Failed to fetch'), 'Nome già usato', { message: 'Nome già usato' }]) {
                 expect(await rifiuta(azione, altro)).toBe(fisso);
             }
         });

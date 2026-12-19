@@ -249,7 +249,8 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
     const dello = testiDelCliente(linguaPronta(lingua) ? lingua : DELL_INGRESSO);
     const account = (pagina: keyof typeof pagineDiApp) => () => naviga(dashboard.indirizzo + pagineDiApp[pagina]);
     // Senza aziende non c'è niente da scegliere: niente selettore in fondo alla barra, come nel mockup unico (voce #5218).
-    const soloCliente = dati.aziende.length === 0;
+    // Davanti all'accettazione i dati arrivano ridotti, con `aziende` vuota anche per chi ne ha: lì non si sa, e il selettore resta.
+    const soloCliente = dati.aziende.length === 0 && !dati.accettazione_richiesta;
     // Il menu del profilo dello spazio cliente (schermata 5): niente Piano e niente Azienda, che sono di un workspace.
     const menu: MenuItem[] = [
         { icon: 'user', label: t.profile, onClick: account('profile') },

@@ -757,6 +757,8 @@ export function dividiIlCss(css, js = ilBundleJs()) {
             // Voce #5218 (lotto 0633, residuo R1 della #5206): il componente di una regola si sceglie dai suoi prefissi propri, quelli
             // che nessuna regola di zeiras.css usa prima del commento. Coi prefissi di tutti (`zr-input`), una regola d'altri
             // (`.zr-savedviews .zr-input`) andava nel componente del commento, o nel primo dell'elenco che li ha.
+            // Resta scoperta la regola di un componente di zeiras.css sotto il commento di uno a parte con cui ha un prefisso di
+            // tutti: va in quello del commento. Nel bundle di oggi non c'è.
             const diZeirasPrima = (prefisso) => fuori.some(([dove, classi]) => dove < inizio && [...classi].some((classe) => classe.startsWith(`${prefisso}-`) || classe === prefisso));
             const haUnoSuo = (altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso) && !diZeirasPrima(prefisso));
             const di = coda ? interrotto : suoi.size === 0 || haUnoSuo(nome)

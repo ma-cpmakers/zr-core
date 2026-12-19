@@ -69,7 +69,7 @@ const parola = opzione('--parola', 'pro');
 const conLoStaff = argomenti.includes('--staff') && argomenti.splice(argomenti.indexOf('--staff'), 1).length > 0;
 // --cliente (dalla v4.13.0, #3319): la pagina ha la cornice del cliente (`CorniceDelCliente`), senza la ricerca, che non si vede, e
 // senza «+»: girano axe, i menu, le linguette della campanella vuota, il selettore, il percorso, il cassetto, i font, la CSP e le
-// righe CL. Prima del tag zr-core la lancia su `cliente.html`, e su `cliente.html?aziende=1&nuovo=1` per il selettore con le aziende.
+// righe CL. Prima del tag zr-core la lancia su `cliente.html`, su `cliente.html?nuovo=1` per «Crea il tuo workspace», e su `cliente.html?aziende=1&nuovo=1` per il selettore con le aziende.
 const colCliente = argomenti.includes('--cliente') && argomenti.splice(argomenti.indexOf('--cliente'), 1).length > 0;
 // --spazio (dalla v4.25.0, #3417): la cornice dei membri ha la prop `spazio`, e girano le righe SP. Prima del tag zr-core la lancia
 // su `layout.html?spazio=1` in italiano, spagnolo e inglese.
@@ -3709,8 +3709,9 @@ async function menoMovimento(page) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const solito = await misura();
     await page.emulateMedia({ reducedMotion: null });
-    // La freccia del selettore manca solo nella cornice dello staff, che il selettore non ce l'ha: altrove manca = ❌.
-    const frecciaBuona = (misurata, buona) => (misurata === null ? conLoStaff : buona(misurata));
+    // La freccia del selettore manca solo dove il selettore non c'è: nella cornice dello staff e, dalla v5.148.0, in quella di chi è
+    // solo cliente (se lì il selettore manca a ragione lo dice CL.2): altrove manca = ❌.
+    const frecciaBuona = (misurata, buona) => (misurata === null ? conLoStaff || colCliente : buona(misurata));
     scrivi(meno.massima === 0 && meno.cassetto === 0 && meno.modulo === 0 && frecciaBuona(meno.freccia, (durata) => durata === 0) ? '✅' : '❌', 'MV.1', 'con prefers-reduced-motion: reduce nessuna transizione, anche sul cassetto, sulla freccia del selettore e su un elemento del modulo', `la più lunga ${meno.massima}s; cassetto ${meno.cassetto}s, freccia ${meno.freccia ?? '—'}s, modulo ${meno.modulo}s`);
     scrivi(solito.cassetto > 0 && solito.modulo === 1 && frecciaBuona(solito.freccia, (durata) => durata > 0) ? '✅' : '❌', 'MV.2', 'senza la preferenza il cassetto, la freccia del selettore e l\'elemento del modulo hanno la loro transizione', `cassetto ${solito.cassetto}s, freccia ${solito.freccia ?? 'non c\'è'}${solito.freccia === null ? '' : 's'}, modulo ${solito.modulo}s`);
     scrivi(meno.spinner === 'zr-spin 2.4s' ? '✅' : '❌', 'MV.3', 'con la preferenza lo spinner del Button gira ancora, a 2,4 s per giro', meno.spinner);
