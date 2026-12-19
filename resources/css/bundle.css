@@ -116,6 +116,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-search { display: flex; align-items: center; gap: var(--space-2); width: min(420px, 100%); height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink-muted); box-sizing: border-box; }
 .zr-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); outline-offset: 4px; }
 .zr-search input::placeholder { color: var(--ink-muted); }
+.zr-search:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; } /* l'anello è uno, attorno al campo intero con l'icona e la scorciatoia, non al solo testo (richiesta 563); sotto i 720 px, chiusa con Esc, attorno all'icona */
+.zr-search:has(input:focus-visible) input { outline: none; }
+.zr-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; flex: none; width: 16px; height: 16px; margin: 0 0 0 var(--space-2); color: var(--ink-muted); background: linear-gradient(45deg, transparent calc(50% - .75px), currentColor calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)) center / 10px 10px no-repeat, linear-gradient(-45deg, transparent calc(50% - .75px), currentColor calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)) center / 10px 10px no-repeat; cursor: pointer; } /* la × che svuota, nel colore dell'icona e non nel blu del browser (richiesta 563): due sfumature, perché la CSP dei moduli non ammette immagini `data:` */
+.zr-search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+@media (pointer: coarse) { .zr-search input::-webkit-search-cancel-button { width: 44px; height: 44px; margin-left: 0; } } /* col dito si prende su 44 px */
 .zr-search kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 1px var(--space-1-5); border-radius: var(--radius-sm); border: 1px solid var(--line); color: var(--ink-muted); background: var(--surface-raised); }
 .zr-top-actions { display: flex; align-items: center; gap: var(--space-2); }
 .zr-top.no-search .zr-top-actions { margin-left: auto; } /* senza la ricerca le azioni restano a destra (richiesta 201) */
@@ -1138,6 +1143,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-record-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-muted); }
 .zr-record-meta li { display: inline-flex; align-items: center; gap: var(--space-1); }
 .zr-record-meta a { color: var(--sky); }
+@media (pointer: coarse) { .zr-record-meta { isolation: isolate; } .zr-record-meta .zr-link::after { z-index: -1; } } /* i contatti a capo stanno a 24 px l'uno dall'altro e le aree da 44 si coprono: stanno sotto i testi, così il tocco sul testo apre sempre il suo (richiesta 561) */
 .zr-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .zr-timeline li { position: relative; display: flex; gap: var(--space-3); padding-bottom: var(--space-4); }
 .zr-timeline li:not(:last-child)::before { content: ""; position: absolute; left: 13.5px; top: 32px; bottom: 4px; width: 1px; background: var(--line); }
@@ -1393,10 +1399,10 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (pointer: coarse) { .zr-amsg-actions { row-gap: var(--space-3); } } /* al tocco 12 px fra le righe, come i gruppi in fondo al file: qui perché gli stili degli assistenti hanno un CSS loro (richiesta 273) */
 .zr-amsg.is-handoff { justify-content: center; align-items: center; gap: var(--space-1-5); flex-wrap: wrap; padding: 2px 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); text-align: center; }
 .zr-amsg.is-handoff > .zr-bot { margin-top: 0; }
-.zr-acomp { display: flex; gap: var(--space-2); }
-.zr-acomp-input { flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 15px; }
+.zr-acomp { display: flex; align-items: flex-end; gap: var(--space-2); }
+.zr-acomp-input { box-sizing: border-box; flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 15px; }
 .zr-acomp-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-acomp-send { flex: none; width: 40px; height: 40px; }
+.zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; } /* alto come il campo: .zr-btn prima, se no valgono i 32 px di .zr-btn-icon.zr-btn-sm (richiesta 564) */
 .zr-asugg { display: flex; flex-wrap: nowrap; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding: var(--space-1); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) -2px; scroll-padding: var(--space-1); } /* i suggerimenti su una riga che scorre di lato senza barra; il padding tiene intero l'anello del fuoco (522) */
 .zr-asugg::-webkit-scrollbar { display: none; }
 @media (pointer: coarse) { .zr-asugg { padding-block: var(--space-1-5); margin-block: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-1)); } } /* al tocco l'area da 44 px dei suggerimenti resta intera dentro la riga che scorre */
@@ -1433,7 +1439,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-apanel-notice { padding: var(--space-1-5) var(--space-4); border-bottom: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-apanel-foot { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2-5) var(--space-3) calc(var(--space-2-5) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .zr-apanel:not(.is-inline) { top: 0; width: 100%; border-left: 0; z-index: calc(var(--z-dialog) + 1); } }
-@media (pointer: coarse) { .zr-actx-x { position: relative; } .zr-actx-x::after { content: ""; position: absolute; inset: -8px; } .zr-acomp-input { height: 44px; } .zr-acomp-send { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .zr-actx-x { position: relative; } .zr-actx-x::after { content: ""; position: absolute; inset: -8px; } .zr-acomp-input { height: 44px; } .zr-btn.zr-acomp-send { width: 44px; height: 44px; } }
 /* AssistantSession (308): la sessione a schermo intero, sessioni, chat e documento */
 .zr-ases { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-height)); min-height: 560px; background: var(--surface-raised); }
 .zr-ases-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-2-5) max(var(--space-4), env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
@@ -1505,7 +1511,6 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-top { position: relative; }
   .zr-search { width: 44px; flex: none; justify-content: center; padding: 0; background: transparent; cursor: pointer; }
   .zr-search input { width: 0; flex: 0 0 0; padding: 0; opacity: 0; }
-  .zr-search:not(.is-open):has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; } /* chiusa con Esc il fuoco resta nel campo: si vede l'icona col contorno, il campo largo torna col pannello */
   .zr-main { --zr-main-body-pt: var(--space-4); padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); }
   .zr-page-head h1 { font-size: 22px; line-height: 28px; }
   .zr-page-head { align-items: flex-start; }
@@ -1549,7 +1554,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-brand-v2 { gap: var(--space-2); padding: 0; }
 .zr-brand-v2.has-create { padding-right: 0; }
 .zr-brand-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-1-5) var(--space-3); min-height: 32px; }
-.zr-brand-row .zr-create { position: relative; transform: none; } /* relative e non static: l'area di tocco della 150 resta sul «+» */
+.zr-brand-row .zr-create { position: relative; top: auto; transform: none; } /* relative e non static: l'area di tocco della 150 resta sul «+»; top: auto, se no il 50% della testata larga lo abbassa di 16 px sotto il logo (richiesta 562) */
 .zr-side-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); } /* le azioni del modulo nel cassetto, quando nella barra in alto non ci stanno (richiesta 283) */
 .zr-side-actions > * { flex: none; max-width: 100%; }
 .zr-side-actions.is-measuring { flex-wrap: nowrap; width: max-content; } .zr-side-actions.is-measuring > * { max-width: none; } /* solo dentro la misura dell'AppShell, tolta prima del disegno: la larghezza delle azioni su una riga */

@@ -445,7 +445,6 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
             '.zr-dialog-body:empty { display: none; }',
-            '@media (pointer: coarse) { .zr-record-meta a { position: relative; } .zr-record-meta a::after { content: \'\'; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
             '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
             '.zr-table .zr-td-first { overflow-wrap: anywhere; }',
@@ -561,26 +560,16 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(regole.match(/\.zr-dialog-body[^{]*\{/g)).toStrictEqual(['.zr-dialog-body:empty {']);
     });
 
-    // Voce 3952 (richiesta 396, zr-pm-70 04/12): il link del meta di RecordHeader il bundle lo rende senza .zr-link. Al tocco ha
-    // l'area di .zr-link (richiesta 248); col mouse niente. I link del Breadcrumb l'area al tocco l'hanno dal bundle, e il rimedio non
-    // li tocca. Il tocco vero a 390 px è nelle righe RL di uat-cornice. Quando il design system dà .zr-link al link del meta, il primo
-    // controllo diventa rosso e il rimedio si toglie.
-    it('al tocco il link del meta di RecordHeader si prende su 44 px senza cambiare la riga, quelli del Breadcrumb dal bundle; col mouse niente (voce 3952 · A1)', () => {
-        expect(bundleJs).toContain("m.href ? h('a', { href: m.href }, m.text) : m.text");
-        const link = '.zr-record-meta a';
-        const area = alTocco(regole, `${link}::after`);
-        expect(area.content).toBe("''");
-        expect(area.position).toBe('absolute');
-        expect([almeno(area.height), almeno(area.width)]).toStrictEqual([44, 44]);
-        expect(alTocco(regole, link).position).toBe('relative');
-        expect(alTocco(regole, `${link}::after`, false)).toStrictEqual({});
-        expect(alTocco(regole, link, false)).toStrictEqual({});
-        // Il Breadcrumb: l'area da 44 di larghezza e 26 px oltre il testo in altezza dal bundle, nessuna regola del rimedio.
+    // Voce 3952 (richiesta 396): il rimedio dell'area al tocco nel meta di RecordHeader è uscito con la `v5.152.0`, perché il design system
+    // dà .zr-link a quel collegamento (lotto 0637, richiesta 561, voce 5340). I link del Breadcrumb l'area l'hanno dal bundle.
+    it('al tocco il link del meta di RecordHeader ha l\'area di .zr-link dal bundle, quelli del Breadcrumb la loro; nessuna regola del rimedio (voce 3952; dalla v5.152.0, voce 5340)', () => {
+        expect(bundleJs).toContain("m.href ? h('a', { className: 'zr-link', href: m.href }, m.text) : m.text");
+        const area = alTocco(bundleCss, '.zr-link::after');
+        expect([area.content, area.position, almeno(area.height), almeno(area.width)]).toStrictEqual(["''", 'absolute', 44, 44]);
+        expect(alTocco(bundleCss, '.zr-link').position).toBe('relative');
         const briciola = alTocco(bundleCss, '.zr-breadcrumb a::after');
         expect([briciola.content, briciola.position, briciola.top, briciola.bottom, briciola.width]).toStrictEqual(["''", 'absolute', '-12px', '-14px', 'max(100%, 44px)']);
-        expect(alTocco(regole, '.zr-breadcrumb a::after')).toStrictEqual({});
-        // Le stesse dichiarazioni di .zr-link del design system.
-        expect(alTocco(regole, '.zr-record-meta a::after')).toStrictEqual(alTocco(bundleCss, '.zr-link::after'));
+        for (const link of ['.zr-record-meta a', '.zr-record-meta a::after', '.zr-breadcrumb a::after']) expect(alTocco(regole, link)).toStrictEqual({});
     });
 
     // Voce 4724 (richiesta 397, disposizione A, zr-pm-70 05/12): col mouse il bundle nasconde il responsabile della DealCard sotto il «⋯»
