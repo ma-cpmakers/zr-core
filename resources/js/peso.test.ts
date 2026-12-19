@@ -41,8 +41,8 @@ const DELLA_CORNICE = 'zr-shell';
 const DAL_BUNDLE = ['resources/js/zeiras/react-globale.ts', 'resources/zeiras/bundle.js'];
 const DAL_MODULO = ['resources/js/zeiras/index.ts'];
 // Quanto il design system dal modulo può pesare più che dal bundle: 0,5 KB fino alla v5.142.0 (503 misurati lì); col lotto 0630,
-// l'AssistantAsk (voce 5205), 546 misurati, e il margine è la misura più 20.
-const MARGINE_DEL_MODULO = 566;
+// l'AssistantAsk (voce 5205), 546 misurati, e il margine è la misura più 20; col lotto 0631, il RecurrenceField (voce 5206), 586.
+const MARGINE_DEL_MODULO = 606;
 
 // Sprint 30 · T1 (voce #1875). Le frasi delle notifiche non stanno più nel JS d'ingresso: la cornice le chiede con `fetch` quando
 // si apre la campanella, un file `.json` per lingua. Una frase per lingua, com'è scritta nel suo file: la stessa notifica, la cartella creata.
@@ -1298,11 +1298,12 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
 // l'aspetto: i due ingressi della cornice non lo esportano e non lo portano, e il JS d'ingresso dell'app resta sotto il suo tetto.
 // Il suo tetto, con gzip, è la misura più 20: 2.455 byte (2.435 misurati), quasi tutti dell'`Icon` del design system che l'`EmptyState`
 // porta; dalla v5.138.0 3.501 (3.481 misurati), coi primi passi dell'`EmptyState` che portano il `Button`, `useLabels` e i testi
-// comuni (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12).
+// comuni (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12); dalla v5.144.0 3.530 (3.510 misurati), i testi comuni del lotto 0631
+// (voce 5206), la misura + 20.
 const PER_GLI_ERRORI = ['PaginaDErrore', 'default'];
 /** Ciò che nel codice costruito c'è solo nel pezzo degli errori: l'icona dei due stati del guasto. */
 const DEGLI_ERRORI = '503: "alert"';
-const TETTO_DEGLI_ERRORI = 3_501;
+const TETTO_DEGLI_ERRORI = 3_530;
 
 describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js/errori` (voce 4716)', () => {
     it.each([
@@ -1512,7 +1513,7 @@ describe('chi installa come oggi non paga niente in più (T1.4)', () => {
     });
 
     // Lettura della PR #56, R2: il confronto è fra due build fatte qui, non con un numero scritto a mano.
-    it('e il design system dal modulo non pesa, con gzip, più di 566 byte in più che dal bundle (0,5 KB dal tag v1.14.0 alla v5.142.0; il lotto 0630, voce 5205, la misura più 20): due build fatte qui', () => {
+    it('e il design system dal modulo non pesa, con gzip, più di 606 byte in più che dal bundle (0,5 KB dal tag v1.14.0 alla v5.142.0; i lotti 0630 e 0631, voci 5205 e 5206, la misura più 20): due build fatte qui', () => {
         // Le due build portano davvero il design system intero, ognuna una volta: altrimenti il confronto non direbbe niente.
         expect([dalBundle, dalModulo].map((costruita) => DI_ALTRI.map((testo) => volte(costruita.js, testo)))).toStrictEqual([[1, 1, 1], [1, 1, 1]]);
         expect(gzip(dalBundle.js)).toBeGreaterThan(20 * 1024);
