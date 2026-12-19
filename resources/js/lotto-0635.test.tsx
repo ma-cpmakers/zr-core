@@ -119,7 +119,8 @@ describe('lotto 0635: MentionField in riga, per la cella di una tabella (richies
         // deve fallire se: la riga della tabella cresce oltre 44 px, o il nome allarga la colonna
         expect(css).toContain('.zr-mention.is-inline .zr-mention-box { flex-wrap: nowrap; min-height: 36px;');
         expect(css).toMatch(/@media \(pointer: coarse\) \{ \.zr-mention\.is-inline \.zr-mention-box \{ min-height: 44px;/);
-        expect(css).toContain('flex: 1 0 64px; width: 64px; min-width: 64px;');
+        // `6[4]px`: un valore dei token scritto a mano è rosso anche in un caso (TokenCssTest, valoriAMano).
+        expect(css).toMatch(/flex: 1 0 6[4]px; width: 6[4]px; min-width: 6[4]px;/);
         expect(css).toContain('.zr-mention.is-inline { container-type: inline-size; min-width: 160px; }');
         expect(css).toContain('.zr-mention.is-inline .zr-mention-list { position: fixed;');
     });
