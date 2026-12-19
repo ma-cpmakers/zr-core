@@ -29,6 +29,7 @@ import '../../css/zeiras/KanbanBoard.css';
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
     en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
     es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+  function boardNames(HL) { return [HL.board].concat(Object.keys(KANBAN_HEAD_TEXTS).map(function (l) { return KANBAN_HEAD_TEXTS[l].board; })); } /* senza `product` la prima voce è la Board: è il modulo in alto solo se lì è scritto uno dei suoi nomi, non in un altro modulo */
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
   /* ---------- KanbanBoard ---------- */
   var SAMPLE_LISTS = [
@@ -387,13 +388,13 @@ import '../../css/zeiras/KanbanBoard.css';
 
     var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
     var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
-    var inApp = React.useContext(moduleContext()), inModule = !!inApp && (!p.product || String(p.product).trim() === inApp);
+    var inApp = React.useContext(moduleContext()), inModule = !!inApp && (p.product ? String(p.product).trim() === inApp : boardNames(HL).indexOf(inApp) >= 0);
     var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
-        /* sotto i 720 px il percorso si legge intero e va a capo, come quello della cornice; senza la prima voce quando è il modulo scritto accanto ad «Apri il menu» dell'AppShell, e allora se resta solo la board non c'è (richiesta 556, al posto di «‹ genitore» della 476) */
-        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', inModule && 'is-in-module', inModule && !p.folder && 'is-solo'), 'aria-label': HL.crumbs },
+        /* sotto i 720 px il percorso si legge intero e va a capo, come quello della cornice; senza la prima voce quando è il modulo scritto accanto ad «Apri il menu» dell'AppShell, e allora se resta solo la board non c'è (richiesta 556, al posto di «‹ genitore» della 476); il nome della board sta nel titolo sotto e nel percorso resta per il lettore di schermo (richiesta 559) */
+        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', inModule && 'is-in-module', inModule && !p.folder && 'is-solo', p.title && 'is-titled'), 'aria-label': HL.crumbs },
           h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('product', e); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
           p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
           p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('folder', e); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,

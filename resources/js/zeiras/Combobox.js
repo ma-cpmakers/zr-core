@@ -11,8 +11,8 @@ import { Icon } from './Icon';
 import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
+import { comboFold, useCloseAfterPress, usePopInView } from './interni/useCloseAfterPress';
 import { COMBOBOX_LABELS } from './COMBOBOX_LABELS';
-import { comboFold } from './interni/comboFold';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/Combobox.css';
 import '../../css/zeiras/AddField.css';
@@ -48,7 +48,9 @@ import '../../css/zeiras/AddField.css';
     useEffect(function () { var el = open && active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [open, active]);
     function show(at) { os[1](true); as[1](at); }
     function query(t) { ts[1](t); if (p.onQuery) p.onQuery(t); } /* onQuery(testo) mentre si scrive, onQuery(null) quando la ricerca finisce: per cercare sul server */
+    var popRef = useRef(null); usePopInView(open, flat.length, popRef);
     function close() { if (typed != null) query(null); os[1](false); as[1](-1); } /* una ricerca lasciata a metà non sceglie niente: torna la voce scelta */
+    var leave = useCloseAfterPress(open, close, function () { var a = document.activeElement; return !!a && a.id === id; });
     function pick(o) { last.current = o || null; if (!ctrl) vs[1](o ? o.value : null); close(); if (p.onChange) p.onChange(o ? o.value : null, o || null); }
     function onKey(e) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -73,10 +75,10 @@ import '../../css/zeiras/AddField.css';
             onChange: function (e) { query(e.target.value); os[1](true); as[1](0); }, onKeyDown: onKey,
             onFocus: function (e) { if (chosen && typed == null) e.target.select(); }, /* con una voce scelta la prima lettera sostituisce il nome, non gli si aggiunge */
             onClick: function (e) { if (!open) { show(ci); if (chosen && typed == null) e.target.select(); } else if (typed == null) close(); }, /* il clic apre senza voce attiva (Invio non sceglie da solo) e, senza ricerca in corso, richiude */
-            onBlur: close }),
+            onBlur: leave }),
           canClear ? h('button', { type: 'button', className: 'zr-combo-x', 'aria-label': L.clear, onClick: function () { pick(null); document.getElementById(id).focus(); } }, h(Icon, { name: 'close', size: 14 })) : null,
           h('span', { className: 'zr-combo-chev', 'aria-hidden': true }, h(Icon, { name: 'chevronDown', size: 16 }))),
-        open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
+        open ? h('div', { ref: popRef, className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
           flat.length ? h('div', { id: id + '-l', role: 'listbox', 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
             shown.map(function (g, gi) {
               var opts = g.items.map(function (o, k) {

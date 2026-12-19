@@ -2,13 +2,16 @@
 // È MentionField di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import * as React from 'react';
 import { h } from './interni/h';
 import { useState } from './interni/useState';
+import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { Avatar } from './interni/Avatar';
 import { useId } from './AppShell';
+import { useEffect } from './interni/useEffect';
 import { MENTION_LABELS } from './MENTION_LABELS';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/MentionField.css';
@@ -16,6 +19,29 @@ import '../../css/zeiras/MentionField.css';
   var MENTION_TEXTS = { it: MENTION_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit (richiesta 263) */
     en: { remove: 'Remove', create: 'Create “{q}” in the CRM', empty: 'No client with this name', hint: 'Type @ and the name to choose a client from the CRM', results: 'CRM clients', placeholder: '@name' },
     es: { remove: 'Quitar', create: 'Crear «{q}» en el CRM', empty: 'Ningún cliente con este nombre', hint: 'Escribe @ y el nombre para elegir un cliente del CRM', results: 'Clientes del CRM', placeholder: '@nombre' } };
+  /* l'elenco di un campo nella cella di una tabella: sopra la pagina, agganciato al campo. La tabella scorre e taglia ciò che esce, quindi l'elenco sta nel top layer (popover), sotto il campo o sopra se sotto non ci sta, e non sposta niente (richiesta 558) */
+  function usePopOver(open, n, ref) {
+    React.useLayoutEffect(function () {
+      var pop = open && ref.current, anchor = pop && pop.parentElement; if (!pop) return;
+      if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
+      var root = document.documentElement, raf, was, areas = [];
+      for (var e = anchor.parentElement; e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') areas.push(e); if (cs.position === 'fixed') break; } /* le aree che tagliano il campo: oltre un elemento fisso (il Dialog) non contano */
+      function look() { /* a ogni fotogramma, ma si riscrive solo se il campo o la finestra si sono mossi: il campo si sposta anche senza uno scorrimento (il percorso dell'AppShell che esce, un avviso che arriva sopra) */
+        var v = window.visualViewport, y = v ? v.offsetTop : 0, end = y + (v ? v.height : root.clientHeight), b = anchor.getBoundingClientRect();
+        var out = [{ top: y, bottom: end, left: 0, right: root.clientWidth }].concat(areas.map(function (a) { return a.getBoundingClientRect(); })).some(function (a) { return b.bottom <= a.top || b.top >= a.bottom || b.right <= a.left || b.left >= a.right; });
+        var now = [b.left, b.top, b.width, b.height, y, end, root.clientWidth, pop.scrollHeight, out].join();
+        raf = requestAnimationFrame(look); if (now === was) return; was = now;
+        var st = pop.scrollTop; pop.style.minWidth = Math.round(b.width) + 'px'; pop.style.maxHeight = '';
+        var under = end - b.bottom - 12, over = b.top - y - 12, up = pop.offsetHeight > under && over > under;
+        pop.style.maxHeight = Math.max(72, Math.min(360, up ? over : under)) + 'px';
+        pop.style.left = Math.max(8, Math.min(b.left, root.clientWidth - pop.offsetWidth - 8)) + 'px';
+        pop.style.top = (up ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + 'px'; pop.scrollTop = st;
+        pop.style.visibility = out ? 'hidden' : ''; /* il campo è uscito dall'area che scorre o dalla finestra: l'elenco non resta sopra le altre cose, e torna con lui */
+      }
+      look();
+      return function () { cancelAnimationFrame(raf); };
+    }, [open, n]);
+  }
   function MentionField(p) {
     var id = useId('mnt');
     var L = useCompLabels(MENTION_TEXTS, p.labels);
@@ -53,22 +79,26 @@ import '../../css/zeiras/MentionField.css';
       else if (e.key === 'Enter') { e.preventDefault(); if (active < list.length) pick(list[active]); else create(); }
       else if (e.key === 'Escape') { e.preventDefault(); if (p.open === undefined) os[1](false); }
     }
-    var desc = p.error || p.hint !== false ? id + '-d' : undefined;
-    return h('div', { className: cx('zr-field', 'zr-mention', p.error && 'is-error', p.className) },
-      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+    /* in riga, per modificare la cella di una tabella (richiesta 558): una persona sola, senza etichetta visibile né suggerimento se il modulo non lo chiede */
+    var inline = !!p.inline && !multiple, hint = p.hint === false || (inline && !p.hint) ? null : p.hint || L.hint;
+    var popRef = useRef(null); usePopOver(showList && inline, count, popRef);
+    useEffect(function () { var el = showList && inline && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista */
+    var desc = p.error || hint ? id + '-d' : undefined;
+    return h('div', { className: cx('zr-field', 'zr-mention', inline && 'is-inline', p.error && 'is-error', p.className) },
+      p.label && !inline ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-mention-anchor' },
       h('div', { className: 'zr-mention-box', onMouseDown: function (e) { /* il tocco o il clic sul riquadro, fuori dal campo e dai «Togli», porta il fuoco nel campo senza toglierlo prima: la lista aperta resta (richiesta 246) */
         if (e.button || e.target.closest('button, input')) return; var i = e.currentTarget.querySelector('input'); if (i) { e.preventDefault(); i.focus(); } } },
         values.map(function (v) {
-          return h('span', { key: v.id, className: 'zr-mention-chip' }, h(Avatar, { name: v.name, size: 'sm' }), h('span', { className: 'zr-mention-chip-name' }, v.name),
+          return h('span', { key: v.id, className: 'zr-mention-chip' }, h(Avatar, { name: v.name, size: 'sm' }), h('span', { className: 'zr-mention-chip-name', title: inline ? v.name : undefined }, v.name),
             h('button', { type: 'button', className: 'zr-mention-x', 'aria-label': L.remove + ' ' + v.name, onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 14 })));
         }),
-        h('input', { id: id, type: 'text', value: text, placeholder: values.length ? '' : (p.placeholder || L.placeholder), autoComplete: 'off', role: 'combobox',
+        h('input', { id: id, type: 'text', value: text, placeholder: values.length ? '' : (p.placeholder || L.placeholder), autoComplete: 'off', role: 'combobox', 'aria-label': inline ? p.label : undefined, 'aria-required': (inline && p.required) || undefined,
           'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
           'aria-activedescendant': showList && count ? id + '-o' + active : undefined,
           onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey,
           onBlur: function () { if (p.open === undefined) setTimeout(function () { os[1](false); }, 120); } })),
-      showList ? h('ul', { id: id + '-l', role: 'listbox', className: 'zr-mention-list', 'aria-label': L.results },
+      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results },
         list.map(function (s, i) {
           return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
             onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseEnter: function () { as[1](i); } },
@@ -82,7 +112,7 @@ import '../../css/zeiras/MentionField.css';
           h('span', { className: 'zr-mention-opt-text' }, h('strong', null, (p.createLabel || L.create).replace('{q}', text.slice(at + 1).trim())))) : null,
         !count ? h('li', { className: 'zr-mention-empty', role: 'option', 'aria-disabled': true }, L.empty) : null) : null),
       p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
-        : p.hint !== false ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint || L.hint) : null);
+        : hint ? h('p', { id: desc, className: 'zr-field-msg' }, hint) : null);
   }
 
 export { MentionField };

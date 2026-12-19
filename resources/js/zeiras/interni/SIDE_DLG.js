@@ -38,10 +38,21 @@ import { useEffect } from './useEffect';
       return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
     }, [open]);
   }
+  /* il testo che si vede di un elemento, senza i numeri e i testi per il solo lettore di schermo (il conteggio accanto al titolo di PageHeader) */
+  function plainText(el) {
+    var c = el.cloneNode(true); c.querySelectorAll('[aria-hidden="true"], .zr-visually-hidden').forEach(function (n) { n.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function narrowShell() { return window.matchMedia ? window.matchMedia('(max-width: 720px)') : { matches: false }; }
+  /* il primo titolo h1 che si vede nella pagina, non quello di un dialogo, dice `name`; un h1 per il solo lettore di schermo non conta */
+  function titleSays(main, name) {
+    var t = Array.from(main.querySelectorAll('h1')).find(function (el) { return el.offsetWidth > 1 && !el.closest('[role="dialog"], dialog, .zr-scrim'); });
+    return !!name && !!t && plainText(t) === name;
+  }
   /* ToastRegion: la regione aria-live che sta nella pagina prima dei Toast; un Toast che ci entra si annuncia anche coi lettori di schermo
      che leggono solo ciò che cambia in una regione che c'era già, e non ha più role="status" suo, per non essere detto due volte (richiesta 269) */
   /* il nome del modulo che l'AppShell scrive in alto, per chi sta dentro (richiesta 556) */
   var moduleCtx = null;
   function moduleContext() { return moduleCtx || (moduleCtx = React.createContext(null)); }
 
-export { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, sideShown, sigla, useOutside, useRail };
+export { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, narrowShell, plainText, sideShown, sigla, titleSays, useOutside, useRail };

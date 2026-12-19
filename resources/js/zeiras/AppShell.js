@@ -9,7 +9,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, sideShown, sigla, useOutside, useRail } from './interni/SIDE_DLG';
+import { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, narrowShell, plainText, sideShown, sigla, titleSays, useOutside, useRail } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Avatar } from './interni/Avatar';
@@ -317,7 +317,18 @@ import { PlusMark } from './PlusMark';
     var kids = h(moduleContext().Provider, { value: current ? String(current.label).trim() : null }, p.children); /* la KanbanBoard sa quale modulo è scritto accanto ad «Apri il menu» (richiesta 556) */
     var crumbDup = !!(current && p.crumbs && p.crumbs.length && typeof p.crumbs[0].label === 'string' && p.crumbs[0].label.trim() === String(current.label).trim());
     var crumbSolo = !!(p.crumbs && p.crumbs.length) && p.crumbs.length - (crumbDup ? 1 : 0) < 2;
-    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module'), 'aria-label': L.crumbs },
+    /* sotto i 720 px la pagina aperta non si scrive nel percorso quando il titolo della pagina dice lo stesso nome: resta per il lettore di schermo (richiesta 559). Il titolo lo scrive il modulo, anche dopo una richiesta: si legge dalla pagina */
+    var ti = useState(false), crumbTitled = ti[0], hasTrail = !!(p.crumbs && p.crumbs.length), titledRef = useRef(null);
+    titledRef.current = function () { var m = mainRef.current, c = m && m.querySelector(':scope > .zr-crumbbar [aria-current]'); ti[1](!!c && titleSays(m, plainText(c))); };
+    React.useLayoutEffect(function () { if (hasTrail && narrowShell().matches) titledRef.current(); }, [p.crumbs, p.children]);
+    React.useLayoutEffect(function () {
+      var m = mainRef.current; if (!hasTrail || !m || typeof MutationObserver === 'undefined') return;
+      var mq = narrowShell(), go = function () { if (mq.matches) titledRef.current(); }, mo = new MutationObserver(go);
+      go(); mo.observe(m, { childList: true, subtree: true, characterData: true });
+      if (mq.addEventListener) mq.addEventListener('change', go);
+      return function () { mo.disconnect(); if (mq.removeEventListener) mq.removeEventListener('change', go); };
+    }, [hasTrail]);
+    var crumbs = hasTrail ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module', crumbTitled && 'is-titled'), 'aria-label': L.crumbs },
       p.crumbs.map(function (c, i) {
         var last = i === p.crumbs.length - 1;
         return [i ? h(Icon, { key: 'i' + i, name: 'chevron', size: 14 }) : null,

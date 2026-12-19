@@ -496,6 +496,17 @@
     var ro = ifScrolls && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fix) : null; if (ro) ro.observe(el);
     return function () { mo.disconnect(); el.removeEventListener('blur', fix); if (ro) ro.disconnect(); if (mine) el.removeAttribute('tabindex'); };
   }
+  /* il testo che si vede di un elemento, senza i numeri e i testi per il solo lettore di schermo (il conteggio accanto al titolo di PageHeader) */
+  function plainText(el) {
+    var c = el.cloneNode(true); c.querySelectorAll('[aria-hidden="true"], .zr-visually-hidden').forEach(function (n) { n.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function narrowShell() { return window.matchMedia ? window.matchMedia('(max-width: 720px)') : { matches: false }; }
+  /* il primo titolo h1 che si vede nella pagina, non quello di un dialogo, dice `name`; un h1 per il solo lettore di schermo non conta */
+  function titleSays(main, name) {
+    var t = Array.from(main.querySelectorAll('h1')).find(function (el) { return el.offsetWidth > 1 && !el.closest('[role="dialog"], dialog, .zr-scrim'); });
+    return !!name && !!t && plainText(t) === name;
+  }
   function AppShell(p) {
     var L = Object.assign({}, APPSHELL_LABELS, p.labels), C = useLabels(), lang = C.lang || 'it';
     var nav = p.nav || DEFAULT_NAV;
@@ -787,7 +798,18 @@
     var kids = h(moduleContext().Provider, { value: current ? String(current.label).trim() : null }, p.children); /* la KanbanBoard sa quale modulo è scritto accanto ad «Apri il menu» (richiesta 556) */
     var crumbDup = !!(current && p.crumbs && p.crumbs.length && typeof p.crumbs[0].label === 'string' && p.crumbs[0].label.trim() === String(current.label).trim());
     var crumbSolo = !!(p.crumbs && p.crumbs.length) && p.crumbs.length - (crumbDup ? 1 : 0) < 2;
-    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module'), 'aria-label': L.crumbs },
+    /* sotto i 720 px la pagina aperta non si scrive nel percorso quando il titolo della pagina dice lo stesso nome: resta per il lettore di schermo (richiesta 559). Il titolo lo scrive il modulo, anche dopo una richiesta: si legge dalla pagina */
+    var ti = useState(false), crumbTitled = ti[0], hasTrail = !!(p.crumbs && p.crumbs.length), titledRef = useRef(null);
+    titledRef.current = function () { var m = mainRef.current, c = m && m.querySelector(':scope > .zr-crumbbar [aria-current]'); ti[1](!!c && titleSays(m, plainText(c))); };
+    React.useLayoutEffect(function () { if (hasTrail && narrowShell().matches) titledRef.current(); }, [p.crumbs, p.children]);
+    React.useLayoutEffect(function () {
+      var m = mainRef.current; if (!hasTrail || !m || typeof MutationObserver === 'undefined') return;
+      var mq = narrowShell(), go = function () { if (mq.matches) titledRef.current(); }, mo = new MutationObserver(go);
+      go(); mo.observe(m, { childList: true, subtree: true, characterData: true });
+      if (mq.addEventListener) mq.addEventListener('change', go);
+      return function () { mo.disconnect(); if (mq.removeEventListener) mq.removeEventListener('change', go); };
+    }, [hasTrail]);
+    var crumbs = hasTrail ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module', crumbTitled && 'is-titled'), 'aria-label': L.crumbs },
       p.crumbs.map(function (c, i) {
         var last = i === p.crumbs.length - 1;
         return [i ? h(Icon, { key: 'i' + i, name: 'chevron', size: 14 }) : null,
@@ -960,6 +982,7 @@
     en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
     es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
+  function boardNames(HL) { return [HL.board].concat(Object.keys(KANBAN_HEAD_TEXTS).map(function (l) { return KANBAN_HEAD_TEXTS[l].board; })); } /* senza `product` la prima voce è la Board: è il modulo in alto solo se lì è scritto uno dei suoi nomi, non in un altro modulo */
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
   function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
   function headingTag(n, d) { return n >= 2 && n <= 6 ? 'h' + n : 'h' + d; } /* il livello del titolo dalla pagina; l'aspetto sta sulla classe (richieste 348 e 470) */
@@ -1577,13 +1600,13 @@
 
     var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
     var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
-    var inApp = React.useContext(moduleContext()), inModule = !!inApp && (!p.product || String(p.product).trim() === inApp);
+    var inApp = React.useContext(moduleContext()), inModule = !!inApp && (p.product ? String(p.product).trim() === inApp : boardNames(HL).indexOf(inApp) >= 0);
     var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
-        /* sotto i 720 px il percorso si legge intero e va a capo, come quello della cornice; senza la prima voce quando è il modulo scritto accanto ad «Apri il menu» dell'AppShell, e allora se resta solo la board non c'è (richiesta 556, al posto di «‹ genitore» della 476) */
-        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', inModule && 'is-in-module', inModule && !p.folder && 'is-solo'), 'aria-label': HL.crumbs },
+        /* sotto i 720 px il percorso si legge intero e va a capo, come quello della cornice; senza la prima voce quando è il modulo scritto accanto ad «Apri il menu» dell'AppShell, e allora se resta solo la board non c'è (richiesta 556, al posto di «‹ genitore» della 476); il nome della board sta nel titolo sotto e nel percorso resta per il lettore di schermo (richiesta 559) */
+        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', inModule && 'is-in-module', inModule && !p.folder && 'is-solo', p.title && 'is-titled'), 'aria-label': HL.crumbs },
           h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('product', e); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
           p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
           p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('folder', e); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,
@@ -2213,6 +2236,68 @@
   var MENTION_TEXTS = { it: MENTION_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit (richiesta 263) */
     en: { remove: 'Remove', create: 'Create “{q}” in the CRM', empty: 'No client with this name', hint: 'Type @ and the name to choose a client from the CRM', results: 'CRM clients', placeholder: '@name' },
     es: { remove: 'Quitar', create: 'Crear «{q}» en el CRM', empty: 'Ningún cliente con este nombre', hint: 'Escribe @ y el nombre para elegir un cliente del CRM', results: 'Clientes del CRM', placeholder: '@nombre' } };
+  /* stretto l'elenco sta nel flusso: se il campo perde il fuoco perché si preme un pulsante sotto, l'elenco si chiude dopo il clic, se no il pulsante si sposta e il clic va perso (richieste 554 e 557). Torna la funzione da chiamare quando il fuoco esce; held(): il fuoco è ancora nel campo */
+  function useCloseAfterPress(open, close, held) {
+    var pressed = useRef(false), late = useRef(false), last = useRef(null); last.current = { close: close, held: held };
+    useEffect(function () {
+      if (!open) return;
+      var timer;
+      function press() { pressed.current = true; }
+      function release() { pressed.current = false; timer = setTimeout(function () { if (late.current && !last.current.held()) last.current.close(); late.current = false; }, 0); }
+      document.addEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.addEventListener(n, release, true); });
+      return function () { clearTimeout(timer); pressed.current = late.current = false; document.removeEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.removeEventListener(n, release, true); }); };
+    }, [open]);
+    return function () { if (pressed.current) late.current = true; else close(); };
+  }
+  /* l'elenco aperto sopra la pagina, dentro un'area che scorre (il corpo di un Dialog, una colonna): non più largo né più alto di lei, e portato in vista, così l'ultima voce non resta sotto il piede; se non ci sta, entra nel flusso come sotto i 720 px e il Dialog cresce finché può (richiesta 557) */
+  function usePopInView(open, n, ref) {
+    React.useLayoutEffect(function () {
+      var pop = open && ref.current; if (!pop) return;
+      var list = pop.querySelector('.zr-combo-list') || pop;
+      pop.style.minWidth = pop.style.left = pop.style.right = ''; list.style.maxHeight = '';
+      var flow = pop.classList.contains('is-in-flow'); /* una volta nel flusso ci resta finché è aperto: scrivendo il Dialog non cambia forma a ogni lettera */
+      if (!flow && getComputedStyle(pop).position !== 'absolute') return;
+      var sc = pop.parentElement, root = document.documentElement;
+      while (sc && sc !== root && sc !== document.body && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      if (!sc || sc === root || sc === document.body) return;
+      var box = pop.parentElement.getBoundingClientRect(), s = sc.getBoundingClientRect(), top = s.top + sc.clientTop;
+      var room = Math.floor(s.left + sc.clientLeft + sc.clientWidth - box.left) - 4;
+      if (pop.offsetWidth > room) { /* al bordo destro si apre verso sinistra, se lì c'è più posto; dove non ci sta si stringe al posto che c'è */
+        var back = Math.floor(box.right - s.left - sc.clientLeft) - 4, left = !flow && back > room;
+        if (left) { pop.style.left = 'auto'; pop.style.right = '0'; }
+        if (!left || pop.offsetWidth > back) pop.style.minWidth = Math.max(0, left ? back : room) + 'px';
+      }
+      function fit() { return Math.floor(sc.clientHeight - (pop.getBoundingClientRect().top - pop.parentElement.getBoundingClientRect().top) - (pop.offsetHeight - list.offsetHeight)) - 8; }
+      if (!flow && list.offsetHeight > fit()) { pop.classList.add('is-in-flow'); pop.style.minWidth = pop.style.left = pop.style.right = ''; } /* nel flusso è largo come il campo */
+      if (list.offsetHeight > fit()) list.style.maxHeight = Math.max(72, fit()) + 'px'; /* almeno due voci */
+      box = pop.parentElement.getBoundingClientRect(); top = sc.getBoundingClientRect().top + sc.clientTop;
+      var over = pop.getBoundingClientRect().bottom + 4 - (top + sc.clientHeight);
+      if (over > 0) sc.scrollTop += Math.min(over, Math.max(0, box.top - top - 4)); /* il campo resta in vista */
+    }, [open, n]);
+  }
+  /* l'elenco di un campo nella cella di una tabella: sopra la pagina, agganciato al campo. La tabella scorre e taglia ciò che esce, quindi l'elenco sta nel top layer (popover), sotto il campo o sopra se sotto non ci sta, e non sposta niente (richiesta 558) */
+  function usePopOver(open, n, ref) {
+    React.useLayoutEffect(function () {
+      var pop = open && ref.current, anchor = pop && pop.parentElement; if (!pop) return;
+      if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
+      var root = document.documentElement, raf, was, areas = [];
+      for (var e = anchor.parentElement; e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') areas.push(e); if (cs.position === 'fixed') break; } /* le aree che tagliano il campo: oltre un elemento fisso (il Dialog) non contano */
+      function look() { /* a ogni fotogramma, ma si riscrive solo se il campo o la finestra si sono mossi: il campo si sposta anche senza uno scorrimento (il percorso dell'AppShell che esce, un avviso che arriva sopra) */
+        var v = window.visualViewport, y = v ? v.offsetTop : 0, end = y + (v ? v.height : root.clientHeight), b = anchor.getBoundingClientRect();
+        var out = [{ top: y, bottom: end, left: 0, right: root.clientWidth }].concat(areas.map(function (a) { return a.getBoundingClientRect(); })).some(function (a) { return b.bottom <= a.top || b.top >= a.bottom || b.right <= a.left || b.left >= a.right; });
+        var now = [b.left, b.top, b.width, b.height, y, end, root.clientWidth, pop.scrollHeight, out].join();
+        raf = requestAnimationFrame(look); if (now === was) return; was = now;
+        var st = pop.scrollTop; pop.style.minWidth = Math.round(b.width) + 'px'; pop.style.maxHeight = '';
+        var under = end - b.bottom - 12, over = b.top - y - 12, up = pop.offsetHeight > under && over > under;
+        pop.style.maxHeight = Math.max(72, Math.min(360, up ? over : under)) + 'px';
+        pop.style.left = Math.max(8, Math.min(b.left, root.clientWidth - pop.offsetWidth - 8)) + 'px';
+        pop.style.top = (up ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + 'px'; pop.scrollTop = st;
+        pop.style.visibility = out ? 'hidden' : ''; /* il campo è uscito dall'area che scorre o dalla finestra: l'elenco non resta sopra le altre cose, e torna con lui */
+      }
+      look();
+      return function () { cancelAnimationFrame(raf); };
+    }, [open, n]);
+  }
   function MentionField(p) {
     var id = useId('mnt');
     var L = useCompLabels(MENTION_TEXTS, p.labels);
@@ -2250,22 +2335,26 @@
       else if (e.key === 'Enter') { e.preventDefault(); if (active < list.length) pick(list[active]); else create(); }
       else if (e.key === 'Escape') { e.preventDefault(); if (p.open === undefined) os[1](false); }
     }
-    var desc = p.error || p.hint !== false ? id + '-d' : undefined;
-    return h('div', { className: cx('zr-field', 'zr-mention', p.error && 'is-error', p.className) },
-      p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
+    /* in riga, per modificare la cella di una tabella (richiesta 558): una persona sola, senza etichetta visibile né suggerimento se il modulo non lo chiede */
+    var inline = !!p.inline && !multiple, hint = p.hint === false || (inline && !p.hint) ? null : p.hint || L.hint;
+    var popRef = useRef(null); usePopOver(showList && inline, count, popRef);
+    useEffect(function () { var el = showList && inline && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista */
+    var desc = p.error || hint ? id + '-d' : undefined;
+    return h('div', { className: cx('zr-field', 'zr-mention', inline && 'is-inline', p.error && 'is-error', p.className) },
+      p.label && !inline ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-mention-anchor' },
       h('div', { className: 'zr-mention-box', onMouseDown: function (e) { /* il tocco o il clic sul riquadro, fuori dal campo e dai «Togli», porta il fuoco nel campo senza toglierlo prima: la lista aperta resta (richiesta 246) */
         if (e.button || e.target.closest('button, input')) return; var i = e.currentTarget.querySelector('input'); if (i) { e.preventDefault(); i.focus(); } } },
         values.map(function (v) {
-          return h('span', { key: v.id, className: 'zr-mention-chip' }, h(Avatar, { name: v.name, size: 'sm' }), h('span', { className: 'zr-mention-chip-name' }, v.name),
+          return h('span', { key: v.id, className: 'zr-mention-chip' }, h(Avatar, { name: v.name, size: 'sm' }), h('span', { className: 'zr-mention-chip-name', title: inline ? v.name : undefined }, v.name),
             h('button', { type: 'button', className: 'zr-mention-x', 'aria-label': L.remove + ' ' + v.name, onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 14 })));
         }),
-        h('input', { id: id, type: 'text', value: text, placeholder: values.length ? '' : (p.placeholder || L.placeholder), autoComplete: 'off', role: 'combobox',
+        h('input', { id: id, type: 'text', value: text, placeholder: values.length ? '' : (p.placeholder || L.placeholder), autoComplete: 'off', role: 'combobox', 'aria-label': inline ? p.label : undefined, 'aria-required': (inline && p.required) || undefined,
           'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
           'aria-activedescendant': showList && count ? id + '-o' + active : undefined,
           onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey,
           onBlur: function () { if (p.open === undefined) setTimeout(function () { os[1](false); }, 120); } })),
-      showList ? h('ul', { id: id + '-l', role: 'listbox', className: 'zr-mention-list', 'aria-label': L.results },
+      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results },
         list.map(function (s, i) {
           return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
             onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseEnter: function () { as[1](i); } },
@@ -2279,7 +2368,7 @@
           h('span', { className: 'zr-mention-opt-text' }, h('strong', null, (p.createLabel || L.create).replace('{q}', text.slice(at + 1).trim())))) : null,
         !count ? h('li', { className: 'zr-mention-empty', role: 'option', 'aria-disabled': true }, L.empty) : null) : null),
       p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
-        : p.hint !== false ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint || L.hint) : null);
+        : hint ? h('p', { id: desc, className: 'zr-field-msg' }, hint) : null);
   }
 
   /* ---------- Combobox: una voce da un elenco lungo, cercando, con le voci in gruppi (richiesta 412) ---------- */
@@ -2316,7 +2405,9 @@
     useEffect(function () { var el = open && active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [open, active]);
     function show(at) { os[1](true); as[1](at); }
     function query(t) { ts[1](t); if (p.onQuery) p.onQuery(t); } /* onQuery(testo) mentre si scrive, onQuery(null) quando la ricerca finisce: per cercare sul server */
+    var popRef = useRef(null); usePopInView(open, flat.length, popRef);
     function close() { if (typed != null) query(null); os[1](false); as[1](-1); } /* una ricerca lasciata a metà non sceglie niente: torna la voce scelta */
+    var leave = useCloseAfterPress(open, close, function () { var a = document.activeElement; return !!a && a.id === id; });
     function pick(o) { last.current = o || null; if (!ctrl) vs[1](o ? o.value : null); close(); if (p.onChange) p.onChange(o ? o.value : null, o || null); }
     function onKey(e) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -2341,10 +2432,10 @@
             onChange: function (e) { query(e.target.value); os[1](true); as[1](0); }, onKeyDown: onKey,
             onFocus: function (e) { if (chosen && typed == null) e.target.select(); }, /* con una voce scelta la prima lettera sostituisce il nome, non gli si aggiunge */
             onClick: function (e) { if (!open) { show(ci); if (chosen && typed == null) e.target.select(); } else if (typed == null) close(); }, /* il clic apre senza voce attiva (Invio non sceglie da solo) e, senza ricerca in corso, richiude */
-            onBlur: close }),
+            onBlur: leave }),
           canClear ? h('button', { type: 'button', className: 'zr-combo-x', 'aria-label': L.clear, onClick: function () { pick(null); document.getElementById(id).focus(); } }, h(Icon, { name: 'close', size: 14 })) : null,
           h('span', { className: 'zr-combo-chev', 'aria-hidden': true }, h(Icon, { name: 'chevronDown', size: 16 }))),
-        open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
+        open ? h('div', { ref: popRef, className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
           flat.length ? h('div', { id: id + '-l', role: 'listbox', 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
             shown.map(function (g, gi) {
               var opts = g.items.map(function (o, k) {
@@ -5848,7 +5939,7 @@
     en: { results: 'Suggestions', create: 'Add “{q}”', countOne: '1 suggestion', countMany: '{n} suggestions', none: 'No suggestions' },
     es: { results: 'Sugerencias', create: 'Añadir «{q}»', countOne: '1 sugerencia', countMany: '{n} sugerencias', none: 'Ninguna sugerencia' } };
   function AddField(p) {
-    var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), pressed = useRef(false), late = useRef(false);
+    var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), popRef = useRef(null);
     var ctl = p.value !== undefined && p.value !== null;
     var st = useState(p.defaultValue || ''), own = st[0], setOwn = st[1];
     var bs = useState(false), busy = bs[0];
@@ -5861,16 +5952,9 @@
     if (pk[0] !== lk) { pk[1](lk); if (as[0] !== -1) as[1](-1); }
     var active = open && pk[0] === lk && as[0] < count ? as[0] : -1;
     useEffect(function () { var el = active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [active]);
-    function close() { late.current = false; os[1](false); as[1](-1); }
-    /* stretto l'elenco sta nel flusso: se il campo perde il fuoco perché si preme un pulsante sotto, l'elenco si chiude dopo il clic, se no il pulsante si sposta e il clic va perso */
-    useEffect(function () {
-      if (!open) return;
-      var timer;
-      function press() { pressed.current = true; }
-      function release() { pressed.current = false; timer = setTimeout(function () { if (late.current && document.activeElement !== inp.current) close(); late.current = false; }, 0); }
-      document.addEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.addEventListener(n, release, true); });
-      return function () { clearTimeout(timer); pressed.current = late.current = false; document.removeEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.removeEventListener(n, release, true); }); };
-    }, [open]);
+    function close() { os[1](false); as[1](-1); }
+    var leaveList = useCloseAfterPress(open, close, function () { return document.activeElement === inp.current; });
+    usePopInView(open, count, popRef);
     function change(e) { tried.current = null; refocus.current = false; if (!ctl) setOwn(e.target.value); if (p.onChange) p.onChange(e.target.value); if (sug) { os[1](true); as[1](-1); if (p.onQuery) p.onQuery(e.target.value.trim() || null); } }
     function run(call) {
       if (sug) close();
@@ -5898,7 +5982,7 @@
     useEffect(function () { if (refocus.current && !t) { refocus.current = false; var a = document.activeElement; if (inp.current && (!a || a === document.body || (box.current && box.current.contains(a)))) inp.current.focus(); } }, [t]); /* non quando la persona è già altrove, con un salvataggio lento */
     /* uscendo dal campo, o da «Aggiungi» senza premerlo (Tab, Tab), verso fuori: si salva; non quando è la finestra a perdere il fuoco (scheda o app) */
     function leave(e) {
-      if (sug) { if (document.activeElement === e.target) return; if (pressed.current) late.current = true; else close(); return; } /* coi suggerimenti uscire chiude l'elenco, anche andando su «Aggiungi» */
+      if (sug) { if (document.activeElement === e.target) return; leaveList(); return; } /* coi suggerimenti uscire chiude l'elenco, anche andando su «Aggiungi» */
       var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true);
     }
     function key(e) {
@@ -5922,7 +6006,7 @@
       h(Button, { size: 'sm', variant: 'secondary', icon: 'plus', className: 'zr-addfield-btn', busy: busy, disabled: !t || p.disabled || (sug && !create),
         'aria-label': name ? verb + ': ' + name : verb, onMouseDown: function (e) { e.preventDefault(); }, /* il clic non toglie il fuoco al campo (Safari e Firefox non lo danno al pulsante): niente salvataggio dall'uscita prima del clic */
         onClick: function () { refocus.current = true; add(false); }, onBlur: leave }, verb),
-      open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sull'elenco lascia il fuoco nel campo */
+      open ? h('div', { ref: popRef, className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sull'elenco lascia il fuoco nel campo */
         h('div', { id: id + '-l', role: 'listbox', tabIndex: -1, 'aria-label': L.results, className: 'zr-combo-list' },
           list.map(function (s, i) {
             var sub = [s.email, s.sub].filter(Boolean).join(' · ');

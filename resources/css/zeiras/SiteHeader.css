@@ -31,7 +31,6 @@
   .zr-site-wrap { padding: 0 var(--space-4); }
   .zr-site-nav, .zr-site-cta { display: none; }
   .zr-site-burger { display: inline-flex; }
-  .zr-site-head.is-open .zr-site-head-row { flex-wrap: wrap; height: auto; padding: var(--space-3) var(--space-4) var(--space-4); }
   .zr-site-head-row { height: 64px; }
   .zr-sec { padding: var(--space-7) 0; }
   .zr-foot-legal { flex-direction: column; gap: var(--space-1); }
