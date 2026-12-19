@@ -59,10 +59,12 @@ describe('lotto 0639 del design system (richieste 570-573)', () => {
         }
     });
 
-    it('a schede il nome resta accanto alla casella e alla maniglia, e ogni regola sta nel CSS del suo componente (richiesta 573)', () => {
-        const casella = 'td.zr-td-check + td { display: flow-root; width: auto; }';
-        const maniglia = 'td.zr-tt-hd + td { display: flow-root; width: auto; }';
-        expect([una(leggi('css/zeiras/DataTable.css'), casella), una(leggi('css/zeiras/TreeTable.css'), maniglia)]).toStrictEqual([1, 1]);
+    it('a schede il nome resta accanto alla casella e alla maniglia con un rientro, e gli stili del TreeTable restano nel suo CSS (richiesta 573)', () => {
+        // Un rientro, non un riquadro a parte: col riquadro il dito accanto alla casella apriva la riga (riga AT.11 di uat-cornice).
+        const casella = 'td.zr-td-check + td { padding-inline-start: calc(';
+        const maniglia = 'td.zr-tt-hd:not(:empty) + td { padding-inline-start: calc(';
+        expect([una(leggi('css/zeiras.css'), casella), una(leggi('css/zeiras/TreeTable.css'), maniglia)]).toStrictEqual([2, 2]);
+        expect(leggi('css/bundle.css')).not.toMatch(/zr-td-check[^{}]*\+ td \{[^}]*flow-root/);
         expect(leggi('css/zeiras.css')).not.toContain('zr-tt-hd');
     });
 });
