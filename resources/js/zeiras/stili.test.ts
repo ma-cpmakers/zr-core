@@ -80,7 +80,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             expect(divisi.stili.DateField).not.toContain(sua);
             expect(divisi.zeiras).not.toContain(sua);
         }
-    });
+    }, 30_000); // divide il bundle due volte: in CI, coi file in parallelo, supera i 5 s
 
     it('ogni riga del bundle sta in uno solo dei tre CSS: in zeiras.css nessuna regola dei due componenti, nei loro CSS nessuna d\'altri', () => {
         const divisi = dividiIlCss(bundleCss);
