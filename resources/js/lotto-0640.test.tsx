@@ -18,6 +18,8 @@ describe('lotto 0640 del design system (richieste 574-578)', () => {
         const barra = leggi('js/zeiras/FilterBar.js');
         expect(barra).toContain('from = p.oneRowFrom || 0');
         expect(barra).not.toMatch(/oneRowFrom[^;]*: 1192/);
+        // Con la ricerca, sotto i 720 px della finestra, due righe: se no stringendo la finestra il comando usciva (revisione, R1).
+        expect(barra).toContain("if (p.search !== false && window.matchMedia && window.matchMedia('(max-width: 720px)').matches) return false;");
     });
 
     it('con mobile="list" al tocco la casella stessa è 44×44 (richiesta 576)', () => {
@@ -27,6 +29,8 @@ describe('lotto 0640 del design system (richieste 574-578)', () => {
     it('col testo ingrandito «Presto» e il numero stanno sotto il nome nella barra laterale (richiesta 577)', () => {
         for (const file of ['css/bundle.css', 'css/zeiras.css']) {
             expect(una(leggi(file), '@container zr-voci (min-width: 4em) and (max-width: 12em) { .zr-nav-group:not(.is-products) .zr-nav-item { flex-wrap: wrap;'), file).toBe(1);
+            // La pastiglia cresce col numero (revisione, R2).
+            expect(una(leggi(file), '.zr-nav-item > .zr-count { height: auto; min-height: 20px; }'), file).toBe(1);
         }
     });
 
