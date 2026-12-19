@@ -12,13 +12,14 @@ import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { COMBOBOX_LABELS } from './COMBOBOX_LABELS';
+import { comboFold } from './interni/comboFold';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/Combobox.css';
+import '../../css/zeiras/AddField.css';
 
   var COMBOBOX_TEXTS = { it: COMBOBOX_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come InlineEdit; labels vince */
     en: { results: 'Options', empty: 'No results for “{q}”', countOne: '1 result', countMany: '{n} results', clear: 'Clear the choice', placeholder: 'Search or choose', chosen: 'selected' },
     es: { results: 'Opciones', empty: 'Ningún resultado para «{q}»', countOne: '1 resultado', countMany: '{n} resultados', clear: 'Quitar la elección', placeholder: 'Busca o elige', chosen: 'elegida' } };
-  function comboFold(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); } /* maiuscole e accenti non contano: «perche» trova «Perché» */
   function comboOpt(o) { return typeof o === 'string' ? { value: o, label: o } : o; }
   function Combobox(p) {
     var id = useId('cmb');

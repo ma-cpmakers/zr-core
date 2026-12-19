@@ -9,7 +9,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, sideShown, sigla, useOutside, useRail } from './interni/SIDE_DLG';
+import { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, sideShown, sigla, useOutside, useRail } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Avatar } from './interni/Avatar';
@@ -314,6 +314,7 @@ import { PlusMark } from './PlusMark';
     /* ---- Percorso ---- */
     var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
     /* sotto i 720 px il percorso si legge intero e va a capo; la prima voce non c'è quando è il nome del modulo, già scritto accanto ad «Apri il menu», e se resta solo la pagina aperta il percorso non c'è (richiesta 550, al posto di «‹ genitore» della 476) */
+    var kids = h(moduleContext().Provider, { value: current ? String(current.label).trim() : null }, p.children); /* la KanbanBoard sa quale modulo è scritto accanto ad «Apri il menu» (richiesta 556) */
     var crumbDup = !!(current && p.crumbs && p.crumbs.length && typeof p.crumbs[0].label === 'string' && p.crumbs[0].label.trim() === String(current.label).trim());
     var crumbSolo = !!(p.crumbs && p.crumbs.length) && p.crumbs.length - (crumbDup ? 1 : 0) < 2;
     var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module'), 'aria-label': L.crumbs },
@@ -419,8 +420,8 @@ import { PlusMark } from './PlusMark';
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
       h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbSolo && 'is-crumb-solo', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
-        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, p.children),
-          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : p.children));
+        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids),
+          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
   }
   var uid = 0; function useId(prefix) { var r = useRef(null); if (!r.current) { uid += 1; r.current = (prefix || 'zr') + '-' + uid; } return r.current; }
 

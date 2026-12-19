@@ -9,7 +9,7 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
-import { textOf } from './interni/kanbanTexts';
+import { textOf } from './interni/textOf';
 import { useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
 import { NF } from './interni/NF';

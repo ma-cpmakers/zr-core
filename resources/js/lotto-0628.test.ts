@@ -12,12 +12,10 @@ const una = (testo: string, regola: string) => testo.split(regola).length - 1;
 const CSS = ['zeiras/bundle.css', 'css/bundle.css', 'css/zeiras.css'];
 
 describe('lotto 0628 del design system (richieste 540-543)', () => {
-    it('540 il percorso è da 22 px a filo e il link «‹ genitore» col mouse sotto i 720 px non sporge', () => {
+    it('540 il percorso è da 22 px a filo (il link «‹ genitore» è uscito col lotto 0634)', () => {
         for (const file of CSS) {
             const css = leggi(file);
             expect(una(css, '.zr-main.is-flush .zr-crumbbar { padding-bottom: 0; }')).toBe(1);
-            // `2[4]px`: un valore dei token scritto a mano è rosso anche in un caso (TokenCssTest, valoriAMano).
-            expect(css.match(/@media \(pointer: fine\) and \(max-width: 720px\) \{ \.zr-crumbs\.has-back > \.zr-crumb-back \{ min-height: 2[4]px; margin-block: -3px; \} \}/g)).toHaveLength(1);
         }
     });
 

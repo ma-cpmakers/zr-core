@@ -136,7 +136,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             AppointmentItem: expect.arrayContaining(['zr-appt', 'zr-appt-date']),
             ColorPicker: expect.arrayContaining(['zr-color-picker', 'zr-card-color-picker']),
             InlineEdit: expect.arrayContaining(['zr-inline-edit-view', 'zr-inline-edit-row']),
-            Combobox: expect.arrayContaining(['zr-combo-anchor', 'zr-combo-pop']),
+            // `zr-combo-pop` è anche in AddField.css dal lotto 0634 (richiesta 554): l'elenco dei suggerimenti
+            Combobox: expect.arrayContaining(['zr-combo-anchor', 'zr-combo-box']),
             // Dalla `v5.49.0` (voce #4800, Decisione 30799).
             ColumnsMenu: expect.arrayContaining(['zr-colmenu', 'zr-colmenu-pop']),
             // Dalla `v5.54.0` (voce #4819, richiesta 425) quelli del SavedViewsMenu.
