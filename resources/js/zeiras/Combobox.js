@@ -11,7 +11,8 @@ import { Icon } from './Icon';
 import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
-import { comboFold, useCloseAfterPress, usePopInView } from './interni/useCloseAfterPress';
+import { useCloseAfterPress } from './interni/useCloseAfterPress';
+import { comboFold, usePopInView } from './interni/usePopInView';
 import { COMBOBOX_LABELS } from './COMBOBOX_LABELS';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/Combobox.css';
@@ -79,7 +80,7 @@ import '../../css/zeiras/AddField.css';
           canClear ? h('button', { type: 'button', className: 'zr-combo-x', 'aria-label': L.clear, onClick: function () { pick(null); document.getElementById(id).focus(); } }, h(Icon, { name: 'close', size: 14 })) : null,
           h('span', { className: 'zr-combo-chev', 'aria-hidden': true }, h(Icon, { name: 'chevronDown', size: 16 }))),
         open ? h('div', { ref: popRef, className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
-          flat.length ? h('div', { id: id + '-l', role: 'listbox', 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
+          flat.length ? h('div', { id: id + '-l', role: 'listbox', tabIndex: -1, 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
             shown.map(function (g, gi) {
               var opts = g.items.map(function (o, k) {
                 var i = g.start + k;

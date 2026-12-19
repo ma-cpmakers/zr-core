@@ -32,7 +32,7 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       if (t && t.focus) try { t.focus({ preventScroll: true }); } catch (e) {}
       function key(e) {
         /* un Esc già usato da altro, o con sopra un dialogo o un menu, non chiude il pannello */
-        if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return;
         if (document.querySelector('.zr-scrim, .zr-menu, dialog[open], [role="menu"]')) return;
         last.current.onClose();
       }

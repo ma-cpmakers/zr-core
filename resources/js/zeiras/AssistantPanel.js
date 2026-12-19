@@ -34,7 +34,7 @@ import '../../css/zeiras/AssistantPanel.css';
       var origin = document.activeElement;
       var t = ref.current && (ref.current.querySelector('[data-autofocus]') || ref.current);
       if (t && t.focus && !p.inline) try { t.focus({ preventScroll: true }); } catch (e) {}
-      function key(e) { if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return; if (Array.prototype.some.call(document.querySelectorAll('.zr-scrim, .zr-menu, dialog[open], [role="menu"]'), function (el) { return el.getClientRects().length > 0; })) return; last.current.onClose(); }
+      function key(e) { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return; if (Array.prototype.some.call(document.querySelectorAll('.zr-scrim, .zr-menu, dialog[open], [role="menu"]'), function (el) { return el.getClientRects().length > 0; })) return; last.current.onClose(); }
       if (!p.inline) document.addEventListener('keydown', key);
       return function () {
         document.removeEventListener('keydown', key);

@@ -8,7 +8,9 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { useId } from './AppShell';
+import { useEffect } from './interni/useEffect';
 import { ADDRESS_LABELS } from './ADDRESS_LABELS';
+import { useCloseAfterPress } from './interni/useCloseAfterPress';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/MentionField.css';
 import '../../css/zeiras/AddressField.css';
@@ -38,12 +40,15 @@ import '../../css/zeiras/AddressField.css';
       if (p.place === undefined) ps[1](pl); if (p.onSelect) p.onSelect(pl);
       if (p.open === undefined) os[1](false);
     }
+    function close() { if (p.open === undefined) os[1](false); }
+    var leave = useCloseAfterPress(showList, close, function () { var a = document.activeElement; return !!a && a.id === id; });
+    useEffect(function () { var f = document.activeElement, el = showList && f && f.id === id && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce il suggerimento attivo resta in vista (richiesta 560) */
     function onKey(e) {
+      if (e.key === 'Escape' && showList && p.open === undefined) { e.preventDefault(); e.stopPropagation(); close(); return; } /* Esc chiude l'elenco, anche vuoto, non il dialogo intorno (richiesta 560) */
       if (!showList || !list.length) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); as[1]((active + 1) % list.length); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); as[1]((active - 1 + list.length) % list.length); }
       else if (e.key === 'Enter') { e.preventDefault(); pick(list[active]); }
-      else if (e.key === 'Escape') { e.preventDefault(); if (p.open === undefined) os[1](false); }
     }
     var desc = id + '-d';
     var status = place ? (place.kind === 'citta' ? L.city : L.address) + ' · ' + place.label : (text.trim() && !showList ? L.freeText : '');
@@ -55,12 +60,12 @@ import '../../css/zeiras/AddressField.css';
             'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
             'aria-activedescendant': showList && list.length ? id + '-o' + active : undefined,
             onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey, onFocus: function () { if (p.open === undefined) os[1](true); },
-            onBlur: function () { if (p.open === undefined) setTimeout(function () { os[1](false); }, 120); } }),
+            onBlur: leave }),
           text ? h('button', { type: 'button', className: 'zr-mention-x', 'aria-label': L.clear, onClick: function () { setText(''); } }, h(Icon, { name: 'close', size: 14 })) : null),
-        showList ? h('ul', { id: id + '-l', role: 'listbox', className: 'zr-mention-list zr-address-list', 'aria-label': L.results },
+        showList ? h('ul', { id: id + '-l', role: 'listbox', tabIndex: -1, className: 'zr-mention-list zr-address-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
           list.map(function (s, i) {
             return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
-              onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseEnter: function () { as[1](i); } },
+              onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
               h('span', { className: 'zr-address-ico', 'aria-hidden': true }, h(Icon, { name: s.kind === 'citta' ? 'globe' : 'home', size: 16 })),
               h('span', { className: 'zr-mention-opt-text' }, h('strong', null, s.main), s.secondary ? h('span', null, s.secondary) : null),
               h(Label, { tone: s.kind === 'citta' ? 'sky' : 'neutral' }, s.kind === 'citta' ? L.city : L.address));

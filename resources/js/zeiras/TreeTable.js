@@ -145,6 +145,7 @@ import '../../css/zeiras/TreeTable.css';
       var id = tr.getAttribute('data-tt'), i = pos[id], v = vis[i], k = e.key, own = t === tr || (t.tagName === 'TD' && t.parentNode === tr), ci = t === tr ? null : t.closest('td') ? t.closest('td').cellIndex : null;
       want.current = null;
       if (i == null || t.closest('input, select, textarea, [contenteditable="true"]')) return;
+      if (k === 'Escape' && t.closest('.zr-dialog')) return; /* in un Dialog Esc, a menu chiuso, chiude il dialogo e non torna prima alla riga (richiesta 560) */
       if (canMv && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key(k)) { e.preventDefault(); stepBy(id, key(k), ci); return; } /* la tastiera dello spostamento, anche dal pulsante «Sposta» */
       if (!own) { if (k === 'Escape' && ci != null) { e.preventDefault(); focusAt(id, ci); } return; } /* Esc da un comando dentro la cella: torna alla cella */
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

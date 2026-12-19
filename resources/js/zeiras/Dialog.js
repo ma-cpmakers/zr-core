@@ -20,7 +20,14 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       if (!p.open) return;
       /* un dialogo distruttivo senza description non ha descrizione: in sviluppo lo si dice in console (richiesta 409); process manca fuori da una build */
       if (p.destructive && !p.description) try { if (process.env.NODE_ENV !== 'production') console.warn('Dialog destructive senza description: dai sempre la domanda come description'); } catch (e) {}
-      function k(e) { if (e.key === 'Escape' && p.onClose) p.onClose(); }
+      /* un Esc già usato da un elenco, un menu o un calendario dentro il dialogo non lo chiude, come nel DetailPanel; di due dialoghi uno dentro l'altro si chiude solo quello sopra (richiesta 560) */
+      function k(e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return; /* tenuto premuto è un Esc solo */
+        var me = ref.current && ref.current.parentNode, top = Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop(), nat = null;
+        try { nat = Array.prototype.slice.call(document.querySelectorAll('dialog:modal')).pop(); } catch (x) {}
+        if ((last.current.inline ? top : me && top !== me) || (nat && !nat.contains(me))) return; /* sopra c'è un altro dialogo, anche nativo; un'anteprima inline non prende l'Esc di quello vero */
+        e.preventDefault(); last.current.onClose();
+      }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
     }, [p.open]);
     /* il fuoco entra all'apertura e torna a chi lo aveva alla chiusura (richiesta 4): a [data-autofocus], o al primo elemento che lo prende

@@ -35,7 +35,7 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
     }, [open]);
     function fbtn() { return document.getElementById(id + '-b'); } /* per id: Button non passa ref con React 18 */
     function close() { setOpen(false); var b = fbtn(); if (b) b.focus(); }
-    function shut(e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); close(); } }
+    function shut(e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); close(); } } /* Esc chiude il pannello, non il Dialog intorno (richiesta 560) */
     /* il pannello (richiesta 453) sta sotto «Filtra», non modale: un clic fuori lo chiude, e il fuoco che resterebbe a nessuno (o nel pannello chiuso) torna a «Filtra»;
        un clic su un comando fuori lascia il fuoco a quel comando. Si ascolta il clic, non il pointerdown: al tocco il fuoco si sposta dopo */
     React.useEffect(function () {
