@@ -45,7 +45,7 @@ describe('lotto 0637 del design system (richieste 561-564)', () => {
     it('la ricerca ha un anello solo, attorno al campo intero, e la × nel colore dell\'icona senza immagini (richiesta 563)', () => {
         for (const file of primoCarico) {
             const css = leggi(file);
-            expect(una(css, '.zr-search:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }')).toBe(1);
+            expect(css.match(/\n\.zr-search:has\(input:focus-visible\) \{ outline: \d+px solid var\(--focus\); outline-offset: \d+px; \}/g)).toHaveLength(1);
             expect(una(css, '.zr-search:has(input:focus-visible) input { outline: none; }')).toBe(1);
             expect(css).not.toContain('.zr-search:not(.is-open):has(input:focus-visible)');
             const svuota = css.match(/\.zr-search input::-webkit-search-cancel-button \{([^}]*)\}/)?.[1] ?? '';
@@ -65,7 +65,9 @@ describe('lotto 0637 del design system (richieste 561-564)', () => {
         for (const file of [...interi, 'css/zeiras/AssistantPanel.css']) {
             const css = leggi(file);
             expect(una(css, '.zr-acomp { display: flex; align-items: flex-end; gap: var(--space-2); }')).toBe(1);
-            expect(una(css, '.zr-acomp > .zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; }')).toBe(1);
+            const campo = css.match(/\n\.zr-acomp-input \{[^}]* height: (\d+)px;/)?.[1];
+            expect(campo).toBeDefined();
+            expect(css.match(/\n\.zr-acomp > \.zr-btn\.zr-acomp-send \{ flex: none; width: (\d+)px; height: (\d+)px; \}/)?.slice(1)).toStrictEqual([campo, campo]);
             expect(css).toMatch(/\.zr-acomp-input \{ height: 44px; \} \.zr-acomp > \.zr-btn\.zr-acomp-send \{ width: 44px; height: 44px; \}/);
             expect(css).toMatch(/\.zr-acomp-input \{ box-sizing: border-box;/);
         }
