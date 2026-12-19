@@ -173,11 +173,11 @@ describe('lotto 0590: la barra come il mockup unico (richieste 462 e 463)', () =
             expect(t).toContain('.zr-nav-group.is-products .zr-nav-item > .zr-icon:first-child { margin-right: calc(var(--space-2-5) - var(--space-2)); }');
         });
 
-        it(`T3.3 ${file}: la voce di un modulo su una riga con «…», due righe col testo ingrandito (richiesta 276)`, () => {
+        it(`T3.3 ${file}: la voce di un modulo su una riga con «…», intera su più righe col testo ingrandito (richieste 276 e 572)`, () => {
             const t = css(file);
             // deve fallire se: il nome va ancora a capo su due righe a ogni misura del testo
             expect(t).toContain('.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }');
-            expect(t).toContain('@container zr-voci (max-width: 10em) { .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { white-space: normal;');
+            expect(t).toContain('@container zr-voci (max-width: 12em) { .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { white-space: normal; } }');
         });
 
         it(`T2.2 ${file}: «Filtra», il numero e la freccia su una riga a 4 px`, () => {
