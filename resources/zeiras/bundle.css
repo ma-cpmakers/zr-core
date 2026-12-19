@@ -308,6 +308,14 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-composer textarea::placeholder { color: var(--ink-muted); }
 .zr-composer-row { display: flex; gap: var(--space-2); }
 .zr-composer.is-error textarea { border-color: var(--danger); }
+/* AddField: il campo «aggiungi una riga», sempre aperto, col suo «Aggiungi» accanto (richiesta 549, mockup unico CampoAggiungi). Il campo prende lo spazio che resta; alto 36 px, 44 col dito */
+.zr-addfield { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; } /* sulla stessa riga; dove il campo resterebbe sotto gli 8em (320 px col testo al 200%) «Aggiungi» va sotto, il campo resta largo */
+.zr-addfield-input { flex: 1 1 8em; min-width: 0; width: 100%; box-sizing: border-box; height: 36px; padding: 0 var(--space-3); font: inherit; font-size: var(--text-body); line-height: var(--text-body--line-height); color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.zr-addfield-input::placeholder { color: var(--ink-muted); }
+.zr-addfield-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.zr-addfield-input:disabled { opacity: .5; cursor: not-allowed; }
+.zr-addfield-btn { flex: none; min-height: 36px; max-width: 100%; }
+@media (pointer: coarse) { .zr-addfield-input { height: 44px; font-size: 16px; } .zr-addfield-btn { min-height: 44px; } }
 /* richieste 224-231: la maniglia della lista, la lista presa, il rifiuto, le regole, la soglia */
 .zr-col-handle { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 28px; margin-left: calc(-1 * var(--space-1)); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: grab; touch-action: none; }
 .zr-col-handle:hover { background: var(--surface-raised); color: var(--ink); }
