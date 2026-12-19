@@ -99,8 +99,8 @@ describe('lotto 0635: MentionField in riga, per la cella di una tabella (richies
             expect(inVista.at(-1)).toContain('Bea Riva');
             inVista.length = 0;
             const diSempre = apri(false);
-            // deve fallire se: il campo di sempre cambia con la variante; la persona attiva in vista, dal lotto 0636, ce l'ha anche lui
-            expect([diSempre?.hasAttribute('popover'), diSempre?.hasAttribute('tabindex')]).toEqual([false, false]);
+            // deve fallire se: il campo di sempre cambia con la variante; la persona attiva in vista e l'elenco fuori dal Tab, dal lotto 0636, ce li ha anche lui
+            expect([diSempre?.hasAttribute('popover'), diSempre?.getAttribute('tabindex')]).toEqual([false, '-1']);
             expect(inVista.at(-1)).toContain('Bea Riva');
         } finally {
             Element.prototype.scrollIntoView = diPrima;

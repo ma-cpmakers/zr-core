@@ -18,7 +18,7 @@ import '../../../css/zeiras/Combobox.css';
       if (!sc || sc === root || sc === document.body) return;
       var box = pop.parentElement.getBoundingClientRect(), s = sc.getBoundingClientRect(), top = s.top + sc.clientTop;
       var gl = box.left - s.left - sc.clientLeft, gr = sc.clientWidth - gl - box.width, edge = Math.max(4, Math.min(gl, gr, 24)); /* ai bordi dell'area resta il margine che ha il campo */
-      if (!flow && pop.offsetWidth > box.width + gr - edge) { /* al bordo destro si apre verso sinistra, se lì ci sta; dove non ci sta da nessuna parte è largo come il campo, con gli stessi bordi (richiesta 560) */
+      if (!flow && pop.offsetWidth > Math.ceil(box.width) && pop.offsetWidth > box.width + gr - edge) { /* al bordo destro si apre verso sinistra, se lì ci sta; dove non ci sta da nessuna parte è largo come il campo, con gli stessi bordi (richiesta 560) */
         if (pop.offsetWidth <= box.width + gl - edge) { pop.style.left = 'auto'; pop.style.right = '0'; }
         else pop.style.minWidth = '0';
       }

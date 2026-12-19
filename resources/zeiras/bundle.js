@@ -2201,7 +2201,7 @@
     }
     function close() { if (p.open === undefined) os[1](false); }
     var leave = useCloseAfterPress(showList, close, function () { var a = document.activeElement; return !!a && a.id === id; });
-    useEffect(function () { var el = showList && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce il suggerimento attivo resta in vista (richiesta 560) */
+    useEffect(function () { var f = document.activeElement, el = showList && f && f.id === id && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce il suggerimento attivo resta in vista (richiesta 560) */
     function onKey(e) {
       if (e.key === 'Escape' && showList && p.open === undefined) { e.preventDefault(); e.stopPropagation(); close(); return; } /* Esc chiude l'elenco, anche vuoto, non il dialogo intorno (richiesta 560) */
       if (!showList || !list.length) return;
@@ -2221,7 +2221,7 @@
             onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey, onFocus: function () { if (p.open === undefined) os[1](true); },
             onBlur: leave }),
           text ? h('button', { type: 'button', className: 'zr-mention-x', 'aria-label': L.clear, onClick: function () { setText(''); } }, h(Icon, { name: 'close', size: 14 })) : null),
-        showList ? h('ul', { id: id + '-l', role: 'listbox', className: 'zr-mention-list zr-address-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
+        showList ? h('ul', { id: id + '-l', role: 'listbox', tabIndex: -1, className: 'zr-mention-list zr-address-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
           list.map(function (s, i) {
             return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
               onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
@@ -2265,7 +2265,7 @@
       if (!sc || sc === root || sc === document.body) return;
       var box = pop.parentElement.getBoundingClientRect(), s = sc.getBoundingClientRect(), top = s.top + sc.clientTop;
       var gl = box.left - s.left - sc.clientLeft, gr = sc.clientWidth - gl - box.width, edge = Math.max(4, Math.min(gl, gr, 24)); /* ai bordi dell'area resta il margine che ha il campo */
-      if (!flow && pop.offsetWidth > box.width + gr - edge) { /* al bordo destro si apre verso sinistra, se lì ci sta; dove non ci sta da nessuna parte è largo come il campo, con gli stessi bordi (richiesta 560) */
+      if (!flow && pop.offsetWidth > Math.ceil(box.width) && pop.offsetWidth > box.width + gr - edge) { /* al bordo destro si apre verso sinistra, se lì ci sta; dove non ci sta da nessuna parte è largo come il campo, con gli stessi bordi (richiesta 560) */
         if (pop.offsetWidth <= box.width + gl - edge) { pop.style.left = 'auto'; pop.style.right = '0'; }
         else pop.style.minWidth = '0';
       }
@@ -2342,7 +2342,7 @@
     /* in riga, per modificare la cella di una tabella (richiesta 558): una persona sola, senza etichetta visibile né suggerimento se il modulo non lo chiede */
     var inline = !!p.inline && !multiple, hint = p.hint === false || (inline && !p.hint) ? null : p.hint || L.hint;
     var popRef = useRef(null); usePopOver(showList && inline, count, popRef);
-    useEffect(function () { var el = showList && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista: Invio non sceglie chi non si vede (richiesta 560) */
+    useEffect(function () { var f = document.activeElement, el = showList && f && f.id === id && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [showList, active]); /* con le frecce la persona attiva resta in vista: Invio non sceglie chi non si vede (richiesta 560) */
     var desc = p.error || hint ? id + '-d' : undefined;
     return h('div', { className: cx('zr-field', 'zr-mention', inline && 'is-inline', p.error && 'is-error', p.className) },
       p.label && !inline ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
@@ -2358,7 +2358,7 @@
           'aria-activedescendant': showList && count ? id + '-o' + active : undefined,
           onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey,
           onBlur: leave })),
-      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: inline ? -1 : undefined, className: 'zr-mention-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
+      showList ? h('ul', { ref: popRef, id: id + '-l', role: 'listbox', popover: inline ? 'manual' : undefined, tabIndex: -1, className: 'zr-mention-list', 'aria-label': L.results, onMouseDown: function (e) { e.preventDefault(); } },
         list.map(function (s, i) {
           return h('li', { key: s.id, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-mention-opt', i === active && 'is-active'),
             onMouseDown: function (e) { e.preventDefault(); pick(s); }, onMouseMove: function () { if (active !== i) as[1](i); } },
@@ -2440,7 +2440,7 @@
           canClear ? h('button', { type: 'button', className: 'zr-combo-x', 'aria-label': L.clear, onClick: function () { pick(null); document.getElementById(id).focus(); } }, h(Icon, { name: 'close', size: 14 })) : null,
           h('span', { className: 'zr-combo-chev', 'aria-hidden': true }, h(Icon, { name: 'chevronDown', size: 16 }))),
         open ? h('div', { ref: popRef, className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il fuoco resta nel campo anche col clic sulla barra di scorrimento */
-          flat.length ? h('div', { id: id + '-l', role: 'listbox', 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
+          flat.length ? h('div', { id: id + '-l', role: 'listbox', tabIndex: -1, 'aria-labelledby': lid, 'aria-label': lid ? undefined : L.results, className: 'zr-combo-list' },
             shown.map(function (g, gi) {
               var opts = g.items.map(function (o, k) {
                 var i = g.start + k;
@@ -3871,8 +3871,10 @@
       if (p.destructive && !p.description) try { if (process.env.NODE_ENV !== 'production') console.warn('Dialog destructive senza description: dai sempre la domanda come description'); } catch (e) {}
       /* un Esc già usato da un elenco, un menu o un calendario dentro il dialogo non lo chiude, come nel DetailPanel; di due dialoghi uno dentro l'altro si chiude solo quello sopra (richiesta 560) */
       function k(e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return;
-        if (!last.current.inline && ref.current && Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop() !== ref.current.parentNode) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return; /* tenuto premuto è un Esc solo */
+        var me = ref.current && ref.current.parentNode, top = Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop(), nat = null;
+        try { nat = document.querySelector('dialog:modal'); } catch (x) {}
+        if ((last.current.inline ? top : me && top !== me) || (nat && !nat.contains(me))) return; /* sopra c'è un altro dialogo, anche nativo; un'anteprima inline non prende l'Esc di quello vero */
         e.preventDefault(); last.current.onClose();
       }
       document.addEventListener('keydown', k); return function () { document.removeEventListener('keydown', k); };
@@ -5931,7 +5933,7 @@
     return h('div', { className: cx('zr-composer', p.error && 'is-error', p.className) },
       h('textarea', { autoFocus: p.autoFocus !== false, rows: p.rows || (p.multiline ? 2 : 1), value: v, placeholder: p.placeholder, maxLength: p.maxLength, 'aria-label': p.label || p.placeholder, 'aria-invalid': p.error ? true : undefined, 'aria-describedby': eid,
         onChange: function (e) { set(p.multiline ? e.target.value : e.target.value.replace(/\n/g, '')); },
-        onKeyDown: function (e) { if (e.key === 'Enter' && !(p.multiline && e.shiftKey)) { e.preventDefault(); submit(); } if (e.key === 'Escape') { e.stopPropagation(); set(''); if (p.onCancel) p.onCancel(); } } }),
+        onKeyDown: function (e) { if (e.key === 'Enter' && !(p.multiline && e.shiftKey)) { e.preventDefault(); submit(); } if (e.key === 'Escape' && (v || p.onCancel)) { e.stopPropagation(); set(''); if (p.onCancel) p.onCancel(); } } }), /* vuoto e senza onCancel l'Esc è del Dialog intorno (richiesta 560) */
       p.error ? h('p', { id: eid, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error) : null,
       h('div', { className: 'zr-composer-row' },
         h(Button, { size: 'sm', busy: busy, onClick: submit }, p.submitLabel || C.add),

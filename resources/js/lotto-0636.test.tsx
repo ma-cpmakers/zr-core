@@ -1,7 +1,7 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AddressField, Combobox, Dialog, FilterBar, MentionField } from './zeiras/componenti';
+import { AddressField, Combobox, Composer, Dialog, FilterBar, MentionField } from './zeiras/componenti';
 
 // v5.151.0 (voce 5332; lotto 0636 del design system; richiesta 560). Il banco del lotto (React 18 e 19, i clic e i tocchi veri a 390
 // e 1280 px, i ventidue componenti con due Esc in un Dialog, l'elenco in una colonna di 260 px) sta in
@@ -40,7 +40,7 @@ const scrivi = (testo: string) => {
         campo().dispatchEvent(new Event('input', { bubbles: true }));
     });
 };
-const premi = (tasto: string, dove: Element = campo()) => act(() => void dove.dispatchEvent(new KeyboardEvent('keydown', { key: tasto, bubbles: true, cancelable: true })));
+const premi = (tasto: string, dove: Element = campo(), tenuto = false) => act(() => void dove.dispatchEvent(new KeyboardEvent('keydown', { key: tasto, bubbles: true, cancelable: true, repeat: tenuto })));
 const mouse = (tipo: 'mousedown' | 'mouseup', dove: Element) => act(() => void dove.dispatchEvent(new MouseEvent(tipo, { bubbles: true })));
 const unGiro = () => act(() => new Promise<void>((fatto) => setTimeout(fatto, 5)));
 
@@ -121,6 +121,31 @@ describe('lotto 0636: in un Dialog il primo Esc chiude l\'elenco, il secondo il 
         expect(chiudi).toHaveBeenCalledTimes(1);
     });
 
+    it('un Esc tenuto premuto è uno solo', () => {
+        const chiudi = vi.fn();
+        monta(<Dialog open title="Nuova visita" onClose={chiudi}><MentionField label="Cliente" suggestions={[ada, bea]} /></Dialog>);
+        scrivi('@');
+        premi('Escape');
+        premi('Escape', campo(), true);
+        // deve fallire se: la ripetizione del tasto chiude anche il dialogo, e ciò che si era scritto va perso
+        expect([campo().getAttribute('aria-expanded'), chiudi.mock.calls.length]).toEqual(['false', 0]);
+    });
+
+    it('Composer: vuoto lascia l\'Esc al dialogo, con del testo lo tiene', () => {
+        const chiudi = vi.fn();
+        monta(<Dialog open title="Nota" onClose={chiudi}><Composer onCreate={() => undefined} /></Dialog>);
+        const area = contenitore.querySelector('textarea') as HTMLTextAreaElement;
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(area, 'Chiamare Bea');
+            area.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        premi('Escape', area);
+        expect([area.value, chiudi.mock.calls.length]).toEqual(['', 0]);
+        premi('Escape', area);
+        // deve fallire se: dal campo vuoto nessun Esc chiude il dialogo
+        expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
     it('un Esc già usato da un elemento della pagina non chiude il dialogo', () => {
         const chiudi = vi.fn();
         monta(<Dialog open title="Nota" onClose={chiudi}><textarea onKeyDown={(evento) => { if (evento.key === 'Escape') evento.preventDefault(); }} /><button type="button" id="ok">Ok</button></Dialog>);
@@ -146,5 +171,32 @@ describe('lotto 0636: in un Dialog il primo Esc chiude l\'elenco, il secondo il 
         scena(false);
         premi('Escape', contenitore.querySelector('#dentro') as Element);
         expect([sopra.mock.calls.length, sotto.mock.calls.length]).toEqual([1, 1]);
+    });
+});
+
+describe('lotto 0636: con l\'elenco aperto Tab passa al comando seguente (richiesta 560)', () => {
+    it.each([
+        ...campi,
+        ['Combobox', <Combobox key="c" label="Cliente" options={[{ value: 'a', label: 'Ada' }]} />, 'A'] as [string, ReactNode, string],
+    ])('%s: l\'elenco, che scorre, non è una fermata del Tab', (_nome, cosa, testo) => {
+        monta(cosa);
+        scrivi(testo);
+        // deve fallire se: il Tab si ferma sull'elenco, che uscendo dal campo si chiude, e il fuoco cade sul body
+        expect(elenco()?.getAttribute('tabindex')).toBe('-1');
+    });
+});
+
+describe('lotto 0636: un campo aperto dal modulo non fa scorrere la pagina (richiesta 560)', () => {
+    it('MentionField con defaultOpen', () => {
+        const inVista: string[] = [];
+        const diPrima = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (this: Element) { inVista.push(this.id); };
+        try {
+            monta(<MentionField label="Cliente" defaultOpen defaultQuery="" suggestions={[ada, bea]} />);
+            expect(elenco()).not.toBeNull();
+            expect(inVista).toEqual([]);
+        } finally {
+            Element.prototype.scrollIntoView = diPrima;
+        }
     });
 });
