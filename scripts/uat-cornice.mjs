@@ -3976,7 +3976,8 @@ async function ilCliente(page, larghezza) {
 /**
  * LG e CE (dalla v5.152.0, voci #5341 e #5342, richieste 562 e 563). LG.1: il centro del «+» sta all'altezza di quello del logo, scarto
  * massimo 1 px (a 390 px nel cassetto); ➖ senza il «+». CE.1: col cursore nella ricerca l'anello del fuoco è uno, attorno al campo
- * intero, e il testo non ne ha uno suo. CE.2: il clic sulla × svuota il campo.
+ * intero, e il testo non ne ha uno suo. CE.2: il clic sulla × svuota il campo. CE.3, con `--al-tocco`: la × si prende
+ * su 44 px anche a 1024 px.
  */
 async function logoERicerca(page, largo) {
     const id = (sigla) => `${sigla}${largo ? '' : '390'}`;
@@ -4201,6 +4202,19 @@ async function alTocco(page, apri) {
         }, dentro);
         scrivi(azioni.length >= 2 && azioni.every((distanza) => distanza >= 12) ? '✅' : '❌', 'AT.8', 'al tocco le azioni del DetailPanel e la ✕ stanno a 12 px l\'una dall\'altra (richiesta 305)', `distanze: ${azioni.join(', ')} px`);
         await tablet.context().close();
+
+        // CE.3 (dalla v5.152.0, voce #5342): sul tablet, dove il testo della ricerca non era alto come il campo, la × si prende su 44 px:
+        // il dito tocca 18 px sopra e 18 sotto il suo centro, e ogni volta il campo resta vuoto.
+        const ricerca = '.zr-shell .zr-top > .zr-search input';
+        const restati = [];
+        for (const scarto of [-18, 18]) {
+            await tablet.fill(ricerca, 'uat');
+            const testo = await tablet.locator(ricerca).boundingBox();
+            await tablet.touchscreen.tap(testo.x + testo.width - 22, testo.y + testo.height / 2 + scarto);
+            await pausa(200);
+            restati.push(await tablet.inputValue(ricerca));
+        }
+        scrivi(restati.every((valore) => valore === '') ? '✅' : '❌', 'CE.3', 'a 1024 px al tocco la × della ricerca si prende a 18 px dal centro, dentro i suoi 44 px (#5342, richiesta 563)', `nel campo dopo i due tocchi: ${restati.map((valore) => `«${valore}»`).join(', ')}`);
 
         // AT.6: a 390 px le azioni vanno a capo.
         const telefono = await dispositivoNuovo(390, 844);

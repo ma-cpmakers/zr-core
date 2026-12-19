@@ -23,7 +23,7 @@
 .zr-acomp { display: flex; align-items: flex-end; gap: var(--space-2); }
 .zr-acomp-input { box-sizing: border-box; flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 15px; }
 .zr-acomp-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; } /* alto come il campo: .zr-btn prima, se no valgono i 32 px di .zr-btn-icon.zr-btn-sm (richiesta 564) */
+.zr-acomp > .zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; } /* alto come il campo: il selettore vince sui 32 px di .zr-btn-icon.zr-btn-sm in qualunque ordine arrivino i fogli (richiesta 564) */
 .zr-asugg { display: flex; flex-wrap: nowrap; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding: var(--space-1); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) -2px; scroll-padding: var(--space-1); } /* i suggerimenti su una riga che scorre di lato senza barra; il padding tiene intero l'anello del fuoco (522) */
 .zr-asugg::-webkit-scrollbar { display: none; }
 @media (pointer: coarse) { .zr-asugg { padding-block: var(--space-1-5); margin-block: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-1)); } } /* al tocco l'area da 44 px dei suggerimenti resta intera dentro la riga che scorre */
@@ -60,5 +60,5 @@
 .zr-apanel-notice { padding: var(--space-1-5) var(--space-4); border-bottom: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-apanel-foot { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2-5) var(--space-3) calc(var(--space-2-5) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .zr-apanel:not(.is-inline) { top: 0; width: 100%; border-left: 0; z-index: calc(var(--z-dialog) + 1); } }
-@media (pointer: coarse) { .zr-actx-x { position: relative; } .zr-actx-x::after { content: ""; position: absolute; inset: -8px; } .zr-acomp-input { height: 44px; } .zr-btn.zr-acomp-send { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .zr-actx-x { position: relative; } .zr-actx-x::after { content: ""; position: absolute; inset: -8px; } .zr-acomp-input { height: 44px; } .zr-acomp > .zr-btn.zr-acomp-send { width: 44px; height: 44px; } }
 }

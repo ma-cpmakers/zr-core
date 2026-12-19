@@ -29,7 +29,7 @@ describe('lotto 0637 del design system (richieste 561-564)', () => {
 
     it('al tocco le aree dei contatti stanno sotto i testi, così a capo ognuno apre il suo; il rimedio R12 non c\'è più (richieste 561 e 396)', () => {
         for (const file of primoCarico) {
-            expect(una(leggi(file), '@media (pointer: coarse) { .zr-record-meta { isolation: isolate; } .zr-record-meta .zr-link::after { z-index: -1; } }')).toBe(1);
+            expect(una(leggi(file), '@media (pointer: coarse) { .zr-record-meta { isolation: isolate; } .zr-record-meta .zr-link::after { z-index: -1; } .zr-record-meta li:has(> a) { pointer-events: none; } .zr-record-meta li > a { pointer-events: auto; } }')).toBe(1);
         }
         expect(leggi('css/rimedi.css')).not.toContain('.zr-record-meta');
     });
@@ -53,6 +53,10 @@ describe('lotto 0637 del design system (richieste 561-564)', () => {
             expect(svuota).toContain('color: var(--ink-muted);');
             expect(svuota).toContain('currentColor');
             expect(svuota).not.toContain('url(');
+            // WebKit dà al segno una maschera sua, e i colori forzati tolgono le sfumature (revisione, R1 e R2)
+            expect(svuota).toContain('-webkit-mask: none; mask: none; align-self: center;');
+            expect(una(css, '@media (forced-colors: active) { .zr-search input::-webkit-search-cancel-button { forced-color-adjust: none; color: CanvasText; } }')).toBe(1);
+            expect(una(css, '@media (pointer: coarse) { .zr-search input { align-self: stretch; } .zr-search input::-webkit-search-cancel-button { width: 44px; height: 44px; margin-left: 0; } }')).toBe(1);
             expect(una(css, '.zr-search input:placeholder-shown::-webkit-search-cancel-button { display: none; }')).toBe(1);
         }
     });
@@ -61,8 +65,8 @@ describe('lotto 0637 del design system (richieste 561-564)', () => {
         for (const file of [...interi, 'css/zeiras/AssistantPanel.css']) {
             const css = leggi(file);
             expect(una(css, '.zr-acomp { display: flex; align-items: flex-end; gap: var(--space-2); }')).toBe(1);
-            expect(una(css, '.zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; }')).toBe(1);
-            expect(css).toMatch(/\.zr-acomp-input \{ height: 44px; \} \.zr-btn\.zr-acomp-send \{ width: 44px; height: 44px; \}/);
+            expect(una(css, '.zr-acomp > .zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; }')).toBe(1);
+            expect(css).toMatch(/\.zr-acomp-input \{ height: 44px; \} \.zr-acomp > \.zr-btn\.zr-acomp-send \{ width: 44px; height: 44px; \}/);
             expect(css).toMatch(/\.zr-acomp-input \{ box-sizing: border-box;/);
         }
     });
