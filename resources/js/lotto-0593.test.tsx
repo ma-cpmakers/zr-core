@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe('lotto 0593: percorso della lavagna, Toast muto, Dialog con descrizione ricca', () => {
-    it('T1.1 (474) il percorso interno della KanbanBoard ha la classe che lo tiene su una riga e il nome intero nel title', () => {
+    it('T1.1 (474) il percorso interno della KanbanBoard ha la sua classe e il nome intero nel title', () => {
         act(() => radice.render(<KanbanBoard product="Board" folder="Marketing" title="Lancio di primavera" lists={[{ id: 'a', title: 'Da fare', cards: [] }]} />));
         const nav = contenitore.querySelector('nav.zr-crumbs');
         // deve fallire se: il percorso non prende la regola di .zr-board-crumbs, o una voce perde il nome intero

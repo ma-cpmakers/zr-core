@@ -1,7 +1,8 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 59 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 60 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import * as React from 'react';
 import { h } from './h';
 import { useState } from './useState';
 import { MODULES_NAV } from '../MODULES_NAV';
@@ -37,5 +38,10 @@ import { useEffect } from './useEffect';
       return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
     }, [open]);
   }
+  /* ToastRegion: la regione aria-live che sta nella pagina prima dei Toast; un Toast che ci entra si annuncia anche coi lettori di schermo
+     che leggono solo ciò che cambia in una regione che c'era già, e non ha più role="status" suo, per non essere detto due volte (richiesta 269) */
+  /* il nome del modulo che l'AppShell scrive in alto, per chi sta dentro (richiesta 556) */
+  var moduleCtx = null;
+  function moduleContext() { return moduleCtx || (moduleCtx = React.createContext(null)); }
 
-export { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, sideShown, sigla, useOutside, useRail };
+export { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, sideShown, sigla, useOutside, useRail };

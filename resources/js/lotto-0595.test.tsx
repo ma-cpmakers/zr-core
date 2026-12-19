@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -62,12 +60,5 @@ describe('lotto 0595', () => {
         expect(contenitore.querySelector('input')?.value).toBe(formatDate('2026-12-13'));
         act(() => radice.render(<DateField label="Scadenza" mode="datetime" value="2026-12-13T09:05" onChange={() => undefined} />));
         expect(contenitore.querySelector('input')?.value).toBe(formatDate('2026-12-13T09:05', { mode: 'datetime' }));
-    });
-
-    it('T1.4 (479) il percorso diventa «‹ genitore» anche a 720 px esatti, la soglia della testata', () => {
-        const css = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
-        // deve fallire se: a 720 px esatti il percorso torna intero mentre la testata è già quella stretta
-        expect(css).toContain('@media (max-width: 720px) { .zr-crumbs.has-back > :not(.zr-crumb-back) { display: none; }');
-        expect(css).not.toContain('@media (max-width: 719.98px) { .zr-crumbs.has-back');
     });
 });

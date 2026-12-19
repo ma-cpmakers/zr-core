@@ -157,9 +157,12 @@
   }
 
   /* ---------- Avatar ---------- */
-  /* la prima lettera coi suoi segni di ogni parola che ne ha: un'emoji o un simbolo si saltano, un accento scomposto (NFD) resta; «?» se il nome non ha lettere (richiesta 267) */
+  /* la prima lettera coi suoi segni di ogni parola che ne ha: un'emoji o un simbolo si saltano, un accento scomposto (NFD) resta; «?» se il nome non ha lettere (richiesta 267). Ciò che sta fra parentesi, anche mai chiuse, non conta («Davide Conti (PM 2)» è DC), salvo che il nome sia tutto lì (richiesta 555) */
   function initials(name) {
-    var parts = String(name || '').normalize('NFC').trim().split(/\s+/).map(function (w) { var m = w.match(/\p{L}\p{M}*/u); return m ? m[0] : ''; }).filter(Boolean);
+    function of(t) { return t.split(/\s+/).map(function (w) { var m = w.match(/\p{L}\p{M}*/u); return m ? m[0] : ''; }).filter(Boolean); }
+    var s = String(name || '').normalize('NFC'), out = s, before;
+    do { before = out; out = out.replace(/\([^()]*\)/g, ' '); } while (out !== before); /* dalle parentesi più interne */
+    var parts = of(out.replace(/\([^]*$/, ' ')); if (!parts.length) parts = of(s);
     return parts.length ? (parts[0] + (parts.length > 1 ? parts[parts.length - 1] : '')).toUpperCase().normalize('NFC') : '?';
   }
   function toneFor(name) {
@@ -781,6 +784,7 @@
     /* ---- Percorso ---- */
     var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
     /* sotto i 720 px il percorso si legge intero e va a capo; la prima voce non c'è quando è il nome del modulo, già scritto accanto ad «Apri il menu», e se resta solo la pagina aperta il percorso non c'è (richiesta 550, al posto di «‹ genitore» della 476) */
+    var kids = h(moduleContext().Provider, { value: current ? String(current.label).trim() : null }, p.children); /* la KanbanBoard sa quale modulo è scritto accanto ad «Apri il menu» (richiesta 556) */
     var crumbDup = !!(current && p.crumbs && p.crumbs.length && typeof p.crumbs[0].label === 'string' && p.crumbs[0].label.trim() === String(current.label).trim());
     var crumbSolo = !!(p.crumbs && p.crumbs.length) && p.crumbs.length - (crumbDup ? 1 : 0) < 2;
     var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module'), 'aria-label': L.crumbs },
@@ -886,8 +890,8 @@
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
       h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbSolo && 'is-crumb-solo', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
-        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, p.children),
-          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : p.children));
+        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids),
+          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
   }
 
   /* ---------- ProductTile ---------- */
@@ -951,18 +955,12 @@
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
     cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
-  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', crumbBack: 'Torna a {parent}. Percorso: {path}', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', crumbBack: 'Back to {parent}. Breadcrumb: {path}', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
-    es: { crumbs: 'Ruta', crumbBack: 'Volver a {parent}. Ruta: {path}', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
-  /* il link «‹ genitore» che sotto i 720 px sostituisce il percorso: il nome intero, il percorso completo nel nome per il lettore di schermo, che contiene il testo visibile (richiesta 476) */
-  function crumbBack(labels, up, text, href, onClick) {
-    var s = function (x) { return typeof x === 'string' ? x : ''; }, path = labels.map(s).filter(Boolean).join(' › ');
-    return h('a', { key: 'back', className: 'zr-crumb-back', href: href, 'aria-label': s(up) ? textOf(textOf(text, '{parent}', up), '{path}', path) : undefined, onClick: onClick },
-      h(Icon, { name: 'chevronLeft', size: 14 }), h('span', { className: 'zr-crumb-text' }, up));
-  }
-  function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse quando il percorso si accorcia (richiesta 474) */
+  function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
   function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
   function headingTag(n, d) { return n >= 2 && n <= 6 ? 'h' + n : 'h' + d; } /* il livello del titolo dalla pagina; l'aspetto sta sulla classe (richieste 348 e 470) */
   var DUE_ICONS = { later: 'calendar', soon: 'clock', today: 'bell', overdue: 'alert' }; /* ogni stato della scadenza ha la sua icona: mai il solo colore (richiesta 469) */
@@ -1579,14 +1577,13 @@
 
     var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
     var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
+    var inApp = React.useContext(moduleContext()), inModule = !!inApp && (!p.product || String(p.product).trim() === inApp);
     var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
-        /* sotto i 720 px il percorso sta su una riga come quello della cornice (richiesta 474, come la 449): le voci di mezzo si accorciano con «…», il nome intero nel title e al lettore di schermo */
-        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', p.title && p.onCrumb && 'has-back'), 'aria-label': HL.crumbs },
-          /* sotto i 720 px «‹ genitore» come nella cornice (richiesta 476) */
-          p.title && p.onCrumb ? crumbBack([p.product || HL.board, p.folder, p.title], p.folder || p.product || HL.board, HL.crumbBack || KANBAN_HEAD_LABELS.crumbBack, '#', function (e) { e.preventDefault(); p.onCrumb(p.folder ? 'folder' : 'product', e); }) : null, /* senza onCrumb il link non porterebbe da nessuna parte: resta il percorso su una riga (richiesta 474) */
+        /* sotto i 720 px il percorso si legge intero e va a capo, come quello della cornice; senza la prima voce quando è il modulo scritto accanto ad «Apri il menu» dell'AppShell, e allora se resta solo la board non c'è (richiesta 556, al posto di «‹ genitore» della 476) */
+        p.crumbs === false ? null : h('nav', { className: cx('zr-crumbs zr-board-crumbs', inModule && 'is-in-module', inModule && !p.folder && 'is-solo'), 'aria-label': HL.crumbs },
           h('a', { href: '#', title: crumbTitle(p.product || HL.board), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('product', e); } }, h('span', { className: 'zr-crumb-text' }, p.product || HL.board)),
           p.folder ? h(Icon, { name: 'chevron', size: 14 }) : null,
           p.folder ? h('a', { href: '#', title: crumbTitle(p.folder), onClick: function (e) { e.preventDefault(); if (p.onCrumb) p.onCrumb('folder', e); } }, h('span', { className: 'zr-crumb-text' }, p.folder)) : null,
@@ -3745,6 +3742,9 @@
 
   /* ToastRegion: la regione aria-live che sta nella pagina prima dei Toast; un Toast che ci entra si annuncia anche coi lettori di schermo
      che leggono solo ciò che cambia in una regione che c'era già, e non ha più role="status" suo, per non essere detto due volte (richiesta 269) */
+  /* il nome del modulo che l'AppShell scrive in alto, per chi sta dentro (richiesta 556) */
+  var moduleCtx = null;
+  function moduleContext() { return moduleCtx || (moduleCtx = React.createContext(null)); }
   var toastRegionCtx = null;
   function toastRegionContext() { if (!toastRegionCtx) toastRegionCtx = React.createContext(false); return toastRegionCtx; }
   function ToastRegion(p) {
@@ -5840,20 +5840,42 @@
   /* ---------- AddField: il campo «aggiungi una riga», sempre aperto (richiesta 549, mockup unico CampoAggiungi) ---------- */
   /* si salva con Invio, con «Aggiungi» o uscendo dal campo: il testo scritto e lasciato non si perde. Non è Composer: niente ✕ né Esc che annulla.
      onAdd che torna false, o una Promise rifiutata o risolta a false, lascia il testo nel campo (come Composer); controllato (value), il testo lo tiene chi lo usa */
+  /* con suggestions (richiesta 554) mentre si scrive si apre l'elenco di ciò che corrisponde, senza «@». Si collega solo ciò che la persona sceglie, col clic o con Invio su una voce evidenziata
+     dalle frecce: il mouse fermo dove l'elenco si apre non evidenzia. Invio senza una voce evidenziata, «Aggiungi «testo»» in fondo all'elenco e il pulsante aggiungono il testo, anche uguale a un
+     suggerimento. Uscendo dal campo non si aggiunge niente, perché il testo può essere una ricerca a metà: resta scritto */
+  var ADDFIELD_LABELS = { results: 'Suggerimenti', create: 'Aggiungi «{q}»', countOne: '1 suggerimento', countMany: '{n} suggerimenti', none: 'Nessun suggerimento' };
+  var ADDFIELD_TEXTS = { it: ADDFIELD_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come Combobox; labels vince */
+    en: { results: 'Suggestions', create: 'Add “{q}”', countOne: '1 suggestion', countMany: '{n} suggestions', none: 'No suggestions' },
+    es: { results: 'Sugerencias', create: 'Añadir «{q}»', countOne: '1 sugerencia', countMany: '{n} sugerencias', none: 'Ninguna sugerencia' } };
   function AddField(p) {
-    var C = useLabels(), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false);
+    var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), pressed = useRef(false), late = useRef(false);
     var ctl = p.value !== undefined && p.value !== null;
     var st = useState(p.defaultValue || ''), own = st[0], setOwn = st[1];
     var bs = useState(false), busy = bs[0];
     var v = ctl ? String(p.value) : own, t = v.trim();
-    function change(e) { tried.current = null; refocus.current = false; if (!ctl) setOwn(e.target.value); if (p.onChange) p.onChange(e.target.value); }
-    function add(fromBlur) {
-      if (busy && fromBlur) queued.current = true; /* uscendo mentre il salvataggio di prima aspetta: il testo nuovo si salva quando ha finito */
-      if (!t || busy || p.disabled || !p.onAdd) return;
-      if (fromBlur && tried.current === t) return; /* uscendo non si ripete il testo appena aggiunto (controllato, chi lo usa non l'ha tolto) o rifiutato */
-      tried.current = t;
-      var r = p.onAdd(t);
-      function ok() { if (!ctl) setOwn(function (cur) { return cur.trim() === t ? '' : cur; }); }
+    var sug = !!p.suggestions, create = sug && p.onCreate || p.onAdd;
+    var os = useState(false), as = useState(-1), q = comboFold(t);
+    var list = sug && t ? p.suggestions.filter(function (s) { return p.filter === false || comboFold([s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ')).indexOf(q) >= 0; }).slice(0, p.maxResults || 8) : [];
+    var count = list.length + (create ? 1 : 0), asked = sug && os[0] && !!t && !p.disabled && !busy, open = asked && count > 0; /* durante un salvataggio l'elenco aspetta: una voce non si potrebbe scegliere */
+    var lk = list.map(function (s) { return s.id; }).join('\n'), pk = useState(lk); /* risultati nuovi, anche dal server con filter={false}: niente resta evidenziato, Invio non collega una voce che non si è scelta */
+    if (pk[0] !== lk) { pk[1](lk); if (as[0] !== -1) as[1](-1); }
+    var active = open && pk[0] === lk && as[0] < count ? as[0] : -1;
+    useEffect(function () { var el = active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [active]);
+    function close() { late.current = false; os[1](false); as[1](-1); }
+    /* stretto l'elenco sta nel flusso: se il campo perde il fuoco perché si preme un pulsante sotto, l'elenco si chiude dopo il clic, se no il pulsante si sposta e il clic va perso */
+    useEffect(function () {
+      if (!open) return;
+      var timer;
+      function press() { pressed.current = true; }
+      function release() { pressed.current = false; timer = setTimeout(function () { if (late.current && document.activeElement !== inp.current) close(); late.current = false; }, 0); }
+      document.addEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.addEventListener(n, release, true); });
+      return function () { clearTimeout(timer); pressed.current = late.current = false; document.removeEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.removeEventListener(n, release, true); }); };
+    }, [open]);
+    function change(e) { tried.current = null; refocus.current = false; if (!ctl) setOwn(e.target.value); if (p.onChange) p.onChange(e.target.value); if (sug) { os[1](true); as[1](-1); if (p.onQuery) p.onQuery(e.target.value.trim() || null); } }
+    function run(call) {
+      if (sug) close();
+      var r = call();
+      function ok() { if (!ctl) setOwn(function (cur) { return cur.trim() === t ? '' : cur; }); var now = inp.current ? inp.current.value.trim() : ''; if (sug && p.onQuery && (!now || now === t)) p.onQuery(null); } /* non se intanto c'è già un testo nuovo */
       if (r === false) return;
       if (r && typeof r.then === 'function') {
         bs[1](true);
@@ -5862,20 +5884,54 @@
       }
       ok();
     }
+    function add(fromBlur) {
+      if (busy && fromBlur) queued.current = true; /* uscendo mentre il salvataggio di prima aspetta: il testo nuovo si salva quando ha finito */
+      if (!t || busy || p.disabled || !create) return;
+      if (fromBlur && tried.current === t) return; /* uscendo non si ripete il testo appena aggiunto (controllato, chi lo usa non l'ha tolto) o rifiutato */
+      tried.current = t;
+      run(function () { return create(t); });
+    }
+    function pick(s) { if (busy || p.disabled) return; run(function () { return p.onSelect ? p.onSelect(s) : false; }); }
+    function choose(i) { if (inp.current) inp.current.focus(); if (i < list.length) pick(list[i]); else add(false); }
     useEffect(function () { if (!busy && queued.current) { queued.current = false; if (!(box.current && box.current.contains(document.activeElement))) add(true); } }, [busy]);
     /* salvato da «Aggiungi», il pulsante si spegne col campo vuoto: il fuoco torna al campo, non alla pagina */
     useEffect(function () { if (refocus.current && !t) { refocus.current = false; var a = document.activeElement; if (inp.current && (!a || a === document.body || (box.current && box.current.contains(a)))) inp.current.focus(); } }, [t]); /* non quando la persona è già altrove, con un salvataggio lento */
     /* uscendo dal campo, o da «Aggiungi» senza premerlo (Tab, Tab), verso fuori: si salva; non quando è la finestra a perdere il fuoco (scheda o app) */
-    function leave(e) { var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true); }
+    function leave(e) {
+      if (sug) { if (document.activeElement === e.target) return; if (pressed.current) late.current = true; else close(); return; } /* coi suggerimenti uscire chiude l'elenco, anche andando su «Aggiungi» */
+      var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true);
+    }
+    function key(e) {
+      if ((e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); if (e.repeat) return; if (active >= 0) choose(active); else add(false); return; }
+      if (!sug || !t) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!count || busy) return;
+        e.preventDefault(); var down = e.key === 'ArrowDown'; os[1](true);
+        as[1](active < 0 ? (down ? 0 : count - 1) : down ? (active + 1) % count : (active - 1 + count) % count);
+      } else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } /* Esc chiude l'elenco, non il dialogo intorno; il testo resta */
+    }
+    function opt(i, kids, cls, k) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
     var name = p.label || p.placeholder, verb = p.addLabel || C.add;
-    return h('div', { ref: box, className: cx('zr-addfield', p.className) },
-      h('input', { ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
+    return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', p.className) },
+      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
         onChange: change,
-        onKeyDown: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); if (!e.repeat) add(false); } },
-        onBlur: leave }), /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */
-      h(Button, { size: 'sm', variant: 'secondary', icon: 'plus', className: 'zr-addfield-btn', busy: busy, disabled: !t || p.disabled,
+        onKeyDown: key,
+        onBlur: leave }, /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */
+        sug ? { autoComplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': open, 'aria-controls': open ? id + '-l' : undefined, 'aria-activedescendant': active >= 0 ? id + '-o' + active : undefined } : null)),
+      h(Button, { size: 'sm', variant: 'secondary', icon: 'plus', className: 'zr-addfield-btn', busy: busy, disabled: !t || p.disabled || (sug && !create),
         'aria-label': name ? verb + ': ' + name : verb, onMouseDown: function (e) { e.preventDefault(); }, /* il clic non toglie il fuoco al campo (Safari e Firefox non lo danno al pulsante): niente salvataggio dall'uscita prima del clic */
-        onClick: function () { refocus.current = true; add(false); }, onBlur: leave }, verb));
+        onClick: function () { refocus.current = true; add(false); }, onBlur: leave }, verb),
+      open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sull'elenco lascia il fuoco nel campo */
+        h('div', { id: id + '-l', role: 'listbox', tabIndex: -1, 'aria-label': L.results, className: 'zr-combo-list' },
+          list.map(function (s, i) {
+            var sub = [s.email, s.sub].filter(Boolean).join(' · ');
+            return opt(i, [p.avatars === false ? null : h(Avatar, { key: 'a', name: s.name, src: s.src, size: 'sm', decorative: true }),
+              h('span', { key: 't', className: 'zr-combo-opt-text' }, s.name, sub ? h('span', { className: 'zr-combo-opt-sub' }, sub) : null),
+              s.tag ? h(Label, { key: 'g', tone: s.tagTone || 'neutral' }, s.tag) : null], null, s.id);
+          }),
+          create ? opt(list.length, [h(Icon, { key: 'i', name: 'plus', size: 16 }), h('span', { key: 't', className: 'zr-combo-opt-text' }, textOf(L.create, '{q}', t))], cx('zr-addfield-new', list.length > 0 && 'is-after'), '+new') : null)) : null,
+      sug ? h('span', { className: 'zr-visually-hidden', role: 'status' }, asked ? (!list.length ? L.none : list.length === 1 ? L.countOne : tpl(L.countMany, { n: list.length })) : '') : null);
   }
 
   /* ---------- DetailPanel (P-15: dettaglio nel pannello a destra) ---------- */

@@ -16,6 +16,7 @@
   .zr-hero { padding: var(--space-6) 0; }
   .zr-hero-title { font-size: 40px; line-height: 44px; }
   .zr-hero-shot-lanes { grid-template-columns: 1fr 1fr; }
+  .zr-hero-lane:last-child { display: none; }
 }
 :root .zr-hero-lane { background: var(--surface-lane); } /* le corsie della lavagna nell'anteprima della homepage, come quelle della board: nello scuro surface-sunken è più chiaro delle carte (rilievo di zr-sito, 30 nov) */
 }

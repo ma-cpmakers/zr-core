@@ -6,28 +6,59 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
+import { Icon } from './Icon';
 import { Button } from './Button';
+import { Label } from './Label';
+import { Avatar } from './interni/Avatar';
+import { tpl } from './interni/tpl';
+import { useId } from './AppShell';
+import { textOf } from './interni/textOf';
 import { useEffect } from './interni/useEffect';
+import { comboFold } from './interni/comboFold';
 import { useLabels } from './useLabels';
+import { useCompLabels } from './interni/useCompLabels';
+import '../../css/zeiras/Combobox.css';
 import '../../css/zeiras/AddField.css';
 
   /* ---------- AddField: il campo «aggiungi una riga», sempre aperto (richiesta 549, mockup unico CampoAggiungi) ---------- */
   /* si salva con Invio, con «Aggiungi» o uscendo dal campo: il testo scritto e lasciato non si perde. Non è Composer: niente ✕ né Esc che annulla.
      onAdd che torna false, o una Promise rifiutata o risolta a false, lascia il testo nel campo (come Composer); controllato (value), il testo lo tiene chi lo usa */
+  /* con suggestions (richiesta 554) mentre si scrive si apre l'elenco di ciò che corrisponde, senza «@». Si collega solo ciò che la persona sceglie, col clic o con Invio su una voce evidenziata
+     dalle frecce: il mouse fermo dove l'elenco si apre non evidenzia. Invio senza una voce evidenziata, «Aggiungi «testo»» in fondo all'elenco e il pulsante aggiungono il testo, anche uguale a un
+     suggerimento. Uscendo dal campo non si aggiunge niente, perché il testo può essere una ricerca a metà: resta scritto */
+  var ADDFIELD_LABELS = { results: 'Suggerimenti', create: 'Aggiungi «{q}»', countOne: '1 suggerimento', countMany: '{n} suggerimenti', none: 'Nessun suggerimento' };
+  var ADDFIELD_TEXTS = { it: ADDFIELD_LABELS, /* nella lingua dell'app, da LabelsProvider o dalla pagina, come Combobox; labels vince */
+    en: { results: 'Suggestions', create: 'Add “{q}”', countOne: '1 suggestion', countMany: '{n} suggestions', none: 'No suggestions' },
+    es: { results: 'Sugerencias', create: 'Añadir «{q}»', countOne: '1 sugerencia', countMany: '{n} sugerencias', none: 'Ninguna sugerencia' } };
   function AddField(p) {
-    var C = useLabels(), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false);
+    var C = useLabels(), L = useCompLabels(ADDFIELD_TEXTS, p.labels, 'AddField'), id = useId('add'), box = useRef(null), inp = useRef(null), tried = useRef(null), queued = useRef(false), refocus = useRef(false), pressed = useRef(false), late = useRef(false);
     var ctl = p.value !== undefined && p.value !== null;
     var st = useState(p.defaultValue || ''), own = st[0], setOwn = st[1];
     var bs = useState(false), busy = bs[0];
     var v = ctl ? String(p.value) : own, t = v.trim();
-    function change(e) { tried.current = null; refocus.current = false; if (!ctl) setOwn(e.target.value); if (p.onChange) p.onChange(e.target.value); }
-    function add(fromBlur) {
-      if (busy && fromBlur) queued.current = true; /* uscendo mentre il salvataggio di prima aspetta: il testo nuovo si salva quando ha finito */
-      if (!t || busy || p.disabled || !p.onAdd) return;
-      if (fromBlur && tried.current === t) return; /* uscendo non si ripete il testo appena aggiunto (controllato, chi lo usa non l'ha tolto) o rifiutato */
-      tried.current = t;
-      var r = p.onAdd(t);
-      function ok() { if (!ctl) setOwn(function (cur) { return cur.trim() === t ? '' : cur; }); }
+    var sug = !!p.suggestions, create = sug && p.onCreate || p.onAdd;
+    var os = useState(false), as = useState(-1), q = comboFold(t);
+    var list = sug && t ? p.suggestions.filter(function (s) { return p.filter === false || comboFold([s.name, s.email, s.phone, s.sub].filter(Boolean).join(' ')).indexOf(q) >= 0; }).slice(0, p.maxResults || 8) : [];
+    var count = list.length + (create ? 1 : 0), asked = sug && os[0] && !!t && !p.disabled && !busy, open = asked && count > 0; /* durante un salvataggio l'elenco aspetta: una voce non si potrebbe scegliere */
+    var lk = list.map(function (s) { return s.id; }).join('\n'), pk = useState(lk); /* risultati nuovi, anche dal server con filter={false}: niente resta evidenziato, Invio non collega una voce che non si è scelta */
+    if (pk[0] !== lk) { pk[1](lk); if (as[0] !== -1) as[1](-1); }
+    var active = open && pk[0] === lk && as[0] < count ? as[0] : -1;
+    useEffect(function () { var el = active >= 0 && document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, [active]);
+    function close() { late.current = false; os[1](false); as[1](-1); }
+    /* stretto l'elenco sta nel flusso: se il campo perde il fuoco perché si preme un pulsante sotto, l'elenco si chiude dopo il clic, se no il pulsante si sposta e il clic va perso */
+    useEffect(function () {
+      if (!open) return;
+      var timer;
+      function press() { pressed.current = true; }
+      function release() { pressed.current = false; timer = setTimeout(function () { if (late.current && document.activeElement !== inp.current) close(); late.current = false; }, 0); }
+      document.addEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.addEventListener(n, release, true); });
+      return function () { clearTimeout(timer); pressed.current = late.current = false; document.removeEventListener('mousedown', press, true); ['mouseup', 'dragend'].forEach(function (n) { document.removeEventListener(n, release, true); }); };
+    }, [open]);
+    function change(e) { tried.current = null; refocus.current = false; if (!ctl) setOwn(e.target.value); if (p.onChange) p.onChange(e.target.value); if (sug) { os[1](true); as[1](-1); if (p.onQuery) p.onQuery(e.target.value.trim() || null); } }
+    function run(call) {
+      if (sug) close();
+      var r = call();
+      function ok() { if (!ctl) setOwn(function (cur) { return cur.trim() === t ? '' : cur; }); var now = inp.current ? inp.current.value.trim() : ''; if (sug && p.onQuery && (!now || now === t)) p.onQuery(null); } /* non se intanto c'è già un testo nuovo */
       if (r === false) return;
       if (r && typeof r.then === 'function') {
         bs[1](true);
@@ -36,20 +67,54 @@ import '../../css/zeiras/AddField.css';
       }
       ok();
     }
+    function add(fromBlur) {
+      if (busy && fromBlur) queued.current = true; /* uscendo mentre il salvataggio di prima aspetta: il testo nuovo si salva quando ha finito */
+      if (!t || busy || p.disabled || !create) return;
+      if (fromBlur && tried.current === t) return; /* uscendo non si ripete il testo appena aggiunto (controllato, chi lo usa non l'ha tolto) o rifiutato */
+      tried.current = t;
+      run(function () { return create(t); });
+    }
+    function pick(s) { if (busy || p.disabled) return; run(function () { return p.onSelect ? p.onSelect(s) : false; }); }
+    function choose(i) { if (inp.current) inp.current.focus(); if (i < list.length) pick(list[i]); else add(false); }
     useEffect(function () { if (!busy && queued.current) { queued.current = false; if (!(box.current && box.current.contains(document.activeElement))) add(true); } }, [busy]);
     /* salvato da «Aggiungi», il pulsante si spegne col campo vuoto: il fuoco torna al campo, non alla pagina */
     useEffect(function () { if (refocus.current && !t) { refocus.current = false; var a = document.activeElement; if (inp.current && (!a || a === document.body || (box.current && box.current.contains(a)))) inp.current.focus(); } }, [t]); /* non quando la persona è già altrove, con un salvataggio lento */
     /* uscendo dal campo, o da «Aggiungi» senza premerlo (Tab, Tab), verso fuori: si salva; non quando è la finestra a perdere il fuoco (scheda o app) */
-    function leave(e) { var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true); }
+    function leave(e) {
+      if (sug) { if (document.activeElement === e.target) return; if (pressed.current) late.current = true; else close(); return; } /* coi suggerimenti uscire chiude l'elenco, anche andando su «Aggiungi» */
+      var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true);
+    }
+    function key(e) {
+      if ((e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); if (e.repeat) return; if (active >= 0) choose(active); else add(false); return; }
+      if (!sug || !t) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!count || busy) return;
+        e.preventDefault(); var down = e.key === 'ArrowDown'; os[1](true);
+        as[1](active < 0 ? (down ? 0 : count - 1) : down ? (active + 1) % count : (active - 1 + count) % count);
+      } else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } /* Esc chiude l'elenco, non il dialogo intorno; il testo resta */
+    }
+    function opt(i, kids, cls, k) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
     var name = p.label || p.placeholder, verb = p.addLabel || C.add;
-    return h('div', { ref: box, className: cx('zr-addfield', p.className) },
-      h('input', { ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
+    return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', p.className) },
+      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
         onChange: change,
-        onKeyDown: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); if (!e.repeat) add(false); } },
-        onBlur: leave }), /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */
-      h(Button, { size: 'sm', variant: 'secondary', icon: 'plus', className: 'zr-addfield-btn', busy: busy, disabled: !t || p.disabled,
+        onKeyDown: key,
+        onBlur: leave }, /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */
+        sug ? { autoComplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': open, 'aria-controls': open ? id + '-l' : undefined, 'aria-activedescendant': active >= 0 ? id + '-o' + active : undefined } : null)),
+      h(Button, { size: 'sm', variant: 'secondary', icon: 'plus', className: 'zr-addfield-btn', busy: busy, disabled: !t || p.disabled || (sug && !create),
         'aria-label': name ? verb + ': ' + name : verb, onMouseDown: function (e) { e.preventDefault(); }, /* il clic non toglie il fuoco al campo (Safari e Firefox non lo danno al pulsante): niente salvataggio dall'uscita prima del clic */
-        onClick: function () { refocus.current = true; add(false); }, onBlur: leave }, verb));
+        onClick: function () { refocus.current = true; add(false); }, onBlur: leave }, verb),
+      open ? h('div', { className: 'zr-combo-pop', onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sull'elenco lascia il fuoco nel campo */
+        h('div', { id: id + '-l', role: 'listbox', tabIndex: -1, 'aria-label': L.results, className: 'zr-combo-list' },
+          list.map(function (s, i) {
+            var sub = [s.email, s.sub].filter(Boolean).join(' · ');
+            return opt(i, [p.avatars === false ? null : h(Avatar, { key: 'a', name: s.name, src: s.src, size: 'sm', decorative: true }),
+              h('span', { key: 't', className: 'zr-combo-opt-text' }, s.name, sub ? h('span', { className: 'zr-combo-opt-sub' }, sub) : null),
+              s.tag ? h(Label, { key: 'g', tone: s.tagTone || 'neutral' }, s.tag) : null], null, s.id);
+          }),
+          create ? opt(list.length, [h(Icon, { key: 'i', name: 'plus', size: 16 }), h('span', { key: 't', className: 'zr-combo-opt-text' }, textOf(L.create, '{q}', t))], cx('zr-addfield-new', list.length > 0 && 'is-after'), '+new') : null)) : null,
+      sug ? h('span', { className: 'zr-visually-hidden', role: 'status' }, asked ? (!list.length ? L.none : list.length === 1 ? L.countOne : tpl(L.countMany, { n: list.length })) : '') : null);
   }
 
 export { AddField };

@@ -4,8 +4,6 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 
-  /* ToastRegion: la regione aria-live che sta nella pagina prima dei Toast; un Toast che ci entra si annuncia anche coi lettori di schermo
-     che leggono solo ciò che cambia in una regione che c'era già, e non ha più role="status" suo, per non essere detto due volte (richiesta 269) */
   var toastRegionCtx = null;
   function toastRegionContext() { if (!toastRegionCtx) toastRegionCtx = React.createContext(false); return toastRegionCtx; }
 
