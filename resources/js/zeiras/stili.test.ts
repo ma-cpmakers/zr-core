@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -111,6 +111,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             BotCheck: expect.arrayContaining(['zr-botcheck', 'zr-botcheck-btn', 'zr-botcheck-alt']),
             // Dalla `v5.127.0` (lotto 0616, richiesta 510) quelli del SettingsLayout.
             SettingsLayout: expect.arrayContaining(['zr-settings', 'zr-settings-grid', 'zr-settings-index', 'zr-settings-sections']),
+            // Dalla `v5.143.0` (lotto 0630, richiesta 547) quelli dell'AssistantAsk, che il bundle mette dentro gli stili dell'AssistantNav.
+            AssistantAsk: expect.arrayContaining(['zr-ask-field', 'zr-ask-pop', 'zr-ask-res', 'zr-ask-done']),
         });
         expect(divisi.proprie.AddressField).not.toContain('zr-mention-x');
         expect(divisi.proprie.MentionField).not.toContain('zr-avatar');
@@ -172,7 +174,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // sta anche lo stato del dito che il Calendar usa: il Calendar non porta il CSS della lavagna.
         // Dal lotto 0628 (voce #5202) anche i quattro grafici, coi loro stili in LineChart.css; non `interni/niceMax.js`, dove sta anche il passo degli assi.
         // Dalla voce #5283 anche il sito pubblico (SiteHeader.css) e la cartella di Project (ProjectFolder.css).
-        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/assistantName.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/colCards.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -1045,6 +1047,10 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // La regola che resta trattiene anche quelle del gruppo prima di lei che vincerebbero su di lei.
         expect(dividi(['.zr-a.is-on { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toHaveLength(0);
         expect(dividi(['.zr-a { color: red; }', '.zr-a:hover { color: green; }', '.zr-b:hover { color: blue; }'], sempre).blocchi.A).toStrictEqual(['.zr-a { color: red; }']);
+        // La stessa proprietà con lo stesso valore non si contende, nemmeno con un altro CSS a parte; con un altro valore sì (voce #5205).
+        expect(dividi(['.zr-a > svg { flex: none; color: var(--pine); }'], sempre, ['.zr-b svg { flex: none; color: var(--pine); }']).blocchi.A).toHaveLength(1);
+        expect(dividi(['.zr-a > svg { flex: none; color: var(--pine); }'], sempre, ['.zr-b svg { flex: none; color: red; }']).blocchi.A).toHaveLength(0);
+        expect(dividi(['.zr-a { width: 100%; }'], sempre, ['.zr-b { width: 100%; width: stretch; }']).blocchi.A).toHaveLength(0);
         // `:is` nel soggetto vuol dire «una delle due»: basta un'alternativa sullo stesso elemento (revisione della PR 303, R2).
         expect(dividi(['.zr-a :is(.zr-g, .zr-x) { color: red; }', '.zr-b .zr-x { color: blue; }'], mai).blocchi.A).toHaveLength(0);
         // Una classe del gruppo dentro `:where` non porta la regola nel gruppo (R1); `white-space` scrive `text-wrap` (R3).

@@ -481,9 +481,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 68,8 KB | 23,7 KB | 125,0 KB | 25,8 KB |
-| la cornice e due componenti per nome | 81,7 KB | 27,8 KB | 125,0 KB | 25,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 423,2 KB | 136,4 KB | 121,5 KB | 24,5 KB |
+| solo la cornice, dall'ingresso per le app | 69,2 KB | 23,9 KB | 134,6 KB | 29,5 KB |
+| la cornice e due componenti per nome | 82,1 KB | 28,0 KB | 134,6 KB | 29,6 KB |
+| la stessa cornice, dall'ingresso di sempre | 428,6 KB | 138,1 KB | 122,7 KB | 25,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -516,7 +516,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.272 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.444 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -669,8 +669,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 216,7 KB | 35,1 KB | 10,8 KB | 3,5 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 123,7 KB | 21,4 KB | 10,8 KB | 3,5 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 220,7 KB | 35,6 KB | 14,8 KB | 4,6 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 120,5 KB | 21,0 KB | 14,8 KB | 4,6 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -999,8 +999,9 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.138.0` | dal design system `ds-1797580595-03a0` (lotto 0626, voce #5201; richieste 533-537, il mockup unico): la `StatCard` con `href` o `onClick` è tutta un comando, link o pulsante, col nome letto etichetta e valore, e la riga del piede resta alta anche vuota, così in una fila le tessere sono alte uguali (533); un componente nuovo, `StatGrid`, la fila di numeri: un elenco di definizioni col nome `label`, le `StatCard` dentro senza riquadro, colonne uguali che vanno a capo, tre dentro una `SectionCard` (534); la `SectionCard` con `variant="numbers"` è la carta coi numeri, con `icon`, il titolo che apre (`href` o `onOpen`, nome letto «Apri <titolo>») e `attention` nel piede (535), e con `variant="overview"` la Panoramica, titolo a `heading-2` e testata compatta (537); l'`EmptyState` con `steps` (`EmptyStateStep`: testo e azione) ha sotto la sezione «Per cominciare», col titolo dalle etichette comuni nelle tre lingue (536). Senza le prop nuove niente cambia, salvo la riga del piede della `StatCard`. I CSS di `SectionCard`, `EmptyState`, `Hero` e `WorkflowBuilder` escono da `zeiras.css` nei moduli loro, e le regole dello `StatGrid` stanno con quelle della `StatCard`; `zeiras.css` passa da 33.866 a 33.927 B con gzip; la pagina d'errore porta l'`EmptyState` nuovo, tetto 3.501 B (sì di zr-pm-ac 18/12). Nessuna prop cambia. |
 | `v5.139.0` | dal design system `ds-1797588636-e394` (lotto 0627, voce #5273; richiesta 539): lo `StatGrid` è largo quanto il suo contenitore anche dentro un genitore flex o grid che non lo stira (`align-items: flex-start`), con `inline-size: 100%` e poi `stretch`, che tiene conto dei margini; prima si stringeva alla tessera più stretta. Cambia solo il CSS: `zeiras.css` passa da 33.927 a 33.959 B con gzip. Nessuna prop cambia. |
 | `v5.140.0` | dal design system `ds-1797599075-03a4` (lotto 0628, voce #5202; richieste 540-543, il mockup unico): il percorso è una fascia di 22 px anche a filo (prima 30); scorrendo il contenuto oltre 24 px, con più di 160 px da scorrere, l'`AppShell` nasconde il percorso e restano titolo e comandi, e in cima torna (il fuoco della tastiera dentro il percorso lo tiene visibile); le righe della `DataTable` sono alte 44 px, anche a filo; l'area del `LineChart` e le barre del `BarChart` della serie 1 sono sfumate, con un gradiente per grafico. Gli stili dei grafici (`LineChart`, `BarChart`, `DonutChart`, `Sparkline`) escono da `zeiras.css` in `resources/css/zeiras/LineChart.css`, che i loro moduli importano: chi scrive a mano le classi `.zr-chart` senza un grafico importa quel file. `zeiras.css` passa da 33.959 a 33.755 B con gzip, l'ingresso della sola cornice da 23.498 a 23.769 (tetto 23.789 B). Nessuna prop cambia. |
-| `v5.141.0` | dal design system `ds-1797610681-5704` (lotto 0629, voce #5203; richieste 545 e 546, il mockup unico): fra 720 e 1279 px la barra laterale è a icone, larga 64 px, con voci da 44 px, il nome di ogni voce nel `title` e, per il workspace, la sigla dal primo carattere come lo vede chi legge (`Intl.Segmenter`); i menu Moduli, dei workspace e del «+» si aprono accanto alla barra, larghi 240 px. Il cassetto, con lo scrim, resta solo fino a 720 px (prima fino a 1023): fra 721 e 1023 px la barra non è più un dialogo, e la fascia di assistenza e i rimedi della cornice seguono lo stesso confine. `zeiras.css` passa da 33.755 a 34.635 B con gzip, l'ingresso della sola cornice da 23.769 a 24.252 (tetto 24.272 byte). Nessuna prop cambia; un modulo che a 721-1023 px dava per scontato il cassetto lo riprova. |
+| `v5.141.0` | dal design system `ds-1797610681-5704` (lotto 0629, voce #5203; richieste 545 e 546, il mockup unico): fra 720 e 1279 px la barra laterale è a icone, larga 64 px, con voci da 44 px, il nome di ogni voce nel `title` e, per il workspace, la sigla dal primo carattere come lo vede chi legge (`Intl.Segmenter`); i menu Moduli, dei workspace e del «+» si aprono accanto alla barra, larghi 240 px. Il cassetto, con lo scrim, resta solo fino a 720 px (prima fino a 1023): fra 721 e 1023 px la barra non è più un dialogo, e la fascia di assistenza e i rimedi della cornice seguono lo stesso confine. `zeiras.css` passa da 33.755 a 34.635 B con gzip, l'ingresso della sola cornice da 23.769 a 24.252 (tetto 24.272). Nessuna prop cambia; un modulo che a 721-1023 px dava per scontato il cassetto lo riprova. |
 | `v5.142.0` | contropartita del lotto 0629 (voce #5283, Decisione 43203 di zr-pm-ac): gli stili del sito pubblico (`SiteHeader`, `SiteFooter`, le sezioni della `LandingPage`) escono da `zeiras.css` in `resources/css/zeiras/SiteHeader.css`, quelli della cartella di Project in `ProjectFolder.css`, e i moduli dei componenti li importano. `zeiras.css` passa da 34.635 a 33.992 B con gzip (tetto 34.012). Nessuna prop cambia; chi scrive a mano le classi `.zr-folder` o `.zr-site` senza il componente importa il CSS del gruppo dopo `zeiras.css`. |
+| `v5.143.0` | dal design system `ds-1797634841-a1a6` (lotto 0630, voce #5205; richiesta 547, il mockup unico): la barra in alto può avere il campo «Chiedi al <mestiere>» dell'assistente del modulo, con la prop `chiedi` della cornice (dal layout o da `useCornice`); il campo, l'`AssistantAsk` del design system, sta in un pezzo a richiesta suo, `resources/js/chiedi.ts` (tetto 3.880 B con gzip), coi testi in `resources/lingue/chiedi/`, e il suo CSS in `resources/css/zeiras/AssistantAsk.css`: chi non passa `chiedi` non li scarica. `zeiras.css` passa da 33.992 a 33.393 B con gzip, l'ingresso della sola cornice da 24.252 a 24.424 (tetto 24.444). La prop `chiedi` è nuova e facoltativa: senza, la barra resta com'era. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -2852,6 +2853,14 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   niente, niente pulsante delle notifiche né pannello. Senza i loro gestori non chiama le rotte delle notifiche, non chiede le
   frasi né il pezzo della ricerca. Il resto (menu Moduli, profilo, «+», azioni) resta quello che la pagina dà. Senza, la
   cornice di sempre.
+- **Il campo «Chiedi al <mestiere>»** (dalla `v5.143.0`, voce #5205, richiesta 547): con `chiedi` (dal layout o dalla
+  `<Cornice>`) la barra in alto ha, prima delle `actions` della pagina, l'`AssistantAsk` del
+  design system per l'assistente del modulo, solo quando è attivo nel workspace; mai nella cornice ridotta, per l'ospite o nella
+  vetrina. `chiedi` è `{ onAsk(testo), contesto?, suggerimenti?, risposta?, onAnnulla?, onScelta?, onChiudi? }`: Invio o un
+  suggerimento chiamano `onAsk` col testo, la `risposta` (`{ kind: 'done' | 'choices', short?, text?, choices? }`) si legge
+  sotto il campo, e le risposte le calcola il modulo. Ctrl/Cmd+Maiusc+K porta al campo, Ctrl/Cmd+K resta della ricerca; sotto
+  i 1100 px c'è il pulsante con l'avatar, che apre il campo sopra la barra. Il campo e i suoi testi stanno in un pezzo a
+  richiesta, `resources/js/chiedi.ts`, che la cornice chiede solo con `chiedi`. Senza, nessun campo.
 - **Il modulo Home** (dalla `v5.53.0`, voce #4832): anche il modulo aperto (`product`) e la voce delle impostazioni
   (`settings`) si danno dal layout o con `useCornice`. Con `product: 'home'` il selettore della barra dice «Moduli › Home» e
   sotto ci sono le voci di `nav` della pagina; nel menu Moduli Home c'è una volta sola, aperta. Senza `product` (la

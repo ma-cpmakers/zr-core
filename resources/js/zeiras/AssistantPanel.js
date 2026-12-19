@@ -17,7 +17,8 @@ import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { PANEL_FULL } from './interni/PANEL_FULL';
 import { FOCUSABLE } from './interni/FOCUSABLE';
-import { AssistantComposer, AssistantMessages, assistantName } from './interni/assistantName';
+import { assistantName } from './interni/assistantName';
+import { AssistantComposer, AssistantMessages } from './interni/AssistantMessages';
 import '../../css/zeiras/AssistantNav.css';
 import '../../css/zeiras/AssistantPanel.css';
 

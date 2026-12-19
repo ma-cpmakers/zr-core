@@ -435,6 +435,10 @@ pannello, anche in un modulo montato bene.
 mai tutte insieme: Inertia gli passa anche quelle della pagina. Una `Cornice` rimasta in una pagina sotto il layout fa
 due cornici.
 
+Se il modulo ha un assistente, il campo «Chiedi al <mestiere>» nella barra in alto (dalla `v5.143.0`) si accende dando
+al layout `chiedi`: la funzione `onAsk` riceve il testo scritto, e la `risposta` che il modulo calcola si mostra sotto
+il campo. Il campo compare solo con l'assistente attivo nel workspace; senza `chiedi` non c'è.
+
 ## 8. Il prodotto nel registro
 
 Non scrivi niente: nome, icona, tono, indirizzo e «Presto» del prodotto sono di zr-core

@@ -1,14 +1,22 @@
 @layer theme, base, zeiras, components, utilities;
 /* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di StatCard di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
 @layer zeiras {
+.zr-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); min-width: 0; }
+.zr-stat-top { display: flex; align-items: center; justify-content: space-between; }
 .zr-stat-icon { color: var(--ink-muted); }
+.zr-stat-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
 .zr-stat-value { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.zr-stat-foot { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
 .zr-delta.is-good { background: var(--success-soft); color: var(--success); }
 .zr-delta.is-bad { background: var(--danger-soft); color: var(--danger); }
 .zr-delta.is-flat { background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-1); padding: var(--space-2) var(--space-3); } /* il numero sopra e l'etichetta sotto a ogni larghezza, nel riquadro basso degli indicatori di Project (richiesta 458; dalla 345 alla 458 su una riga sopra i 720 px, sotto come la 454) */
+.zr-stat-top { justify-content: flex-start; gap: var(--space-2); min-width: 0; }
+.zr-stat-row { order: -1; min-width: 0; align-items: center; flex-wrap: wrap; justify-content: flex-start; column-gap: var(--space-2); } /* il numero in alto a sinistra, uguale in ogni tessera anche quando l'etichetta va su due righe; l'ordine di lettura resta etichetta, poi numero; numero e andamento vanno a capo fra loro invece di uscire dal riquadro (320 px col testo al 200%) */
 .zr-stat-value { font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
+.zr-stat-foot { flex-wrap: wrap; row-gap: 0; min-width: 0; } /* la frase della variazione va sotto la variazione quando non ci sta */
+.zr-stat-sub { min-width: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; } /* il sottotitolo (richiesta 438): una riga sua sotto l'etichetta, prima della variazione; va a capo e non allarga la carta */
 .zr-stat.is-compact .zr-stat-row { order: 0; } /* compatta (richiesta 513): l'etichetta sopra e il valore sotto, come nel mockup unico */
 .zr-stat.is-compact .zr-stat-value { font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: 700; font-family: var(--font-sans); letter-spacing: normal; font-variation-settings: normal; } /* 18/24/700 nella sans, come heading-2 e .pz-stat > b nel mockup unico: la regola :root .zr-stat-value lo portava a heading-1, nel font display */
 .zr-stat-foot { min-height: calc(var(--space-4) + 2px); } /* alta quanto la variazione: la riga da 16 px più il suo padding */

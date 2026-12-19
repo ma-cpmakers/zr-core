@@ -20,14 +20,14 @@ import { ASSISTANTS, AssistantAvatar } from './zeiras/componenti';
 /** I testi della sezione: un file per lingua in `resources/lingue/assistenti/`; una lingua che lì non c'è è in inglese. */
 type Testi = Record<'group' | 'activate' | 'activateName', string> & Partial<Record<AssistantId, string>>;
 const lingue = import.meta.glob<Testi>('../lingue/assistenti/*.json', { eager: true, import: 'default' });
-const testi = (lingua: string) => lingue[`../lingue/assistenti/${linguaDeiTesti(lingua)}.json`] ?? lingue['../lingue/assistenti/en.json']!;
+export const testi = (lingua: string) => lingue[`../lingue/assistenti/${linguaDeiTesti(lingua)}.json`] ?? lingue['../lingue/assistenti/en.json']!;
 
 /** Lo stato chiesto, per giro e workspace: una promessa sola, anche per due cornici che chiedono insieme, che resta finché la pagina
  * vive (dalla voce #5050, Decisione di zr-pm-70 del 10/12): le pagine dopo non richiedono. Un errore non resta: la pagina dopo
  * richiede. Il giro cambia con `assistentiCambiati()` della cornice, e allora si richiede. Niente nel browser oltre la pagina. */
 const chiesti = new Map<string, Promise<Record<string, string>>>();
 
-function stati(workspace: string, persona: Persona, giro: number) {
+export function stati(workspace: string, persona: Persona, giro: number) {
     const chiave = `${giro} ${workspace}`;
     const nuovo =
         chiesti.get(chiave) ??
@@ -85,3 +85,4 @@ export async function sezioneDellAssistente(agente: AssistantId, workspace: stri
         ),
     );
 }
+

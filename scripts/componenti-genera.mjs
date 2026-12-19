@@ -157,7 +157,7 @@ export function leggi(bundle) {
 // dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432), dalla `v5.119.0` il BotCheck (voce #5204, richiesta 499) e dalla
 // `v5.127.0` il SettingsLayout (lotto 0616, richiesta 510): le sue regole nominano anche `.zr-secnav`, e in zeiras.css
 // tratterrebbero quelle del SectionNav.
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout'];
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk'];
 const PER_COMMENTO = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
@@ -356,9 +356,20 @@ function regoleDel(testo) {
                 return false;
             } else {
                 const corpo = css.slice(graffa + 1, fine - 1);
+                const dichiarazioni = aLivelloZero(corpo, /;/).filter((dichiarazione) => dichiarazione.trim() !== '');
+                const nomeDi = (dichiarazione) => dichiarazione.split(':')[0].trim().toLowerCase();
+                // Voce #5205 (lotto 0630): i valori di ogni proprietà, in ordine (una proprietà scritta due volte è un ripiego),
+                // letti una volta sola: lo script li confronta per ogni coppia di regole.
+                const perNome = new Map();
+                for (const dichiarazione of dichiarazioni) {
+                    const nome = nomeDi(dichiarazione);
+                    perNome.set(nome, [...(perNome.get(nome) ?? []), dichiarazione.slice(dichiarazione.indexOf(':') + 1).trim().replace(/\s+/g, ' ')]);
+                }
+                const valori = new Map([...perNome].map(([nome, suoi]) => [nome, suoi.join(';')]));
                 regole.push({
                     selettori: aLivelloZero(prima, /,/),
-                    proprieta: aLivelloZero(corpo, /;/).map((dichiarazione) => dichiarazione.split(':')[0].trim().toLowerCase()).filter(Boolean),
+                    proprieta: dichiarazioni.map(nomeDi).filter(Boolean),
+                    valori: (nome) => valori.get(nome) ?? '',
                 });
             }
             indice = fine;
@@ -536,7 +547,10 @@ const toccano = (una, altra) => {
 
 /** Se una regola messa dopo l'altra può cambiare chi vince: una proprietà in comune, e un selettore per parte con la stessa specificità sullo stesso elemento. */
 function siContendono(una, altra, insieme) {
-    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccano(proprieta, sua)))) return false;
+    // Voce #5205 (lotto 0630): la stessa proprietà con lo stesso valore non cambia niente, chiunque vinca (`flex: none` e
+    // `color: var(--pine)` delle icone del SetupFlow e della risposta dell'AssistantAsk).
+    const uguale = (proprieta) => una.valori(proprieta) === altra.valori(proprieta);
+    if (!una.proprieta.some((proprieta) => altra.proprieta.some((sua) => toccano(proprieta, sua) && !(proprieta === sua && uguale(proprieta))))) return false;
 
     return una.selettori.some((selettore) => altra.selettori.some((suo) => {
         const [a, b] = [specificita(selettore), specificita(suo)];
@@ -644,12 +658,26 @@ export function dividiIlCss(css, js = ilBundleJs()) {
     // Le righe di ogni componente, per indice: quelle sotto il suo commento e quelle che vi stanno sotto un altro (voce #4562).
     const indici = Object.fromEntries(PER_COMMENTO.map((nome) => [nome, []]));
     const regioni = {};
+    // I prefissi delle classi della prima regola di ogni componente, letti una volta sola (voce #5205: lo script raddoppiava i tempi).
+    const giaLetti = new Map();
+    const primiPrefissi = (altro) => {
+        if (!giaLetti.has(altro)) {
+            const inizio = INIZIO_DEGLI_STILI(altro);
+            const da = righe.findIndex((riga) => inizio.test(riga));
+            vuole(da >= 0, `il commento «/* ${altro} …», che segna gli stili di ${altro} in bundle.css, c'è 0 volte`);
+            const prima = righe.slice(da + 1).find((riga) => /\.zr-[a-z]/.test(riga)) ?? '';
+            giaLetti.set(altro, [...prima.matchAll(CLASSE)].map((trovata) => /^zr-[a-z]+/.exec(trovata[1])?.[0]).filter(Boolean));
+        }
+
+        return giaLetti.get(altro);
+    };
     for (const nome of PER_COMMENTO) {
         const inizi = righe.flatMap((riga, indice) => (INIZIO_DEGLI_STILI(nome).test(riga) ? [indice] : []));
         vuole(inizi.length === 1, `il commento «/* ${nome} …», che segna gli stili di ${nome} in bundle.css, c'è ${inizi.length} volte`);
         const [inizio] = inizi;
         const commentoDopo = (da) => righe.findIndex((riga, indice) => indice > da && riga.startsWith('/* '));
         let seguente = commentoDopo(inizio);
+        const prefissiAltrui = new Set(PER_COMMENTO.filter((altro) => altro !== nome).flatMap((altro) => primiPrefissi(altro)));
         // Voce #5087 (lotto 0595): un commento in mezzo agli stili del componente (sotto DateField `/* calendar="beside" …`)
         // non li chiude quando ogni regola che lo segue, fino al commento dopo, nomina una classe coi prefissi della prima
         // regola del componente che nessuna regola sopra il suo commento usa (`zr-datefield`, non `zr-input`, che è comune:
@@ -660,7 +688,12 @@ export function dividiIlCss(css, js = ilBundleJs()) {
         while (seguente !== -1 && !PER_COMMENTO.some((altro) => INIZIO_DEGLI_STILI(altro).test(righe[seguente]))) {
             const dopo = commentoDopo(seguente);
             const regole = righe.slice(seguente + 1, dopo === -1 ? righe.length : dopo).filter((riga) => /\.zr-[a-z]/.test(riga));
-            const sue = regole.length > 0 && regole.every((riga) => [...riga.matchAll(CLASSE)].some((trovata) => suoiPrefissi.has(/^zr-[a-z]+/.exec(trovata[1])?.[0])));
+            const delComponente = (riga) => [...riga.matchAll(CLASSE)].some((trovata) => suoiPrefissi.has(/^zr-[a-z]+/.exec(trovata[1])?.[0]));
+            // Voce #5205 (lotto 0630): dopo il commento in mezzo agli stili dell'AssistantAsk, che il bundle ha messo dentro quelli
+            // dell'AssistantNav, ci sono le ultime regole dell'AssistantNav: per un componente diviso regola per regola sono ancora
+            // nella sua zona, e la divisione le manda nel CSS del componente a parte di cui hanno i prefissi.
+            const dAltri = (riga) => REGOLA_PER_REGOLA.includes(nome) && [...riga.matchAll(CLASSE)].every((trovata) => prefissiAltrui.has(/^zr-[a-z]+/.exec(trovata[1])?.[0]));
+            const sue = regole.length > 0 && regole.some(delComponente) && regole.every((riga) => delComponente(riga) || dAltri(riga));
             if (!sue) break;
             seguente = dopo;
         }
@@ -702,20 +735,29 @@ export function dividiIlCss(css, js = ilBundleJs()) {
                 profondita += (righe[ultima].match(/\{/g) ?? []).length - (righe[ultima].match(/\}/g) ?? []).length;
             }
             const regola = righe.slice(indice, ultima + 1);
-            const suoi = prefissiDi(regola.join('\n'));
+            // Voce #5205 (lotto 0630): un `@keyframes` non ha classi, ma il suo nome ha il prefisso del componente che lo usa
+            // (`zr-asst-pop`, dell'AssistantNav, sotto il commento dell'AssistantAsk): va nel suo CSS, non in quello del commento.
+            const animazione = /^@keyframes (zr-[a-z]+)/.exec(regola[0])?.[1];
+            const suoi = animazione !== undefined ? new Set([animazione]) : prefissiDi(regola.join('\n'));
             // Una classe della regola che una regola di zeiras.css nomina più avanti, e mai prima del commento (le azioni di
             // AppointmentItem nel `row-gap` al tocco della densità): nel CSS a parte, che arriva dopo, la regola vincerebbe su
             // quella che nel bundle la segue. Resta in zeiras.css, al suo posto.
-            const scavalca = classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
+            // Voce #5205 (lotto 0630): le ultime regole dell'AssistantNav, che il bundle mette sotto il commento dell'AssistantAsk,
+            // sono la coda del componente interrotto dal commento, che non si divide regola per regola: vanno nel suo CSS come le
+            // altre sue, dov'erano fino alla `v5.142.0`, anche se una regola di zeiras.css più avanti nomina le loro classi.
+            const interrotto = PER_COMMENTO.find((altro) => !REGOLA_PER_REGOLA.includes(altro) && regioni[altro][1] === inizio);
+            const coda = suoi.size > 0 && ![...suoi].some((prefisso) => prefissi[nome].has(prefisso))
+                && interrotto !== undefined && [...suoi].some((prefisso) => prefissi[interrotto].has(prefisso));
+            const di = coda ? interrotto : suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
+                ? nome
+                : PER_COMMENTO.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
+                    ?? undefined;
+            const scavalca = !coda && classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
                 && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
             if (scavalca) {
                 indice = ultima + 1;
                 continue;
             }
-            const di = suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
-                ? nome
-                : PER_COMMENTO.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
-                    ?? undefined;
             if (di !== undefined) for (let questa = indice; questa <= ultima; questa += 1) indici[di].push(questa);
             indice = ultima + 1;
         }

@@ -1,10 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import assistentiDeiModuli from '../registro/assistenti-dei-moduli.json';
-import type { AccountAction, AssistantId, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
+import type { AccountAction, AssistantAskResult, AssistantId, MenuItem, NavItem, ShellCrumb, ShellNotification, ShellWorkspace, Tone } from '../zeiras/index';
 import { campanella, chiediLaCampanella, elencoDelleFonti, linguaDeiTesti, nomeDellaVoce, nomePulito, pezzoARichiesta, testi, testiDellaRicerca, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, registro, type IdDiProdotto } from './registro';
 import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicerca, mostra, ricerca as laRicerca, segno, type NotificaDellaCornice, type RisultatoDellaRicerca } from './servizi';
 import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
+import type { CampoDellAssistente } from './chiedi';
 import { AppShell, Button, LabelsProvider } from './zeiras/componenti';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
@@ -217,7 +218,28 @@ export interface CorniceProps {
      * le loro frasi e il pezzo della ricerca. Senza, la cornice di sempre.
      */
     vetrina?: boolean | undefined;
+    /**
+     * Il campo «Chiedi al <mestiere>» nella barra in alto (dalla `v5.143.0`, voce #5205, richiesta 547): l'`AssistantAsk` del design
+     * system per l'assistente del modulo, prima delle `actions`, solo quando quell'assistente è attivo nel workspace; mai nella
+     * cornice ridotta, per l'ospite o nella vetrina. Invio o un suggerimento chiamano `onAsk` col testo; la `risposta` si vede sotto
+     * il campo. Ctrl/Cmd+Maiusc+K porta al campo, Ctrl/Cmd+K resta della ricerca. Senza, nessun campo.
+     */
+    chiedi?: Chiedi | undefined;
     children?: ReactNode;
+}
+
+/** Ciò che la pagina dà per il campo «Chiedi al <mestiere>»: le risposte le calcola il modulo. */
+export interface Chiedi {
+    /** Invio o un suggerimento: il testo senza spazi ai bordi, mai vuoto. */
+    onAsk: (testo: string) => void;
+    /** Cosa vede l'assistente, nel riquadro che si apre al fuoco. */
+    contesto?: ReactNode;
+    suggerimenti?: string[] | undefined;
+    /** La risposta, sotto il campo: «done» con «Annulla» e «Chiudi», «choices» con una scelta per pulsante. */
+    risposta?: AssistantAskResult | null | undefined;
+    onAnnulla?: (() => void) | undefined;
+    onScelta?: ((scelta: string) => void) | undefined;
+    onChiudi?: (() => void) | undefined;
 }
 
 /** La Dashboard: il registro la porta sempre, per prima. */
@@ -495,7 +517,7 @@ function NellaSuaLingua(props: CorniceProps & { dati: DatiDellaCornice; chi: Pic
 const lui = (questi: DatiDellaCornice) => [questi.persona.email, questi.persona.impronta] + '';
 
 /** La cornice di una persona: `dati` sono quelli che valgono (sopra), `chi` dice il nome e la lingua di adesso. */
-function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], active, onLogout, naviga = (indirizzo) => location.assign(indirizzo), piano = false, spazio, settings, vetrina = false, ...pagina }: CorniceProps & { chi: Pick<DatiDellaCornice, 'lingua' | 'persona'> }) {
+function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], active, onLogout, naviga = (indirizzo) => location.assign(indirizzo), piano = false, spazio, settings, vetrina = false, chiedi: alCampo, ...pagina }: CorniceProps & { chi: Pick<DatiDellaCornice, 'lingua' | 'persona'> }) {
     // Chi non ha accettato i documenti legali in vigore vede la cornice ridotta. Lo dicono i dati (`accettazione_richiesta`), o
     // lo ha detto una rotta della cornice, col suo 403, mentre la cornice aveva questi dati: il segnale arriva fuori dal render
     // (`loDiceUnaRotta`) e si lega qui ai dati di quel momento, mentre si rende. Vale finché i dati della cornice non sono più
@@ -603,6 +625,10 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     // Dove la risposta di questa pagina non è ancora arrivata, l'ultima sezione per lo stesso assistente, workspace e lingua, o lo
     // scheletro dopo `assistentiCambiati()`; dove l'ultima risposta non aveva niente da mostrare, niente (R2 della revisione).
     const assistenti = !agente ? undefined : (sezione && sezione.di === diChi ? sezione.nodo : sezioni.get(diChi!)) || undefined;
+    // Il campo «Chiedi al <mestiere>» (voce #5205): il componente arriva col suo pezzo, e lo stato lo guarda lui.
+    const [Campo, setCampo] = useState<typeof CampoDellAssistente>();
+    const conCampo = alCampo && agente && !vetrina;
+    useLayoutEffect(() => void (conCampo && import('./chiedi').then((pezzo) => setCampo(() => pezzo.CampoDellAssistente), () => 0)), [!conCampo]);
     const prodotti = {
         group: t.products,
         products: true,
@@ -1081,6 +1107,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
             // nessuna lista del profilo: vale quella che l'`AppShell` mette da sé, con la voce «Piano».
             {...senzaUndefined({
                 ...pagina,
+                // Con `chiedi` le azioni hanno sempre la stessa forma, col campo o senza: quelle della pagina non si rimontano
+                // quando il campo arriva o se ne va (R1 della revisione della PR #361).
+                actions: alCampo ? [Campo && conCampo ? <Campo key="c" agente={agente} workspace={dati.workspace.slug} lingua={lingua} persona={persona} giro={giro} chiedi={alCampo} /> : null, <Fragment key="p">{pagina.actions}</Fragment>] : pagina.actions,
                 active: active === null || (ridotta && aperto !== undefined && !active) ? null : active,
                 companies,
                 searchState: ridotta ?? ricerca?.stato ?? 'ready',

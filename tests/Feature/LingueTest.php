@@ -2255,7 +2255,7 @@ it('nessun testo dell\'interfaccia è scritto nel codice TS/TSX di zr-core (T5.4
     // resources/lingue/campo-file. Richiesta 382 (v5.16.0): e il testo della riga della DataTable, in resources/lingue/rimedi.
     // Voce #4716 (v5.38.0): e i testi delle pagine d'errore, in resources/lingue/errori. Voce #4797 (v5.57.0, R5 della revisione): e
     // quelli della sezione «Assistenti», in resources/lingue/assistenti.
-    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map(fn (array $t): array => array_values(testiPiatti($t)), [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('assistenti/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
+    $testi = array_values(array_diff(array_unique(array_merge(...array_values(array_map(fn (array $t): array => array_values(testiPiatti($t)), [...lingueDellaCornice(), ...array_values(fileDelleLingue('ricerca/')), ...array_values(fileDelleLingue('staff/')), ...array_values(fileDelleLingue('assistenti/')), ...array_values(fileDelleLingue('chiedi/')), ...array_values(fileDelleLingue('cliente/')), ...array_values(fileDelleLingue('toast/')), ...array_values(fileDelleLingue('campo-file/')), ...array_values(fileDelleLingue('rimedi/')), ...array_values(fileDelleLingue('errori/'))])))), idDeiProdotti()));
 
     $scritti = [];
     foreach (fileDelCodice() as $file) {
