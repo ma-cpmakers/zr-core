@@ -95,6 +95,19 @@ describe('lotto 0634: AddField coi suggerimenti (richiesta 554)', () => {
         expect(onCreate).not.toHaveBeenCalled();
     });
 
+    it.each(['dal campo', 'da «Aggiungi»'])('coi suggerimenti, uscire %s verso un altro comando della pagina non aggiunge e tiene il testo', (da) => {
+        const { onCreate } = monta();
+        const altro = document.body.appendChild(document.createElement('button'));
+        scrivi('giu');
+        act(() => (da === 'dal campo' ? campo() : contenitore.querySelector('button'))?.focus());
+        act(() => altro.focus());
+        altro.remove();
+        // deve fallire se: uscendo si aggiunge una ricerca a metà, o il testo scritto si perde (zr-pm-ac, 19/12)
+        expect(onCreate).not.toHaveBeenCalled();
+        expect(campo().value).toBe('giu');
+        expect(voci()).toHaveLength(0);
+    });
+
     it('senza suggestions resta il campo di prima: nessun ruolo, nessun elenco', () => {
         act(() => radice.render(<AddField label="Nuovo rischio" onAdd={() => {}} />));
         scrivi('giu');
@@ -117,9 +130,9 @@ describe('lotto 0634: le iniziali dell\'Avatar (richiesta 555)', () => {
         expect(contenitore.textContent).toBe(iniziali);
     });
 
-    it('un nome tutto fra parentesi non resta senza iniziali', () => {
-        act(() => radice.render(<Avatar name="(PM 2)" />));
-        expect(contenitore.textContent).not.toBe('');
+    it.each([['(PM 2)', 'P'], ['', '?']])('un nome tutto fra parentesi o vuoto ha comunque un segno: «%s» → %s', (nome, segno) => {
+        act(() => radice.render(<Avatar name={nome} />));
+        expect(contenitore.textContent).toBe(segno);
     });
 });
 
@@ -153,7 +166,12 @@ describe('lotto 0634: sotto i 720 px il percorso della KanbanBoard si legge inte
         expect(segni('Board', false)).toEqual([false, false]);
     });
 
-    it.each(CSS)('%s non ha più le regole di «‹ genitore»', (file) => {
-        expect(leggi(file)).not.toContain('zr-crumb-back');
+    it.each(CSS)('%s: sotto i 720 px a capo, senza la voce del modulo né il percorso della sola board; niente più «‹ genitore»', (file) => {
+        const css = leggi(file);
+        const riga = css.split('\n').find((una) => una.startsWith('@media (max-width: 720px) { .zr-board-crumbs {'));
+        // deve fallire se: a 390 px il percorso non va a capo, o il nome del modulo si legge due volte
+        expect(riga).toContain('.zr-board-crumbs { flex-wrap: wrap;');
+        expect(riga).toContain('.zr-board-crumbs.is-in-module > :first-child, .zr-board-crumbs.is-in-module > :first-child + svg, .zr-board-crumbs.is-solo { display: none; }');
+        expect(css).not.toContain('zr-crumb-back');
     });
 });
