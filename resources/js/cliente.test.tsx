@@ -89,20 +89,14 @@ const dettoDal = (pulsante: string, ...testi: string[]) => {
 };
 
 describe('la cornice del cliente', () => {
-    it('T2.1 il selettore dice «Come cliente › Il mio spazio», attivo; niente riquadro del piano; nome ed email nell\'avatar e nel menu del profilo', async () => {
-        await mostra(<CorniceDelCliente dati={dati} nav={nav} onLogout={esci}><p>La pagina</p></CorniceDelCliente>);
+    it('T2.1 chi è solo cliente non ha il selettore (dalla v5.148.0, #5218 T1.4); niente riquadro del piano; nome ed email nell\'avatar e nel menu del profilo', async () => {
+        await mostra(<CorniceDelCliente dati={dati} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci}><p>La pagina</p></CorniceDelCliente>);
 
-        expect(uno('.zr-ws-switch .zr-ws-company')?.textContent).toBe(clienteItaliano.personalGroup);
-        expect(uno('.zr-ws-switch .zr-ws-name')?.textContent).toBe(clienteItaliano.personal);
+        expect(uno('.zr-ws')).toBeNull();
+        expect(uno('.zr-side')?.textContent).not.toContain(clienteItaliano.personalGroup);
         expect(uno('.zr-plan')).toBeNull();
         expect(uno('main')?.textContent).toBe('La pagina');
         expect(dettoDal('.zr-avatar-btn', '.zr-avatar')).toBe(`${testi('it').account}: ${persona.nome}`);
-
-        await clic(uno('.zr-ws-switch'));
-        const loSpazio = tutti('.zr-ws-menu .zr-ws-item');
-        expect(loSpazio.map((voce) => voce.textContent)).toEqual([clienteItaliano.personal]);
-        expect(loSpazio[0]?.getAttribute('aria-current')).toBe('true');
-        expect(uno('.zr-ws-menu .zr-ws-group-title')?.textContent).toBe(clienteItaliano.personalGroup);
 
         await clic(uno('.zr-avatar-btn'));
         expect(uno('.zr-profile-head > span:last-child')?.textContent).toBe(persona.nome + persona.email);
@@ -161,21 +155,22 @@ describe('la cornice del cliente', () => {
         expect(uno('.zr-nav a.zr-nav-item[aria-current="page"]')).toBeNull();
     });
 
-    it('T2.3 senza nuovoWorkspace in fondo al selettore non c\'è «Crea il tuo workspace»', async () => {
-        await mostra(<CorniceDelCliente dati={dati} nav={nav} onLogout={esci} />);
-
-        await clic(uno('.zr-ws-switch'));
-        expect(uno('.zr-ws-new')).toBeNull();
-    });
-
-    it('T2.3 con nuovoWorkspace «Crea il tuo workspace» in fondo al selettore porta a quell\'indirizzo', async () => {
+    it('T2.3 con nuovoWorkspace «Crea il tuo workspace» sta nel menu del profilo, dopo Impostazioni, e porta a quell\'indirizzo (dalla v5.148.0, #5218 T1.4)', async () => {
         const naviga = vi.fn();
         await mostra(<CorniceDelCliente dati={dati} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" naviga={naviga} onLogout={esci} />);
 
-        await clic(uno('.zr-ws-switch'));
-        expect(uno('.zr-ws-new')?.textContent).toBe(clienteItaliano.firstWorkspace);
-        await clic(uno('.zr-ws-new'));
-        expect(naviga).toHaveBeenCalledWith('/spazio/nuovo-workspace');
+        await clic(uno('.zr-avatar-btn'));
+        expect(vociDelProfilo()).toEqual([testi('it').profile, testi('it').accountSettings, clienteItaliano.firstWorkspace, testi('it').privacy, null, testi('it').logout]);
+        await clic(tutti('.zr-profile-menu > [role="menuitem"]')[2]!);
+        expect(naviga.mock.calls).toEqual([['/spazio/nuovo-workspace']]);
+    });
+
+    it('T2.3 con le aziende «Crea il tuo workspace» non è nel menu del profilo: il selettore c\'è, col suo «Nuovo workspace» (#5218 T1.5)', async () => {
+        await mostra(<CorniceDelCliente dati={conAziende} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
+
+        expect(uno('.zr-ws-switch .zr-ws-company')?.textContent).toBe(clienteItaliano.personalGroup);
+        await clic(uno('.zr-avatar-btn'));
+        expect(vociDelProfilo()).not.toContain(clienteItaliano.firstWorkspace);
     });
 
     it('T2.3 con le aziende in fondo al selettore c\'è un workspace nuovo solo se una di quelle lo permette (`nuovo_workspace`): a chi è solo membro no (revisione R5)', async () => {
@@ -261,13 +256,11 @@ describe('la cornice del cliente', () => {
     ])('T2.5 in %s i testi del cliente vengono dal loro file, il resto dalla cornice', async (lingua, delCliente, base) => {
         // La campanella, dalla `v4.23.0`, chiede le notifiche da cliente: qui nessuna, e il pannello dice il testo vuoto del cliente.
         vi.stubGlobal('fetch', vi.fn(async () => risposta({ data: [], persona: persona.email })));
-        await mostra(<CorniceDelCliente dati={{ ...dati, lingua }} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
+        await mostra(<CorniceDelCliente dati={{ ...conAziende, lingua }} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
 
         expect(uno('.zr-ws-switch .zr-ws-company')?.textContent).toBe(delCliente.personalGroup);
         expect(uno('.zr-ws-switch .zr-ws-name')?.textContent).toBe(delCliente.personal);
         expect(dettoDal('.zr-ws-switch', '.zr-ws-company', '.zr-ws-name')).toBe(`${testi(base).workspaceSwitch}: ${delCliente.personalGroup} › ${delCliente.personal}`);
-        await clic(uno('.zr-ws-switch'));
-        expect(uno('.zr-ws-new')?.textContent).toBe(delCliente.firstWorkspace);
 
         await clic(uno('.zr-bell'));
         await arrivate();
@@ -275,6 +268,11 @@ describe('la cornice del cliente', () => {
 
         await clic(uno('.zr-avatar-btn'));
         expect(vociDelProfilo()).toEqual([testi(base).profile, testi(base).accountSettings, testi(base).privacy, null, testi(base).logout]);
+
+        // Senza aziende la voce in più è nella lingua della pagina anche lei.
+        await mostra(<CorniceDelCliente key="solo" dati={{ ...dati, lingua }} nav={nav} nuovoWorkspace="/spazio/nuovo-workspace" onLogout={esci} />);
+        await clic(uno('.zr-avatar-btn'));
+        expect(vociDelProfilo()[2]).toBe(delCliente.firstWorkspace);
     });
 
     it('T2.5 i file del cliente hanno le stesse chiavi in ogni lingua, tutte piene, e nessuna è scritta nelle lingue della cornice', () => {

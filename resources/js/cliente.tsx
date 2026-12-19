@@ -11,8 +11,8 @@ import inglese from '../lingue/cliente/en.json';
 // La cornice del cliente (dalla `v4.13.0`, voce #3319, Decisione 21687 di zr-pm-07, da zr-home #3317): l'`AppShell` del design
 // system per chi entra in Zeiras come cliente di un'azienda, senza un workspace suo — le pagine «Il mio spazio» di zr-home
 // (design zr-account--il-mio-spazio). La riempiono i dati di `Cornice::datiDelCliente()`, letti col gettone dell'accesso, e il
-// modulo con le voci della barra. Nel selettore «Come cliente › Il mio spazio», attivo, e le aziende in cui la persona è anche
-// membro; niente riquadro del piano, niente menu Moduli. La campanella, dalla `v4.23.0` (voce 3398), ha le notifiche da cliente
+// modulo con le voci della barra. Per chi è anche membro di un'azienda il selettore, con «Come cliente › Il mio spazio», attivo, e
+// le sue aziende; chi è solo cliente non lo ha (dalla `v5.148.0`, #5218). Niente riquadro del piano, niente menu Moduli. La campanella, dalla `v4.23.0` (voce 3398), ha le notifiche da cliente
 // delle rotte `/cornice/cliente/…` (fino alla `v4.22` era vuota); la ricerca non si vede: per il cliente il backoffice non ne ha
 // una (`search={false}`, dalla `v4.18.0`: niente campo né Ctrl/Cmd+K, che resta della pagina). Delle altre rotte della cornice usa
 // solo quella della foto, nell'avatar.
@@ -24,7 +24,7 @@ type TestiDelCliente = Pick<TestiDellaCornice, 'notificationsEmptyText'> & {
     /** «Il mio spazio» e il gruppo in cui sta nel selettore, «Come cliente». */
     personal: string;
     personalGroup: string;
-    /** In fondo al selettore, quando la persona non ha aziende: «Crea il tuo workspace». */
+    /** Nel menu del profilo, quando la persona non ha aziende: «Crea il tuo workspace». */
     firstWorkspace: string;
 };
 
@@ -84,8 +84,9 @@ export interface CorniceDelClienteProps {
     /** L'area della pagina senza margine. */
     flush?: boolean | undefined;
     /**
-     * L'indirizzo della pagina in cui si crea un workspace: con questo, in fondo al selettore, «Crea il tuo workspace» per chi non ha
-     * aziende, e «Nuovo workspace» se una delle sue aziende lo permette (`nuovo_workspace`); senza, non c'è.
+     * L'indirizzo della pagina in cui si crea un workspace: con questo «Crea il tuo workspace» nel menu del profilo per chi non ha
+     * aziende (dalla `v5.148.0`; prima in fondo al selettore), e «Nuovo workspace» in fondo al selettore se una delle sue aziende lo
+     * permette (`nuovo_workspace`); senza, non c'è.
      */
     nuovoWorkspace?: string | undefined;
     /**
@@ -247,10 +248,14 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
     // Se la lingua non è arrivata la cornice è in italiano, la lingua dell'ingresso: anche i testi del cliente, come per lo staff.
     const dello = testiDelCliente(linguaPronta(lingua) ? lingua : DELL_INGRESSO);
     const account = (pagina: keyof typeof pagineDiApp) => () => naviga(dashboard.indirizzo + pagineDiApp[pagina]);
+    // Senza aziende non c'è niente da scegliere: niente selettore in fondo alla barra, come nel mockup unico (voce #5218).
+    const soloCliente = dati.aziende.length === 0;
     // Il menu del profilo dello spazio cliente (schermata 5): niente Piano e niente Azienda, che sono di un workspace.
     const menu: MenuItem[] = [
         { icon: 'user', label: t.profile, onClick: account('profile') },
         { icon: 'settings', label: t.accountSettings, onClick: account('settings') },
+        // Chi è solo cliente non ha il selettore (dalla `v5.148.0`, voce #5218): il suo primo workspace lo crea da qui.
+        ...(nuovoWorkspace && soloCliente ? [{ icon: 'plus', label: dello.firstWorkspace, onClick: () => naviga(nuovoWorkspace) } satisfies MenuItem] : []),
         // L'informativa privacy, come nel menu della `Cornice` (dalla `v4.35.0`, #3753).
         vocePrivacy(t),
         { sep: true },
@@ -266,14 +271,14 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
             user={dati.persona.nome}
             email={dati.persona.email}
             {...(dati.persona.foto ? { userPhoto: dati.persona.foto } : {})}
-            personal={{ label: dello.personal, active: true }}
+            {...(soloCliente ? {} : { personal: { label: dello.personal, active: true } })}
             companies={dati.aziende.map((azienda) => ({ id: azienda.id, name: azienda.nome, workspaces: azienda.workspace.map(nelSelettore) }))}
             // Un workspace porta alla sua Dashboard: dallo spazio cliente non c'è un prodotto aperto da tenere.
             onSelectWorkspace={(slug) => naviga(nelWorkspace(dashboard.indirizzo, slug))}
             navigate={naviga}
-            // Con le aziende, un workspace nuovo solo dove una lo permette («Nuovo workspace»): a chi è solo membro no. Senza, è
-            // il primo («Crea il tuo workspace»).
-            {...(nuovoWorkspace && (dati.aziende.length === 0 || dati.aziende.some((azienda) => azienda.nuovo_workspace)) ? { onNewWorkspace: () => naviga(nuovoWorkspace) } : {})}
+            // Con le aziende, un workspace nuovo solo dove una lo permette («Nuovo workspace»): a chi è solo membro no. Il primo
+            // («Crea il tuo workspace») sta nel menu del profilo.
+            {...(nuovoWorkspace && dati.aziende.some((azienda) => azienda.nuovo_workspace) ? { onNewWorkspace: () => naviga(nuovoWorkspace) } : {})}
             plan={false}
             search={false}
             settingsHref={settings?.href ?? dashboard.indirizzo + pagineDiApp.settings}

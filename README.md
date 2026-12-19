@@ -3469,7 +3469,7 @@ import '../../vendor/zeiras/zr-core/resources/css/cliente.css';    // vuoto dall
     nav={[{ group: 'Il mio spazio', items: [{ id: 'appuntamenti', label: 'Appuntamenti', icon: 'calendar' }] }]}
     active="appuntamenti"
     onNavigate={(id) => vaiA(id)}
-    nuovoWorkspace="/spazio/nuovo-workspace"   // senza, «Crea il tuo workspace» non c'è
+    nuovoWorkspace="/spazio/nuovo-workspace"   // senza, «Crea il tuo workspace» non c'è nel menu del profilo
     naviga={(indirizzo) => router.visit(indirizzo)}
     onLogout={esci}
 >
@@ -3477,10 +3477,11 @@ import '../../vendor/zeiras/zr-core/resources/css/cliente.css';    // vuoto dall
 </CorniceDelCliente>
 ```
 
-- **Il selettore** dice «Come cliente › Il mio spazio», attivo; sotto, le aziende di `dati.aziende` coi loro workspace, e un
-  workspace si apre alla sua Dashboard (`naviga`). Con `nuovoWorkspace`, in fondo, «Crea il tuo workspace» per chi non ha aziende,
-  e «Nuovo workspace» se una delle sue aziende lo permette (`nuovo_workspace`): a chi è solo membro no. Tutti e due portano a
-  `nuovoWorkspace`. Niente riquadro del piano, niente menu Moduli, niente «+».
+- **Il selettore** c'è solo per chi è anche membro di un'azienda: dice «Come cliente › Il mio spazio», attivo; sotto, le aziende di
+  `dati.aziende` coi loro workspace, e un workspace si apre alla sua Dashboard (`naviga`). Con `nuovoWorkspace`, in fondo, «Nuovo
+  workspace» se una delle sue aziende lo permette (`nuovo_workspace`): a chi è solo membro no. Chi è solo cliente, dalla
+  `v5.148.0` (#5218), il selettore non lo ha, perché non ha niente da scegliere, e con `nuovoWorkspace` trova «Crea il tuo
+  workspace» nel menu del profilo, dopo «Impostazioni». Tutti e due portano a `nuovoWorkspace`. Niente riquadro del piano, niente menu Moduli, niente «+».
 - **La barra**: solo le voci di `nav`, tutte del modulo (coi gruppi, `active`, `onNavigate`; con `active={null}` nessuna), il
   percorso (`crumbs`, `onCrumb`), `actions` e `flush` come nella `Cornice`. In fondo l'`AppShell` mette da sé «Impostazioni», che
   arriva a `onNavigate` come `settings`, come nella `Cornice`. Dalla `v5.121.0` (#5224) anche `settings={{ label, href }}`, la
@@ -3488,7 +3489,8 @@ import '../../vendor/zeiras/zr-core/resources/css/cliente.css';    // vuoto dall
   sempre una voce sola, attiva con `active="settings"`. Senza, quella di sempre.
 - **Il menu del profilo del cliente** è Profilo, Impostazioni, una linea ed «Esci»: Profilo e Impostazioni sono le pagine di account della
   Dashboard, «Esci» chiama `onLogout` (obbligatoria: la sessione la chiude il modulo). Dalla `v4.35.0` (#3753) prima della
-  linea c'è anche «Informativa privacy», come nella `Cornice`.
+  linea c'è anche «Informativa privacy», come nella `Cornice`. Dalla `v5.148.0`, per chi è solo cliente e con `nuovoWorkspace`,
+  anche «Crea il tuo workspace».
 - **La ricerca non si vede**: per chi è solo cliente il backoffice non ne ha una, e una ricerca finta non si mostra (zr-pm,
   06/11). La nasconde `resources/css/cliente.css`, che il modulo importa dopo il CSS del design system: dal componente la
   build la porterebbe nel CSS di ogni app; dalla `v4.13.1` lo stesso file tiene campanella e profilo a destra della barra in alto,
