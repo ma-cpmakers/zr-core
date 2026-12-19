@@ -483,7 +483,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 69,2 KB | 23,9 KB | 134,6 KB | 29,5 KB |
 | la cornice e due componenti per nome | 82,1 KB | 28,0 KB | 134,6 KB | 29,6 KB |
-| la stessa cornice, dall'ingresso di sempre | 438,5 KB | 141,6 KB | 122,7 KB | 25,1 KB |
+| la stessa cornice, dall'ingresso di sempre | 440,1 KB | 142,0 KB | 122,7 KB | 25,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -669,7 +669,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 222,6 KB | 35,9 KB | 14,8 KB | 4,6 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 223,3 KB | 36,0 KB | 14,8 KB | 4,6 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 120,5 KB | 21,0 KB | 14,8 KB | 4,6 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -1003,6 +1003,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.142.0` | contropartita del lotto 0629 (voce #5283, Decisione 43203 di zr-pm-ac): gli stili del sito pubblico (`SiteHeader`, `SiteFooter`, le sezioni della `LandingPage`) escono da `zeiras.css` in `resources/css/zeiras/SiteHeader.css`, quelli della cartella di Project in `ProjectFolder.css`, e i moduli dei componenti li importano. `zeiras.css` passa da 34.635 a 33.992 B con gzip (tetto 34.012). Nessuna prop cambia; chi scrive a mano le classi `.zr-folder` o `.zr-site` senza il componente importa il CSS del gruppo dopo `zeiras.css`. |
 | `v5.143.0` | dal design system `ds-1797634841-a1a6` (lotto 0630, voce #5205; richiesta 547, il mockup unico): la barra in alto può avere il campo «Chiedi al <mestiere>» dell'assistente del modulo, con la prop `chiedi` della cornice (dal layout o da `useCornice`); il campo, l'`AssistantAsk` del design system, sta in un pezzo a richiesta suo, `resources/js/chiedi.ts` (tetto 3.880 B con gzip), coi testi in `resources/lingue/chiedi/`, e il suo CSS in `resources/css/zeiras/AssistantAsk.css`: chi non passa `chiedi` non li scarica. `zeiras.css` passa da 33.992 a 33.393 B con gzip, l'ingresso della sola cornice da 24.252 a 24.424 (tetto 24.444). La prop `chiedi` è nuova e facoltativa: senza, la barra resta com'era. |
 | `v5.144.0` | dal design system `ds-1797648096-f37d` (lotto 0631, voce #5206; richiesta 548, la SerieDate del mockup unico): un componente nuovo, `RecurrenceField`, la ripetizione di una data. «Si ripete» (non si ripete, ogni giorno, ogni settimana, ogni mese) con «Ogni quanti…» da 1 a 52, i giorni della settimana, «Finisce» (mai, le prime `max` date; il giorno; dopo un numero di volte), le date saltate, l'ora d'inizio con `time`, e una sintesi che si annuncia con le prime date e quelle che il `check` del modulo tiene fuori, col motivo. Con lui tre funzioni pure per chi usa le date fuori dal campo: `expandRecurrence` (le date), `describeRecurrence` (la frase) e `checkRecurrence` (quali date entrano), e `RECURRENCE_LABELS`. Testi in italiano, inglese e spagnolo dalla lingua dell'app (`labels` o `LabelsProvider`, chiave `RecurrenceField`). I suoi stili stanno in `resources/css/zeiras/RecurrenceField.css`, che il modulo del componente importa: `zeiras.css` e il JS d'ingresso della cornice non cambiano. Pagina di prova `ripetizione.html` (`?lingua=es`, `?lingua=en`). Niente cambia per chi non lo usa. |
+| `v5.145.0` | dal design system `ds-1797657484-2c47` (lotto 0632, voce #5207; richiesta 549, il CampoAggiungi del mockup unico): un componente nuovo, `AddField`, il campo «aggiungi una riga». Un campo di testo senza etichetta visibile (`label` è il suo nome) e accanto «Aggiungi» (nome «Aggiungi: <label>»), alto 36 px, 44 col dito. Salva, col testo senza spazi ai bordi, con Invio, col clic su «Aggiungi» e uscendo dal campo, una volta sola; vuoto, non salva e «Aggiungi» è spento; l'Invio non invia il modulo attorno. Non controllato (`defaultValue`) si svuota dopo l'aggiunta, tranne quando `onAdd` torna `false` (o una Promise rifiutata o risolta a `false`); controllato con `value` e `onChange`. Testi in italiano, inglese e spagnolo dalla lingua dell'app. I suoi stili stanno in `resources/css/zeiras/AddField.css`, che il modulo del componente importa: `zeiras.css` e il JS d'ingresso della cornice non cambiano. Pagina di prova `aggiungi.html` (`?lingua=es`, `?lingua=en`). Niente cambia per chi non lo usa. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro

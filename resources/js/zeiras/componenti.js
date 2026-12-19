@@ -125,6 +125,7 @@ export { AutomationList } from './AutomationList';
 export { ContentStudio } from './ContentStudio';
 export { Menu } from './Menu';
 export { Composer } from './Composer';
+export { AddField } from './AddField';
 export { AssistantPanel } from './AssistantPanel';
 export { AssistantSession } from './AssistantSession';
 export { DetailPanel } from './DetailPanel';

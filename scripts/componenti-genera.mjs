@@ -156,8 +156,9 @@ export function leggi(bundle) {
 // (voce #4819, richiesta 425: le sue regole in un blocco loro del bundle), dalla `v5.56.0` il TreeTable (voce #4614, richiesta 390),
 // dalla `v5.63.0` il SectionNav (voce #4849, richiesta 432), dalla `v5.119.0` il BotCheck (voce #5204, richiesta 499) e dalla
 // `v5.127.0` il SettingsLayout (lotto 0616, richiesta 510): le sue regole nominano anche `.zr-secnav`, e in zeiras.css
-// tratterrebbero quelle del SectionNav. Dalla `v5.144.0` il RecurrenceField (voce #5206, lotto 0631, richiesta 548).
-const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField'];
+// tratterrebbero quelle del SectionNav. Dalla `v5.144.0` il RecurrenceField (voce #5206, lotto 0631, richiesta 548), dalla
+// `v5.145.0` l'AddField (voce #5207, lotto 0632, richiesta 549).
+const REGOLA_PER_REGOLA = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField'];
 const PER_COMMENTO = ['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', ...REGOLA_PER_REGOLA];
 
 const INIZIO_DEL_BLOCCO = (nome) => `  /* ---------- ${nome}: `;
