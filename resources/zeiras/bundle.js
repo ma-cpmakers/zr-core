@@ -5335,7 +5335,7 @@
         nome, h(Icon, { name: 'arrow', size: 14, className: 'zr-section-card-arrow' })) : h('span', { className: 'zr-section-card-name' }, nome);
     }
     var head = p.title || p.actions ? h('header', { className: 'zr-section-card-head' },
-      p.title ? h('div', { className: 'zr-section-card-heading' }, h(tag, { id: num ? p.headingId : tid, className: 'zr-section-card-title' }, title), p.subtitle ? h('p', { className: 'zr-section-card-sub' }, p.subtitle) : null) : h('span'),
+      p.title ? h('div', { className: 'zr-section-card-heading' }, h(tag, { id: num ? p.headingId || undefined : tid, className: 'zr-section-card-title' }, title), p.subtitle ? h('p', { className: 'zr-section-card-sub' }, p.subtitle) : null) : h('span'),
       p.actions ? h('div', { className: 'zr-section-card-actions' }, p.actions) : null) : null;
     var att = num && p.attention && p.attention.text ? p.attention : null;
     /* la riga d'attenzione nel piede (richiesta 535): con attention o reserveAttention il piede c'è sempre, alto uguale */
