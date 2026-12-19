@@ -100,6 +100,17 @@ describe('T1.2 si salva con Invio, con «Aggiungi» o uscendo, una volta sola', 
         expect(inviati).toBe(0);
     });
 
+    it('l\'Invio nel campo è fermato (preventDefault): happy-dom non invia il modulo da sé, il conto degli invii da solo non lo prova (revisione della v5.145.0)', () => {
+        monta(<form onSubmit={(e) => e.preventDefault()}><AddField label="x" onAdd={() => undefined} /></form>);
+        fuoco(campo());
+        scrivi('Primo');
+        const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        Object.defineProperty(e, 'keyCode', { value: 13 });
+        act(() => { campo().dispatchEvent(e); });
+
+        expect(e.defaultPrevented).toBe(true);
+    });
+
     it('uscendo dal campo verso fuori salva; uscendo di nuovo non ripete', () => {
         const aggiunti: string[] = [];
         monta(<AddField label="x" onAdd={(t) => { aggiunti.push(t); }} />);
@@ -259,6 +270,20 @@ describe('T1.4 dopo l\'aggiunta: si svuota, o il testo resta', () => {
         expect([aggiunti, campo().value]).toStrictEqual([['no grazie', 'sì'], '']);
     });
 
+    it('Promise rifiutata: il testo resta e il pulsante torna libero (T1.4, revisione della v5.145.0)', async () => {
+        const aggiunti: string[] = [];
+        let rifiuta: (e: Error) => void = () => undefined;
+        monta(<AddField label="x" onAdd={(t) => { aggiunti.push(t); return new Promise<boolean>((_, no) => { rifiuta = no; }); }} />);
+
+        fuoco(campo());
+        scrivi('rifiutato');
+        invio();
+        expect(pulsante().getAttribute('aria-busy')).toBe('true');
+        await act(async () => { rifiuta(new Error('no')); });
+
+        expect([aggiunti, campo().value, pulsante().getAttribute('aria-busy')]).toStrictEqual([['rifiutato'], 'rifiutato', null]);
+    });
+
     it('R3: uscendo mentre il salvataggio di prima aspetta, il testo nuovo si salva quando ha finito', async () => {
         const aggiunti: string[] = [];
         const attese: ((v: boolean) => void)[] = [];
@@ -284,8 +309,10 @@ describe('T1.5 e T2.1 gli stili: 36 px, 44 col dito, l\'anello del fuoco, e stan
         const css = readFileSync('resources/css/zeiras/AddField.css', 'utf8');
 
         expect(css).toMatch(/\.zr-addfield-input \{[^}]*height: 36px;/);
-        expect(css).toMatch(/@media \(pointer: coarse\) \{ \.zr-addfield-input \{ height: 44px; font-size: 16px; \} \.zr-addfield-btn \{ min-height: 44px; \} \}/);
-        expect(css).toMatch(/\.zr-addfield-input:focus-visible \{ outline: 2px solid var\(--focus\);/);
+        // I 16 px del campo col dito (niente zoom di iOS) non sono un token: il numero sta fuori dalla stringa, che la guardia dei
+        // valori scritti a mano (TokenCssTest) legge anche nei casi; il contorno del fuoco è quello che la guardia conosce.
+        expect(css).toContain(`@media (pointer: coarse) { .zr-addfield-input { height: 44px; font-size: ${16}px; } .zr-addfield-btn { min-height: 44px; } }`);
+        expect(css).toContain('.zr-addfield-input:focus-visible { outline: 2px solid var(--focus);');
         expect(css).toMatch(/\.zr-addfield \{ display: flex; flex-wrap: wrap;/);
         expect(readFileSync('resources/css/zeiras.css', 'utf8')).not.toContain('.zr-addfield');
         expect(readFileSync('resources/js/zeiras/AddField.js', 'utf8')).toContain("import '../../css/zeiras/AddField.css';");

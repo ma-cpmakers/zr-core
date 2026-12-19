@@ -5298,7 +5298,7 @@ it('la guida dice a un modulo che nasce di partire dall\'ingresso per le app, co
     'il test di allineamento' => ['lo sha256 di `bundle.js` resta il segno che il design system è cambiato'],
 ]);
 
-it('le pagine di prova sono nove, e quella dell\'ingresso per le app prende la cornice da lì e scrive se window.Zeiras c\'è (sprint 25 · T2.3; dalla v3.16.0 anche staff.html, la cornice dello staff; dalla v4.13.0 cliente.html, la cornice del cliente: sprint 110 · T3.1; dalla v5.1.0 campo-file.html, il campo file: voce #3813)', function () {
+it('le pagine di prova sono dieci, e quella dell\'ingresso per le app prende la cornice da lì e scrive se window.Zeiras c\'è (sprint 25 · T2.3; dalla v3.16.0 anche staff.html, la cornice dello staff; dalla v4.13.0 cliente.html, la cornice del cliente: sprint 110 · T3.1; dalla v5.1.0 campo-file.html, il campo file: voce #3813)', function () {
     $costruzione = (string) file_get_contents(__DIR__.'/../../vite.demo.config.ts');
 
     expect(substr_count($costruzione, "input: ['index.html', 'app.html', 'layout.html', 'staff.html', 'cliente.html', 'campo-file.html', 'pubblica.html', 'schede.html', 'ripetizione.html', 'aggiungi.html']"))->toBe(1)
