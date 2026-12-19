@@ -1016,7 +1016,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // Il lotto 0639 (voci #5368-#5371, v5.154.0) ne aggiunge 92 (33.935 → 34.027): la casella vuota coi colori forzati (571), la
         // voce lunga della barra intera (572) e il rientro del nome accanto alla casella (573), che nel CSS della DataTable vincerebbe
         // su una regola che nel bundle lo segue. Sotto i 34.100. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_856);
+        // Il lotto 0640 (voci #5374 e #5379-#5382, v5.155.0) ne aggiunge 12 (34.027 → 34.039): «Presto» e il numero sotto il nome
+        // nella barra col testo ingrandito (577), meno i commenti accorciati. Sotto i 34.100. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_903 - 1_844);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

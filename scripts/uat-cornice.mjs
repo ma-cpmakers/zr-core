@@ -2121,7 +2121,7 @@ async function schede(page, apri) {
         };
     }, caso);
     const misure = {};
-    for (const larghezza of [1920, 1600, 1200]) {
+    for (const larghezza of [1920, 1600, 1200, 800]) {
         await page.setViewportSize({ width: larghezza, height: 900 });
         await pausa(300);
         misure[larghezza] = { elenco: await barra('elenco'), lunghi: await barra('lunghi') };
@@ -2130,8 +2130,10 @@ async function schede(page, apri) {
     scrivi(e.riga && e.alta <= 40 && !e.menu && e.md.length && e.md.every((h) => h === 32) ? '✅' : '❌', 'DN.2',
         'a 1920 px, col mouse, schede, ricerca, filtri e azioni su una riga da 40 px, le schede come linguette; i pulsanti md della testata alti 32',
         JSON.stringify({ ...e, md: e.md.join('/') }));
-    const sotto = misure[1200].elenco;
-    scrivi(!sotto.riga && !sotto.menu && sotto.larga < 1192 ? '✅' : '❌', 'DN.3', 'con la barra sotto i 1192 px le schede stanno sopra e il resto sotto, e restano linguette', JSON.stringify(sotto));
+    const s12 = misure[1200].elenco, s8 = misure[800].elenco;
+    scrivi(s12.riga && s12.larga < 1192 && s12.alta <= 40 && !s8.riga && [s12, s8].every((m) => !m.menu && !m.stretti && !m.fuori) ? '✅' : '❌', 'DN.3',
+        'sotto i 1192 px di barra la riga unica resta dove tutto ci sta intero (finestra a 1200 px) e non dove non ci sta (a 800): le schede restano linguette, niente esce',
+        JSON.stringify({ 1200: s12, 800: s8 }));
     const l16 = misure[1600].lunghi, l19 = misure[1920].lunghi;
     scrivi(!l16.riga && l19.riga && [l16, l19].every((m) => !m.menu && !m.stretti && !m.fuori) ? '✅' : '❌', 'DN.4',
         'coi filtri dalle etichette lunghe la riga unica c\'è solo dove tutto ci sta intero (a 1600 px due righe, a 1920 una): le schede restano linguette, nessun comando sotto i 24 px, niente esce',
