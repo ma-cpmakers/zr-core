@@ -39,7 +39,6 @@
     "company": "Company",
     "logout": "Log out",
     "crumbs": "Breadcrumb",
-    "crumbBack": "Back to {parent}. Breadcrumb: {path}",
     "products": "Modules",
     "dashboard": "Dashboard",
     "home": "Home",

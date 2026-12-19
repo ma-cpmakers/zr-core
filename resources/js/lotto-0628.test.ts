@@ -27,7 +27,7 @@ describe('lotto 0628 del design system (richieste 540-543)', () => {
         }
         const shell = leggi('js/zeiras/AppShell.js');
         expect(shell).toContain("crumbs && scorso && 'is-scorso'");
-        expect(shell).toContain('if (room > 160 && t.scrollTop > 24) giu.add(t); else if (room <= 0 || t.scrollTop <= 2) giu.delete(t);');
+        expect(shell).toContain('if (room > Math.max(160, (bar ? bar.offsetHeight : 0) + 24) && t.scrollTop > 24) giu.add(t); else if (room <= 0 || t.scrollTop <= 2) giu.delete(t);');
     });
 
     it('542 le righe della DataTable sono da 44 px, anche a filo', () => {

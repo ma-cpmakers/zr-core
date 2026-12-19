@@ -23,9 +23,10 @@ import type { IdDiProdotto, TipoDellaRicerca, TipoDiRisorsa, VoceDelRegistro } f
  * l'`AppShell` solo coi risultati, che arrivano col pezzo della ricerca, e il testo sta coi suoi (`resources/lingue/ricerca/`). Né i due
  * del riquadro del piano (`planTitle`, `planText`): dalla `v4.31.0` la cornice dei membri non lo mostra, perché nei moduli non si
  * parla di prezzo (regola di Luciano del 10/11, zr-pm-97); quella dello staff ha i suoi, in `resources/lingue/staff/`.
+ * Né `crumbBack`: dalla `v5.148.0` l'`AppShell` non ha più «‹ genitore» (richiesta 550).
  */
 export type TestiDellaCornice = Required<
-    Omit<AppShellLabels, 'searchSubmitHint' | 'searchPressEnter' | 'searchCount' | 'off' | 'personal' | 'personalGroup' | 'firstWorkspace' | 'planTitle' | 'planText'>
+    Omit<AppShellLabels, 'searchSubmitHint' | 'searchPressEnter' | 'searchCount' | 'off' | 'personal' | 'personalGroup' | 'firstWorkspace' | 'planTitle' | 'planText' | 'crumbBack'>
 > &
     Record<IdDiProdotto, string> &
     Record<TipoDiRisorsa, string> &

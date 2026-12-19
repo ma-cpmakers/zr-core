@@ -58,6 +58,8 @@ describe('le lingue della cornice', () => {
         for (const lingua of [italiano, spagnolo, inglese]) {
             expect(lingua).not.toHaveProperty('planTitle');
             expect(lingua).not.toHaveProperty('planText');
+            // v5.148.0 (richiesta 550): l'AppShell non ha più «‹ genitore», e il suo testo è uscito dalle lingue.
+            expect(lingua).not.toHaveProperty('crumbBack');
             expect(Object.values(lingua).join('\n')).not.toMatch(/gratis|free\b|senza limiti|sin límites|no limits/i);
         }
     });
