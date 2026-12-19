@@ -40,7 +40,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         }
     });
 
-    it('la coda del TimeField sotto il commento del RecurrenceField resta in zeiras.css, non va nel CSS del DateField (voce #5206)', () => {
+    it('la coda del TimeField sotto il commento del RecurrenceField resta in zeiras.css, non va nel CSS del DateField (voce 5206)', () => {
         // Lotto 0631: il bundle mette il blocco del RecurrenceField prima dell'ultima regola del TimeField, che nomina `.zr-input` come
         // il DateField. È la coda delle regole del TimeField che stanno in zeiras.css: ci resta, e il TimeField senza DateField la porta.
         const divisi = dividiIlCss(bundleCss);

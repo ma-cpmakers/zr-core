@@ -1,4 +1,4 @@
-// ripetizione.html: la ripetizione di una data (dalla `v5.144.0`, voce #5206, richiesta 548), il RecurrenceField del design system
+// ripetizione.html: la ripetizione di una data (dalla `v5.144.0`, voce 5206, richiesta 548), il RecurrenceField del design system
 // preso da zr-core come lo prende un modulo, con l'ora d'inizio e un `check` che tiene fuori il 25 dicembre col suo motivo e ogni
 // domenica senza. Con `?lingua=es` o `?lingua=en` la pagina è in quella lingua. Ciò che il campo dà al modulo la pagina lo scrive
 // sotto, e in console («UAT ripetizione»).
