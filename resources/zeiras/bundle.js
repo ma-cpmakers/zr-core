@@ -3873,7 +3873,7 @@
       function k(e) {
         if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return; /* tenuto premuto è un Esc solo */
         var me = ref.current && ref.current.parentNode, top = Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop(), nat = null;
-        try { nat = document.querySelector('dialog:modal'); } catch (x) {}
+        try { nat = Array.prototype.slice.call(document.querySelectorAll('dialog:modal')).pop(); } catch (x) {}
         if ((last.current.inline ? top : me && top !== me) || (nat && !nat.contains(me))) return; /* sopra c'è un altro dialogo, anche nativo; un'anteprima inline non prende l'Esc di quello vero */
         e.preventDefault(); last.current.onClose();
       }
@@ -5933,7 +5933,7 @@
     return h('div', { className: cx('zr-composer', p.error && 'is-error', p.className) },
       h('textarea', { autoFocus: p.autoFocus !== false, rows: p.rows || (p.multiline ? 2 : 1), value: v, placeholder: p.placeholder, maxLength: p.maxLength, 'aria-label': p.label || p.placeholder, 'aria-invalid': p.error ? true : undefined, 'aria-describedby': eid,
         onChange: function (e) { set(p.multiline ? e.target.value : e.target.value.replace(/\n/g, '')); },
-        onKeyDown: function (e) { if (e.key === 'Enter' && !(p.multiline && e.shiftKey)) { e.preventDefault(); submit(); } if (e.key === 'Escape' && (v || p.onCancel)) { e.stopPropagation(); set(''); if (p.onCancel) p.onCancel(); } } }), /* vuoto e senza onCancel l'Esc è del Dialog intorno (richiesta 560) */
+        onKeyDown: function (e) { if (e.key === 'Enter' && !(p.multiline && e.shiftKey)) { e.preventDefault(); submit(); } if (e.key === 'Escape' && (v || p.onCancel)) { e.stopPropagation(); set(''); if (p.onCancel) p.onCancel(); } } }), /* vuoto e senza onCancel l'Esc è del Dialog o del pannello intorno (richiesta 560) */
       p.error ? h('p', { id: eid, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error) : null,
       h('div', { className: 'zr-composer-row' },
         h(Button, { size: 'sm', busy: busy, onClick: submit }, p.submitLabel || C.add),
@@ -6086,7 +6086,7 @@
       var origin = document.activeElement;
       var t = ref.current && (ref.current.querySelector('[data-autofocus]') || ref.current);
       if (t && t.focus && !p.inline) try { t.focus({ preventScroll: true }); } catch (e) {}
-      function key(e) { if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return; if (Array.prototype.some.call(document.querySelectorAll('.zr-scrim, .zr-menu, dialog[open], [role="menu"]'), function (el) { return el.getClientRects().length > 0; })) return; last.current.onClose(); }
+      function key(e) { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return; if (Array.prototype.some.call(document.querySelectorAll('.zr-scrim, .zr-menu, dialog[open], [role="menu"]'), function (el) { return el.getClientRects().length > 0; })) return; last.current.onClose(); }
       if (!p.inline) document.addEventListener('keydown', key);
       return function () {
         document.removeEventListener('keydown', key);
@@ -6203,7 +6203,7 @@
       if (t && t.focus) try { t.focus({ preventScroll: true }); } catch (e) {}
       function key(e) {
         /* un Esc già usato da altro, o con sopra un dialogo o un menu, non chiude il pannello */
-        if (e.key !== 'Escape' || e.defaultPrevented || !last.current.onClose) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return;
         if (document.querySelector('.zr-scrim, .zr-menu, dialog[open], [role="menu"]')) return;
         last.current.onClose();
       }

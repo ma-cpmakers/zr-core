@@ -24,7 +24,7 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       function k(e) {
         if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !last.current.onClose) return; /* tenuto premuto è un Esc solo */
         var me = ref.current && ref.current.parentNode, top = Array.prototype.slice.call(document.querySelectorAll('.zr-scrim:not(.is-inline)')).pop(), nat = null;
-        try { nat = document.querySelector('dialog:modal'); } catch (x) {}
+        try { nat = Array.prototype.slice.call(document.querySelectorAll('dialog:modal')).pop(); } catch (x) {}
         if ((last.current.inline ? top : me && top !== me) || (nat && !nat.contains(me))) return; /* sopra c'è un altro dialogo, anche nativo; un'anteprima inline non prende l'Esc di quello vero */
         e.preventDefault(); last.current.onClose();
       }

@@ -28,7 +28,7 @@ import { useLabels } from './useLabels';
     return h('div', { className: cx('zr-composer', p.error && 'is-error', p.className) },
       h('textarea', { autoFocus: p.autoFocus !== false, rows: p.rows || (p.multiline ? 2 : 1), value: v, placeholder: p.placeholder, maxLength: p.maxLength, 'aria-label': p.label || p.placeholder, 'aria-invalid': p.error ? true : undefined, 'aria-describedby': eid,
         onChange: function (e) { set(p.multiline ? e.target.value : e.target.value.replace(/\n/g, '')); },
-        onKeyDown: function (e) { if (e.key === 'Enter' && !(p.multiline && e.shiftKey)) { e.preventDefault(); submit(); } if (e.key === 'Escape' && (v || p.onCancel)) { e.stopPropagation(); set(''); if (p.onCancel) p.onCancel(); } } }), /* vuoto e senza onCancel l'Esc è del Dialog intorno (richiesta 560) */
+        onKeyDown: function (e) { if (e.key === 'Enter' && !(p.multiline && e.shiftKey)) { e.preventDefault(); submit(); } if (e.key === 'Escape' && (v || p.onCancel)) { e.stopPropagation(); set(''); if (p.onCancel) p.onCancel(); } } }), /* vuoto e senza onCancel l'Esc è del Dialog o del pannello intorno (richiesta 560) */
       p.error ? h('p', { id: eid, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error) : null,
       h('div', { className: 'zr-composer-row' },
         h(Button, { size: 'sm', busy: busy, onClick: submit }, p.submitLabel || C.add),

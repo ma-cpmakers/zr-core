@@ -1,7 +1,7 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AddressField, Combobox, Composer, Dialog, FilterBar, MentionField } from './zeiras/componenti';
+import { AddressField, Combobox, Composer, DetailPanel, Dialog, FilterBar, MentionField, TreeTable } from './zeiras/componenti';
 
 // v5.151.0 (voce 5332; lotto 0636 del design system; richiesta 560). Il banco del lotto (React 18 e 19, i clic e i tocchi veri a 390
 // e 1280 px, i ventidue componenti con due Esc in un Dialog, l'elenco in una colonna di 260 px) sta in
@@ -146,6 +146,42 @@ describe('lotto 0636: in un Dialog il primo Esc chiude l\'elenco, il secondo il 
         expect(chiudi).toHaveBeenCalledTimes(1);
     });
 
+    it('in un DetailPanel: Esc tenuto svuota il Composer e non chiude il pannello, il secondo lo chiude', () => {
+        const chiudi = vi.fn();
+        monta(<DetailPanel label="Scheda" head="Ada Conti" onClose={chiudi}><Composer onCreate={() => undefined} /></DetailPanel>);
+        const area = document.querySelector('textarea') as HTMLTextAreaElement;
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(area, 'nota');
+            area.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        premi('Escape', area);
+        premi('Escape', area, true);
+        // deve fallire se: la ripetizione del tasto porta via anche il pannello
+        expect([area.value, chiudi.mock.calls.length]).toEqual(['', 0]);
+        premi('Escape', area);
+        expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
+    it('un\'anteprima inline nella pagina non prende l\'Esc del dialogo vero', () => {
+        const anteprima = vi.fn();
+        const chiudi = vi.fn();
+        monta(<><Dialog open inline title="Anteprima" onClose={anteprima}>a</Dialog><Dialog open title="Nuova visita" onClose={chiudi}>b</Dialog></>);
+        premi('Escape', document.body);
+        expect([anteprima.mock.calls.length, chiudi.mock.calls.length]).toEqual([0, 1]);
+    });
+
+    it('TreeTable in un Dialog: Esc da una cella chiude il dialogo', () => {
+        const chiudi = vi.fn();
+        monta(<Dialog open title="Piano" onClose={chiudi}><TreeTable label="Piano" columns={[{ key: 'nome', label: 'Nome' }, { key: 'stato', label: 'Stato' }]} rows={[{ id: 1, nome: 'Fase 1', stato: 'Aperta' }]} /></Dialog>);
+        const riga = contenitore.querySelector('tbody [role="row"], tbody tr') as HTMLElement;
+        act(() => riga.focus());
+        premi('ArrowRight', document.activeElement as Element);
+        premi('ArrowRight', document.activeElement as Element);
+        expect(document.activeElement?.closest('td, [role="gridcell"]')).not.toBeNull();
+        premi('Escape', document.activeElement as Element);
+        expect(chiudi).toHaveBeenCalledTimes(1);
+    });
+
     it('un Esc già usato da un elemento della pagina non chiude il dialogo', () => {
         const chiudi = vi.fn();
         monta(<Dialog open title="Nota" onClose={chiudi}><textarea onKeyDown={(evento) => { if (evento.key === 'Escape') evento.preventDefault(); }} /><button type="button" id="ok">Ok</button></Dialog>);
@@ -164,7 +200,8 @@ describe('lotto 0636: in un Dialog il primo Esc chiude l\'elenco, il secondo il 
                 <Dialog open={aperto} title="Eliminare?" onClose={sopra}><p>Non si può annullare.</p></Dialog>
             </Dialog>,
         );
-        scena(true);
+        scena(false);
+        scena(true); // la conferma si apre dopo, come nell'uso vero: il suo ascoltatore viene dopo quello della scheda
         premi('Escape', document.activeElement ?? document.body);
         // deve fallire se: Esc sulla conferma chiude anche la scheda da cui è partita
         expect([sopra.mock.calls.length, sotto.mock.calls.length]).toEqual([1, 0]);
@@ -187,16 +224,33 @@ describe('lotto 0636: con l\'elenco aperto Tab passa al comando seguente (richie
 });
 
 describe('lotto 0636: un campo aperto dal modulo non fa scorrere la pagina (richiesta 560)', () => {
-    it('MentionField con defaultOpen', () => {
+    it.each([
+        ['MentionField', <MentionField key="m" label="Cliente" defaultOpen defaultQuery="" suggestions={[ada, bea]} />],
+        ['AddressField', <AddressField key="a" label="Luogo" defaultOpen defaultValue="Via Roma" suggestions={vie} />],
+    ] as [string, ReactNode][])('%s con defaultOpen', (_nome, cosa) => {
         const inVista: string[] = [];
         const diPrima = Element.prototype.scrollIntoView;
         Element.prototype.scrollIntoView = function (this: Element) { inVista.push(this.id); };
         try {
-            monta(<MentionField label="Cliente" defaultOpen defaultQuery="" suggestions={[ada, bea]} />);
+            monta(cosa);
             expect(elenco()).not.toBeNull();
             expect(inVista).toEqual([]);
         } finally {
             Element.prototype.scrollIntoView = diPrima;
         }
+    });
+});
+
+describe('lotto 0636: il mouse fermo sull\'elenco non cambia la voce scelta con le frecce (richiesta 560)', () => {
+    it.each(campi)('%s', (_nome, cosa, testo) => {
+        monta(cosa);
+        scrivi(testo);
+        premi('ArrowDown');
+        const prima = elenco()?.querySelector('[role="option"]') as Element;
+        // l'elenco scorre sotto il puntatore fermo: il browser manda mouseover, non mousemove
+        act(() => void prima.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+        expect(campo().getAttribute('aria-activedescendant')).toMatch(/-o1$/);
+        act(() => void prima.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })));
+        expect(campo().getAttribute('aria-activedescendant')).toMatch(/-o0$/);
     });
 });
