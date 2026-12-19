@@ -8,11 +8,18 @@
 // turno (dalla `v5.0.0`, voce #3537): uno con «Annulla» e uno senza azione, che prende il suo posto; `<html lang>` è `?lingua`.
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CorniceDelloStaff, ToastDellaCornice, mostraToast } from '../js/app';
+import { CorniceDelloStaff, ToastDellaCornice, mostraToast, useCornice } from '../js/app';
 import { Dialog } from '../js/zeiras/componenti';
 import type { ShellSearchResult } from '../zeiras/index';
 import '../css/zeiras.css';
 import '../css/zeiras-token.css';
+
+/** Con `?conteggi=1` (dalla `v5.147.0`, voce #5286): la pagina ha un percorso e dà alla cornice la barra di stato con `useCornice`. */
+function ElencoCoiConteggi() {
+    useCornice({ statusBar: <span id="uat-conteggi">UAT 6 utenti · 2 sospesi</span> });
+
+    return <p>UAT elenco coi conteggi</p>;
+}
 
 const persone = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Katherine Johnson', 'Edsger Dijkstra', 'Barbara Liskov'].map((nome, i): ShellSearchResult => ({
     id: `uat-u${i}`,
@@ -77,6 +84,7 @@ function Pagina() {
             persona={{ nome: 'UAT Martina Bianchi', email: 'uat-staff@example.com' }}
             nav={nav}
             active={attiva}
+            crumbs={scelti.get('conteggi') === '1' ? [{ label: 'UAT Backoffice', href: '/' }, { label: 'UAT Utenti' }] : undefined}
             onNavigate={(id) => (setAttiva(id), setUltima(`voce ${id}`))}
             configurazione={scelti.get('configurazione') !== '0'}
             ruolo={scelti.get('ruolo') ?? undefined}
@@ -89,6 +97,7 @@ function Pagina() {
         >
             <h1>UAT {attiva}</h1>
             <p id="uat-ultima">{ultima}</p>
+            {scelti.get('conteggi') === '1' && attiva !== 'settings' ? <ElencoCoiConteggi /> : null}
             <Dialog open={dialogo} title="UAT dialogo" onClose={() => setDialogo(false)}>UAT il Toast sta sopra</Dialog>
             {conIlTurno ? (
                 <p>

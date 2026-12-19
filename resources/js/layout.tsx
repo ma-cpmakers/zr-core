@@ -41,21 +41,21 @@ const nomiDellaPagina = ['nav', 'active', 'onNavigate', 'create', 'createLabel',
  */
 export type CorniceDellaPagina = Partial<Pick<CorniceProps, (typeof nomiDellaPagina)[number]>>;
 
-const niente: CorniceDellaPagina = {};
+export const niente: CorniceDellaPagina = {};
 
 /**
  * Ciò che la pagina ha dato, dopo che lo ha dato di nuovo: solo i suoi nomi, e senza quelli che non dà (anche scritti
  * `undefined`), che restano del layout. `null` è un valore: `active: null` (nessuna voce attiva) resta, e vince sul layout.
  * Se nessun valore è cambiato resta l'oggetto di prima, e il layout non si rende di nuovo.
  */
-function datoDallaPagina(prima: CorniceDellaPagina, adesso: CorniceDellaPagina): CorniceDellaPagina {
+export function datoDallaPagina(prima: CorniceDellaPagina, adesso: CorniceDellaPagina): CorniceDellaPagina {
     const dopo: CorniceDellaPagina = Object.fromEntries(nomiDellaPagina.flatMap((nome) => (adesso[nome] === undefined ? [] : [[nome, adesso[nome]]])));
 
     return nomiDellaPagina.every((nome) => Object.is(prima[nome], dopo[nome])) ? prima : dopo;
 }
 
 /** Come la pagina scrive nel layout ciò che dà alla cornice. Solo la funzione, che è sempre la stessa: mai lo stato, o la pagina si renderebbe a ogni cambio della cornice. */
-const ContestoDellaCornice = createContext<((dellaPagina: CorniceDellaPagina) => void) | null>(null);
+export const ContestoDellaCornice = createContext<((dellaPagina: CorniceDellaPagina) => void) | null>(null);
 
 /** Il segno di chi questi dati mostrano, come lo legge `Cornice`: quello della sessione, o quello della lettura nei dati interi. */
 const della = (questi: DatiDellaCornice) => segno(questi.sessione_il ?? questi.aggiornati_il)!;
@@ -219,6 +219,7 @@ function CorniceMontata({ children, ...dellaCornice }: CorniceProps) {
  * funzioni possono essere nuove a ogni render. Una chiamata sola per pagina, nella pagina o nel suo involucro, non in tutti e
  * due: due chiamate non si sommano (ognuna sostituisce tutto ciò che ha dato l'altra, e quando una si smonta sparisce anche
  * quello dell'altra). Dove la cornice non c'è (fuori dal layout, o senza dati) non fa niente.
+ * Sotto `CorniceDelloStaff`, dalla `v5.147.0` (#5286), vale la sola barra di stato, con le stesse regole.
  */
 export function useCornice(dellaPagina: CorniceDellaPagina): void {
     const daAllaCornice = useContext(ContestoDellaCornice);

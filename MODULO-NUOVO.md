@@ -610,6 +610,7 @@ tutto») è arrivato: il prodotto nel registro, il suo stato nel workspace, l'in
   una `naviga` data alla cornice, lo segue lei con `naviga`: la ricarica non c'è più, la doppia chiamata sì). Chiesto al design system
   (segnalato da zr-crm), aperto.
 - **Contare gli elementi della cornice per classe** si rompe quando la cornice cresce: dalla `v1.9.0` chi conta
-  `.zr-ws-item` nel selettore prende anche il pulsante «Nuovo workspace», `.zr-ws-item.zr-ws-new` (zr-home).
+  `.zr-ws-item` nel selettore prende anche il pulsante «Nuovo workspace», `.zr-ws-item.zr-ws-new` (zr-home), e dalla
+  `v5.147.0` il link «Impostazioni del workspace», con la stessa classe.
 - **Gli aggiornamenti**: zr-core annuncia ogni versione all'agente del modulo (tag, che cosa cambia, che cosa fare); con
   `^` una versione maggiore non entra da sola.

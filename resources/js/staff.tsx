@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useReducer, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { AppShellLabels, MenuItem, ShellCrumb, ShellSearchResult } from '../zeiras/index';
 import { vocePrivacy, type GruppoDiVoci } from './cornice';
+import { ContestoDellaCornice, datoDallaPagina, niente } from './layout';
 import { DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, testi, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { AppShell, LabelsProvider } from './zeiras/componenti';
 import inglese from '../lingue/staff/en.json';
@@ -82,6 +83,11 @@ export interface CorniceDelloStaffProps {
     actions?: ReactNode;
     /** L'area della pagina senza margine. */
     flush?: boolean | undefined;
+    /**
+     * La barra di stato in fondo alla cornice (dalla `v5.147.0`, #5286). Col percorso la dà anche la pagina, con `useCornice`, e vince
+     * lei: `null` o `false` la toglie. Senza `crumbs` quella della pagina non si mostra, che la pagina non si rimonti.
+     */
+    statusBar?: ReactNode;
     /** Le voci del modulo nel menu del profilo, prima di «Esci». */
     menu?: MenuItem[] | undefined;
     /** «Esci»: la sessione la chiude il modulo. Obbligatorio: senza, «Esci» non farebbe niente. */
@@ -112,7 +118,8 @@ export function CorniceDelloStaff(props: CorniceDelloStaffProps) {
     return lingua === undefined ? null : <NellaSuaLingua {...props} lingua={lingua} />;
 }
 
-function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], active, menu = [], configurazione = true, onLogout, cerca, cercaAllInvio = false, naviga = (indirizzo) => location.assign(indirizzo), children, ...pagina }: CorniceDelloStaffProps) {
+function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], active, menu = [], configurazione = true, onLogout, cerca, cercaAllInvio = false, naviga = (indirizzo) => location.assign(indirizzo), children, statusBar, ...pagina }: CorniceDelloStaffProps) {
+    const [dellaPagina, daLaPagina] = useReducer(datoDallaPagina, niente);
     const t = testi(lingua);
     // La ricerca: lo stato dell'`AppShell` e i risultati dell'ultima parola. Una parola nuova annulla quella di prima, e una
     // risposta di una richiesta annullata — arrivata, o rifiutata per l'annullo — non entra: lo stato è sempre dell'ultima.
@@ -164,9 +171,11 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
     }
     const esci: MenuItem = { icon: 'arrow', label: logout, onClick: onLogout };
 
+    const barra = pagina.crumbs?.length && 'statusBar' in dellaPagina ? dellaPagina.statusBar : statusBar;
+
     return (
         <AppShell
-            {...Object.fromEntries(Object.entries(pagina).filter(([, valore]) => valore !== undefined))}
+            {...Object.fromEntries(Object.entries({ ...pagina, statusBar: barra }).filter(([, valore]) => valore !== undefined))}
             // Con `null` nessuna voce.
             {...(active === undefined ? {} : { active })}
             nav={nav}
@@ -187,7 +196,10 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
             labels={{ ...t, ...dello }}
         >
             {/* i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`) */}
-            <LabelsProvider texts={testiDellaTabella(lingua)}>{children}</LabelsProvider>
+            <LabelsProvider texts={testiDellaTabella(lingua)}>
+                {/* da `useCornice` la sola barra di stato (dalla `v5.147.0`, #5286) */}
+                <ContestoDellaCornice value={daLaPagina}>{children}</ContestoDellaCornice>
+            </LabelsProvider>
         </AppShell>
     );
 }
