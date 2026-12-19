@@ -87,6 +87,8 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
       var cs = getComputedStyle(el), w = el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
       var need = row(el.firstElementChild, list) + row(el.lastElementChild, list) + (parseFloat(cs.getPropertyValue('--space-4')) || 16);
       /* per entrare nella riga unica servono 8 px in più: una scheda che passa al grassetto o un contatore che cresce non la fanno cambiare sotto il puntatore; per restarci basta che ci stia */
+      /* con la ricerca, sotto i 720 px della finestra sempre due righe: lì il campo è largo il 100% della sua fila e la misura non vale (revisione del lotto 0640, R1) */
+      if (p.search !== false && window.matchMedia && window.matchMedia('(max-width: 720px)').matches) return false;
       return w >= from && need <= w - (cur.current ? 0 : 8);
     }
     function fit() {
