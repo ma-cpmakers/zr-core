@@ -14,7 +14,9 @@ import '../../css/zeiras/SectionCard.css';
   var sectionCardUid = 0;
   function SectionCard(p) {
     var idRef = useRef(null); if (!idRef.current) { sectionCardUid += 1; idRef.current = 'zr-section-card-' + sectionCardUid; }
-    var tid = idRef.current + '-t', C = useLabels(), num = p.variant === 'numbers';
+    /* headingId è l'id del titolo (richiesta 568); con numbers il nome della sezione resta il solo titolo, senza «Apri» */
+    var C = useLabels(), num = p.variant === 'numbers', tid = !num && p.headingId || idRef.current + '-t', data = {};
+    Object.keys(p).forEach(function (k) { if (k.indexOf('data-') === 0) data[k] = p[k]; });
     var tag = p.headingLevel === 3 ? 'h3' : 'h2', title = p.title;
     if (num && p.title) {
       /* la testata della carta coi numeri (richiesta 535): icona, titolo che apre (nome letto «Apri <titolo>») e freccia; il nome della sezione resta il titolo */
@@ -25,13 +27,13 @@ import '../../css/zeiras/SectionCard.css';
         nome, h(Icon, { name: 'arrow', size: 14, className: 'zr-section-card-arrow' })) : h('span', { className: 'zr-section-card-name' }, nome);
     }
     var head = p.title || p.actions ? h('header', { className: 'zr-section-card-head' },
-      p.title ? h('div', { className: 'zr-section-card-heading' }, h(tag, { id: num ? undefined : tid, className: 'zr-section-card-title' }, title), p.subtitle ? h('p', { className: 'zr-section-card-sub' }, p.subtitle) : null) : h('span'),
+      p.title ? h('div', { className: 'zr-section-card-heading' }, h(tag, { id: num ? p.headingId : tid, className: 'zr-section-card-title' }, title), p.subtitle ? h('p', { className: 'zr-section-card-sub' }, p.subtitle) : null) : h('span'),
       p.actions ? h('div', { className: 'zr-section-card-actions' }, p.actions) : null) : null;
     var att = num && p.attention && p.attention.text ? p.attention : null;
     /* la riga d'attenzione nel piede (richiesta 535): con attention o reserveAttention il piede c'è sempre, alto uguale */
     var attn = num && (att || p.reserveAttention) ? h('p', { className: cx('zr-section-card-attn', att && 'is-' + (att.tone === 'coral' ? 'coral' : 'citrus')) },
       att ? [h(Icon, { key: 'i', name: 'alert', size: 16, className: 'zr-section-card-attn-icon' }), h('span', { key: 't' }, att.text)] : null) : null;
-    return h('section', { id: p.id, className: cx('zr-section-card', p.variant === 'standalone' && 'is-standalone', num && 'is-numbers', p.variant === 'overview' && 'is-overview', p.className), 'aria-labelledby': p.title ? tid : undefined, 'aria-label': p.title ? undefined : p['aria-label'] },
+    return h('section', Object.assign(data, { id: p.id, className: cx('zr-section-card', p.variant === 'standalone' && 'is-standalone', num && 'is-numbers', p.variant === 'overview' && 'is-overview', p.className), 'aria-labelledby': p.title ? tid : undefined, 'aria-label': p.title ? undefined : p['aria-label'] }),
       head,
       h('div', { className: 'zr-section-card-body' }, p.children,
         p.more ? h('div', { className: 'zr-section-card-more' }, p.more.href

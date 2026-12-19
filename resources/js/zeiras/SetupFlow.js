@@ -334,7 +334,7 @@ import '../../css/zeiras/SetupFlow.css';
         h('nav', { className: 'zr-setup-rail', 'aria-label': p.title },
           h('p', { className: 'zr-setup-rail-t' }, p.title),
           h(Progress, { value: done, max: steps.length || 1, tone: 'pine', 'aria-label': prog }),
-          h('p', { className: 'zr-setup-rail-n', 'aria-hidden': true }, prog),
+          p.noProgressText ? null : h('p', { className: 'zr-setup-rail-n', 'aria-hidden': true }, prog), /* il nome della barra resta (richiesta 567) */
           h('ol', { className: 'zr-setup-steps' },
             steps.map(function (s, k) { return h('li', { key: s.id, className: cx(k === i && 'is-current', s.done && 'is-done') }, stepButton(k, s.short || s.title, s.done)); })
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),

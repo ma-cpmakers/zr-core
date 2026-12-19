@@ -845,6 +845,7 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-rte.is-disabled .zr-rte-box { background: var(--surface-sunken); }
 .zr-rte.is-disabled .zr-rte-text { color: var(--ink-muted); cursor: not-allowed; }
 .zr-rte-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border-bottom: 1px solid var(--line); }
+.zr-rte-pair { display: inline-flex; gap: var(--space-1); } /* Annulla e Ripeti vanno a capo insieme (richiesta 565) */
 .zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
 .zr-rte-btn.is-text { font-size: 13px; font-weight: 600; }
 .zr-rte-btn:hover:not(:disabled) { background: var(--surface-sunken); }
@@ -1875,7 +1876,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   /* i pulsanti medi dell'intestazione e della barra dei filtri sono alti come i piccoli (32 px): la riga non si alza */
   /* non dentro un dialogo, un pannello o un menu che il modulo mette fra le azioni o i filtri: lì i pulsanti restano quelli di sempre */
   :is(.zr-page-actions, .zr-filterbar) .zr-btn-md:not(.zr-btn-icon):not([role="dialog"] *, .zr-menu *) { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: 13px; line-height: 18px; border-radius: var(--radius-sm); }
-  :is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; }
+  :is(.zr-page-actions, .zr-filterbar) .zr-btn-icon.zr-btn-md:not([role="dialog"] *, .zr-menu *) { width: 32px; height: 32px; min-height: 0; }
   .zr-filterbar { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
   /* il campo cresce col testo (al 200% non si taglia): 32 px col testo normale */
   .zr-filterbar :is(.zr-input input, .zr-select select):not([role="dialog"] *) { height: auto; min-height: 32px; padding-top: var(--space-1); padding-bottom: var(--space-1); }

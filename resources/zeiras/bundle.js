@@ -3634,15 +3634,17 @@
       if (to < 0) return;
       e.preventDefault(); setTab(to); all[to].focus();
     }
+    /* Annulla e Ripeti, gli ultimi due, stanno insieme anche quando la barra va a capo (richiesta 565) */
+    function pair(all) { return all.slice(0, -2).concat(h('span', { key: 'ur', className: 'zr-rte-pair' }, all.slice(-2))); }
     var bar = h('div', { ref: barRef, className: 'zr-rte-bar', role: 'toolbar', 'aria-label': L.toolbar + (named ? ': ' + named : ''), 'aria-controls': id, onKeyDown: barKey },
-      btns.map(function (b, i) {
+      pair(btns.map(function (b, i) {
         if (b.sep) return h('span', { key: 'sep', className: 'zr-rte-sep', 'aria-hidden': true });
         var at = n++;
         return h('button', { key: b.k, type: 'button', className: cx('zr-rte-btn', b.text && 'is-text', b.on && 'is-on'), tabIndex: at === tab ? 0 : -1, disabled: p.disabled,
           'aria-label': b.text ? undefined : b.label, 'aria-pressed': 'on' in b ? !!b.on : undefined, 'aria-expanded': 'expanded' in b ? b.expanded : undefined,
           'aria-controls': 'expanded' in b && b.expanded ? id + '-link' : undefined, 'aria-keyshortcuts': b.aria, title: b.label + (b.keys ? ' (' + b.keys + ')' : ''),
           'aria-disabled': b.off ? true : undefined, onMouseDown: function (e) { e.preventDefault(); }, onFocus: function () { setTab(at); }, onClick: b.off ? undefined : b.run }, b.text ? b.label : b.kids);
-      }));
+      })));
     var linkRow = link === null || p.disabled ? null : h('div', { id: id + '-link', className: cx('zr-rte-link', bad && 'is-error'), onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLink(); } } },
       h('div', { className: 'zr-input' }, h('input', { ref: linkRef, type: 'text', inputMode: 'url', autoComplete: 'off', spellCheck: false, 'aria-label': L.address, placeholder: 'https://', value: link,
         'aria-invalid': bad || undefined, 'aria-describedby': bad ? id + '-link-e' : undefined,
@@ -4250,7 +4252,7 @@
     }
     return h('div', { ref: wrap, className: cx('zr-colmenu', p.className), onKeyDown: shut,
       onBlur: function (e) { var t = e.relatedTarget; if (open && t && wrap.current && !wrap.current.contains(t)) setOpen(false); } },
-      h(Button, { id: id + '-b', variant: 'secondary', icon: 'list', 'aria-expanded': open, 'aria-controls': id + '-p', className: 'zr-colmenu-toggle', onClick: function () { setOpen(!open); } },
+      h(Button, { id: id + '-b', size: p.size, variant: 'secondary', icon: 'list', 'aria-expanded': open, 'aria-controls': id + '-p', className: 'zr-colmenu-toggle', onClick: function () { setOpen(!open); } },
         h(React.Fragment, null, L.columns, h(Icon, { name: 'chevronDown', size: 14 }))), /* un figlio solo: Button lo mette in uno span */
       h('div', { ref: pop, id: id + '-p', className: 'zr-colmenu-pop', role: 'group', 'aria-labelledby': id + '-b', hidden: !open },
         h('ul', { className: 'zr-colmenu-list' }, shown.map(function (c, k) { return row(c, k, true); }).concat(hidden.map(function (c) { return row(c, -1, false); }))),
@@ -4324,7 +4326,7 @@
     var anchor = open ? btn() : null, isRemove = dlg && dlg.kind === 'remove';
     var alert = fail ? h('p', { className: 'zr-field-msg is-error zr-svm-fail', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), fail) : null;
     return h('div', { className: cx('zr-svm', p.className) },
-      h(Button, { id: id + '-b', variant: 'secondary', icon: 'star', 'aria-haspopup': 'menu', 'aria-expanded': open, className: 'zr-svm-toggle', onClick: function () { setOpen(!open); } },
+      h(Button, { id: id + '-b', size: p.size, variant: 'secondary', icon: 'star', 'aria-haspopup': 'menu', 'aria-expanded': open, className: 'zr-svm-toggle', onClick: function () { setOpen(!open); } },
         h(React.Fragment, null, L.button, h(Icon, { name: 'chevronDown', size: 14 }))), /* un figlio solo: Button lo mette in uno span */
       open && anchor ? h(Menu, { anchor: anchor, align: 'end', label: L.button, className: 'zr-svm-menu', items: items, onClose: function () { setOpen(false); } }) : null,
       dlg ? h(Dialog, { open: true, size: 'sm', onClose: close, destructive: isRemove || undefined,
@@ -5320,7 +5322,9 @@
   var sectionCardUid = 0;
   function SectionCard(p) {
     var idRef = useRef(null); if (!idRef.current) { sectionCardUid += 1; idRef.current = 'zr-section-card-' + sectionCardUid; }
-    var tid = idRef.current + '-t', C = useLabels(), num = p.variant === 'numbers';
+    /* headingId è l'id del titolo (richiesta 568); con numbers il nome della sezione resta il solo titolo, senza «Apri» */
+    var C = useLabels(), num = p.variant === 'numbers', tid = !num && p.headingId || idRef.current + '-t', data = {};
+    Object.keys(p).forEach(function (k) { if (k.indexOf('data-') === 0) data[k] = p[k]; });
     var tag = p.headingLevel === 3 ? 'h3' : 'h2', title = p.title;
     if (num && p.title) {
       /* la testata della carta coi numeri (richiesta 535): icona, titolo che apre (nome letto «Apri <titolo>») e freccia; il nome della sezione resta il titolo */
@@ -5331,13 +5335,13 @@
         nome, h(Icon, { name: 'arrow', size: 14, className: 'zr-section-card-arrow' })) : h('span', { className: 'zr-section-card-name' }, nome);
     }
     var head = p.title || p.actions ? h('header', { className: 'zr-section-card-head' },
-      p.title ? h('div', { className: 'zr-section-card-heading' }, h(tag, { id: num ? undefined : tid, className: 'zr-section-card-title' }, title), p.subtitle ? h('p', { className: 'zr-section-card-sub' }, p.subtitle) : null) : h('span'),
+      p.title ? h('div', { className: 'zr-section-card-heading' }, h(tag, { id: num ? p.headingId : tid, className: 'zr-section-card-title' }, title), p.subtitle ? h('p', { className: 'zr-section-card-sub' }, p.subtitle) : null) : h('span'),
       p.actions ? h('div', { className: 'zr-section-card-actions' }, p.actions) : null) : null;
     var att = num && p.attention && p.attention.text ? p.attention : null;
     /* la riga d'attenzione nel piede (richiesta 535): con attention o reserveAttention il piede c'è sempre, alto uguale */
     var attn = num && (att || p.reserveAttention) ? h('p', { className: cx('zr-section-card-attn', att && 'is-' + (att.tone === 'coral' ? 'coral' : 'citrus')) },
       att ? [h(Icon, { key: 'i', name: 'alert', size: 16, className: 'zr-section-card-attn-icon' }), h('span', { key: 't' }, att.text)] : null) : null;
-    return h('section', { id: p.id, className: cx('zr-section-card', p.variant === 'standalone' && 'is-standalone', num && 'is-numbers', p.variant === 'overview' && 'is-overview', p.className), 'aria-labelledby': p.title ? tid : undefined, 'aria-label': p.title ? undefined : p['aria-label'] },
+    return h('section', Object.assign(data, { id: p.id, className: cx('zr-section-card', p.variant === 'standalone' && 'is-standalone', num && 'is-numbers', p.variant === 'overview' && 'is-overview', p.className), 'aria-labelledby': p.title ? tid : undefined, 'aria-label': p.title ? undefined : p['aria-label'] }),
       head,
       h('div', { className: 'zr-section-card-body' }, p.children,
         p.more ? h('div', { className: 'zr-section-card-more' }, p.more.href
@@ -6874,7 +6878,7 @@
         h('nav', { className: 'zr-setup-rail', 'aria-label': p.title },
           h('p', { className: 'zr-setup-rail-t' }, p.title),
           h(Progress, { value: done, max: steps.length || 1, tone: 'pine', 'aria-label': prog }),
-          h('p', { className: 'zr-setup-rail-n', 'aria-hidden': true }, prog),
+          p.noProgressText ? null : h('p', { className: 'zr-setup-rail-n', 'aria-hidden': true }, prog), /* il nome della barra resta (richiesta 567) */
           h('ol', { className: 'zr-setup-steps' },
             steps.map(function (s, k) { return h('li', { key: s.id, className: cx(k === i && 'is-current', s.done && 'is-done') }, stepButton(k, s.short || s.title, s.done)); })
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),

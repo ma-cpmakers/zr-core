@@ -67,7 +67,7 @@ import '../../css/zeiras/SavedViewsMenu.css';
     var anchor = open ? btn() : null, isRemove = dlg && dlg.kind === 'remove';
     var alert = fail ? h('p', { className: 'zr-field-msg is-error zr-svm-fail', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), fail) : null;
     return h('div', { className: cx('zr-svm', p.className) },
-      h(Button, { id: id + '-b', variant: 'secondary', icon: 'star', 'aria-haspopup': 'menu', 'aria-expanded': open, className: 'zr-svm-toggle', onClick: function () { setOpen(!open); } },
+      h(Button, { id: id + '-b', size: p.size, variant: 'secondary', icon: 'star', 'aria-haspopup': 'menu', 'aria-expanded': open, className: 'zr-svm-toggle', onClick: function () { setOpen(!open); } },
         h(React.Fragment, null, L.button, h(Icon, { name: 'chevronDown', size: 14 }))), /* un figlio solo: Button lo mette in uno span */
       open && anchor ? h(Menu, { anchor: anchor, align: 'end', label: L.button, className: 'zr-svm-menu', items: items, onClose: function () { setOpen(false); } }) : null,
       dlg ? h(Dialog, { open: true, size: 'sm', onClose: close, destructive: isRemove || undefined,

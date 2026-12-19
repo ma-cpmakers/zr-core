@@ -78,7 +78,7 @@ import '../../css/zeiras/ColumnsMenu.css';
     }
     return h('div', { ref: wrap, className: cx('zr-colmenu', p.className), onKeyDown: shut,
       onBlur: function (e) { var t = e.relatedTarget; if (open && t && wrap.current && !wrap.current.contains(t)) setOpen(false); } },
-      h(Button, { id: id + '-b', variant: 'secondary', icon: 'list', 'aria-expanded': open, 'aria-controls': id + '-p', className: 'zr-colmenu-toggle', onClick: function () { setOpen(!open); } },
+      h(Button, { id: id + '-b', size: p.size, variant: 'secondary', icon: 'list', 'aria-expanded': open, 'aria-controls': id + '-p', className: 'zr-colmenu-toggle', onClick: function () { setOpen(!open); } },
         h(React.Fragment, null, L.columns, h(Icon, { name: 'chevronDown', size: 14 }))), /* un figlio solo: Button lo mette in uno span */
       h('div', { ref: pop, id: id + '-p', className: 'zr-colmenu-pop', role: 'group', 'aria-labelledby': id + '-b', hidden: !open },
         h('ul', { className: 'zr-colmenu-list' }, shown.map(function (c, k) { return row(c, k, true); }).concat(hidden.map(function (c) { return row(c, -1, false); }))),

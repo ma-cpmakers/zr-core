@@ -8,6 +8,7 @@
 .zr-rte.is-disabled .zr-rte-box { background: var(--surface-sunken); }
 .zr-rte.is-disabled .zr-rte-text { color: var(--ink-muted); cursor: not-allowed; }
 .zr-rte-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border-bottom: 1px solid var(--line); }
+.zr-rte-pair { display: inline-flex; gap: var(--space-1); } /* Annulla e Ripeti vanno a capo insieme (richiesta 565) */
 .zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
 .zr-rte-btn.is-text { font-size: 13px; font-weight: 600; }
 .zr-rte-btn:hover:not(:disabled) { background: var(--surface-sunken); }
