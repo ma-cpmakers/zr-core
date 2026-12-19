@@ -105,6 +105,23 @@ describe('la barra di stato data dalla pagina (voce 5253)', () => {
         expect(uno('#uat-pagina-dopo')?.parentElement).toBe(uno('.zr-shell > main.zr-main > div.zr-main-body'));
     });
 
+    it('con un percorso vuoto (crumbs: []) è come senza percorso: la barra della pagina non si mostra e la pagina non si rimonta (T1.4)', async () => {
+        const conta = { montaggi: 0 };
+        await visita(<PaginaConLaBarra key="1" conta={conta} cose={{ statusBar: barraDellaPagina }} />, { crumbs: [] });
+
+        expect(uno('#uat-barra-pagina')).toBeNull();
+        expect(uno('#uat-pagina')?.parentElement).toBe(uno('.zr-shell > main.zr-main'));
+        expect(conta.montaggi).toBe(1);
+    });
+
+    it('col percorso, null dalla pagina toglie anche la barra del layout (T1.3)', async () => {
+        const conta = { montaggi: 0 };
+        await visita(<PaginaConLaBarra key="1" conta={conta} cose={{ statusBar: null }} />, { crumbs: percorso, statusBar: barraDelLayout });
+
+        expect(uno('.zr-main-status')).toBeNull();
+        expect(conta.montaggi).toBe(1);
+    });
+
     it('senza percorso dal layout la barra della pagina non si mostra e la pagina non si rimonta (T1.4)', async () => {
         const conta = { montaggi: 0 };
         await visita(<PaginaConLaBarra key="1" conta={conta} cose={{ statusBar: barraDellaPagina }} />);

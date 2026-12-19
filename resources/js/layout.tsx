@@ -205,7 +205,7 @@ function CorniceMontata({ children, ...dellaCornice }: CorniceProps) {
     // Ciò che ha dato la pagina va dopo le props del layout: finché è montata, vince lei.
     return (
         <ContestoDellaCornice value={daLaPagina}>
-            <Cornice {...dellaCornice} {...dellaPagina} statusBar={dellaCornice.crumbs && 'statusBar' in dellaPagina ? dellaPagina.statusBar : dellaCornice.statusBar}>
+            <Cornice {...dellaCornice} {...dellaPagina} statusBar={dellaCornice.crumbs?.length && 'statusBar' in dellaPagina ? dellaPagina.statusBar : dellaCornice.statusBar}>
                 {children}
             </Cornice>
         </ContestoDellaCornice>
