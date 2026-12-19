@@ -66,6 +66,22 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.stili.MentionField).toContain(mention);
     });
 
+    it('un prefisso di tutti non sceglie il componente: la regola va in quello di cui nomina un prefisso proprio, prima del componente del commento e del primo dell\'elenco (voce 5218, residuo R1 della 5206)', () => {
+        // `.zr-input` è anche nella prima regola del DateField: fino alla `v5.147.0` bastava a scegliere il DateField, sotto il suo
+        // commento e sotto quello di un altro; la regola finiva nel suo CSS, o restava in zeiras.css.
+        const sua = '.zr-address-list .zr-input input { border-color: var(--danger); }';
+        const errore = '.zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }';
+        const data = '.zr-datefield-open:disabled { cursor: not-allowed; opacity: .5; }';
+
+        for (const dopo of [errore, data]) {
+            expect(bundleCss.split(dopo)).toHaveLength(2);
+            const divisi = dividiIlCss(bundleCss.replace(dopo, () => `${dopo}\n${sua}`));
+            expect(divisi.stili.AddressField).toContain(sua);
+            expect(divisi.stili.DateField).not.toContain(sua);
+            expect(divisi.zeiras).not.toContain(sua);
+        }
+    });
+
     it('ogni riga del bundle sta in uno solo dei tre CSS: in zeiras.css nessuna regola dei due componenti, nei loro CSS nessuna d\'altri', () => {
         const divisi = dividiIlCss(bundleCss);
         const delCss = corpo(divisi.zeiras);

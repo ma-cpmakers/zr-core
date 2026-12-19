@@ -749,21 +749,23 @@ export function dividiIlCss(css, js = ilBundleJs()) {
             const interrotto = PER_COMMENTO.find((altro) => !REGOLA_PER_REGOLA.includes(altro) && regioni[altro][1] === inizio);
             const coda = suoi.size > 0 && ![...suoi].some((prefisso) => prefissi[nome].has(prefisso))
                 && interrotto !== undefined && [...suoi].some((prefisso) => prefissi[interrotto].has(prefisso));
-            const di = coda ? interrotto : suoi.size === 0 || [...suoi].some((prefisso) => prefissi[nome].has(prefisso))
-                ? nome
-                : PER_COMMENTO.find((altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso)))
-                    ?? undefined;
-            const scavalca = !coda && classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
-                && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
             // Voce #5206 (lotto 0631): sotto il commento del RecurrenceField il bundle ha lasciato l'ultima regola del TimeField
             // (`.zr-timefield-range.is-error .zr-input`), che coi prefissi di `.zr-input` sarebbe andata nel CSS del DateField. Una
             // regola d'altri va nel CSS di un componente a parte solo se nomina un suo prefisso proprio: uno della sua prima regola
             // che nessuna regola di zeiras.css usa prima del commento (`zr-input`, `zr-btn`, `zr-field` sono di tutti). Se non ne
             // nomina, è la coda delle regole di zeiras.css che la precedono: resta in zeiras.css, al suo posto (revisione, R1).
+            // Voce #5218 (lotto 0633, residuo R1 della #5206): il componente di una regola si sceglie dai suoi prefissi propri, quelli
+            // che nessuna regola di zeiras.css usa prima del commento. Coi prefissi di tutti (`zr-input`), una regola d'altri
+            // (`.zr-savedviews .zr-input`) andava nel componente del commento, o nel primo dell'elenco che li ha.
             const diZeirasPrima = (prefisso) => fuori.some(([dove, classi]) => dove < inizio && [...classi].some((classe) => classe.startsWith(`${prefisso}-`) || classe === prefisso));
-            const codaDiZeiras = !coda && di !== undefined && di !== nome
-                && ![...suoi].some((prefisso) => prefissi[di].has(prefisso) && !diZeirasPrima(prefisso));
-            if (scavalca || codaDiZeiras) {
+            const haUnoSuo = (altro) => [...suoi].some((prefisso) => prefissi[altro].has(prefisso) && !diZeirasPrima(prefisso));
+            const di = coda ? interrotto : suoi.size === 0 || haUnoSuo(nome)
+                ? nome
+                : PER_COMMENTO.find(haUnoSuo)
+                    ?? ([...suoi].some((prefisso) => prefissi[nome].has(prefisso)) ? nome : undefined);
+            const scavalca = !coda && classiIn(regola).some((classe) => fuori.some(([dove, classi]) => dove > ultima && classi.has(classe))
+                && !fuori.some(([dove, classi]) => dove < inizio && classi.has(classe)));
+            if (scavalca) {
                 indice = ultima + 1;
                 continue;
             }

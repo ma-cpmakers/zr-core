@@ -409,11 +409,9 @@
     notificationsEmpty: 'Nessuna notifica', notificationsEmptyText: 'Ti avviseremo qui quando qualcuno ti menziona o ti assegna qualcosa.',
     notificationsError: 'Non riusciamo a caricare le notifiche.', retry: 'Riprova', loading: 'Caricamento',
     account: 'Il tuo account', profile: 'Profilo', accountSettings: 'Impostazioni', plan: 'Piano', company: 'Azienda', logout: 'Esci',
-    crumbs: 'Percorso', crumbBack: 'Torna a {parent}. Percorso: {path}', mainContent: 'Contenuto', skipToContent: 'Salta al contenuto', sideNav: 'Moduli e pagine'
+    crumbs: 'Percorso', mainContent: 'Contenuto', skipToContent: 'Salta al contenuto', sideNav: 'Moduli e pagine'
   };
   /* la frase delle fonti a zero risultati nella lingua dell'app, se labels.searchSources non la dà (richiesta 295) */
-  /* il nome del link «‹ genitore» del percorso sotto i 720 px nella lingua dell'app, se labels.crumbBack non lo dà (richiesta 476) */
-  var CRUMB_BACK_TEXTS = { it: APPSHELL_LABELS.crumbBack, en: 'Back to {parent}. Breadcrumb: {path}', es: 'Volver a {parent}. Ruta: {path}' };
   var SEARCH_SOURCES_TEXTS = { it: APPSHELL_LABELS.searchSources, en: 'You can search {sources}.', es: 'Aquí puedes buscar {sources}.' };
   function listOf(items, lang) { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch (e) { return items.join(', '); } }
   var TOP_NARROW = '(max-width: 720px)'; /* la stessa misura di bundle.css: sotto, la barra in alto ha il menu e la ricerca chiusa a icona */
@@ -782,15 +780,15 @@
 
     /* ---- Percorso ---- */
     var crumbGo = function (c, i) { return function (e) { if (!c.href) e.preventDefault(); if (p.onCrumb) p.onCrumb(c, i, e); if (c.href && spa(e)) { e.preventDefault(); p.navigate(e.currentTarget.href); } }; } /* onCrumb con l'evento, poi navigate come la sidebar (richiesta 130) */;
-    /* sotto i 720 px il percorso è un solo link al livello superiore, «‹ genitore», col nome intero e il percorso completo nel nome; sopra i 720 px il percorso intero, la stessa soglia della testata (richieste 476 e 479) */
-    var crumbUp = p.crumbs && p.crumbs.length > 1 && (p.crumbs[p.crumbs.length - 2].href || p.onCrumb) ? p.crumbs.length - 2 : -1; /* un genitore senza href né onCrumb non porta da nessuna parte: resta il percorso su una riga (richiesta 449) */
-    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbUp >= 0 && 'has-back'), 'aria-label': L.crumbs },
-      crumbUp >= 0 ? crumbBack(p.crumbs.map(function (c) { return c.label; }), p.crumbs[crumbUp].label, (p.labels && p.labels.crumbBack) || CRUMB_BACK_TEXTS[lang] || CRUMB_BACK_TEXTS.it, p.crumbs[crumbUp].href || '#', crumbGo(p.crumbs[crumbUp], crumbUp)) : null,
+    /* sotto i 720 px il percorso si legge intero e va a capo; la prima voce non c'è quando è il nome del modulo, già scritto accanto ad «Apri il menu», e se resta solo la pagina aperta il percorso non c'è (richiesta 550, al posto di «‹ genitore» della 476) */
+    var crumbDup = !!(current && p.crumbs && p.crumbs.length && typeof p.crumbs[0].label === 'string' && p.crumbs[0].label.trim() === String(current.label).trim());
+    var crumbSolo = !!(p.crumbs && p.crumbs.length) && p.crumbs.length - (crumbDup ? 1 : 0) < 2;
+    var crumbs = p.crumbs && p.crumbs.length ? h('nav', { className: cx('zr-crumbs zr-shell-crumbs', crumbDup && 'is-in-module'), 'aria-label': L.crumbs },
       p.crumbs.map(function (c, i) {
         var last = i === p.crumbs.length - 1;
         return [i ? h(Icon, { key: 'i' + i, name: 'chevron', size: 14 }) : null,
           last ? h('span', { key: 'c' + i, 'aria-current': 'page', title: typeof c.label === 'string' ? c.label : undefined }, c.label)
-            : h('a', { key: 'c' + i, href: c.href || '#', title: typeof c.label === 'string' ? c.label : undefined /* il nome intero al passaggio del mouse quando sotto i 720 px la voce si accorcia (richiesta 449) */, onClick: crumbGo(c, i) }, h('span', { className: 'zr-crumb-text' }, c.label))];
+            : h('a', { key: 'c' + i, href: c.href || '#', title: typeof c.label === 'string' ? c.label : undefined /* il nome intero al passaggio del mouse (richiesta 449) */, onClick: crumbGo(c, i) }, h('span', { className: 'zr-crumb-text' }, c.label))];
       })) : null;
 
     var settingsItem = { id: 'settings', label: L.settings, icon: 'settings', href: p.settingsHref };
@@ -808,7 +806,8 @@
       var giu = giuRef.current = new Set();
       var on = function (e) { var t = e.target; if (!t || t.nodeType !== 1 || !(t === body || (p.flush && t.parentElement === body))) { if (giu.size) contaGiu(); return; } /* solo l'area del contenuto: un Menu, una textarea, una colonna o una conversazione che scorre dentro di lei non conta, ma ricontrolla l'area scesa (un componente dentro il modulo può averla sostituita) */
         var room = t.scrollHeight - t.clientHeight;
-        if (room > 160 && t.scrollTop > 24) giu.add(t); else if (room <= 0 || t.scrollTop <= 2) giu.delete(t);
+        var bar = m.querySelector(':scope > .zr-crumbbar'); /* nascosto, il percorso dà la sua altezza all'area: deve restarle da scorrere, o torna in cima e il percorso riappare (al tocco un percorso a capo supera i 160 px: richiesta 550) */
+        if (room > Math.max(160, (bar ? bar.offsetHeight : 0) + 24) && t.scrollTop > 24) giu.add(t); else if (room <= 0 || t.scrollTop <= 2) giu.delete(t);
         contaGiu(); };
       body.addEventListener('scroll', on, true);
       return function () { body.removeEventListener('scroll', on, true); giuRef.current = null; setScorso(false); };
@@ -886,7 +885,7 @@
           pop === 'profile' ? h(Menu, { anchor: avatarRef.current, inline: true, label: L.account, items: profileItems, className: 'zr-profile-menu',
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
-      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
+      h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbSolo && 'is-crumb-solo', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
         hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, p.children),
           statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : p.children));
   }
@@ -2081,7 +2080,7 @@
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       control,
       cnt ? h('div', { className: 'zr-field-foot' }, msg,
-        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, n + '/' + cnt.max) : null,
+        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, cnt.text ? tpl(cnt.text, { n: cnt.format ? cnt.format(n) : n, max: cnt.format ? cnt.format(cnt.max) : cnt.max }) : n + '/' + cnt.max) : null,
         h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, n >= cnt.max ? (cnt.full || 'Limite raggiunto: {max} caratteri').replace('{max}', function () { return cnt.max; }) : '')) : msg);
   }
 
@@ -4210,7 +4209,7 @@
       var r; try { r = fn(); } catch (e) { r = Promise.reject(e); } /* anche un errore lanciato subito dà il messaggio */
       if (!(r && typeof r.then === 'function')) { setDlg(null); return; }
       var tok = dlg; setBusy(true); setFail('');
-      r.then(function () { if (cur.current === tok) { setBusy(false); setDlg(null); } }, function () { if (cur.current === tok) { setBusy(false); setFail(msg); } });
+      r.then(function () { if (cur.current === tok) { setBusy(false); setDlg(null); } }, function (e) { if (cur.current === tok) { setBusy(false); setFail(e && e.name === 'Error' && typeof e.message === 'string' && e.message.trim() || msg); } }); /* il messaggio di un Error del modulo («C'è già una vista con questo nome»), se no il testo fisso: un TypeError della rete o un errore di una libreria non si mostra (richiesta 552) */
     }
     function submit(e) {
       if (e) e.preventDefault(); if (busy || !dlg) return;
@@ -5865,7 +5864,7 @@
     }
     useEffect(function () { if (!busy && queued.current) { queued.current = false; if (!(box.current && box.current.contains(document.activeElement))) add(true); } }, [busy]);
     /* salvato da «Aggiungi», il pulsante si spegne col campo vuoto: il fuoco torna al campo, non alla pagina */
-    useEffect(function () { if (refocus.current && !t) { refocus.current = false; if (inp.current) inp.current.focus(); } }, [t]);
+    useEffect(function () { if (refocus.current && !t) { refocus.current = false; var a = document.activeElement; if (inp.current && (!a || a === document.body || (box.current && box.current.contains(a)))) inp.current.focus(); } }, [t]); /* non quando la persona è già altrove, con un salvataggio lento */
     /* uscendo dal campo, o da «Aggiungi» senza premerlo (Tab, Tab), verso fuori: si salva; non quando è la finestra a perdere il fuoco (scheda o app) */
     function leave(e) { var to = e.relatedTarget; if (to && box.current && box.current.contains(to)) return; if (document.activeElement === e.target) return; add(true); }
     var name = p.label || p.placeholder, verb = p.addLabel || C.add;
@@ -6386,6 +6385,7 @@
     cardTitle: 'Completa le informazioni di partenza', cardCount: '{done} di {total}', cardNext: 'Il prossimo passo: {step}.', cardThenOne: 'Poi ne resta uno.', cardThenMany: 'Poi ne restano {n}.', start: 'Comincia', resume: 'Continua',
     preview: 'Anteprima', locked: ', disponibile dopo «{step}»', nextBlocked: 'Completa questo passo per andare avanti.', nextWait: 'Avanti si attiva quando l’operazione è riuscita, anche con errori.',
     running: 'Operazione in corso…', opOk: 'Operazione completata.', opPartial: 'Completata con errori: li trovi qui sotto.', opFailed: 'Operazione non riuscita.', opFailedRetry: 'Operazione non riuscita. Riprova.',
+    counter: '{n} di {max} caratteri', counterFull: 'Limite raggiunto: {max} caratteri',
     retry: 'Riprova', cancel: 'Annulla', done: 'Fatto', runningLocked: ', non disponibile durante l’operazione', reportLocked: ', la procedura è conclusa' };
   var SETUP_TEXTS = { it: SETUP_LABELS,
     en: { skip: 'Skip', skipName: 'Skip the setup', stepOf: 'Step {n} of {total}', progress: '{done} of {total} steps filled in', stepDone: ', filled in',
@@ -6397,6 +6397,7 @@
       cardTitle: 'Complete the starting information', cardCount: '{done} of {total}', cardNext: 'Next step: {step}.', cardThenOne: 'Then one more.', cardThenMany: 'Then {n} more.', start: 'Start', resume: 'Continue',
       preview: 'Preview', locked: ', available after “{step}”', nextBlocked: 'Complete this step to continue.', nextWait: 'Next turns on once the operation has succeeded, even with errors.',
       running: 'Operation in progress…', opOk: 'Operation completed.', opPartial: 'Completed with errors: see them below.', opFailed: 'The operation failed.', opFailedRetry: 'The operation failed. Try again.',
+      counter: '{n} of {max} characters', counterFull: 'Limit reached: {max} characters',
       retry: 'Try again', cancel: 'Cancel', done: 'Done', runningLocked: ', not available during the operation', reportLocked: ', the setup is finished' },
     es: { skip: 'Saltar', skipName: 'Saltar el procedimiento', stepOf: 'Paso {n} de {total}', progress: '{done} de {total} pasos completados', stepDone: ', completado',
       summary: 'Resumen', summaryTitle: 'Revisa y crea', summaryText: 'Esto es lo que has escrito. Puedes cambiar cualquier dato después.', create: 'Crear', back: 'Atrás', next: 'Siguiente',
@@ -6407,6 +6408,7 @@
       cardTitle: 'Completa la información inicial', cardCount: '{done} de {total}', cardNext: 'El próximo paso: {step}.', cardThenOne: 'Después queda uno.', cardThenMany: 'Después quedan {n}.', start: 'Empezar', resume: 'Continuar',
       preview: 'Vista previa', locked: ', disponible después de «{step}»', nextBlocked: 'Completa este paso para continuar.', nextWait: 'Siguiente se activa cuando la operación se haya completado, aunque sea con errores.',
       running: 'Operación en curso…', opOk: 'Operación completada.', opPartial: 'Completada con errores: los tienes abajo.', opFailed: 'La operación no se ha completado.', opFailedRetry: 'La operación no se ha completado. Vuelve a intentarlo.',
+      counter: '{n} de {max} caracteres', counterFull: 'Límite alcanzado: {max} caracteres',
       retry: 'Reintentar', cancel: 'Cancelar', done: 'Hecho', runningLocked: ', no disponible durante la operación', reportLocked: ', el procedimiento ha terminado' } };
   function isThen(r) { return !!r && typeof r.then === 'function'; }
   /* «Salvato» solo quando i salvataggi partiti sono tutti arrivati e nessuno è stato rifiutato; al cambio di passo si riparte da «Si salva da solo» */
@@ -6428,9 +6430,12 @@
   /* testo, testo lungo, importo: si salva al blur se è cambiato; il valore di fuori entra solo a campo senza fuoco, e dopo un rifiuto resta il testo scritto
      finché value non cambia: anche entrando e uscendo senza scrivere */
   function SetupText(p) {
-    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext';
+    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext', lang = useLabels().lang;
+    /* maxLength: il contatore «9.951 di 10.000 caratteri» da nove decimi del tetto in su; il campo non taglia niente, il rifiuto lo dice il modulo con `error` (richiesta 551) */
+    var max = f.maxLength > 0 ? f.maxLength : 0, fmt = function (n) { return new Intl.NumberFormat(lang, { useGrouping: 'always' }).format(n); };
     useEffect(function () { if (focus.current == null) ts[1](own); }, [own]);
     return h(Field, { className: p.cls, as: long ? 'textarea' : undefined, rows: long ? 3 : undefined, label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder,
+      counter: max ? { max: max, from: Math.ceil(max * 0.9), text: p.L.counter, format: fmt, full: tpl(p.L.counterFull, { max: fmt(max) }) } : undefined,
       inputMode: f.kind === 'amount' ? 'numeric' : undefined, autoComplete: 'off', value: ts[0],
       onFocus: function (e) { focus.current = e.target.value; at.current = own; },
       onChange: function (e) { ts[1](e.target.value); },

@@ -54,7 +54,7 @@ import '../../css/zeiras/SavedViewsMenu.css';
       var r; try { r = fn(); } catch (e) { r = Promise.reject(e); } /* anche un errore lanciato subito dà il messaggio */
       if (!(r && typeof r.then === 'function')) { setDlg(null); return; }
       var tok = dlg; setBusy(true); setFail('');
-      r.then(function () { if (cur.current === tok) { setBusy(false); setDlg(null); } }, function () { if (cur.current === tok) { setBusy(false); setFail(msg); } });
+      r.then(function () { if (cur.current === tok) { setBusy(false); setDlg(null); } }, function (e) { if (cur.current === tok) { setBusy(false); setFail(e && e.name === 'Error' && typeof e.message === 'string' && e.message.trim() || msg); } }); /* il messaggio di un Error del modulo («C'è già una vista con questo nome»), se no il testo fisso: un TypeError della rete o un errore di una libreria non si mostra (richiesta 552) */
     }
     function submit(e) {
       if (e) e.preventDefault(); if (busy || !dlg) return;

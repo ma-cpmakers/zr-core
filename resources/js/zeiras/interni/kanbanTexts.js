@@ -5,5 +5,6 @@
 import { KANBAN_TEXTS } from '../KANBAN_TEXTS';
 
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
+  function textOf(t, k, v) { return t.replace(k, function () { return v; }); } /* il testo del modulo entra com'è, anche con «$&» */
 
-export { kanbanTexts };
+export { kanbanTexts, textOf };
