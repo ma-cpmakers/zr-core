@@ -3323,22 +3323,32 @@
       });
       return parts.join('');
     }
-    /* una voce: l'a capo accanto a un elenco interno non serve, l'elenco va già a capo */
-    function item(nodes, deep) { return trimBr(inl(nodes, deep).replace(/(<br>)+(?=<[uo]l>)|(<\/[uo]l>)(<br>)+/g, '$2')); }
-    function list(c, deep) {
-      var items = [], loose = [], tag = name(c).toLowerCase();
+    /* una voce: l'a capo e gli spazi accanto a un elenco interno non servono, l'elenco va già a capo */
+    function item(nodes, deep) {
+      var x = inl(nodes, deep);
+      if (/<[uo]l>/.test(x)) x = x.split(/(<\/?[uo]l>)/).map(function (t, i, all) {
+        if (i % 2) return t;
+        if (/^<\/?[uo]l>$/.test(all[i + 1]) && all[i + 1][1] !== '/') t = t.replace(/(?:\s|<br>)+$/, '');
+        return all[i - 1] && all[i - 1][1] === '/' ? t.replace(/^(?:\s|<br>)+/, '') : t;
+      }).join('');
+      return trimBr(x);
+    }
+    /* le voci di un elenco; un elenco scritto fra le voci è della voce che lo precede, e senza una voce prima (o oltre il terzo livello) le sue voci salgono qui */
+    function entries(c, deep) {
+      var items = [], loose = [], seen = 0; /* seen: le voci già viste piene, per non rileggerle a ogni elenco sciolto */
       function rest() { if (loose.length) items.push(trimBr(loose.join(''))); loose = []; }
       Array.prototype.forEach.call(c.childNodes, function (li) {
         var t = li.nodeType === 1 ? name(li) : '', x;
         if (t === 'LI') { rest(); items.push(item(li.childNodes, deep)); }
-        else if (t === 'UL' || t === 'OL') { /* un elenco scritto fra le voci è della voce che lo precede */
-          rest(); items = items.filter(filled); x = deep < 3 && items.length ? list(li, deep + 1) : '';
-          if (x) items[items.length - 1] += x; else Array.prototype.forEach.call(li.querySelectorAll('li'), function (y) { items.push(trimBr(inl(y.childNodes))); });
+        else if (t === 'UL' || t === 'OL') {
+          rest(); while (items.length > seen && !filled(items[items.length - 1])) items.pop(); seen = items.length;
+          x = deep < 3 && items.length ? list(li, deep + 1) : '';
+          if (x) items[items.length - 1] += x; else items = items.concat(entries(li, deep));
         } else if (li.nodeType === 3 || (t && !RT_DROP.test(t))) loose.push(inl([li]));
       });
-      rest(); items = items.filter(filled);
-      return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>' : '';
+      rest(); return items.filter(filled);
     }
+    function list(c, deep) { var tag = name(c).toLowerCase(), items = entries(c, deep); return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>' : ''; }
     function para(tag, x) { x = trimBr(x); if (filled(x)) out.push('<' + tag + '>' + x + '</' + tag + '>'); else if (tag === 'p') out.push('<p><br></p>'); }
     function blocks(n) {
       var line = [];
@@ -3674,16 +3684,16 @@
     }
     /* Annulla e Ripeti, gli ultimi due, stanno insieme anche quando la barra va a capo (richiesta 565) */
     function pair(all) { return all.slice(0, -2).concat(h('span', { key: 'ur', className: 'zr-rte-pair' }, all.slice(-2))); }
-    var bar = h('div', { ref: barRef, className: 'zr-rte-bar', role: 'toolbar', 'aria-label': L.toolbar + (named ? ': ' + named : ''), 'aria-controls': id, onKeyDown: barKey },
+    var bar = h('div', { ref: barRef, className: 'zr-rte-bar', role: 'toolbar', 'aria-label': L.toolbar + (named ? ': ' + named : ''), 'aria-controls': id, onKeyDown: barKey, onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sulla barra, anche nel vuoto, lascia il fuoco nel testo */
       pair(btns.map(function (b, i) {
         if (b.sep) return h('span', { key: 'sep', className: 'zr-rte-sep', 'aria-hidden': true });
         var at = n++;
         return h('button', { key: b.k, type: 'button', className: cx('zr-rte-btn', b.text && 'is-text', b.on && 'is-on'), tabIndex: at === tab ? 0 : -1, disabled: p.disabled,
           'aria-label': b.text ? undefined : b.label, 'aria-pressed': 'on' in b ? !!b.on : undefined, 'aria-expanded': 'expanded' in b ? b.expanded : undefined,
           'aria-controls': 'expanded' in b && b.expanded ? id + '-link' : undefined, 'aria-keyshortcuts': b.aria, title: b.label + (b.keys ? ' (' + b.keys + ')' : ''),
-          'aria-disabled': b.off ? true : undefined, onMouseDown: function (e) { e.preventDefault(); }, onFocus: function () { setTab(at); }, onClick: b.off ? undefined : b.run }, b.text ? b.label : b.kids);
+          'aria-disabled': b.off ? true : undefined, onFocus: function () { setTab(at); }, onClick: b.off ? undefined : b.run }, b.text ? b.label : b.kids);
       })));
-    var linkRow = link === null || p.disabled ? null : h('div', { id: id + '-link', className: cx('zr-rte-link', bad && 'is-error'), onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLink(); } } },
+    var linkRow = link === null || p.disabled ? null : h('div', { id: id + '-link', className: cx('zr-rte-link', bad && 'is-error'), onMouseDown: function (e) { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLink(); } } },
       h('div', { className: 'zr-input' }, h('input', { ref: linkRef, type: 'text', inputMode: 'url', autoComplete: 'off', spellCheck: false, 'aria-label': L.address, placeholder: 'https://', value: link,
         'aria-invalid': bad || undefined, 'aria-describedby': bad ? id + '-link-e' : undefined,
         onChange: function (e) { setLink(e.target.value); setBad(false); },
@@ -6778,17 +6788,19 @@
   /* testo formattato (richiesta 603): si salva quando il fuoco esce dal campo intero, non passando dal testo alla barra o alla riga del link;
      il resto come SetupText */
   function SetupRich(p) {
-    var f = p.f, own = richTextClean(f.value), ts = useState(own), cur = useRef(own), from = useRef(null), at = useRef(own);
-    useEffect(function () { if (from.current == null) { ts[1](own); cur.current = own; } }, [own]);
+    var f = p.f, own = richTextClean(f.value), ts = useState(own), cur = useRef(own), from = useRef(null), at = useRef(own), ks = useState(0);
+    /* un valore di fuori diverso da ciò che si vede rimonta il campo: RichTextField lo prenderebbe per l'eco di ciò che si è scritto negli ultimi 2 secondi */
+    function take() { if (own !== cur.current) ks[1](function (n) { return n + 1; }); ts[1](own); cur.current = own; }
+    useEffect(function () { if (from.current == null) take(); }, [own]);
     return h('div', { className: p.cls,
       onFocus: function () { if (from.current == null) { from.current = cur.current; at.current = own; } },
       onBlur: function (e) {
         if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
         var x = cur.current, typed = x !== from.current; from.current = null;
-        if (!typed && own !== at.current) { ts[1](own); cur.current = own; return; }
+        if (!typed && own !== at.current) { take(); return; }
         if (x !== own) p.track(f.onSave(x));
       } },
-      h(RichTextField, { label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder, minRows: 3, value: ts[0], counter: setupCount(p),
+      h(RichTextField, { key: ks[0], label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder, minRows: 3, value: ts[0], counter: setupCount(p),
         onChange: function (x) { cur.current = x; ts[1](x); } }));
   }
   function SetupPeople(p) {
@@ -6965,7 +6977,7 @@
     return ws[0];
   }
   /* il primo campo in errore del passo: dopo un onNext che rifiuta il fuoco va lì */
-  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]';
+  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]:not(.zr-rte-btn)';
   function SetupFlow(p) {
     var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], noSum = !!p.noSummary && steps.length > 0, N = steps.length + (noSum ? 0 : 1);
     var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = !noSum && i === N - 1, st = last ? null : steps[i];
@@ -7114,7 +7126,7 @@
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
         /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
         h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
-          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1](e.target.value ? i : -1); },
+          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1]((e.target.isContentEditable ? e.target.textContent.trim() : e.target.value) ? i : -1); },
           onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
             h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),

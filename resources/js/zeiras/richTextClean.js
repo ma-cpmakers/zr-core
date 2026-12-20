@@ -37,22 +37,32 @@ import { RT_BLOCKS, RT_DROP, RT_PARA, RT_TAG, RT_WRAP, rtEsc, rtHref } from './i
       });
       return parts.join('');
     }
-    /* una voce: l'a capo accanto a un elenco interno non serve, l'elenco va già a capo */
-    function item(nodes, deep) { return trimBr(inl(nodes, deep).replace(/(<br>)+(?=<[uo]l>)|(<\/[uo]l>)(<br>)+/g, '$2')); }
-    function list(c, deep) {
-      var items = [], loose = [], tag = name(c).toLowerCase();
+    /* una voce: l'a capo e gli spazi accanto a un elenco interno non servono, l'elenco va già a capo */
+    function item(nodes, deep) {
+      var x = inl(nodes, deep);
+      if (/<[uo]l>/.test(x)) x = x.split(/(<\/?[uo]l>)/).map(function (t, i, all) {
+        if (i % 2) return t;
+        if (/^<\/?[uo]l>$/.test(all[i + 1]) && all[i + 1][1] !== '/') t = t.replace(/(?:\s|<br>)+$/, '');
+        return all[i - 1] && all[i - 1][1] === '/' ? t.replace(/^(?:\s|<br>)+/, '') : t;
+      }).join('');
+      return trimBr(x);
+    }
+    /* le voci di un elenco; un elenco scritto fra le voci è della voce che lo precede, e senza una voce prima (o oltre il terzo livello) le sue voci salgono qui */
+    function entries(c, deep) {
+      var items = [], loose = [], seen = 0; /* seen: le voci già viste piene, per non rileggerle a ogni elenco sciolto */
       function rest() { if (loose.length) items.push(trimBr(loose.join(''))); loose = []; }
       Array.prototype.forEach.call(c.childNodes, function (li) {
         var t = li.nodeType === 1 ? name(li) : '', x;
         if (t === 'LI') { rest(); items.push(item(li.childNodes, deep)); }
-        else if (t === 'UL' || t === 'OL') { /* un elenco scritto fra le voci è della voce che lo precede */
-          rest(); items = items.filter(filled); x = deep < 3 && items.length ? list(li, deep + 1) : '';
-          if (x) items[items.length - 1] += x; else Array.prototype.forEach.call(li.querySelectorAll('li'), function (y) { items.push(trimBr(inl(y.childNodes))); });
+        else if (t === 'UL' || t === 'OL') {
+          rest(); while (items.length > seen && !filled(items[items.length - 1])) items.pop(); seen = items.length;
+          x = deep < 3 && items.length ? list(li, deep + 1) : '';
+          if (x) items[items.length - 1] += x; else items = items.concat(entries(li, deep));
         } else if (li.nodeType === 3 || (t && !RT_DROP.test(t))) loose.push(inl([li]));
       });
-      rest(); items = items.filter(filled);
-      return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>' : '';
+      rest(); return items.filter(filled);
     }
+    function list(c, deep) { var tag = name(c).toLowerCase(), items = entries(c, deep); return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>' : ''; }
     function para(tag, x) { x = trimBr(x); if (filled(x)) out.push('<' + tag + '>' + x + '</' + tag + '>'); else if (tag === 'p') out.push('<p><br></p>'); }
     function blocks(n) {
       var line = [];

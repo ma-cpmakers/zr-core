@@ -81,6 +81,24 @@ describe('SetupFlow, il campo richtext (voce 5450)', () => {
         expect(salva).toHaveBeenCalledTimes(2);
     });
 
+    it('un clic nel vuoto della barra lascia il fuoco nel testo', () => {
+        apri();
+        const giu = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        act(() => { container.querySelector('[role="toolbar"]')!.dispatchEvent(giu); });
+        expect(giu.defaultPrevented).toBe(true);
+    });
+
+    it('un valore di fuori uguale a uno scritto da poco entra lo stesso', () => {
+        apri();
+        act(() => testo().focus());
+        scrivi('<p>Tron</p>');
+        scrivi('<p>Troncato</p>');
+        altrove();
+        act(() => daFuori('<p>Troncato</p>'));
+        act(() => daFuori('<p>Tron</p>'));
+        expect(testo().textContent).toBe('Tron');
+    });
+
     it('il contatore conta il testo e non i tag, e l\'errore segna il campo', () => {
         apri({ maxLength: 8, error: 'Troppo lungo' } as Partial<SetupField>);
         expect(container.querySelector('.zr-field-count')?.textContent).toBe('8 di 8 caratteri');
@@ -96,6 +114,8 @@ describe('RichTextField, elenchi dentro elenchi (voce 5455)', () => {
         ['dentro una voce', '<ul><li>uno<ol><li>a</li></ol></li><li>due</li></ul>', '<ul><li>uno<ol><li>a</li></ol></li><li>due</li></ul>'],
         ['scritto fra le voci', '<ul><li>uno</li><ul><li>a</li></ul></ul>', '<ul><li>uno<ul><li>a</li></ul></li></ul>'],
         ['il quarto livello diventa una riga', '<ul><li>1<ul><li>2<ul><li>3<ul><li>4</li></ul></li></ul></li></ul></li></ul>', '<ul><li>1<ul><li>2<ul><li>3<br>4</li></ul></li></ul></li></ul>'],
+        ['un elenco sciolto senza una voce prima non raddoppia le parole', '<ul><ul><li>ancora<ol><li>terzo</li><li>bis</li></ol></li></ul></ul>', '<ul><li>ancora<ol><li>terzo</li><li>bis</li></ol></li></ul>'],
+        ['gli spazi e gli a capo accanto a un elenco interno', '<ul>\n<li>uno<br>\n <ul>\n<li>a</li>\n</ul>\n</li>\n</ul>', '<ul><li>uno<ul><li>a</li></ul></li></ul>'],
         ['senza attributi né script', '<ul><li style="a">u<ul class="z"><li><script>1</script>d</li></ul></li></ul>', '<ul><li>u<ul><li>d</li></ul></li></ul>'],
     ])('%s', (_nome, prima, dopo) => {
         expect(richTextClean(prima)).toBe(dopo);

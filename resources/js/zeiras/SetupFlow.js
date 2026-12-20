@@ -22,6 +22,7 @@ import { Dialog } from './Dialog';
 import { Progress } from './Progress';
 import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
 import '../../css/zeiras/DateField.css';
+import '../../css/zeiras/RichTextField.css';
 import '../../css/zeiras/SetupFlow.css';
 
   function isThen(r) { return !!r && typeof r.then === 'function'; }
@@ -65,17 +66,19 @@ import '../../css/zeiras/SetupFlow.css';
   /* testo formattato (richiesta 603): si salva quando il fuoco esce dal campo intero, non passando dal testo alla barra o alla riga del link;
      il resto come SetupText */
   function SetupRich(p) {
-    var f = p.f, own = richTextClean(f.value), ts = useState(own), cur = useRef(own), from = useRef(null), at = useRef(own);
-    useEffect(function () { if (from.current == null) { ts[1](own); cur.current = own; } }, [own]);
+    var f = p.f, own = richTextClean(f.value), ts = useState(own), cur = useRef(own), from = useRef(null), at = useRef(own), ks = useState(0);
+    /* un valore di fuori diverso da ciò che si vede rimonta il campo: RichTextField lo prenderebbe per l'eco di ciò che si è scritto negli ultimi 2 secondi */
+    function take() { if (own !== cur.current) ks[1](function (n) { return n + 1; }); ts[1](own); cur.current = own; }
+    useEffect(function () { if (from.current == null) take(); }, [own]);
     return h('div', { className: p.cls,
       onFocus: function () { if (from.current == null) { from.current = cur.current; at.current = own; } },
       onBlur: function (e) {
         if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
         var x = cur.current, typed = x !== from.current; from.current = null;
-        if (!typed && own !== at.current) { ts[1](own); cur.current = own; return; }
+        if (!typed && own !== at.current) { take(); return; }
         if (x !== own) p.track(f.onSave(x));
       } },
-      h(RichTextField, { label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder, minRows: 3, value: ts[0], counter: setupCount(p),
+      h(RichTextField, { key: ks[0], label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder, minRows: 3, value: ts[0], counter: setupCount(p),
         onChange: function (x) { cur.current = x; ts[1](x); } }));
   }
   function SetupPeople(p) {
@@ -252,7 +255,7 @@ import '../../css/zeiras/SetupFlow.css';
     return ws[0];
   }
   /* il primo campo in errore del passo: dopo un onNext che rifiuta il fuoco va lì */
-  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]';
+  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]:not(.zr-rte-btn)';
   function SetupFlow(p) {
     var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], noSum = !!p.noSummary && steps.length > 0, N = steps.length + (noSum ? 0 : 1);
     var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = !noSum && i === N - 1, st = last ? null : steps[i];
@@ -401,7 +404,7 @@ import '../../css/zeiras/SetupFlow.css';
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
         /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
         h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
-          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1](e.target.value ? i : -1); },
+          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1]((e.target.isContentEditable ? e.target.textContent.trim() : e.target.value) ? i : -1); },
           onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
             h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),
