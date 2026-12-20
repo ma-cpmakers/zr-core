@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataTable, Dialog, SetupFlow, StatCard } from './zeiras/componenti';
 
-/** Lotto 0644: richieste 586 (SetupFlow), 587 (Dialog senza contenuto), 590 (gli importi interi) e 591 (l'elenco compatto). Le misure stanno al banco del design system. */
+/** Lotto 0644: richieste 581 (MentionField), 586 (SetupFlow), 587 (Dialog senza contenuto), 590 (gli importi interi) e 591 (l'elenco compatto). Le misure stanno al banco del design system. */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let radice: Root;
@@ -107,5 +107,13 @@ describe('richiesta 591: DataTable mobile="list", columns[].list', () => {
         expect(classi()).toStrictEqual(['', '', '', '']);
         mostra(<DataTable columns={colonne(true)} rows={righe} />);
         expect(classi()).toStrictEqual(['', '', '', '']);
+    });
+});
+
+describe('richiesta 581: MentionField coi colori forzati', () => {
+    it('la voce attiva dell\'elenco ha un contorno di sistema, e solo coi colori forzati', () => {
+        const css = readFileSync(resolve(__dirname, '../css/zeiras/MentionField.css'), 'utf8');
+        expect(css).toContain('@media (forced-colors: active) { .zr-mention-opt.is-active { outline: 2px solid Highlight; outline-offset: -2px; } }');
+        expect(css.match(/\.zr-mention-opt\.is-active \{[^}]*outline/g)).toHaveLength(1);
     });
 });
