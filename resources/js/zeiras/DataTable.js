@@ -59,13 +59,13 @@ import '../../css/zeiras/DataTable.css';
     /* elenco compatto: il «·» fra due celle sta in fondo alla prima; quando la seconda va a capo, quello della prima non si vede (richiesta 515).
        visibility e non display: la cella tiene la sua larghezza e la riga non va e viene fra due disposizioni */
     /* una cella senza niente dentro, o con un elemento vuoto o soli spazi, è segnata data-empty in ogni modo, e non più quando si riempie:
-       nelle schede non si mostra, e con lei la sua etichetta (richiesta 613); nell'elenco non prende il «·» (richiesta 591). Solo le celle della DataTable: quelle della TreeTable sono fermate della griglia */
+       nelle schede non si mostra, e con lei la sua etichetta (richiesta 613), tranne quella accanto alla casella, che mostra «—»; un link, un nome o un title la fanno piena; nell'elenco non prende il «·» (richiesta 591). Solo le celle della DataTable: quelle della TreeTable sono fermate della griglia */
     var segnaVuote = function () {
       var tb = body.current;
       if (!tb) return;
       Array.prototype.forEach.call(tb.rows, function (tr) {
         Array.prototype.forEach.call(tr.cells, function (td) {
-          var vuota = !td.hasAttribute('colspan') && !td.classList.contains('zr-td-check') && !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, textarea, progress, meter, iframe, object, [role]');
+          var vuota = !td.hasAttribute('colspan') && !td.classList.contains('zr-td-check') && !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, textarea, progress, meter, iframe, object, [role], a[href], [aria-label], [title]');
           if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
         });
       });

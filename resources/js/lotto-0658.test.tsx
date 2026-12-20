@@ -13,6 +13,11 @@ import { DataTable, TreeTable } from './zeiras/componenti';
 
 const REGOLA = '.zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; }';
 const FINESTRA = '@media (max-width: 720px)';
+const TRATTINO = '.zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); }';
+/** Nasconde la regola questa cella? Si legge dal testo della regola (che il CSS porta, lo prova il caso dei blocchi): jsdom non sa un
+ * :not() con un combinatore dentro, quindi la cella deve prendere la parte di prima e non l'eccezione. */
+const [, BASE, ECCEZIONE] = /^(.*?):not\((\.zr-td-check \+ td)\):not\(#_\)/.exec(REGOLA)!;
+const nascosta = (td: Element) => td.matches(BASE!) && !td.matches(ECCEZIONE!);
 const RIQUADRO = '@container zr-table-fit (max-width: 239.9px)';
 
 /** Per ogni volta che la regola compare, l'intestazione del blocco che la contiene ('' fuori da ogni blocco). */
@@ -40,10 +45,10 @@ const colonne = [
     { key: 'segno', label: 'Segno', render: () => <svg aria-hidden="true" /> },
 ];
 
-function montaTabella(sede: string, mobile: Modo, selezione = false) {
+function montaTabella(sede: string, mobile: Modo, selezione = false, nome = 'UAT Rossi') {
     const contenitore = document.body.appendChild(document.createElement('div'));
     const radice = createRoot(contenitore);
-    const disegna = (s: string, m: Modo) => <DataTable columns={colonne} rows={[{ id: 1, nome: 'UAT Rossi', sede: s }]} mobile={m} selectable={selezione} />;
+    const disegna = (s: string, m: Modo) => <DataTable columns={colonne} rows={[{ id: 1, nome, sede: s }]} mobile={m} selectable={selezione} />;
     act(() => radice.render(disegna(sede, mobile)));
     onTestFinished(() => { act(() => radice.unmount()); contenitore.remove(); });
 
@@ -83,10 +88,28 @@ describe('voce 5474: la cella vuota nelle schede della DataTable', () => {
         expect(tabella.cella(1).hasAttribute('data-empty')).toBe(true);
     });
 
-    it('la cella accanto alla casella non si nasconde: il rientro col dito resta su quella che c’è', () => {
-        expect(REGOLA).toContain(':not(.zr-td-check + td)');
-        const tabella = montaTabella('', 'cards', true);
-        expect(tabella.cella(1).hasAttribute('data-empty')).toBe(true);
+    it('T1.1 la cella vuota accanto alla casella resta, per il rientro col dito, e mostra «—» al posto del niente', () => {
+        // deve fallire se: con la prima colonna vuota e la casella si legge «Nome» e sotto niente
+        const tabella = montaTabella('', 'cards', true, '');
+        const accanto = tabella.cella(0);
+        expect(accanto.matches('.zr-td-check + td')).toBe(true);
+        expect(accanto.hasAttribute('data-empty')).toBe(true);
+        expect(nascosta(accanto)).toBe(false);
+        expect(nascosta(tabella.cella(1))).toBe(true);
+        for (const file of ['resources/css/bundle.css', 'resources/zeiras/bundle.css']) expect(blocchi(file, TRATTINO), file).toStrictEqual([FINESTRA, RIQUADRO]);
+        expect(blocchi('resources/css/zeiras.css', TRATTINO)).toStrictEqual([FINESTRA]);
+        expect(blocchi('resources/css/zeiras/DataTable.css', TRATTINO)).toStrictEqual([RIQUADRO]);
+    });
+
+    it('T1.1 un link, un nome o un title senza testo fanno la cella piena: si vede, con la sua etichetta', () => {
+        const contenitore = monta(<DataTable columns={[
+            { key: 'nome', label: 'Nome' },
+            { key: 'link', label: 'Link', render: () => <a href="/scheda/1" className="icona" /> },
+            { key: 'nominata', label: 'Stato', render: () => <span aria-label="Attivo" /> },
+            { key: 'colore', label: 'Colore', render: () => <span title="Rosso" className="pallino" /> },
+        ]} rows={[{ id: 1, nome: 'UAT Rossi' }]} />);
+        const celle = [...contenitore.querySelectorAll('tbody > tr > td')];
+        expect(celle.map((td) => td.hasAttribute('data-empty'))).toStrictEqual([false, false, false, false]);
     });
 
     it('la TreeTable non segna le sue celle: sono fermate della griglia, e una vuota resta raggiungibile', () => {
