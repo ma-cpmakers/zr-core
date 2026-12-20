@@ -2,7 +2,8 @@
 /* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di SettingsLayout di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/SettingsLayout.js. A un riallineamento si rigenera con `npm run componenti`. */
 @layer zeiras {
 /* SettingsLayout (richiesta 510): l'indice in una colonna da 240 px e le sezioni accanto, larghe al più 720 px (richiesta 530, come nel mockup unico); sotto i 900 px della pagina (container: vale anche col pannello aperto) l'indice sta sopra e le voci vanno a capo */
-.zr-settings { container-type: inline-size; min-width: 0; }
+.zr-settings { contain: inline-size; min-width: 0; } /* un contenitore tiene dentro di sé ciò che è fisso alla finestra, un Dialog per primo, prima di Chrome 129, Firefox 136 e Safari 18.4: lì resta contain, che dà le stesse misure senza chiudere niente, e la forma la decide la finestra. Vale per ogni riquadro con @container: il contenitore solo dentro questa condizione (richiesta 610; lo controlla zr-core) */
+@supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-settings { container-type: inline-size; } }
 .zr-settings-grid { display: grid; grid-template-columns: 240px minmax(0, 720px); gap: var(--space-6); align-items: start; }
 .zr-settings-grid.is-solo { grid-template-columns: minmax(0, 1fr); }
 .zr-settings-index, .zr-settings-sections { min-width: 0; }
@@ -12,4 +13,9 @@
   .zr-settings-index .zr-secnav { width: 100%; }
   .zr-settings-index .zr-secnav-list { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); }
 }
+@supports not ((interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal)) { @media (max-width: 1003.98px) {
+  .zr-settings-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .zr-settings-index .zr-secnav { width: 100%; }
+  .zr-settings-index .zr-secnav-list { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); }
+} }
 }

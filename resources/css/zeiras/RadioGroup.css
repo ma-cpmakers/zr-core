@@ -8,8 +8,9 @@
 .zr-radio-hint { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 .zr-radio.is-disabled, .zr-radio-group:disabled .zr-radio { opacity: .5; cursor: not-allowed; }
 .zr-radio.is-disabled input, .zr-radio-group:disabled .zr-radio input { cursor: not-allowed; }
-.zr-radio-group.is-card.is-grid { container-type: inline-size; min-width: 0; }
+.zr-radio-group.is-card.is-grid { contain: inline-size; min-width: 0; } @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-radio-group.is-card.is-grid { container-type: inline-size; } }
 @container (min-width: 480px) { .zr-radio-group.is-card.is-grid .zr-radio-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* la larghezza del gruppo, non della finestra: in un pannello stretto resta una colonna */
+@supports not ((interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal)) { .zr-radio-group.is-card.is-grid .zr-radio-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(14rem, (100% - var(--space-3)) / 2)), 1fr)); } } /* lo stesso senza il contenitore (richiesta 610) */
 .zr-radio-card:not(.is-disabled):hover { background: var(--surface-sunken); }
 .zr-radio-group:disabled .zr-radio-card:hover { background: var(--surface-raised); }
 .zr-radio-group.is-error .zr-radio-card { border-color: var(--danger); }
