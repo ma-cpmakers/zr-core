@@ -13,7 +13,7 @@ import { Label } from './Label';
 import { Avatar } from './interni/Avatar';
 import { KANBAN_TEXTS } from './KANBAN_TEXTS';
 import { headingTag } from './interni/headingTag';
-import { DEAL_CARD_TEXTS, dealMoney } from './interni/MONEY';
+import { DEAL_CARD_TEXTS, breakMoney, dealMoney } from './interni/MONEY';
 import { CARD_COLOR_TEXTS, cardColorOf } from './interni/CARD_COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
@@ -46,7 +46,7 @@ import '../../css/zeiras/KanbanBoard.css';
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
       p.stale ? h(Label, { tone: 'coral', className: 'zr-deal-stale' }, dct.stale) : null, /* la trattativa ferma: un'etichetta che si vede sotto il titolo, non il solo filo --coral della DealPipeline, e il lettore di schermo la sente una volta (richieste 511 e 517) */
       h('div', { className: 'zr-deal-foot' },
-        h('strong', { className: 'zr-deal-amount' }, amt === '—' ? [h('span', { key: 'v', 'aria-hidden': true }, '—'), h('span', { key: 'n', className: 'zr-visually-hidden' }, noAmt)] : amt), /* l'importo già scritto dal modulo, nella sua valuta e lingua (richiesta 68) */
+        h('strong', { className: 'zr-deal-amount' }, amt === '—' ? [h('span', { key: 'v', 'aria-hidden': true }, '—'), h('span', { key: 'n', className: 'zr-visually-hidden' }, noAmt)] : breakMoney(amt)), /* l'importo già scritto dal modulo, nella sua valuta e lingua (richiesta 68) */
         h('span', { className: 'zr-card-meta' }, p.probability != null ? h('span', { className: 'zr-meta' }, h(Icon, { name: 'target', size: 14 }), p.probability + '%') : null,
           p.age ? h('span', { className: cx('zr-meta', p.age > 14 && 'is-overdue'), title: p.ageTitle || 'Giorni in questa fase' }, h(Icon, { name: 'clock', size: 14 }), p.age + ' ' + (p.ageLabel || 'gg')) : null)));
     return acts ? h(React.Fragment, null, card, menu ? h(Menu, { anchor: btn.current, align: 'end', label: name, items: acts, onClose: function () { ms[1](false); var a = kb.current && btn.current && btn.current.parentNode, b = btn.current; if (a) queueMicrotask(function () { var x = document.activeElement; if (document.contains(a) && (!x || x === document.body || x === b)) a.focus(); }); } }) : null) : card;

@@ -13,7 +13,7 @@ import { textOf } from './interni/textOf';
 import { useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
 import { NF } from './interni/NF';
-import { fmtMoney } from './interni/MONEY';
+import { breakMoney, fmtMoney } from './interni/MONEY';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { PageHeader } from './PageHeader';
@@ -28,14 +28,35 @@ import '../../css/zeiras/KanbanBoard.css';
     { id: 'neg', title: 'Negoziazione', deals: [{ id: 'd6', title: 'Academy aziendale', company: 'Orion Spa', amount: 26000, owner: 'Marco Neri', probability: 75, age: 7 }] },
     { id: 'won', title: 'Vinto', deals: [{ id: 'd7', title: 'Workshop Agile', company: 'Blu Digital', amount: 2900, owner: 'Luciano Castro', probability: 100, age: 1 }] }
   ];
+  /* Le somme per valuta (richiesta 592). Una somma è null (non si mostra) o una lista di { currency, amount }: valute diverse non si sommano mai.
+     La valuta di una trattativa è la sua, o quella della lavagna (cy) */
+  function dealCurs(deals, cy) { /* le valute delle trattative; quelle senza importo contano solo se non ce n'è altre */
+    function of(ds) { var c = []; ds.forEach(function (d) { var x = d.currency || cy; if (c.indexOf(x) < 0) c.push(x); }); return c; }
+    var c = of(deals.filter(function (d) { return d.amount; })); return c.length ? c : of(deals).length === 1 ? of(deals) : [cy];
+  }
+  function addMoney(list, c, v, added) { /* la riga della valuta c cambia di v; una valuta nuova entra in fondo (solo se added) ed esce quando torna a zero */
+    var hit = false, n = list.map(function (x) { if (x.currency !== c) return x; hit = true; return Object.assign({}, x, { amount: Math.round((x.amount + v) * 1e6) / 1e6 }); });
+    if (!hit && added && v) n.push({ currency: c, amount: v, added: true });
+    return n.filter(function (x) { return !x.added || x.amount; });
+  }
   /* sposta una trattativa nella fase `to`, alla posizione `at` (in fondo se -1); numero e totali passati dal modulo seguono lo spostamento (richiesta 1) */
-  function dealMove(list, id, to, at, put) {
+  function dealMove(list, id, to, at, put, cy) {
     var deal = null, from = null;
     if (!list.some(function (s) { return s.id === to; })) return list;
     var n = list.map(function (s) { var ds = s.deals.filter(function (d) { if (d.id === id) { deal = d; from = s.id; return false; } return true; }); return ds.length === s.deals.length ? s : Object.assign({}, s, { deals: ds }); });
     if (!deal || from === to) return list;
     var x = put || deal, a = x.amount || 0, w = a * (x.probability || 0) / 100;
-    function shift(s, k) { var o = Object.assign({}, s); if (o.count != null) o.count += k; if (o.total != null) o.total += k * a; if (o.weighted != null) o.weighted += k * w; return o; }
+    function shift(s, k) {
+      var o = Object.assign({}, s), was = list.filter(function (q) { return q.id === s.id; })[0].deals, cs = dealCurs(was, cy), c = x.currency || cy; if (o.count != null) o.count += k;
+      [['total', a], ['weighted', w]].forEach(function (q) {
+        var v = o[q[0]]; if (v == null || !q[1]) return;
+        if (Array.isArray(v)) { if (x.currency || v.length < 2) o[q[0]] = addMoney(v, x.currency || (v[0] ? v[0].currency : cy), k * q[1], k > 0); return; } /* senza valuta, fra più valute, non si sa quale riga cambiare */
+        if (cs.length > 1) { delete o[q[0]]; return; } /* un numero solo su valute diverse non vale niente: si torna a contare le carte */
+        if (c === cy && cs[0] === cy) o[q[0]] = v + k * q[1]; /* nella valuta della lavagna resta un numero; in un'altra, o con due, diventa una lista */
+        else o[q[0]] = addMoney(v ? [{ currency: cs[0], amount: v }] : [], c, k * q[1], k > 0);
+      });
+      return o;
+    }
     return n.map(function (s) {
       if (s.id === from) return shift(s, -1);
       if (s.id !== to) return s;
@@ -43,7 +64,7 @@ import '../../css/zeiras/KanbanBoard.css';
     });
   }
   function dealStageOf(list, id) { var r = null; list.forEach(function (s) { s.deals.forEach(function (d, i) { if (d.id === id) r = { stage: s.id, index: i, deal: d }; }); }); return r; }
-  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
+  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
   var DEAL_EMPTY_TEXTS = { it: 'Nessuna trattativa', en: 'No deals', es: 'Ninguna oportunidad' }; /* il testo della colonna senza carte nella lingua dell'app; labels.empty vince, anche con {stage} (richiesta 358) */
   function DealPipeline(p) {
     var st = useState(function () { return JSON.parse(JSON.stringify(p.stages || SAMPLE_STAGES)); }), stages = st[0], setStages = st[1];
@@ -55,7 +76,8 @@ import '../../css/zeiras/KanbanBoard.css';
     var pm = useState(false), plMenu = pm[0], plBtn = useRef(null);
     var root = useRef(null), refocus = useRef(null), lastStages = useRef(null), live = useRef(true), lanes = useRef(null);
     useTouchDrag(lanes, 'data-deal-id', true); /* le carte anche col dito (richiesta 293) */
-    var adj = useRef({ open: 0, weighted: 0 }), lastTotals = useRef(undefined);
+    var cy = p.currency || 'EUR', cw = useState({}), curOpen = cw[0], setCurOpen = cw[1]; /* curOpen: le somme con tutte le valute aperte, per fase */
+    var adj = useRef({}), lastTotals = useRef(undefined);
     var HT = useCompLabels(DEAL_SUMS_TEXTS, p.labels);
     var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline', empty: DEAL_EMPTY_TEXTS[useLabels().lang] || DEAL_EMPTY_TEXTS.it }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
@@ -67,9 +89,9 @@ import '../../css/zeiras/KanbanBoard.css';
     function delta(list, deal, from, to) {
       var k = {}; list.forEach(function (s) { k[s.id] = kindOf(s); });
       var g = (k[to] === 'open' ? 1 : 0) - (k[from] === 'open' ? 1 : 0), a = deal.amount || 0;
-      return { open: g * a, weighted: g * a * (deal.probability || 0) / 100 };
+      return { cur: deal.currency || '', open: g * a, weighted: g * a * (deal.probability || 0) / 100 };
     }
-    function bump(d, k) { adj.current = { open: adj.current.open + k * d.open, weighted: adj.current.weighted + k * d.weighted }; }
+    function bump(d, k) { var o = adj.current[d.cur] || { open: 0, weighted: 0 }, n = {}; n[d.cur] = { open: o.open + k * d.open, weighted: o.weighted + k * d.weighted }; adj.current = Object.assign({}, adj.current, n); } /* per valuta: '' è la carta che non la dice */
     function keep() { var a = document.activeElement; if (!a || !root.current || !root.current.contains(a)) return null; var m = a.getAttribute('data-more'); return { el: a, id: a.getAttribute('data-deal-id'), more: m, n: m ? (cur.current.filter(function (s) { return s.id === m; })[0] || { deals: [] }).deals.length : 0 }; }
     /* stages controllata: il modulo la rinnova (anche ogni 20 s); gli spostamenti che aspettano il modulo restano dove sono, e il fuoco resta dov'era (richiesta 1) */
     React.useEffect(function () {
@@ -79,13 +101,13 @@ import '../../css/zeiras/KanbanBoard.css';
       if (j === lastStages.current) return;
       lastStages.current = j;
       var n = JSON.parse(j);
-      Object.keys(pend.current).forEach(function (id) { var w = dealStageOf(n, id), to = pend.current[id].to; if (w && w.stage !== to) n = dealMove(n, id, to, -1, Object.assign({}, w.deal, { age: 0 })); });
+      Object.keys(pend.current).forEach(function (id) { var w = dealStageOf(n, id), to = pend.current[id].to; if (w && w.stage !== to) n = dealMove(n, id, to, -1, Object.assign({}, w.deal, { age: 0 }), cy); });
       /* il fuoco chiesto da uno spostamento (il modulo che rimanda onChange come stages) vale per le fasi nuove; altrimenti si tiene dov'è */
       var k = keep(), q = refocus.current; if (k) refocus.current = q && q.acts ? { id: q.id, acts: true } : k; if (refocus.current) refocus.current.for = n; set(n); /* il ritorno al «⋯» chiesto da «Sposta in…» annullato resta (richiesta 490, R1) */
     }, [p.stages]);
     /* i totali della testa dal modulo: le correzioni degli spostamenti valgono finché non arrivano totali nuovi; da lì restano solo quelle degli spostamenti che aspettano ancora il modulo */
     var tj = JSON.stringify(p.totals || null);
-    if (lastTotals.current !== tj) { if (lastTotals.current !== undefined) { adj.current = { open: 0, weighted: 0 }; Object.keys(pend.current).forEach(function (id) { bump(pend.current[id].d, 1); }); } lastTotals.current = tj; }
+    if (lastTotals.current !== tj) { if (lastTotals.current !== undefined) { adj.current = {}; Object.keys(pend.current).forEach(function (id) { bump(pend.current[id].d, 1); }); } lastTotals.current = tj; }
     React.useEffect(function () {
       var r = refocus.current; if (!r || !root.current || r.for && r.for !== stages) return; refocus.current = null; /* aspetta il disegno con le fasi per cui è stato chiesto */
       /* annullato «Sposta in…» dal «⋯»: il fuoco torna sul «⋯» della carta, dopo che il menu chiuso l'ha reso alla carta; non se nel frattempo è andato altrove (richiesta 490) */
@@ -97,8 +119,7 @@ import '../../css/zeiras/KanbanBoard.css';
       /* «Mostra altre» sparito con l'ultima pagina: il fuoco va alla prima scheda arrivata, o all'ultima della fase */
       if (r.more) { var col = root.current.querySelector('[data-stage="' + r.more.replace(/["\\]/g, '') + '"]'), cs = col ? col.querySelectorAll('[data-deal-id]') : []; var t = cs[r.n] || cs[cs.length - 1]; if (t) t.focus(); }
     });
-    var cy = p.currency || 'EUR';
-    function money(v, round) { if (p.formatAmount) try { return p.formatAmount(v); } catch (e) {} return fmtMoney(round ? Math.round(v) : v, cy); } /* totali e ponderati scritti dal modulo, nella sua valuta e lingua (richiesta 190); se la sua funzione sbaglia, come prima */
+    function money(v, round, c) { c = c || cy; if (p.formatAmount && (c === cy || p.formatAmount.length > 1)) try { return p.formatAmount(v, c); } catch (e) {} return fmtMoney(round ? Math.round(v) : v, c); } /* una formatAmount che non prende la valuta scrive solo quella della lavagna (richiesta 592) */ /* totali e ponderati scritti dal modulo, nella sua valuta e lingua (richiesta 190); se la sua funzione sbaglia, come prima */
     function stageTitle(id) { var s = cur.current.filter(function (x) { return x.id === id; })[0]; return s ? s.title : ''; }
     function told(k, deal, id) { return textOf(textOf(L[k], '{deal}', deal.title), '{stage}', stageTitle(id)); }
     /* spostare: trascinando, o con «Sposta in…» dal «⋯». onMove può fermarlo: false lo ferma prima, una Promise rifiutata o risolta a false riporta la scheda dov'era */
@@ -108,7 +129,7 @@ import '../../css/zeiras/KanbanBoard.css';
       var r; if (p.onMove) { try { r = p.onMove(w.deal, to, w.stage); } catch (e) { r = false; } }
       if (r === false) { if (keys) { refocus.current = { id: id, acts: true }; say(told('back', w.deal, w.stage)); } return; }
       var d = delta(cur.current, w.deal, w.stage, to);
-      var n = dealMove(cur.current, id, to, -1, Object.assign({}, w.deal, { age: 0 }));
+      var n = dealMove(cur.current, id, to, -1, Object.assign({}, w.deal, { age: 0 }), cy);
       if (keys) refocus.current = { id: id, for: n };
       bump(d, 1); set(n); if (p.onChange) p.onChange(n);
       if (keys) say(told('moved', w.deal, to));
@@ -120,7 +141,7 @@ import '../../css/zeiras/KanbanBoard.css';
         if (ok !== false) return;
         var now = dealStageOf(cur.current, id); if (!now) return;
         var a = document.activeElement, mine = !a || a === document.body || a.getAttribute('data-deal-id') === id;
-        var m = dealMove(cur.current, id, w.stage, w.index, Object.assign({}, now.deal, { age: w.deal.age }));
+        var m = dealMove(cur.current, id, w.stage, w.index, Object.assign({}, now.deal, { age: w.deal.age }), cy);
         if (m === cur.current) return;
         if (mine || keys) refocus.current = { id: id, for: m, acts: keys }; /* partito dal «⋯»: torna lì anche se il no arriva col fuoco nel dialogo del modulo (richiesta 493) */
         bump(delta(cur.current, now.deal, now.stage, w.stage), 1); set(m); if (p.onChange) p.onChange(m);
@@ -130,15 +151,43 @@ import '../../css/zeiras/KanbanBoard.css';
     }
     /* un numero che non si conosce non si mostra: con una parte delle trattative (hasMore, count) la somma di quelle caricate sarebbe sbagliata */
     function partial(s) { return s.hasMore || s.count != null && s.count !== s.deals.length; }
-    function sumOf(s) { return s.total != null ? s.total : partial(s) ? null : s.deals.reduce(function (b, d) { return b + (d.amount || 0); }, 0); }
-    function weightOf(s) { return s.weighted != null ? s.weighted : partial(s) ? null : s.deals.reduce(function (b, d) { return b + (d.amount || 0) * (d.probability || 0) / 100; }, 0); }
-    function add(a, b) { return a == null || b == null ? null : a + b; }
+    /* una somma del modulo: null = non disponibile; una lista, una voce per valuta; un numero vale solo se le trattative hanno una valuta sola. Senza, si contano le carte (richiesta 592) */
+    function given(v, curs) { if (v === null) return null; if (Array.isArray(v)) { v = v.filter(function (x) { return x && x.currency && x.amount != null; }); return v.length ? v : [{ currency: cy, amount: 0 }]; } return curs.length > 1 ? null : [{ currency: curs[0], amount: v }]; }
+    function sums(s, key, of) {
+      var curs = dealCurs(s.deals, cy); if (s[key] !== undefined) return given(s[key], curs);
+      return partial(s) || curs.length > 1 ? null : [{ currency: curs[0], amount: s.deals.reduce(function (b, d) { return b + of(d); }, 0) }];
+    }
+    function sumOf(s) { return sums(s, 'total', function (d) { return d.amount || 0; }); }
+    function weightOf(s) { return sums(s, 'weighted', function (d) { return (d.amount || 0) * (d.probability || 0) / 100; }); }
     var openStages = stages.filter(function (s) { return kindOf(s) === 'open'; });
     var T = p.totals || {};
-    var total = T.open != null ? T.open + adj.current.open : openStages.reduce(function (a, s) { return add(a, sumOf(s)); }, 0);
-    var weighted = T.weighted != null ? T.weighted + adj.current.weighted : openStages.reduce(function (a, s) { return add(a, weightOf(s)); }, 0);
-    var sub = [total != null ? L.open + ' ' + money(total) : null, weighted != null ? L.weighted + ' ' + money(weighted, true) : null].filter(Boolean).join(' · ');
+    /* la testa: i totali del modulo con le correzioni degli spostamenti, ognuna sulla sua valuta; senza, le somme delle fasi aperte, valuta per valuta */
+    function headSum(v, key, of) {
+      if (v === undefined) {
+        var all = []; return openStages.every(function (s) { var l = of(s); if (l) l.forEach(function (x) { if (x.amount || l.length > 1) all = addMoney(all, x.currency, x.amount, true); }); return l; }) ? all.length ? all : [{ currency: cy, amount: 0 }] : null;
+      }
+      var curs = []; openStages.forEach(function (s) { dealCurs(s.deals, cy).concat((Array.isArray(s.total) ? s.total : []).map(function (x) { return x.currency; })).forEach(function (c) { if (curs.indexOf(c) < 0 && (c !== cy || s.deals.some(function (d) { return d.amount; }))) curs.push(c); }); });
+      Object.keys(adj.current).forEach(function (c) { if (c && adj.current[c][key] && curs.indexOf(c) < 0) curs.push(c); });
+      var l = given(v, curs.length ? curs : [cy]); if (!l) return null;
+      var one = !Array.isArray(v) || l.length < 2;
+      Object.keys(adj.current).forEach(function (c) { var d = adj.current[c][key]; if (d && (c || one)) l = addMoney(l, c || l[0].currency, d, true); });
+      return l;
+    }
+    function inline(l, round) { return l.map(function (x) { return money(x.amount, round, x.currency); }).join(', '); }
+    var total = headSum(T.open, 'open', sumOf), weighted = headSum(T.weighted, 'weighted', weightOf);
+    var sub = [total ? L.open + ' ' + inline(total) : null, weighted ? L.weighted + ' ' + inline(weighted, true) : null].filter(Boolean).join(' · ');
     /* più pipeline (piano Team): il menu accanto alle azioni, solo se ce n'è più d'una */
+    /* più valute: una riga per valuta; oltre tre se ne vedono due e «+ altre N», che apre e richiude le altre (richiesta 592) */
+    function shown(l, key) { return l.length > 3 && !curOpen[key] ? l.slice(0, 2) : l; }
+    function curBtn(l, key, title) {
+      if (l.length <= 3) return null; var on = !!curOpen[key], n = String(l.length - 2);
+      return h('button', { key: 'cb', type: 'button', className: 'zr-cur-more', 'aria-expanded': on, 'aria-label': (on ? HT.fewerCurrencies : textOf(HT.moreCurrenciesName, '{n}', n)) + ': ' + title, onClick: function () { var o = {}; o[key] = !on; setCurOpen(Object.assign({}, curOpen, o)); } }, on ? HT.fewerCurrencies : textOf(HT.moreCurrencies, '{n}', n));
+    }
+    function footSum(l, key, name, cls, round, title) {
+      if (l.length < 2) return h('div', { key: key, className: cx('zr-col-sum', cls) }, h('span', null, name), h('strong', null, breakMoney(money(l[0].amount, round, l[0].currency))));
+      var k = title.id + ':' + key;
+      return h('div', { key: key, className: cx('zr-col-sum is-multi', cls) }, h('span', null, name), h('div', { className: 'zr-cur' }, h('ul', { className: 'zr-cur-list' }, shown(l, k).map(function (x, i) { return h('li', { key: x.currency }, i ? breakMoney(money(x.amount, round, x.currency)) : h('strong', null, breakMoney(money(x.amount, round, x.currency)))); })), curBtn(l, k, name + ', ' + title.title)));
+    }
     var pls = p.pipelines || [], pl = pls.filter(function (x) { return x.id === p.pipelineId; })[0] || pls[0];
     var plPick = pls.length > 1 ? h('button', { key: 'p', ref: plBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-deal-pipeline', 'aria-haspopup': 'menu', 'aria-expanded': plMenu, 'aria-label': L.pipeline + ': ' + pl.name, onClick: function () { pm[1](!plMenu); } },
       h('span', null, pl.name), h(Icon, { name: 'chevronDown', size: 16 })) : null;
@@ -160,11 +209,11 @@ import '../../css/zeiras/KanbanBoard.css';
         var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
         var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
         var meta = top ? [h('span', { key: 'v', className: 'zr-col-meta-n', 'aria-hidden': true }, [ns + (plus ? '+' : ''), pct].filter(Boolean).join(' · ')),
-          sum != null ? h('span', { key: 't', className: cx('zr-col-meta-tot', k !== 'open' && 'is-end'), 'aria-hidden': true }, HT.total + ' ' + money(sum)) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
-          h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum != null ? HT.total + ' ' + money(sum) : null].filter(Boolean).join(', '))] : undefined;
+          sum ? shown(sum, s.id + ':t').map(function (x, i) { return h('span', { key: 't' + i, className: cx('zr-col-meta-tot', k !== 'open' && 'is-end', sum.length > 1 && !i && 'is-main'), 'aria-hidden': true }, i ? null : HT.total + ' ', breakMoney(money(x.amount, false, x.currency))); }) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
+          h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum ? HT.total + ' ' + inline(sum) : null].filter(Boolean).join(', ')), sum ? curBtn(sum, s.id + ':t', HT.total + ', ' + s.title) : null] : undefined;
         /* stageWeighted={false}: niente ponderato in fondo alle fasi aperte, il ponderato sta solo nelle metriche in alto; predefinita true, come prima (richiesta 492) */
-        var foot = [!top && sum != null ? h('div', { key: 't', className: 'zr-col-sum' }, h('span', null, L.total), h('strong', null, money(sum))) : null,
-          k === 'open' && wsum != null && p.stageWeighted !== false ? h('div', { key: 'w', className: cx('zr-col-sum', !top && sum != null && 'is-sub') }, h('span', null, L.stageWeighted), h('strong', null, money(wsum, true))) : null,
+        var foot = [!top && sum ? footSum(sum, 't', L.total, null, false, s) : null,
+          k === 'open' && wsum && p.stageWeighted !== false ? footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
           k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { p.onSeeAll(s.id); } }, L.seeAll) : null];
         var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
         return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
@@ -177,7 +226,7 @@ import '../../css/zeiras/KanbanBoard.css';
             var extra = p.dealActions ? p.dealActions(d) || [] : [];
             if (extra.length) acts = acts.concat([{ sep: true }], extra);
             /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
-            return h(DealCard, Object.assign({ key: d.id, headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
+            return h(DealCard, Object.assign({ key: d.id, headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
               draggable: true, dragging: drag === d.id, onDragStart: function (e) { setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { setDrag(null); setOver(null); },
               onClick: p.onOpen ? function () { p.onOpen(d); } : undefined,
               onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.onOpen(d); } } : undefined })); }).concat(more ? [more] : [],

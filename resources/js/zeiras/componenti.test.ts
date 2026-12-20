@@ -218,7 +218,7 @@ describe('dove servono, i dati di esempio e i formattatori dei numeri ci sono (s
         const testata = renderToStaticMarkup(React.createElement(da.PageHeader, { title: 'Contatti', count: 12345 }));
 
         expect(['Anna Ferri', 'Paolo Greco'].map((nome) => contatti.includes(nome))).toStrictEqual([true, true]);
-        expect(trattativa).toContain(inEuro.format(18500));
+        expect(trattativa.replaceAll('<wbr/>', '')).toContain(inEuro.format(18500));
         expect(testata).toContain(inCifre.format(12345));
         expect(inCifre.format(12345)).toBe('12.345');
     });
