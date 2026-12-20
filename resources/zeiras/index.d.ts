@@ -406,7 +406,7 @@ export declare function RecurrenceField(props: { /** il legend, default «Ripeti
 export interface RichTextFieldLabels { toolbar?: string; bold?: string; italic?: string; heading?: string; bulleted?: string; numbered?: string; link?: string; undo?: string; redo?: string; address?: string; apply?: string; unlink?: string; close?: string; ctrl?: string; shift?: string }
 export declare const RICH_TEXT_LABELS: Required<RichTextFieldLabels>;
 /** Il pulitore di RichTextField: tiene solo p, br, strong, em, h3, ul, ol, li e a col solo href http, https o mailto, senza nessun altro attributo; tutto il resto diventa testo.
- *  Chi mostra fuori dal campo un testo che il campo ha scritto passa da qui (o da RichTextField readOnly), mai dal valore grezzo in innerHTML */
+ *  Chi mostra fuori dal campo un testo che il campo ha scritto passa da qui (o da RichTextField readOnly), mai dal valore grezzo in innerHTML, e mette sull'elemento la classe zr-rte-read: paragrafi, titolo, elenchi e link come nel campo */
 export declare function richTextClean(html: string | null | undefined): string;
 /** Un testo lungo che si scrive vedendo la forma — grassetto, corsivo, titolo, elenchi, link — con la barra sopra il testo: il solo campo per un testo lungo (richiesta 347).
  *  Il valore è un HTML piccolo di un elenco chiuso (p, br, strong, em, h3, ul, ol, li, a href http/https/mailto); un testo semplice va bene come valore di partenza; '' quando è vuoto */

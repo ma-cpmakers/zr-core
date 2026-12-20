@@ -297,7 +297,7 @@ import '../../css/zeiras/RichTextField.css';
       var shown = ctrl || last.current === null ? richTextClean(src) : last.current;
       return h('div', { className: cx('zr-field', 'zr-rte', 'is-readonly', p.className) }, head,
         p.name ? h('input', { type: 'hidden', name: p.name, value: shown }) : null,
-        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
+        h('div', { id: id, className: 'zr-rte-text zr-rte-read', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
           dangerouslySetInnerHTML: { __html: rtOut(shown) } }), msg);
     }
     var key = RT_MAC ? '⌘' : L.ctrl + '+', shift = RT_MAC ? '⇧' : L.shift + '+';

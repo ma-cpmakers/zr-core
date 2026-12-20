@@ -1220,9 +1220,8 @@
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
       h('header', { className: 'zr-col-head' },
         p.readOnly ? null : p.handle || null,
-        p.editing && p.onRename && !p.readOnly ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, cancelOnEmpty: true, maxLength: p.nameMaxLength > 0 ? p.nameMaxLength : 60, autoFocus: true }) /* la lunghezza dal modulo; il campo svuotato annulla e torna il nome di prima (richiesta 468) */ : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
-        counter,
-        over ? h('span', { className: 'zr-col-warn' }, T.overLimit) : full ? h('span', { className: 'zr-col-warn' }, T.full) : null,
+        h('div', { className: cx('zr-col-name', (over || full) && 'is-limit') }, p.editing && p.onRename && !p.readOnly ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, cancelOnEmpty: true, maxLength: p.nameMaxLength > 0 ? p.nameMaxLength : 60, autoFocus: true }) /* la lunghezza dal modulo; il campo svuotato annulla e torna il nome di prima (richiesta 468) */ : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
+        over || full ? h('div', { className: 'zr-col-limit' }, counter, h('span', { className: 'zr-col-warn' }, over ? T.overLimit : T.full)) : counter), /* oltre il limite numero e avviso stanno sotto il nome (richiesta 596) */
         p.readOnly ? null : acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
           : h(Button, { variant: 'ghost', size: 'sm', icon: 'more', 'aria-label': name })),
       p.meta ? h('div', { className: 'zr-col-meta' }, p.meta) : null, /* una riga sotto il titolo, nella testa della colonna: le somme della DealPipeline con sums="head" (richiesta 436) */
@@ -2519,6 +2518,7 @@
         var r0 = b[0].getBoundingClientRect(), r1 = b[b.length - 1].getBoundingClientRect();
         var t = Math.max(r0.right, r1.right) - Math.min(r0.left, r1.left) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
         var f = t <= w.getBoundingClientRect().width + 0.5;
+        if (!f && w.closest('.zr-filterbar.is-one-row > .zr-filter-views')) return; /* nella riga unica della FilterBar prima del menu viene la seconda riga: la decide la barra, e qui si rimisura (richiesta 598) */
         setWide(t);
         setFits(function (was) { if (was !== f && w.contains(document.activeElement)) back.current = true; return f; }); /* il fuoco che era dentro passa al nuovo comando */
         if (f) setOpen(false);
@@ -3626,7 +3626,7 @@
       var shown = ctrl || last.current === null ? richTextClean(src) : last.current;
       return h('div', { className: cx('zr-field', 'zr-rte', 'is-readonly', p.className) }, head,
         p.name ? h('input', { type: 'hidden', name: p.name, value: shown }) : null,
-        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
+        h('div', { id: id, className: 'zr-rte-text zr-rte-read', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
           dangerouslySetInnerHTML: { __html: rtOut(shown) } }), msg);
     }
     var key = RT_MAC ? '⌘' : L.ctrl + '+', shift = RT_MAC ? '⇧' : L.shift + '+';
@@ -3870,8 +3870,9 @@
     return h('div', { className: cx('zr-toast', 'zr-toast-' + tone), role: inRegion || p.announce === false ? undefined : 'status' },
       h(Icon, { name: TONE_ICON[tone], size: 18 }),
       h('span', { className: 'zr-toast-text' }, p.children),
-      p.actionLabel ? h('button', { ref: p.actionRef, type: 'button', className: 'zr-toast-action', 'aria-label': p.actionAriaLabel, 'aria-disabled': p.actionBusy ? true : undefined, onClick: function (e) { if (!p.actionBusy && p.onAction) p.onAction(e); } }, p.actionLabel) : null,
-      p.onClose ? h('button', { type: 'button', className: 'zr-toast-close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }, h(Icon, { name: 'close', size: 16 })) : null);
+      /* azione e × in un gruppo solo: quando non ci stanno accanto al testo vanno a capo insieme (richiesta 600) */
+      p.actionLabel || p.onClose ? h('span', { className: 'zr-toast-actions' }, p.actionLabel ? h('button', { ref: p.actionRef, type: 'button', className: 'zr-toast-action', 'aria-label': p.actionAriaLabel, 'aria-disabled': p.actionBusy ? true : undefined, onClick: function (e) { if (!p.actionBusy && p.onAction) p.onAction(e); } }, p.actionLabel) : null,
+      p.onClose ? h('button', { type: 'button', className: 'zr-toast-close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }, h(Icon, { name: 'close', size: 16 })) : null) : null);
   }
 
   /* la scelta del gruppo di radio di el: coi campi collegati con form= (RadioNodeList del modulo), o senza <form> le radio con lo stesso nome nel
@@ -3909,7 +3910,7 @@
         var seen = function (el) { return el.getClientRects().length > 0; }, foot = Array.prototype.find.call(box.children, function (c) { return c.classList.contains('zr-dialog-foot'); });
         /* destructive (richiesta 407): la conferma di un'azione distruttiva apre sull'azione che non distrugge, il primo elemento del piede che non è variant="danger" (Annulla, «Non chiudere»); mai sulla «×» né sull'azione distruttiva: senza un'altra azione, il dialogo stesso */
         var t = box.querySelector('[data-autofocus]:not(:disabled)') || (last.current.destructive ? (foot && Array.prototype.find.call(foot.querySelectorAll(FOCUSABLE), function (el) { return seen(el) && !el.classList.contains('zr-btn-danger'); })) || box
-          : Array.prototype.find.call(box.querySelectorAll(FOCUSABLE), seen) || box);
+          : Array.prototype.find.call(box.querySelectorAll(FOCUSABLE), function (el) { return seen(el) && !el.closest('.zr-toast'); }) || box); /* mai sull'azione di un Toast (richiesta 600) */
         try { t.focus({ preventScroll: true }); } catch (e) {}
       }
       return function () {
@@ -4462,8 +4463,11 @@
       /* si osservano la barra e ognuna delle cose che stanno nelle due file (un filtro che si allunga da sé, la fila delle schede):
          la classe cambia subito, nello stesso fotogramma (così Tabs non passa al menu per un attimo), e lo stato di React nel fotogramma dopo
          (con ReactDOM.render un setState dentro il ResizeObserver dava «ResizeObserver loop») */
-      var raf = 0, ro = new ResizeObserver(function () {
+      var raf = 0, ro = new ResizeObserver(function (en) {
         var f = decide(); if (f == null || f === cur.current) return;
+        /* se la barra è larga come prima e cambia solo ciò che c'è dentro (il font che arriva, un contatore), la forma cambia nel fotogramma dopo:
+           cambiarla qui ridimensiona le linguette dopo che il browser le ha già misurate, ed è un «ResizeObserver loop» (richiesta 598) */
+        if (!en.some(function (x) { return x.target === el; })) { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { if (!bar.current) return; fit(); setOneRow(cur.current); watch(); }); return; }
         if (++flips.current > 4) return; if (flips.current === 1) requestAnimationFrame(function () { flips.current = 0; });
         /* la barra cambia forma qui, e le cose osservate cambiano misura: si smette di osservarle fino al fotogramma dopo, o il browser segnala «ResizeObserver loop» */
         cur.current = f; el.classList.toggle('is-one-row', f); ro.disconnect();

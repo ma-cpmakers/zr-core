@@ -43,7 +43,7 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
         var seen = function (el) { return el.getClientRects().length > 0; }, foot = Array.prototype.find.call(box.children, function (c) { return c.classList.contains('zr-dialog-foot'); });
         /* destructive (richiesta 407): la conferma di un'azione distruttiva apre sull'azione che non distrugge, il primo elemento del piede che non è variant="danger" (Annulla, «Non chiudere»); mai sulla «×» né sull'azione distruttiva: senza un'altra azione, il dialogo stesso */
         var t = box.querySelector('[data-autofocus]:not(:disabled)') || (last.current.destructive ? (foot && Array.prototype.find.call(foot.querySelectorAll(FOCUSABLE), function (el) { return seen(el) && !el.classList.contains('zr-btn-danger'); })) || box
-          : Array.prototype.find.call(box.querySelectorAll(FOCUSABLE), seen) || box);
+          : Array.prototype.find.call(box.querySelectorAll(FOCUSABLE), function (el) { return seen(el) && !el.closest('.zr-toast'); }) || box); /* mai sull'azione di un Toast (richiesta 600) */
         try { t.focus({ preventScroll: true }); } catch (e) {}
       }
       return function () {

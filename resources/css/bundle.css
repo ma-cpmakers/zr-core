@@ -256,14 +256,19 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 
 .zr-col { flex: none; width: var(--column-width); max-height: 100%; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); background: var(--surface-sunken); border: 1px solid transparent; border-radius: var(--radius-lg); box-sizing: border-box; transition: background-color .15s, border-color .15s; }
 .zr-col.is-over { background: var(--pine-soft); border-color: var(--pine); }
-.zr-col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.zr-col-head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
 .zr-col-head h3, .zr-col-head .zr-col-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; font-family: inherit; font-style: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; overflow-wrap: inherit; } /* h2, h3 o h4: lo stesso titolo, anche con gli stili di pagina sugli elementi (richiesta 348) */
-.zr-col-head > :is(h2, h3, h4, .zr-col-title) { min-width: 0; overflow-wrap: anywhere; } /* una parola più larga della testa si spezza: numero e «⋯» restano dentro (richiesta 589) */
-.zr-col-head > .zr-count { flex: none; height: auto; min-height: 20px; white-space: nowrap; } /* «128» e «128/5» interi nella pillola: si accorcia il titolo, non il numero (richiesta 593) */
+.zr-col-name { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-1) var(--space-2); font-size: 14px; line-height: 20px; } /* richiesta 596 */
+.zr-col-name:not(:last-child) { padding-top: 6px; padding-top: max(0px, (32px - 1lh) / 2); } /* richiesta 596 */
+.zr-col-head > .zr-col-handle { margin-top: 2px; margin-top: max(2px, (1lh - 28px) / 2); } .zr-col-head > :is(.zr-col-handle, .zr-btn-icon) { font-size: 14px; line-height: 20px; } .zr-col-head > .zr-btn-icon { margin-top: max(0px, (1lh - 32px) / 2); } /* richiesta 596 */
+.zr-col-name.is-limit > .zr-col-title { flex-basis: 100%; max-width: none; }
+.zr-col-limit { flex: 0 0 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.zr-col-name > .zr-col-title { flex: 1 1 10ch; max-width: max-content; min-width: 0; overflow-wrap: anywhere; } /* richiesta 589 */
+.zr-col-name .zr-count { flex: none; height: auto; min-height: 20px; margin-top: max(0px, (1.25lh - max(20px, 1lh)) / 2); white-space: nowrap; } /* richiesta 593 */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* sotto il titolo della colonna: «n · %» e il totale della fase (richiesta 436) */
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
-.zr-col-meta-tot { flex-basis: 100%; } /* «Totale 28.000 €» su una riga sua, sotto «n · %», grigio come lei (richiesta 492) */
+.zr-col-meta-tot { flex-basis: 100%; } /* richiesta 492 */
 .zr-col-meta > .zr-col-meta-tot.is-main { color: var(--ink); font-weight: 600; } /* più valute: la prima in evidenza, le altre sotto, una per riga (richiesta 592) */
 :root .zr-lanes .zr-col button.zr-cur-more { align-self: flex-start; min-height: 24px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-weight: 600; color: var(--ink); text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 :root .zr-lanes .zr-col button.zr-cur-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -271,7 +276,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-meta-tot.is-end { color: var(--ink); } /* su vinta e persa il totale in inchiostro (richiesta 492) */
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
-.zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px fra le carte e i bordi che tagliano, ripresi dal margine: l'anello del fuoco (2 px più 2 di scostamento) si vede intero sui quattro lati, carte e colonna larghe come prima (richiesta 370) */
+.zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
 .zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
@@ -343,7 +348,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-handle:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { .zr-col-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } } /* al tocco la maniglia si prende su 44 px senza cambiare aspetto */
-.zr-col-head > .zr-inline-edit { flex: 1; min-width: 0; }
+.zr-col-name > .zr-inline-edit { flex: 1 1 10ch; min-width: 0; }
 .zr-lanes.is-moving { user-select: none; }
 .zr-lanes.is-moving > .zr-col { transition: transform .15s ease; }
 .zr-lanes > .zr-col.is-lifted { position: relative; z-index: 1; transition: none; box-shadow: var(--shadow-lift); }
@@ -873,15 +878,17 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-field .zr-rte-link.is-error .zr-input input { border-color: var(--danger); }
 .zr-rte-link > .zr-field-msg { flex: 1 0 100%; margin: 0; }
 .zr-rte-text { position: relative; box-sizing: border-box; min-height: calc(var(--zr-rte-rows, 4) * 20px + 2 * var(--space-2)); padding: var(--space-2) var(--space-3); color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; outline: none; }
-@media (pointer: coarse) { .zr-rte-text { font-size: 16px; } } /* come i campi: sotto i 16 px il browser dell'iPhone ingrandisce la pagina al fuoco */
+.zr-rte-read { color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; } /* lo stesso testo fuori dal campo, in sola lettura (richiesta 601) */
+@media (pointer: coarse) { .zr-rte-text, .zr-rte-read { font-size: 16px; } } /* come i campi: sotto i 16 px il browser dell'iPhone ingrandisce la pagina al fuoco */
 .zr-rte-text.is-empty::before { content: attr(data-placeholder); content: attr(data-placeholder) / ""; position: absolute; color: var(--ink-muted); pointer-events: none; }
-.zr-rte-text > :first-child { margin-top: 0; }
-.zr-rte-text > :last-child { margin-bottom: 0; }
-.zr-rte-text p { margin: 0 0 var(--space-2); }
-.zr-rte-text h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: var(--text-heading-2--font-weight); } /* più grande del testo anche al tocco, dove il testo è a 16 px */
-.zr-rte-text ul, .zr-rte-text ol { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
-.zr-rte-text li + li { margin-top: var(--space-1); }
-.zr-rte-text a { color: var(--pine); text-decoration: underline; }
+:is(.zr-rte-text, .zr-rte-read) > :first-child { margin-top: 0; }
+:is(.zr-rte-text, .zr-rte-read) > :last-child { margin-bottom: 0; }
+:is(.zr-rte-text, .zr-rte-read) p { margin: 0 0 var(--space-2); }
+:is(.zr-rte-text, .zr-rte-read) h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); font-weight: var(--text-heading-2--font-weight); } /* più grande del testo anche al tocco, dove il testo è a 16 px */
+:is(.zr-rte-text, .zr-rte-read) :is(ul, ol) { margin: 0 0 var(--space-2); padding-left: max(var(--space-5), 1.7em); } /* i segni si dichiarano: il reset di un modulo (Tailwind) li toglie; 1.7em tiene «88.» anche col testo ingrandito (richiesta 601) */
+:is(.zr-rte-text, .zr-rte-read) ul { list-style: disc outside; } :is(.zr-rte-text, .zr-rte-read) ol { list-style: decimal outside; }
+:is(.zr-rte-text, .zr-rte-read) li + li { margin-top: var(--space-1); }
+:is(.zr-rte-text, .zr-rte-read) a { color: var(--pine); text-decoration: underline; }
 .zr-rte.is-readonly .zr-rte-text { min-height: 0; padding: 0; }
 @media (max-width: 720px) {
   .zr-cal.is-month .zr-cal-cell { height: 56px; }
@@ -945,22 +952,22 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-alert-success { background: var(--success-soft); } .zr-alert-success > .zr-icon { color: var(--success); }
 .zr-alert-warning { background: var(--warning-soft); } .zr-alert-warning > .zr-icon { color: var(--warning); }
 .zr-alert-danger { background: var(--danger-soft); } .zr-alert-danger > .zr-icon { color: var(--danger); }
-.zr-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 280px; max-width: 420px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-overlay); font-size: 14px; line-height: 20px; }
-.zr-toast { flex-wrap: wrap; min-width: min(280px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); } .zr-toast-close { margin-left: auto; } /* stretto o col testo grande azione e × vanno sotto il testo, senza scorrere di lato (richiesta 351) */
-.zr-toast-text { flex: 1; }
+.zr-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 280px; max-width: min(420px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-overlay); font-size: 14px; line-height: 20px; }
+.zr-toast { flex-wrap: wrap; min-width: min(280px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); } .zr-toast-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; } /* stretto o col testo grande azione e × vanno insieme sotto il testo, senza scorrere di lato (richieste 351 e 600) */
+.zr-toast-text { flex: 1; max-width: calc(100% - 18px - var(--space-3)); overflow-wrap: break-word; } /* una parola più larga del Toast va a capo accanto all'icona (richiesta 600) */
 .zr-toast-action { border: 0; background: none; font: inherit; font-weight: 700; color: var(--surface); text-decoration: underline; cursor: pointer; }
 .zr-toast-action[aria-disabled="true"] { opacity: .7; cursor: progress; } /* l'azione in corso (actionBusy) non si riattiva (richiesta 269) */
 .zr-toast :is(.zr-toast-action, .zr-toast-close):focus-visible { outline-color: var(--surface); } /* sul fondo ink del Toast l'anello del fuoco ha il colore del testo: 17,35:1 chiaro e 16,46:1 scuro, contro 3,06:1 e 1,88:1 di --focus (richiesta 291) */
 @media (pointer: coarse) { .zr-toast-action, .zr-toast-close { position: relative; } .zr-toast-action::after, .zr-toast-close::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } } /* al tocco «×» e azione si prendono su 44 px, l'avviso non cresce (richiesta 10) */
-.zr-toast-close { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--surface); cursor: pointer; }
+.zr-toast-close { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--surface); cursor: pointer; }
 .zr-scrim { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--space-4); background: var(--scrim); }
 .zr-scrim.is-inline { position: absolute; }
 .zr-dialog { width: min(var(--dialog-width), 100%); max-height: calc(100% - 32px); display: flex; flex-direction: column; background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); overflow: hidden; }
 .zr-dialog.is-lg { width: min(760px, 100%); }
 .zr-dialog:focus { outline: none; } .zr-dialog:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* il dialogo prende il fuoco su di sé quando non ha niente da premere (richiesta 4) o quando si chiude il suo Toast: dopo la tastiera l'anello si vede (revisione del lotto 0545, M2) */
-.zr-dialog-toasts { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); background: var(--surface); } .zr-dialog-toasts:not(:empty) { padding: var(--space-3) var(--space-4); } .zr-dialog-toasts .zr-toast { box-sizing: border-box; min-width: min(308px, 100%); max-width: min(448px, 100%); } .zr-dialog-body + .zr-dialog-toasts:not(:empty) { border-top: 1px solid var(--line); } /* nel dialogo il Toast non esce dalla sua fascia (size sm a 320 px); senza piede la fascia ha il filo del piede (N6) */ /* i Toast del dialogo aperto stanno nel dialogo (nel giro del Tab e nel modale), in fondo, sotto il piede e al centro: non coprono i pulsanti, il dialogo cresce della loro altezza (richiesta 356; revisione del lotto 0545, R2) */
-.zr-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; }
-.zr-dialog-head h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.zr-dialog-toasts { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); background: var(--surface); } .zr-dialog-toasts:not(:empty) { padding: var(--space-3) var(--space-5); } .zr-dialog-toasts .zr-toast { box-sizing: border-box; width: 100%; min-width: 0; max-width: none; box-shadow: none; } .zr-dialog-body + .zr-dialog-toasts:not(:empty) { border-top: 1px solid var(--line); } /* nel dialogo il Toast non esce dalla sua fascia (size sm a 320 px); senza piede la fascia ha il filo del piede (N6) */ /* i Toast del dialogo aperto stanno nel dialogo (nel giro del Tab e nel modale), in fondo, sotto il piede, larghi quanto il testo del dialogo: non coprono i pulsanti, il dialogo cresce della loro altezza (richieste 356 e 600; revisione del lotto 0545, R2) */
+.zr-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; }
+.zr-dialog-head h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; } .zr-dialog-head > h2:not(:last-child) { margin-top: 3px; margin-top: max(0px, (32px - 1lh) / 2); } .zr-dialog-head > .zr-btn-icon { font-size: 18px; line-height: 26px; margin-top: max(0px, (1lh - 32px) / 2); } /* richiesta 597 */
 .zr-dialog-desc { margin: var(--space-1) var(--space-5) 0; color: var(--ink-muted); font-size: 14px; }
 .zr-dialog-body { padding: var(--space-5); overflow: auto; display: flex; flex-direction: column; gap: var(--space-4); }
 /* senza contenuto: niente riquadro vuoto, e fra la domanda e la linea del piede lo spazio che ha il corpo; una domanda più alta dello schermo scorre col suo titolo, e i pulsanti restano in vista in fondo (richiesta 587) */
@@ -1858,7 +1865,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 /* FilterBar con le schede (views): sopra le schede, sotto ricerca, filtri e azioni; una riga quando ci stanno */
 .zr-filterbar.has-views { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; }
 .zr-filter-views { display: flex; align-items: center; min-width: 0; }
-.zr-filterbar.has-views:not(.is-one-row) > .zr-filter-views:not(:empty):not(:has(.zr-seg:not(.is-measure, .zr-seg-menubox:not(.is-underline)))) { margin-bottom: var(--space-2); } /* un pulsante al posto delle linguette (richiesta 583) */
+.zr-filterbar.has-views:not(.is-one-row) > .zr-filter-views:not(:empty) { margin-bottom: var(--space-3); } /* richieste 583 e 599 */
 .zr-filter-tools { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
 .zr-filter-tools:has(> .zr-filter-search-wrap) { align-items: flex-start; }
 .zr-filterbar.has-views.is-one-row { flex-direction: row; align-items: center; gap: var(--space-4); }
@@ -1906,7 +1913,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-filterbar { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
   /* il campo cresce col testo (al 200% non si taglia): 32 px col testo normale */
   .zr-filterbar :is(.zr-input input, .zr-select select):not([role="dialog"] *) { height: auto; min-height: 32px; padding-top: var(--space-1); padding-bottom: var(--space-1); }
-  .zr-filterbar.has-views { padding-block: 0; }
+  .zr-filterbar.has-views { padding-block: 0; } .zr-filterbar.has-views:not(.is-one-row) > .zr-filter-views:not(:empty) { margin-bottom: var(--space-2); } /* gli altri 4 px li dà la fila sotto */
   .zr-filter-tools { min-height: 40px; padding-block: var(--space-1); box-sizing: border-box; }
   .zr-seg.is-underline .zr-seg-item { height: auto; min-height: 36px; }
   .zr-filterbar.is-one-row .zr-seg.is-underline .zr-seg-item { min-height: 40px; }

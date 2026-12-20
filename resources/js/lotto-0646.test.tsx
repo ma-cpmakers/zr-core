@@ -27,7 +27,7 @@ const css = (file: string) => readFileSync(resolve(__dirname, file), 'utf8');
 
 describe('il numero nella testa della lista (KanbanColumn)', () => {
     it.each(FOGLI)('%s: non si stringe e non va a capo (5439 · T1.1 e T1.2)', (file) => {
-        expect(css(file)).toMatch(/\.zr-col-head > \.zr-count \{ flex: none; height: auto; min-height: \d+px; white-space: nowrap; \}/);
+        expect(css(file)).toMatch(/\.zr-col-name \.zr-count \{ flex: none; height: auto; min-height: \d+px; [^}]*white-space: nowrap; \}/);
     });
 
     it.each(FOGLI)('%s: oltre il limite è corallo, anche dopo la regola di «:root .zr-count» (5442 · T1.1)', (file) => {
@@ -42,7 +42,7 @@ describe('il numero nella testa della lista (KanbanColumn)', () => {
         ['sotto il limite', 4, 5, false, false],
     ])('%s (5442 · T1.1 e T1.2)', (_nome, count, limit, blocca, corallo) => {
         act(() => radice.render(<KanbanColumn id="a" title="In corso" count={count} limit={limit} {...(blocca ? { blocks: true } : {})} />));
-        const n = container.querySelector('.zr-col-head > .zr-count')!;
+        const n = container.querySelector('.zr-col-head .zr-count')!;
         expect([n.textContent, n.classList.contains('is-over')]).toStrictEqual([`${count}/${limit}`, corallo]);
     });
 });
