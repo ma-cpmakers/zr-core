@@ -478,3 +478,106 @@ describe('con un <dialog> nativo aperto con showModal() il Toast sta dentro, nel
         expect(nodo.style.display).toBe('contents');
     });
 });
+
+describe('fino a 720 px con un dialogo aperto il Toast sta nel dialogo, nel flusso (voce 5449)', () => {
+    // Deve fallire con la v5.160.0: il Toast restava fisso in basso, sopra i pulsanti della conferma. Posizioni e tocco li prova la UAT, TO.8.
+    let stretto = true;
+
+    beforeEach(() => {
+        stretto = true;
+        vi.stubGlobal('matchMedia', (domanda: string) => ({ matches: domanda.includes('max-width: 720px') ? stretto : !stretto }));
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    const Prova = ({ breve = false, modulo = false, toast = ['UAT fatto'] }: { breve?: boolean; modulo?: boolean; toast?: string[] }) => (
+        <>
+            <Dialog open={modulo} title="UAT modulo" footer={<button type="button">Salva</button>}><input /></Dialog>
+            <Dialog open={breve} title="UAT conferma" size="sm" footer={<button type="button">Revoca</button>}>Sicuro?</Dialog>
+            {toast.map((testo) => <ToastDellaCornice key={testo}>{testo}</ToastDellaCornice>)}
+        </>
+    );
+    const disegna = async (cosa: React.ReactElement) => {
+        await act(async () => radice.render(cosa));
+        await act(async () => { vi.advanceTimersByTime(100); });
+    };
+    const fasce = () => [...document.querySelectorAll<HTMLElement>('.zr-cornice-toasts')];
+    const toast = () => [...document.querySelectorAll('.zr-toast')];
+    const stile = (n = 0) => toast()[n]!.parentElement!.getAttribute('style');
+
+    it('nella conferma breve sta sotto il titolo della scheda, in una fascia sola anche con due Toast, e chiusa torna in basso', async () => {
+        await disegna(<Prova breve toast={['UAT uno', 'UAT due']} />);
+        expect(fasce()).toHaveLength(1);
+        expect(fasce()[0]!.parentElement).toBe(document.querySelector('.zr-dialog.is-sm'));
+        expect(fasce()[0]!.previousElementSibling!.className).toBe('zr-dialog-head');
+        expect(toast().map((t) => fasce()[0]!.contains(t))).toStrictEqual([true, true]);
+        expect(stile()).not.toContain('position: fixed');
+
+        await disegna(<Prova toast={['UAT uno', 'UAT due']} />);
+        expect(fasce()).toHaveLength(0);
+        expect(stile()).toContain('position: fixed');
+        expect(stile()).toContain('bottom: calc(var(--space-5)');
+    });
+
+    it('nel dialogo a tutto schermo sta subito sopra il piede', async () => {
+        await disegna(<Prova modulo />);
+        expect(fasce()[0]!.nextElementSibling).toBe(document.querySelector('.zr-dialog-foot'));
+        expect(fasce()[0]!.previousElementSibling!.className).toBe('zr-dialog-body');
+    });
+
+    it('in un modulo a passi il piede arriva dopo: la fascia gli va sopra, il fuoco su «Annulla» resta, e senza piede c\'è il bordo sicuro', async () => {
+        // Deve fallire se: spostando la fascia il fuoco cade nel body (R2), o «Annulla» finisce sotto l'indicatore del telefono (R3).
+        const Passi = ({ piede }: { piede: boolean }) => (
+            <>
+                <Dialog open title="UAT passi" {...(piede ? { footer: <button type="button">Salva</button> } : {})}><input /></Dialog>
+                {['UAT uno', 'UAT due'].map((testo) => <ToastDellaCornice key={testo} actionLabel="Annulla" onAction={() => undefined}>{testo}</ToastDellaCornice>)}
+            </>
+        );
+        const sotto = () => (fasce()[0]!.firstElementChild as HTMLElement).style.paddingBottom;
+        await disegna(<Passi piede={false} />);
+        expect(sotto()).toContain('env(safe-area-inset-bottom');
+        for (const n of [0, 1]) {
+            const annulla = document.querySelectorAll<HTMLButtonElement>('.zr-toast-action')[n]!;
+            await disegna(<Passi piede={false} />);
+            annulla.focus();
+            await disegna(<Passi piede />);
+            expect(fasce()[0]!.nextElementSibling).toBe(document.querySelector('.zr-dialog-foot'));
+            expect(document.activeElement).toBe(annulla);
+            expect(sotto()).toBe('');
+        }
+    });
+
+    it('due dialoghi: sta in quello sopra, e chiuso quello passa a quello sotto', async () => {
+        await disegna(<Prova modulo breve />);
+        expect(toast()[0]!.closest('.zr-dialog')!.classList.contains('is-sm')).toBe(true);
+        await disegna(<Prova modulo />);
+        expect(fasce()).toHaveLength(1);
+        expect(toast()[0]!.closest('.zr-dialog')!.querySelector('.zr-dialog-body')).not.toBeNull();
+        expect(toast()[0]!.closest('.zr-dialog')!.classList.contains('is-sm')).toBe(false);
+    });
+
+    it('il testo si annuncia una volta: cambiato posto non è più in una regione che annuncia, un testo nuovo sì', async () => {
+        const UnToast = ({ testo, aperto }: { testo: string; aperto: boolean }) => (
+            <>
+                <Dialog open={aperto} title="UAT" size="sm">UAT</Dialog>
+                <ToastDellaCornice>{testo}</ToastDellaCornice>
+            </>
+        );
+        await disegna(<UnToast testo="UAT uno" aperto={false} />);
+        expect(toast()[0]!.getAttribute('role')).toBe('status');
+        await disegna(<UnToast testo="UAT uno" aperto />);
+        expect(toast()[0]!.getAttribute('role')).toBeNull();
+        await disegna(<UnToast testo="UAT uno" aperto={false} />);
+        expect(toast()[0]!.getAttribute('role')).toBeNull();
+        await disegna(<UnToast testo="UAT due" aperto={false} />);
+        expect(toast()[0]!.getAttribute('role')).toBe('status');
+    });
+
+    it('sopra i 720 px resta fisso in basso anche col dialogo aperto', async () => {
+        stretto = false;
+        await disegna(<Prova breve />);
+        expect(fasce()).toHaveLength(0);
+        expect(stile()).toContain('position: fixed');
+        expect(toast()[0]!.closest('.zr-dialog')).not.toBeNull();
+    });
+});

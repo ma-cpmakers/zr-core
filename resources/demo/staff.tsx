@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CorniceDelloStaff, ToastDellaCornice, mostraToast, useCornice } from '../js/app';
-import { Dialog } from '../js/zeiras/componenti';
+import { Button, Dialog, Field } from '../js/zeiras/componenti';
 import type { ShellSearchResult } from '../zeiras/index';
 import '../css/zeiras.css';
 import '../css/zeiras-token.css';
@@ -50,6 +50,42 @@ function cerca(parola: string, segnale: AbortSignal): Promise<ShellSearchResult[
 }
 
 const nav = [{ group: 'Backoffice', items: [{ id: 'panoramica', label: 'Panoramica', icon: 'grid' as const }, { id: 'utenti', label: 'Utenti', icon: 'users' as const }, { id: 'workspace', label: 'Workspace', icon: 'building' as const }] }];
+
+/**
+ * Voce 5449: con `?prova=breve`, `lunga` o `modulo` un dialogo aperto e chiuso dalla UAT (`window.uat`), coi Toast della cornice che
+ * arrivano e se ne vanno: una conferma senza contenuto, la stessa col testo lungo, un modulo a tutto schermo. `sopra` ne apre un secondo.
+ */
+function ProvaDelDialogo({ forma }: { forma: string }) {
+    const [stato, setStato] = useState({ dialogo: false, sopra: false, toast: 0 });
+    useEffect(() => {
+        (window as unknown as { uat: (nuovo: Partial<typeof stato>) => void }).uat = (nuovo) => setStato((prima) => ({ ...prima, ...nuovo }));
+    }, []);
+    const chiudi = () => setStato((prima) => ({ ...prima, dialogo: false }));
+    const azioni = (
+        <>
+            <Button variant="secondary" onClick={chiudi}>Tieni l'invito</Button>
+            <Button variant="danger" onClick={chiudi}>Revoca</Button>
+        </>
+    );
+    const domanda = 'UAT Giulia Conti non potrà più entrare con questo invito. Puoi mandarne un altro quando vuoi.';
+
+    return (
+        <>
+            {forma === 'modulo' ? (
+                <Dialog open={stato.dialogo} title="UAT modifica invito" onClose={chiudi} footer={azioni}>
+                    {Array.from({ length: 14 }, (_vuoto, n) => <Field key={n} label={`UAT campo ${n + 1}`} defaultValue="UAT" />)}
+                </Dialog>
+            ) : (
+                <Dialog open={stato.dialogo} destructive title="UAT revoca invito" description={forma === 'lunga' ? Array(8).fill(domanda).join(' ') : domanda} onClose={chiudi} footer={azioni} />
+            )}
+            <Dialog open={stato.sopra} size="sm" title="UAT sopra" description="UAT il secondo dialogo" onClose={() => setStato((prima) => ({ ...prima, sopra: false }))}
+                footer={<Button onClick={() => setStato((prima) => ({ ...prima, sopra: false }))}>Ho capito</Button>} />
+            {['UAT invito creato', 'UAT invito mandato a giulia.conti@example.com'].slice(0, stato.toast).map((testo) => (
+                <ToastDellaCornice key={testo} actionLabel="Annulla" onAction={() => undefined} onClose={() => undefined}>{testo}</ToastDellaCornice>
+            ))}
+        </>
+    );
+}
 
 function Pagina() {
     const scelti = new URLSearchParams(window.location.search);
@@ -99,6 +135,7 @@ function Pagina() {
             <p id="uat-ultima">{ultima}</p>
             {scelti.get('conteggi') === '1' && attiva !== 'settings' ? <ElencoCoiConteggi /> : null}
             <Dialog open={dialogo} title="UAT dialogo" onClose={() => setDialogo(false)}>UAT il Toast sta sopra</Dialog>
+            {scelti.has('prova') ? <ProvaDelDialogo forma={scelti.get('prova')!} /> : null}
             {conIlTurno ? (
                 <p>
                     <button
