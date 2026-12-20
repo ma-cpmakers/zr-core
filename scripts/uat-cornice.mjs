@@ -1617,6 +1617,111 @@ async function toastSopraLeBarre(page, apri) {
         'a 390×844 con --zr-barre-in-basso il Toast sta 24 px sopra la barra fissa in basso della pagina, con 94 e con 0 (#5227)', JSON.stringify(misure));
 }
 
+// TO.8 (dalla v5.161.0, #5449): fino a 720 px un Toast non copre un dialogo aperto né i suoi pulsanti. Su `staff.html?prova=<forma>`
+// (una conferma breve, la stessa col testo lungo, un modulo a tutto schermo), a 390×844 e a 320×640, col testo al 100% e al 200%, uno e
+// due Toast, arrivati prima e dopo l'apertura: ogni pulsante del dialogo si prende col dito al centro e si raggiunge col Tab, nessun
+// Toast copre un testo, un campo o un altro Toast, i pulsanti non si muovono quando i Toast arrivano e se ne vanno, il campo in cui si
+// scrive resta in vista e fermo, il fuoco non si sposta, il testo si annuncia una volta. Chiuso il dialogo il Toast torna in basso.
+async function toastColDialogo(page, apri) {
+    const prima = page.viewportSize();
+    const guasti = [];
+    let giri = 0;
+    const uat = async (nuovo) => { await page.evaluate((n) => window.uat(n), nuovo); await pausa(200); };
+    const guarda = () => page.evaluate(() => {
+        const dialogo = [...document.querySelectorAll('.zr-scrim > .zr-dialog')].at(-1);
+        const toast = [...document.querySelectorAll('.zr-toast')];
+        const r = (e) => e.getBoundingClientRect();
+        const quadro = dialogo && r(dialogo.querySelector('.zr-dialog-body') ?? dialogo);
+        // Un campo che il corpo del dialogo, scorrendo, tiene fuori dal suo riquadro non è coperto da chi sta lì.
+        const inVista = (e) => { const q = r(e); const y = q.top + q.height / 2; return q.width > 0 && (!e.matches('input') || (y > quadro.top && y < quadro.bottom)); };
+        const tocca = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        const sotto = (e) => { const q = r(e); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); };
+        const piede = dialogo ? [...dialogo.querySelectorAll('.zr-dialog-foot button')] : [];
+        const campo = document.activeElement?.matches('.zr-dialog-body input') ? r(document.activeElement) : null;
+        const corpo = campo && r(document.activeElement.closest('.zr-dialog-body'));
+        return {
+            piede: piede.map((b) => `${Math.round(r(b).left)},${Math.round(r(b).top)}`).join(' '),
+            piedeLibero: piede.every((b) => b.contains(sotto(b)) && r(b).bottom <= innerHeight && r(b).top >= 0),
+            chiudi: !dialogo || [dialogo.querySelector('.zr-dialog-head .zr-btn-icon')].every((x) => x === null || !sotto(x)?.closest('.zr-toast')),
+            coperti: !dialogo ? 0 : [...dialogo.querySelectorAll('h2, input')].filter((e) => inVista(e) && toast.some((x) => { const q = r(x); const c = sotto(e); return tocca(q, r(e)) && c && x.contains(c); })).length,
+            fraLoro: toast.some((x, n) => toast.slice(n + 1).some((y) => tocca(r(x), r(y)))),
+            intero: toast.slice(-1).every((x) => { const q = r(x); const t = sotto(x); return q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight && t !== null && x.contains(t); }),
+            tagliato: toast.some((x) => { const s = x.querySelector('.zr-toast-text'); const g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().right > r(x).right + 1; }),
+            fuori: dialogo ? dialogo.scrollWidth > dialogo.clientWidth + 1 : false,
+            nelDialogo: toast.length > 0 && toast.every((x) => dialogo?.contains(x)),
+            inBasso: toast.every((x) => !x.closest('.zr-dialog') && Math.abs(innerHeight - r(x).bottom - 72) <= 1),
+            ruoli: toast.filter((x) => x.getAttribute('role') === 'status').length,
+            fasce: document.querySelectorAll('.zr-cornice-toasts').length,
+            campo: campo && { cima: Math.round(campo.top), inVista: campo.top >= corpo.top - 1 && campo.bottom <= corpo.bottom + 1 },
+            fuoco: document.activeElement === document.body ? '' : document.activeElement?.id || document.activeElement?.textContent || '',
+        };
+    });
+    for (const [largo, alto] of [[390, 844], [320, 640]]) for (const doppio of [false, true]) for (const forma of ['breve', 'lunga', 'modulo']) for (const quanti of [1, 2]) {
+        giri += 1;
+        const caso = `${largo}${doppio ? ' al 200%' : ''} ${forma} ×${quanti}`;
+        const no = (cosa, m) => guasti.push(`${caso}: ${cosa}${m ? ` ${JSON.stringify(m)}` : ''}`);
+        await page.setViewportSize({ width: largo, height: alto });
+        const dove = new URL(indirizzo);
+        dove.searchParams.set('prova', forma);
+        dove.searchParams.delete('toast');
+        await apri(dove.href);
+        await page.waitForSelector('.zr-shell', { timeout: 15000 });
+        await page.waitForFunction(() => typeof window.uat === 'function');
+        if (doppio) await testoAlDoppio(page);
+        // Il Toast c'è già quando il dialogo si apre.
+        await uat({ toast: quanti });
+        if (quanti === 1 && !(await guarda()).inBasso) no('senza dialogo il Toast non è in basso');
+        await uat({ dialogo: true });
+        let m = await guarda();
+        if (!doppio || largo === 390) await page.screenshot({ path: join(cartella, `toast-dialogo-${largo}${doppio ? '-200' : ''}-${forma}-${quanti}.png`) });
+        if (!m.piedeLibero || !m.chiudi || m.coperti || m.fraLoro || m.fuori || m.tagliato || !m.nelDialogo || m.fasce !== 1) no('già a schermo', m);
+        // L'ultimo arrivato: due Toast col testo al 200% possono non starci, e la fascia scorre.
+        if (!m.intero && !(doppio && largo === 320)) no('il Toast non si vede intero', m);
+        if (m.ruoli !== 0) no('cambiato posto, il testo già annunciato sta ancora in una regione che annuncia', m);
+        const raggiunti = new Set();
+        for (let n = 0; n < 30; n += 1) {
+            await page.keyboard.press('Tab');
+            raggiunti.add(await page.evaluate(() => `${document.activeElement?.closest('.zr-toast') ? 'toast ' : ''}${document.activeElement?.textContent}`));
+        }
+        for (const nome of ["Tieni l'invito", 'Revoca', 'toast Annulla']) if (!raggiunti.has(nome)) no(`il Tab non arriva a «${nome}»`);
+        // Se ne va e ritorna a dialogo aperto, mentre si scrive.
+        if (forma === 'modulo') await page.locator('.zr-dialog-body input').nth(doppio ? 1 : 2).focus();
+        else await page.locator('.zr-dialog-foot button').first().focus();
+        await pausa(100);
+        const col = await guarda();
+        await uat({ toast: 0 });
+        const senza = await guarda();
+        await uat({ toast: quanti });
+        m = await guarda();
+        if (col.piede !== senza.piede || m.piede !== senza.piede) no('i pulsanti si spostano', { col: col.piede, senza: senza.piede, poi: m.piede });
+        if (senza.fasce !== 0) no('la fascia vuota resta nel dialogo');
+        if (!m.piedeLibero || m.coperti || m.fraLoro || !m.nelDialogo) no('arrivato dopo', m);
+        if (m.ruoli !== quanti) no('arrivato a dialogo aperto non si annuncia', m);
+        if (m.fuoco !== senza.fuoco) no('il fuoco si sposta', { senza: senza.fuoco, poi: m.fuoco });
+        if (forma === 'modulo' && (!m.campo?.inVista || (senza.campo.inVista && m.campo.cima !== senza.campo.cima && !doppio))) no('il campo in cui si scrive', { senza: senza.campo, poi: m.campo });
+        // Un campo in fondo, che il Toast coprirebbe: torna in vista.
+        if (forma === 'modulo') {
+            await uat({ toast: 0 });
+            await page.evaluate(() => { const c = document.querySelector('.zr-dialog-body'); const f = c.getBoundingClientRect().bottom; const i = [...c.querySelectorAll('input')].filter((e) => e.getBoundingClientRect().bottom <= f).at(-1); i.focus({ preventScroll: true }); });
+            await uat({ toast: quanti });
+            m = await guarda();
+            if (!m.campo?.inVista) no('il campo in fondo resta coperto', m.campo);
+        }
+        // Due dialoghi: il Toast sta in quello sopra, e chiuso quello passa a quello sotto.
+        await uat({ sopra: true });
+        m = await guarda();
+        if (!m.nelDialogo || !m.piedeLibero || m.fasce !== 1) no('due dialoghi, quello sopra', m);
+        await uat({ sopra: false });
+        m = await guarda();
+        if (!m.nelDialogo || !m.piedeLibero || m.fasce !== 1) no('due dialoghi, chiuso quello sopra', m);
+        await uat({ dialogo: false });
+        m = await guarda();
+        if (m.fasce !== 0 || (quanti === 1 && !m.inBasso)) no('chiuso il dialogo il Toast non torna in basso', m);
+    }
+    if (prima) await page.setViewportSize(prima);
+    scrivi(guasti.length ? '❌' : '✅', 'TO.8', 'fino a 720 px il Toast non copre un dialogo aperto né i suoi pulsanti (#5449)', guasti.length ? `${guasti.length} guasti: ${guasti.slice(0, 12).join(' · ')}` : `${giri} giri`);
+}
+
 // TT (dalla v5.0.0, #3537): il Toast di turno, `mostraToast`. Sulla pagina con `turno=1`, che `staff.html` capisce, due pulsanti lo
 // chiedono: `#uat-turno` con «Annulla», `#uat-turno-senza` senza azione. TT.1 col puntatore fuori c'è a 9 s e non c'è più a 10,6 s;
 // TT.2 col Tab su «Annulla» c'è ancora a 11 s, e Invio lo preme e lo chiude; TT.3 il secondo prende il posto del primo; TT.4
@@ -4593,6 +4698,7 @@ async function a390(page, apri, diGoogle, errori, csp) {
         await fineDomani(page, apri, 390);
         await toastAlSuoPosto(page, apri, 390);
         await toastSopraLeBarre(page, apri);
+        await toastColDialogo(page, apri);
     }
 
     await fontDelPacchetto(page, diGoogle);

@@ -33,7 +33,7 @@ const COPPIA = /^([A-Za-z_$][\w$]*)\s*:\s*([A-Za-z_$][\w$]*)$/;
 const FILA = /^ {4}\[(?:'[^'\\]*'|\d+)(?:, (?:'[^'\\]*'|\d+))*\],?$/;
 const DA_SEGNARE = [
     ['  var NF = ', ["  var NF = new Intl.NumberFormat('it-IT');"]],
-    ['  var EUR = ', ["  var EUR = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });"]],
+    ['  var EUR = ', ["  var EUR = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }); /* il punto delle migliaia anche a quattro cifre, «1.200 €» (richiesta 594) */"]],
     ['  var SAMPLE_CONTACTS = ', [
         '  var SAMPLE_CONTACTS = [',
         FILA,

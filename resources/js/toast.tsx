@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Toast } from './zeiras/componenti';
 import type { Toast as TipoDelToast } from '../zeiras/index';
@@ -43,6 +43,60 @@ const altroDopo = (nodo: Element): boolean => {
     return false;
 };
 
+/** Fino a 720 px, dove un dialogo sta in basso o a tutto schermo e il Toast in basso ne coprirebbe i pulsanti (voce #5449). */
+const alTelefono = (): boolean => self.matchMedia?.('(max-width: 720px)').matches === true;
+
+/**
+ * La fascia dei Toast dentro un `Dialog` del design system, al telefono (voce #5449): nel flusso, così il Toast non copre niente, una sola
+ * per dialogo, così due Toast stanno uno sotto l'altro. Nella scheda breve in basso (`is-sm`) sta sotto il titolo e la scheda cresce verso
+ * l'alto; nel dialogo a tutto schermo sta sopra il piede, e si accorcia ciò che scorre. I pulsanti restano dove sono; nella scheda breve il titolo sale con lei.
+ * Quella di dentro ha la classe del design system che tiene il Toast nella larghezza del dialogo; le regole del design system per una
+ * fascia sotto il piede (il bordo sicuro del telefono) valgono solo per una figlia diretta del dialogo: senza piede quel bordo lo mette lei.
+ */
+const FASCIA = 'zr-cornice-toasts';
+
+const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
+    let fascia = dialogo.querySelector<HTMLElement>(`:scope > .${FASCIA}`);
+
+    if (!fascia) {
+        fascia = document.createElement('div');
+        fascia.className = FASCIA;
+        fascia.append(document.createElement('div'));
+        fascia.firstElementChild!.className = 'zr-dialog-toasts';
+    }
+    const breve = dialogo.classList.contains('is-sm');
+    // Nel documento sta dov'è sullo schermo, e il Tab la trova lì: sotto il titolo, dopo la ✕ (il fuoco che entra all'apertura non
+    // si ferma sul Toast), o sopra il piede.
+    const testa = dialogo.querySelector(':scope > .zr-dialog-head');
+    const piede = dialogo.querySelector(':scope > .zr-dialog-foot');
+
+    if (fascia.parentElement !== dialogo || (breve && testa ? fascia.previousElementSibling !== testa : fascia.nextElementSibling !== piede)) {
+        dialogo.insertBefore(fascia, breve && testa ? testa.nextSibling : piede);
+    }
+    // Mai più di due quinti della finestra (320 px, testo al 200%, due Toast): oltre scorre da sé, e non arriva sui pulsanti.
+    fascia.style.cssText = `flex: none; max-height: 40dvh; overflow-y: auto; ${breve ? 'position: sticky; top: 0; z-index: 1; margin-top: var(--space-2); background: var(--surface-raised)' : 'border-top: 1px solid var(--line)'}`;
+
+    const dentro = fascia.firstElementChild as HTMLElement;
+
+    // Fra il titolo e il testo ha il fondo della scheda, non la striscia del piede, e parte dove finiscono i 44 px della ✕ al tocco.
+    dentro.style.background = breve ? 'none' : '';
+    dentro.style.paddingTop = breve ? 'var(--space-1)' : '';
+    dentro.style.paddingBottom = breve || piede ? '' : 'calc(var(--space-3) + env(safe-area-inset-bottom, 0px))';
+
+    return dentro;
+};
+
+/** Il nodo lascia la sua fascia: vuota, va via anche lei. */
+const lascia = (nodo: HTMLElement, sposta: () => void): void => {
+    const fascia = nodo.closest(`.${FASCIA}`);
+
+    sposta();
+    if (fascia && !fascia.firstElementChild?.childElementCount) {
+        (fascia.parentElement as HTMLElement | null)?.style.removeProperty('scroll-padding-top');
+        fascia.remove();
+    }
+};
+
 export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
 
 /**
@@ -64,6 +118,10 @@ export type ToastDellaCorniceProps = Parameters<typeof TipoDelToast>[0];
  * piede coi pulsanti), perché il Tab lo trovi dopo l'ultima fermata; un altro Toast dopo di lui non conta (dalla `v5.0.0`): due Toast,
  * ognuno in coda dopo l'altro, si sposterebbero senza fine.
  *
+ * Fino a 720 px (voce #5449) nel dialogo del design system sta nella fascia di `fasciaDi`, nel flusso, e se copriva il campo col fuoco quel
+ * campo torna in vista; in un `<dialog>` nativo di un modulo, di cui non si conosce la forma, sta fisso in alto. Cambiando posto col testo
+ * già annunciato perde il `role`: una regione che entra piena può essere letta una seconda volta.
+ *
  * La regione `role="status"` del `Toast` entra vuota, e 100 ms dopo arrivano il testo e i pulsanti: un lettore di schermo
  * annuncia ciò che cambia in una regione che c'è già, non sempre una che arriva piena. Fino ad allora il Toast è trasparente,
  * e senza pulsanti non c'è niente da premere che non si veda. Il testo si annuncia così una volta, quando il Toast compare.
@@ -72,6 +130,10 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
     const [nodo, setNodo] = useState<HTMLDivElement | null>(null);
     const [colTesto, setColTesto] = useState(false);
     const [barra, setBarra] = useState('');
+    const [posto, setPosto] = useState<'fondo' | 'alto' | 'fascia'>('fondo');
+    const [ospite, setOspite] = useState<Element | null>(null);
+    const [detto, setDetto] = useState(false);
+    const giaDetto = useRef('');
 
     useEffect(() => {
         const suo = document.createElement('div');
@@ -88,7 +150,18 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
                     }
                 }
             }
-            const dove = doveStare(ordine);
+            const sotto = doveStare(ordine);
+            const stretto = sotto !== document.body && alTelefono();
+            const nellaFascia = stretto && sotto.classList.contains('zr-dialog');
+            // Letto prima: anche la fascia, spostandosi (un piede che arriva), toglierebbe il fuoco a chi sta dentro.
+            const fascia = suo.closest(`.${FASCIA}`);
+            const fuoco = document.activeElement instanceof HTMLElement && (fascia ?? suo).contains(document.activeElement) ? document.activeElement : null;
+            const primaDi = fascia?.nextElementSibling;
+            const dove = nellaFascia ? fasciaDi(sotto) : sotto;
+            const spostata = fascia !== null && fascia.contains(dove) && fascia.nextElementSibling !== primaDi;
+
+            setOspite(sotto);
+            setPosto(nellaFascia ? 'fascia' : stretto ? 'alto' : 'fondo');
 
             // Letta dalla barra: i 64 px di quella a icone valgono dentro la shell, e nel `body` il token dice 232 (#5423).
             const lato = document.querySelector('.zr-shell > .zr-side');
@@ -97,10 +170,19 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
                 ? getComputedStyle(lato).getPropertyValue('--sidebar-width').trim() || 'var(--sidebar-width)'
                 : '');
 
-            if (suo.parentElement !== dove || altroDopo(suo)) {
-                const fuoco = document.activeElement instanceof HTMLElement && suo.contains(document.activeElement) ? document.activeElement : null;
+            const va = suo.parentElement !== dove || altroDopo(suo);
 
-                dove.append(suo);
+            if (va || spostata) {
+                const testo = suo.querySelector('.zr-toast-text')?.textContent;
+
+                if (testo) {
+                    suo.querySelector('.zr-toast')?.removeAttribute('role');
+                    giaDetto.current = testo;
+                    setDetto(true);
+                }
+                if (va) {
+                    lascia(suo, () => dove.append(suo));
+                }
                 fuoco?.focus();
             }
         };
@@ -118,9 +200,40 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
             osservatore.disconnect();
             removeEventListener('resize', allaFinestra);
             clearTimeout(tempo);
-            suo.remove();
+            lascia(suo, () => suo.remove());
         };
     }, []);
+    useEffect(() => {
+        // Un testo nuovo nello stesso Toast si annuncia.
+        if (detto && nodo?.querySelector('.zr-toast-text')?.textContent !== giaDetto.current) {
+            setDetto(false);
+        }
+    });
+    useEffect(() => {
+        const campo = document.activeElement;
+        const fascia = nodo?.closest<HTMLElement>(`.${FASCIA}`);
+        const testo = nodo?.querySelector<HTMLElement>('.zr-toast-text');
+
+        // Una parola più larga del Toast (un indirizzo, col testo al 200%) va a capo: senza un massimo accanto all'icona non si stringe.
+        // Con `style`, non con `setAttribute`: la CSP di tutti ferma un attributo `style` scritto così.
+        if (testo && fascia) {
+            testo.style.cssText = 'max-width: calc(100% - var(--space-5) - var(--space-3)); overflow-wrap: break-word;';
+        } else {
+            testo?.removeAttribute('style');
+        }
+
+        // Se la fascia scorre si vede l'ultimo arrivato.
+        if (fascia) {
+            fascia.scrollTop = fascia.scrollHeight;
+            // Nella scheda breve la fascia resta in cima a ciò che scorre: un campo raggiunto col Tab si ferma sotto di lei.
+            if (fascia.style.position === 'sticky') {
+                fascia.parentElement!.style.scrollPaddingTop = `${fascia.offsetHeight}px`;
+            }
+        }
+        if (posto === 'fascia' && nodo && !nodo.contains(campo) && campo?.closest('.zr-dialog-body')) {
+            campo.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        }
+    }, [posto, nodo, colTesto, ospite]);
     if (!nodo) {
         return null;
     }
@@ -128,17 +241,19 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
 
     return createPortal(
         <div
-            style={{
+            style={posto === 'fascia' ? { display: 'flex', justifyContent: 'center', width: '100%', opacity: colTesto ? undefined : 0 } : {
                 position: 'fixed',
                 left: `calc(${dentro}var(--space-5) + env(safe-area-inset-left, 0px))`,
-                bottom: 'calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))',
+                ...(posto === 'alto'
+                    ? { top: 'calc(var(--space-4) + env(safe-area-inset-top, 0px))' }
+                    : { bottom: 'calc(var(--space-5) + var(--zr-barre-in-basso, var(--space-7)) + env(safe-area-inset-bottom, 0px))' }),
                 zIndex: 'var(--z-toast)',
                 opacity: colTesto ? undefined : 0,
                 width: 'max-content',
                 maxWidth: `calc(100vw - ${barra && `${barra} - `}var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))`,
             }}
         >
-            {colTesto ? <Toast {...props} /> : <Toast {...(props.tone === undefined ? {} : { tone: props.tone })}>{null}</Toast>}
+            {colTesto ? <Toast {...props} {...(detto ? { announce: false } : {})} /> : <Toast {...(props.tone === undefined ? {} : { tone: props.tone })}>{null}</Toast>}
         </div>,
         nodo,
     );

@@ -165,7 +165,7 @@ describe('il modulo segna pure le tre righe dei dati di esempio e dei formattato
         const diverse = Object.values(testi).flatMap((testo) => corpoDi(testo)).filter((riga) => !delCorpo.has(riga));
 
         expect(diverse.sort()).toEqual([
-            "  var EUR = /* @__PURE__ */ new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });",
+            "  var EUR = /* @__PURE__ */ new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }); /* il punto delle migliaia anche a quattro cifre, «1.200 €» (richiesta 594) */",
             "  var NF = /* @__PURE__ */ new Intl.NumberFormat('it-IT');",
             '  var SAMPLE_CONTACTS = /* @__PURE__ */ [',
         ]);
@@ -183,7 +183,7 @@ describe('il modulo segna pure le tre righe dei dati di esempio e dei formattato
     // valore che non conosce.
     it.each([
         ['NF con una chiamata', "  var NF = new Intl.NumberFormat('it-IT');", "  var NF = creaFormatore('it-IT');", 'var NF ='],
-        ['EUR con un\'altra valuta', "maximumFractionDigits: 0 });", "maximumFractionDigits: 2 });", 'var EUR ='],
+        ['EUR con un\'altra valuta', "currency: 'EUR', maximumFractionDigits: 0,", "currency: 'EUR', maximumFractionDigits: 2,", 'var EUR ='],
         ['una riga della tabella con una chiamata', "    ['Paolo Greco', 'p.greco@nexa.it',", "    [registra('Paolo Greco'), 'p.greco@nexa.it',", 'var SAMPLE_CONTACTS ='],
         ['il .map che diventa un\'altra cosa', "  ].map(function (r, i) {", "  ].forEach(function (r, i) {", 'var SAMPLE_CONTACTS ='],
     ])('con %s dopo l\'uguale lo script si ferma e nomina la riga', (_come, da, a, nome) => {
@@ -206,7 +206,7 @@ describe('il modulo segna pure le tre righe dei dati di esempio e dei formattato
 // Sprint 50 · T6 (review, R10): i tre valori segnati puri sono quelli di prima dove servono. `CrmContacts` senza `contacts`
 // mostra i contatti di esempio, e i numeri escono coi formattatori di sempre: da tutti e due gli ingressi.
 describe('dove servono, i dati di esempio e i formattatori dei numeri ci sono (sprint 50 · T1.2)', () => {
-    const inEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const inEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' as unknown as boolean });
     const inCifre = new Intl.NumberFormat('it-IT');
 
     it.each([

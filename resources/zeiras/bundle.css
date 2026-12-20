@@ -103,7 +103,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-nav-item.is-off .zr-icon { opacity: .6; }
 .zr-nav-soon { font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 500; box-sizing: border-box; }
-.zr-count.is-over { background: var(--coral-soft); color: var(--coral); }
+:root .zr-count.is-over { background: var(--coral-soft); color: var(--coral); } /* dopo «:root .zr-count» resta corallo (richiesta 595) */
 .zr-side-foot { display: flex; flex-direction: column; gap: var(--space-3); }
 .zr-plan { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--pine-soft); font-size: 12px; line-height: 16px; color: var(--ink); }
 .zr-plan strong { color: var(--pine); font-size: 13px; }
@@ -253,6 +253,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
 .zr-col-head h3, .zr-col-head .zr-col-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; font-family: inherit; font-style: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; overflow-wrap: inherit; } /* h2, h3 o h4: lo stesso titolo, anche con gli stili di pagina sugli elementi (richiesta 348) */
 .zr-col-head > :is(h2, h3, h4, .zr-col-title) { min-width: 0; overflow-wrap: anywhere; } /* una parola più larga della testa si spezza: numero e «⋯» restano dentro (richiesta 589) */
+.zr-col-head > .zr-count { flex: none; height: auto; min-height: 20px; white-space: nowrap; } /* «128» e «128/5» interi nella pillola: si accorcia il titolo, non il numero (richiesta 593) */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* sotto il titolo della colonna: «n · %» e il totale della fase (richiesta 436) */
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
