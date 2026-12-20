@@ -25,14 +25,16 @@ import '../../css/zeiras/DataTable.css';
     var body = useRef(null), pressoDaControllo = useRef(false);
     /* la colonna delle azioni di riga (l'ultima, senza titolo visibile) resta ferma a destra quando la tabella è più larga del riquadro (richiesta 455):
        ferma solo allora (is-wide), e con lo sfondo e il bordo solo quando sotto passa altro (is-under): la tabella che ci sta resta com'era */
-    var actK = cols.length > 1 && !cols[cols.length - 1].label ? cols.length - 1 : -1, scr = useRef(null), un = useState(0), under = un[0], setUnder = un[1];
+    var actK = cols.length > 1 && !cols[cols.length - 1].label ? cols.length - 1 : -1, fit = p.cardsBelow > 0, scr = useRef(null), un = useState(0), under = un[0], setUnder = un[1];
+    /* con cardsBelow le schede le decide il CSS dal riquadro (richiesta 608): qui si legge se ci sono, perché la finestra non lo dice */
+    function aSchede() { var tb = body.current, w = tb && tb.ownerDocument.defaultView; return !!w && w.getComputedStyle(tb).display === 'block'; }
     React.useEffect(function () {
       var el = scr.current; if (actK < 0 || !el) { setUnder(0); return; }
-      function f() { var d = el.scrollWidth - el.clientWidth; setUnder(d > 1 ? (d - Math.abs(el.scrollLeft) > 1 ? 2 : 1) : 0); }
+      function f() { var d = fit && aSchede() ? 0 : el.scrollWidth - el.clientWidth; setUnder(d > 1 ? (d - Math.abs(el.scrollLeft) > 1 ? 2 : 1) : 0); }
       f(); el.addEventListener('scroll', f, { passive: true });
       var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(f) : null; if (ro) { ro.observe(el); if (el.firstChild) ro.observe(el.firstChild); }
       return function () { el.removeEventListener('scroll', f); if (ro) ro.disconnect(); };
-    }, [actK]);
+    }, [actK, fit]);
     /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
        Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
@@ -60,8 +62,8 @@ import '../../css/zeiras/DataTable.css';
       var tb = body.current, win = tb && tb.ownerDocument.defaultView;
       if (!tb) return '';
       var misura = tb.offsetWidth + 'x' + tb.offsetHeight;
-      /* il «·» si nasconde solo nell'elenco compatto, sotto i 720 px: sopra non si misura niente */
-      if (p.mobile !== 'list' || (win && win.matchMedia && !win.matchMedia('(max-width: 720px)').matches)) return misura;
+      /* il «·» si nasconde solo nell'elenco compatto, sotto i 720 px: sopra non si misura niente; con cardsBelow conta il riquadro */
+      if (p.mobile !== 'list' || (fit ? !aSchede() : win && win.matchMedia && !win.matchMedia('(max-width: 720px)').matches)) return misura;
       var righe = Array.prototype.map.call(tb.rows, function (tr) {
         return Array.prototype.filter.call(tr.cells, function (td) {
           if (!td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not(:empty)')) return false;
@@ -90,7 +92,7 @@ import '../../css/zeiras/DataTable.css';
       if (ff && ff.addEventListener) ff.addEventListener('loadingdone', carico);
       if (ff && ff.ready && ff.ready.then) ff.ready.then(carico);
       return function () { vivo = false; if (mo) mo.disconnect(); if (ro) ro.disconnect(); if (ff && ff.removeEventListener) ff.removeEventListener('loadingdone', carico); };
-    }, [p.mobile]);
+    }, [p.mobile, fit]);
     var L = useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable');
     var loc = p.locale, nf = null;
     if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; } /* una lingua che il browser non conosce non rompe la tabella: si usa la forma italiana */
@@ -128,7 +130,7 @@ import '../../css/zeiras/DataTable.css';
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
-    return h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
+    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
@@ -163,6 +165,8 @@ import '../../css/zeiras/DataTable.css';
         h('div', null,
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevronLeft', 'aria-label': L.prev, disabled: page === 0, onClick: function () { setPage(page - 1); } }),
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevron', 'aria-label': L.next, disabled: page >= pages - 1, onClick: function () { setPage(page + 1); } }))) : null);
+    /* cardsBelow: due elementi attorno, solo con la prop. Il primo è largo il riquadro, il secondo fa da misura al CSS (bundle.css, «cardsBelow») */
+    return fit ? h('div', { className: 'zr-table-fit' }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
   }
 
 export { DataTable };

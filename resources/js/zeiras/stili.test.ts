@@ -1047,7 +1047,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
     it('T1.1 ogni regola dei cinque CSS nomina una classe del gruppo fuori da :is, :where, :not e :has (o in un :is dove la nomina ogni alternativa), e le graffe tornano (revisione della PR 303, R1 e R7)', () => {
         const estranee = [];
         for (const nome of GRUPPI) {
-            const testo = corpo(divisi.stili[nome]!).replace(/\/\*[\s\S]*?\*\//g, '');
+            // Voce #5471 (lotto 0654): le schede secondo il riquadro (`cardsBelow`) stanno in fondo al CSS della DataTable, un blocco solo che
+            // vale dentro `.zr-table-fit`: le sue regole sono quelle delle schede, e le prova lotto-0654.test.tsx.
+            const testo = corpo(divisi.stili[nome]!).replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '').replace(/\/\*[\s\S]*?\*\//g, '');
             expect((testo.match(/\{/g) ?? []).length, nome).toBe((testo.match(/\}/g) ?? []).length);
             for (const regola of testo.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
                 for (const selettore of selettori(regola[1]!.trim())) if (!nomina(selettore, nome)) estranee.push(`${nome}: ${selettore}`);
