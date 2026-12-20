@@ -122,7 +122,7 @@ describe('lotto 0635: MentionField in riga, per la cella di una tabella (richies
         expect(css).toMatch(/@media \(pointer: coarse\) \{ \.zr-mention\.is-inline \.zr-mention-box \{ min-height: 44px;/);
         // `6[4]px`: un valore dei token scritto a mano è rosso anche in un caso (TokenCssTest, valoriAMano).
         expect(css).toMatch(/flex: 1 0 6[4]px; width: 6[4]px; min-width: 6[4]px;/);
-        expect(css).toContain('.zr-mention.is-inline { container-type: inline-size; min-width: 160px; }');
+        expect(css).toContain('.zr-mention.is-inline { contain: inline-size; min-width: 160px; }');
         expect(css).toContain('.zr-mention.is-inline .zr-mention-list { position: fixed;');
     });
 });

@@ -580,7 +580,9 @@ export function dividiPerClassi(resto, altri, insieme, perClassi = PER_CLASSI) {
             ultima += 1;
             profondita += conta(resto[ultima]);
         }
-        if (ultima > indice && /^@(media|supports|container)\b[^{]*\{\s*$/.test(senzaCommenti(riga).trim()) && senzaCommenti(resto[ultima]).trim() === '}'
+        // Voce #5475 (lotto 0656): il blocco può essere aperto da due condizioni sulla stessa riga, `@supports … { @media … {`, e chiuso da `} }`.
+        if (ultima > indice && /^@(media|supports|container)\b[^{]*\{(\s*@(media|container)\b[^{]*\{)?\s*$/.test(senzaCommenti(riga).trim()) && /^\}(\s*\})?$/.test(senzaCommenti(resto[ultima]).trim())
+            && conta(riga) === -conta(resto[ultima])
             && resto.slice(indice + 1, ultima).every((dentro) => conta(dentro) === 0)) {
             for (let dentro = indice + 1; dentro < ultima; dentro += 1) unita.push({ righe: [dentro], apre: indice, chiude: ultima });
         } else {
@@ -590,7 +592,7 @@ export function dividiPerClassi(resto, altri, insieme, perClassi = PER_CLASSI) {
     }
     for (const una of unita) {
         const testo = una.righe.map((indice) => resto[indice]).join('\n');
-        una.regole = una.apre === null ? regoleDel(testo) : regoleDel(`${resto[una.apre]}\n${testo}\n}`);
+        una.regole = una.apre === null ? regoleDel(testo) : regoleDel(`${resto[una.apre]}\n${testo}\n${resto[una.chiude]}`);
         una.gruppo = una.regole === null ? undefined
             : gruppi.find((nome) => una.regole.every((regola) => regola.selettori.every((selettore) => nominaIlGruppo(selettore, delGruppo[nome]))));
     }
@@ -618,14 +620,16 @@ export function dividiPerClassi(resto, altri, insieme, perClassi = PER_CLASSI) {
     const blocchi = Object.fromEntries(gruppi.map((nome) => [nome, []]));
     for (const nome of gruppi) {
         let aperto = null;
+        let chiusura = '}';
         for (const una of unita.filter((altra) => altra.gruppo === nome)) {
-            if (aperto !== null && aperto !== una.apre) blocchi[nome].push('}');
+            if (aperto !== null && aperto !== una.apre) blocchi[nome].push(chiusura);
             if (una.apre !== null && aperto !== una.apre) blocchi[nome].push(resto[una.apre]);
             aperto = una.apre;
+            if (una.chiude !== null) chiusura = resto[una.chiude];
             blocchi[nome].push(...una.righe.map((indice) => resto[indice]));
             una.righe.forEach((indice) => tolte.add(indice));
         }
-        if (aperto !== null) blocchi[nome].push('}');
+        if (aperto !== null) blocchi[nome].push(chiusura);
     }
     // Un blocco `@media` che resta vuoto va via intero.
     for (const una of unita) {

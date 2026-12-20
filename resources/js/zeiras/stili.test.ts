@@ -1082,6 +1082,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         const solo = { A: ['zr-a'] };
         const dividi = (resto: string[], insieme: (una: string, altra: string) => boolean, altri: string[] = []) => dividiPerClassi(resto, altri, insieme, solo);
 
+        // Voce 5475: un blocco aperto da due condizioni sulla stessa riga si divide riga per riga, e si richiude com'era.
+        const due = ['@supports not (a: b) { @media (max-width: 1px) {', '  .zr-a { color: red; }', '  .zr-b { top: 0; }', '} }'];
+        expect(dividi(due, mai)).toMatchObject({ resto: [due[0], due[2], due[3]], blocchi: { A: [due[0], due[1], due[3]] } });
         // Stesso elemento possibile, stessa specificità, stessa proprietà: resta.
         expect(dividi(['.zr-a { color: red; }', '.zr-b { color: blue; }'], sempre).resto).toStrictEqual(['.zr-a { color: red; }', '.zr-b { color: blue; }']);
         // Due classi che non stanno mai sullo stesso elemento: va.
