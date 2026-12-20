@@ -601,10 +601,10 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const fontiUnite = useMemo(() => elencoDelleFonti(lingua, fonti), [lingua, quali]);
     // Un prodotto che il registro non ha, o la Dashboard, è una pagina di app.zeiras.com: menu esteso.
     // Home è un modulo anche lei (dalla `v5.53.0`, #4832): con `product: 'home'` il modulo aperto è la voce della Dashboard, che nel
-    // selettore della barra si chiama «Home»; senza `product` la Dashboard resta quella di sempre. Non nella cornice ridotta, dove
+    // selettore della barra si chiama «Home»; senza `product` la Dashboard resta quella di sempre. Non per chi deve accettare, dove
     // la Dashboard col suo link è la sola strada verso l'accettazione, né per l'ospite, a cui Home non apre: lì `'home'` vale come
     // nessun prodotto (R1 e R3 della revisione).
-    const aperto = product === 'home' && !ridotta && !dati.ospite ? dashboard : prodottoDelRegistro(product);
+    const aperto = product === 'home' && !daAccettare && !dati.ospite ? dashboard : prodottoDelRegistro(product);
     // La sezione «Assistenti» (dalla `v5.57.0`, voce #4797): l'assistente del modulo aperto, se il registro gliene dà uno, col suo
     // stato nel workspace. La fa il pezzo degli assistenti, una volta per workspace finché la pagina vive (voce #5050): le pagine
     // dopo mostrano subito la sezione di prima. Non nella cornice ridotta né per l'ospite.
@@ -639,16 +639,18 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
         // agli altri non si mostra spento, come nella griglia della Home (regola 2209; voce 2544, dalla `v3.2.3`). Restano sempre
         // un «Presto» del registro, che non è spento ma futuro, e il modulo aperto: senza la sua voce l'`AppShell` toglierebbe
         // tutto il menu Moduli, Dashboard compresa.
+        // Finché i dati del backoffice non arrivano, e quando non li ha dati (`non_letti`), la Dashboard e il modulo aperto: quale
+        // sia lo dice la pagina, e il suo nome, il percorso e il fuoco sul menu Moduli non cambiano quando arrivano (#5405).
         // All'ospite (dalla `v4.32.0`, #3686, decisione di zr-pm-97) i soli moduli che il backoffice gli dà, e il modulo aperto:
         // niente «Presto», niente moduli che esistono ma non sono suoi, e niente Dashboard, che Home non gli apre.
-        items: registro.filter((voce) => (!ridotta || voce === dashboard) && (dati.ospite
+        items: registro.filter((voce) => (!ridotta || voce === dashboard || (!daAccettare && voce === aperto)) && (dati.ospite
             ? voce === aperto || (voce !== dashboard && !voce.presto && dati.prodotti[voce.id as IdDiProdotto] === 'attivo')
             : voce.presto || voce === aperto || dati.moduli || dati.prodotti[voce.id as IdDiProdotto] !== 'disponibile')).map((voce) => {
             // «Presto» è un prodotto futuro: per il registro, o perché il backoffice non lo dà `attivo` né `disponibile` (in
             // arrivo, non elencato, o in uno stato che zr-core non conosce). Uno `disponibile` porta a Impostazioni › Moduli
             // (dalla `v2.25.0`; linea guida 15): qui arriva solo se la persona può attivarlo. La Dashboard non ha uno stato: porta sempre. `in_arrivo` del
             // registro qui non si legge: è per le pagine senza sessione, e un prodotto in anteprima si apre dove il backoffice lo dà.
-            const presto = voce.id !== 'home' && (voce.presto || !raggiungibile(dati.prodotti[voce.id]));
+            const presto = voce.id !== 'home' && !(ridotta && voce === aperto) && (voce.presto || !raggiungibile(dati.prodotti[voce.id]));
 
             return senzaUndefined({
                 id: voce.id,
@@ -1115,7 +1117,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 // Con `chiedi` le azioni hanno sempre la stessa forma, col campo o senza: quelle della pagina non si rimontano
                 // quando il campo arriva o se ne va (R1 della revisione della PR #361).
                 actions: alCampo ? [Campo && conCampo ? <Campo key="c" agente={agente} workspace={dati.workspace.slug} lingua={lingua} persona={persona} giro={giro} chiedi={alCampo} /> : null, <Fragment key="p">{pagina.actions}</Fragment>] : pagina.actions,
-                active: active === null || (ridotta && aperto !== undefined && !active) ? null : active,
+                active: active === null || (daAccettare && aperto !== undefined && !active) ? null : active,
                 companies,
                 searchState: ridotta ?? ricerca?.stato ?? 'ready',
                 // Senza la chiave l'`AppShell` non mette «Nuovo workspace» in fondo al selettore.
@@ -1136,8 +1138,8 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 plan: false,
                 // Il menu del profilo è sempre della cornice (dalla `v4.35.0`): l'informativa privacy c'è anche con `piano`.
                 accountItems: menuDelProfilo(t, suAccount, piano),
-                // Ciò che si spegne per chi non ha accettato i documenti legali. Il menu Moduli resta esteso, con la sola
-                // Dashboard: col modulo aperto l'`AppShell` ne mostrerebbe il nome. La campanella non ha numero e nessuno dei suoi
+                // Ciò che si spegne per chi non ha accettato i documenti legali. A chi deve accettare il menu Moduli resta
+                // esteso, con la sola Dashboard: col modulo aperto l'`AppShell` ne mostrerebbe il nome. La campanella non ha numero e nessuno dei suoi
                 // gestori, e la ricerca non ha il suo: senza, l'`AppShell` non chiede niente alla cornice, e la cornice non chiama
                 // nessuna delle sue rotte. L'avviso sta sopra la pagina, nel margine: `flush` non vale. In attesa dei dati del
                 // backoffice (`in_attesa`) l'avviso non c'è, e allora `flush` vale — la pagina non cambia forma quando arrivano — e
@@ -1149,7 +1151,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 // dell'ultima ricerca, o `ready`. Le voci del modulo, il
                 // «+» e il resto restano quelli che la pagina dà. La pagina è sempre il secondo figlio, con l'avviso o senza:
                 // è per questo che non si rimonta.
-                product: ridotta ? undefined : aperto?.id,
+                product: daAccettare ? undefined : aperto?.id,
                 // Senza il numero dei dati, quello delle non lette caricate: lo dà la cornice e non lo conta il design system
                 // dalle righe, che mancano finché non ci sono le frasi della lingua (a pannello chiuso non si chiedono).
                 unreadCount: vetrina ? undefined : ridotta ? 0 : nonLette ?? (elenco.length > 0 ? sullaCampanella : undefined),
