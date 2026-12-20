@@ -320,7 +320,7 @@ richiesta sono otto letture: chi la chiama prima ne tiene il risultato.
 **In due dati**, dalla `v2.1.0`: se non vuoi che la pagina aspetti il backoffice prima del primo disegno, dai al layout
 `Cornice::subito()` (la sola sessione, nessuna chiamata) e, rimandata con `Inertia::defer`, `Cornice::dopo()`, come
 `subito` e `dopo` al posto di `cornice` (i loro tipi, dalla `v2.2.0`: `DatiSubito` e `DatiDopo`, dai due ingressi). Finché
-`dopo` non arriva la cornice è ridotta e senza avviso, e dalla `v2.2.0` campanella e ricerca caricano: una parola scritta
+`dopo` non arriva la cornice è ridotta e senza avviso (dalla `v5.157.0` col nome del tuo modulo), e dalla `v2.2.0` campanella e ricerca caricano: una parola scritta
 intanto si cerca quando `dopo` arriva (dalla `v2.5.1` non una che nel frattempo hai cancellata), e il menu del profilo mostra la persona
 di `subito`. Dalla `v2.3.0`, se quella persona ha un'altra email rispetto a chi c'era prima, la cornice si rifà e la tua
 pagina con lei: niente di ciò che la cornice teneva per l'altra resta a schermo. Dalla zr-auth 0.12.63 succede anche alla

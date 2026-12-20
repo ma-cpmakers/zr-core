@@ -92,9 +92,10 @@ export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, pr
     // della lingua della pagina è quello del dato da cui viene la lingua.
     const piuRecente = subito && subito.persona.email && suo?.persona && lui(suo.persona) === lui(subito.persona) && segno(suo?.lingua_il)! < segno(subito.lingua_il)! && { lingua: subito.lingua, lingua_il: subito.lingua_il };
     const pagina = intera ?? (subito ? { prodotti: [], ...subito, ...(suo ?? { in_attesa: true }), ...(suo && (piuRecente || { lingua_il: suo.lingua_il })) } : undefined);
-    // `assistenza` (dalla `v4.22.0`) è la sola chiave che `subito` può portare e `dopo` no: con `dopo` vale la sua, e un `dopo` che non
-    // ce l'ha non è un'assistenza — chi è entrato dopo la fine dell'assistenza non vede la fascia di quella (revisione dello sprint 115).
-    if (pagina && pagina !== intera && suo && !suo.assistenza) delete pagina.assistenza;
+    // `assistenza` (dalla `v4.22.0`) e `ospite` (dalla `v5.157.0`) sono le chiavi che `subito` può portare e `dopo` no: con `dopo` valgono
+    // le sue, e un `dopo` che non le ha non è un'assistenza — chi è entrato dopo la fine dell'assistenza non vede la fascia di quella
+    // (revisione dello sprint 115) — né un ospite.
+    if (pagina && pagina !== intera && suo) for (const chiave of ['assistenza', 'ospite'] as const) if (!suo[chiave]) delete pagina[chiave];
 
     // Chi la cornice mostra sta qui, sopra la `key` del workspace: sotto, quando il workspace cambia la cornice si rifà e non
     // lo sa più. È chi ha il segno più avanti (quello della sessione, o quello della lettura nei dati interi), e non torna mai
@@ -105,7 +106,7 @@ export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, pr
     const [vista, vedi] = useState(pagina);
     if (!pagina) {
         return (
-            <SenzaDati nav={nav} active={active} onNavigate={onNavigate} onLogout={onLogout}>
+            <SenzaDati nav={nav} active={active} onNavigate={onNavigate} onLogout={onLogout} flush={flush}>
                 {children}
             </SenzaDati>
         );
@@ -158,11 +159,19 @@ export function LayoutDellaCornice({ cornice: intera, subito, dopo, children, pr
 }
 
 /**
+ * Il margine della pagina senza i dati della cornice (#5398): quello di `.zr-main`, 32 px, e 16 fino a 720 px di finestra, dove sotto
+ * ne restano 32 più lo spazio del telefono. In linea, col passaggio dentro `clamp`: la classe `zr-main` porterebbe qui anche lo
+ * scorrimento della cornice e le regole che i moduli danno a quella.
+ */
+const largo = 'clamp(var(--space-4), (100vw - 720px) * 99, var(--space-6))';
+const margineDellaPagina = { paddingInline: largo, paddingBlock: `${largo} calc(var(--space-6) + env(safe-area-inset-bottom))` };
+
+/**
  * La pagina senza i dati della cornice (dalla `v2.24.0`): in un `main` (dalla `v5.30.0`, #4464: senza, chi usa un lettore di schermo
  * non aveva un punto di riferimento per la pagina), con sopra la barra minima (`barra.tsx`, un pezzo a richiesta, provvisoria). La
  * pagina resta nello stesso posto quando la barra arriva, e se non arriva si vede da sola.
  */
-function SenzaDati({ children, ...barra }: Pick<CorniceProps, 'nav' | 'active' | 'onNavigate' | 'onLogout' | 'children'>) {
+function SenzaDati({ children, flush, ...barra }: Pick<CorniceProps, 'nav' | 'active' | 'onNavigate' | 'onLogout' | 'flush' | 'children'>) {
     const [Barra, mostra] = useState<typeof import('./barra').default>();
     // Senza dati non c'è la lingua della persona: quella del documento. La barra aspetta anche lei (dalla `v4.4.0`).
     const lingua = useLinguaPronta(document.documentElement.lang);
@@ -178,7 +187,7 @@ function SenzaDati({ children, ...barra }: Pick<CorniceProps, 'nav' | 'active' |
             {/* Dalla `v5.30.0` (#4464) la pagina sta in un `main` anche qui, come nella cornice intera (`main.zr-main`): da subito,
                 con la barra e senza. Dalla `v5.41.0` (richiesta 398) coi testi della DataTable nella lingua del documento, come
                 nella cornice: sempre lo stesso elemento, perché la pagina non si rimonti quando la lingua arriva. */}
-            <main><LabelsProvider texts={testiDellaTabella(lingua ?? document.documentElement.lang)}>{children}</LabelsProvider></main>
+            <main style={flush ? undefined : margineDellaPagina}><LabelsProvider texts={testiDellaTabella(lingua ?? document.documentElement.lang)}>{children}</LabelsProvider></main>
         </>
     );
 }

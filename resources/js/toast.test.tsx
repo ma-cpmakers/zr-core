@@ -322,6 +322,23 @@ describe('con la barra laterale il Toast parte dal bordo del contenuto (voce 522
         expect(stile()).toContain('max-width: calc(100vw - var(--sidebar-width) - var(--space-6) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))');
     });
 
+    it('con la barra a icone la larghezza è quella della barra, non i 232 px del body, e segue la finestra col Toast aperto (voce 5423 · T1.1, T1.2)', () => {
+        const lato = shell.querySelector<HTMLElement>('.zr-side')!;
+        lato.style.setProperty('--sidebar-width', '4rem');
+        mostra({ children: 'Fatto' });
+        expect(stile()).toContain('left: calc(4rem + var(--space-5) + env(safe-area-inset-left, 0px))');
+        expect(stile()).toContain('max-width: calc(100vw - 4rem - var(--space-6) - ');
+
+        lato.style.setProperty('--sidebar-width', '15rem');
+        act(() => { dispatchEvent(new Event('resize')); });
+        expect(stile()).toContain('left: calc(15rem + var(--space-5) + ');
+        expect(stile()).toContain('max-width: calc(100vw - 15rem - ');
+
+        largo = false;
+        act(() => { dispatchEvent(new Event('resize')); });
+        expect(stile()).toContain('left: calc(var(--space-5) + env(safe-area-inset-left, 0px))');
+    });
+
     it('T1.2: fino a 720 px, o senza barra, resta a --space-5 dal bordo della finestra; segue la finestra e la pagina', () => {
         largo = false;
         mostra({ children: 'Fatto' });

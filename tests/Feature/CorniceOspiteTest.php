@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Http;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Cornice;
 
@@ -32,3 +33,15 @@ it('per proprietario, amministratore e membro la chiave `ospite` non c\'è, nemm
 
     expect(Cornice::dati())->not->toHaveKey('ospite');
 })->with(['proprietario', 'amministratore', 'membro']);
+
+it('all\'ospite anche subito() e la cornice ridotta di dopo() portano `ospite: true`, prima di `sessione_il`; agli altri la chiave non c\'è (voce 5405)', function () {
+    conIlRuolo('ospite');
+    backoffice(['/v1/app' => fn () => Http::response([], 503)]);
+
+    expect(array_slice(array_keys((array) Cornice::subito()), 0, 5))->toBe(['lingua', 'persona', 'workspace', 'ospite', 'sessione_il'])
+        ->and(Cornice::dopo())->toMatchArray(['non_letti' => true, 'ospite' => true]);
+
+    conIlRuolo('membro');
+
+    expect(Cornice::subito())->not->toHaveKey('ospite');
+});

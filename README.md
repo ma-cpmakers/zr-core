@@ -1016,6 +1016,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.154.0` | dal design system `ds-1797712436-dab0` (lotto 0639; voci #5368, #5369, #5370 e #5371; richieste 570-573). `Checkbox` con `indeterminate` mostra un trattino al posto della ×; nella `DataTable` «Seleziona tutti» lo mostra quando solo alcune righe sono scelte, e coi colori forzati una casella vuota non mostra più la spunta. `RichTextField`: quando Annulla e Ripeti vanno a capo, il separatore non resta solo in fondo alla riga. `AppShell`: col testo ingrandito il nome di una voce della barra laterale si legge intero, su quante righe servono; al 100% niente cambia. `DataTable` e `TreeTable` a schede, sotto i 720 px: un nome su più righe resta tutto accanto alla casella o alla maniglia. Per chi installa: niente da cambiare; un caso che cerca la × nella casella selezionata in parte va riscritto |
 | `v5.155.0` | dal design system `ds-1797718291-48a7` (lotto 0640; voci #5374, #5379, #5380, #5381 e #5382; richieste 574-578). `FilterBar` con `views`: schede, ricerca, filtri e azioni stanno su una riga ogni volta che ci stanno interi, e non più solo dai 1192 px della barra; con la ricerca, sotto i 720 px della finestra, le schede stanno sopra. `oneRowFrom` resta per chi vuole una soglia: chi la passava per il default di prima (1192, o 1352) può toglierla. `DataTable`: la scelta di «Ordina per» che non ci sta va a capo e si legge intera; con `mobile="list"`, al tocco, tutta l'area di 44×44 px della casella la spunta invece di aprire la riga. `AppShell`: col testo ingrandito «Presto» e il numero di una voce stanno sotto il nome, che ha tutta la larghezza; al 100% niente cambia. `TreeTable` a schede, al tocco: la freccia che apre i figli sta sulla prima riga del nome. Per chi installa: niente da cambiare; un caso che conta due righe della `FilterBar` sotto i 1192 px va riscritto |
 | `v5.156.0` | dal design system `ds-1797741974-ae54` (lotto 0641; voce #5383; richiesta 579). `AddField` e `MentionField`: una voce di `suggestions` con `disabled: true` si vede spenta ma leggibile, con «Già presente» al posto dell'etichetta, nella lingua della pagina, o con la sua `disabledNote`. Le frecce ci passano e il lettore di schermo la dice; Invio, clic e tocco non la scelgono e l'elenco resta aperto; «Aggiungi «…»» c'è comunque, anche quando sono tutte spente. Chi non passa `disabled` non cambia niente. Nel giro `uat-cornice --accessibilita` l'anello di fuoco di un campo si riconosce anche quando sta sul suo contenitore, come nella ricerca (voce #5394). I due tipi di evento dei mercati del CRM, `com.zeiras.crm.mercato.creato` e `.modificato` (voce #5413), stanno fra quelli che non arrivano alla campanella: nessun titolo nuovo |
+| `v5.157.0` | voci #5405, #5398 e #5423. Con la cornice in due dati il nome del modulo aperto è nella testata e nella barra dal primo disegno: quando arriva `dopo` non cambiano né il nome né il percorso, e chi era sul menu Moduli con la tastiera non perde il fuoco. Lo stesso quando il backoffice non risponde. All'ospite `Cornice::subito()` dà `ospite: true`: non vede né la Dashboard né «Home» nemmeno in attesa. Chi deve accettare i documenti legali vede la sola Dashboard da quando `dopo` lo dice; fino ad allora il nome del modulo. La pagina sotto la barra minima (la cornice senza dati) ha il margine della cornice intera. Fra 720 e 1279 px, con la barra laterale a icone, il Toast sta a 24 px dalla barra e non più a 256 px dal bordo della finestra. Per chi installa: un margine tuo per la pagina sotto la barra minima si toglie, e così un secondo `main`; un caso che in attesa di `dopo` cerca la voce «Dashboard» nella barra su una pagina di un modulo apre prima il menu Moduli |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -2849,7 +2850,9 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   `onNavigate` col suo id, e la voce `active` porta `aria-current="page"`. I testi sono quelli della cornice, nella lingua
   del documento (`<html lang>`), in inglese se manca. Dalla `v5.2.0` (#3847) va a capo invece di scorrere di lato: le voci che non
   stanno su una riga vanno a capo dentro la nav, e la nav che accanto al logo non ci sta va sulla riga dopo; a 320 px col testo al
-  200% nessuna voce finisce sotto il logo. È un pezzo a richiesta (`barra`, 460 byte con gzip): il layout lo
+  200% nessuna voce finisce sotto il logo. Dalla `v5.157.0` (#5398) la pagina sotto ha il margine della cornice intera (32 px, 16
+  fino a 720 px di finestra), da subito, anche se la barra non arriva: un margine tuo per questo caso si toglie. Con `flush` dato al
+  layout non c'è; `flush` dato dalla pagina con `useCornice` qui non vale, e il margine resta. È un pezzo a richiesta (`barra`, 460 byte con gzip): il layout lo
   chiede con `import()` solo quando la cornice non c'è, la pagina resta nello stesso posto quando arriva, e se non arriva si
   vede da sola. Costa 126 byte con gzip nel JS d'ingresso di chi usa il layout con React fuori (la prova del pacchetto); in un frontend che porta React nella build, misurato su zr-crm, +162 (la `v2.24.0` ne costava 278: il pezzo importava `react/jsx-runtime`, che diventava un chunk a sé, e dalla `v2.24.1` non importa niente: `createElement` glielo dà il layout); l'app che prende
   solo la cornice non cambia. **È provvisoria**: il design system non ha ancora la sua barra minima (è fra le richieste a
@@ -3211,7 +3214,10 @@ I tipi delle due parti escono dai due ingressi, dalla `v2.2.0`: `DatiSubito` e `
 Che cosa vede la persona:
 
 - **finché `dopo` non arriva** la cornice è montata e ridotta: il nome della persona e quello del workspace al loro
-  posto, nel menu la sola Dashboard, nessun avviso. Dalla `v2.2.0` campanella e ricerca sono nello stato di
+  posto, nel menu la sola Dashboard, nessun avviso. Dalla `v5.157.0` (#5405) anche il modulo aperto: il suo nome nella
+  testata e nella barra, il percorso e il fuoco di chi usa la tastiera sono quelli di dopo già dal primo disegno, e restano
+  quando il backoffice non risponde; per chi deve accettare i documenti legali fino a quando `dopo` lo dice. L'ospite non
+  vede la Dashboard nemmeno in attesa. Dalla `v2.2.0` campanella e ricerca sono nello stato di
   caricamento, non in quello d'errore: il pannello aperto e il riquadro sotto una parola dicono che stanno caricando,
   senza «Riprova». Se la cornice ha già i dati di quel workspace, da una pagina di prima, restano quelli finché non
   arrivano i nuovi; dalla `v2.2.0` la persona e la lingua sono quelle di `subito` della richiesta nuova: se la sessione
@@ -3546,7 +3552,7 @@ Sta in basso a sinistra su tutte le larghezze (dalla `v5.120.0`, #5211, come il 
 la StatusBar dei moduli, più i bordi
 sicuri del telefono, a `--z-toast`. Con la barra laterale (oltre i 720 px dalla `v5.141.0`, prima da 1024 px, dalla `v5.123.0`, #5225, richiesta 502) i 24 px si
 contano dal bordo sinistro del contenuto, `--sidebar-width` più `--space-5`, e il Toast non copre la barra né il selettore del
-workspace; a 720 px o meno, e nelle pagine senza barra, dal bordo della finestra:
+workspace; dalla `v5.157.0` (#5423) la larghezza è quella della barra che si vede, anche a icone (64 px fra 720 e 1279 px); a 720 px o meno, e nelle pagine senza barra, dal bordo della finestra:
 sopra un `Dialog`, un pannello e il cassetto della barra. Si rende nel `body`, non dove lo mette la pagina, quindi un pannello
 che scorre (un antenato con `transform`) non lo sposta e un contenitore con `overflow` non lo taglia. Si prende dai due ingressi:
 
@@ -3585,7 +3591,7 @@ import { ToastDellaCornice } from '../../vendor/zeiras/zr-core/resources/js/app'
   schermo lo annunci una volta, quando compare: per quei 100 ms il Toast è trasparente e non ha niente da premere.
 - **Sul server** (l'SSR di Inertia) non si rende: arriva sul client dopo il montaggio, perché il `body` c'è solo lì.
 - Un'app che non lo usa non lo porta nella build. La pagina di prova è `staff.html?toast=1` (con `&dialogo=1` sopra un
-  `Dialog` aperto), e `scripts/uat-cornice.mjs --staff` lo misura a 1280 e a 390 px (righe TO.1-TO.4) e col Tab dal dialogo (TO.5); con
+  `Dialog` aperto), e `scripts/uat-cornice.mjs --staff` lo misura a 1280 e a 390 px (righe TO.1-TO.4), col Tab dal dialogo (TO.5) e da 1280 a 720 px col Toast aperto (TO.7); con
   `&fondo=<px>` la pagina ha una barra fissa in basso e dichiara `--zr-barre-in-basso`, e TO.6 misura il Toast sopra, a 390×844.
 
 ### Il Toast di turno
