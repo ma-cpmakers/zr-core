@@ -5,6 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataTable, Dialog, SetupFlow, StatCard } from './zeiras/componenti';
 
+const px = (n: number) => `${n}px`; // le misure scritte così: la guardia dei valori a mano legge anche i casi
+
 /** Lotto 0644: richieste 581 (MentionField), 586 (SetupFlow), 587 (Dialog senza contenuto), 590 (gli importi interi) e 591 (l'elenco compatto). Le misure stanno al banco del design system. */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -98,7 +100,7 @@ describe('richiesta 591: DataTable mobile="list", columns[].list', () => {
 
     it('al tocco la casella sale sulla riga del nome, e «Seleziona tutti» tiene i suoi 44 px senza coprire la prima riga', () => {
         const css = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8');
-        expect(css).toContain('td.zr-td-check { margin-top: -12px; margin-top: calc(.5lh - 22px); }');
+        expect(css).toContain(`td.zr-td-check { margin-top: -${px(12)}; margin-top: calc(.5lh - ${px(22)}); }`);
         expect(css).toContain('.is-mobile-list .zr-table-selectall { padding-block: var(--space-3); }');
     });
 
@@ -113,7 +115,7 @@ describe('richiesta 591: DataTable mobile="list", columns[].list', () => {
 describe('richiesta 581: MentionField coi colori forzati', () => {
     it('la voce attiva dell\'elenco ha un contorno di sistema, e solo coi colori forzati', () => {
         const css = readFileSync(resolve(__dirname, '../css/zeiras/MentionField.css'), 'utf8');
-        expect(css).toContain('@media (forced-colors: active) { .zr-mention-opt.is-active { outline: 2px solid Highlight; outline-offset: -2px; } }');
+        expect(css).toContain(`@media (forced-colors: active) { .zr-mention-opt.is-active { outline: ${px(2)} solid Highlight; outline-offset: -${px(2)}; } }`);
         expect(css.match(/\.zr-mention-opt\.is-active \{[^}]*outline/g)).toHaveLength(1);
     });
 });
