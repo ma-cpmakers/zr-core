@@ -55,6 +55,8 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-cal-day.is-selected .zr-cal-wd { color: var(--on-pine); }
 .zr-cal-week .zr-cal-dot { bottom: 4px; }
 @media (pointer: coarse) { .zr-cal.is-picker .zr-cal-day { width: 44px; height: 44px; } }
+.is-fit > .zr-cal > .zr-cal-head { position: sticky; top: 0; z-index: 2; margin-bottom: calc(-1 * var(--space-3)); padding: var(--space-1) 0 var(--space-3); background: var(--surface-raised); }
+.is-fit > .zr-cal > .zr-cal-grid th { position: sticky; top: var(--zr-cal-head, 0); z-index: 2; background: var(--surface-raised); }
 @media (max-width: 720px) {
   .zr-cal.is-month .zr-cal-cell { height: 56px; }
   .zr-cal.is-month .zr-cal-evs { flex-direction: row; flex-wrap: wrap; gap: 2px; }
