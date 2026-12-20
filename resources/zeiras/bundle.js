@@ -2074,6 +2074,12 @@
   var uid = 0; function useId(prefix) { var r = useRef(null); if (!r.current) { uid += 1; r.current = (prefix || 'zr') + '-' + uid; } return r.current; }
 
   /* ---------- Form ---------- */
+  /* sotto il campo: aiuto o errore e, da `from` in su, il conto dei caratteri (Field e RichTextField) */
+  function fieldFoot(cnt, n, cid, msg) {
+    return h('div', { className: 'zr-field-foot' }, msg,
+        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, cnt.text ? tpl(cnt.text, { n: cnt.format ? cnt.format(n) : n, max: cnt.format ? cnt.format(cnt.max) : cnt.max }) : n + '/' + cnt.max) : null,
+        h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, n >= cnt.max ? (cnt.full || 'Limite raggiunto: {max} caratteri').replace('{max}', function () { return cnt.max; }) : ''));
+  }
   function Field(p) {
     var gid = useId('fld'), id = p.id || gid; /* l'id di chi lo usa va sul controllo e sull'etichetta insieme */
     var as = p.as || (p.options ? 'select' : 'input');
@@ -2100,9 +2106,7 @@
     return h('div', { className: cx('zr-field', p.error && 'is-error', p.className) },
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       control,
-      cnt ? h('div', { className: 'zr-field-foot' }, msg,
-        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, cnt.text ? tpl(cnt.text, { n: cnt.format ? cnt.format(n) : n, max: cnt.format ? cnt.format(cnt.max) : cnt.max }) : n + '/' + cnt.max) : null,
-        h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, n >= cnt.max ? (cnt.full || 'Limite raggiunto: {max} caratteri').replace('{max}', function () { return cnt.max; }) : '')) : msg);
+      cnt ? fieldFoot(cnt, n, cid, msg) : msg);
   }
 
   /* ---------- MentionField: scegliere un cliente del CRM scrivendo @nome ---------- */
@@ -3301,7 +3305,7 @@
     function filled(t) { return !!t.replace(/<[^>]*>/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim(); }
     /* il contenuto in linea di una fila di nodi: un blocco dentro una riga diventa un a capo. Nessun nodo esce dal documento inerte del DOMParser
        (un'immagine adottata dalla pagina si caricherebbe) */
-    function inl(nodes) {
+    function inl(nodes, deep) { /* deep: il livello dell'elenco di cui si legge una voce; un elenco dentro la voce resta un elenco fino al terzo livello (richiesta 604) */
       var parts = [];
       Array.prototype.forEach.call(nodes, function (c) {
         if (c.nodeType === 3) { parts.push(rtEsc(c.nodeValue)); return; }
@@ -3309,7 +3313,8 @@
         var t = name(c), x;
         if (RT_DROP.test(t)) return;
         if (t === 'BR') { parts.push('<br>'); return; }
-        x = inl(c.childNodes);
+        if (deep && deep < 3 && (t === 'UL' || t === 'OL')) { x = list(c, deep + 1); if (x) parts.push(x); return; }
+        x = inl(c.childNodes, RT_PARA.test(t) || RT_WRAP.test(t) ? deep : 0);
         if (t === 'STRONG' || t === 'B') { if (x) parts.push('<strong>' + x + '</strong>'); return; }
         if (t === 'EM' || t === 'I') { if (x) parts.push('<em>' + x + '</em>'); return; }
         if (t === 'A') { var href = rtHref(c.getAttribute('href')); if (x) parts.push(href ? '<a href="' + rtEsc(href) + '">' + x + '</a>' : x); return; }
@@ -3318,6 +3323,32 @@
       });
       return parts.join('');
     }
+    /* una voce: l'a capo e gli spazi accanto a un elenco interno non servono, l'elenco va già a capo */
+    function item(nodes, deep) {
+      var x = inl(nodes, deep);
+      if (/<[uo]l>/.test(x)) x = x.split(/(<\/?[uo]l>)/).map(function (t, i, all) {
+        if (i % 2) return t;
+        if (/^<\/?[uo]l>$/.test(all[i + 1]) && all[i + 1][1] !== '/') t = t.replace(/(?:\s|<br>)+$/, '');
+        return all[i - 1] && all[i - 1][1] === '/' ? t.replace(/^(?:\s|<br>)+/, '') : t;
+      }).join('');
+      return trimBr(x);
+    }
+    /* le voci di un elenco; un elenco scritto fra le voci è della voce che lo precede, e senza una voce prima (o oltre il terzo livello) le sue voci salgono qui */
+    function entries(c, deep) {
+      var items = [], loose = [], seen = 0; /* seen: le voci già viste piene, per non rileggerle a ogni elenco sciolto */
+      function rest() { if (loose.length) items.push(trimBr(loose.join(''))); loose = []; }
+      Array.prototype.forEach.call(c.childNodes, function (li) {
+        var t = li.nodeType === 1 ? name(li) : '', x;
+        if (t === 'LI') { rest(); items.push(item(li.childNodes, deep)); }
+        else if (t === 'UL' || t === 'OL') {
+          rest(); while (items.length > seen && !filled(items[items.length - 1])) items.pop(); seen = items.length;
+          x = deep < 3 && items.length ? list(li, deep + 1) : '';
+          if (x) items[items.length - 1] += x; else items = items.concat(entries(li, deep));
+        } else if (li.nodeType === 3 || (t && !RT_DROP.test(t))) loose.push(inl([li]));
+      });
+      rest(); return items.filter(filled);
+    }
+    function list(c, deep) { var tag = name(c).toLowerCase(), items = entries(c, deep); return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>' : ''; }
     function para(tag, x) { x = trimBr(x); if (filled(x)) out.push('<' + tag + '>' + x + '</' + tag + '>'); else if (tag === 'p') out.push('<p><br></p>'); }
     function blocks(n) {
       var line = [];
@@ -3329,15 +3360,7 @@
         if (RT_DROP.test(t)) return;
         if (t === 'UL' || t === 'OL') {
           flush();
-          var items = [], loose = [];
-          Array.prototype.forEach.call(c.childNodes, function (li) {
-            if (li.nodeType === 1 && name(li) === 'LI') { if (loose.length) { items.push(loose.join('')); loose = []; } items.push(trimBr(inl(li.childNodes))); }
-            else if (li.nodeType === 1 && (name(li) === 'UL' || name(li) === 'OL')) { if (loose.length) { items.push(loose.join('')); loose = []; } Array.prototype.forEach.call(li.querySelectorAll('li'), function (x) { items.push(trimBr(inl(x.childNodes))); }); }
-            else if (li.nodeType === 3 || (li.nodeType === 1 && !RT_DROP.test(name(li)))) loose.push(inl([li]));
-          });
-          if (loose.length) items.push(trimBr(loose.join('')));
-          items = items.filter(filled);
-          if (items.length) out.push('<' + t.toLowerCase() + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + t.toLowerCase() + '>');
+          var x = list(c, 1); if (x) out.push(x);
           return;
         }
         if (RT_WRAP.test(t) || (RT_PARA.test(t) && c.querySelector(RT_BLOCKS))) { flush(); blocks(c); return; }
@@ -3354,12 +3377,17 @@
   }
   /* il testo semplice di un contenuto (per un conteggio, per un messaggio che parte come testo): un a capo fra i blocchi */
   function richTextPlain(html) {
-    var x = richTextClean(html), n = 0;
+    var x = richTextClean(html);
     /* un link porta il suo indirizzo fra parentesi (se il testo non è già l'indirizzo), un elenco i suoi segni: «-» e «1.» */
-    x = x.replace(/<a href="([^"]*)">([\s\S]*?)<\/a>/g, function (m, href, t) { var a = href.replace(/^mailto:/i, ''), v = t.replace(/<[^>]*>/g, '').trim(); return t + (v === a || v === href ? '' : ' (' + a + ')'); })
-      .replace(/<ol>([\s\S]*?)<\/ol>/g, function (m, t) { n = 0; return t.replace(/<li>/g, function () { n += 1; return '<li>' + n + '. '; }); })
-      .replace(/<ul>([\s\S]*?)<\/ul>/g, function (m, t) { return t.replace(/<li>/g, '<li>- '); });
-    return x.replace(/<br>/g, '\n').replace(/<\/(p|h3|li)>/g, '\n').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+    x = x.replace(/<a href="([^"]*)">([\s\S]*?)<\/a>/g, function (m, href, t) { var a = href.replace(/^mailto:/i, ''), v = t.replace(/<[^>]*>/g, '').trim(); return t + (v === a || v === href ? '' : ' (' + a + ')'); });
+    var open = []; /* gli elenchi aperti: il segno della voce, e due spazi per ogni livello */
+    x = x.replace(/<(\/?)(ul|ol|li)>/g, function (m, end, t, at, all) {
+      if (t !== 'li') { if (end) { open.pop(); return ''; } open.push({ ol: t === 'ol', n: 0 }); return open.length > 1 ? '\n' : ''; }
+      if (end) return /<\/[uo]l>$/.test(all.slice(at - 5, at)) ? '' : '\n';
+      var l = open[open.length - 1] || {}; l.n += 1;
+      return '  '.repeat(Math.max(0, open.length - 1)) + (l.ol ? l.n + '. ' : '- ');
+    });
+    return x.replace(/<br>/g, '\n').replace(/<\/(p|h3)>/g, '\n').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
       .replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
   /* il cursore come numero di caratteri dall'inizio del campo (un inizio di riga e un a capo valgono uno): resta giusto quando un comando rifà i nodi */
@@ -3620,6 +3648,10 @@
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var msg = p.error ? h('p', { id: desc, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
       : p.hint ? h('p', { id: desc, className: 'zr-field-msg' }, p.hint) : null;
+    /* counter come in Field: conta il testo che si legge, non i tag (richiesta 603) */
+    var cnt = !p.readOnly && p.counter && p.counter.max ? p.counter : null, chars = cnt ? Array.from(richTextPlain(html)).length : 0, cid = cnt && chars >= (cnt.from || 0) ? id + '-c' : undefined;
+    if (cid) desc = cx(desc, cid);
+    if (cnt) msg = fieldFoot(cnt, chars, cid, msg);
     var head = label ? h('div', { id: id + '-l', className: 'zr-field-label', onClick: p.readOnly ? undefined : function () { back(); } }, label,
       p.required && !p.readOnly ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null;
     if (p.readOnly) {
@@ -3652,16 +3684,16 @@
     }
     /* Annulla e Ripeti, gli ultimi due, stanno insieme anche quando la barra va a capo (richiesta 565) */
     function pair(all) { return all.slice(0, -2).concat(h('span', { key: 'ur', className: 'zr-rte-pair' }, all.slice(-2))); }
-    var bar = h('div', { ref: barRef, className: 'zr-rte-bar', role: 'toolbar', 'aria-label': L.toolbar + (named ? ': ' + named : ''), 'aria-controls': id, onKeyDown: barKey },
+    var bar = h('div', { ref: barRef, className: 'zr-rte-bar', role: 'toolbar', 'aria-label': L.toolbar + (named ? ': ' + named : ''), 'aria-controls': id, onKeyDown: barKey, onMouseDown: function (e) { e.preventDefault(); } }, /* il clic sulla barra, anche nel vuoto, lascia il fuoco nel testo */
       pair(btns.map(function (b, i) {
         if (b.sep) return h('span', { key: 'sep', className: 'zr-rte-sep', 'aria-hidden': true });
         var at = n++;
         return h('button', { key: b.k, type: 'button', className: cx('zr-rte-btn', b.text && 'is-text', b.on && 'is-on'), tabIndex: at === tab ? 0 : -1, disabled: p.disabled,
           'aria-label': b.text ? undefined : b.label, 'aria-pressed': 'on' in b ? !!b.on : undefined, 'aria-expanded': 'expanded' in b ? b.expanded : undefined,
           'aria-controls': 'expanded' in b && b.expanded ? id + '-link' : undefined, 'aria-keyshortcuts': b.aria, title: b.label + (b.keys ? ' (' + b.keys + ')' : ''),
-          'aria-disabled': b.off ? true : undefined, onMouseDown: function (e) { e.preventDefault(); }, onFocus: function () { setTab(at); }, onClick: b.off ? undefined : b.run }, b.text ? b.label : b.kids);
+          'aria-disabled': b.off ? true : undefined, onFocus: function () { setTab(at); }, onClick: b.off ? undefined : b.run }, b.text ? b.label : b.kids);
       })));
-    var linkRow = link === null || p.disabled ? null : h('div', { id: id + '-link', className: cx('zr-rte-link', bad && 'is-error'), onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLink(); } } },
+    var linkRow = link === null || p.disabled ? null : h('div', { id: id + '-link', className: cx('zr-rte-link', bad && 'is-error'), onMouseDown: function (e) { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLink(); } } },
       h('div', { className: 'zr-input' }, h('input', { ref: linkRef, type: 'text', inputMode: 'url', autoComplete: 'off', spellCheck: false, 'aria-label': L.address, placeholder: 'https://', value: link,
         'aria-invalid': bad || undefined, 'aria-describedby': bad ? id + '-link-e' : undefined,
         onChange: function (e) { setLink(e.target.value); setBad(false); },
@@ -6732,15 +6764,18 @@
     }
     return [ss[0], track];
   }
+  /* maxLength: il contatore «9.951 di 10.000 caratteri» da nove decimi del tetto in su; il campo non taglia niente, il rifiuto lo dice il modulo con `error` (richiesta 551) */
+  function setupCount(p) {
+    var max = p.f.maxLength > 0 ? p.f.maxLength : 0, lang = useLabels().lang, fmt = function (n) { return new Intl.NumberFormat(lang, { useGrouping: 'always' }).format(n); };
+    return max ? { max: max, from: Math.ceil(max * 0.9), text: p.L.counter, format: fmt, full: tpl(p.L.counterFull, { max: fmt(max) }) } : undefined;
+  }
   /* testo, testo lungo, importo: si salva al blur se è cambiato; il valore di fuori entra solo a campo senza fuoco, e dopo un rifiuto resta il testo scritto
      finché value non cambia: anche entrando e uscendo senza scrivere */
   function SetupText(p) {
-    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext', lang = useLabels().lang;
-    /* maxLength: il contatore «9.951 di 10.000 caratteri» da nove decimi del tetto in su; il campo non taglia niente, il rifiuto lo dice il modulo con `error` (richiesta 551) */
-    var max = f.maxLength > 0 ? f.maxLength : 0, fmt = function (n) { return new Intl.NumberFormat(lang, { useGrouping: 'always' }).format(n); };
+    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext', count = setupCount(p);
     useEffect(function () { if (focus.current == null) ts[1](own); }, [own]);
     return h(Field, { className: p.cls, as: long ? 'textarea' : undefined, rows: long ? 3 : undefined, label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder,
-      counter: max ? { max: max, from: Math.ceil(max * 0.9), text: p.L.counter, format: fmt, full: tpl(p.L.counterFull, { max: fmt(max) }) } : undefined,
+      counter: count,
       inputMode: f.kind === 'amount' ? 'numeric' : undefined, autoComplete: 'off', value: ts[0],
       onFocus: function (e) { focus.current = e.target.value; at.current = own; },
       onChange: function (e) { ts[1](e.target.value); },
@@ -6749,6 +6784,24 @@
         if (!typed && own !== at.current) { ts[1](own); return; } /* niente scritto: il valore di fuori solo se è cambiato mentre il campo aveva il fuoco */
         if (x !== own) p.track(f.onSave(x)); /* anche senza scrivere, dopo un rifiuto: si riprova passando dal campo */
       } });
+  }
+  /* testo formattato (richiesta 603): si salva quando il fuoco esce dal campo intero, non passando dal testo alla barra o alla riga del link;
+     il resto come SetupText */
+  function SetupRich(p) {
+    var f = p.f, own = richTextClean(f.value), ts = useState(own), cur = useRef(own), from = useRef(null), at = useRef(own), ks = useState(0);
+    /* un valore di fuori diverso da ciò che si vede rimonta il campo: RichTextField lo prenderebbe per l'eco di ciò che si è scritto negli ultimi 2 secondi */
+    function take() { if (own !== cur.current) ks[1](function (n) { return n + 1; }); ts[1](own); cur.current = own; }
+    useEffect(function () { if (from.current == null) take(); }, [own]);
+    return h('div', { className: p.cls,
+      onFocus: function () { if (from.current == null) { from.current = cur.current; at.current = own; } },
+      onBlur: function (e) {
+        if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+        var x = cur.current, typed = x !== from.current; from.current = null;
+        if (!typed && own !== at.current) { take(); return; }
+        if (x !== own) p.track(f.onSave(x));
+      } },
+      h(RichTextField, { key: ks[0], label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder, minRows: 3, value: ts[0], counter: setupCount(p),
+        onChange: function (x) { cur.current = x; ts[1](x); } }));
   }
   function SetupPeople(p) {
     var f = p.f, L = p.L, sel = f.values || [], opts = f.options || [], box = useRef(null);
@@ -6896,6 +6949,7 @@
     if (f.kind === 'date') return h(SetupDate, q);
     if (f.kind === 'choice') return h(Field, { className: q.cls, as: 'select', label: f.label, hint: f.hint, error: f.error || undefined,
       options: [{ value: '', label: f.emptyLabel || p.L.choose }].concat(f.options || []), value: f.value || '', onChange: function (e) { p.track(f.onSave(e.target.value)); } });
+    if (f.kind === 'richtext') return h(SetupRich, q);
     if (f.kind === 'people') return h(SetupPeople, q);
     if (f.kind === 'list') return h(SetupList, q);
     if (f.kind === 'custom') return h(SetupCustom, q);
@@ -6923,7 +6977,7 @@
     return ws[0];
   }
   /* il primo campo in errore del passo: dopo un onNext che rifiuta il fuoco va lì */
-  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]';
+  var SETUP_BAD = '[aria-invalid="true"], .is-error input, .is-error select, .is-error textarea, .is-error [tabindex]:not(.zr-rte-btn)';
   function SetupFlow(p) {
     var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], noSum = !!p.noSummary && steps.length > 0, N = steps.length + (noSum ? 0 : 1);
     var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = !noSum && i === N - 1, st = last ? null : steps[i];
@@ -7072,7 +7126,7 @@
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
         /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
         h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
-          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1](e.target.value ? i : -1); },
+          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1]((e.target.isContentEditable ? e.target.textContent.trim() : e.target.value) ? i : -1); },
           onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
             h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),

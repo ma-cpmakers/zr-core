@@ -38,6 +38,7 @@
 :is(.zr-rte-text, .zr-rte-read) :is(ul, ol) { margin: 0 0 var(--space-2); padding-left: max(var(--space-5), 1.7em); } /* i segni si dichiarano: il reset di un modulo (Tailwind) li toglie; 1.7em tiene «88.» anche col testo ingrandito (richiesta 601) */
 :is(.zr-rte-text, .zr-rte-read) ul { list-style: disc outside; } :is(.zr-rte-text, .zr-rte-read) ol { list-style: decimal outside; }
 :is(.zr-rte-text, .zr-rte-read) li + li { margin-top: var(--space-1); }
+:is(.zr-rte-text, .zr-rte-read) li > :is(ul, ol) { margin: var(--space-1) 0 0; } /* un elenco dentro una voce (richiesta 604) */
 :is(.zr-rte-text, .zr-rte-read) a { color: var(--pine); text-decoration: underline; }
 .zr-rte.is-readonly .zr-rte-text { min-height: 0; padding: 0; }
 }

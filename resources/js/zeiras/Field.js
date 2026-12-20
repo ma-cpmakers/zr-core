@@ -8,11 +8,10 @@ import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
 import { omit } from './interni/omit';
 import { Icon } from './Icon';
-import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
+import { fieldFoot } from './interni/fieldFoot';
 
-  /* ---------- Form ---------- */
   function Field(p) {
     var gid = useId('fld'), id = p.id || gid; /* l'id di chi lo usa va sul controllo e sull'etichetta insieme */
     var as = p.as || (p.options ? 'select' : 'input');
@@ -39,9 +38,7 @@ import { useEffect } from './interni/useEffect';
     return h('div', { className: cx('zr-field', p.error && 'is-error', p.className) },
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       control,
-      cnt ? h('div', { className: 'zr-field-foot' }, msg,
-        cid ? h('span', { id: cid, className: cx('zr-field-count', n === cnt.max && 'is-full', n > cnt.max && 'is-over') }, cnt.text ? tpl(cnt.text, { n: cnt.format ? cnt.format(n) : n, max: cnt.format ? cnt.format(cnt.max) : cnt.max }) : n + '/' + cnt.max) : null,
-        h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, n >= cnt.max ? (cnt.full || 'Limite raggiunto: {max} caratteri').replace('{max}', function () { return cnt.max; }) : '')) : msg);
+      cnt ? fieldFoot(cnt, n, cid, msg) : msg);
   }
 
 export { Field };

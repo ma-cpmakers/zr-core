@@ -19,7 +19,7 @@ import { RT_BLOCKS, RT_DROP, RT_PARA, RT_TAG, RT_WRAP, rtEsc, rtHref } from './i
     function filled(t) { return !!t.replace(/<[^>]*>/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim(); }
     /* il contenuto in linea di una fila di nodi: un blocco dentro una riga diventa un a capo. Nessun nodo esce dal documento inerte del DOMParser
        (un'immagine adottata dalla pagina si caricherebbe) */
-    function inl(nodes) {
+    function inl(nodes, deep) { /* deep: il livello dell'elenco di cui si legge una voce; un elenco dentro la voce resta un elenco fino al terzo livello (richiesta 604) */
       var parts = [];
       Array.prototype.forEach.call(nodes, function (c) {
         if (c.nodeType === 3) { parts.push(rtEsc(c.nodeValue)); return; }
@@ -27,7 +27,8 @@ import { RT_BLOCKS, RT_DROP, RT_PARA, RT_TAG, RT_WRAP, rtEsc, rtHref } from './i
         var t = name(c), x;
         if (RT_DROP.test(t)) return;
         if (t === 'BR') { parts.push('<br>'); return; }
-        x = inl(c.childNodes);
+        if (deep && deep < 3 && (t === 'UL' || t === 'OL')) { x = list(c, deep + 1); if (x) parts.push(x); return; }
+        x = inl(c.childNodes, RT_PARA.test(t) || RT_WRAP.test(t) ? deep : 0);
         if (t === 'STRONG' || t === 'B') { if (x) parts.push('<strong>' + x + '</strong>'); return; }
         if (t === 'EM' || t === 'I') { if (x) parts.push('<em>' + x + '</em>'); return; }
         if (t === 'A') { var href = rtHref(c.getAttribute('href')); if (x) parts.push(href ? '<a href="' + rtEsc(href) + '">' + x + '</a>' : x); return; }
@@ -36,6 +37,32 @@ import { RT_BLOCKS, RT_DROP, RT_PARA, RT_TAG, RT_WRAP, rtEsc, rtHref } from './i
       });
       return parts.join('');
     }
+    /* una voce: l'a capo e gli spazi accanto a un elenco interno non servono, l'elenco va già a capo */
+    function item(nodes, deep) {
+      var x = inl(nodes, deep);
+      if (/<[uo]l>/.test(x)) x = x.split(/(<\/?[uo]l>)/).map(function (t, i, all) {
+        if (i % 2) return t;
+        if (/^<\/?[uo]l>$/.test(all[i + 1]) && all[i + 1][1] !== '/') t = t.replace(/(?:\s|<br>)+$/, '');
+        return all[i - 1] && all[i - 1][1] === '/' ? t.replace(/^(?:\s|<br>)+/, '') : t;
+      }).join('');
+      return trimBr(x);
+    }
+    /* le voci di un elenco; un elenco scritto fra le voci è della voce che lo precede, e senza una voce prima (o oltre il terzo livello) le sue voci salgono qui */
+    function entries(c, deep) {
+      var items = [], loose = [], seen = 0; /* seen: le voci già viste piene, per non rileggerle a ogni elenco sciolto */
+      function rest() { if (loose.length) items.push(trimBr(loose.join(''))); loose = []; }
+      Array.prototype.forEach.call(c.childNodes, function (li) {
+        var t = li.nodeType === 1 ? name(li) : '', x;
+        if (t === 'LI') { rest(); items.push(item(li.childNodes, deep)); }
+        else if (t === 'UL' || t === 'OL') {
+          rest(); while (items.length > seen && !filled(items[items.length - 1])) items.pop(); seen = items.length;
+          x = deep < 3 && items.length ? list(li, deep + 1) : '';
+          if (x) items[items.length - 1] += x; else items = items.concat(entries(li, deep));
+        } else if (li.nodeType === 3 || (t && !RT_DROP.test(t))) loose.push(inl([li]));
+      });
+      rest(); return items.filter(filled);
+    }
+    function list(c, deep) { var tag = name(c).toLowerCase(), items = entries(c, deep); return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>' : ''; }
     function para(tag, x) { x = trimBr(x); if (filled(x)) out.push('<' + tag + '>' + x + '</' + tag + '>'); else if (tag === 'p') out.push('<p><br></p>'); }
     function blocks(n) {
       var line = [];
@@ -47,15 +74,7 @@ import { RT_BLOCKS, RT_DROP, RT_PARA, RT_TAG, RT_WRAP, rtEsc, rtHref } from './i
         if (RT_DROP.test(t)) return;
         if (t === 'UL' || t === 'OL') {
           flush();
-          var items = [], loose = [];
-          Array.prototype.forEach.call(c.childNodes, function (li) {
-            if (li.nodeType === 1 && name(li) === 'LI') { if (loose.length) { items.push(loose.join('')); loose = []; } items.push(trimBr(inl(li.childNodes))); }
-            else if (li.nodeType === 1 && (name(li) === 'UL' || name(li) === 'OL')) { if (loose.length) { items.push(loose.join('')); loose = []; } Array.prototype.forEach.call(li.querySelectorAll('li'), function (x) { items.push(trimBr(inl(x.childNodes))); }); }
-            else if (li.nodeType === 3 || (li.nodeType === 1 && !RT_DROP.test(name(li)))) loose.push(inl([li]));
-          });
-          if (loose.length) items.push(trimBr(loose.join('')));
-          items = items.filter(filled);
-          if (items.length) out.push('<' + t.toLowerCase() + '>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + t.toLowerCase() + '>');
+          var x = list(c, 1); if (x) out.push(x);
           return;
         }
         if (RT_WRAP.test(t) || (RT_PARA.test(t) && c.querySelector(RT_BLOCKS))) { flush(); blocks(c); return; }

@@ -355,6 +355,7 @@ export type SetupSave<T> = (value: T) => void | Promise<unknown>;
 interface SetupFieldBase { key: string; label: string; hint?: string; error?: string; /** mezza riga accanto a un altro campo `half` (sopra i 560 px) */ half?: boolean }
 export type SetupField = SetupFieldBase & (
   | { /** si salva al blur se è cambiato; `amount` apre la tastiera dei numeri e passa il testo scritto */ kind: 'text' | 'longtext' | 'amount'; value?: string; placeholder?: string; /** il tetto in caratteri (per code point): il contatore «9.951 di 10.000 caratteri» compare da nove decimi in su; il testo non si taglia mai, il rifiuto lo dice il modulo con `error` (richiesta 551) */ maxLength?: number; onSave: SetupSave<string> }
+  | { /** un testo formattato col RichTextField: si salva quando il fuoco esce dal campo intero (testo, barra e riga del link), con l'HTML pulito; `maxLength` conta il testo semplice (anche i segni degli elenchi), non i tag (richiesta 603) */ kind: 'richtext'; value?: string; placeholder?: string; maxLength?: number; onSave: SetupSave<string> }
   | { /** DateField; `value` e il salvataggio AAAA-MM-GG, '' se si cancella */ kind: 'date'; value?: string; onSave: SetupSave<string> }
   | { kind: 'choice'; options: { value: string; label: string }[]; /** la voce vuota, default «Scegli…» */ emptyLabel?: string; value?: string; onSave: SetupSave<string> }
   | { kind: 'people'; options: { value: string; label: string }[]; values: string[]; onSave: SetupSave<string[]> }
@@ -406,7 +407,8 @@ export declare function RecurrenceField(props: { /** il legend, default «Ripeti
 export interface RichTextFieldLabels { toolbar?: string; bold?: string; italic?: string; heading?: string; bulleted?: string; numbered?: string; link?: string; undo?: string; redo?: string; address?: string; apply?: string; unlink?: string; close?: string; ctrl?: string; shift?: string }
 export declare const RICH_TEXT_LABELS: Required<RichTextFieldLabels>;
 /** Il pulitore di RichTextField: tiene solo p, br, strong, em, h3, ul, ol, li e a col solo href http, https o mailto, senza nessun altro attributo; tutto il resto diventa testo.
- *  Chi mostra fuori dal campo un testo che il campo ha scritto passa da qui (o da RichTextField readOnly), mai dal valore grezzo in innerHTML, e mette sull'elemento la classe zr-rte-read: paragrafi, titolo, elenchi e link come nel campo */
+ *  Chi mostra fuori dal campo un testo che il campo ha scritto passa da qui (o da RichTextField readOnly), mai dal valore grezzo in innerHTML, e mette sull'elemento la classe zr-rte-read: paragrafi, titolo, elenchi e link come nel campo.
+ *  La classe ha il suo CSS in RichTextField.css: dove il componente non c'è, la pagina lo importa da sé. Gli elenchi dentro elenchi restano fino al terzo livello (richiesta 604) */
 export declare function richTextClean(html: string | null | undefined): string;
 /** Un testo lungo che si scrive vedendo la forma — grassetto, corsivo, titolo, elenchi, link — con la barra sopra il testo: il solo campo per un testo lungo (richiesta 347).
  *  Il valore è un HTML piccolo di un elenco chiuso (p, br, strong, em, h3, ul, ol, li, a href http/https/mailto); un testo semplice va bene come valore di partenza; '' quando è vuoto */
@@ -414,6 +416,7 @@ export declare function RichTextField(props: { label?: string; /** senza label v
   /** a ogni modifica: l'HTML pulito e il suo testo semplice (un a capo fra i blocchi, l'indirizzo dei link fra parentesi, «- » e «1. » davanti alle voci) */ onChange?: (html: string, text: string) => void;
   /** la variante senza barra: il contenuto con la sua forma; i link http e https si aprono in una scheda nuova (target e rel messi dal campo, non dal valore) */ readOnly?: boolean; /** le righe minime, 4 di partenza: il campo cresce col contenuto */ minRows?: number;
   placeholder?: string; /** id di uno o più testi del modulo che descrivono il campo, separati da uno spazio: si aggiungono a quelli del componente, aiuto ed errore (richiesta 584) */ 'aria-describedby'?: string; hint?: React.ReactNode; error?: React.ReactNode; required?: boolean; disabled?: boolean; /** in un form che si manda: un campo nascosto con l'HTML */ name?: string;
+  /** il conto dei caratteri sotto il campo, come in Field: conta il testo semplice, non i tag (richiesta 603) */ counter?: { max: number; from?: number; full?: string; text?: string; format?: (n: number) => string };
   labels?: RichTextFieldLabels; id?: string; className?: string }): React.ReactElement;
 export type StatusTone = 'info' | 'success' | 'warning' | 'danger';
 export declare function Alert(props: { tone?: StatusTone; title?: string; children?: React.ReactNode; action?: React.ReactNode; onClose?: () => void; /** Nome della ✕ per il lettore di schermo (default «Chiudi» nella lingua dell'app, `LabelsProvider`) */ closeLabel?: string }): React.ReactElement;

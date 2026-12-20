@@ -882,6 +882,7 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 :is(.zr-rte-text, .zr-rte-read) :is(ul, ol) { margin: 0 0 var(--space-2); padding-left: max(var(--space-5), 1.7em); } /* i segni si dichiarano: il reset di un modulo (Tailwind) li toglie; 1.7em tiene «88.» anche col testo ingrandito (richiesta 601) */
 :is(.zr-rte-text, .zr-rte-read) ul { list-style: disc outside; } :is(.zr-rte-text, .zr-rte-read) ol { list-style: decimal outside; }
 :is(.zr-rte-text, .zr-rte-read) li + li { margin-top: var(--space-1); }
+:is(.zr-rte-text, .zr-rte-read) li > :is(ul, ol) { margin: var(--space-1) 0 0; } /* un elenco dentro una voce (richiesta 604) */
 :is(.zr-rte-text, .zr-rte-read) a { color: var(--pine); text-decoration: underline; }
 .zr-rte.is-readonly .zr-rte-text { min-height: 0; padding: 0; }
 @media (max-width: 720px) {
@@ -949,7 +950,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 280px; max-width: min(420px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-overlay); font-size: 14px; line-height: 20px; }
 .zr-toast { flex-wrap: wrap; min-width: min(280px, 100vw - 2 * var(--space-4) - var(--space-3) - var(--space-4)); } .zr-toast-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; } /* stretto o col testo grande azione e × vanno insieme sotto il testo, senza scorrere di lato (richieste 351 e 600) */
 .zr-toast-text { flex: 1; max-width: calc(100% - 18px - var(--space-3)); overflow-wrap: break-word; } /* una parola più larga del Toast va a capo accanto all'icona (richiesta 600) */
-.zr-toast-action { border: 0; background: none; font: inherit; font-weight: 700; color: var(--surface); text-decoration: underline; cursor: pointer; }
+.zr-toast-action { overflow-wrap: anywhere; border: 0; background: none; font: inherit; font-weight: 700; color: var(--surface); text-decoration: underline; cursor: pointer; }
 .zr-toast-action[aria-disabled="true"] { opacity: .7; cursor: progress; } /* l'azione in corso (actionBusy) non si riattiva (richiesta 269) */
 .zr-toast :is(.zr-toast-action, .zr-toast-close):focus-visible { outline-color: var(--surface); } /* sul fondo ink del Toast l'anello del fuoco ha il colore del testo: 17,35:1 chiaro e 16,46:1 scuro, contro 3,06:1 e 1,88:1 di --focus (richiesta 291) */
 @media (pointer: coarse) { .zr-toast-action, .zr-toast-close { position: relative; } .zr-toast-action::after, .zr-toast-close::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } } /* al tocco «×» e azione si prendono su 44 px, l'avviso non cresce (richiesta 10) */
