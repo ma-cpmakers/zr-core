@@ -3150,22 +3150,47 @@
       var raf = 0;
       function move(e) { if (e && e.type === 'scroll' && ref.current && e.target instanceof Node && ref.current.contains(e.target)) return; if (!raf) raf = requestAnimationFrame(function () { raf = 0; follow(function (n) { return n + 1; }); }); }
       var t = setTimeout(function () { document.addEventListener('pointerdown', out); }, 0);
-      window.addEventListener('resize', move); document.addEventListener('scroll', move, true);
-      return function () { clearTimeout(t); document.removeEventListener('pointerdown', out); window.removeEventListener('resize', move); document.removeEventListener('scroll', move, true); if (raf) cancelAnimationFrame(raf); };
+      var v = window.visualViewport;
+      window.addEventListener('resize', move); document.addEventListener('scroll', move, true); if (v) { v.addEventListener('resize', move); v.addEventListener('scroll', move); }
+      return function () { clearTimeout(t); document.removeEventListener('pointerdown', out); window.removeEventListener('resize', move); document.removeEventListener('scroll', move, true); if (v) { v.removeEventListener('resize', move); v.removeEventListener('scroll', move); } if (raf) cancelAnimationFrame(raf); };
     }, []);
-    /* sotto il campo se ci sta, altrimenti sopra, altrimenti dal lato con più spazio con lo scorrimento; dentro la finestra a 8 px dai bordi */
+    /* il giorno `g` nella parte del calendario che si vede, sotto l'intestazione ferma */
+    function see(cal, g) {
+      var c = cal.getBoundingClientRect(), b = g.getBoundingClientRect(), top = c.top + (parseFloat(cal.style.scrollPaddingTop) || 0);
+      if (b.top < top) cal.scrollTop += b.top - top; else if (b.bottom > c.bottom - 4) cal.scrollTop += b.bottom - c.bottom + 4;
+    }
+    /* sotto il campo se ci sta, altrimenti sopra, altrimenti dal lato con più spazio: lì scorrono solo le settimane, e il mese, l'ora e i pulsanti restano in vista (richiesta 611).
+       Se nemmeno quel lato basta per due settimane copre il campo; dentro la finestra che si vede (la tastiera del telefono la accorcia) a 8 px dai bordi */
     React.useLayoutEffect(function () {
       var m = ref.current, a = p.anchor; if (!m || !a || !document.contains(a)) return;
       var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth || 1024, vh = window.innerHeight || 768;
       var top0 = 0, bot0 = vh;
       for (var c = a.parentElement; c && c !== document.body; c = c.parentElement) { var cs = getComputedStyle(c); if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible') { var cr = c.getBoundingClientRect(); top0 = Math.max(top0, cr.top); bot0 = Math.min(bot0, cr.bottom); } }
       if (r.bottom < top0 || r.top > bot0) { p.onClose(false); return; } /* il campo è uscito dalla finestra o dal contenitore che scorre: il riquadro non resta sopra la pagina */
+      var v = window.visualViewport; if (v && v.scale > 1.05) v = null; /* con la pagina ingrandita dalle dita la finestra che si vede è un pezzo della pagina: non conta */
+      var y0 = v ? Math.max(0, v.offsetTop) : 0; if (v) vh = Math.min(vh, y0 + v.height);
       m.style.maxHeight = ''; m.style.overflowY = '';
-      var hgt = m.getBoundingClientRect().height, lo = r.bottom + 6, hi = r.top - 6, below = vh - 8 - lo, above = hi - 8, top;
+      var cal = m.firstElementChild, fit = m.classList.contains('is-fit'), rest = m.getBoundingClientRect().height - cal.getBoundingClientRect().height, hgt = rest + (fit ? cal.scrollHeight : cal.getBoundingClientRect().height);
+      var lo = r.bottom + 6, hi = r.top - 6, below = vh - 8 - lo, above = hi - 8 - y0, top, max = 0;
       if (hgt <= below) top = lo;
       else if (hgt <= above) top = hi - hgt;
-      else { var dn = below >= above; m.style.maxHeight = Math.max(dn ? below : above, 0) + 'px'; m.style.overflowY = 'auto'; top = dn ? lo : 8; }
-      m.style.top = Math.max(8, top) + 'px';
+      else {
+        var head = cal.querySelector('.zr-cal-head'), body = cal.querySelector('tbody'), week = body.rows[0].getBoundingClientRect().height, hh = head.getBoundingClientRect().height + (fit ? 0 : 16), fixed = hh + body.parentNode.tHead.getBoundingClientRect().height, dn = below >= above;
+        max = dn ? below : above; if (!fit) rest -= 8; /* quando scorre ha 4 px sopra e sotto in più, e rientra di altrettanto: l'anello del giorno non si taglia */
+        if (max < rest + fixed + 2.5 * week) { dn = null; max = vh - y0 - 16; } /* copre il campo */
+        if (hgt <= max) max = 0;
+        else if (max < rest + fixed + 1.5 * week) { m.style.overflowY = 'auto'; m.style.maxHeight = max + 'px'; hgt = max; max = 0; } /* nemmeno così (il telefono in orizzontale con la tastiera): scorre il riquadro intero */
+        else hgt = max = Math.floor(rest + fixed + (Math.floor((max - rest - fixed) / week - .5) + .5) * week); /* l'ultima settimana si vede a metà: si capisce che sotto ce ne sono altre */
+        top = dn === null ? Math.max(y0 + 8, Math.min(lo, vh - 8 - hgt)) : dn ? lo : hi - hgt;
+      }
+      if (fit !== !!max) m.classList.toggle('is-fit', !!max);
+      if (max) {
+        var was = cal.style.height, g = cal.contains(document.activeElement) && document.activeElement.closest('.zr-cal-day') || cal.querySelector('.zr-cal-day[tabindex="0"]');
+        cal.style.setProperty('--zr-cal-head', hh + 'px'); cal.style.scrollPaddingTop = fixed + 'px'; cal.style.height = max - rest + 'px';
+        cal.style.paddingRight = ''; cal.style.paddingRight = Math.max(0, parseFloat(getComputedStyle(cal).paddingRight) - (cal.offsetWidth - cal.clientWidth)) + 'px'; /* la barra di scorrimento sta nel margine del riquadro, non sopra la domenica */
+        if (g && was !== cal.style.height) see(cal, g);
+      } else if (fit) cal.style.height = cal.style.scrollPaddingTop = cal.style.paddingRight = '';
+      m.style.top = Math.max(y0 + 8, top) + 'px';
       m.style.left = Math.max(8, Math.min(r.left, vw - m.getBoundingClientRect().width - 8)) + 'px';
     });
     function pick(d, t) {
@@ -3176,6 +3201,7 @@
     var today = p.today, month = !day && p.min && today < p.min ? p.min.slice(0, 7) : !day && p.max && today > p.max ? p.max.slice(0, 7) : undefined;
     return h('div', { ref: ref, id: p.id, role: 'dialog', 'aria-label': L.choose + (p.label ? ': ' + p.label : ''), className: 'zr-datefield-pop',
       onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.onClose(true); } }, /* Esc chiude il riquadro e non il Dialog che lo contiene */
+      onKeyUp: function (e) { var m = ref.current, g = m && m.classList.contains('is-fit') && e.target.closest('.zr-cal-day'); if (g) see(m.firstElementChild, g); }, /* con le frecce e col Tab il giorno col fuoco resta in vista */
       onBlur: function (e) { var n = e.relatedTarget; if (n && ref.current && !ref.current.contains(n) && !(p.anchor && p.anchor.contains(n))) p.onClose(false); } }, /* il Tab che esce chiude */
       h(Calendar, { value: day, today: today, defaultMonth: month, weekStartsOn: 1, locale: L.locale, min: p.min, max: p.max, isDisabled: p.isDisabled, labels: { prevMonth: L.prevMonth, nextMonth: L.nextMonth },
         onChange: function (d) { ds[1](d); if (!timed) pick(d); } }),
