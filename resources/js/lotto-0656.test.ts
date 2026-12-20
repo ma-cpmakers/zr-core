@@ -13,8 +13,6 @@ const SENZA_CONDIZIONE = [
     ':is(.zr-nav-group.is-products, .zr-product-menu)',
     // Solo dove c'è `popover`: il suo elenco sta sopra tutto, e non apre dialoghi.
     '.zr-mention.is-inline',
-    // La cornice in assistenza: difetto noto, voce 5481.
-    '.zr-assist > :not(.zr-assist-bar)',
 ];
 
 /** Il CSS senza i blocchi della condizione: ciò che vede un browser di prima. */

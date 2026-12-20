@@ -41,7 +41,7 @@
 .zr-assist .zr-scrim:not(.is-inline) { z-index: calc(var(--z-dialog) + 4) !important; }
 /* Dalla v5.0.0 il design system sta in `@layer zeiras` e questo file no: la regola sopra vincerebbe anche su `.zr-btn-secondary:hover`. */
 .zr-assist-bar .zr-btn:hover { background: var(--surface-sunken); }
-.zr-assist > :not(.zr-assist-bar) { flex: 1; min-height: 0; position: relative; container-type: size; }
+.zr-assist > :not(.zr-assist-bar) { flex: 1; min-height: 0; position: relative; }
 .zr-assist > :not(.zr-assist-bar) .zr-shell { height: 100%; min-height: 0; }
 /*
  * Il cassetto sotto la barra (scostamento dal design di admin, decisione di zr-pm-97 del 13/11): fino a 720 px il design
@@ -62,12 +62,21 @@
  * corpo come il cassetto. Sotto i 721 px il pannello della ricerca, quello delle notifiche e il menu del profilo restano `fixed`
  * (i loro antenati posizionati sono la barra in alto e il campo della ricerca), ma il design li conta dalla cima della finestra e
  * la barra di assistenza ne coprirebbe la cima: qui si contano dalla cima del corpo, che è la finestra meno la barra di
- * assistenza. L'altezza del corpo la dà `100cqh`: il corpo è un contenitore delle query (`container-type: size`, che non lo fa
- * blocco contenitore dei `fixed`), e la barra di assistenza è alta `100dvh - 100cqh`, quale che sia il numero delle sue righe.
+ * assistenza (`--zr-assist-sopra`, alta quanto la barra, quale che sia il numero delle sue righe). Nei browser di oggi la dà
+ * `100dvh - 100cqh`: il corpo è un contenitore delle query (`container-type: size`), che lì non è blocco contenitore dei `fixed`.
+ * Prima di Chrome 129, Firefox 136 e Safari 18.4 un contenitore lo è (voce #5481, R9 della revisione della #5475): il pannello
+ * delle notifiche partiva più in basso dell'altezza della barra, e così il velo di un dialogo e i menu posizionati dal codice. Lì
+ * il corpo non è un contenitore e l'altezza della barra la scrive la fascia (`--zr-assist-barra`, in `avvisi.ts`); la condizione
+ * è quella del lotto 0656 del design system.
  */
+.zr-assist { --zr-assist-sopra: var(--zr-assist-barra, 0px); }
+@supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) {
+  .zr-assist { --zr-assist-sopra: calc(100dvh - 100cqh); }
+  .zr-assist > :not(.zr-assist-bar) { container-type: size; }
+}
 .zr-assist .zr-detail:not(.is-inline) { position: absolute; }
 @media (max-width: 720px) {
-  .zr-assist :is(.zr-search-panel, .zr-pop, .zr-top-actions .zr-profile-menu) { top: calc(100dvh - 100cqh + var(--topbar-height) + var(--space-1)); }
-  .zr-assist .zr-search-panel { max-height: calc(100cqh - var(--topbar-height) - var(--space-4)); }
-  .zr-assist :is(.zr-pop, .zr-top-actions .zr-profile-menu) { max-height: calc(100cqh - var(--topbar-height) - var(--space-4) - env(safe-area-inset-bottom, 0px)); }
+  .zr-assist :is(.zr-search-panel, .zr-pop, .zr-top-actions .zr-profile-menu) { top: calc(var(--zr-assist-sopra) + var(--topbar-height) + var(--space-1)); }
+  .zr-assist .zr-search-panel { max-height: calc(100dvh - var(--zr-assist-sopra) - var(--topbar-height) - var(--space-4)); }
+  .zr-assist :is(.zr-pop, .zr-top-actions .zr-profile-menu) { max-height: calc(100dvh - var(--zr-assist-sopra) - var(--topbar-height) - var(--space-4) - env(safe-area-inset-bottom, 0px)); }
 }

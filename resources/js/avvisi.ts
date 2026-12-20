@@ -136,7 +136,19 @@ export function FasciaDiAssistenza({ lingua, assistenza: { persona: { nome, cogn
     // del testo, non del codice (revisione della v4.34.0, R5). Un titolo senza `{name}` si mostra com'è, senza il nome.
     const [prima, dopo = ''] = t.assistTitle.split('{name}');
 
-    return h('div', { className: 'zr-assist-bar', role: 'status' },
+    return h('div', {
+        className: 'zr-assist-bar',
+        role: 'status',
+        // L'altezza della barra sul contenitore, per i browser in cui il corpo non è un contenitore delle query (voce #5481):
+        // `assistenza.css` la usa solo lì, al posto di `100dvh - 100cqh`.
+        ref: (barra: HTMLElement | null) => {
+            if (!barra || typeof ResizeObserver === 'undefined') return;
+            const osservatore = new ResizeObserver(() => barra.parentElement?.style.setProperty('--zr-assist-barra', `${barra.offsetHeight}px`));
+            osservatore.observe(barra);
+
+            return () => osservatore.disconnect();
+        },
+    },
         h(Icon, { name: 'user', size: 18 }),
         h('span', null,
             h('span', null, prima, h('strong', null, [nome, cognome].filter(Boolean).join(' ')), dopo.replace('{email}', email)),

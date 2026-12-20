@@ -805,7 +805,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(blocco('.zr-assist-bar')).toContain('background: var(--citrus); color: var(--on-citrus);');
         expect(blocco('.zr-assist-bar')).toContain('position: relative; z-index: calc(var(--z-dialog) + 3);');
         expect(blocco('.zr-assist-bar')).toContain('padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));');
-        expect(blocco('.zr-assist > :not(.zr-assist-bar)')).toBe('flex: 1; min-height: 0; position: relative; container-type: size;');
+        expect(blocco('.zr-assist > :not(.zr-assist-bar)')).toBe('flex: 1; min-height: 0; position: relative;');
         expect(blocco('.zr-assist > :not(.zr-assist-bar) .zr-shell')).toBe('height: 100%; min-height: 0;');
     });
 
@@ -820,7 +820,8 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(regole).not.toMatch(/z-index: *\d/);
         // Anche lo spessore del testo viene da un token (revisione della v4.34.0, R4).
         expect(regole).not.toMatch(/font-weight: *\d/);
-        expect(regole.match(/\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg)\b/g)).toStrictEqual(['0px', '0px', '320px', '720px', '720px', '0px']);
+        expect(regole.match(/\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg)\b/g)).toStrictEqual(['0px', '0px', '320px', '720px', '0px', '720px', '0px']);
+        // Il `0px` dopo il primo `720px`: l'altezza della barra prima che la fascia la scriva (voce #5481).
     });
 
     it('il pannello di dettaglio e, sotto i 721 px, ricerca, notifiche e profilo cominciano sotto la barra in alto: contati dal corpo, con `100cqh`, senza spostare i `fixed` (voce 3723, UAT del 14/11)', () => {
@@ -831,9 +832,13 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
         expect(delDesignSystem).toContain('.zr-search-panel { position: fixed; top: calc(var(--topbar-height) +');
         expect(delDesignSystem).toContain('.zr-pop, .zr-top-actions .zr-profile-menu { position: fixed; left: var(--space-2); right: var(--space-2); width: auto; top: calc(var(--topbar-height) +');
         expect(blocco('.zr-assist .zr-detail:not(.is-inline)')).toBe('position: absolute;');
-        expect(regole).toContain('@media (max-width: 720px) { .zr-assist :is(.zr-search-panel, .zr-pop, .zr-top-actions .zr-profile-menu) { top: calc(100dvh - 100cqh + var(--topbar-height) + var(--space-1)); }');
-        expect(regole).toContain('.zr-assist .zr-search-panel { max-height: calc(100cqh - var(--topbar-height) - var(--space-4)); }');
-        expect(regole).toContain('.zr-assist :is(.zr-pop, .zr-top-actions .zr-profile-menu) { max-height: calc(100cqh - var(--topbar-height) - var(--space-4) - env(safe-area-inset-bottom, 0px)); }');
+        expect(regole).toContain('@media (max-width: 720px) { .zr-assist :is(.zr-search-panel, .zr-pop, .zr-top-actions .zr-profile-menu) { top: calc(var(--zr-assist-sopra) + var(--topbar-height) + var(--space-1)); }');
+        expect(regole).toContain('.zr-assist .zr-search-panel { max-height: calc(100dvh - var(--zr-assist-sopra) - var(--topbar-height) - var(--space-4)); }');
+        expect(regole).toContain('.zr-assist :is(.zr-pop, .zr-top-actions .zr-profile-menu) { max-height: calc(100dvh - var(--zr-assist-sopra) - var(--topbar-height) - var(--space-4) - env(safe-area-inset-bottom, 0px)); }');
+        // Voce #5481: l'altezza della barra è `100dvh - 100cqh` solo dove il corpo può essere un contenitore senza tenere dentro di sé
+        // i `fixed` (la condizione del lotto 0656); prima, il corpo non è un contenitore e l'altezza la scrive la fascia.
+        expect(regole).toContain('.zr-assist { --zr-assist-sopra: var(--zr-assist-barra, 0px); } @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-assist { --zr-assist-sopra: calc(100dvh - 100cqh); } .zr-assist > :not(.zr-assist-bar) { container-type: size; } }');
+        expect(regole.match(/cqh|container/g)).toStrictEqual(['cqh', 'container']);
     });
 
     it('un dialogo sta sopra la barra a ogni larghezza: il velo del dialogo ha uno strato più alto di quello della barra, che sopra i 720 px il design system mette sotto (revisione della v4.34.0, R1)', () => {
