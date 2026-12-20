@@ -91,6 +91,13 @@ describe('voce 5425: la DealPipeline con più valute', () => {
         expect(testa()).toContain('Aperte 3000 €, 5000 MXN');
     });
 
+    it('una valuta che la lista della testata non ha non entra col segno meno', async () => {
+        mostra([fase('a', { deals: [carta('1', 1000, 'EUR'), carta('2', 500, 'MXN')] }), fase('won', {})], { totals: { open: somma(['EUR', 1000]) } });
+        await sposta('2', 'WON');
+        expect(testa()).toContain('Aperte 1000 €');
+        expect(testa()).not.toContain('MXN');
+    });
+
     it.each([
         ['it', '+ altre 2', '+ altre 2 valute: Totale, A', 'Mostra meno'],
         ['en', '+ 2 more', '+ 2 more currencies: Total, A', 'Show less'],

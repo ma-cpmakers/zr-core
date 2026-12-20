@@ -170,7 +170,7 @@ import '../../css/zeiras/KanbanBoard.css';
       Object.keys(adj.current).forEach(function (c) { if (c && adj.current[c][key] && curs.indexOf(c) < 0) curs.push(c); });
       var l = given(v, curs.length ? curs : [cy]); if (!l) return null;
       var one = !Array.isArray(v) || l.length < 2;
-      Object.keys(adj.current).forEach(function (c) { var d = adj.current[c][key]; if (d && (c || one)) l = addMoney(l, c || l[0].currency, d, true); });
+      Object.keys(adj.current).forEach(function (c) { var d = adj.current[c][key]; if (d && (c || one)) l = addMoney(l, c || l[0].currency, d, d > 0); });
       return l;
     }
     function inline(l, round) { return l.map(function (x) { return money(x.amount, round, x.currency); }).join(', '); }
