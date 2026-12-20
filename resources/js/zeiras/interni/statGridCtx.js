@@ -7,5 +7,9 @@ import * as React from 'react';
   /* StatGrid (richiesta 534): le StatCard dentro sono coppie dt/dd di un elenco di definizioni, senza riquadro */
   var statGridCtx = null; /* creato al primo uso, come labelsCtx */
   function statGridContext() { return statGridCtx || (statGridCtx = React.createContext(false)); }
+  function statMin(grid) { /* la colonna della griglia non scende sotto il numero più lungo scritto al corpo del testo */
+    var m = 0; [].forEach.call(grid.querySelectorAll('.zr-stat-value.is-amount'), function (e) { m = Math.max(m, parseFloat(e.style.getPropertyValue('--zr-stat-need')) || 0); });
+    if (m) grid.style.setProperty('--zr-stat-min', m + 'px'); else grid.style.removeProperty('--zr-stat-min');
+  }
 
-export { statGridContext };
+export { statGridContext, statMin };

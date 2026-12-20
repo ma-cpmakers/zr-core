@@ -303,6 +303,46 @@ import '../../css/zeiras/SetupFlow.css';
       r.then(function (ok) { if (!live.current) return; nb[1](false); if (cur.current !== at) return; if (ok === false) bad(); else on(); },
         function () { if (!live.current) return; nb[1](false); if (cur.current !== at) return; bad(); });
     }
+    /* sotto i 560 px, con la barra fissa, il riquadro del passo arriva al fondo della finestra anche con un campo solo: la barra sta sempre lì, non a metà
+       pagina (richiesta 586). Il margine sotto il riquadro si toglie solo se dopo la procedura la pagina non ha altro */
+    var scritto = useState(-1); /* il passo in cui c'è del testo scritto e non ancora salvato: il pulsante dice già «Avanti» */
+    var bar = seq || hasAside || noSum || anyOp;
+    React.useLayoutEffect(function () {
+      var fm = form.current, box = root.current, win = fm && fm.ownerDocument.defaultView; if (!bar || !box || !win || !win.ResizeObserver) return undefined;
+      var doc = fm.ownerDocument, raf = 0, sc = fm.parentElement;
+      while (sc && sc !== doc.body && sc !== doc.documentElement && !/auto|scroll/.test(win.getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      var page = !sc || sc === doc.body || sc === doc.documentElement;
+      function via() { fm.style.removeProperty('min-height'); fm.style.removeProperty('margin-bottom'); }
+      function misura() {
+        var foot = fm.querySelector('.zr-setup-foot'); if (!foot) return;
+        if (win.getComputedStyle(foot).position !== 'sticky') { via(); return; }
+        var alto = fm.getBoundingClientRect().top + (page ? win.scrollY : sc.scrollTop - sc.getBoundingClientRect().top - sc.clientTop), sotto = 0;
+        for (var e = fm; e && e !== sc && e !== doc.documentElement; e = e.parentElement) {
+          for (var n = e.nextElementSibling; n; n = n.nextElementSibling) { var r = n.getBoundingClientRect(); if (r.height > 1 && !/absolute|fixed/.test(win.getComputedStyle(n).position)) { sotto = 0; e = null; break; } }
+          if (!e) break;
+          var cs = win.getComputedStyle(e); if (e !== fm) sotto += (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(cs.marginBottom) || 0);
+          if (e === doc.body) break;
+        }
+        if (!page && e) sotto += parseFloat(win.getComputedStyle(sc).paddingBottom) || 0;
+        fm.style.minHeight = 'calc(' + (page ? '100dvh' : sc.clientHeight + 'px') + ' - ' + Math.round(alto * 100) / 100 + 'px)';
+        fm.style.marginBottom = sotto ? -sotto + 'px' : '';
+      }
+      misura();
+      var ro = new win.ResizeObserver(function () { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); });
+      ro.observe(box); if (box.firstElementChild) ro.observe(box.firstElementChild); if (!page) ro.observe(sc); if (page) ro.observe(doc.documentElement);
+      return function () { ro.disconnect(); win.cancelAnimationFrame(raf); via(); };
+    }, [bar, i]);
+    /* Firefox non conta scroll-margin per un campo che si vede già in parte: se il campo col fuoco resta sotto la barra fissa, scorre sopra (richiesta 586) */
+    function scopri(el) {
+      var fm = form.current, foot = fm && fm.querySelector('.zr-setup-foot'), win = fm && fm.ownerDocument.defaultView;
+      if (!bar || !foot || !win || foot.contains(el) || win.getComputedStyle(foot).position !== 'sticky') return;
+      win.requestAnimationFrame(function () {
+        if (fm.ownerDocument.activeElement !== el) return;
+        var d = el.getBoundingClientRect().bottom + 8 - foot.getBoundingClientRect().top; if (d <= 8) return;
+        for (var s = fm.parentElement; s && s !== fm.ownerDocument.body; s = s.parentElement) if (/auto|scroll/.test(win.getComputedStyle(s).overflowY)) { s.scrollTop += d; return; }
+        win.scrollBy(0, d);
+      });
+    }
     var missing = []; steps.forEach(function (s, k) { if (!s.done) missing.push(k); });
     var done = steps.length - missing.length, prog = tpl(L.progress, { done: done, total: steps.length });
     function stepButton(k, label, isDone) {
@@ -323,11 +363,10 @@ import '../../css/zeiras/SetupFlow.css';
     }
     var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, disabled: nb[0] || undefined, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
     var retry = ost === 'failed' && op.onRetry ? h(Button, { variant: 'secondary', icon: 'refresh', onClick: function () { wantGo.current = true; op.onRetry(); } }, L.retry) : null;
-    var hb = seq || hasAside || noSum || anyOp;
-    var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : L.next;
+    var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : seq && st.skippable && !st.done && !op && scritto[0] !== i ? L.skipStep : L.next; /* con sequential, un passo saltabile ancora vuoto: il pulsante dice cosa fa (richiesta 586) */
     var goBtn = h(Button, { type: 'submit', busy: nb[0] || undefined, 'aria-disabled': block ? true : undefined, 'aria-describedby': block ? bid : undefined,
       className: block ? 'is-blocked' : undefined, onClick: block ? function (e) { e.preventDefault(); saveField(); } : undefined }, primary);
-    return h('div', { ref: root, className: cx('zr-setup', hb && 'has-bar', p.className) },
+    return h('div', { ref: root, className: cx('zr-setup', bar && 'has-bar', p.className) },
       h('div', { className: 'zr-setup-head' }, h('div', { className: 'zr-setup-head-l' }, p.head),
         hasAside && !wide ? h('div', { className: 'zr-setup-head-r' }, h(Button, { variant: 'secondary', icon: 'eye', 'aria-haspopup': 'dialog', onClick: function () { pv[1](true); } }, asideName), skipBtn) : skipBtn),
       h('div', { className: cx('zr-setup-wrap', hasAside && wide && 'has-aside') },
@@ -340,7 +379,7 @@ import '../../css/zeiras/SetupFlow.css';
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
         /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
         h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
-          onFocus: function () { wantBad.current = false; }, onInput: function () { wantBad.current = false; },
+          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1](e.target.value ? i : -1); },
           onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
             h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),
@@ -367,7 +406,7 @@ import '../../css/zeiras/SetupFlow.css';
               : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0 || nb[0], onClick: function () { go(i - 1); } }, L.back),
             op || report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true }) : h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
             /* con la barra «Avanti» sta sempre nello stesso contenitore: quando si spegne o si accende non viene ricreato e non perde il fuoco (R2) */
-            block || retry || hb ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
+            block || retry || bar ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
         hasAside && wide ? h('aside', { ref: aside, tabIndex: -1, className: 'zr-setup-aside', 'aria-label': asideName }, p.aside) : null),
       hasAside && !wide ? h(Dialog, { open: pv[0], title: asideName, size: 'lg', onClose: function () { pv[1](false); } }, p.aside) : null);
   }

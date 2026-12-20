@@ -72,11 +72,12 @@ describe('richiesta 404: SetupFlow sequential', () => {
         expect(testo()).toContain('Completa questo passo per andare avanti.');
     });
 
-    it('S3: col primo passo fatto il saltabile e quello dopo si aprono, e sul saltabile «Avanti» va', async () => {
+    it('S3: col primo passo fatto il saltabile e quello dopo si aprono, e sul saltabile vuoto «Salta questo passo» va (richiesta 586)', async () => {
         const prove: Prove = { log: [] };
         await act(async () => radice.render(<Flusso steps={passi(true)} prove={prove} sequential inizio={1} />));
         expect(passiInElenco().slice(1, 3).every((b) => !b.getAttribute('aria-disabled'))).toBe(true);
-        expect(pulsante('Avanti')?.getAttribute('aria-disabled')).toBeNull();
+        expect(pulsante('Avanti')).toBeUndefined();
+        expect(pulsante('Salta questo passo')?.getAttribute('aria-disabled')).toBeNull();
     });
 
     it('S4: senza sequential nessun passo è spento (il comportamento di prima)', async () => {

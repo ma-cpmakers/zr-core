@@ -3975,11 +3975,16 @@
       if (e.shiftKey && (inFirst || a === box)) { e.preventDefault(); lastEl.focus(); }
       else if (!e.shiftKey && inLast) { e.preventDefault(); first.focus(); }
     }
-    if (!p.open) return null;
-    /* size="sm": una domanda sì/no resta piccola e al centro anche al telefono (richiesta 53) */
-    return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', p.size === 'sm' && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
+    /* senza size, un dialogo che si apre senza contenuto (una conferma: titolo, domanda e pulsanti) prende al telefono la forma breve di size="sm".
+       La forma si decide all'apertura e non cambia finché è aperto: il contenuto che arriva dopo non fa saltare i pulsanti sotto il dito (richiesta 587) */
+    var forma = useRef(null);
+    if (!p.open) { forma.current = null; return null; }
+    if (forma.current === null) forma.current = !React.Children.toArray(p.children).filter(function (c) { return c !== ''; }).length;
+    var breve = p.size === 'sm' || (!p.size && forma.current);
+    /* size="sm": una domanda sì/no resta piccola anche al telefono, in basso (richieste 53 e 587) */
+    return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', breve && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
       /* destructive: alertdialog, con la domanda (description) come descrizione (richiesta 407); description, anche un nodo React (un nome in grassetto), è sempre la descrizione del dialogo (richiesta 473); senza description niente aria-describedby, non il corpo coi suoi campi (richiesta 409) */
-      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.description ? id + '-d' : undefined, onKeyDown: trap },
+      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', breve && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.description ? id + '-d' : undefined, onKeyDown: trap },
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { id: id + '-d', className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children),
@@ -4111,7 +4116,12 @@
       /* il «·» si nasconde solo nell'elenco compatto, sotto i 720 px: sopra non si misura niente */
       if (p.mobile !== 'list' || (win && win.matchMedia && !win.matchMedia('(max-width: 720px)').matches)) return misura;
       var righe = Array.prototype.map.call(tb.rows, function (tr) {
-        return Array.prototype.filter.call(tr.cells, function (td) { return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty)'); });
+        return Array.prototype.filter.call(tr.cells, function (td) {
+          if (!td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not(:empty)')) return false;
+          var vuota = !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, progress, meter, [role]'); /* un render che dà un elemento senza niente dentro vale una cella vuota: niente «·» (richiesta 591) */
+          if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
+          return !vuota;
+        });
       });
       /* prima tutte le letture, una per cella, poi tutte le scritture: una lettura dopo una scrittura farebbe ricalcolare il layout a ogni cella */
       var alti = righe.map(function (cc) { return cc.map(function (td) { return td.getBoundingClientRect().top; }); });
@@ -4165,8 +4175,9 @@
     var selText = sel.length === 1 && !(p.labels && p.labels.selected && !p.labels.selectedOne) ? L.selectedOne : L.selected;
     function rowLabel(r) { var n = p.rowName ? p.rowName(r) : null; return (n || n === 0) && !(p.labels && p.labels.selectRow && !p.labels.selectRowName) ? fill(L.selectRowName, '{name}', String(n)) : L.selectRow; } /* «Seleziona Mario Rossi»: il lettore di schermo distingue le righe (richiesta 213) */
     function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n, 'riga'); }
-    var sortCols = cols.filter(function (c) { return c.sortable !== false; });
-    if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && c.sortable !== false; }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
+    function ordina(c) { return c.sortable === true || (c.sortable !== false && !!c.label); } /* una colonna senza titolo (le azioni di riga) si ordina solo con sortable: true (richiesta 588) */
+    var sortCols = cols.filter(ordina);
+    if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && ordina(c); }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
@@ -4184,7 +4195,7 @@
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
-                c.sortable === false ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
+                !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
           h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
             var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
@@ -4195,7 +4206,7 @@
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
-              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', p.mobile === 'list' && k && k === cols.length - 1 && !c.label && 'zr-td-end', k === actK && 'zr-td-act') }, c.render ? c.render(r) : r[c.key]); }));
+              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
           }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
@@ -4919,7 +4930,7 @@
           } });
         return err ? [ie, h('p', { key: 'm', className: 'zr-field-msg is-error zr-tt-err', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), err)] : ie; /* l'errore che dà la pagina (il server ha rifiutato) sta sotto la cella */
       }
-      return c.render ? c.render(row) : raw == null || raw === '' ? null : String(raw);
+      return c.render ? c.render(row) : raw == null || raw === '' ? null : breakMoney(String(raw));
     }
     var hint = L.hint + (canMv ? L.hintMove : '');
     return h('div', { className: cx('zr-table-wrap zr-tt', p.flush && 'is-flush', drag && 'is-dragging', p.className) },
@@ -5251,16 +5262,18 @@
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
     var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, [1])));
-    var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+    var ticks = [0, .25, .5, .75, 1].map(function (t) { return max * t; }), yk = ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
+    var yw = yws[0] && yws[0].key === yk ? yws[0].w : Math.max.apply(null, ticks.map(function (v) { return String(fmt(v)).length * 7; })), L = Math.max(PAD.l, Math.ceil(yw) + 8); /* il margine sinistro largo quanto la tacca più larga, come nel LineChart: un importo si legge intero (richiesta 590) */
+    var iw = Math.max(24, W - L - PAD.r), ih = H - PAD.t - PAD.b;
     var band = iw / labels.length, gw = Math.min(band * 0.7, series.length * 28), bw = (gw - (series.length - 1) * 2) / series.length;
-    var xAt = function (i) { return PAD.l + band * i + band / 2; };
+    var xAt = function (i) { return L + band * i + band / 2; };
     var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 56)));
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
           series.some(function (s, k) { return (s.color || k + 1) === 1; }) ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-bar-top' }), h('stop', { offset: 1, className: 'zr-grad-bar-bottom' }))) : null, /* le barre della serie 1 sfumano da chart-1 a chart-bar-bottom (richiesta 543) */
-          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: ticks }, fmt: fmt, labels: labels, xAt: xAt, every: every, l: L, onY: yws[1] }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
@@ -5282,18 +5295,34 @@
     }
     var cur = a0;
     var focus = hover != null ? data[hover] : null;
+    /* la cifra al centro sta nel buco (richiesta 590): su una riga finché basta rimpicciolirla fino al corpo del testo, poi numero e valuta su due righe */
+    var mid = String(focus ? Math.round(focus.value / total * 100) + '%' : (p.centerValue || fmt(total))), tx = useRef(null), fs = useState(null), fit = fs[0] && fs[0].t === mid ? fs[0] : null, q2 = fit && fit.two ? amountParts(mid) : null;
+    React.useLayoutEffect(function () {
+      var el = tx.current, alive = true; if (!el || !el.getComputedTextLength) return;
+      /* si misura sempre la cifra intera a grandezza piena, su una copia: una misura presa prima del font non decide per quelle dopo */
+      var mis = function () {
+        if (!alive || !el.parentNode) return; var q = amountParts(mid), c = el.cloneNode(false); c.removeAttribute('style'); c.setAttribute('visibility', 'hidden'); el.parentNode.appendChild(c);
+        var lar = function (t) { c.textContent = t; return c.getComputedTextLength(); }, full = parseFloat(getComputedStyle(c).fontSize) || 20, w = lar(mid), size = Math.max(/\d/.test(mid) ? 0 : 14, Math.floor(full * 880 / w) / 10), two = false;
+        if (w && full * 88 / w < 14 && q) { two = true; size = Math.min(14, Math.floor(full * 880 / Math.max(lar(q[0] || q[1]), lar(q[0] ? q[1] + (q[2] ? ' ' + q[2] : '') : q[2]))) / 10); } /* due righe a 14 px, sopra la scritta; solo un numero che da solo non sta nel buco scende ancora */
+        el.parentNode.removeChild(c); if (!w) return; var o2 = w <= 88 ? null : { t: mid, two: two, size: Math.min(full, size) };
+        fs[1](function (o) { return !o2 || !o ? o2 : o.t === mid && o.two === two && o.size === o2.size ? o : o2; });
+      };
+      mis(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(mis);
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { requestAnimationFrame(mis); }) : null; if (ro) ro.observe(el);
+      return function () { alive = false; if (ro) ro.disconnect(); };
+    }, [mid]);
     return h('div', { className: 'zr-donut' },
       h('svg', { width: 160, height: 160, viewBox: '0 0 160 160', role: 'img', 'aria-label': p.ariaLabel || 'Grafico ad anello' },
         data.map(function (d, i) {
           var ang = d.value / total * Math.PI * 2, s = cur + gap / 2, e = cur + ang - gap / 2; cur += ang;
           return h('path', { key: d.label, d: arc(s, Math.max(s + 0.001, e)), className: cx('zr-fill-chart-' + (d.color || (i < 5 ? i + 1 : 'other')), hover != null && hover !== i && 'is-dim'), onMouseEnter: function () { setHover(i); }, onMouseLeave: function () { setHover(null); } });
         }),
-        h('text', { x: C, y: C - 2, textAnchor: 'middle', className: 'zr-donut-value' }, focus ? Math.round(focus.value / total * 100) + '%' : (p.centerValue || fmt(total))),
+        h('text', { ref: tx, x: C, y: q2 ? C - 13 : C - 2, textAnchor: 'middle', className: 'zr-donut-value', style: fit ? { fontSize: fit.size + 'px' } : undefined }, !q2 ? mid : [h('tspan', { key: 'a', x: C }, q2[0] || q2[1]), ' ', h('tspan', { key: 'b', x: C, dy: '1em' }, q2[0] ? q2[1] + (q2[2] ? ' ' + q2[2] : '') : q2[2])]),
         h('text', { x: C, y: C + 16, textAnchor: 'middle', className: 'zr-axis' }, focus ? focus.label : (p.centerLabel || 'Totale'))),
       h('ul', { className: 'zr-legend is-list' }, data.map(function (d, i) {
         return h('li', { key: d.label, onMouseEnter: function () { setHover(i); }, onMouseLeave: function () { setHover(null); } },
           h('span', { className: 'zr-swatch zr-bg-chart-' + (d.color || (i < 5 ? i + 1 : 'other')) }), h('span', { className: 'zr-legend-name' }, d.label),
-          h('strong', null, fmt(d.value)), h('span', { className: 'zr-legend-pct' }, Math.round(d.value / total * 100) + '%'));
+          h('strong', null, breakMoney(fmt(d.value))), h('span', { className: 'zr-legend-pct' }, Math.round(d.value / total * 100) + '%'));
       })));
   }
 
@@ -5308,6 +5337,34 @@
   var statGridCtx = null; /* creato al primo uso, come labelsCtx */
   function statGridContext() { return statGridCtx || (statGridCtx = React.createContext(false)); }
   var statCardUid = 0;
+  /* un importo non si taglia mai (richiesta 590): un numero solo, con la valuta o l'unità prima o dopo. I tre pezzi: prima, numero, dopo */
+  function amountParts(v) {
+    var m = /^([^\d]*?)([-−+]?\d(?:[\d.,'’\s]*\d)?)([^\d]*)$/.exec(v);
+    return m && [m[1].trim(), m[2], m[3].trim()];
+  }
+  /* la larghezza, sullo schermo, dei caratteri da a a b del testo di un elemento */
+  function charsWidth(el, a, b) {
+    var r = document.createRange(), w = document.createTreeWalker(el, 4), n, at = 0, on = false;
+    while ((n = w.nextNode())) { var l = n.data.length; if (!on && a < at + l) { r.setStart(n, a - at); on = true; } if (on && b <= at + l) { r.setEnd(n, b - at); break; } at += l; }
+    return on && r.getBoundingClientRect ? r.getBoundingClientRect().width : 0;
+  }
+  function statMin(grid) { /* la colonna della griglia non scende sotto il numero più lungo scritto al corpo del testo */
+    var m = 0; [].forEach.call(grid.querySelectorAll('.zr-stat-value.is-amount'), function (e) { m = Math.max(m, parseFloat(e.style.getPropertyValue('--zr-stat-need')) || 0); });
+    if (m) grid.style.setProperty('--zr-stat-min', m + 'px'); else grid.style.removeProperty('--zr-stat-min');
+  }
+  /* la cifra si rimpicciolisce fino al corpo del testo (--zr-stat-fit); se non basta, va a capo fra numero e valuta: torna true */
+  function fitAmount(el) {
+    var t = el.textContent, q = amountParts(t); if (!q) return false;
+    var i = t.indexOf(q[1]), k = 1, full, room, g = el.closest('.zr-stat-grid'), st = el.style, need;
+    el.classList.add('is-measuring');
+    st.setProperty('--zr-stat-fit', 0); need = Math.ceil(Math.max(charsWidth(el, i, i + q[1].length), q[0] ? charsWidth(el, 0, t.indexOf(q[0]) + q[0].length) : 0)) + 1;
+    st.setProperty('--zr-stat-need', need + 'px'); if (g) statMin(g); else el.closest('.zr-stat').style.setProperty('--zr-stat-min', need + 'px');
+    st.removeProperty('--zr-stat-fit');
+    full = charsWidth(el, 0, t.length); room = el.getBoundingClientRect().width;
+    for (var n = 0; n < 6 && full > room + .5; n++) { k = Math.floor(k * Math.min(room / full, .995) * 1000) / 1000; st.setProperty('--zr-stat-fit', k); full = charsWidth(el, 0, t.length); room = el.getBoundingClientRect().width; }
+    el.classList.remove('is-measuring');
+    return full > room + .5;
+  }
   function StatCard(p) {
     var up = p.delta > 0, good = p.invert ? !up : up, inGrid = React.useContext(statGridContext());
     var idRef = useRef(null), act = p.href != null || !!p.onClick;
@@ -5317,23 +5374,37 @@
     var label = act ? h(p.href != null ? 'a' : 'button', { key: 'l', id: lid, className: 'zr-stat-label zr-stat-cmd', type: p.href != null ? undefined : 'button', href: p.href, onClick: p.onClick, 'aria-labelledby': lid + ' ' + vid }, p.label)
       : h('span', { key: 'l', className: 'zr-stat-label' }, p.label);
     var top = [label, p.icon ? h('span', { key: 'i', className: 'zr-stat-icon' }, h(Icon, { name: p.icon, size: 16 })) : null];
-    var tv = inGrid && (typeof p.value === 'string' || typeof p.value === 'number') ? String(p.value) : undefined; /* nella griglia la cifra sta su una riga: il testo intero nel title */
+    var txt = typeof p.value === 'string' || typeof p.value === 'number' ? String(p.value) : null, parts = txt != null && amountParts(txt);
+    var tv = inGrid && txt != null && !parts ? txt : undefined; /* nella griglia un valore che non è un importo sta su una riga: il testo intero nel title */
+    var val = useRef(null), ws = useState(false), wrap = ws[0] && !!parts;
+    React.useLayoutEffect(function () {
+      var el = val.current; if (!parts || !el) return;
+      var alive = true, raf = 0, w = '', row = el.parentNode, lab = el.closest('.zr-stat').querySelector('.zr-stat-label');
+      function mis() { return row.clientWidth + 'x' + lab.offsetHeight; } /* l'etichetta dice che il testo si è ingrandito */
+      function fit() { if (!alive) return; w = mis(); if (row.clientWidth) ws[1](fitAmount(el)); }
+      fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { if (mis() !== w) { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); } }) : null;
+      if (ro) { ro.observe(row); ro.observe(lab); }
+      return function () { alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); };
+    }, [txt, wrap, inGrid, !!p.compact, !!p.trend]);
     var rest = [
       h('div', { key: 'r', className: 'zr-stat-row' },
-        h('strong', { id: vid || undefined, className: 'zr-stat-value', title: tv }, p.value),
+        h('strong', { ref: val, id: vid || undefined, className: cx('zr-stat-value', parts && 'is-amount', wrap && 'is-wrap'), title: tv }, !wrap ? p.value : [ /* a capo solo fra numero e valuta, anche se il modulo li ha uniti con lo spazio di Intl */
+          parts[0] ? h('span', { key: 'a' }, parts[0]) : null, parts[0] ? ' ' : null, h('span', { key: 'n' }, parts[1]), parts[2] ? ' ' : null, parts[2] ? h('span', { key: 'b' }, parts[2]) : null]),
         p.trend ? h(Sparkline, { data: p.trend }) : null),
       p.subtitle ? h('div', { key: 's', className: 'zr-stat-sub' }, p.subtitle) : null,
       /* il piede c'è sempre, alto almeno 16 px anche vuoto: in una fila le tessere sono alte uguali e le cifre alla stessa altezza (richiesta 533) */
       h('div', { key: 'f', className: 'zr-stat-foot' }, p.delta != null ? [
         h('span', { key: 'd', className: cx('zr-delta', p.delta === 0 ? 'is-flat' : good ? 'is-good' : 'is-bad') }, h(Icon, { name: up ? 'trendUp' : 'trendDown', size: 14 }), (up ? '+' : '') + String(p.delta).replace('.', ',') + '%'),
         h('span', { key: 't' }, p.deltaLabel || 'vs periodo precedente')] : null)];
-    var cls = cx('zr-stat', p.compact && 'is-compact', act && 'is-action', p.className);
+    var cls = cx('zr-stat', parts && 'has-amount', p.compact && 'is-compact', act && 'is-action', p.className);
     if (inGrid) return h('div', { className: cls }, h('dt', { className: 'zr-stat-top' }, top), h('dd', { className: 'zr-stat-dd' }, rest));
     return h('div', { className: cls }, h('div', { className: 'zr-stat-top' }, top), rest);
   }
   /* Fila di numeri (richiesta 534, GrigliaMetriche del mockup unico): un elenco di definizioni col nome `label`, colonne uguali che vanno a capo, tre dentro una SectionCard */
   function StatGrid(p) {
-    return h(statGridContext().Provider, { value: true }, h('dl', { className: cx('zr-stat-grid', p.className), 'aria-label': p.label }, p.children));
+    var ref = useRef(null); React.useLayoutEffect(function () { if (ref.current) statMin(ref.current); }); /* una tessera tolta non tiene larghe le colonne */
+    return h(statGridContext().Provider, { value: true }, h('dl', { ref: ref, className: cx('zr-stat-grid', p.className), 'aria-label': p.label }, p.children));
   }
 
   /* Riquadro di sezione: titolo, azioni a destra, contenuto qualsiasi (dati di una scheda, un elenco, un modulo d'ingresso) */
@@ -5408,8 +5479,8 @@
           ty && ty.label ? h(Label, { tone: ty.tone || 'neutral', className: 'zr-record-type' }, ty.icon ? h(Icon, { name: ty.icon, size: 14 }) : null, ty.label) : null, /* il tipo prima dello stato (richiesta 402) */
           ty && ty.label && p.status ? h('span', { className: 'zr-record-gap' }, ' ') : null, /* uno spazio di testo, non un margine: a capo lo stato non rientra */
           p.status ? h(StatusLabel, { status: p.status, tone: p.statusTone }) : null), /* statusTone come tone nelle liste (richiesta 174) */
-        p.subtitle ? h('p', null, p.subtitle) : null,
-        p.meta ? h('ul', { className: 'zr-record-meta' }, p.meta.map(function (m) { return h('li', { key: m.text }, h(Icon, { name: m.icon, size: 14 }), m.href ? h('a', { className: 'zr-link', href: m.href }, m.text) : m.text); })) : null),
+        p.subtitle ? h('p', null, breakMoney(p.subtitle)) : null,
+        p.meta ? h('ul', { className: 'zr-record-meta' }, p.meta.map(function (m) { return h('li', { key: m.text }, h(Icon, { name: m.icon, size: 14 }), m.href ? h('a', { className: 'zr-link', href: m.href }, m.text) : breakMoney(m.text)); })) : null),
       p.actions || acts.length ? h('div', { className: 'zr-page-actions' }, p.actions,
         acts.length ? h('button', { ref: btn, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon', 'aria-label': L.more, 'aria-haspopup': 'menu', 'aria-expanded': open, onClick: function () { mo[1](!open); } }, h(Icon, { name: 'more', size: 16 })) : null) : null,
       open ? h(Menu, { anchor: btn.current, align: 'end', label: L.more, items: acts, onClose: function () { mo[1](false); } }) : null,
@@ -5434,7 +5505,7 @@
   }
 
   function DescriptionList(p) {
-    return h('dl', { className: 'zr-dl' }, (p.items || []).map(function (it) { return h('div', { key: it.label }, h('dt', null, it.label), h('dd', null, it.value)); }));
+    return h('dl', { className: 'zr-dl' }, (p.items || []).map(function (it) { return h('div', { key: it.label }, h('dt', null, it.label), h('dd', null, breakMoney(it.value))); }));
   }
 
   function dealMoney(p) { if (p.formatAmount) try { return p.formatAmount(p.amount, p.currency); } catch (e) {} return fmtMoney(p.amount, p.currency); }
@@ -6613,7 +6684,7 @@
     choose: 'Scegli…', person: 'Scegli una persona…', anotherPerson: 'Aggiungi un’altra persona…', addTo: 'Aggiungi a «{label}»', chosen: '{label}: scelte', removeFrom: 'Togli {name} da «{label}»',
     add: 'Aggiungi', remove: 'Togli', removeRow: 'Togli: {name}', removeEmpty: 'Togli la riga vuota',
     cardTitle: 'Completa le informazioni di partenza', cardCount: '{done} di {total}', cardNext: 'Il prossimo passo: {step}.', cardThenOne: 'Poi ne resta uno.', cardThenMany: 'Poi ne restano {n}.', start: 'Comincia', resume: 'Continua',
-    preview: 'Anteprima', locked: ', disponibile dopo «{step}»', nextBlocked: 'Completa questo passo per andare avanti.', nextWait: 'Avanti si attiva quando l’operazione è riuscita, anche con errori.',
+    preview: 'Anteprima', locked: ', disponibile dopo «{step}»', skipStep: 'Salta questo passo', nextBlocked: 'Completa questo passo per andare avanti.', nextWait: 'Avanti si attiva quando l’operazione è riuscita, anche con errori.',
     running: 'Operazione in corso…', opOk: 'Operazione completata.', opPartial: 'Completata con errori: li trovi qui sotto.', opFailed: 'Operazione non riuscita.', opFailedRetry: 'Operazione non riuscita. Riprova.',
     counter: '{n} di {max} caratteri', counterFull: 'Limite raggiunto: {max} caratteri',
     retry: 'Riprova', cancel: 'Annulla', done: 'Fatto', runningLocked: ', non disponibile durante l’operazione', reportLocked: ', la procedura è conclusa' };
@@ -6625,7 +6696,7 @@
       choose: 'Choose…', person: 'Choose a person…', anotherPerson: 'Add another person…', addTo: 'Add to “{label}”', chosen: '{label}: chosen', removeFrom: 'Remove {name} from “{label}”',
       add: 'Add', remove: 'Remove', removeRow: 'Remove: {name}', removeEmpty: 'Remove the empty row',
       cardTitle: 'Complete the starting information', cardCount: '{done} of {total}', cardNext: 'Next step: {step}.', cardThenOne: 'Then one more.', cardThenMany: 'Then {n} more.', start: 'Start', resume: 'Continue',
-      preview: 'Preview', locked: ', available after “{step}”', nextBlocked: 'Complete this step to continue.', nextWait: 'Next turns on once the operation has succeeded, even with errors.',
+      preview: 'Preview', locked: ', available after “{step}”', skipStep: 'Skip this step', nextBlocked: 'Complete this step to continue.', nextWait: 'Next turns on once the operation has succeeded, even with errors.',
       running: 'Operation in progress…', opOk: 'Operation completed.', opPartial: 'Completed with errors: see them below.', opFailed: 'The operation failed.', opFailedRetry: 'The operation failed. Try again.',
       counter: '{n} of {max} characters', counterFull: 'Limit reached: {max} characters',
       retry: 'Try again', cancel: 'Cancel', done: 'Done', runningLocked: ', not available during the operation', reportLocked: ', the setup is finished' },
@@ -6636,7 +6707,7 @@
       choose: 'Elige…', person: 'Elige una persona…', anotherPerson: 'Añade otra persona…', addTo: 'Añadir a «{label}»', chosen: '{label}: elegidas', removeFrom: 'Quitar a {name} de «{label}»',
       add: 'Añadir', remove: 'Quitar', removeRow: 'Quitar: {name}', removeEmpty: 'Quitar la fila vacía',
       cardTitle: 'Completa la información inicial', cardCount: '{done} de {total}', cardNext: 'El próximo paso: {step}.', cardThenOne: 'Después queda uno.', cardThenMany: 'Después quedan {n}.', start: 'Empezar', resume: 'Continuar',
-      preview: 'Vista previa', locked: ', disponible después de «{step}»', nextBlocked: 'Completa este paso para continuar.', nextWait: 'Siguiente se activa cuando la operación se haya completado, aunque sea con errores.',
+      preview: 'Vista previa', locked: ', disponible después de «{step}»', skipStep: 'Saltar este paso', nextBlocked: 'Completa este paso para continuar.', nextWait: 'Siguiente se activa cuando la operación se haya completado, aunque sea con errores.',
       running: 'Operación en curso…', opOk: 'Operación completada.', opPartial: 'Completada con errores: los tienes abajo.', opFailed: 'La operación no se ha completado.', opFailedRetry: 'La operación no se ha completado. Vuelve a intentarlo.',
       counter: '{n} de {max} caracteres', counterFull: 'Límite alcanzado: {max} caracteres',
       retry: 'Reintentar', cancel: 'Cancelar', done: 'Hecho', runningLocked: ', no disponible durante la operación', reportLocked: ', el procedimiento ha terminado' } };
@@ -6921,6 +6992,46 @@
       r.then(function (ok) { if (!live.current) return; nb[1](false); if (cur.current !== at) return; if (ok === false) bad(); else on(); },
         function () { if (!live.current) return; nb[1](false); if (cur.current !== at) return; bad(); });
     }
+    /* sotto i 560 px, con la barra fissa, il riquadro del passo arriva al fondo della finestra anche con un campo solo: la barra sta sempre lì, non a metà
+       pagina (richiesta 586). Il margine sotto il riquadro si toglie solo se dopo la procedura la pagina non ha altro */
+    var scritto = useState(-1); /* il passo in cui c'è del testo scritto e non ancora salvato: il pulsante dice già «Avanti» */
+    var bar = seq || hasAside || noSum || anyOp;
+    React.useLayoutEffect(function () {
+      var fm = form.current, box = root.current, win = fm && fm.ownerDocument.defaultView; if (!bar || !box || !win || !win.ResizeObserver) return undefined;
+      var doc = fm.ownerDocument, raf = 0, sc = fm.parentElement;
+      while (sc && sc !== doc.body && sc !== doc.documentElement && !/auto|scroll/.test(win.getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      var page = !sc || sc === doc.body || sc === doc.documentElement;
+      function via() { fm.style.removeProperty('min-height'); fm.style.removeProperty('margin-bottom'); }
+      function misura() {
+        var foot = fm.querySelector('.zr-setup-foot'); if (!foot) return;
+        if (win.getComputedStyle(foot).position !== 'sticky') { via(); return; }
+        var alto = fm.getBoundingClientRect().top + (page ? win.scrollY : sc.scrollTop - sc.getBoundingClientRect().top - sc.clientTop), sotto = 0;
+        for (var e = fm; e && e !== sc && e !== doc.documentElement; e = e.parentElement) {
+          for (var n = e.nextElementSibling; n; n = n.nextElementSibling) { var r = n.getBoundingClientRect(); if (r.height > 1 && !/absolute|fixed/.test(win.getComputedStyle(n).position)) { sotto = 0; e = null; break; } }
+          if (!e) break;
+          var cs = win.getComputedStyle(e); if (e !== fm) sotto += (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(cs.marginBottom) || 0);
+          if (e === doc.body) break;
+        }
+        if (!page && e) sotto += parseFloat(win.getComputedStyle(sc).paddingBottom) || 0;
+        fm.style.minHeight = 'calc(' + (page ? '100dvh' : sc.clientHeight + 'px') + ' - ' + Math.round(alto * 100) / 100 + 'px)';
+        fm.style.marginBottom = sotto ? -sotto + 'px' : '';
+      }
+      misura();
+      var ro = new win.ResizeObserver(function () { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); });
+      ro.observe(box); if (box.firstElementChild) ro.observe(box.firstElementChild); if (!page) ro.observe(sc); if (page) ro.observe(doc.documentElement);
+      return function () { ro.disconnect(); win.cancelAnimationFrame(raf); via(); };
+    }, [bar, i]);
+    /* Firefox non conta scroll-margin per un campo che si vede già in parte: se il campo col fuoco resta sotto la barra fissa, scorre sopra (richiesta 586) */
+    function scopri(el) {
+      var fm = form.current, foot = fm && fm.querySelector('.zr-setup-foot'), win = fm && fm.ownerDocument.defaultView;
+      if (!bar || !foot || !win || foot.contains(el) || win.getComputedStyle(foot).position !== 'sticky') return;
+      win.requestAnimationFrame(function () {
+        if (fm.ownerDocument.activeElement !== el) return;
+        var d = el.getBoundingClientRect().bottom + 8 - foot.getBoundingClientRect().top; if (d <= 8) return;
+        for (var s = fm.parentElement; s && s !== fm.ownerDocument.body; s = s.parentElement) if (/auto|scroll/.test(win.getComputedStyle(s).overflowY)) { s.scrollTop += d; return; }
+        win.scrollBy(0, d);
+      });
+    }
     var missing = []; steps.forEach(function (s, k) { if (!s.done) missing.push(k); });
     var done = steps.length - missing.length, prog = tpl(L.progress, { done: done, total: steps.length });
     function stepButton(k, label, isDone) {
@@ -6941,11 +7052,10 @@
     }
     var skipBtn = running || report ? null : h(Button, { variant: 'secondary', 'aria-label': L.skipName, disabled: nb[0] || undefined, onClick: function () { blurIn(); if (p.onSkip) p.onSkip(); } }, L.skip);
     var retry = ost === 'failed' && op.onRetry ? h(Button, { variant: 'secondary', icon: 'refresh', onClick: function () { wantGo.current = true; op.onRetry(); } }, L.retry) : null;
-    var hb = seq || hasAside || noSum || anyOp;
-    var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : L.next;
+    var primary = report ? L.done : last || (noSum && i === N - 1) ? (p.createLabel || L.create) : seq && st.skippable && !st.done && !op && scritto[0] !== i ? L.skipStep : L.next; /* con sequential, un passo saltabile ancora vuoto: il pulsante dice cosa fa (richiesta 586) */
     var goBtn = h(Button, { type: 'submit', busy: nb[0] || undefined, 'aria-disabled': block ? true : undefined, 'aria-describedby': block ? bid : undefined,
       className: block ? 'is-blocked' : undefined, onClick: block ? function (e) { e.preventDefault(); saveField(); } : undefined }, primary);
-    return h('div', { ref: root, className: cx('zr-setup', hb && 'has-bar', p.className) },
+    return h('div', { ref: root, className: cx('zr-setup', bar && 'has-bar', p.className) },
       h('div', { className: 'zr-setup-head' }, h('div', { className: 'zr-setup-head-l' }, p.head),
         hasAside && !wide ? h('div', { className: 'zr-setup-head-r' }, h(Button, { variant: 'secondary', icon: 'eye', 'aria-haspopup': 'dialog', onClick: function () { pv[1](true); } }, asideName), skipBtn) : skipBtn),
       h('div', { className: cx('zr-setup-wrap', hasAside && wide && 'has-aside') },
@@ -6958,7 +7068,7 @@
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
         /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
         h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
-          onFocus: function () { wantBad.current = false; }, onInput: function () { wantBad.current = false; },
+          onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1](e.target.value ? i : -1); },
           onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
             h('p', { className: 'zr-setup-n' }, tpl(L.stepOf, { n: i + 1, total: N })),
@@ -6985,7 +7095,7 @@
               : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0 || nb[0], onClick: function () { go(i - 1); } }, L.back),
             op || report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true }) : h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
             /* con la barra «Avanti» sta sempre nello stesso contenitore: quando si spegne o si accende non viene ricreato e non perde il fuoco (R2) */
-            block || retry || hb ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
+            block || retry || bar ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
         hasAside && wide ? h('aside', { ref: aside, tabIndex: -1, className: 'zr-setup-aside', 'aria-label': asideName }, p.aside) : null),
       hasAside && !wide ? h(Dialog, { open: pv[0], title: asideName, size: 'lg', onClose: function () { pv[1](false); } }, p.aside) : null);
   }

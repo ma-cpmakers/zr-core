@@ -224,7 +224,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0635 (voce #5321) anche ciò che Combobox e AddField fanno del loro elenco, con `zr-combo-list`: l'AddField ne ha
         // bisogno, perché la regola dell'elenco nel flusso sta in Combobox.css. Dal lotto 0636 (voce #5332) sta in
         // `interni/usePopInView.js`: il clic sotto l'elenco (`useCloseAfterPress`) serve anche a MentionField e AddressField, senza CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -444,7 +444,6 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '.zr-toggle:disabled:not(.is-on) { background: var(--surface-sunken); }',
             'fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"]):not(.zr-input input, .zr-search input) { opacity: .5; cursor: not-allowed; }',
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
-            '.zr-dialog-body:empty { display: none; }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
             '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
             '.zr-table .zr-td-first { overflow-wrap: anywhere; }',
@@ -551,19 +550,20 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     });
 
     // Voce 4709 (richiesta 394, zr-project, zr-pm-70 04/12): un Dialog senza children rendeva un corpo vuoto di circa 75 px a 390 px.
+    // Dalla v5.160.0 (lotto 0644, richiesta 587) lo toglie il design system, e il rimedio R11 è uscito.
     // L'altezza a 390 e a 1280 px si misura in Chromium (righe DV di uat-cornice).
     it('il corpo vuoto di un Dialog non si mostra; quello con contenuto tiene il padding del design system (voce 4709 · T1.1, T1.2)', () => {
         // dalla v5.40.0 (lotto 0551, richiesta 407) il corpo ha l'id che aria-describedby del Dialog destructive nomina: c'è ancora sempre
         expect(bundleJs).toContain("h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children)");
         expect(bundleCss).toContain('.zr-dialog-body { padding: var(--space-5);');
-        expect(regole).toContain('.zr-dialog-body:empty { display: none; }');
-        expect(regole.match(/\.zr-dialog-body[^{]*\{/g)).toStrictEqual(['.zr-dialog-body:empty {']);
+        expect(bundleCss).toContain('\n.zr-dialog-body:empty { display: none; }');
+        expect(regole).not.toMatch(/\.zr-dialog-body/);
     });
 
     // Voce 3952 (richiesta 396): il rimedio dell'area al tocco nel meta di RecordHeader è uscito con la `v5.152.0`, perché il design system
     // dà .zr-link a quel collegamento (lotto 0637, richiesta 561, voce 5340). I link del Breadcrumb l'area l'hanno dal bundle.
     it('al tocco il link del meta di RecordHeader ha l\'area di .zr-link dal bundle, quelli del Breadcrumb la loro; nessuna regola del rimedio (voce 3952; dalla v5.152.0, voce 5340)', () => {
-        expect(bundleJs).toContain("m.href ? h('a', { className: 'zr-link', href: m.href }, m.text) : m.text");
+        expect(bundleJs).toContain("m.href ? h('a', { className: 'zr-link', href: m.href }, m.text) : breakMoney(m.text)");
         const area = alTocco(bundleCss, '.zr-link::after');
         expect([area.content, area.position, almeno(area.height), almeno(area.width)]).toStrictEqual(["''", 'absolute', 44, 44]);
         expect(alTocco(bundleCss, '.zr-link').position).toBe('relative');
@@ -887,7 +887,7 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
     // importa chi prende touchPress, non chi prende lo stato del dito (il Calendar).
     // Dal lotto 0628 (voce #5202) lo stesso per `interni/niceMax.js`: il riquadro dei grafici lo prendono LineChart e BarChart, che
     // importano LineChart.css; niceStep ne prende solo il conto del massimo.
-    const A_CHI_LE_USA: Record<string, string> = { 'resources/js/zeiras/interni/TOUCH_WAIT.js': 'KanbanBoard', 'resources/js/zeiras/interni/niceMax.js': 'LineChart' };
+    const A_CHI_LE_USA: Record<string, string> = { 'resources/js/zeiras/interni/TOUCH_WAIT.js': 'KanbanBoard', 'resources/js/zeiras/interni/niceMax.js': 'LineChart', 'resources/js/zeiras/interni/statGridCtx.js': 'StatCard' };
 
     it('T1.1 ogni modulo che usa una classe propria di un componente a parte ne importa il CSS', () => {
         const mancano = [];

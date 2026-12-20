@@ -36,6 +36,7 @@ const colonne = (azioneConTitolo = false) => [
     { key: 'azione', label: azioneConTitolo ? 'Azione' : '', srLabel: 'Azione', render: () => <button type="button">Apri</button> },
 ];
 const MEZZO = 'td:not(.zr-td-check):not(.zr-td-first):not(.zr-td-end)';
+const PIENA = `${MEZZO}:not(.zr-td-nolist):not([data-empty]):not(:empty)`; // dal lotto 0644 (richiesta 591)
 const RIGA = '.zr-table-wrap.is-mobile-list > .zr-table-scroll > .zr-table > tbody > tr >';
 const regola = (css: string, selettore: string) => {
     const i = css.indexOf(`${selettore} {`);
@@ -66,10 +67,10 @@ describe('lotti 0570 e 0571: DataTable mobile="list" (richiesta 434)', () => {
         expect(fini[2]).toEqual([false, false, false, false]);
     });
 
-    for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
+    for (const file of ['../css/zeiras/DataTable.css', '../css/bundle.css']) {
         it(`T1.3 in ${file.slice(7)} niente «Ordina per» ed etichette solo al lettore di schermo`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
-            expect(regola(css, '.zr-table-wrap.is-mobile-list > .zr-table-sortbar')).toContain('display: none;');
+            expect(regola(css, 'div.zr-table-wrap.is-mobile-list > .zr-table-sortbar')).toContain('display: none;');
             const etichetta = regola(css, `${RIGA} td[data-label]::before`);
             expect(etichetta).toContain(`width: ${px(1)};`);
             expect(etichetta).toContain('clip-path: inset(50%);');
@@ -86,7 +87,7 @@ describe('lotti 0570 e 0571: DataTable mobile="list" (richiesta 434)', () => {
 
         it(`T1.5 in ${file.slice(7)} il «·» solo fra celle di mezzo non vuote`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
-            const punto = regola(css, `${RIGA} ${MEZZO}:not(:empty):has(~ ${MEZZO}:not(:empty))::after`);
+            const punto = regola(css, `${RIGA} ${PIENA}:has(~ ${PIENA})::after`);
             expect(punto).toContain('content: "·" / "";');
             expect(css).not.toContain(`${MEZZO}::after {`);
         });

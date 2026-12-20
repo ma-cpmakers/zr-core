@@ -2,6 +2,7 @@
 // È Dialog di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
+import * as React from 'react';
 import { h } from './interni/h';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
@@ -108,11 +109,16 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       if (e.shiftKey && (inFirst || a === box)) { e.preventDefault(); lastEl.focus(); }
       else if (!e.shiftKey && inLast) { e.preventDefault(); first.focus(); }
     }
-    if (!p.open) return null;
-    /* size="sm": una domanda sì/no resta piccola e al centro anche al telefono (richiesta 53) */
-    return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', p.size === 'sm' && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
+    /* senza size, un dialogo che si apre senza contenuto (una conferma: titolo, domanda e pulsanti) prende al telefono la forma breve di size="sm".
+       La forma si decide all'apertura e non cambia finché è aperto: il contenuto che arriva dopo non fa saltare i pulsanti sotto il dito (richiesta 587) */
+    var forma = useRef(null);
+    if (!p.open) { forma.current = null; return null; }
+    if (forma.current === null) forma.current = !React.Children.toArray(p.children).filter(function (c) { return c !== ''; }).length;
+    var breve = p.size === 'sm' || (!p.size && forma.current);
+    /* size="sm": una domanda sì/no resta piccola anche al telefono, in basso (richieste 53 e 587) */
+    return h('div', { className: cx('zr-scrim', p.inline && 'is-inline', breve && 'is-compact'), onMouseDown: function (e) { if (e.target === e.currentTarget && p.onClose) p.onClose(); } },
       /* destructive: alertdialog, con la domanda (description) come descrizione (richiesta 407); description, anche un nodo React (un nome in grassetto), è sempre la descrizione del dialogo (richiesta 473); senza description niente aria-describedby, non il corpo coi suoi campi (richiesta 409) */
-      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', p.size === 'sm' && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.description ? id + '-d' : undefined, onKeyDown: trap },
+      h('div', { ref: ref, tabIndex: -1, className: cx('zr-dialog', p.size === 'lg' && 'is-lg', breve && 'is-sm'), role: p.destructive ? 'alertdialog' : 'dialog', 'aria-modal': true, 'aria-labelledby': id, 'aria-describedby': p.description ? id + '-d' : undefined, onKeyDown: trap },
         h('header', { className: 'zr-dialog-head' }, h('h2', { id: id }, p.title), p.onClose ? h(Button, { variant: 'ghost', size: 'sm', icon: 'close', 'aria-label': p.closeLabel || C.close, onClick: p.onClose }) : null),
         p.description ? h('p', { id: id + '-d', className: 'zr-dialog-desc' }, p.description) : null,
         h('div', { id: id + '-b', className: 'zr-dialog-body' }, p.children),

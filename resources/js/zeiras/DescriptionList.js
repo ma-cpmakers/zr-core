@@ -3,9 +3,10 @@
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
+import { breakMoney } from './interni/breakMoney';
 
   function DescriptionList(p) {
-    return h('dl', { className: 'zr-dl' }, (p.items || []).map(function (it) { return h('div', { key: it.label }, h('dt', null, it.label), h('dd', null, it.value)); }));
+    return h('dl', { className: 'zr-dl' }, (p.items || []).map(function (it) { return h('div', { key: it.label }, h('dt', null, it.label), h('dd', null, breakMoney(it.value))); }));
   }
 
 export { DescriptionList };

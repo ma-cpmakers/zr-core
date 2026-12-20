@@ -12,7 +12,7 @@
  * finché il design system non porta la richiesta 364. Dalla v5.32.4 (voce #4693, decisione 674136c8 di zr-pm-a6) R7, i campi spenti,
  * finché il design system non porta la richiesta 392; dalla voce #4703 anche i chip del ToggleGroup spenti e gli input senza .zr-input
  * dentro un fieldset spento. Dalla v5.33.0 (voci #4710 e #4709, zr-pm-70 04/12) R10, i campi in sola lettura, finché il design system
- * non porta la richiesta 393, e R11, il corpo vuoto del Dialog, finché non porta la 394; R12 (voce #3952), i contatti
+ * non porta la richiesta 393; R11, il corpo vuoto del Dialog, è uscito con la v5.160.0 (lotto 0644, richiesta 587); R12 (voce #3952), i contatti
  * di RecordHeader da 44 px al tocco, è uscito con la v5.152.0 (lotto 0637, richiesta 561). Dalla v5.44.0 (voce #4624) R14, il pulsante dell'InlineEdit
  * corto dei due margini, finché non porta la 391, e (voce #4743) R15, la prima colonna della DataTable che va a capo, finché non
  * porta la 399.
@@ -64,10 +64,6 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
  * line-strong è 3,26:1 su surface, 3,41:1 su surface-raised e 3,03:1 su surface-sunken in chiaro, 5,05, 4,61 e 4,31 in scuro. Un campo
  * spento (:disabled, anche in un fieldset spento) resta quello di R7. */
 :is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }
-
-/* R11 (voce #4709, richiesta 394, segnalato da zr-project): un Dialog senza children rende lo stesso .zr-dialog-body, un riquadro vuoto
- * di circa 75 px fra testata e azioni a 390 px. Il corpo vuoto non si mostra; quello con contenuto non cambia. */
-.zr-dialog-body:empty { display: none; }
 
 /* R13 (voce #4724, richiesta 397, disposizione A, sì di zr-pm-70 05/12, da zr-crm): col mouse, al passaggio o col fuoco sulla DealCard,
  * il «⋯» prendeva il posto del responsabile, che spariva (opacità 0) ed Esc non lo ridava (WCAG 1.4.13). Col mouse la carta prende la

@@ -17,6 +17,7 @@ import { useCompLabels } from './interni/useCompLabels';
 import { EmptyState } from './EmptyState';
 import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
+import { breakMoney } from './interni/breakMoney';
 import '../../css/zeiras/DataTable.css';
 
   function DataTable(p) {
@@ -62,7 +63,12 @@ import '../../css/zeiras/DataTable.css';
       /* il «·» si nasconde solo nell'elenco compatto, sotto i 720 px: sopra non si misura niente */
       if (p.mobile !== 'list' || (win && win.matchMedia && !win.matchMedia('(max-width: 720px)').matches)) return misura;
       var righe = Array.prototype.map.call(tb.rows, function (tr) {
-        return Array.prototype.filter.call(tr.cells, function (td) { return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(:empty)'); });
+        return Array.prototype.filter.call(tr.cells, function (td) {
+          if (!td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not(:empty)')) return false;
+          var vuota = !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, progress, meter, [role]'); /* un render che dà un elemento senza niente dentro vale una cella vuota: niente «·» (richiesta 591) */
+          if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
+          return !vuota;
+        });
       });
       /* prima tutte le letture, una per cella, poi tutte le scritture: una lettura dopo una scrittura farebbe ricalcolare il layout a ogni cella */
       var alti = righe.map(function (cc) { return cc.map(function (td) { return td.getBoundingClientRect().top; }); });
@@ -116,8 +122,9 @@ import '../../css/zeiras/DataTable.css';
     var selText = sel.length === 1 && !(p.labels && p.labels.selected && !p.labels.selectedOne) ? L.selectedOne : L.selected;
     function rowLabel(r) { var n = p.rowName ? p.rowName(r) : null; return (n || n === 0) && !(p.labels && p.labels.selectRow && !p.labels.selectRowName) ? fill(L.selectRowName, '{name}', String(n)) : L.selectRow; } /* «Seleziona Mario Rossi»: il lettore di schermo distingue le righe (richiesta 213) */
     function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n, 'riga'); }
-    var sortCols = cols.filter(function (c) { return c.sortable !== false; });
-    if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && c.sortable !== false; }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
+    function ordina(c) { return c.sortable === true || (c.sortable !== false && !!c.label); } /* una colonna senza titolo (le azioni di riga) si ordina solo con sortable: true (richiesta 588) */
+    var sortCols = cols.filter(ordina);
+    if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && ordina(c); }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
@@ -135,7 +142,7 @@ import '../../css/zeiras/DataTable.css';
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
-                c.sortable === false ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
+                !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
           h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
             var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
@@ -146,7 +153,7 @@ import '../../css/zeiras/DataTable.css';
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
-              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', p.mobile === 'list' && k && k === cols.length - 1 && !c.label && 'zr-td-end', k === actK && 'zr-td-act') }, c.render ? c.render(r) : r[c.key]); }));
+              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
           }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
