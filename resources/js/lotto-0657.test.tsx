@@ -11,6 +11,7 @@ import { DateField } from './zeiras/componenti';
 /** Le parti del riquadro, in px: il calendario, e ciò che gli sta attorno (l'ora, i pulsanti, i margini). */
 const CALENDARIO = 354;
 const ATTORNO = 148;
+const SINISTRA = 21;
 let radice: Root;
 let container: HTMLElement;
 let campo = 0;
@@ -27,7 +28,7 @@ beforeEach(() => {
     container = document.body.appendChild(document.createElement('div'));
     radice = createRoot(container);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-        return new DOMRect(16, this.matches('.zr-datefield-box') ? campo : 0, 348, alta(this));
+        return new DOMRect(SINISTRA, this.matches('.zr-datefield-box') ? campo : 0, 348, alta(this));
     });
     vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
         return this.matches('.zr-cal') ? CALENDARIO + 8 : 0;
@@ -73,9 +74,9 @@ describe('voce 5478: il riquadro del DateField dove lo spazio non basta', () => 
     });
 
     it('T1.5 dove ci sta intero non cambia niente', () => {
-        expect(apri(844, 20).riquadro.style.cssText).toBe('top: 70px; left: 16px;');
+        expect(apri(844, 20).riquadro.style.cssText).toBe(`top: 70px; left: ${SINISTRA}px;`);
         act(() => radice.render(null));
-        expect(apri(844, 734).riquadro.style.cssText).toBe(`top: ${734 - 6 - 502}px; left: 16px;`);
+        expect(apri(844, 734).riquadro.style.cssText).toBe(`top: ${734 - 6 - 502}px; left: ${SINISTRA}px;`);
     });
 
     it('con la tastiera del telefono aperta conta la finestra che si vede', () => {
