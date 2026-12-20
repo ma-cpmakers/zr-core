@@ -11,7 +11,8 @@ const una = (testo: string, regola: string) => testo.split(regola).length - 1;
 
 describe('lotto 0640 del design system (richieste 574-578)', () => {
     it('la scelta di «Ordina per» della DataTable va a capo invece di tagliarsi (richiesta 574)', () => {
-        expect(leggi('css/bundle.css').match(/\.zr-table-sortbar \.zr-select select \{ height: auto; min-height: \d+px;/g)).toHaveLength(1);
+        // Una volta nelle schede sotto i 720 px e una nella loro copia per il riquadro (`cardsBelow`, lotto 0654).
+        expect(leggi('css/bundle.css').match(/\.zr-table-sortbar \.zr-select select \{ height: auto; min-height: \d+px;/g)).toHaveLength(2);
     });
 
     it('la FilterBar non ha più una soglia fissa: su una riga quando ci sta, da oneRowFrom se la pagina lo dà (richiesta 575)', () => {

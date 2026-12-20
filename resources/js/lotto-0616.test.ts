@@ -62,6 +62,7 @@ describe('lotto 0616 del design system (richieste 510-515)', () => {
 
     it('515 la DataTable in lista nasconde il «·» in fondo alla riga quando la cella dopo va a capo', () => {
         expect(leggi('js/zeiras/DataTable.js')).toContain("toggleAttribute('data-line-end'");
-        expect(una(leggi('css/zeiras/DataTable.css'), 'td[data-line-end]::after { visibility: hidden; }')).toBe(1);
+        // Una volta nell'elenco sotto i 720 px e una nella sua copia per il riquadro (`cardsBelow`, lotto 0654).
+        expect(una(leggi('css/zeiras/DataTable.css'), 'td[data-line-end]::after { visibility: hidden; }')).toBe(2);
     });
 });

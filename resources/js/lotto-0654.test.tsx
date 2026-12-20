@@ -20,7 +20,7 @@ const righe = (css: string) =>
 const bundle = readFileSync('resources/zeiras/bundle.css', 'utf8');
 const ANNULLA = '/* da qui */';
 
-describe('DataTable con cardsBelow (#5471)', () => {
+describe('DataTable con cardsBelow (voce 5471)', () => {
     it('T1.1 con la prop la soglia arriva al CSS, e senza la prop il DOM è quello di prima', () => {
         const senza = tabella({});
         expect(senza).toMatch(/^<div class="zr-table-wrap">/);

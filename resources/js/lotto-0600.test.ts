@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest';
 // righe AT.13 e AT.14 di uat-cornice: qui la regola che i moduli prendono dal pacchetto, nel bundle intero, nel CSS dei moduli e in
 // quello diviso che l'ingresso importa.
 
-const bundle = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
-const deiModuli = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8');
-const diviso = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
+// Senza le schede secondo il riquadro (`cardsBelow`, lotto 0654): ripetono queste, e che siano uguali lo prova lotto-0654.test.tsx.
+const bundle = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
+const deiModuli = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
+const diviso = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
 const regola = '.zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; }';
 const cornice = '.zr-table-wrap { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }';
 const linea = '.zr-table > :where(thead,tbody,tfoot) > tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }';

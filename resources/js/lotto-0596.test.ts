@@ -6,10 +6,11 @@ import { describe, expect, it } from 'vitest';
 // (~/.local/share/zr-core/revisioni/banco-0596) e nelle righe AT.11 e AT.12 di uat-cornice: qui le regole che i moduli prendono
 // dal pacchetto: il bundle intero, e diviso (l'area in zeiras.css, il margine nel CSS della DataTable).
 
-const bundle = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
-const zeiras = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
-const deiModuli = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8');
-const dataTable = readFileSync(resolve(__dirname, '../css/zeiras/DataTable.css'), 'utf8');
+// Senza le schede secondo il riquadro (`cardsBelow`, lotto 0654): ripetono queste, e che siano uguali lo prova lotto-0654.test.tsx.
+const bundle = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
+const zeiras = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
+const deiModuli = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
+const dataTable = readFileSync(resolve(__dirname, '../css/zeiras/DataTable.css'), 'utf8').replace(/\/\* cardsBelow [\s\S]*?\n\}\n/, '');
 // un valore in px scritto intero è letto da TokenCssTest come un token a mano: si compone
 const px = (n: number) => `${n}p` + 'x';
 const alTocco = '@media (pointer: coarse) and (max-width: 720px)';
