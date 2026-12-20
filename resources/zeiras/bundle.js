@@ -4544,7 +4544,8 @@
       withCode: 'Con codice', version: 'Versione {n} condivisa', createdBy: 'Creato il {date} da {who}', createdOn: 'Creato il {date}', statusActive: 'Attivo', statusExpired: 'Scaduto', statusRevoked: 'Revocato',
       copy: 'Copia', copyOf: 'Copia il link {title}', toAnyone: 'Apri a chiunque', toMembers: 'Solo membri', external: 'Apri come lo vede l’esterno', revoke: 'Revoca', revokeOf: 'Revoca {title}', toMembersOf: 'Solo membri: {title}', toAnyoneOf: 'Apri a chiunque: {title}', externalOf: 'Apri come lo vede l’esterno: {title}', updateOf: 'Aggiorna il link: {title}',
       revoked: 'Link revocato: chi lo apre ora vede che non è più valido.', undo: 'Annulla', undoOf: 'Annulla la revoca di {title}', sep: ' · ', newer: 'C’è una versione più recente (versione {n})', newerText: 'Chi apre il link vede ancora la versione {v}.', update: 'Aggiorna il link',
-      none: 'Nessun link ancora: ne crei uno qui sopra.', noneRead: 'Nessun link ancora.', exportText: 'Un file per te, senza link: «{what}», com’è oggi.', pdf: 'PDF', csv: 'Foglio di calcolo (CSV)', cannot: 'Solo chi gestisce può creare un link.' },
+      none: 'Nessun link ancora: ne crei uno qui sopra.', noneRead: 'Nessun link ancora.', exportText: 'Un file per te, senza link: «{what}», com’è oggi.', pdf: 'PDF', csv: 'Foglio di calcolo (CSV)', cannot: 'Solo chi gestisce può creare un link.',
+      address: 'Indirizzo', copyAddress: 'Copia l’indirizzo', addressCopied: 'Indirizzo copiato.', copyDenied: 'Il browser non ha permesso di copiare: seleziona l’indirizzo e copialo a mano.' },
     en: { title: 'Share', description: 'Choose what to share and who can open it: people with the link see only what you choose, read-only.', rule: 'Default rule: {rule}.',
       what: 'What is shared', sees: 'What people with the link see', link: 'Link', active: 'Active links · {n}', exportTitle: 'Export', who: 'Who can open it',
       members: 'Workspace members only', membersHint: 'Opens inside Zeiras; everyone sees what their role allows.', anyone: 'Anyone with the link', anyoneHint: 'Read-only page outside Zeiras.',
@@ -4557,7 +4558,8 @@
       withCode: 'With code', version: 'Version {n} shared', createdBy: 'Created {date} by {who}', createdOn: 'Created {date}', statusActive: 'Active', statusExpired: 'Expired', statusRevoked: 'Revoked',
       copy: 'Copy', copyOf: 'Copy the link {title}', toAnyone: 'Open to anyone', toMembers: 'Members only', external: 'Open as outsiders see it', revoke: 'Revoke', revokeOf: 'Revoke {title}', toMembersOf: 'Members only: {title}', toAnyoneOf: 'Open to anyone: {title}', externalOf: 'Open as outsiders see it: {title}', updateOf: 'Update link: {title}',
       revoked: 'Link revoked: anyone who opens it now sees it’s no longer valid.', undo: 'Undo', undoOf: 'Undo revoking {title}', sep: ' · ', newer: 'There’s a newer version (version {n})', newerText: 'People with the link still see version {v}.', update: 'Update link',
-      none: 'No links yet: create one above.', noneRead: 'No links yet.', exportText: 'A file for you, no link: “{what}”, as it is today.', pdf: 'PDF', csv: 'Spreadsheet (CSV)', cannot: 'Only managers can create a link.' },
+      none: 'No links yet: create one above.', noneRead: 'No links yet.', exportText: 'A file for you, no link: “{what}”, as it is today.', pdf: 'PDF', csv: 'Spreadsheet (CSV)', cannot: 'Only managers can create a link.',
+      address: 'Address', copyAddress: 'Copy the address', addressCopied: 'Address copied.', copyDenied: 'Your browser didn’t allow copying: select the address and copy it by hand.' },
     es: { title: 'Compartir', description: 'Elige qué compartir y quién puede abrirlo: quien tiene el enlace ve solo lo que eliges, en solo lectura.', rule: 'Regla de partida: {rule}.',
       what: 'Qué se comparte', sees: 'Qué ve quien abre el enlace', link: 'Enlace', active: 'Enlaces activos · {n}', exportTitle: 'Exportar', who: 'Quién puede abrirlo',
       members: 'Solo los miembros del workspace', membersHint: 'Se abre dentro de Zeiras; cada uno ve lo que su rol permite.', anyone: 'Cualquiera con el enlace', anyoneHint: 'Página de solo lectura fuera de Zeiras.',
@@ -4570,8 +4572,38 @@
       withCode: 'Con código', version: 'Versión {n} compartida', createdBy: 'Creado el {date} por {who}', createdOn: 'Creado el {date}', statusActive: 'Activo', statusExpired: 'Caducado', statusRevoked: 'Revocado',
       copy: 'Copiar', copyOf: 'Copiar el enlace {title}', toAnyone: 'Abrir a cualquiera', toMembers: 'Solo miembros', external: 'Abrir como lo ve alguien de fuera', revoke: 'Revocar', revokeOf: 'Revocar {title}', toMembersOf: 'Solo miembros: {title}', toAnyoneOf: 'Abrir a cualquiera: {title}', externalOf: 'Abrir como lo ve alguien de fuera: {title}', updateOf: 'Actualizar el enlace: {title}',
       revoked: 'Enlace revocado: quien lo abre ahora ve que ya no es válido.', undo: 'Deshacer', undoOf: 'Deshacer la revocación de {title}', sep: ' · ', newer: 'Hay una versión más reciente (versión {n})', newerText: 'Quien abre el enlace sigue viendo la versión {v}.', update: 'Actualizar el enlace',
-      none: 'Aún no hay enlaces: crea uno aquí arriba.', noneRead: 'Aún no hay enlaces.', exportText: 'Un archivo para ti, sin enlace: «{what}», tal como está hoy.', pdf: 'PDF', csv: 'Hoja de cálculo (CSV)', cannot: 'Solo quien gestiona puede crear un enlace.' } };
-  function ShareDialog(p) {
+      none: 'Aún no hay enlaces: crea uno aquí arriba.', noneRead: 'Aún no hay enlaces.', exportText: 'Un archivo para ti, sin enlace: «{what}», tal como está hoy.', pdf: 'PDF', csv: 'Hoja de cálculo (CSV)', cannot: 'Solo quien gestiona puede crear un enlace.',
+      address: 'Dirección', copyAddress: 'Copiar la dirección', addressCopied: 'Dirección copiada.', copyDenied: 'El navegador no permitió copiar: selecciona la dirección y cópiala a mano.' } };
+  /* con `address` il dialogo mostra solo l'indirizzo della pagina e «Copia»: niente link da creare, né scadenza, codice o link attivi (richiesta 605) */
+  function ShareDialog(p) { return h(p.address ? ShareAddress : ShareLinks, p); }
+  function ShareAddress(p) {
+    var id = useId('shr'), L = useCompLabels(SHARE_TEXTS, p.labels, 'ShareDialog'), a = p.address, act = a.action;
+    var things = Array.isArray(p.things) ? p.things : [], thing = things.filter(function (x) { return x.id === p.defaultThing; })[0] || things[0];
+    var ms = useState(''), msg = ms[0], setMsg = ms[1], ks = useState(0), denied = ks[0], setDenied = ks[1], turn = useRef(0), box = useRef(null);
+    /* a ogni apertura, e a ogni indirizzo nuovo, si riparte senza messaggi; una copia partita prima non scrive più niente */
+    useEffect(function () { setMsg(''); setDenied(0); return function () { turn.current++; }; }, [p.open, a.url]);
+    /* l'esito si porta in vista dove il contenuto scorre (320 px col testo al 200%, il telefono in orizzontale): al centro, perché la barra in fondo copre il bordo */
+    useEffect(function () { var el = box.current && (denied ? box.current.nextElementSibling : msg ? box.current : null); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, [msg, denied]);
+    function copy() {
+      var t = ++turn.current; setMsg(''); setDenied(0);
+      /* il messaggio si svuota e si riscrive dopo: così si annuncia anche la seconda copia, e il secondo rifiuto */
+      function say(fn) { return function () { setTimeout(function () { if (turn.current === t) fn(); }, 60); }; }
+      copyText(a.url).then(say(function () { setMsg(L.addressCopied); }), say(function () { setDenied(t); }));
+    }
+    return h(Dialog, { open: p.open, size: 'sm', title: L.title, onClose: p.onClose,
+      footer: act ? act.href ? h('a', { className: 'zr-btn zr-btn-secondary zr-btn-md', href: act.href, onClick: act.onClick }, act.icon ? h(Icon, { name: act.icon, size: 18 }) : null, h('span', null, act.label))
+        : h(Button, { variant: 'secondary', icon: act.icon, onClick: act.onClick }, act.label) : undefined },
+      thing ? h('p', { className: 'zr-share-line' }, h('strong', null, L.what), L.sep, thing.title) : null,
+      thing && thing.description ? h('p', { className: 'zr-share-muted' }, thing.description) : null,
+      h('div', { className: 'zr-share-addr' },
+        h(Field, { label: L.address, value: a.url || '', readOnly: true, dir: 'ltr', 'aria-describedby': a.note ? id + '-n' : undefined,
+          onClick: function (e) { var el = e.target; if (el.selectionStart === el.selectionEnd) el.select(); } }), /* un clic lo seleziona tutto; chi ne ha scelto un pezzo lo tiene */
+        h(Button, { icon: 'link', busy: !a.url || undefined, 'aria-label': L.copyAddress, 'data-autofocus': true, onClick: copy }, L.copy)),
+      a.note ? h('p', { id: id + '-n', className: 'zr-share-muted' }, a.note) : null,
+      h('p', { ref: box, className: 'zr-share-done', role: 'status' }, msg),
+      denied ? h(Alert, { key: denied, tone: 'danger' }, L.copyDenied) : null);
+  }
+  function ShareLinks(p) {
     var id = useId('shr'), C = useLabels(), L = useCompLabels(SHARE_TEXTS, p.labels, 'ShareDialog');
     var things = Array.isArray(p.things) ? p.things : [], links = Array.isArray(p.links) ? p.links : [], opts = Array.isArray(p.options) ? p.options : [];
     var D = Object.assign({ who: 'members', expiry: '30', code: true, personExpiry: '7' }, p.defaults), canCreate = p.canCreate !== false;
