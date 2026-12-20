@@ -328,7 +328,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-addfield-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
 .zr-addfield-input:disabled { opacity: .5; cursor: not-allowed; }
 .zr-addfield-btn { flex: none; min-height: 36px; max-width: 100%; }
-.zr-addfield.has-suggestions { position: relative; } .zr-addfield .zr-combo-opt:hover { background: var(--surface-sunken); } .zr-addfield .zr-combo-opt > .zr-label { max-width: 50%; } .zr-addfield-new.is-after { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); margin-top: var(--space-1); }
+.zr-addfield.has-suggestions { position: relative; } .zr-addfield .zr-combo-opt:hover { background: var(--surface-sunken); } .zr-addfield .zr-combo-opt > .zr-label { max-width: 50%; } .zr-addfield .zr-combo-opt[aria-disabled] { flex-wrap: wrap; color: var(--ink-muted); cursor: not-allowed; } .zr-addfield .zr-combo-opt[aria-disabled]:not(.is-active):hover { background: transparent; } .zr-addfield .zr-combo-opt[aria-disabled] > .zr-combo-opt-text { flex-basis: 5em; } .zr-addfield .zr-combo-opt[aria-disabled] > .zr-label { max-width: 100%; white-space: normal; height: auto; min-height: 22px; box-sizing: border-box; } .zr-combo-opt[aria-disabled] > .zr-avatar { filter: grayscale(1); } .zr-addfield-new.is-after { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); margin-top: var(--space-1); }
 @media (max-width: 719px) { .zr-addfield > .zr-combo-pop { flex: 1 1 100%; min-width: 0; margin-top: 0; } } /* stretto l'elenco sta nel flusso, sotto il campo e il pulsante, largo quanto tutti e due (richiesta 554) */
 @media (pointer: coarse) { .zr-addfield-input { height: 44px; font-size: 16px; } .zr-addfield-btn { min-height: 44px; } }
 /* richieste 224-231: la maniglia della lista, la lista presa, il rifiuto, le regole, la soglia */
@@ -1770,6 +1770,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-mention-opt { flex-wrap: wrap; } .zr-mention-opt-text { flex-basis: 5em; } .zr-mention-opt > .zr-label { max-width: 100%; white-space: normal; height: auto; min-height: 22px; box-sizing: border-box; } /* stretto o col testo grande la riga va a capo: l'etichetta va su una riga sua, sotto avatar e nome, e va a capo anche lei, invece di coprire il nome (richiesta 350) */
 .zr-mention-opt-text strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
 .zr-mention-opt-text span { font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zr-mention-opt[aria-disabled] { cursor: not-allowed; } .zr-mention-opt[aria-disabled] strong { color: var(--ink-muted); } .zr-mention-opt[aria-disabled] > .zr-avatar { filter: grayscale(1); } /* già presente (richiesta 579): spenta ma leggibile, senza opacità */
 .zr-mention-opt.is-create { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .zr-mention-plus { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--pine-soft); color: var(--pine); flex: none; }
 .zr-mention-empty { padding: var(--space-3); font-size: 13px; color: var(--ink-muted); }

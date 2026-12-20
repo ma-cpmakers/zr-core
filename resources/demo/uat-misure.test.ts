@@ -180,6 +180,92 @@ describe('l\'anello di fuoco è ciò che compare al fuoco, col colore composto s
     });
 });
 
+describe('l\'anello di un campo può stare sul suo contenitore (voce 5394)', () => {
+    const ANELLO_SUL_CAMPO = { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(20, 80, 60)' };
+
+    /** Un campo in un contenitore, il cui stile cambia quando il campo ha il fuoco, come `.zr-search:has(input:focus-visible)`. */
+    function campo(riposo: Stile, fuoco: Stile, altro?: HTMLElement): HTMLInputElement {
+        const contenitore = document.createElement('div');
+        contenitore.className = 'zr-search';
+        const ingresso = contenitore.appendChild(document.createElement('input'));
+        if (altro) contenitore.append(altro);
+        document.body.append(contenitore);
+        vi.mocked(window.getComputedStyle).mockImplementation((el) => ({
+            ...BASE, ...aRiposo.get(el), ...(el === contenitore ? (document.activeElement === ingresso ? { ...riposo, ...fuoco } : riposo) : {}),
+        }) as CSSStyleDeclaration);
+        return ingresso;
+    }
+
+    it('il contorno che compare sul contenitore è l\'anello, col nome di dove sta (T1.1)', () => {
+        const ingresso = campo({ boxShadow: OMBRA }, ANELLO_SUL_CAMPO);
+        A_RIPOSO();
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'outline 2px sul contenitore .zr-search', rapporto: 9.36 });
+        expect(ANELLO()).not.toHaveProperty('nonLetto');
+    });
+
+    it('senza niente al fuoco, né sul campo né sul contenitore, resta nessuno, 0:1 (T1.2)', () => {
+        const ingresso = campo({}, {});
+        A_RIPOSO();
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    it('il contorno o l\'ombra che il contenitore ha già a riposo non è un anello (T1.3)', () => {
+        const ombra = campo({ boxShadow: 'rgb(51, 51, 51) 0px 0px 0px 1px' }, {});
+        A_RIPOSO();
+        expect(anelloDi(ombra)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+
+        ombra.blur();
+        document.body.replaceChildren();
+        const contorno = campo(ANELLO_SUL_CAMPO, {});
+        A_RIPOSO();
+        expect(anelloDi(contorno)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    it('un campo nascosto accanto non conta come un secondo campo', () => {
+        const nascosto = document.createElement('input');
+        nascosto.type = 'hidden';
+        const ingresso = campo({}, ANELLO_SUL_CAMPO, nascosto);
+        A_RIPOSO();
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'outline 2px sul contenitore .zr-search', rapporto: 9.36 });
+    });
+
+    it('un contenitore che cambia aspetto dopo A_RIPOSO, senza fuoco, si rilegge: ciò che ha preso da solo non è l\'anello', async () => {
+        const ingresso = campo({}, {});
+        const contenitore = ingresso.parentElement!;
+        A_RIPOSO();
+        aRiposo.set(contenitore, ANELLO_SUL_CAMPO);
+        contenitore.classList.add('is-on');
+        await Promise.resolve();
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+    });
+
+    it('col contenitore non letto a riposo, e nessun altro anello, la misura esce col segno', () => {
+        const ingresso = campo({}, ANELLO_SUL_CAMPO, document.createElement('button'));
+        ingresso.parentElement!.querySelector('button')!.focus();
+        A_RIPOSO();
+        // A_RIPOSO toglie il fuoco; qui il contenitore entra quando il fuoco è già dentro.
+        (window as unknown as { zrAnelliARiposo: WeakMap<Element, unknown> }).zrAnelliARiposo.delete(ingresso.parentElement!);
+
+        expect(anelloDi(ingresso)).toMatchObject({ anello: 'nessuno', nonLetto: true });
+    });
+
+    it('un contenitore con più campi, o uno non letto a riposo, non dà l\'anello a un campo solo', () => {
+        const due = campo({}, ANELLO_SUL_CAMPO, document.createElement('input'));
+        A_RIPOSO();
+        expect(anelloDi(due)).toMatchObject({ anello: 'nessuno', rapporto: 0 });
+
+        due.blur();
+        document.body.replaceChildren();
+        A_RIPOSO();
+        (window as unknown as { zrAnelliOsservatore?: MutationObserver }).zrAnelliOsservatore?.disconnect();
+        expect(anelloDi(campo({}, ANELLO_SUL_CAMPO))).toMatchObject({ anello: 'nessuno', nonLetto: true });
+    });
+});
+
 describe('il campo della ricerca si riconosce dal contenitore e il suo ❌ porta la richiesta 279 (voce 4203, R3)', () => {
     function campoDellaRicerca(classe: string): HTMLInputElement {
         const ricerca = document.createElement('div');

@@ -1755,20 +1755,20 @@ function tipiDelContrattoFuoriPosto(array $tipi, array $nonArrivano, array $ling
 
 // Sprint 79 · T2 (voce 2820, Decisioni 18907 e 18918 di zr-pm). Il titolo di ripiego non torna di nascosto: ogni tipo di evento del
 // contratto ha un titolo nelle tre lingue, o sta nell'elenco dei tipi che non arrivano alla campanella, e mai tutti e due.
-it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha 226 tipi, i 223 della versione abb3d620 e i tre board.vista_elenco di c329b2b3, e l\'elenco 186, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura del CRM la cancellazione dei dati di Finanze e i 95 eventi di Project (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
+it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha i 228 tipi della versione 005e057c e l\'elenco 188, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura e i mercati del CRM, la cancellazione dei dati di Finanze e i 95 eventi di Project (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
     $contratto = tipiDiEventoDelContratto();
     $lingue = array_intersect_key(lingueDellaCornice(), array_flip(['it', 'es', 'en']));
     $conIlTitolo = array_values(array_diff($contratto['tipi'], array_keys($contratto['non_arrivano'])));
     $inOrdine = $contratto['tipi'];
     sort($inOrdine, SORT_STRING);
 
-    expect($contratto['versione'])->toBe('abb3d620')
-        ->and($contratto['tipi'])->toHaveCount(226)
-        // L'impronta dei tipi della copia (abb3d620 più i tre board.vista_elenco di c329b2b3), quella che scripts/tipi-del-contratto.mjs dice per il contratto: un tipo scritto male
+    expect($contratto['versione'])->toBe('005e057c')
+        ->and($contratto['tipi'])->toHaveCount(228)
+        // L'impronta dei tipi della copia (005e057c), quella che scripts/tipi-del-contratto.mjs dice per il contratto: un tipo scritto male
         // nella copia e nell'elenco insieme non resta verde.
-        ->and(hash('sha256', implode("\n", $inOrdine)))->toBe('1f95bd2765b8b1c5c7109d5bb8d7ec8226afff53f32b0ba8bc3c168e95f28707')
-        ->and(array_unique($contratto['tipi']))->toHaveCount(226)
-        ->and($contratto['non_arrivano'])->toHaveCount(186)
+        ->and(hash('sha256', implode("\n", $inOrdine)))->toBe('f83179793b4ae4bcb75c69d087bad182fda0794a398f15b366b3f790a6ad73a2')
+        ->and(array_unique($contratto['tipi']))->toHaveCount(228)
+        ->and($contratto['non_arrivano'])->toHaveCount(188)
         ->and(array_diff(array_keys($contratto['non_arrivano']), $contratto['tipi']))->toBe([])
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.campo.creato')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.workspace.eliminato')
@@ -1791,6 +1791,9 @@ it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'el
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.creata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.modificata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.eliminata')
+        // I mercati del CRM: Mercato::notifica() è false (zr-backoffice-73 su 005e057c, 20/12).
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.mercato.creato')
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.mercato.modificato')
         // Gli stati del CRM sono per le app: Stato::notifica() è false (zr-backoffice-0a su 9824c544, 04/12).
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.stato.creato')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.stato.modificato')
