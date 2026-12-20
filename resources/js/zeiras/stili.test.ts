@@ -1021,7 +1021,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // I lotti 0647 e 0648 (voci #5445-#5448 e #5451, v5.162.0) ne aggiungono 58 (34.039 → 34.097): numero e avviso della lista sotto il
         // nome (596), la ✕ accanto alla prima riga (597), i 12 px sopra la ricerca (599), azione e ✕ del Toast insieme e mai oltre lo
         // schermo (600). Sotto i 34.100. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(35_961 - 1_844);
+        // Il lotto 0652 (voce #5468, v5.166.0) ne aggiunge 59 (34.093 → 34.152): i campi del pannello di «Filtra» che scorrono quando non ci
+        // sta nella finestra (606). Sotto i 100 B, detto nell'annuncio. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_844);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

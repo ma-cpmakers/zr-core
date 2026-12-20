@@ -1113,6 +1113,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-filter-panel[hidden] { display: none; }
 .zr-filter-fields { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .zr-filter-fields > * { max-width: 100%; }
+.zr-filter-panel.is-fit > .zr-filter-fields { position: relative; margin: calc(-1 * var(--space-1)); padding: var(--space-1); overflow-y: auto; overscroll-behavior: contain; scroll-padding: var(--space-1); } /* richiesta 606 */
+.is-fit > .zr-filter-fields > *, .zr-filter-foot { flex: none; }
 .zr-filter-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .zr-filter-active { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
 .zr-filter-active > li { max-width: 100%; }
