@@ -54,7 +54,7 @@ describe('lotto 0639 del design system (richieste 570-573)', () => {
 
     it('la voce lunga della barra laterale va a capo senza il limite di due righe (richiesta 572)', () => {
         for (const file of ['zeiras/bundle.css', 'css/bundle.css', 'css/zeiras.css']) {
-            expect(una(leggi(file), '.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { flex: 1 1 100%; white-space: normal; }')).toBe(1);
+            expect(una(leggi(file), '.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { flex: 1 1 100%; white-space: normal; hyphens: auto; }')).toBe(1);
             expect(leggi(file)).not.toMatch(/zr-nav-label \{[^}]*line-clamp/);
         }
     });

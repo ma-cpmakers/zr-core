@@ -7,6 +7,6 @@
      La sola ora `hh:mm`, scrivibile («9.30», «9,30», «930» e «9» valgono anche); ↑ e ↓ di `step` minuti (15), PagSu e PagGiù di un'ora; `min` e `max`;
      Invio conferma e manda il form come negli altri campi (come DateField, richiesta 383); il modo `range`: «Dalle» e «Alle», l'«Alle» dopo le «Dalle». */
   var TIME_FIELD_LABELS = { placeholder: 'hh:mm', required: 'Scrivi l’ora.', invalid: 'Scrivi l’ora come hh:mm.', unavailable: 'Quest’ora non è disponibile.',
-    from: 'Dalle', to: 'Alle', afterTo: 'Scegli un’ora prima delle «Alle».', beforeFrom: 'Scegli un’ora dopo le «Dalle».' };
+    from: 'Dalle', to: 'Alle', afterTo: 'Scegli un’ora prima di quella di fine.', beforeFrom: 'Scegli un’ora dopo quella di inizio.' };
 
 export { TIME_FIELD_LABELS };

@@ -7,6 +7,7 @@ import { h } from './h';
 import { useState } from './useState';
 import { useRef } from './useRef';
 import { cx } from './cx';
+import { describedBy } from './describedBy';
 import { Icon } from '../Icon';
 import { useId } from '../AppShell';
 import { useEffect } from './useEffect';
@@ -15,9 +16,9 @@ import { TIME_FIELD_LABELS } from '../TIME_FIELD_LABELS';
 
   var TIME_FIELD_TEXTS = { it: TIME_FIELD_LABELS,
     en: { placeholder: 'hh:mm', required: 'Enter the time.', invalid: 'Enter the time as hh:mm.', unavailable: 'This time isn’t available.',
-      from: 'From', to: 'Until', afterTo: 'Choose a time before “Until”.', beforeFrom: 'Choose a time after “From”.' },
+      from: 'From', to: 'Until', afterTo: 'Choose a time before the end time.', beforeFrom: 'Choose a time after the start time.' },
     es: { placeholder: 'hh:mm', required: 'Escribe la hora.', invalid: 'Escribe la hora como hh:mm.', unavailable: 'Esta hora no está disponible.',
-      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a «Hasta».', beforeFrom: 'Elige una hora posterior a «Desde».' } };
+      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a la de fin.', beforeFrom: 'Elige una hora posterior a la de inicio.' } };
   var TF_RE = /^([01]?\d|2[0-3])(?:[:.,h]?([0-5]\d))?$/;
   function tfNorm(v) { var s = String(v == null ? '' : v).trim(), m = TF_RE.exec(s); if (!m || (!m[2] && s.length > 2)) return ''; return pad2(+m[1]) + ':' + (m[2] || '00'); }
   function tfMin(hm) { var m = /^(\d\d):(\d\d)$/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; }
@@ -54,7 +55,7 @@ import { TIME_FIELD_LABELS } from '../TIME_FIELD_LABELS';
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-input has-icon zr-timefield-box' }, h(Icon, { name: 'clock', size: 16 }),
         h('input', { ref: inRef, id: id, type: 'text', inputMode: 'decimal', autoComplete: 'off', value: text, placeholder: p.placeholder || L.placeholder, disabled: p.disabled, required: p.required,
-          'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown PageUp PageDown',
+          'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': describedBy(cx(desc, p.describedBy), p), 'aria-invalid': !!(shown || p.invalid) || undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown PageUp PageDown',
           onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); },
           onBlur: function () { confirm(); },
@@ -83,7 +84,7 @@ import { TIME_FIELD_LABELS } from '../TIME_FIELD_LABELS';
         onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
         error: k === 'to' && a != null && b != null && b <= a ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } });
     }
-    return h('fieldset', { id: p.id, className: cx('zr-timefield-range', p.error && 'is-error', p.className), 'aria-describedby': desc },
+    return h('fieldset', { id: p.id, className: cx('zr-timefield-range', p.error && 'is-error', p.className), 'aria-describedby': describedBy(desc, p) },
       p.label || p['aria-label'] ? h('legend', { className: cx('zr-field-label', !p.label && 'zr-visually-hidden') }, p.label || p['aria-label'], p.required && p.label ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-timefield-pair' },
         part('from', L.from, p.min, fromMax, function (hm) { return b != null && tfMin(hm) >= b ? L.afterTo : L.unavailable; }),

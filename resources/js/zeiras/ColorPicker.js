@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { TONES } from './interni/TONES';
 import { useId } from './AppShell';
@@ -21,7 +22,7 @@ import '../../css/zeiras/ColorPicker.css';
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var opts = (p.none ? [null] : []).concat(tones); /* null = nessun colore */
     var first = opts.indexOf(val) >= 0 ? val : opts[0]; /* autoFocus: il Dialog dà il fuoco al colore scelto, o al primo (richiesta 261) */
-    return h('fieldset', { id: p.id, className: cx('zr-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': desc, 'aria-label': p.label ? undefined : p['aria-label'] },
+    return h('fieldset', { id: p.id, className: cx('zr-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': describedBy(desc, p), 'aria-label': p.label ? undefined : p['aria-label'] },
       p.label ? h('legend', { className: 'zr-field-label' }, p.label) : null,
       h('div', { className: 'zr-color-list' }, opts.map(function (t) {
         var name = t ? names[t] : p.none;

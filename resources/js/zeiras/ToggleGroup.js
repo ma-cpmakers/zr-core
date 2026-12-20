@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { countParts } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
@@ -30,7 +31,7 @@ import '../../css/zeiras/ToggleGroup.css';
     return h('div', { id: p.id, className: cx('zr-toggle-field', p.className) },
       p.label ? h('span', { id: id + '-l', className: 'zr-field-label' }, p.label) : null,
       h('div', { role: 'group', className: cx('zr-toggle-group', multi && 'is-multi', p.soft && 'is-soft', p.size === 'sm' && 'is-sm', p.layout === 'grid' && 'is-grid', p.error && 'is-error'),
-        'aria-labelledby': p.label ? id + '-l' : undefined, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': desc },
+        'aria-labelledby': p.label ? id + '-l' : undefined, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p) },
         opts.map(function (o) {
           var obj = typeof o === 'string' ? { value: o, label: o } : o;
           var on = isOn(obj.value);

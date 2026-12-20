@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
 import { CARD_COLORS } from './CARD_COLORS';
@@ -27,7 +28,7 @@ import '../../css/zeiras/ColorPicker.css';
       var all = e.currentTarget.querySelectorAll('input[type="radio"]:not(:disabled)'); if (!all.length) return;
       var to = all[e.key === 'Home' ? 0 : all.length - 1]; e.preventDefault(); to.focus(); if (!to.checked) pick(to.value || null);
     }
-    return h('fieldset', { id: p.id, className: cx('zr-color-picker zr-card-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': desc, 'aria-label': p.label ? undefined : p['aria-label'] },
+    return h('fieldset', { id: p.id, className: cx('zr-color-picker zr-card-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': describedBy(desc, p), 'aria-label': p.label ? undefined : p['aria-label'] },
       p.label ? h('legend', { className: 'zr-field-label' }, p.label) : null,
       h('div', { className: 'zr-color-list', onKeyDown: onKey }, opts.map(function (c) {
         var name = names[c || 'none'];
