@@ -4173,18 +4173,40 @@
     }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     /* elenco compatto: il «·» fra due celle sta in fondo alla prima; quando la seconda va a capo, quello della prima non si vede (richiesta 515).
        visibility e non display: la cella tiene la sua larghezza e la riga non va e viene fra due disposizioni */
+    /* una cella senza niente dentro, o con un elemento vuoto o soli spazi, è segnata data-empty in ogni modo, e non più quando si riempie:
+       nelle schede non si mostra, e con lei la sua etichetta (richiesta 613); nell'elenco non prende il «·» (richiesta 591). Solo le celle della DataTable: quelle della TreeTable sono fermate della griglia */
+    var segnaVuote = function () {
+      var tb = body.current;
+      if (!tb) return;
+      Array.prototype.forEach.call(tb.rows, function (tr) {
+        Array.prototype.forEach.call(tr.cells, function (td) {
+          var vuota = !td.hasAttribute('colspan') && !td.classList.contains('zr-td-check') && !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, textarea, progress, meter, iframe, object, [role]');
+          if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
+        });
+      });
+    };
+    var vuoteSu = useRef(null);
+    React.useLayoutEffect(function () {
+      var tb = body.current, st = vuoteSu.current;
+      if (st && st.tb === tb) return;
+      if (st && st.mo) st.mo.disconnect();
+      segnaVuote();
+      /* il contenuto delle celle cambia senza un render della tabella (un render che legge uno stato suo): si segue nel DOM; gli attributi no, data-empty è la scrittura di qui */
+      var mo = tb && typeof MutationObserver !== 'undefined' ? new MutationObserver(segnaVuote) : null;
+      if (mo) mo.observe(tb, { childList: true, subtree: true, characterData: true });
+      vuoteSu.current = { tb: tb, mo: mo };
+    });
+    React.useEffect(function () { return function () { var st = vuoteSu.current; if (st && st.mo) st.mo.disconnect(); vuoteSu.current = null; }; }, []);
     var segnaFineRiga = function () {
       var tb = body.current, win = tb && tb.ownerDocument.defaultView;
       if (!tb) return '';
+      segnaVuote(); /* prima le celle vuote: l'osservatore dell'elenco può arrivare prima del loro */
       var misura = tb.offsetWidth + 'x' + tb.offsetHeight;
       /* il «·» si nasconde solo nell'elenco compatto, sotto i 720 px: sopra non si misura niente; con cardsBelow conta il riquadro */
       if (p.mobile !== 'list' || (fit ? !aSchede() : win && win.matchMedia && !win.matchMedia('(max-width: 720px)').matches)) return misura;
       var righe = Array.prototype.map.call(tb.rows, function (tr) {
         return Array.prototype.filter.call(tr.cells, function (td) {
-          if (!td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not(:empty)')) return false;
-          var vuota = !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, progress, meter, [role]'); /* un render che dà un elemento senza niente dentro vale una cella vuota: niente «·» (richiesta 591) */
-          if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
-          return !vuota;
+          return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not([data-empty])'); /* vuota la dice segnaVuote, che gira prima (richiesta 591) */
         });
       });
       /* prima tutte le letture, una per cella, poi tutte le scritture: una lettura dopo una scrittura farebbe ricalcolare il layout a ogni cella */
