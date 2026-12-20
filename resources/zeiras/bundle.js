@@ -4440,11 +4440,51 @@
       document.addEventListener('click', out, true);
       return function () { document.removeEventListener('click', out, true); };
     }, [open]);
-    /* aperto, il pannello resta nella finestra: se a sinistra del pulsante esce a destra, si sposta a sinistra quanto serve (al più fino al margine) */
-    React.useLayoutEffect(function () {
-      var pn = document.getElementById(id + '-p'); if (!open || !pn) return;
-      pn.style.left = ''; var r = pn.getBoundingClientRect(), m = parseFloat(getComputedStyle(pn).getPropertyValue('--space-4')) || 16, vw = document.documentElement.clientWidth;
-      if (r.right > vw - m) pn.style.left = Math.max(m - r.left, vw - m - r.right) + 'px';
+    /* aperto, il pannello resta nella finestra. Di lato: se a sinistra del pulsante esce a destra, si sposta a sinistra quanto serve (al più fino al margine).
+       In altezza (richiesta 606): se sotto «Filtra» non ci sta, si apre sopra; se non ci sta nemmeno lì prende il lato con più spazio, i campi scorrono e «Azzera» e «Mostra» restano in vista;
+       se nessun lato basta per un campo e i due pulsanti (la tastiera del telefono aperta, il testo grande) copre «Filtra». Lo spazio è la finestra visibile meno le aree che tagliano (il contenuto
+       dell'AppShell finisce sopra la barra di stato). Dove ci sta non scrive niente: un'area che scorre cambierebbe come si aprono gli elenchi dei campi */
+    var side = useRef(''), shown = useRef(null), tall = useRef(0);
+    function place() {
+      var a = anc.current, pn = document.getElementById(id + '-p'), f = pn && pn.firstElementChild; if (!a || !f) return;
+      var st = pn.style, cs = getComputedStyle(pn), root = document.documentElement, m = parseFloat(cs.getPropertyValue('--space-4')) || 16, g = parseFloat(cs.getPropertyValue('--space-2')) || 8, vw = root.clientWidth;
+      st.left = ''; var r = pn.getBoundingClientRect(); if (r.right > vw - m) st.left = Math.max(m - r.left, vw - m - r.right) + 'px';
+      var v = window.visualViewport; if (v && v.scale > 1.05) v = null; /* con la pagina ingrandita dalle dita la finestra visibile è un pezzo della pagina: non conta */
+      var y0 = v ? v.offsetTop : 0, y1 = Math.min(y0 + (v ? v.height : root.clientHeight), root.clientHeight - (parseFloat(cs.getPropertyValue('--zr-barre-in-basso')) || 0)), b = a.getBoundingClientRect();
+      for (var e = a.parentElement; e && e !== document.body && e !== root; e = e.parentElement) {
+        var es = getComputedStyle(e); if (/auto|scroll|hidden|clip/.test(es.overflowY)) { var t = e.getBoundingClientRect().top + e.clientTop; y0 = Math.max(y0, t); y1 = Math.min(y1, t + e.clientHeight); }
+        if (es.position === 'fixed') break;
+      }
+      if (b.bottom < y0 || b.top > y1) return; /* «Filtra» è uscito scorrendo: il pannello se ne va con lui */
+      var fit = pn.classList.contains('is-fit'), fh = fit ? f.scrollHeight : f.offsetHeight, nat = pn.offsetHeight - (fit ? f.clientHeight : fh) + fh, min = nat - Math.max(0, fh - 120);
+      var room = { below: y1 - b.bottom - g, above: b.top - y0 - g }, s = side.current;
+      if (!s || s === 'over' || room[s] - g < min) { /* scorrendo resta dal suo lato finché lì ci sta almeno un campo */
+        s = nat <= room.below ? 'below' : nat <= room.above ? 'above' : room.below >= room.above ? 'below' : 'above';
+        if (nat > room[s] && room[s] - g < min) s = 'over';
+      }
+      side.current = s; var max = s === 'over' ? y1 - y0 - 2 * g : nat > room[s] ? room[s] - g : nat; max = Math.max(max, nat - Math.max(0, fh - 76)); fit = nat > max; /* almeno un campo: dove non basta nemmeno lì (il telefono in orizzontale con la tastiera) scorre il contenitore */
+      st.top = s === 'over' ? Math.max(y0 + g, Math.min(b.bottom + g, y1 - g - Math.min(nat, max))) - b.top + 'px' : s === 'above' ? 'auto' : '';
+      st.bottom = s === 'above' ? 'calc(100% + ' + g + 'px)' : ''; st.maxHeight = fit ? Math.floor(max) + 'px' : ''; pn.classList.toggle('is-fit', fit);
+      /* l'area è cambiata (la tastiera che si apre): il campo in cui si scrive resta in vista */
+      var ae = document.activeElement, was = tall.current, fr = f.getBoundingClientRect(); tall.current = fit ? f.clientHeight : 0;
+      if (fit && was !== f.clientHeight && ae !== f && f.contains(ae)) { var ar = ae.getBoundingClientRect(); if (ar.bottom > fr.bottom - 4) f.scrollTop += ar.bottom - fr.bottom + 4; else if (ar.top < fr.top + 4) f.scrollTop += ar.top - fr.top - 4; }
+      /* un elenco che si apre fra i campi che scorrono si porta in vista, una volta sola: al telefono sta nel flusso e, se è più alto dell'area, scorre lui */
+      var li = fit ? [].filter.call(f.querySelectorAll('[role="listbox"]:not([popover])'), function (x) { return x.offsetHeight; })[0] : null, pop = li && (li.closest('[class*="-pop"]') || li), seen = shown.current; shown.current = pop || null;
+      if (!pop) return;
+      var h0 = pop.parentElement.getBoundingClientRect().top, q = pop.getBoundingClientRect(), most = f.clientHeight - (q.bottom - h0) - 8;
+      if (most < 0 && (li === pop || getComputedStyle(pop).position === 'static')) li.style.maxHeight = Math.max(72, parseFloat(getComputedStyle(li).height) + most) + 'px';
+      if (pop === seen) return;
+      h0 = pop.parentElement.getBoundingClientRect().top; var down = pop.getBoundingClientRect().bottom + 4 - fr.bottom; if (down > 0) f.scrollTop += Math.min(down, Math.max(0, h0 - fr.top - 4));
+    }
+    React.useLayoutEffect(function () { if (open) place(); else side.current = ''; });
+    React.useEffect(function () {
+      var pn = open && document.getElementById(id + '-p'), f = pn && pn.firstElementChild; if (!f) return;
+      var raf = 0, v = window.visualViewport, ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
+      function later(e) { if (e && e.type === 'scroll' && e.target instanceof Node && pn.contains(e.target)) return; if (!raf) raf = requestAnimationFrame(function () { raf = 0; place(); }); }
+      if (ro) [f, pn.lastElementChild].concat([].slice.call(f.children)).forEach(function (x) { ro.observe(x); }); /* un campo che cresce da sé */
+      var mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(later); if (mo) mo.observe(f, { childList: true, subtree: true }); /* un campo o un elenco che compare: l'area che scorre non cambia misura */
+      window.addEventListener('resize', later); document.addEventListener('scroll', later, true); if (v) { v.addEventListener('resize', later); v.addEventListener('scroll', later); }
+      return function () { cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (mo) mo.disconnect(); window.removeEventListener('resize', later); document.removeEventListener('scroll', later, true); if (v) { v.removeEventListener('resize', later); v.removeEventListener('scroll', later); } };
     }, [open]);
     var n = act ? (p.filterCount != null ? p.filterCount : act.length) : 0;
     /* «Filtra» e sotto il suo pannello (richiesta 453, come «Filtra» aperto del design dei Contatti): i controlli del modulo (children), «Azzera» (con onClear) e «Mostra»
@@ -4453,7 +4493,7 @@
       h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 ? L.filter + ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
         L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */
       h('div', { id: id + '-p', className: 'zr-filter-panel', role: open ? 'dialog' : undefined, 'aria-label': open ? L.filters : undefined, hidden: !open }, /* chiuso resta montato (i campi del modulo tengono ciò che c'è scritto) ma non è un dialogo: il primo [role=dialog] della pagina è quello aperto (richiesta 491) */
-        h('div', { className: 'zr-filter-fields' }, p.children),
+        h('div', { className: 'zr-filter-fields', onKeyUp: function (e) { if (e.key === 'Tab' && e.currentTarget.parentElement.classList.contains('is-fit')) e.target.scrollIntoView({ block: 'nearest' }); } }, p.children), /* Safari lascia tagliato un campo che col Tab si vedeva già in parte */
         h('div', { className: 'zr-filter-foot' },
           p.onClear ? h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, L.clear) : h('span'),
           h(Button, { size: 'sm', onClick: close }, p.showLabel || L.show)))) : null;
