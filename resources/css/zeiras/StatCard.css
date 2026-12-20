@@ -25,12 +25,16 @@
 .zr-stat-grid .zr-stat-cmd::after { border-radius: var(--radius-sm); }
 .zr-stat-cmd:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-stat.is-action:hover { border-color: var(--line-strong); }
-.zr-section-card .zr-stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5em, calc((100% - 2 * var(--space-4)) / 3))), 1fr)); } /* al più tre colonne; sotto le 6,5 em l'una vanno a capo, anche a 320 px col testo al 200% */
+.zr-section-card .zr-stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5em, var(--zr-stat-min, 0px), calc((100% - 2 * var(--space-4)) / 3))), 1fr)); } /* al più tre colonne; sotto le 6,5 em l'una vanno a capo, anche a 320 px col testo al 200% */
 .zr-stat-grid > .zr-stat { padding: 0; background: none; border: 0; box-shadow: none; border-radius: var(--radius-sm); }
 .zr-stat-dd { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .zr-stat-grid .zr-stat-row { order: 0; flex-wrap: nowrap; }
 :root .zr-stat-grid .zr-stat-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-heading-1); line-height: var(--text-heading-1--line-height); }
 @container (max-width: 560px) { :root .zr-stat-grid .zr-stat-value { font-size: var(--text-heading-2); line-height: var(--text-heading-2--line-height); } }
+.zr-stat { --zr-stat-size: var(--text-heading-1); } .zr-stat.is-compact { --zr-stat-size: var(--text-heading-2); } .zr-stat-grid .zr-stat { --zr-stat-size: var(--text-heading-1); } @container (max-width: 560px) { .zr-stat-grid .zr-stat { --zr-stat-size: var(--text-heading-2); } }
+.zr-stat.has-amount { min-width: calc(var(--zr-stat-min, 0px) + 2 * var(--space-3) + 2px); } .zr-stat-grid > .zr-stat.has-amount { min-width: 0; } .zr-stat-grid .has-amount .zr-stat-row { flex-wrap: wrap; } /* l'andamento va sotto la cifra prima che la cifra si stringa */
+:root .zr-stat .zr-stat-value.is-amount { min-width: 0; overflow: visible; text-overflow: clip; white-space: nowrap; font-size: max(var(--text-body), calc(var(--zr-stat-size) * var(--zr-stat-fit, 1))); }
+:root .zr-stat .zr-stat-value.is-amount.is-wrap:not(.is-measuring) { white-space: normal; line-height: var(--text-body--line-height); padding-block: calc((var(--text-heading-2--line-height) - var(--text-body--line-height)) / 2); text-wrap: wrap; } .zr-stat-value.is-wrap > span { white-space: nowrap; }
 .zr-stat-grid .zr-stat.is-action:hover .zr-stat-value { text-decoration: underline; text-underline-offset: 4px; }
 @media (forced-colors: active) { .zr-stat.is-action:hover { border-color: Highlight; } }
 }

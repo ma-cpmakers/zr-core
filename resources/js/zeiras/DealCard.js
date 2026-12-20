@@ -13,9 +13,10 @@ import { Label } from './Label';
 import { Avatar } from './interni/Avatar';
 import { KANBAN_TEXTS } from './KANBAN_TEXTS';
 import { headingTag } from './interni/headingTag';
-import { DEAL_CARD_TEXTS, breakMoney, dealMoney } from './interni/MONEY';
+import { DEAL_CARD_TEXTS, dealMoney } from './interni/MONEY';
 import { CARD_COLOR_TEXTS, cardColorOf } from './interni/CARD_COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
+import { breakMoney } from './interni/breakMoney';
 import { Menu } from './Menu';
 import '../../css/zeiras/KanbanBoard.css';
 

@@ -14,6 +14,7 @@ import { InlineEdit } from './InlineEdit';
 import { useCompLabels } from './interni/useCompLabels';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
 import { TREETABLE_LABELS } from './TREETABLE_LABELS';
+import { breakMoney } from './interni/breakMoney';
 import { Menu } from './Menu';
 import '../../css/zeiras/TreeTable.css';
 
@@ -252,7 +253,7 @@ import '../../css/zeiras/TreeTable.css';
           } });
         return err ? [ie, h('p', { key: 'm', className: 'zr-field-msg is-error zr-tt-err', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), err)] : ie; /* l'errore che dà la pagina (il server ha rifiutato) sta sotto la cella */
       }
-      return c.render ? c.render(row) : raw == null || raw === '' ? null : String(raw);
+      return c.render ? c.render(row) : raw == null || raw === '' ? null : breakMoney(String(raw));
     }
     var hint = L.hint + (canMv ? L.hintMove : '');
     return h('div', { className: cx('zr-table-wrap zr-tt', p.flush && 'is-flush', drag && 'is-dragging', p.className) },

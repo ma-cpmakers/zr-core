@@ -17,16 +17,18 @@ import '../../css/zeiras/LineChart.css';
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
     var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, [1])));
-    var iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+    var ticks = [0, .25, .5, .75, 1].map(function (t) { return max * t; }), yk = ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
+    var yw = yws[0] && yws[0].key === yk ? yws[0].w : Math.max.apply(null, ticks.map(function (v) { return String(fmt(v)).length * 7; })), L = Math.max(PAD.l, Math.ceil(yw) + 8); /* il margine sinistro largo quanto la tacca più larga, come nel LineChart: un importo si legge intero (richiesta 590) */
+    var iw = Math.max(24, W - L - PAD.r), ih = H - PAD.t - PAD.b;
     var band = iw / labels.length, gw = Math.min(band * 0.7, series.length * 28), bw = (gw - (series.length - 1) * 2) / series.length;
-    var xAt = function (i) { return PAD.l + band * i + band / 2; };
+    var xAt = function (i) { return L + band * i + band / 2; };
     var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 56)));
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
           series.some(function (s, k) { return (s.color || k + 1) === 1; }) ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-bar-top' }), h('stop', { offset: 1, className: 'zr-grad-bar-bottom' }))) : null, /* le barre della serie 1 sfumano da chart-1 a chart-bar-bottom (richiesta 543) */
-          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }, fmt: fmt, labels: labels, xAt: xAt, every: every }),
+          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: ticks }, fmt: fmt, labels: labels, xAt: xAt, every: every, l: L, onY: yws[1] }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),

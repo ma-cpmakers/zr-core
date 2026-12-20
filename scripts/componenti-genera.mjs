@@ -242,7 +242,7 @@ export function bundleIntero(css) {
 // parte (stessa specificità, una proprietà in comune, lo stesso elemento possibile): l'ordine del bundle non cambia mai chi vince.
 // Il CSS a parte lo importano i moduli che usano una di quelle classi.
 export const PER_CLASSI = {
-    DataTable: ['zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-pager'],
+    DataTable: ['zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-td-side', 'zr-td-nolist', 'zr-td-num', 'is-mobile-list', 'zr-pager'],
     // `zr-card-ghost` dalla voce #5260 (lotto 0621, Decisione 42443 di zr-pm-ac): il fantasma del tocco, che la lavagna appende al body.
     KanbanBoard: ['zr-col-menu', 'zr-col-handle', 'zr-board', 'zr-board-head', 'zr-board-titlebar', 'zr-board-title', 'zr-board-actions', 'zr-board-cmdbar', 'zr-board-cmds', 'zr-col-head', 'zr-col-title', 'zr-col-warn', 'zr-col-meta', 'zr-col-rules', 'zr-col-threshold', 'zr-col-action', 'zr-col-refused', 'zr-card-actions', 'zr-card-cover', 'zr-card-title', 'zr-card-num', 'zr-card-meta', 'zr-card-people', 'zr-deal-pipeline', 'zr-board-head-acts', 'zr-board-head-plain', 'zr-col-meta-n', 'zr-col-meta-tot', 'zr-cur', 'zr-cur-list', 'zr-cur-more', 'zr-col-more', 'zr-col-sums', 'zr-col-sum', 'zr-col-see', 'zr-col-empty', 'zr-deal', 'zr-deal-top', 'zr-deal-company', 'zr-deal-spin', 'zr-deal-foot', 'zr-deal-amount', 'zr-card-point', 'zr-card-extra', 'zr-lanes', 'zr-composer-error', 'zr-due', 'zr-card-ghost'],
     // `zr-stat-cmd`, `zr-stat-grid` e `zr-stat-dd` dalla voce #5201 (lotto 0626): la tessera che è un comando e lo StatGrid (533, 534).
