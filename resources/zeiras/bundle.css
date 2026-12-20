@@ -1321,6 +1321,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-share-line, .zr-share-muted { margin: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .zr-share-line { color: var(--ink); } .zr-share-muted { color: var(--ink-muted); }
 .zr-share-done { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--pine-soft); color: var(--pine); font-size: 14px; line-height: 20px; }
+.zr-share-addr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); } .zr-share-addr > .zr-field { flex: 1 1 12rem; } /* l'indirizzo e «Copia» accanto, o sotto dove non ci stanno (richiesta 605) */
 .zr-share-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .zr-share-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
 .zr-share-item.is-new { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); }

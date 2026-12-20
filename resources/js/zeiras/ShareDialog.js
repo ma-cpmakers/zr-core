@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
+import { Icon } from './Icon';
 import { Button } from './Button';
 import { Label } from './Label';
 import { useId } from './AppShell';
@@ -24,7 +25,36 @@ import { SHARE_TEXTS } from './SHARE_TEXTS';
 import { copyText } from './interni/copyText';
 import '../../css/zeiras/ShareDialog.css';
 
-  function ShareDialog(p) {
+  /* con `address` il dialogo mostra solo l'indirizzo della pagina e «Copia»: niente link da creare, né scadenza, codice o link attivi (richiesta 605) */
+  function ShareDialog(p) { return h(p.address ? ShareAddress : ShareLinks, p); }
+  function ShareAddress(p) {
+    var id = useId('shr'), L = useCompLabels(SHARE_TEXTS, p.labels, 'ShareDialog'), a = p.address, act = a.action;
+    var things = Array.isArray(p.things) ? p.things : [], thing = things.filter(function (x) { return x.id === p.defaultThing; })[0] || things[0];
+    var ms = useState(''), msg = ms[0], setMsg = ms[1], ks = useState(0), denied = ks[0], setDenied = ks[1], turn = useRef(0), box = useRef(null);
+    /* a ogni apertura, e a ogni indirizzo nuovo, si riparte senza messaggi; una copia partita prima non scrive più niente */
+    useEffect(function () { setMsg(''); setDenied(0); return function () { turn.current++; }; }, [p.open, a.url]);
+    /* l'esito si porta in vista dove il contenuto scorre (320 px col testo al 200%, il telefono in orizzontale): al centro, perché la barra in fondo copre il bordo */
+    useEffect(function () { var el = box.current && (denied ? box.current.nextElementSibling : msg ? box.current : null); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, [msg, denied]);
+    function copy() {
+      var t = ++turn.current; setMsg(''); setDenied(0);
+      /* il messaggio si svuota e si riscrive dopo: così si annuncia anche la seconda copia, e il secondo rifiuto */
+      function say(fn) { return function () { setTimeout(function () { if (turn.current === t) fn(); }, 60); }; }
+      copyText(a.url).then(say(function () { setMsg(L.addressCopied); }), say(function () { setDenied(t); }));
+    }
+    return h(Dialog, { open: p.open, size: 'sm', title: L.title, onClose: p.onClose,
+      footer: act ? act.href ? h('a', { className: 'zr-btn zr-btn-secondary zr-btn-md', href: act.href, onClick: act.onClick }, act.icon ? h(Icon, { name: act.icon, size: 18 }) : null, h('span', null, act.label))
+        : h(Button, { variant: 'secondary', icon: act.icon, onClick: act.onClick }, act.label) : undefined },
+      thing ? h('p', { className: 'zr-share-line' }, h('strong', null, L.what), L.sep, thing.title) : null,
+      thing && thing.description ? h('p', { className: 'zr-share-muted' }, thing.description) : null,
+      h('div', { className: 'zr-share-addr' },
+        h(Field, { label: L.address, value: a.url || '', readOnly: true, dir: 'ltr', 'aria-describedby': a.note ? id + '-n' : undefined,
+          onClick: function (e) { var el = e.target; if (el.selectionStart === el.selectionEnd) el.select(); } }), /* un clic lo seleziona tutto; chi ne ha scelto un pezzo lo tiene */
+        h(Button, { icon: 'link', busy: !a.url || undefined, 'aria-label': L.copyAddress, 'data-autofocus': true, onClick: copy }, L.copy)),
+      a.note ? h('p', { id: id + '-n', className: 'zr-share-muted' }, a.note) : null,
+      h('p', { ref: box, className: 'zr-share-done', role: 'status' }, msg),
+      denied ? h(Alert, { key: denied, tone: 'danger' }, L.copyDenied) : null);
+  }
+  function ShareLinks(p) {
     var id = useId('shr'), C = useLabels(), L = useCompLabels(SHARE_TEXTS, p.labels, 'ShareDialog');
     var things = Array.isArray(p.things) ? p.things : [], links = Array.isArray(p.links) ? p.links : [], opts = Array.isArray(p.options) ? p.options : [];
     var D = Object.assign({ who: 'members', expiry: '30', code: true, personExpiry: '7' }, p.defaults), canCreate = p.canCreate !== false;
