@@ -75,6 +75,32 @@ describe('la cornice in due dati, prima e dopo l\'arrivo di `dopo` (voce 5405)',
         expect([testata(), conta.montaggi]).toStrictEqual([prima, 1]);
     });
 
+    it.each(['home', 'pm'])('all\'ospite con `product: %s` la testata è quella di dopo già in attesa, senza la Dashboard, e se il backoffice non risponde resta (revisione, R1)', async (product) => {
+        const ospite = { ...subito, ospite: true } as const;
+        await mostra({ product, crumbs, subito: ospite });
+        const prima = testata();
+        expect(prima.nome).toBe(product === 'pm' ? 'Board' : undefined);
+        expect(contenitore.textContent).not.toMatch(/Dashboard|Home/);
+
+        await mostra({ product, crumbs, subito: ospite, dopo: { ...dopo, ospite: true } });
+        expect([testata().nome, testata().percorso, testata().senzaRadice]).toStrictEqual([prima.nome, prima.percorso, prima.senzaRadice]);
+        await mostra({ product, crumbs, subito: ospite, dopo: { ...ospite, non_letti: true, aggiornati_il: dopo.aggiornati_il } });
+        expect(testata().nome).toBe(prima.nome);
+    });
+
+    it('un `dopo` che non dice più ospite vale su `subito`', async () => {
+        await mostra({ product: 'home', crumbs, subito: { ...subito, ospite: true }, dopo });
+        expect(testata().nome).toBe('Home');
+    });
+
+    it('chi deve accettare i documenti vede il nome del modulo finché `dopo` non lo dice, poi no (revisione, R2)', async () => {
+        await mostra({ product: 'pm', crumbs, subito });
+        expect(testata().nome).toBe('Board');
+        await mostra({ product: 'pm', crumbs, subito, dopo: { ...subito, accettazione_richiesta: true, aggiornati_il: dopo.aggiornati_il } });
+        expect(testata().nome).toBeUndefined();
+        expect(contenitore.textContent).toContain('Dashboard');
+    });
+
     it('in attesa il menu Moduli, aperto, ha la Dashboard e il modulo aperto, senza «Presto»; quando `dopo` arriva resta aperto con gli altri moduli', async () => {
         await mostra({ product: 'pm', crumbs, subito });
         await act(async () => contenitore.querySelector<HTMLElement>('.zr-product-switch')?.click());

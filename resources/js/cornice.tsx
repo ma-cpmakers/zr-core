@@ -142,7 +142,7 @@ export interface DatiDellaCornice {
 }
 
 /** I dati che la parte server legge dalla sola sessione (`Cornice::subito()`). */
-export type DatiSubito = Pick<DatiDellaCornice, 'lingua' | 'persona' | 'workspace' | 'sessione_il' | 'lingua_il' | 'assistenza'>;
+export type DatiSubito = Pick<DatiDellaCornice, 'lingua' | 'persona' | 'workspace' | 'sessione_il' | 'lingua_il' | 'assistenza' | 'ospite'>;
 /**
  * I dati che la parte server legge dal backoffice (`Cornice::dopo()`), o `non_letti` col suo segno se il backoffice non ha
  * risposto — dalla `v2.7.0` anche lui con lingua, persona, workspace e `sessione_il`. Dalla `v2.4.0` dicono di chi sono: lingua, persona e il segno di quella lettura (`sessione_il`), che nel layout
@@ -540,7 +540,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     }
     const daAccettare = dati.accettazione_richiesta === true || loDiceIlSegnale;
     // Ridotta anche finché i dati letti dal backoffice non arrivano (`in_attesa`) e quando la parte server non li ha potuti
-    // leggere (`non_letti`): senza moduli, con campanella e ricerca spente. L'accettazione vince su tutti e due.
+    // leggere (`non_letti`): del menu Moduli il solo modulo aperto, con campanella e ricerca spente. L'accettazione vince su tutti e due.
     // Il valore è lo stato che l'`AppShell` ha per ciò che campanella e ricerca dicono allora: in attesa niente è andato
     // storto, i dati stanno arrivando, ed è il caricamento; con `non_letti` e con l'accettazione, dove non sta arrivando
     // niente, l'errore. `undefined` nella cornice di sempre.
@@ -1108,8 +1108,8 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
             // cornice non ha niente da dare, e allora all'`AppShell` non arriva. Solo `null` vuol dire «nessuna voce attiva», e
             // all'`AppShell` arriva così (dalla `v4.17.0`, riga 29 delle richieste al design system):
             // senza `active`, o con `active` vuoto, resta la Dashboard, come decide l'`AppShell` — tranne nello stato ridotto su
-            // una pagina di un modulo, dove il modulo aperto all'`AppShell` non arriva e la Dashboard sarebbe segnata a chi è
-            // nel modulo: lì, senza `active` o con `active` vuoto, nessuna voce. Il numero sulla campanella è quello dei dati, e mai
+            // una pagina di un modulo, dove a chi deve accettare il modulo aperto non arriva e la Dashboard sarebbe segnata a
+            // chi è nel modulo: nello stato ridotto, senza `active` o con `active` vuoto, nessuna voce. Il numero sulla campanella è quello dei dati, e mai
             // meno delle non lette di un elenco più recente (sopra): l'elenco si carica solo aprendo la campanella. Con `piano`
             // nessuna lista del profilo: vale quella che l'`AppShell` mette da sé, con la voce «Piano».
             {...senzaUndefined({
