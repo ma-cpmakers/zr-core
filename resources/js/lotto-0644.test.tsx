@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -92,6 +94,12 @@ describe('richiesta 591: DataTable mobile="list", columns[].list', () => {
         mostra(<DataTable mobile="list" columns={colonne(true)} rows={righe} />);
         expect(classi()).toStrictEqual(['', 'zr-td-side', 'zr-td-nolist', '']);
         expect([...container.querySelectorAll('tbody td')].map((td) => td.getAttribute('data-label'))).toStrictEqual(['Nome', 'Stato', 'Accesso', 'Email']);
+    });
+
+    it('al tocco la casella sale sulla riga del nome, e «Seleziona tutti» tiene i suoi 44 px senza coprire la prima riga', () => {
+        const css = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8');
+        expect(css).toContain('td.zr-td-check { margin-top: -12px; margin-top: calc(.5lh - 22px); }');
+        expect(css).toContain('.is-mobile-list .zr-table-selectall { padding-block: var(--space-3); }');
     });
 
     it('senza l\'opzione, o senza mobile="list", nessuna cella cambia', () => {
