@@ -48,7 +48,7 @@ const testata = () => {
 };
 const fuocabili = () => [...contenitore.querySelectorAll<HTMLElement>('a[href],button,input,[tabindex="0"]')];
 
-describe('la cornice in due dati, prima e dopo l\'arrivo di `dopo` (#5405)', () => {
+describe('la cornice in due dati, prima e dopo l\'arrivo di `dopo` (voce 5405)', () => {
     it.each<[string, string, boolean]>([['pm', 'Board', true], ['home', 'Home', false]])('con `product: %s` il nome del modulo è nella testata e nella barra dal primo disegno, e il percorso è già quello di dopo (T1.1)', async (product, nome, senzaRadice) => {
         await mostra({ product, crumbs, subito });
         const prima = testata();
@@ -57,6 +57,15 @@ describe('la cornice in due dati, prima e dopo l\'arrivo di `dopo` (#5405)', () 
 
         await mostra({ product, crumbs, subito, dopo });
         expect(testata()).toStrictEqual(prima);
+    });
+
+    it('in «Home › Azienda» le classi che fino a 720 px tolgono la prima voce del percorso ci sono dal primo disegno: il fuoco non resta su un link che poi sparisce (misura di zr-home, T1.2)', async () => {
+        const classi = () => [contenitore.querySelector('.zr-crumbbar nav')?.classList.contains('is-in-module'), contenitore.querySelector('main')?.classList.contains('is-crumb-solo')];
+        const azienda = { product: 'home', crumbs: [{ label: 'Home', href: '/' }, { label: 'Azienda' }], subito };
+        await mostra(azienda);
+        expect(classi()).toStrictEqual([true, true]);
+        await mostra({ ...azienda, dopo });
+        expect(classi()).toStrictEqual([true, true]);
     });
 
     it('quando il backoffice non risponde (`non_letti`) il nome del modulo e il percorso restano', async () => {

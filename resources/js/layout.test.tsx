@@ -461,7 +461,7 @@ describe('LayoutDellaCornice', () => {
             expect(uno('main')?.getAttribute('style')).toContain('var(--space-6)');
         });
 
-        it('la pagina ha il margine della cornice intera, coi token; con `flush` dal layout nessuno, e con la cornice intera lo dà lei (#5398 · T1.1, T1.3, T1.5)', async () => {
+        it('la pagina ha il margine della cornice intera, coi token; con `flush` dal layout nessuno, e con la cornice intera lo dà lei (voce 5398 · T1.1, T1.3, T1.5)', async () => {
             const margine = () => uno('main')?.getAttribute('style') ?? null;
 
             await visita(null, <PaginaA key="1" />);
