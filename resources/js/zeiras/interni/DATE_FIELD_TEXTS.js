@@ -32,7 +32,7 @@ import '../../../css/zeiras/Calendar.css';
       afterTo: '«Desde» no puede ser posterior a «Hasta».', beforeFrom: '«Hasta» no puede ser anterior a «Desde».', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', locale: 'es-ES' } };
   /* il riquadro ancorato al campo: il calendario, l'ora (datetime), «Oggi», «Togli la data», «Fatto»; segue il campo quando la pagina scorre */
   function DateFieldPop(p) {
-    var L = p.L, ref = useRef(null), timed = p.timed, last = useRef(p); last.current = p;
+    var L = p.L, ref = useRef(null), timed = p.timed, last = useRef(p), shown = useRef(null); last.current = p;
     var ds = useState(p.value ? p.value.slice(0, 10) : null), day = ds[0];
     var ts = useState(p.value && p.value.length > 10 ? p.value.slice(11, 16) : '09:00'), time = ts[0];
     var es = useState(''), terr = es[0];
@@ -51,7 +51,7 @@ import '../../../css/zeiras/Calendar.css';
     /* il giorno `g` nella parte del calendario che si vede, sotto l'intestazione ferma */
     function see(cal, g) {
       var c = cal.getBoundingClientRect(), b = g.getBoundingClientRect(), top = c.top + (parseFloat(cal.style.scrollPaddingTop) || 0);
-      if (b.top < top) cal.scrollTop += b.top - top; else if (b.bottom > c.bottom - 4) cal.scrollTop += b.bottom - c.bottom + 4;
+      var end = c.bottom - (parseFloat(cal.style.scrollPaddingBottom) || 4); if (b.top < top) cal.scrollTop += b.top - top; else if (b.bottom > end) cal.scrollTop += b.bottom - end;
     }
     /* sotto il campo se ci sta, altrimenti sopra, altrimenti dal lato con più spazio: lì scorrono solo le settimane, e il mese, l'ora e i pulsanti restano in vista (richiesta 611).
        Se nemmeno quel lato basta per due settimane copre il campo; dentro la finestra che si vede (la tastiera del telefono la accorcia) a 8 px dai bordi */
@@ -65,7 +65,7 @@ import '../../../css/zeiras/Calendar.css';
       var y0 = v ? Math.max(0, v.offsetTop) : 0; if (v) vh = Math.min(vh, y0 + v.height);
       m.style.maxHeight = ''; m.style.overflowY = '';
       var cal = m.firstElementChild, fit = m.classList.contains('is-fit'), rest = m.getBoundingClientRect().height - cal.getBoundingClientRect().height, hgt = rest + (fit ? cal.scrollHeight : cal.getBoundingClientRect().height);
-      var lo = r.bottom + 6, hi = r.top - 6, below = vh - 8 - lo, above = hi - 8 - y0, top, max = 0;
+      var lo = Math.max(r.bottom + 6, y0 + 8), hi = Math.min(r.top - 6, vh - 8), below = vh - 8 - lo, above = hi - 8 - y0, top, max = 0; /* il campo può stare sotto la tastiera: lo spazio è solo quello che si vede */
       if (hgt <= below) top = lo;
       else if (hgt <= above) top = hi - hgt;
       else {
@@ -80,11 +80,13 @@ import '../../../css/zeiras/Calendar.css';
       if (fit !== !!max) m.classList.toggle('is-fit', !!max);
       if (max) {
         var was = cal.style.height, g = cal.contains(document.activeElement) && document.activeElement.closest('.zr-cal-day') || cal.querySelector('.zr-cal-day[tabindex="0"]');
-        cal.style.setProperty('--zr-cal-head', hh + 'px'); cal.style.scrollPaddingTop = fixed + 'px'; cal.style.height = max - rest + 'px';
+        cal.style.setProperty('--zr-cal-head', hh + 'px'); cal.style.setProperty('--zr-cal-top', fixed + 'px'); cal.style.scrollPaddingTop = fixed + 'px'; cal.style.scrollPaddingBottom = week / 2 + 'px'; cal.style.height = max - rest + 'px';
         cal.style.paddingRight = ''; cal.style.paddingRight = Math.max(0, parseFloat(getComputedStyle(cal).paddingRight) - (cal.offsetWidth - cal.clientWidth)) + 'px'; /* la barra di scorrimento sta nel margine del riquadro, non sopra la domenica */
-        if (g && was !== cal.style.height) see(cal, g);
-      } else if (fit) cal.style.height = cal.style.scrollPaddingTop = cal.style.paddingRight = '';
+        if (g && (was !== cal.style.height || shown.current !== day)) see(cal, g); /* anche il giorno scelto con un clic su una settimana che si vede a metà */
+        shown.current = day;
+      } else if (fit) cal.style.height = cal.style.scrollPaddingTop = cal.style.scrollPaddingBottom = cal.style.paddingRight = '';
       m.style.top = Math.max(y0 + 8, top) + 'px';
+      if (m.style.overflowY) { var ae = document.activeElement; if (ae !== m && m.contains(ae)) { var f = ae.getBoundingClientRect(), b = m.getBoundingClientRect(); if (f.bottom > b.bottom - 4) m.scrollTop += f.bottom - b.bottom + 4; else if (f.top < b.top + 4) m.scrollTop += f.top - b.top - 4; } } /* scorre il riquadro intero: il campo in cui si scrive resta in vista */
       m.style.left = Math.max(8, Math.min(r.left, vw - m.getBoundingClientRect().width - 8)) + 'px';
     });
     function pick(d, t) {
@@ -96,6 +98,7 @@ import '../../../css/zeiras/Calendar.css';
     return h('div', { ref: ref, id: p.id, role: 'dialog', 'aria-label': L.choose + (p.label ? ': ' + p.label : ''), className: 'zr-datefield-pop',
       onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.onClose(true); } }, /* Esc chiude il riquadro e non il Dialog che lo contiene */
       onKeyUp: function (e) { var m = ref.current, g = m && m.classList.contains('is-fit') && e.target.closest('.zr-cal-day'); if (g) see(m.firstElementChild, g); }, /* con le frecce e col Tab il giorno col fuoco resta in vista */
+      onClick: function (e) { var m = ref.current; if (m && m.classList.contains('is-fit') && e.target.closest('.zr-cal-nav')) m.firstElementChild.scrollTop = 0; }, /* il mese nuovo si legge dalla prima settimana */
       onBlur: function (e) { var n = e.relatedTarget; if (n && ref.current && !ref.current.contains(n) && !(p.anchor && p.anchor.contains(n))) p.onClose(false); } }, /* il Tab che esce chiude */
       h(Calendar, { value: day, today: today, defaultMonth: month, weekStartsOn: 1, locale: L.locale, min: p.min, max: p.max, isDisabled: p.isDisabled, labels: { prevMonth: L.prevMonth, nextMonth: L.nextMonth },
         onChange: function (d) { ds[1](d); if (!timed) pick(d); } }),

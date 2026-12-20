@@ -84,6 +84,13 @@ describe('voce 5478: il riquadro del DateField dove lo spazio non basta', () => 
         expect(riquadro.classList.contains('is-fit')).toBe(true);
         expect(parseFloat(riquadro.style.top) + 140 + parseFloat(calendario.style.height)).toBeLessThanOrEqual(492);
     });
+
+    it('un campo finito sotto la tastiera non porta il riquadro con sé (revisione, R1)', () => {
+        vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { offsetTop: 0, height: 500, scale: 1 }));
+        const { riquadro, calendario } = apri(844, 734);
+        expect(parseFloat(riquadro.style.top)).toBeGreaterThanOrEqual(8);
+        expect(parseFloat(riquadro.style.top) + 140 + parseFloat(calendario.style.height)).toBeLessThanOrEqual(492);
+    });
 });
 
 describe('voce 5482: lo stato vuoto della DataTable in lista', () => {
