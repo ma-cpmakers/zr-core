@@ -483,8 +483,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 134,7 KB | 29,6 KB |
-| la cornice e due componenti per nome | 84,7 KB | 28,4 KB | 134,6 KB | 29,5 KB |
-| la stessa cornice, dall'ingresso di sempre | 468,0 KB | 151,3 KB | 122,7 KB | 25,1 KB |
+| la cornice e due componenti per nome | 84,7 KB | 29,0 KB | 134,6 KB | 29,5 KB |
+| la stessa cornice, dall'ingresso di sempre | 468,7 KB | 151,3 KB | 122,7 KB | 25,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -671,7 +671,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 234,0 KB | 37,6 KB | 15,7 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 241,9 KB | 39,1 KB | 15,7 KB | 4,8 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 123,0 KB | 21,5 KB | 15,7 KB | 4,8 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -1028,6 +1028,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.165.0` | dal design system `ds-1797772965-258f` (lotto 0651; voce #5414; richiesta 585). `InlineEdit`: dopo Invio la riga «Salvato» sta sotto l'anello del fuoco, che prima toccava le lettere; il valore resta dov'è quando la riga compare e sparisce. Vale anche nelle celle di `DataTable` e `TreeTable`; al tocco non cambia niente. Peso: niente in più nel CSS di ogni pagina, la regola sta nel foglio del componente. Per chi installa: non c'è niente da fare. |
 | `v5.166.0` | dal design system `ds-1797776671-695c` (lotto 0652; voce #5468; richiesta 606). `FilterBar` con `activeFilters`: il pannello di «Filtra» resta nella finestra. Se sotto il pulsante non ci sta si apre sopra; se non ci sta nemmeno lì i campi scorrono e «Azzera» e «Mostra» restano in vista, anche con la tastiera del telefono aperta e col testo al 200%; prima, al telefono, i due pulsanti finivano sotto la barra di stato. Dove il pannello ci stava non cambia niente. Peso: 59 byte in più con gzip -9 nel CSS di ogni pagina e circa 1,9 kB nel JS di chi usa `FilterBar`. Per chi installa: non c'è niente da fare; chi ha una barra fissa in basso che non passa da `statusBar` scrive la sua altezza in `--zr-barre-in-basso`. |
 | `v5.167.0` | dal design system `ds-1797779476-bb7e` (lotto 0653; voce #5469; richiesta 607). `FilterBar` con `activeFilters` dentro un `Dialog`: il pannello di «Filtra» resta nel dialogo anche di lato, e si stringe se il dialogo è più stretto di lui; prima, a 1280 px, usciva a destra e «Mostra» era tagliato. Vale per ogni area che taglia. Dove il pannello ci stava non cambia niente. Peso: niente nel CSS e circa 0,4 kB con gzip -9 nel JS di chi usa `FilterBar`. Per chi installa: non c'è niente da fare. |
+| `v5.168.0` | dal design system `ds-1797784337-dea1` (lotto 0654; voce #5471; richiesta 608). `DataTable` ha `cardsBelow`, in px: le righe diventano schede quando lo spazio della tabella è sotto quella larghezza, anche con la finestra larga; sotto i 720 px di finestra le schede ci sono come prima. Senza la prop non cambia niente. Peso: circa 0,8 kB con gzip -9 nel CSS della `DataTable`, e niente nel CSS di ogni pagina. Per chi installa: i moduli la prendono dopo il 24/12. Chi usa la prop misura la soglia sulla sua tabella: è la larghezza sotto la quale le colonne non ci stanno più. Chi aveva copiato le regole delle schede nel suo CSS toglie la copia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
