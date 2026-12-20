@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { useId } from './AppShell';
@@ -57,7 +58,7 @@ import '../../css/zeiras/AddressField.css';
       h('div', { className: 'zr-mention-anchor' },
         h('label', { className: 'zr-input has-icon zr-address-box' }, h(Icon, { name: place ? 'checkCircle' : 'search', size: 16 }),
           h('input', { id: id, type: 'text', value: text, placeholder: p.placeholder || L.placeholder, autoComplete: 'off', role: 'combobox',
-            'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
+            'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined,
             'aria-activedescendant': showList && list.length ? id + '-o' + active : undefined,
             onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey, onFocus: function () { if (p.open === undefined) os[1](true); },
             onBlur: leave }),

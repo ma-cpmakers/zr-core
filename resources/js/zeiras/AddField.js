@@ -6,6 +6,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Label } from './Label';
@@ -92,7 +93,7 @@ import '../../css/zeiras/AddField.css';
     function opt(i, kids, cls, k, off) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, 'aria-disabled': off ? true : undefined, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
     var name = p.label || p.placeholder, verb = p.addLabel || C.add;
     return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', p.className) },
-      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
+      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, 'aria-describedby': describedBy('', p), maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
         onChange: change,
         onKeyDown: key,
         onBlur: leave }, /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */

@@ -6,6 +6,8 @@
   var useRef = React.useRef;
 
   function cx() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
+  /* la descrizione di un campo: gli id del componente (aiuto, errore) e poi quelli che gli passa il modulo, una volta sola (richiesta 584) */
+  function describedBy(own, p) { return cx(own, p['aria-describedby']).split(/\s+/).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' ') || undefined; }
   /* il fuoco che tornerebbe a un elemento del cassetto chiuso o che si sta chiudendo (fino a 720 px, richiesta 546) va ad «Apri il menu» (richiesta 283): Dialog e DetailPanel */
   /* i dialoghi e i pannelli visibili fuori dalle azioni del cassetto (richiesta 283) */
   var SIDE_DLG = '[role="dialog"], [role="alertdialog"], dialog[open], .zr-scrim, .zr-detail';
@@ -2076,7 +2078,7 @@
   function Field(p) {
     var gid = useId('fld'), id = p.id || gid; /* l'id di chi lo usa va sul controllo e sull'etichetta insieme */
     var as = p.as || (p.options ? 'select' : 'input');
-    var rest = omit(p, ['id', 'label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter']);
+    var rest = omit(p, ['id', 'label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter', 'aria-describedby']);
     var desc = p.error || p.hint ? id + '-d' : undefined;
     /* counter: quanti caratteri (per code point, come il server) su quanti, da una soglia in su; al limite lo si annuncia (richiesta 55) */
     var cnt = p.counter && p.counter.max ? p.counter : null;
@@ -2088,11 +2090,11 @@
     useEffect(function () { var el = cnt && p.value == null && document.getElementById(id), f = el && el.form; if (!f) return; function back() { setTimeout(function () { cs[1](el.value); }, 0); } f.addEventListener('reset', back); return function () { f.removeEventListener('reset', back); }; }, [!!cnt, p.value == null]);
     var control;
     if (p.children) control = p.children;
-    else if (as === 'select') control = h('div', { className: 'zr-select' }, h('select', Object.assign({ id: id, 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined, required: p.required }, rest),
+    else if (as === 'select') control = h('div', { className: 'zr-select' }, h('select', Object.assign({ id: id, 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined, required: p.required }, rest),
       p.options.map(function (o) { var v = typeof o === 'string' ? o : o.value; return h('option', { key: v, value: v }, typeof o === 'string' ? o : o.label); })), h(Icon, { name: 'chevronDown', size: 16 }));
-    else if (as === 'textarea') control = h('textarea', Object.assign({ id: id, rows: 4, 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined, required: p.required }, rest));
+    else if (as === 'textarea') control = h('textarea', Object.assign({ id: id, rows: 4, 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined, required: p.required }, rest));
     else control = h('div', { className: cx('zr-input', p.icon && 'has-icon') }, p.icon ? h(Icon, { name: p.icon, size: 16 }) : null,
-      h('input', Object.assign({ id: id, type: 'text', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined, required: p.required }, rest)));
+      h('input', Object.assign({ id: id, type: 'text', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined, required: p.required }, rest)));
     var mid = p.error || p.hint ? id + '-d' : undefined;
     var msg = p.error ? h('p', { id: mid, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
       : p.hint ? h('p', { id: mid, className: 'zr-field-msg' }, p.hint) : null;
@@ -2216,7 +2218,7 @@
       h('div', { className: 'zr-mention-anchor' },
         h('label', { className: 'zr-input has-icon zr-address-box' }, h(Icon, { name: place ? 'checkCircle' : 'search', size: 16 }),
           h('input', { id: id, type: 'text', value: text, placeholder: p.placeholder || L.placeholder, autoComplete: 'off', role: 'combobox',
-            'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
+            'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined,
             'aria-activedescendant': showList && list.length ? id + '-o' + active : undefined,
             onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey, onFocus: function () { if (p.open === undefined) os[1](true); },
             onBlur: leave }),
@@ -2356,7 +2358,7 @@
             h('button', { type: 'button', className: 'zr-mention-x', 'aria-label': L.remove + ' ' + v.name, onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 14 })));
         }),
         h('input', { id: id, type: 'text', value: text, placeholder: values.length ? '' : (p.placeholder || L.placeholder), autoComplete: 'off', role: 'combobox', 'aria-label': inline ? p.label : undefined, 'aria-required': (inline && p.required) || undefined,
-          'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
+          'aria-expanded': showList, 'aria-controls': showList ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined,
           'aria-activedescendant': showList && count ? id + '-o' + active : undefined,
           onChange: function (e) { setText(e.target.value); }, onKeyDown: onKey,
           onBlur: leave })),
@@ -2433,7 +2435,7 @@
           h(Icon, { name: 'search', size: 16 }),
           h('input', { id: id, type: 'text', value: typed != null ? typed : chosen ? chosen.label : '', placeholder: p.placeholder || L.placeholder, autoComplete: 'off', role: 'combobox', 'aria-label': lid ? undefined : L.results,
             disabled: p.disabled, required: p.required,
-            'aria-expanded': open && flat.length > 0, 'aria-controls': open && flat.length ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
+            'aria-expanded': open && flat.length > 0, 'aria-controls': open && flat.length ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined,
             'aria-activedescendant': open && active >= 0 ? id + '-o' + active : undefined,
             onChange: function (e) { query(e.target.value); os[1](true); as[1](0); }, onKeyDown: onKey,
             onFocus: function (e) { if (chosen && typed == null) e.target.select(); }, /* con una voce scelta la prima lettera sostituisce il nome, non gli si aggiunge */
@@ -2462,7 +2464,7 @@
 
   function Checkbox(p) {
     var id = useId('chk');
-    var rest = omit(p, ['label', 'className', 'indeterminate', 'hint', 'error', 'ref']);
+    var rest = omit(p, ['label', 'className', 'indeterminate', 'hint', 'error', 'ref', 'aria-describedby']);
     var ref = useRef(null), own = Object.prototype.propertyIsEnumerable.call(p, 'ref') ? p.ref : undefined; /* il ref del modulo (React 19: una prop vera; con React 18 non si legge, e non dà un secondo avviso) e quello interno insieme: indeterminate resta (richiesta 251) */
     var setRef = React.useMemo(function () { return function (el) { ref.current = el;
       if (typeof own === 'function') { var c = own(el); if (typeof c === 'function') return function () { ref.current = null; c(); }; } /* la pulizia che il ref del modulo restituisce (React 19) resta sua */
@@ -2472,7 +2474,7 @@
     var desc = p.error || p.hint ? id + '-d' : undefined; /* aiuto ed errore sotto, come Field (richiesta 144) */
     var wrap = 'hint' in p || 'error' in p; /* dalle props passate, non dal valore: l'errore che sparisce non rimonta la casella */
     var box = h('label', { className: cx('zr-check', p.error && 'is-error', !wrap && p.className) },
-      h('input', Object.assign({ type: 'checkbox', 'aria-describedby': desc, 'aria-invalid': p.error ? true : undefined }, rest, { ref: setRef }, p.indeterminate ? { onChange: function (e) { if (p.onChange) p.onChange(e); setTimeout(function () { if (ref.current) ref.current.indeterminate = parte.current; }, 0); } } /* il clic toglie indeterminate: se la pagina non accetta la scelta, la casella torna in parte (richiesta 571) */ : null)),
+      h('input', Object.assign({ type: 'checkbox', 'aria-describedby': describedBy(desc, p), 'aria-invalid': p.error ? true : undefined }, rest, { ref: setRef }, p.indeterminate ? { onChange: function (e) { if (p.onChange) p.onChange(e); setTimeout(function () { if (ref.current) ref.current.indeterminate = parte.current; }, 0); } } /* il clic toglie indeterminate: se la pagina non accetta la scelta, la casella torna in parte (richiesta 571) */ : null)),
       h('span', { className: 'zr-check-box', 'aria-hidden': true }, p.indeterminate ? h('svg', { className: 'zr-icon', width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', focusable: 'false' }, h('path', { d: 'M5 12h14' })) /* selezionata in parte: un trattino, non la × (richiesta 571) */
         : h(Icon, { name: 'check', size: 14 })),
       p.label ? h('span', null, p.label) : null);
@@ -2582,7 +2584,7 @@
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var card = p.variant === 'card'; /* ogni scelta un riquadro col titolo e la descrizione, anche in griglia (richiesta 177) */
     var dot = !card || !!p.indicator; /* nella card il pallino c'è solo con indicator (richiesta 428): è un disegno, il controllo resta il radio nascosto */
-    return h('fieldset', { id: p.id, className: cx('zr-radio-group', p.orientation === 'horizontal' && !card && 'is-horizontal', card && 'is-card', card && p.layout === 'grid' && 'is-grid', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': desc, 'aria-label': p.label ? undefined : p['aria-label'] },
+    return h('fieldset', { id: p.id, className: cx('zr-radio-group', p.orientation === 'horizontal' && !card && 'is-horizontal', card && 'is-card', card && p.layout === 'grid' && 'is-grid', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': describedBy(desc, p), 'aria-label': p.label ? undefined : p['aria-label'] },
       p.label ? h('legend', { className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-radio-list' }, opts.map(function (o, i) {
         var obj = typeof o === 'string' ? { value: o, label: o } : o;
@@ -2612,7 +2614,7 @@
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var opts = (p.none ? [null] : []).concat(tones); /* null = nessun colore */
     var first = opts.indexOf(val) >= 0 ? val : opts[0]; /* autoFocus: il Dialog dà il fuoco al colore scelto, o al primo (richiesta 261) */
-    return h('fieldset', { id: p.id, className: cx('zr-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': desc, 'aria-label': p.label ? undefined : p['aria-label'] },
+    return h('fieldset', { id: p.id, className: cx('zr-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': describedBy(desc, p), 'aria-label': p.label ? undefined : p['aria-label'] },
       p.label ? h('legend', { className: 'zr-field-label' }, p.label) : null,
       h('div', { className: 'zr-color-list' }, opts.map(function (t) {
         var name = t ? names[t] : p.none;
@@ -2649,7 +2651,7 @@
       var all = e.currentTarget.querySelectorAll('input[type="radio"]:not(:disabled)'); if (!all.length) return;
       var to = all[e.key === 'Home' ? 0 : all.length - 1]; e.preventDefault(); to.focus(); if (!to.checked) pick(to.value || null);
     }
-    return h('fieldset', { id: p.id, className: cx('zr-color-picker zr-card-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': desc, 'aria-label': p.label ? undefined : p['aria-label'] },
+    return h('fieldset', { id: p.id, className: cx('zr-color-picker zr-card-color-picker', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': describedBy(desc, p), 'aria-label': p.label ? undefined : p['aria-label'] },
       p.label ? h('legend', { className: 'zr-field-label' }, p.label) : null,
       h('div', { className: 'zr-color-list', onKeyDown: onKey }, opts.map(function (c) {
         var name = names[c || 'none'];
@@ -2683,7 +2685,7 @@
     return h('div', { id: p.id, className: cx('zr-toggle-field', p.className) },
       p.label ? h('span', { id: id + '-l', className: 'zr-field-label' }, p.label) : null,
       h('div', { role: 'group', className: cx('zr-toggle-group', multi && 'is-multi', p.soft && 'is-soft', p.size === 'sm' && 'is-sm', p.layout === 'grid' && 'is-grid', p.error && 'is-error'),
-        'aria-labelledby': p.label ? id + '-l' : undefined, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': desc },
+        'aria-labelledby': p.label ? id + '-l' : undefined, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p) },
         opts.map(function (o) {
           var obj = typeof o === 'string' ? { value: o, label: o } : o;
           var on = isOn(obj.value);
@@ -3216,7 +3218,7 @@
     function openPop() { if (p.disabled) return; confirm(); os[1](true); }
     var shown = p.error || err, desc = shown || p.hint ? id + '-d' : undefined, beside = p.calendar === 'beside'; /* calendar="beside": il pulsante fuori dal contorno del campo, accanto, col suo (richiesta 477) */
     var field = h('input', { ref: inRef, id: id, type: 'text', role: 'combobox', 'aria-autocomplete': 'none', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? popId : undefined, autoComplete: 'off', value: text, placeholder: p.placeholder || (timed ? L.placeholderTime : L.placeholder),
-          disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined,
+          disabled: p.disabled, required: p.required, 'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': describedBy(cx(desc, p.describedBy), p), 'aria-invalid': !!(shown || p.invalid) || undefined,
           onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); }, /* il browser ha fermato il form: l'errore si vede anche senza essere usciti dal campo */
           onBlur: function () { if (!open) confirm(); }, /* anche verso il pulsante del calendario: la data scritta si controlla appena si esce */
@@ -3254,7 +3256,7 @@
         offMessage: msg, onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
         error: k === 'to' && v.from && v.to && v.to < v.from ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } }); /* l'errore del gruppo arriva ai due campi; i dati rovesciati si segnalano sotto l'«Al» */
     }
-    return h('fieldset', { id: p.id, className: cx('zr-datefield-range', p.error && 'is-error', p.className), 'aria-describedby': desc },
+    return h('fieldset', { id: p.id, className: cx('zr-datefield-range', p.error && 'is-error', p.className), 'aria-describedby': describedBy(desc, p) },
       p.label || p['aria-label'] ? h('legend', { className: cx('zr-field-label', !p.label && 'zr-visually-hidden') }, p.label || p['aria-label'], p.required && p.label ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-datefield-pair' },
         part('from', L.from, p.min, fromMax, function (iso) { return v.to && iso > v.to ? L.afterTo : L.unavailable; }),
@@ -3624,7 +3626,7 @@
       var shown = ctrl || last.current === null ? richTextClean(src) : last.current;
       return h('div', { className: cx('zr-field', 'zr-rte', 'is-readonly', p.className) }, head,
         p.name ? h('input', { type: 'hidden', name: p.name, value: shown }) : null,
-        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': desc,
+        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
           dangerouslySetInnerHTML: { __html: rtOut(shown) } }), msg);
     }
     var key = RT_MAC ? '⌘' : L.ctrl + '+', shift = RT_MAC ? '⇧' : L.shift + '+';
@@ -3669,7 +3671,7 @@
       h(Button, { size: 'sm', variant: 'ghost', onClick: closeLink }, L.close),
       bad ? h('p', { id: id + '-link-e', className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), L.invalid) : null);
     var text = h('div', { ref: ref, id: id, className: cx('zr-rte-text', empty && 'is-empty'), contentEditable: p.disabled ? 'false' : 'true', suppressContentEditableWarning: true,
-      role: 'textbox', 'aria-multiline': true, 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': desc,
+      role: 'textbox', 'aria-multiline': true, 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
       'aria-invalid': !!p.error || undefined, 'aria-required': p.required || undefined, 'aria-disabled': p.disabled || undefined, 'aria-placeholder': p.placeholder || undefined,
       'data-placeholder': p.placeholder || undefined, spellCheck: true, style: { '--zr-rte-rows': String(rows) },
       onInput: onInput, onPaste: onPaste, onDrop: onDrop, onKeyDown: onKeyDown,
@@ -6030,7 +6032,7 @@
     function opt(i, kids, cls, k, off) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, 'aria-disabled': off ? true : undefined, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
     var name = p.label || p.placeholder, verb = p.addLabel || C.add;
     return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', p.className) },
-      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
+      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, 'aria-describedby': describedBy('', p), maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
         onChange: change,
         onKeyDown: key,
         onBlur: leave }, /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */
@@ -6352,7 +6354,7 @@
       p.label ? h('label', { htmlFor: id, className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-input has-icon zr-timefield-box' }, h(Icon, { name: 'clock', size: 16 }),
         h('input', { ref: inRef, id: id, type: 'text', inputMode: 'decimal', autoComplete: 'off', value: text, placeholder: p.placeholder || L.placeholder, disabled: p.disabled, required: p.required,
-          'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': cx(desc, p.describedBy) || undefined, 'aria-invalid': !!(shown || p.invalid) || undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown PageUp PageDown',
+          'aria-label': p.label ? undefined : p['aria-label'], 'aria-describedby': describedBy(cx(desc, p.describedBy), p), 'aria-invalid': !!(shown || p.invalid) || undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown PageUp PageDown',
           onChange: function (e) { ts[1](e.target.value); if (err) es[1](''); },
           onInvalid: function () { var r = check(text); if (r.err) es[1](r.err); },
           onBlur: function () { confirm(); },
@@ -6381,7 +6383,7 @@
         onInvalid: function (m) { invalid(k, m); }, invalid: !!p.error, describedBy: p.error ? desc : undefined,
         error: k === 'to' && a != null && b != null && b <= a ? L.beforeFrom : undefined, onChange: function (x) { set(k, x); } });
     }
-    return h('fieldset', { id: p.id, className: cx('zr-timefield-range', p.error && 'is-error', p.className), 'aria-describedby': desc },
+    return h('fieldset', { id: p.id, className: cx('zr-timefield-range', p.error && 'is-error', p.className), 'aria-describedby': describedBy(desc, p) },
       p.label || p['aria-label'] ? h('legend', { className: cx('zr-field-label', !p.label && 'zr-visually-hidden') }, p.label || p['aria-label'], p.required && p.label ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-timefield-pair' },
         part('from', L.from, p.min, fromMax, function (hm) { return b != null && tfMin(hm) >= b ? L.afterTo : L.unavailable; }),

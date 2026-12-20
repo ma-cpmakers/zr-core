@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { omit } from './interni/omit';
 import { Icon } from './Icon';
 import { tpl } from './interni/tpl';
@@ -15,7 +16,7 @@ import { useEffect } from './interni/useEffect';
   function Field(p) {
     var gid = useId('fld'), id = p.id || gid; /* l'id di chi lo usa va sul controllo e sull'etichetta insieme */
     var as = p.as || (p.options ? 'select' : 'input');
-    var rest = omit(p, ['id', 'label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter']);
+    var rest = omit(p, ['id', 'label', 'hint', 'error', 'as', 'options', 'className', 'icon', 'children', 'required', 'counter', 'aria-describedby']);
     var desc = p.error || p.hint ? id + '-d' : undefined;
     /* counter: quanti caratteri (per code point, come il server) su quanti, da una soglia in su; al limite lo si annuncia (richiesta 55) */
     var cnt = p.counter && p.counter.max ? p.counter : null;
@@ -27,11 +28,11 @@ import { useEffect } from './interni/useEffect';
     useEffect(function () { var el = cnt && p.value == null && document.getElementById(id), f = el && el.form; if (!f) return; function back() { setTimeout(function () { cs[1](el.value); }, 0); } f.addEventListener('reset', back); return function () { f.removeEventListener('reset', back); }; }, [!!cnt, p.value == null]);
     var control;
     if (p.children) control = p.children;
-    else if (as === 'select') control = h('div', { className: 'zr-select' }, h('select', Object.assign({ id: id, 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined, required: p.required }, rest),
+    else if (as === 'select') control = h('div', { className: 'zr-select' }, h('select', Object.assign({ id: id, 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined, required: p.required }, rest),
       p.options.map(function (o) { var v = typeof o === 'string' ? o : o.value; return h('option', { key: v, value: v }, typeof o === 'string' ? o : o.label); })), h(Icon, { name: 'chevronDown', size: 16 }));
-    else if (as === 'textarea') control = h('textarea', Object.assign({ id: id, rows: 4, 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined, required: p.required }, rest));
+    else if (as === 'textarea') control = h('textarea', Object.assign({ id: id, rows: 4, 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined, required: p.required }, rest));
     else control = h('div', { className: cx('zr-input', p.icon && 'has-icon') }, p.icon ? h(Icon, { name: p.icon, size: 16 }) : null,
-      h('input', Object.assign({ id: id, type: 'text', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined, required: p.required }, rest)));
+      h('input', Object.assign({ id: id, type: 'text', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined, required: p.required }, rest)));
     var mid = p.error || p.hint ? id + '-d' : undefined;
     var msg = p.error ? h('p', { id: mid, className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), p.error)
       : p.hint ? h('p', { id: mid, className: 'zr-field-msg' }, p.hint) : null;

@@ -7,6 +7,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { tpl } from './interni/tpl';
 import { useId } from './AppShell';
@@ -71,7 +72,7 @@ import '../../css/zeiras/AddField.css';
           h(Icon, { name: 'search', size: 16 }),
           h('input', { id: id, type: 'text', value: typed != null ? typed : chosen ? chosen.label : '', placeholder: p.placeholder || L.placeholder, autoComplete: 'off', role: 'combobox', 'aria-label': lid ? undefined : L.results,
             disabled: p.disabled, required: p.required,
-            'aria-expanded': open && flat.length > 0, 'aria-controls': open && flat.length ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': desc, 'aria-invalid': !!p.error || undefined,
+            'aria-expanded': open && flat.length > 0, 'aria-controls': open && flat.length ? id + '-l' : undefined, 'aria-autocomplete': 'list', 'aria-describedby': describedBy(desc, p), 'aria-invalid': !!p.error || undefined,
             'aria-activedescendant': open && active >= 0 ? id + '-o' + active : undefined,
             onChange: function (e) { query(e.target.value); os[1](true); as[1](0); }, onKeyDown: onKey,
             onFocus: function (e) { if (chosen && typed == null) e.target.select(); }, /* con una voce scelta la prima lettera sostituisce il nome, non gli si aggiunge */

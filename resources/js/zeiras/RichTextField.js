@@ -7,6 +7,7 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { useId } from './AppShell';
@@ -296,7 +297,7 @@ import '../../css/zeiras/RichTextField.css';
       var shown = ctrl || last.current === null ? richTextClean(src) : last.current;
       return h('div', { className: cx('zr-field', 'zr-rte', 'is-readonly', p.className) }, head,
         p.name ? h('input', { type: 'hidden', name: p.name, value: shown }) : null,
-        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': desc,
+        h('div', { id: id, className: 'zr-rte-text', role: 'group', 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
           dangerouslySetInnerHTML: { __html: rtOut(shown) } }), msg);
     }
     var key = RT_MAC ? '⌘' : L.ctrl + '+', shift = RT_MAC ? '⇧' : L.shift + '+';
@@ -341,7 +342,7 @@ import '../../css/zeiras/RichTextField.css';
       h(Button, { size: 'sm', variant: 'ghost', onClick: closeLink }, L.close),
       bad ? h('p', { id: id + '-link-e', className: 'zr-field-msg is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), L.invalid) : null);
     var text = h('div', { ref: ref, id: id, className: cx('zr-rte-text', empty && 'is-empty'), contentEditable: p.disabled ? 'false' : 'true', suppressContentEditableWarning: true,
-      role: 'textbox', 'aria-multiline': true, 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': desc,
+      role: 'textbox', 'aria-multiline': true, 'aria-labelledby': label ? id + '-l' : undefined, 'aria-label': label ? undefined : p['aria-label'], 'aria-describedby': describedBy(desc, p),
       'aria-invalid': !!p.error || undefined, 'aria-required': p.required || undefined, 'aria-disabled': p.disabled || undefined, 'aria-placeholder': p.placeholder || undefined,
       'data-placeholder': p.placeholder || undefined, spellCheck: true, style: { '--zr-rte-rows': String(rows) },
       onInput: onInput, onPaste: onPaste, onDrop: onDrop, onKeyDown: onKeyDown,

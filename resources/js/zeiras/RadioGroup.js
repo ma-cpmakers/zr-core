@@ -5,6 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
+import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
 import '../../css/zeiras/RadioGroup.css';
@@ -18,7 +19,7 @@ import '../../css/zeiras/RadioGroup.css';
     var desc = p.error || p.hint ? id + '-d' : undefined;
     var card = p.variant === 'card'; /* ogni scelta un riquadro col titolo e la descrizione, anche in griglia (richiesta 177) */
     var dot = !card || !!p.indicator; /* nella card il pallino c'è solo con indicator (richiesta 428): è un disegno, il controllo resta il radio nascosto */
-    return h('fieldset', { id: p.id, className: cx('zr-radio-group', p.orientation === 'horizontal' && !card && 'is-horizontal', card && 'is-card', card && p.layout === 'grid' && 'is-grid', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': desc, 'aria-label': p.label ? undefined : p['aria-label'] },
+    return h('fieldset', { id: p.id, className: cx('zr-radio-group', p.orientation === 'horizontal' && !card && 'is-horizontal', card && 'is-card', card && p.layout === 'grid' && 'is-grid', p.error && 'is-error', p.className), disabled: p.disabled, 'aria-describedby': describedBy(desc, p), 'aria-label': p.label ? undefined : p['aria-label'] },
       p.label ? h('legend', { className: 'zr-field-label' }, p.label, p.required ? h('span', { className: 'zr-req', 'aria-hidden': true }, ' *') : null) : null,
       h('div', { className: 'zr-radio-list' }, opts.map(function (o, i) {
         var obj = typeof o === 'string' ? { value: o, label: o } : o;
