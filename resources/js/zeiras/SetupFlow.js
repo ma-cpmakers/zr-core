@@ -14,6 +14,8 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { Field } from './Field';
 import { DateField } from './DateField';
+import { richTextClean } from './richTextClean';
+import { RichTextField } from './RichTextField';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { Dialog } from './Dialog';
@@ -39,15 +41,18 @@ import '../../css/zeiras/SetupFlow.css';
     }
     return [ss[0], track];
   }
+  /* maxLength: il contatore «9.951 di 10.000 caratteri» da nove decimi del tetto in su; il campo non taglia niente, il rifiuto lo dice il modulo con `error` (richiesta 551) */
+  function setupCount(p) {
+    var max = p.f.maxLength > 0 ? p.f.maxLength : 0, lang = useLabels().lang, fmt = function (n) { return new Intl.NumberFormat(lang, { useGrouping: 'always' }).format(n); };
+    return max ? { max: max, from: Math.ceil(max * 0.9), text: p.L.counter, format: fmt, full: tpl(p.L.counterFull, { max: fmt(max) }) } : undefined;
+  }
   /* testo, testo lungo, importo: si salva al blur se è cambiato; il valore di fuori entra solo a campo senza fuoco, e dopo un rifiuto resta il testo scritto
      finché value non cambia: anche entrando e uscendo senza scrivere */
   function SetupText(p) {
-    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext', lang = useLabels().lang;
-    /* maxLength: il contatore «9.951 di 10.000 caratteri» da nove decimi del tetto in su; il campo non taglia niente, il rifiuto lo dice il modulo con `error` (richiesta 551) */
-    var max = f.maxLength > 0 ? f.maxLength : 0, fmt = function (n) { return new Intl.NumberFormat(lang, { useGrouping: 'always' }).format(n); };
+    var f = p.f, own = String(f.value == null ? '' : f.value), ts = useState(own), focus = useRef(null), at = useRef(own), long = f.kind === 'longtext', count = setupCount(p);
     useEffect(function () { if (focus.current == null) ts[1](own); }, [own]);
     return h(Field, { className: p.cls, as: long ? 'textarea' : undefined, rows: long ? 3 : undefined, label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder,
-      counter: max ? { max: max, from: Math.ceil(max * 0.9), text: p.L.counter, format: fmt, full: tpl(p.L.counterFull, { max: fmt(max) }) } : undefined,
+      counter: count,
       inputMode: f.kind === 'amount' ? 'numeric' : undefined, autoComplete: 'off', value: ts[0],
       onFocus: function (e) { focus.current = e.target.value; at.current = own; },
       onChange: function (e) { ts[1](e.target.value); },
@@ -56,6 +61,22 @@ import '../../css/zeiras/SetupFlow.css';
         if (!typed && own !== at.current) { ts[1](own); return; } /* niente scritto: il valore di fuori solo se è cambiato mentre il campo aveva il fuoco */
         if (x !== own) p.track(f.onSave(x)); /* anche senza scrivere, dopo un rifiuto: si riprova passando dal campo */
       } });
+  }
+  /* testo formattato (richiesta 603): si salva quando il fuoco esce dal campo intero, non passando dal testo alla barra o alla riga del link;
+     il resto come SetupText */
+  function SetupRich(p) {
+    var f = p.f, own = richTextClean(f.value), ts = useState(own), cur = useRef(own), from = useRef(null), at = useRef(own);
+    useEffect(function () { if (from.current == null) { ts[1](own); cur.current = own; } }, [own]);
+    return h('div', { className: p.cls,
+      onFocus: function () { if (from.current == null) { from.current = cur.current; at.current = own; } },
+      onBlur: function (e) {
+        if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+        var x = cur.current, typed = x !== from.current; from.current = null;
+        if (!typed && own !== at.current) { ts[1](own); cur.current = own; return; }
+        if (x !== own) p.track(f.onSave(x));
+      } },
+      h(RichTextField, { label: f.label, hint: f.hint, error: f.error || undefined, placeholder: f.placeholder, minRows: 3, value: ts[0], counter: setupCount(p),
+        onChange: function (x) { cur.current = x; ts[1](x); } }));
   }
   function SetupPeople(p) {
     var f = p.f, L = p.L, sel = f.values || [], opts = f.options || [], box = useRef(null);
@@ -203,6 +224,7 @@ import '../../css/zeiras/SetupFlow.css';
     if (f.kind === 'date') return h(SetupDate, q);
     if (f.kind === 'choice') return h(Field, { className: q.cls, as: 'select', label: f.label, hint: f.hint, error: f.error || undefined,
       options: [{ value: '', label: f.emptyLabel || p.L.choose }].concat(f.options || []), value: f.value || '', onChange: function (e) { p.track(f.onSave(e.target.value)); } });
+    if (f.kind === 'richtext') return h(SetupRich, q);
     if (f.kind === 'people') return h(SetupPeople, q);
     if (f.kind === 'list') return h(SetupList, q);
     if (f.kind === 'custom') return h(SetupCustom, q);
