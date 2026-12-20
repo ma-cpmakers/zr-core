@@ -58,13 +58,13 @@ describe('la fascia scrive la sua altezza sul contenitore (voce 5481)', () => {
         const barra = contenitore.querySelector('.zr-assist-bar');
         expect(osservatori).toHaveLength(1);
         expect(osservatori[0].osservati).toStrictEqual([barra]);
-        expect(contenitore.style.getPropertyValue('--zr-assist-barra')).toBe('116px');
+        expect(contenitore.style.getPropertyValue('--zr-assist-barra')).toBe(`${altezza}px`);
         // Sulla barra no: assistenza.css la legge dal contenitore, dove sta `--zr-assist-sopra`.
         expect((barra as HTMLElement).style.getPropertyValue('--zr-assist-barra')).toBe('');
 
-        altezza = 48;
+        altezza = 53;
         act(() => osservatori[0].richiamo([], osservatori[0] as unknown as ResizeObserver));
-        expect(contenitore.style.getPropertyValue('--zr-assist-barra')).toBe('48px');
+        expect(contenitore.style.getPropertyValue('--zr-assist-barra')).toBe(`${53}px`);
     });
 
     it('T1.1 quando la fascia esce, l\'osservatore si stacca', async () => {
