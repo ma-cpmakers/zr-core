@@ -12,7 +12,7 @@
 // non li porta (zr-pm-74, 14/11). La build di chi installa ne fa il CSS di questo pezzo, che arriva prima che il pezzo giri.
 
 import '../css/assistenza.css';
-import { createElement as h, type MouseEvent } from 'react';
+import { createElement as h, type MouseEvent, useEffect, useRef } from 'react';
 import inglesi from '../lingue/avvisi/en.json';
 import type { DatiDellaCornice } from './cornice';
 import { linguaDeiTesti } from './lingue';
@@ -136,7 +136,20 @@ export function FasciaDiAssistenza({ lingua, assistenza: { persona: { nome, cogn
     // del testo, non del codice (revisione della v4.34.0, R5). Un titolo senza `{name}` si mostra com'è, senza il nome.
     const [prima, dopo = ''] = t.assistTitle.split('{name}');
 
-    return h('div', { className: 'zr-assist-bar', role: 'status' },
+    // L'altezza della barra sul contenitore, per i browser in cui il corpo non è un contenitore delle query (voce #5481):
+    // `assistenza.css` la usa solo lì, al posto di `100dvh - 100cqh`. Un effetto e non un `ref` a funzione: con React 18 il
+    // `ref` nuovo a ogni render non stacca l'osservatore di prima (revisione della voce, R2); l'altezza non arrotondata (R3).
+    const barra = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const elemento = barra.current;
+        if (!elemento || typeof ResizeObserver === 'undefined') return;
+        const osservatore = new ResizeObserver(() => elemento.parentElement?.style.setProperty('--zr-assist-barra', `${elemento.getBoundingClientRect().height}px`));
+        osservatore.observe(elemento);
+
+        return () => osservatore.disconnect();
+    }, []);
+
+    return h('div', { className: 'zr-assist-bar', role: 'status', ref: barra },
         h(Icon, { name: 'user', size: 18 }),
         h('span', null,
             h('span', null, prima, h('strong', null, [nome, cognome].filter(Boolean).join(' ')), dopo.replace('{email}', email)),
