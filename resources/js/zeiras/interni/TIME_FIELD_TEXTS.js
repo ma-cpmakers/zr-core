@@ -15,9 +15,9 @@ import { TIME_FIELD_LABELS } from '../TIME_FIELD_LABELS';
 
   var TIME_FIELD_TEXTS = { it: TIME_FIELD_LABELS,
     en: { placeholder: 'hh:mm', required: 'Enter the time.', invalid: 'Enter the time as hh:mm.', unavailable: 'This time isn’t available.',
-      from: 'From', to: 'Until', afterTo: 'Choose a time before “Until”.', beforeFrom: 'Choose a time after “From”.' },
+      from: 'From', to: 'Until', afterTo: 'Choose a time before the end time.', beforeFrom: 'Choose a time after the start time.' },
     es: { placeholder: 'hh:mm', required: 'Escribe la hora.', invalid: 'Escribe la hora como hh:mm.', unavailable: 'Esta hora no está disponible.',
-      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a «Hasta».', beforeFrom: 'Elige una hora posterior a «Desde».' } };
+      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a la de fin.', beforeFrom: 'Elige una hora posterior a la de inicio.' } };
   var TF_RE = /^([01]?\d|2[0-3])(?:[:.,h]?([0-5]\d))?$/;
   function tfNorm(v) { var s = String(v == null ? '' : v).trim(), m = TF_RE.exec(s); if (!m || (!m[2] && s.length > 2)) return ''; return pad2(+m[1]) + ':' + (m[2] || '00'); }
   function tfMin(hm) { var m = /^(\d\d):(\d\d)$/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; }

@@ -6310,12 +6310,12 @@
      La sola ora `hh:mm`, scrivibile («9.30», «9,30», «930» e «9» valgono anche); ↑ e ↓ di `step` minuti (15), PagSu e PagGiù di un'ora; `min` e `max`;
      Invio conferma e manda il form come negli altri campi (come DateField, richiesta 383); il modo `range`: «Dalle» e «Alle», l'«Alle» dopo le «Dalle». */
   var TIME_FIELD_LABELS = { placeholder: 'hh:mm', required: 'Scrivi l’ora.', invalid: 'Scrivi l’ora come hh:mm.', unavailable: 'Quest’ora non è disponibile.',
-    from: 'Dalle', to: 'Alle', afterTo: 'Scegli un’ora prima delle «Alle».', beforeFrom: 'Scegli un’ora dopo le «Dalle».' };
+    from: 'Dalle', to: 'Alle', afterTo: 'Scegli un’ora prima di quella di fine.', beforeFrom: 'Scegli un’ora dopo quella di inizio.' };
   var TIME_FIELD_TEXTS = { it: TIME_FIELD_LABELS,
     en: { placeholder: 'hh:mm', required: 'Enter the time.', invalid: 'Enter the time as hh:mm.', unavailable: 'This time isn’t available.',
-      from: 'From', to: 'Until', afterTo: 'Choose a time before “Until”.', beforeFrom: 'Choose a time after “From”.' },
+      from: 'From', to: 'Until', afterTo: 'Choose a time before the end time.', beforeFrom: 'Choose a time after the start time.' },
     es: { placeholder: 'hh:mm', required: 'Escribe la hora.', invalid: 'Escribe la hora como hh:mm.', unavailable: 'Esta hora no está disponible.',
-      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a «Hasta».', beforeFrom: 'Elige una hora posterior a «Desde».' } };
+      from: 'Desde', to: 'Hasta', afterTo: 'Elige una hora anterior a la de fin.', beforeFrom: 'Elige una hora posterior a la de inicio.' } };
   var TF_RE = /^([01]?\d|2[0-3])(?:[:.,h]?([0-5]\d))?$/;
   function tfNorm(v) { var s = String(v == null ? '' : v).trim(), m = TF_RE.exec(s); if (!m || (!m[2] && s.length > 2)) return ''; return pad2(+m[1]) + ':' + (m[2] || '00'); }
   function tfMin(hm) { var m = /^(\d\d):(\d\d)$/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; }
