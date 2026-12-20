@@ -48,21 +48,29 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
       document.addEventListener('click', out, true);
       return function () { document.removeEventListener('click', out, true); };
     }, [open]);
-    /* aperto, il pannello resta nella finestra. Di lato: se a sinistra del pulsante esce a destra, si sposta a sinistra quanto serve (al più fino al margine).
+    /* aperto, il pannello resta nella finestra. Di lato: se a sinistra del pulsante esce a destra, si sposta a sinistra quanto serve (al più fino al margine); dentro un'area che taglia,
+       come il corpo di un Dialog, conta quell'area, e se è più stretta del pannello il pannello si stringe (richiesta 607).
        In altezza (richiesta 606): se sotto «Filtra» non ci sta, si apre sopra; se non ci sta nemmeno lì prende il lato con più spazio, i campi scorrono e «Azzera» e «Mostra» restano in vista;
        se nessun lato basta per un campo e i due pulsanti (la tastiera del telefono aperta, il testo grande) copre «Filtra». Lo spazio è la finestra visibile meno le aree che tagliano (il contenuto
        dell'AppShell finisce sopra la barra di stato). Dove ci sta non scrive niente: un'area che scorre cambierebbe come si aprono gli elenchi dei campi */
     var side = useRef(''), shown = useRef(null), tall = useRef(0);
     function place() {
       var a = anc.current, pn = document.getElementById(id + '-p'), f = pn && pn.firstElementChild; if (!a || !f) return;
-      var st = pn.style, cs = getComputedStyle(pn), root = document.documentElement, m = parseFloat(cs.getPropertyValue('--space-4')) || 16, g = parseFloat(cs.getPropertyValue('--space-2')) || 8, vw = root.clientWidth;
-      st.left = ''; var r = pn.getBoundingClientRect(); if (r.right > vw - m) st.left = Math.max(m - r.left, vw - m - r.right) + 'px';
+      var st = pn.style, cs = getComputedStyle(pn), root = document.documentElement, m = parseFloat(cs.getPropertyValue('--space-4')) || 16, g = parseFloat(cs.getPropertyValue('--space-2')) || 8, vw = root.clientWidth, xl = m, xr = vw - m, end = xr;
+      st.maxWidth = ''; st.left = 'auto'; st.right = '0'; if (!side.current) { st.top = 'auto'; st.bottom = '0'; } /* mentre si misura sta a filo destro di «Filtra», e appena aperto verso l'alto: se sporgesse, le aree avrebbero per un momento barre di scorrimento che non restano */
       var v = window.visualViewport; if (v && v.scale > 1.05) v = null; /* con la pagina ingrandita dalle dita la finestra visibile è un pezzo della pagina: non conta */
       var y0 = v ? v.offsetTop : 0, y1 = Math.min(y0 + (v ? v.height : root.clientHeight), root.clientHeight - (parseFloat(cs.getPropertyValue('--zr-barre-in-basso')) || 0)), b = a.getBoundingClientRect();
       for (var e = a.parentElement; e && e !== document.body && e !== root; e = e.parentElement) {
         var es = getComputedStyle(e); if (/auto|scroll|hidden|clip/.test(es.overflowY)) { var t = e.getBoundingClientRect().top + e.clientTop; y0 = Math.max(y0, t); y1 = Math.min(y1, t + e.clientHeight); }
+        if (/auto|scroll|hidden|clip/.test(es.overflowX)) { var o = e.getBoundingClientRect(), l = o.left + e.clientLeft, w = l + e.clientWidth; if (b.right > l && b.left < w) { xl = Math.max(xl, o.left >= m ? l + g : l); xr = Math.min(xr, o.right <= vw - m ? w - g : w); end = Math.min(end, w); } } /* un'area che arriva al bordo della finestra, o alla sua barra di scorrimento, ha già il margine della finestra */
         if (es.position === 'fixed') break;
       }
+      var pw = pn.getBoundingClientRect().width, sx = '';
+      if (b.left + pw > end) {
+        if ((xr < vw - m || xl > m) && pw > xr - xl) { pw = xr - xl; st.maxWidth = pw + 'px'; }
+        sx = Math.max(xl - b.left, xr - b.left - pw) + 'px';
+      }
+      st.left = sx; st.right = ''; if (!side.current) st.top = st.bottom = '';
       if (b.bottom < y0 || b.top > y1) return; /* «Filtra» è uscito scorrendo: il pannello se ne va con lui */
       var fit = pn.classList.contains('is-fit'), fh = fit ? f.scrollHeight : f.offsetHeight, nat = pn.offsetHeight - (fit ? f.clientHeight : fh) + fh, min = nat - Math.max(0, fh - 120);
       var room = { below: y1 - b.bottom - g, above: b.top - y0 - g }, s = side.current;
