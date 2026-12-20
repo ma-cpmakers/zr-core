@@ -1493,8 +1493,8 @@ async function toastAlSuoPosto(page, apri, larghezza) {
         const y = r.top + r.height / 2;
         return {
             sinistra: Math.round(r.left),
-            // dalla v5.123.0 (#5225, richiesta 502): da 1024 px, con la barra laterale, i 24 px si contano dal bordo destro della barra
-            barra: innerWidth >= 1024 ? Math.round(document.querySelector('.zr-shell > .zr-side')?.getBoundingClientRect().right ?? 0) : 0,
+            // dalla v5.123.0 (#5225, richiesta 502): da 721 px (prima da 1024), con la barra laterale, anche a icone (#5423), i 24 px si contano dal bordo destro della barra
+            barra: innerWidth > 720 ? Math.round(document.querySelector('.zr-shell > .zr-side')?.getBoundingClientRect().right ?? 0) : 0,
             fondo: Math.round(innerHeight - r.bottom),
             destra: Math.round(innerWidth - r.right),
             testoDentro: [...toast.querySelectorAll('*')].every((e) => { const q = e.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1; }),
@@ -1543,6 +1543,38 @@ async function toastAlSuoPosto(page, apri, larghezza) {
         const scritto = await page.evaluate(() => document.querySelector('#uat-ultima')?.textContent ?? '');
         scrivi(ultima > 0 && arrivato.annulla && arrivato.nelDialogo && scritto === 'annulla' ? '✅' : '❌', 'TO.5', 'col Dialog aperto, Tab dall\'ultima fermata del dialogo va ad «Annulla» del Toast, dentro il dialogo, e Invio lo preme (#2951)', `fermate ${ultima}, fuoco: ${arrivato.annulla ? '«Annulla»' : `«${arrivato.testo}»`}, nel dialogo: ${arrivato.nelDialogo}, la pagina: «${scritto}»`);
     }
+}
+
+// TO.7 (dalla v5.157.0, #5423): col Toast aperto la finestra passa da 1280 a 1000, 1279, 721, 720 px e torna a 1280: sopra i
+// 720 px il Toast sta a 24 px dalla barra laterale, larga 232 o 64, e a 720 px, col cassetto, a 24 dal bordo della finestra.
+async function toastConLeIcone(page, apri) {
+    const dove = new URL(indirizzo);
+    dove.searchParams.set('toast', '1');
+    const prima = page.viewportSize();
+    await apri(dove.href);
+    await page.waitForSelector('.zr-shell', { timeout: 15000 });
+    await pausa(500);
+    const misure = [];
+    for (const width of [1280, 1000, 1279, 721, 720, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await pausa(300);
+        misure.push(await page.evaluate(() => {
+            const lato = innerWidth > 720 ? document.querySelector('.zr-shell > .zr-side')?.getBoundingClientRect().right ?? 0 : 0;
+            const r = document.querySelector('.zr-toast')?.getBoundingClientRect();
+            return r ? { larga: innerWidth, lato: Math.round(lato), sinistra: Math.round(r.left), destra: Math.round(innerWidth - r.right) } : null;
+        }));
+        if (width === 1000) {
+            await page.screenshot({ path: join(cartella, 'toast-1000.png') });
+        }
+    }
+    await page.setViewportSize(prima);
+    const cosa = 'da 721 a 1279 px il Toast sta a 24 px dalla barra a icone, e segue la finestra fra 1280 e 720 px mentre è aperto (#5423)';
+    if (misure.includes(null)) {
+        scrivi('➖', 'TO.7', cosa, 'la pagina non mostra un Toast con ?toast=1');
+        return;
+    }
+    const bene = misure.every((m) => Math.abs(m.sinistra - m.lato - 24) <= 1 && m.destra >= 8 && m.lato === (m.larga <= 720 ? 0 : m.larga < 1280 ? 64 : 232));
+    scrivi(bene ? '✅' : '❌', 'TO.7', cosa, misure.map((m) => `${m.larga}: barra ${m.lato}, Toast a ${m.sinistra}`).join(' · '));
 }
 
 // TO.6 (dalla v5.122.0, #5227, Decisione 41656): a 390×844 su `staff.html?toast=1&fondo=<px>`, che mette in basso una barra fissa
@@ -2770,6 +2802,8 @@ async function uat(page, apri) {
         await fineDomani(page, apri, 1280);
         await ricercaAllInvio(page, apri);
         await toastAlSuoPosto(page, apri, 1280);
+        // Dalla v5.157.0 (#5423): con la barra a icone, da 721 a 1279 px, i 24 px partono dai suoi 64.
+        await toastConLeIcone(page, apri);
         await toastDiTurno(page, apri);
         return a390(page, apri, diGoogle, errori, csp);
     }
