@@ -457,6 +457,22 @@ describe('LayoutDellaCornice', () => {
             expect(contenitore.childElementCount).toBe(1);
             expect(contenitore.firstElementChild).toBe(uno('main:has(> #uat-pagina-a:only-child)'));
             expect(tutti('header')).toHaveLength(0);
+            // E il suo margine, quello della cornice intera, non aspetta la barra (#5398 · T1.2).
+            expect(uno('main')?.getAttribute('style')).toContain('var(--space-6)');
+        });
+
+        it('la pagina ha il margine della cornice intera, coi token; con `flush` dal layout nessuno, e con la cornice intera lo dà lei (#5398 · T1.1, T1.3, T1.5)', async () => {
+            const margine = () => uno('main')?.getAttribute('style') ?? null;
+
+            await visita(null, <PaginaA key="1" />);
+            // Le misure vere (32 px, 16 fino a 720) le prende `uat-cornice` con `--ripiego`, riga RP.4: qui non c'è un layout.
+            expect(margine()).toMatch(/padding-inline: clamp\(var\(--space-4\), .*100vw.*, var\(--space-6\)\).*padding-block: clamp/);
+
+            await visita(null, <PaginaA key="1" />, { flush: true });
+            expect(margine()).toBeNull();
+
+            await visita(dati, <PaginaB key="2" />);
+            expect(uno('main.zr-main')?.getAttribute('style')).toBeNull();
         });
 
         it('T1.4 la pagina non si rimonta quando la barra arriva: lo stato della pagina resta', async () => {

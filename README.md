@@ -2849,7 +2849,9 @@ Board.layout = (props: { board: { nome: string } }) => ({ crumbs: [{ label: prop
   `onNavigate` col suo id, e la voce `active` porta `aria-current="page"`. I testi sono quelli della cornice, nella lingua
   del documento (`<html lang>`), in inglese se manca. Dalla `v5.2.0` (#3847) va a capo invece di scorrere di lato: le voci che non
   stanno su una riga vanno a capo dentro la nav, e la nav che accanto al logo non ci sta va sulla riga dopo; a 320 px col testo al
-  200% nessuna voce finisce sotto il logo. È un pezzo a richiesta (`barra`, 460 byte con gzip): il layout lo
+  200% nessuna voce finisce sotto il logo. Dalla `v5.157.0` (#5398) la pagina sotto ha il margine della cornice intera (32 px, 16
+  fino a 720 px di finestra), da subito, anche se la barra non arriva: un margine tuo per questo caso si toglie. Con `flush` dato al
+  layout non c'è; `flush` dato dalla pagina con `useCornice` qui non vale, e il margine resta. È un pezzo a richiesta (`barra`, 460 byte con gzip): il layout lo
   chiede con `import()` solo quando la cornice non c'è, la pagina resta nello stesso posto quando arriva, e se non arriva si
   vede da sola. Costa 126 byte con gzip nel JS d'ingresso di chi usa il layout con React fuori (la prova del pacchetto); in un frontend che porta React nella build, misurato su zr-crm, +162 (la `v2.24.0` ne costava 278: il pezzo importava `react/jsx-runtime`, che diventava un chunk a sé, e dalla `v2.24.1` non importa niente: `createElement` glielo dà il layout); l'app che prende
   solo la cornice non cambia. **È provvisoria**: il design system non ha ancora la sua barra minima (è fra le richieste a

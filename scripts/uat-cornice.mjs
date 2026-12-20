@@ -2225,11 +2225,23 @@ async function barraDiRipiego(page, apri) {
                 altezza: b.height,
                 topbar,
                 righe,
+                // RP.4: il margine della pagina sotto la barra, contro quello che `.zr-main` ha alla stessa finestra.
+                ...(() => {
+                    const pagina = document.querySelector('header + main');
+                    const intera = document.createElement('div');
+                    intera.className = 'zr-main';
+                    document.body.append(intera);
+                    const di = (el) => { const s = getComputedStyle(el); return [s.paddingTop, s.paddingRight, s.paddingLeft, s.paddingBottom].join(' '); };
+                    const margini = { margine: pagina && di(pagina), atteso: di(intera) };
+                    intera.remove();
+                    return margini;
+                })(),
             };
         });
         const largo = ([serve, ha]) => serve > ha + 1;
         scrivi(!largo(misura.pagina) && !largo(misura.barra) && !largo(misura.nav) && misura.fuori.length === 0 ? '✅' : '❌', 'RP.1', `a ${vista} la barra di ripiego non scorre di lato e ogni voce sta dentro la barra (#3847)`, `pagina ${misura.pagina.join('/')}, barra ${misura.barra.join('/')}, nav ${misura.nav.join('/')}${misura.fuori.length ? `, fuori: ${misura.fuori.join(', ')}` : ''}`);
         scrivi(misura.voci > 1 && misura.coperti.length === 0 ? '✅' : '❌', 'RP.2', `a ${vista} nessuna voce della barra di ripiego è coperta (#3847)`, misura.coperti.length ? misura.coperti.join('; ') : `${misura.voci} pulsanti, 5 punti l'uno`);
+        scrivi(misura.margine === misura.atteso ? '✅' : '❌', 'RP.4', `a ${vista} la pagina sotto la barra di ripiego ha il margine della cornice intera (#5398)`, `${misura.margine} (.zr-main ${misura.atteso})`);
         if (larghezza === 1280) {
             scrivi(misura.righe === 1 && Math.abs(misura.altezza - misura.topbar) <= 1 ? '✅' : '❌', 'RP.3', 'a 1280 px la barra di ripiego è una riga alta quanto la topbar (#3847)', `righe ${misura.righe}, altezza ${misura.altezza} (topbar ${misura.topbar})`);
             // RP.3b (v5.2.1, R1 della revisione della v5.2.0): i moduli hanno il preflight di Tailwind 4, che mette `border-box` a
