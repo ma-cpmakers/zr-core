@@ -103,8 +103,11 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
       /* si osservano la barra e ognuna delle cose che stanno nelle due file (un filtro che si allunga da sé, la fila delle schede):
          la classe cambia subito, nello stesso fotogramma (così Tabs non passa al menu per un attimo), e lo stato di React nel fotogramma dopo
          (con ReactDOM.render un setState dentro il ResizeObserver dava «ResizeObserver loop») */
-      var raf = 0, ro = new ResizeObserver(function () {
+      var raf = 0, ro = new ResizeObserver(function (en) {
         var f = decide(); if (f == null || f === cur.current) return;
+        /* se la barra è larga come prima e cambia solo ciò che c'è dentro (il font che arriva, un contatore), la forma cambia nel fotogramma dopo:
+           cambiarla qui ridimensiona le linguette dopo che il browser le ha già misurate, ed è un «ResizeObserver loop» (richiesta 598) */
+        if (!en.some(function (x) { return x.target === el; })) { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { if (!bar.current) return; fit(); setOneRow(cur.current); watch(); }); return; }
         if (++flips.current > 4) return; if (flips.current === 1) requestAnimationFrame(function () { flips.current = 0; });
         /* la barra cambia forma qui, e le cose osservate cambiano misura: si smette di osservarle fino al fotogramma dopo, o il browser segnala «ResizeObserver loop» */
         cur.current = f; el.classList.toggle('is-one-row', f); ro.disconnect();

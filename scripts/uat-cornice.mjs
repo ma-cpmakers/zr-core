@@ -1646,10 +1646,13 @@ async function toastColDialogo(page, apri) {
             coperti: !dialogo ? 0 : [...dialogo.querySelectorAll('h2, input')].filter((e) => inVista(e) && toast.some((x) => { const q = r(x); const c = sotto(e); return tocca(q, r(e)) && c && x.contains(c); })).length,
             fraLoro: toast.some((x, n) => toast.slice(n + 1).some((y) => tocca(r(x), r(y)))),
             intero: toast.slice(-1).every((x) => { const q = r(x); const t = sotto(x); return q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight && t !== null && x.contains(t); }),
-            tagliato: toast.some((x) => { const s = x.querySelector('.zr-toast-text'); const g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().right > r(x).right + 1; }),
+            tagliato: toast.some((x) => { const s = x.querySelector('.zr-toast-text'); const g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().right > r(x).right + 1 || [...x.querySelectorAll('*')].some((e) => r(e).left < r(x).left - 1 || r(e).right > r(x).right + 1); }),
+            // Azione e ✕ sulla stessa riga, e nel dialogo ogni Toast largo quanto il testo (#5451).
+            insieme: toast.every((x) => { const [a, c] = [x.querySelector('.zr-toast-action'), x.querySelector('.zr-toast-close')].map((e) => e && r(e)); return !a || !c || Math.abs(a.top + a.height / 2 - c.top - c.height / 2) <= 2; }),
+            larghi: !dialogo || toast.every((x) => { const t = r(dialogo.querySelector('h2')).left; return Math.abs(r(x).left - t) <= 1 && Math.abs(r(x).width - r(toast[0]).width) <= 1 && Math.abs(r(dialogo).right - r(x).right - (t - r(dialogo).left)) <= 16; }),
             fuori: dialogo ? dialogo.scrollWidth > dialogo.clientWidth + 1 : false,
             nelDialogo: toast.length > 0 && toast.every((x) => dialogo?.contains(x)),
-            inBasso: toast.every((x) => !x.closest('.zr-dialog') && Math.abs(innerHeight - r(x).bottom - 72) <= 1),
+            inBasso: toast.every((x) => !x.closest('.zr-dialog') && Math.abs(innerHeight - r(x).bottom - 72) <= 1 && r(x).left >= 0 && r(x).right <= innerWidth),
             ruoli: toast.filter((x) => x.getAttribute('role') === 'status').length,
             fasce: document.querySelectorAll('.zr-cornice-toasts').length,
             campo: campo && { cima: Math.round(campo.top), inVista: campo.top >= corpo.top - 1 && campo.bottom <= corpo.bottom + 1 },
@@ -1670,11 +1673,11 @@ async function toastColDialogo(page, apri) {
         if (doppio) await testoAlDoppio(page);
         // Il Toast c'è già quando il dialogo si apre.
         await uat({ toast: quanti });
-        if (quanti === 1 && !(await guarda()).inBasso) no('senza dialogo il Toast non è in basso');
+        if (quanti === 1 && !(await guarda()).inBasso) no('senza dialogo il Toast non è in basso o esce dallo schermo');
         await uat({ dialogo: true });
         let m = await guarda();
         if (!doppio || largo === 390) await page.screenshot({ path: join(cartella, `toast-dialogo-${largo}${doppio ? '-200' : ''}-${forma}-${quanti}.png`) });
-        if (!m.piedeLibero || !m.chiudi || m.coperti || m.fraLoro || m.fuori || m.tagliato || !m.nelDialogo || m.fasce !== 1) no('già a schermo', m);
+        if (!m.piedeLibero || !m.chiudi || m.coperti || m.fraLoro || m.fuori || m.tagliato || !m.insieme || !m.larghi || !m.nelDialogo || m.fasce !== 1) no('già a schermo', m);
         // L'ultimo arrivato: due Toast col testo al 200% possono non starci, e la fascia scorre.
         if (!m.intero && !(doppio && largo === 320)) no('il Toast non si vede intero', m);
         if (m.ruoli !== 0) no('cambiato posto, il testo già annunciato sta ancora in una regione che annuncia', m);

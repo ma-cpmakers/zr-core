@@ -19,6 +19,6 @@ describe('lotto 0642', () => {
 
     it.each(['resources/css/zeiras.css', 'resources/css/bundle.css'])('voce 5403: un pulsante al posto delle linguette è staccato dalla ricerca (%s)', (file) => {
         const regola = readFileSync(file, 'utf8').split('\n').find((r) => r.startsWith('.zr-filterbar.has-views:not(.is-one-row) > .zr-filter-views'));
-        expect(regola).toContain('margin-bottom: var(--space-2);');
+        expect(regola).toContain('margin-bottom: var(--space-3);'); // 12 px dal lotto 0648 (voce 5448)
     });
 });

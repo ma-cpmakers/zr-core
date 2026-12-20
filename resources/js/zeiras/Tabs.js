@@ -36,6 +36,7 @@ import { Menu } from './Menu';
         var r0 = b[0].getBoundingClientRect(), r1 = b[b.length - 1].getBoundingClientRect();
         var t = Math.max(r0.right, r1.right) - Math.min(r0.left, r1.left) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
         var f = t <= w.getBoundingClientRect().width + 0.5;
+        if (!f && w.closest('.zr-filterbar.is-one-row > .zr-filter-views')) return; /* nella riga unica della FilterBar prima del menu viene la seconda riga: la decide la barra, e qui si rimisura (richiesta 598) */
         setWide(t);
         setFits(function (was) { if (was !== f && w.contains(document.activeElement)) back.current = true; return f; }); /* il fuoco che era dentro passa al nuovo comando */
         if (f) setOpen(false);

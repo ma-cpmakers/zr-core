@@ -212,15 +212,6 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
     useEffect(() => {
         const campo = document.activeElement;
         const fascia = nodo?.closest<HTMLElement>(`.${FASCIA}`);
-        const testo = nodo?.querySelector<HTMLElement>('.zr-toast-text');
-
-        // Una parola più larga del Toast (un indirizzo, col testo al 200%) va a capo: senza un massimo accanto all'icona non si stringe.
-        // Con `style`, non con `setAttribute`: la CSP di tutti ferma un attributo `style` scritto così.
-        if (testo && fascia) {
-            testo.style.cssText = 'max-width: calc(100% - var(--space-5) - var(--space-3)); overflow-wrap: break-word;';
-        } else {
-            testo?.removeAttribute('style');
-        }
 
         // Se la fascia scorre si vede l'ultimo arrivato.
         if (fascia) {
@@ -241,7 +232,7 @@ export function ToastDellaCornice(props: ToastDellaCorniceProps) {
 
     return createPortal(
         <div
-            style={posto === 'fascia' ? { display: 'flex', justifyContent: 'center', width: '100%', opacity: colTesto ? undefined : 0 } : {
+            style={posto === 'fascia' ? { width: '100%', opacity: colTesto ? undefined : 0 } : {
                 position: 'fixed',
                 left: `calc(${dentro}var(--space-5) + env(safe-area-inset-left, 0px))`,
                 ...(posto === 'alto'

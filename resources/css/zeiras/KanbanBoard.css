@@ -7,7 +7,8 @@
 .zr-board-titlebar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .zr-board-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -.01em; }
 .zr-board-actions { display: flex; align-items: center; gap: var(--space-2); }
-.zr-col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.zr-col-head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.zr-col-name:not(:last-child) { padding-top: 6px; padding-top: max(0px, (32px - 1lh) / 2); } /* richiesta 596 */
 .zr-col-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* sotto il titolo della colonna: «n · %» e il totale della fase (richiesta 436) */
 .zr-col-meta > .zr-col-meta-tot.is-main { color: var(--ink); font-weight: 600; } /* più valute: la prima in evidenza, le altre sotto, una per riga (richiesta 592) */
 :root .zr-lanes .zr-col button.zr-cur-more { align-self: flex-start; min-height: 24px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-weight: 600; color: var(--ink); text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

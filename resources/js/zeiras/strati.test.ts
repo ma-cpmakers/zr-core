@@ -119,6 +119,7 @@ const SCORCIATOIE: Record<string, string[]> = {
     'background-color': ['background', 'background-color'],
     'border-top-width': ['border', 'border-width', 'border-top', 'border-top-width'],
     height: ['height'],
+    'list-style-type': ['list-style', 'list-style-type'],
 };
 
 /** La dichiarazione che vince per `proprieta` sull'elemento `scelto` di `html`, col suo strato (null = fuori dagli strati). */
@@ -228,6 +229,22 @@ describe('il CSS del design system in @layer zeiras (voce 3538)', () => {
             expect(vince(css, CAMPO, 'input', 'height')).toMatchObject({ strato: 'zeiras', valore: ALTEZZA_DEL_CAMPO });
             expect(vince(css, CAMPO_H8, 'input', 'height')).toMatchObject({ strato: 'utilities', selettore: '.h-8' });
         });
+    });
+
+    it.each(['resources/css/bundle.css', 'resources/css/zeiras/RichTextField.css'])('%s: gli elenchi di un testo lungo tengono pallini e numeri col preflight, nel campo e fuori (voce 5453)', async (percorso) => {
+        const { costruito, ottimizzato } = await costruisci(delRepo(percorso), []);
+        const elenchi = '<ul><li>a</li></ul><ol><li>b</li></ol>';
+
+        for (const forma of [costruito, ottimizzato]) {
+            const css = leggiIlCss(forma);
+            expect(vince(css, elenchi, 'ul', 'list-style-type')).toMatchObject({ strato: 'base', valore: 'none' });
+            for (const classe of ['zr-rte-text', 'zr-rte-read']) {
+                const ul = vince(css, `<div class="${classe}">${elenchi}</div>`, 'ul', 'list-style-type');
+                expect(ul, classe).toMatchObject({ strato: 'zeiras' });
+                expect(ul?.valore, classe).not.toContain('none');
+                expect(vince(css, `<div class="${classe}">${elenchi}</div>`, 'ol', 'list-style-type'), classe).toMatchObject({ strato: 'zeiras', valore: expect.stringContaining('decimal') });
+            }
+        }
     });
 
     it('senza la riga dell\'ordine lo strato zeiras andrebbe sotto base, e il preflight batterebbe il Button: è ciò che la riga evita (AC 3)', async () => {
