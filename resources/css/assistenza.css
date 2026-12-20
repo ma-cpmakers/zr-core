@@ -64,10 +64,10 @@
  * la barra di assistenza ne coprirebbe la cima: qui si contano dalla cima del corpo, che è la finestra meno la barra di
  * assistenza (`--zr-assist-sopra`, alta quanto la barra, quale che sia il numero delle sue righe). Nei browser di oggi la dà
  * `100dvh - 100cqh`: il corpo è un contenitore delle query (`container-type: size`), che lì non è blocco contenitore dei `fixed`.
- * Prima di Chrome 129, Firefox 136 e Safari 18.4 un contenitore lo è (voce #5481, R9 della revisione della #5475): il pannello
- * delle notifiche partiva più in basso dell'altezza della barra, e così il velo di un dialogo e i menu posizionati dal codice. Lì
- * il corpo non è un contenitore e l'altezza della barra la scrive la fascia (`--zr-assist-barra`, in `avvisi.ts`); la condizione
- * è quella del lotto 0656 del design system.
+ * Prima di Chrome 129 e Safari 18.4, e in Firefox fino alla 132, un contenitore lo è (voce #5481, R9 della revisione della #5475):
+ * il pannello delle notifiche partiva più in basso dell'altezza della barra, e così il velo di un dialogo e i menu posizionati dal
+ * codice. Dove la condizione del lotto 0656 del design system non vale (prima di Chrome 129, Firefox 136 e Safari 18.4) il corpo
+ * non è un contenitore e l'altezza della barra la scrive la fascia (`--zr-assist-barra`, in `avvisi.ts`).
  */
 .zr-assist { --zr-assist-sopra: var(--zr-assist-barra, 0px); }
 @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) {

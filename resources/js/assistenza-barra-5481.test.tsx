@@ -6,13 +6,13 @@ import { FasciaDiAssistenza } from './avvisi';
 // Voce #5481 (R9 della revisione della #5475): prima di Chrome 129, Firefox 136 e Safari 18.4 un contenitore delle query tiene dentro
 // di sé ciò che è fisso alla finestra. Lì il corpo sotto la barra di assistenza non è un contenitore (assistenza.css, casi in
 // stili.test.ts e lotto-0656.test.ts), e l'altezza della barra, che conta da dove partono notifiche, ricerca e profilo sotto i
-// 721 px, la scrive la fascia sul suo contenitore. jsdom non misura: l'altezza la dà un `offsetHeight` finto, e il ResizeObserver
+// 721 px, la scrive la fascia sul suo contenitore. jsdom non misura: l'altezza la dà un `getBoundingClientRect` finto, e il ResizeObserver
 // finto richiama quando osserva e quando il caso lo chiede.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const osservatori: OsservatoreFinto[] = [];
-let altezza = 116;
+let altezza = 115.6;
 class OsservatoreFinto {
     osservati: Element[] = [];
     staccato = false;
@@ -29,16 +29,18 @@ class OsservatoreFinto {
     }
 }
 const originale = globalThis.ResizeObserver;
-const altezzaOriginale = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+const misuraOriginale = HTMLElement.prototype.getBoundingClientRect;
 let contenitore: HTMLDivElement;
 let radice: Root;
 const assistenza = { persona: { nome: 'Anna', cognome: 'Bianchi', email: 'anna@example.com' }, sola_lettura: false };
 
 beforeEach(() => {
     osservatori.length = 0;
-    altezza = 116;
+    altezza = 115.6;
     globalThis.ResizeObserver = OsservatoreFinto as unknown as typeof ResizeObserver;
-    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('zr-assist-bar') ? altezza : 0; } });
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+        return { height: this.classList.contains('zr-assist-bar') ? altezza : 0 } as DOMRect;
+    };
     contenitore = document.body.appendChild(document.createElement('div'));
     contenitore.className = 'zr-assist';
     radice = createRoot(contenitore);
@@ -48,7 +50,7 @@ afterEach(() => {
     act(() => radice.unmount());
     contenitore.remove();
     globalThis.ResizeObserver = originale;
-    if (altezzaOriginale) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', altezzaOriginale);
+    HTMLElement.prototype.getBoundingClientRect = misuraOriginale;
 });
 
 describe('la fascia scrive la sua altezza sul contenitore (voce 5481)', () => {
@@ -73,5 +75,15 @@ describe('la fascia scrive la sua altezza sul contenitore (voce 5481)', () => {
 
         await act(async () => radice.render(createElement('div')));
         expect(osservatori[0].staccato).toBe(true);
+    });
+
+    it('T1.1 l\'altezza non arrotondata, come la conta `100cqh`, e un osservatore solo anche quando la cornice si ridisegna (revisione, R2 e R3)', async () => {
+        const mostra = () => act(async () => radice.render(createElement(FasciaDiAssistenza, { lingua: 'it', assistenza, onLogout: () => {} })));
+        await mostra();
+        await mostra();
+        await mostra();
+
+        expect(contenitore.style.getPropertyValue('--zr-assist-barra')).toBe(`${115.6}px`);
+        expect(osservatori.filter((osservatore) => !osservatore.staccato)).toHaveLength(1);
     });
 });
