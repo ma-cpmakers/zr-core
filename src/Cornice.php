@@ -1099,11 +1099,11 @@ final class Cornice
      */
     private static function temaDelWorkspace(mixed $tema): array
     {
-        if (is_array($tema) && in_array($tema['nome'] ?? null, self::temiPronti(), true)) {
-            return ['tema' => ['pronto' => $tema['nome']]];
-        }
-        if (! is_array($tema) || ($tema['nome'] ?? null) !== 'personalizzato') {
+        if (! is_array($tema)) {
             return [];
+        }
+        if (($tema['nome'] ?? null) !== 'personalizzato') {
+            return in_array($tema['nome'] ?? null, self::temiPronti(), true) ? ['tema' => ['pronto' => $tema['nome']]] : [];
         }
 
         $colori = [];
@@ -1119,8 +1119,10 @@ final class Cornice
     }
 
     /**
-     * I nomi dei temi pronti dei workspace (dalla voce #5511, richiesta 614): gli id di `workspaceThemes` nei token del design system
-     * (resources/zeiras/tokens.json, copia derivata). Un nome che il design system non ha vale «nessun tema».
+     * I nomi dei temi pronti dei workspace (dalla voce #5511, richiesta 614): le chiavi di resources/aspetto/temi-pronti.json, il file
+     * che `npm run token` scrive dagli id di `workspaceThemes` dei token e da cui `tema.ts` prende i colori: PHP e JS leggono la
+     * stessa fonte. Un nome che lì non c'è vale «nessun tema», e un file che non si legge nessun tema pronto, senza errore (R1 della
+     * revisione di sicurezza): il tema personalizzato non lo legge.
      *
      * @return list<string>
      */
@@ -1128,9 +1130,9 @@ final class Cornice
     {
         static $nomi = null;
         if ($nomi === null) {
-            $token = json_decode((string) file_get_contents(__DIR__.'/../resources/zeiras/tokens.json'), true);
-            $temi = is_array($token) ? ($token['workspaceThemes']['themes'] ?? []) : [];
-            $nomi = is_array($temi) ? array_values(array_filter(array_map(fn (mixed $tema): mixed => is_array($tema) ? ($tema['id'] ?? null) : null, $temi), 'is_string')) : [];
+            $file = __DIR__.'/../resources/aspetto/temi-pronti.json';
+            $temi = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
+            $nomi = is_array($temi) ? array_values(array_filter(array_keys($temi), 'is_string')) : [];
         }
 
         return $nomi;
