@@ -34,7 +34,9 @@ describe('i temi pronti dei workspace (T1.1)', () => {
             const sfondo = tema.background[modo];
 
             expect(principale).toMatch(/^#[0-9a-f]{6}$/);
-            expect(modo === 'light' ? [mescola(principale, surface, 0.04), surface] : [mescola(principale, surface, 0.07)]).toContain(sfondo);
+            // in chiaro Laguna e Indaco stanno sulla surface com'è, gli altri tre ne prendono il 4%: deve fallire se un tema perde la tinta
+            const atteso = modo === 'dark' ? mescola(principale, surface, 0.07) : ['laguna', 'indaco'].includes(tema.id) ? surface : mescola(principale, surface, 0.04);
+            expect(sfondo).toBe(atteso);
         });
 
         it.each(['light', 'dark'] as const)('in %s si legge: testi a 4,5:1, fuoco e bordi a 3:1, il modo resta quello della persona', (modo) => {

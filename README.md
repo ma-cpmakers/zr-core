@@ -3783,9 +3783,10 @@ e 4963cb92). Il modulo non scrive niente: lo fa la cornice.
 
 - **I dati.** `Cornice::dati()` legge il `tema` del workspace della sessione nella riga di io.workspace.elenca che legge già
   (forma della bozza #4699 di zr-backoffice: `null`, o `nome`, `sfondo` e `principale`) e lo dà dopo `non_lette`, come `tema`:
-  `{ sfondo, principale }`, ognuno `#rrggbb` in minuscolo o `null`, almeno uno dei due. Esce solo il tema `personalizzato`
-  (i temi pronti aspettano la loro voce, #4702); il tema di un altro workspace, un colore in un'altra forma o un valore che non
-  è un testo non escono, e la cornice resta com'è.
+  `{ sfondo, principale }`, ognuno `#rrggbb` in minuscolo o `null`, almeno uno dei due, per il tema `personalizzato`; dalla voce
+  #5511 un tema pronto del design system (`pino`, `cielo`, `ardesia`, `laguna`, `indaco`) esce col solo nome, `{ pronto: 'pino' }`,
+  e i colori, uno per modo, li prende il pezzo del tema dai token. Il tema di un altro workspace, un nome che il design system non
+  ha, un colore in un'altra forma o un valore che non è un testo non escono, e la cornice resta com'è.
 - **La cornice** chiede il pezzo del tema solo coi dati che lo portano, e lui mette sui token di `<html>` le variabili che il
   tema cambia, con le derivazioni di `aspettoPubblico` (sopra): l'`AppShell`, la pagina dentro e ciò che un dialogo apre sul
   `body` le prendono da lì. Un altro workspace senza tema, o la cornice smontata, le tolgono.
