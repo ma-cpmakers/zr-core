@@ -90,8 +90,9 @@ export interface DatiDellaCornice {
      * Il tema del workspace dei dati (dalla `v5.35.0`, voce #4701): lo sfondo e il colore principale, `#rrggbb`, che
      * l'amministratore ha scelto; uno dei due può essere `null`. La parte server lo dà solo valido. La cornice lo mette sui token di
      * `<html>` se si legge bene, nel modo chiaro o scuro della persona (`tema.ts`, un pezzo a richiesta); senza, non cambia niente.
+     * Dalla voce #5511 anche un tema pronto del design system, col solo nome (`{ pronto: 'cielo' }`).
      */
-    tema?: { sfondo: string | null; principale: string | null } | undefined;
+    tema?: { sfondo: string | null; principale: string | null; pronto?: undefined } | { pronto: string; sfondo?: undefined; principale?: undefined } | undefined;
     /**
      * Il segno della lettura: l'istante in cui la parte server ha cominciato a leggere questi dati (UTC, coi microsecondi). I
      * dati di due letture non sono mai uguali, e la cornice sa quali sono stati letti dopo: tiene i più recenti che ha visto
@@ -588,7 +589,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
         tema && import('./tema').then((pezzo) => pezzo.applicaIlTema(tema, via.signal), () => {});
 
         return () => via.abort();
-    }, [tema?.sfondo, tema?.principale]);
+    }, [tema?.sfondo, tema?.principale, tema?.pronto]);
     // I due testi della ricerca: il segnaposto, uno solo dove la ricerca ha delle fonti, e l'invito, che dice che cosa si può
     // cercare. Le fonti sono i tipi di risorsa dei moduli attivi nel workspace dei dati e, dopo, i membri del workspace, che ci
     // sono anche senza moduli attivi. Nello stato ridotto nessuna: i moduli non si mostrano e la ricerca è spenta, anche quando

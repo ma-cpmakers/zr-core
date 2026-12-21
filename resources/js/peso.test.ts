@@ -1397,8 +1397,9 @@ describe('la lettura degli importi sta nel suo ingresso, `resources/js/importi` 
 // v5.35.0 (voce 4701): il tema del workspace su tutto il portale. Le derivazioni di `aspettoPubblico` e i due temi dei token stanno
 // in un pezzo a richiesta, che la cornice chiede solo coi dati che portano un tema (`tema-a-richiesta.test.tsx`). Il suo tetto, con
 // gzip, è la misura più 20: 3.133 misurati; 3.157 con gli stati del design system che restano quelli (voce 4702); 3.350 coi 24 colori
-// della striscia delle carte del lotto 0609 nei due temi (voce 5195).
-const TETTO_DEL_TEMA = 3_370;
+// della striscia delle carte del lotto 0609 nei due temi (voce 5195); 3.524 coi cinque temi pronti dei workspace, due colori per
+// modo (voce 5511, richiesta 614).
+const TETTO_DEL_TEMA = 3_544;
 
 describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', () => {
     const app = [

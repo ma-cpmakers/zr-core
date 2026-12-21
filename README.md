@@ -482,9 +482,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 134,7 KB | 29,6 KB |
-| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 134,9 KB | 29,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 471,5 KB | 152,5 KB | 123,0 KB | 25,3 KB |
+| solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 135,5 KB | 29,6 KB |
+| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 135,4 KB | 29,7 KB |
+| la stessa cornice, dall'ingresso di sempre | 471,5 KB | 152,5 KB | 123,5 KB | 25,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -602,7 +602,8 @@ moduli, col suo nome e la sua icona (#4579, +22, Decisione di zr-pm 31004), e i 
 file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20. Dalla `v5.35.0` sale di 72, alla misura più
 20: la riga che chiede il pezzo del tema del workspace solo coi dati che lo portano, e lo toglie (#4701); le derivazioni e i due
 temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più 20); 3.370 dalla `v5.117.0`, coi
-colori della striscia delle carte nei due temi (#5195). Col principale del workspace gli stati
+colori della striscia delle carte nei due temi (#5195); 3.544 dalla voce #5511, coi cinque
+temi pronti dei workspace, due colori per modo. Col principale del workspace gli stati
 restano quelli del design system: «Fatto» non prende il colore del tema. Dalla `v5.41.0` sale di 351, alla misura più 20:
 la `DataTable` nella lingua della pagina, coi suoi testi inglese e spagnolo nei file delle lingue e il `LabelsProvider` del
 design system attorno alla pagina (#4735, richiesta 398); i file dell'inglese e dello spagnolo salgono a 1.213 e 1.364 byte,

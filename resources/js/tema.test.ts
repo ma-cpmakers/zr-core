@@ -3,6 +3,7 @@ import casi from '../../tests/aspetto/casi.json';
 import { aspettoPubblico } from './aspetto';
 import { applicaIlTema } from './tema';
 import temi from '../aspetto/temi.json';
+import pronti from '../aspetto/temi-pronti.json';
 
 // Voce 4701 (v5.35.0): il tema del workspace su tutto il portale. I colori stanno in tests/aspetto/casi.json
 // (`tema_del_workspace`): qui non si scrive un colore a mano (TokenCssTest, T3.2).
@@ -112,5 +113,44 @@ describe('applicaIlTema: il tema del workspace sui token di <html> (voce 4701)',
 
         expect(radice.style.length).toBe(0);
         expect(radice.getAttribute('data-tema-del-workspace')).toBeNull();
+    });
+});
+
+// Voce 5511 T1.2: un tema pronto arriva col solo nome (`{ pronto: 'cielo' }`); i due colori li dà il design system per ogni
+// modo (`workspaceThemes` di tokens.json, risolti da `npm run token` in resources/aspetto/temi-pronti.json), e vale la coppia
+// del modo della persona.
+describe('applicaIlTema: un tema pronto, col nome (voce 5511 T1.2)', () => {
+    const cielo = pronti.cielo;
+
+    it('T1.2 in chiaro vale la coppia chiara del tema; deve fallire se il nome non porta i colori del design system', () => {
+        applicaIlTema({ pronto: 'cielo' }, via.signal);
+
+        expect(variabile('--pine') || temi.light['--pine']).toBe(cielo.light.principale);
+        expect(variabile('--surface') || temi.light['--surface']).toBe(cielo.light.sfondo);
+        expect(radice.getAttribute('data-tema-del-workspace')).toBe('applicato');
+    });
+
+    it('T1.2 in scuro vale la coppia scura; deve fallire se resta la chiara', () => {
+        radice.dataset['theme'] = 'dark';
+        applicaIlTema({ pronto: 'cielo' }, via.signal);
+
+        expect(variabile('--surface')).toBe(cielo.dark.sfondo);
+        expect(variabile('--pine') || temi.dark['--pine']).toBe(cielo.dark.principale);
+        expect(variabile('--surface')).not.toBe(cielo.light.sfondo);
+    });
+
+    it('T1.2 quando la persona passa allo scuro il tema passa alla sua coppia scura', async () => {
+        applicaIlTema({ pronto: 'cielo' }, via.signal);
+        radice.dataset['theme'] = 'dark';
+        await Promise.resolve();
+
+        expect(variabile('--surface')).toBe(cielo.dark.sfondo);
+    });
+
+    it('T1.2 un nome che il design system non ha non cambia niente', () => {
+        applicaIlTema({ pronto: 'rosa' }, via.signal);
+
+        expect(radice.getAttribute('style') ?? '').toBe('');
+        expect(radice.getAttribute('data-tema-del-workspace')).not.toBe('applicato');
     });
 });

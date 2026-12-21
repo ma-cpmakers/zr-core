@@ -52,6 +52,32 @@ export function temiDeiToken(token) {
     return `${JSON.stringify({ light: tema('light'), dark: tema('dark') }, null, 4)}\n`;
 }
 
+/**
+ * resources/aspetto/temi-pronti.json (voce #5511 T1.2, richiesta 614): i cinque temi pronti dei workspace (`workspaceThemes` di
+ * tokens.json), `{"pino": {"light": {"sfondo": "#rrggbb", "principale": "#rrggbb"}, "dark": {…}}, …}`, nell'ordine del design
+ * system, coi rimandi (`{pine}`) risolti al valore del token in quel modo: il pezzo del tema del workspace (`tema.ts`) li applica
+ * come un tema scelto, senza portare tokens.json.
+ */
+export function temiProntiDeiToken(token) {
+    const colore = (nome, modo) => {
+        const trovato = token.color.tokens.find((t) => t.name === nome);
+        const testo = trovato ? String(trovato.value[modo] ?? trovato.value.light) : '';
+        const rimando = /^\{([a-z0-9-]+)\}$/.exec(testo);
+
+        return rimando ? colore(rimando[1], modo) : testo;
+    };
+    const valoreDi = (testo, modo) => {
+        const rimando = /^\{([a-z0-9-]+)\}$/.exec(testo);
+
+        return rimando ? colore(rimando[1], modo) : testo;
+    };
+    const pronti = Object.fromEntries(token.workspaceThemes.themes.map(({ id, primary, background }) => [id, Object.fromEntries(
+        ['light', 'dark'].map((modo) => [modo, { sfondo: valoreDi(background[modo], modo), principale: valoreDi(primary[modo], modo) }]),
+    )]));
+
+    return `${JSON.stringify(pronti, null, 4)}\n`;
+}
+
 const blocco = (rientro, righe) => righe.map(([nome, testo]) => `${rientro}${nome}: ${testo};`).join('\n');
 
 /**

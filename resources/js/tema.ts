@@ -11,12 +11,13 @@
 // `data-tema-del-workspace="illeggibile"` su `<html>`, che con un tema applicato vale `applicato`.
 import { aspettoPubblico } from './aspetto';
 import temi from '../aspetto/temi.json';
+import pronti from '../aspetto/temi-pronti.json';
 
 /** Il tema del workspace come lo dà `Cornice::dati()`: i due colori `#rrggbb`, uno dei due può mancare. */
-export interface TemaDelWorkspace {
-    sfondo: string | null;
-    principale: string | null;
-}
+/** Dalla voce #5511 anche un tema pronto, col solo nome: i colori li dà il design system, una coppia per modo (`temi-pronti.json`). */
+export type TemaDelWorkspace = { sfondo: string | null; principale: string | null; pronto?: undefined } | { pronto: string; sfondo?: undefined; principale?: undefined };
+
+type Coppia = { sfondo: string | null; principale: string | null };
 
 /** Il modo della persona, coi nomi dei token: lo dice `data-theme` su `<html>`. */
 const modo = (radice: HTMLElement, scelto = radice.getAttribute('data-theme')): 'light' | 'dark' =>
@@ -26,7 +27,12 @@ const modo = (radice: HTMLElement, scelto = radice.getAttribute('data-theme')): 
  * Le variabili che il tema cambia nel modo della persona, o `undefined` se non si legge bene: con lo sfondo, se è del suo modo;
  * altrimenti col solo principale sullo sfondo dei token.
  */
-function cambiate({ sfondo, principale }: TemaDelWorkspace, delModo: 'light' | 'dark'): Record<string, string> | undefined {
+function cambiate(scelto: TemaDelWorkspace, delModo: 'light' | 'dark'): Record<string, string> | undefined {
+    const coppia: Coppia | undefined = scelto.pronto === undefined ? scelto : (pronti as Record<string, Record<'light' | 'dark', Coppia>>)[scelto.pronto]?.[delModo];
+    if (!coppia) {
+        return undefined;
+    }
+    const { sfondo, principale } = coppia;
     const tema = delModo === 'dark' ? 'scuro' : 'chiaro';
     const conLoSfondo = aspettoPubblico({ tema, sfondo, principale });
     const aspetto = conLoSfondo.dataTheme === delModo ? conLoSfondo : aspettoPubblico({ tema, sfondo: null, principale });

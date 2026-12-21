@@ -155,7 +155,7 @@ final class Cornice
      * prima di `accettazione_richiesta`. Una risposta che la cornice non sa leggere è BackofficeNonRisponde, mai «non è
      * un'assistenza», e non resta nella sessione: la pagina dopo rilegge.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}|array{pronto: string}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true}|null
      */
     public static function dati(): ?array
     {
@@ -283,7 +283,7 @@ final class Cornice
      * com'è anche la lingua (`conLaLinguaRicordata()`): lingua e segno restano una coppia. Niente se non c'è.
      * Anche in `non_letti`.
      *
-     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string, risposta_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, ospite?: true, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
+     * @return array{lingua: string, persona: array{nome: string, email: string, impronta: string|null, foto?: string}, workspace: array{nome: string, slug: string}, prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int, tema?: array{sfondo: string|null, principale: string|null}|array{pronto: string}, moduli?: string, persone?: string, ospite?: true, aggiornati_il: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}, accettazione_richiesta?: true, sessione_il: string, lingua_il?: string, risposta_il?: string}|array{non_letti: true, aggiornati_il: string, lingua: string, persona: array{nome: string, email: string, impronta: string|null}, workspace: array{nome: string, slug: string}, ospite?: true, sessione_il: string, lingua_il?: string, assistenza?: array{persona: array{nome: string, cognome: string|null, email: string}, sola_lettura: bool}}|null
      */
     public static function dopo(): ?array
     {
@@ -368,7 +368,7 @@ final class Cornice
      * (`temaDelWorkspace()`): sta nella riga di io.workspace.elenca che la cornice legge già.
      *
      * @param  int<0, max>  $nonLette
-     * @return array{prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int<0, max>, tema?: array{sfondo: string|null, principale: string|null}}|null
+     * @return array{prodotti: array<string, string>, aziende: list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>, non_lette: int<0, max>, tema?: array{sfondo: string|null, principale: string|null}|array{pronto: string}}|null
      */
     private static function appEAziende(int $nonLette, string $slug): ?array
     {
@@ -1057,7 +1057,7 @@ final class Cornice
      * Con lo slug del workspace della sessione (dalla `v5.35.0`, voce #4701), in `$tema` il suo tema, da `temaDelWorkspace()`:
      * anche se la sua azienda non è nell'elenco, perché la riga è la sua. Di ogni altro workspace il tema non esce.
      *
-     * @param  array{tema?: array{sfondo: string|null, principale: string|null}}  $tema
+     * @param  array{tema?: array{sfondo: string|null, principale: string|null}|array{pronto: string}}  $tema
      * @return list<array{id: string, nome: string, workspace: list<array{id: string, nome: string, slug: string, colore?: string}>, nuovo_workspace: bool}>
      */
     private static function aziende(?string $slug = null, array &$tema = []): array
@@ -1089,15 +1089,19 @@ final class Cornice
 
     /**
      * Il tema di un workspace come lo dà io.workspace.elenca (dalla `v5.35.0`, voce #4701, sulla bozza #4699 di zr-backoffice; #4627
-     * di zr-home): `null`, o il `nome` del tema con lo `sfondo` e il `principale`. Esce solo il tema `personalizzato` coi suoi due
+     * di zr-home): `null`, o il `nome` del tema con lo `sfondo` e il `principale`. Un tema pronto del design system (dalla voce #5511) esce col solo
+     * nome, `['pronto' => 'pino']`: i colori, uno per modo, li prende `tema.ts` dai token. Del tema `personalizzato` escono i suoi due
      * colori, ognuno `#rrggbb` (in minuscolo) o `null`, e almeno uno dei due: i temi pronti aspettano la loro voce (#4702), e
      * ogni altra forma — un colore in un'altra scrittura, un valore che non è un testo — vale «nessun tema», e la cornice resta
      * com'è. Se il tema si legge bene lo decide il browser, nel modo chiaro o scuro della persona (`tema.ts`).
      *
-     * @return array{tema?: array{sfondo: string|null, principale: string|null}}
+     * @return array{tema?: array{sfondo: string|null, principale: string|null}|array{pronto: string}}
      */
     private static function temaDelWorkspace(mixed $tema): array
     {
+        if (is_array($tema) && in_array($tema['nome'] ?? null, self::temiPronti(), true)) {
+            return ['tema' => ['pronto' => $tema['nome']]];
+        }
         if (! is_array($tema) || ($tema['nome'] ?? null) !== 'personalizzato') {
             return [];
         }
@@ -1112,6 +1116,24 @@ final class Cornice
         }
 
         return $colori['sfondo'] === null && $colori['principale'] === null ? [] : ['tema' => ['sfondo' => $colori['sfondo'], 'principale' => $colori['principale']]];
+    }
+
+    /**
+     * I nomi dei temi pronti dei workspace (dalla voce #5511, richiesta 614): gli id di `workspaceThemes` nei token del design system
+     * (resources/zeiras/tokens.json, copia derivata). Un nome che il design system non ha vale «nessun tema».
+     *
+     * @return list<string>
+     */
+    private static function temiPronti(): array
+    {
+        static $nomi = null;
+        if ($nomi === null) {
+            $token = json_decode((string) file_get_contents(__DIR__.'/../resources/zeiras/tokens.json'), true);
+            $temi = is_array($token) ? ($token['workspaceThemes']['themes'] ?? []) : [];
+            $nomi = is_array($temi) ? array_values(array_filter(array_map(fn (mixed $tema): mixed => is_array($tema) ? ($tema['id'] ?? null) : null, $temi), 'is_string')) : [];
+        }
+
+        return $nomi;
     }
 
     /**

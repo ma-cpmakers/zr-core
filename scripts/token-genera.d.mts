@@ -17,3 +17,6 @@ export function temaDeiToken(token: Token): [string, string][];
 
 /** Il testo di resources/css/zeiras-tailwind.css (dalla `v5.0.0`, #3536). */
 export function cssPerTailwind(token: Token): string;
+
+/** resources/aspetto/temi-pronti.json (voce #5511 T1.2): i cinque temi pronti dei workspace, i due colori per modo. */
+export function temiProntiDeiToken(token: Token): string;

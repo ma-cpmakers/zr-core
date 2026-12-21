@@ -3,7 +3,9 @@
 // per il tema del workspace. Un token del marchio che cambia nel design system e porta un tema sotto soglia fa rosso qui.
 import { describe, expect, it } from 'vitest';
 import { aspettoPubblico, rapportoDiContrasto } from './aspetto';
-import { color, workspaceThemes } from '../zeiras/tokens.json';
+import tokens, { color, workspaceThemes } from '../zeiras/tokens.json';
+import pronti from '../aspetto/temi-pronti.json';
+import { temiProntiDeiToken } from '../../scripts/token-genera.mjs';
 
 type Modo = 'light' | 'dark';
 
@@ -44,6 +46,18 @@ describe('i temi pronti dei workspace (T1.1)', () => {
             expect(aspetto.dataTheme).toBe(modo);
             expect(rapportoDiContrasto(v['--focus'] ?? '', tema.background[modo])).toBeGreaterThanOrEqual(3);
             expect(rapportoDiContrasto(v['--line-strong'] ?? '', tema.background[modo])).toBeGreaterThanOrEqual(3);
+        });
+    });
+});
+
+describe('resources/aspetto/temi-pronti.json (T1.2)', () => {
+    it('per ogni tema e ogni modo ha i due colori del design system, coi rimandi risolti; deve fallire se un rimando resta `{pine}`', () => {
+        expect(temiProntiDeiToken(tokens)).toBe(`${JSON.stringify(pronti, null, 4)}\n`);
+        expect(Object.keys(pronti)).toEqual(workspaceThemes.themes.map(({ id }) => id));
+        workspaceThemes.themes.forEach((tema) => {
+            (['light', 'dark'] as const).forEach((modo) => {
+                expect(pronti[tema.id as keyof typeof pronti][modo]).toEqual({ sfondo: tema.background[modo], principale: token(tema.primary[modo].slice(1, -1), modo) });
+            });
         });
     });
 });
