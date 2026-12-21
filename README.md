@@ -3948,6 +3948,29 @@ campo.value = daScrivere(importo.centesimi / 100, lingua); // «1500,5»: si ril
   senza migliaia e coi decimali della lingua: un importo del server in centesimi, diviso per 100, si rilegge uguale.
 - L'ingresso pesa circa 670 byte con gzip.
 
+## I temi pronti dei workspace
+
+Dalla voce #5511 (richiesta 614) un workspace può prendere uno dei temi pronti del design system: la pagina che lo fa scegliere,
+le Impostazioni del workspace di zr-home, prende da zr-core l'elenco, coi nomi nella lingua della pagina e i colori
+dell'anteprima, e salva l'id. L'ingresso è a parte, `resources/js/temi`, come quello della squadra: i due ingressi della cornice
+non lo portano.
+
+```ts
+import { temiPronti, TEMI_PRONTI } from '../../vendor/zeiras/zr-core/resources/js/temi';
+
+const temi = await temiPronti(document.documentElement.lang);
+// [{ id: 'pino', nome: 'Pino', light: { sfondo: '…', principale: '…' }, dark: { sfondo: '…', principale: '…' }, lang: 'it' }, …]
+```
+
+- `temiPronti(lingua)` dà una promessa: i temi nell'ordine del design system, ognuno con l'id (`id`, ciò che il workspace salva e
+  la cornice riceve in `tema.pronto`), il nome nella lingua (`nome`), i due colori dell'anteprima in chiaro (`light`) e in scuro
+  (`dark`), lo sfondo (`sfondo`) e il principale (`principale`), e la lingua del nome (`lang`). Ogni chiamata dà oggetti nuovi.
+- `TEMI_PRONTI` sono gli id, nell'ordine del design system: `pino`, `cielo`, `ardesia`, `laguna`, `indaco`.
+- I colori sono quelli dei token (`workspaceThemes` di `tokens.json`), gli stessi che la cornice applica; i nomi stanno in
+  `resources/lingue/temi/<lingua>.json`, ognuno coi cinque temi. Le lingue sono quelle della cornice, `it`, `en` ed `es`: un'altra
+  dà l'inglese. I nomi di una lingua sono un pezzo a sé, che arriva alla prima chiamata in quella lingua.
+- L'ingresso pesa 650 byte con gzip.
+
 ## Il logo
 
 I cinque file del logo di Zeiras stanno nel pacchetto, in `resources/zeiras/logos/`: sono copie del gruppo Logos del design
