@@ -435,7 +435,7 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
     $voci[2]['nome'] = 'CRM';
     $voci[3]['icona'] = 'calendar-days';
     $voci[3]['indirizzo'] = 'https://cal.zeiras.com';
-    unset($voci[6]['presto']);
+    unset($voci[7]['presto']);
     $voci[1]['risorse'][] = ['tipo' => 'board.board', 'icona' => 'card', 'percorso' => '/b', 'contenitore' => 'sì', 'nome' => 'Board'];
     $voci[1]['risorse'][] = ['tipo' => ' ', 'icona' => 'board', 'percorso' => '/b/{id}/c/{id}', 'contenitore' => false];
     // Un percorso senza `{id}`, o senza la barra davanti, non è il percorso vuoto: resta un problema.
@@ -494,11 +494,11 @@ it('il controllo trova la Dashboard in arrivo, una voce senza «in arrivo», una
     $voci[0]['in_arrivo'] = true;
     unset($voci[2]['in_arrivo']);
     $voci[3]['in_arrivo'] = 'sì';
-    $voci[6]['in_arrivo'] = false;
+    $voci[7]['in_arrivo'] = false;
     // Un prodotto in arrivo che non è «Presto» va bene (qui Automazioni), e uno che non è né l'uno né l'altro anche (il CRM).
-    $voci[7]['presto'] = false;
     $voci[8]['presto'] = false;
-    $voci[8]['in_arrivo'] = false;
+    $voci[9]['presto'] = false;
+    $voci[9]['in_arrivo'] = false;
 
     expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'reports', 'automations', 'content'])
         ->and(problemiDelRegistro($voci))->toEqualCanonicalizing([
