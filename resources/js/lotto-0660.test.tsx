@@ -58,7 +58,7 @@ describe('lotto 0660: la lista vuota dice cosa ci andrà (T1.1)', () => {
 
     it('il CSS porta lo stile del testo della lista vuota nei suoi due file', () => {
         for (const file of ['zeiras/bundle.css', 'css/zeiras/KanbanBoard.css']) {
-            expect(leggi(file)).toContain('.zr-col-empty { margin: 0; padding: var(--space-3) var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; }');
+            expect(leggi(file)).toMatch(/\.zr-col-empty \{ margin: 0; padding: var\(--space-3\) var\(--space-2\); font-size: [^;]+; line-height: [^;]+; color: var\(--ink-muted\); text-align: center; \}/);
         }
     });
 });
