@@ -4,7 +4,7 @@ import { act, type ReactElement, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { registro } from './registro';
-import { Icon, KanbanBoard, KanbanColumn, LabelsProvider } from './zeiras/componenti';
+import { Icon, KANBAN_TEXTS, KanbanBoard, KanbanColumn, LabelsProvider } from './zeiras/componenti';
 
 // Voce 5588 (lotto 0660 del design system, richiesta 616): la lista senza schede dice cosa ci andrà se il modulo lo scrive
 // (`empty`), la fila delle liste che scorre di lato si raggiunge dal Tab, e AI Board ha un'icona sua nel menu Moduli.
@@ -27,7 +27,7 @@ afterEach(() => {
 
 const monta = (cosa: ReactNode) => act(() => radice.render(cosa));
 const leggi = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
-const vuoti = () => [...contenitore.querySelectorAll('.zr-col-body > .zr-col-empty')].map((p) => p.textContent);
+const vuoti = () => [...contenitore.querySelectorAll('.zr-col-body > .zr-list-empty')].map((p) => p.textContent);
 const fila = () => contenitore.querySelector<HTMLElement>('.zr-lanes')!;
 
 /** Il tracciato dell'icona del design system con quel nome: è ciò che distingue un'icona dall'altra. */
@@ -58,8 +58,25 @@ describe('lotto 0660: la lista vuota dice cosa ci andrà (T1.1)', () => {
 
     it('il CSS porta lo stile del testo della lista vuota nei suoi due file', () => {
         for (const file of ['zeiras/bundle.css', 'css/zeiras/KanbanBoard.css']) {
-            expect(leggi(file)).toMatch(/\.zr-col-empty \{ margin: 0; padding: var\(--space-3\) var\(--space-2\); font-size: [^;]+; line-height: [^;]+; color: var\(--ink-muted\); text-align: center; \}/);
+            expect(leggi(file)).toMatch(/\.zr-list-empty \{ margin: 0; padding: var\(--space-3\) var\(--space-2\); font-size: [^;]+; line-height: [^;]+; color: var\(--ink-muted\); text-align: center; \}/);
         }
+    });
+    it('un figlio `false` non è una scheda: la lista resta vuota e lo dice (R5 della revisione)', () => {
+        const mostra = false as boolean;
+        monta(<KanbanColumn title="Da fare" empty="Nessuna scheda">{mostra && <div className="zr-card">Ada</div>}{null}</KanbanColumn>);
+        expect(vuoti()).toStrictEqual(['Nessuna scheda']);
+    });
+
+    it('la fase vuota della DealPipeline resta com\'era: una regola sola per .zr-col-empty, senza margine sopra (R3 della revisione)', () => {
+        for (const file of ['zeiras/bundle.css', 'css/zeiras/KanbanBoard.css']) {
+            const regole = leggi(file).match(/^\.zr-col-empty \{[^}]*\}/gm) ?? [];
+            expect(regole).toHaveLength(1);
+            expect(regole[0]).toContain('padding: 0 var(--space-2);');
+        }
+    });
+
+    it('KANBAN_TEXTS ha il nome della fila delle liste, come dice index.d.ts (R4 della revisione)', () => {
+        expect(KANBAN_TEXTS.lanes).toBe('Liste della board');
     });
 });
 

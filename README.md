@@ -3974,6 +3974,18 @@ const temi = await temiPronti(document.documentElement.lang);
   dà l'inglese. I nomi di una lingua sono un pezzo a sé, che arriva alla prima chiamata in quella lingua.
 - L'ingresso pesa 650 byte con gzip.
 
+## La lista vuota della KanbanBoard
+
+Dalla voce #5588 (lotto 0660 del design system, richiesta 616) una lista della `KanbanBoard` senza schede può dire cosa ci
+andrà: il modulo scrive il testo in `empty`, sulla `KanbanColumn` o su ogni lista di `lists`, e la lista lo mostra nel suo corpo
+solo quando non ha schede. Un figlio `false` o `null` non è una scheda. Senza `empty` la lista vuota resta muta, come prima. Il
+testo ha la classe sua, `.zr-list-empty`: la fase vuota della `DealPipeline` (`labels.empty`, `.zr-col-empty`) resta com'era.
+
+- La fila delle liste, che scorre di lato, si raggiunge col Tab: è una regione col nome nella lingua della pagina («Liste della
+  board», «Board lists», «Listas del tablero»), che `texts.lanes` cambia, e scorre con le frecce.
+- AI Board ha un'icona sua nel menu Moduli, `bot` (prima `sparkle`): la voce `aiboard` del registro la nomina, e `bot` è un
+  nome nuovo di `IconName`.
+
 ## Il logo
 
 I cinque file del logo di Zeiras stanno nel pacchetto, in `resources/zeiras/logos/`: sono copie del gruppo Logos del design

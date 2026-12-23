@@ -223,6 +223,8 @@ function BoardDelDesignSystem() {
             id: `l${lista + 1}`,
             title,
             cards: lista < 2 ? [1, 2].map((scheda) => ({ id: `b${lista + 1}${scheda}`, title: `UAT Scheda ${lista + 1}.${scheda}` })) : [],
+            // la lista vuota che lo scrive lo dice (richiesta 616); «UAT Fatta» non lo scrive e resta muta
+            ...(lista >= 2 && lista < 5 ? { empty: `UAT Nessuna scheda in ${title.slice(4).toLowerCase()}` } : {}),
         })),
     );
     const [spostata, setSpostata] = useState('');
