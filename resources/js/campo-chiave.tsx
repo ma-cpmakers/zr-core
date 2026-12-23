@@ -1,4 +1,4 @@
-import { useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { fileDelleLingue } from './lingue';
 import { Button, Icon } from './zeiras/componenti';
 import inglese from '../lingue/campo-chiave/en.json';
@@ -45,7 +45,25 @@ export function CampoChiave({ label, chiave, onCopy, labels }: CampoChiaveProps)
     const [copiata, mettiCopiata] = useState(false);
     const [sbaglio, mettiSbaglio] = useState(false);
     const [annuncio, mettiAnnuncio] = useState({ n: 0, testo: '' });
+    const [aFuoco, mettiAFuoco] = useState(false);
     const campo = useRef<HTMLDivElement>(null);
+    // Una chiave nuova (lo stesso campo per un'altra) riparte da «Copia», senza l'errore di prima.
+    const [perChiave, mettiPerChiave] = useState(chiave);
+    if (perChiave !== chiave) {
+        mettiPerChiave(chiave);
+        mettiCopiata(false);
+        mettiSbaglio(false);
+    }
+    // La chiave mostrata adesso, `null` da smontato: una scrittura finita dopo non segna niente e non chiama `onCopy`.
+    const mostrata = useRef<string | null>(chiave);
+    useEffect(() => {
+        mostrata.current = chiave;
+
+        return () => {
+            mostrata.current = null;
+        };
+    }, [chiave]);
+    const vuota = chiave.trim() === '';
     const annuncia = (testo: string) => mettiAnnuncio(({ n }) => ({ n: n + 1, testo }));
 
     const idEtichetta = `${id}-l`;
@@ -65,14 +83,23 @@ export function CampoChiave({ label, chiave, onCopy, labels }: CampoChiaveProps)
     };
 
     const copia = async () => {
+        if (vuota) {
+            return;
+        }
+        const daCopiare = chiave;
         try {
             if (!navigator.clipboard) {
                 throw new Error('appunti assenti');
             }
-            await navigator.clipboard.writeText(chiave);
+            await navigator.clipboard.writeText(daCopiare);
         } catch {
-            nonRiuscita();
+            if (mostrata.current === daCopiare) {
+                nonRiuscita();
+            }
 
+            return;
+        }
+        if (mostrata.current !== daCopiare) {
             return;
         }
         mettiSbaglio(false);
@@ -95,6 +122,8 @@ export function CampoChiave({ label, chiave, onCopy, labels }: CampoChiaveProps)
                     aria-labelledby={idEtichetta}
                     aria-describedby={descritto}
                     tabIndex={0}
+                    onFocus={() => mettiAFuoco(true)}
+                    onBlur={() => mettiAFuoco(false)}
                     style={{
                         flex: '1 1 16rem',
                         minWidth: 0,
@@ -109,6 +138,12 @@ export function CampoChiave({ label, chiave, onCopy, labels }: CampoChiaveProps)
                         borderRadius: 'var(--radius-md)',
                         overflowWrap: 'anywhere',
                         userSelect: 'all',
+                        WebkitUserSelect: 'all',
+                        // L'anello di fuoco del design system (`outline: 2px solid var(--focus)`), scritto per parti come nel CampoFile.
+                        outlineWidth: aFuoco ? '2px' : undefined,
+                        outlineStyle: aFuoco ? 'solid' : undefined,
+                        outlineColor: aFuoco ? 'var(--focus)' : undefined,
+                        outlineOffset: aFuoco ? '2px' : undefined,
                     }}
                 >
                     {chiave}
@@ -119,6 +154,7 @@ export function CampoChiave({ label, chiave, onCopy, labels }: CampoChiaveProps)
                     variant="secondary"
                     icon={copiata ? 'check' : 'copy'}
                     aria-describedby={sbaglio ? idErrore : undefined}
+                    disabled={vuota}
                     onClick={() => void copia()}
                 >
                     {copiata ? t.copied : t.copy}

@@ -215,3 +215,63 @@ describe('T1.6 lingue, ingressi', () => {
         expect(dallIngressoDelleApp.CampoChiave).toBe(CampoChiave);
     });
 });
+
+describe('Revisione di PR #395: i casi al bordo', () => {
+    it('senza chiave «Copia» non si preme: gli appunti restano com’erano, niente «Copiata»', async () => {
+        const writeText = appunti(() => Promise.resolve());
+        const onCopy = vi.fn();
+        disegna({ chiave: '', onCopy });
+        expect(copia().disabled).toBe(true);
+        await clicca();
+        expect(writeText).not.toHaveBeenCalled();
+        expect(onCopy).not.toHaveBeenCalled();
+        expect(copia().textContent).toBe(testo().copy);
+    });
+
+    it('una chiave nuova torna a «Copia», e l’errore di prima sparisce', async () => {
+        appunti(() => Promise.resolve());
+        disegna();
+        await clicca();
+        expect(copia().textContent).toBe(testo().copied);
+        disegna({ chiave: 'zg_un_altra_chiave' });
+        expect(copia().textContent).toBe(testo().copy);
+        appunti(() => Promise.reject(new Error('no')));
+        await clicca();
+        expect(errore()).not.toBeNull();
+        disegna({ chiave: 'zg_la_terza' });
+        expect(errore()).toBeNull();
+    });
+
+    it('la chiave cambiata mentre si scriveva non si segna copiata', async () => {
+        let finisci = () => undefined as void;
+        appunti(() => new Promise<void>((r) => { finisci = r; }));
+        const onCopy = vi.fn();
+        disegna({ onCopy });
+        await clicca();
+        disegna({ chiave: 'zg_un_altra_chiave', onCopy });
+        await act(async () => finisci());
+        expect(copia().textContent).toBe(testo().copy);
+        expect(onCopy).not.toHaveBeenCalled();
+    });
+
+    it('smontato mentre si scriveva, chi lo usa non viene chiamato', async () => {
+        let finisci = () => undefined as void;
+        appunti(() => new Promise<void>((r) => { finisci = r; }));
+        const onCopy = vi.fn();
+        disegna({ onCopy });
+        await clicca();
+        act(() => radice.render(<></>));
+        await act(async () => finisci());
+        expect(onCopy).not.toHaveBeenCalled();
+    });
+
+    it('il campo col fuoco ha l’anello del design system', () => {
+        disegna();
+        expect(chiave().style.outlineColor).toBe('');
+        act(() => chiave().focus());
+        expect(chiave().style.outlineColor).toBe('var(--focus)');
+        expect(chiave().style.outlineWidth).toBe('2px');
+        act(() => chiave().blur());
+        expect(chiave().style.outlineColor).toBe('');
+    });
+});
