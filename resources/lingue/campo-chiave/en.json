@@ -1,0 +1,7 @@
+{
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedNotice": "Key copied to the clipboard.",
+    "once": "Copy it now: it won't be shown again.",
+    "copyFailed": "Couldn't copy it: it's selected, copy it by hand (Ctrl+C or ⌘C)."
+}

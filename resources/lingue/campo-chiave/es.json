@@ -1,0 +1,7 @@
+{
+    "copy": "Copiar",
+    "copied": "Copiada",
+    "copiedNotice": "Clave copiada al portapapeles.",
+    "once": "Cópiala ahora: no se volverá a mostrar.",
+    "copyFailed": "No se ha podido copiar: está seleccionada, cópiala a mano (Ctrl+C o ⌘C)."
+}
