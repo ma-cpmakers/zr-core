@@ -287,7 +287,10 @@ describe('la Cornice', () => {
         if (product) await clic(uno('.zr-product-switch'));
         const voci = tutti(product ? '.zr-product-menu .zr-nav-item' : '.zr-nav .zr-nav-group .zr-nav-item');
         const conSegno = voci.filter((voce) => voce.querySelector('.zr-nav-plus') !== null).map((voce) => voce.querySelector('.zr-nav-label')?.textContent);
-        expect(conSegno).toStrictEqual(['Project']);
+        // Dalla voce 5584 anche AI Board (decisione di zr-pm-ac 23/12: «agenti Plus»), anche se è «Presto».
+        expect(conSegno).toStrictEqual(['Project', 'AI Board']);
+        const aiboard = voci.find((voce) => voce.querySelector('.zr-nav-label')?.textContent === 'AI Board');
+        expect(aiboard?.textContent?.replace(/\s+/g, ' ')).toMatch(/^AI Board, Plus/);
         const project = voci.find((voce) => voce.querySelector('.zr-nav-label')?.textContent === 'Project');
         expect(project?.textContent?.replace(/\s+/g, ' ')).toMatch(/^Project, Plus/);
         expect(voci.find((voce) => voce.querySelector('.zr-nav-label')?.textContent === 'Board')?.textContent).not.toMatch(/Plus/);
@@ -8789,8 +8792,8 @@ describe('le voci «Presto» escono dal giro del Tab e dicono nome e stato separ
         await conIDati('it', { pm: 'attivo', crm: 'in_arrivo' });
 
         expect(comeSono().slice(0, 3)).toStrictEqual([['Dashboard', null, 'Dashboard'], ['Board', null, 'Board'], ['CRM', '-1', 'CRM, Presto']]);
-        // Project ha anche il segno Plus, fra il nome e lo stato (dalla `v5.46.0`, richiesta 417).
-        expect(comeSono().slice(3, -1).map(([nome, fermata, etichetta]) => fermata === '-1' && etichetta === `${nome}${nome === 'Project' ? ', Plus' : ''}, Presto`)).toStrictEqual(Array(7).fill(true));
+        // Project ha anche il segno Plus, fra il nome e lo stato (dalla `v5.46.0`, richiesta 417), e dalla voce 5584 AI Board.
+        expect(comeSono().slice(3, -1).map(([nome, fermata, etichetta]) => fermata === '-1' && etichetta === `${nome}${['Project', 'AI Board'].includes(nome ?? '') ? ', Plus' : ''}, Presto`)).toStrictEqual(Array(7).fill(true));
         expect(comeSono().at(-1)).toStrictEqual(['Impostazioni', null, 'Impostazioni']);
 
         await conIDati('it', { pm: 'attivo', crm: 'attivo' });

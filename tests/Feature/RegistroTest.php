@@ -311,7 +311,9 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'tono'],
             // Voce 4626: e Project, con la menzione in un commento del piano; dalla `v5.46.0` (voce 4782, richiesta 417) anche `plus`.
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'plus', 'presto', 'tono'],
-            ...array_fill(0, 4, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
+            // Voce 5584: AI Board è Plus (decisione di zr-pm-ac 23/12).
+            ['icona', 'id', 'in_arrivo', 'indirizzo', 'plus', 'presto', 'tono'],
+            ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
             'home' => 'home', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'aiboard' => 'sparkle', 'reports' => 'chart',
@@ -323,7 +325,7 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
         // «Presto» come nell'anteprima dell'AppShell: provvisorio, finché non si sa quali prodotti sono disponibili.
         ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['aiboard', 'reports', 'automations', 'content'])
         // Dalla `v5.46.0` (voce 4782, richiesta 417): il solo modulo a pagamento è Project, e il segno Plus lo porta lui solo.
-        ->and(array_column($voci, 'plus', 'id'))->toBe(['project' => true])
+        ->and(array_column($voci, 'plus', 'id'))->toBe(['project' => true, 'aiboard' => true])
         // Le risorse di Project Management che la ricerca mostra, col tipo del contratto (ricerca.crea) e con le rotte di
         // zr-board: la scheda si apre nel pannello della sua board, e la sua seconda riga sono board e lista; la board ha la sua
         // pagina; la cartella no, sta con le altre sulla pagina del workspace, e il suo percorso è vuoto. Icone: `file` per la
