@@ -468,7 +468,7 @@ leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allo
 «in arrivo» vuol dire due cose.
 `in_arrivo` del registro è un sì o un no per chi non ha una sessione (le pagine senza un workspace a cui chiedere):
 dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano i
-quattro «Presto». Dentro la sessione lo stato lo dà il backoffice, workspace per workspace — `attivo`, `disponibile`,
+tre «Presto». Dentro la sessione lo stato lo dà il backoffice, workspace per workspace — `attivo`, `disponibile`,
 `in_arrivo` —, e la cornice legge quello: una voce è «Presto» se lo dice il registro (`presto`) o se il backoffice non
 dà il prodotto `attivo` né `disponibile` — README, «La cornice».
 
