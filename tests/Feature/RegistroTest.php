@@ -324,7 +324,7 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
         ])
         // «Presto» come nell'anteprima dell'AppShell: provvisorio, finché non si sa quali prodotti sono disponibili.
         ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['aiboard', 'reports', 'automations', 'content'])
-        // Dalla `v5.46.0` (voce 4782, richiesta 417): il solo modulo a pagamento è Project, e il segno Plus lo porta lui solo.
+        // Dalla `v5.46.0` (voce 4782, richiesta 417) Project è a pagamento, col segno Plus; dalla `v5.172.1` anche AI Board (voce 5584).
         ->and(array_column($voci, 'plus', 'id'))->toBe(['project' => true, 'aiboard' => true])
         // Le risorse di Project Management che la ricerca mostra, col tipo del contratto (ricerca.crea) e con le rotte di
         // zr-board: la scheda si apre nel pannello della sua board, e la sua seconda riga sono board e lista; la board ha la sua

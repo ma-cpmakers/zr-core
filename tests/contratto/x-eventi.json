@@ -421,6 +421,6 @@
         "com.zeiras.project.vista.eliminata": "zr-backoffice-73 su abb3d620 (giro del 12/12, #4919, fonte c3e51888): Board\\Vista::notifica() è false («una vista è una preferenza»); come le viste del CRM e dell'elenco delle board, l'evento di una vista di un progetto non avvisa nessuno",
         "com.zeiras.crm.mercato.creato": "zr-backoffice-73 su 005e057c (20/12/2026, #392): Crm\\Mercato::notifica() è false («Un mercato non notifica i colleghi»), e nessun controller dei mercati lo cambia; l'evento va solo alle app, con l'id e, in una modifica, i nomi dei campi",
         "com.zeiras.crm.mercato.modificato": "zr-backoffice-73 su 005e057c (20/12/2026, #392): Crm\\Mercato::notifica() è false («Un mercato non notifica i colleghi»), e nessun controller dei mercati lo cambia; l'evento va solo alle app, con l'id e, in una modifica, i nomi dei campi",
-        "com.zeiras.crm.rimborso.creato": "Rimborso::notifica() è false: l'evento resta nel registro"
+        "com.zeiras.crm.rimborso.creato": "contratto 296ee1bc, copiato il 23/12/2026 per la voce #5584 (v5.172.0): Rimborso::notifica() è false: l'evento resta nel registro"
     }
 }
