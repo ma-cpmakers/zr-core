@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --ripiego | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --campo-chiave | --ripiego | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -96,6 +96,9 @@ const colTemaScuro = argomenti.includes('--scuro') && argomenti.splice(argomenti
 // --campo-file (dalla v5.1.0, #3813): la pagina è quella del campo file con la zona di rilascio, senza la cornice: girano axe e le
 // righe CF, la CSP ed E.1. Prima del tag zr-core la lancia su `campo-file.html`, in italiano, spagnolo e inglese (`?lingua=`).
 const colCampoFile = argomenti.includes('--campo-file') && argomenti.splice(argomenti.indexOf('--campo-file'), 1).length > 0;
+// --campo-chiave (voce #5559, AI Board F2): la pagina è quella della chiave mostrata una volta, senza la cornice: girano axe e le
+// righe CC, la CSP ed E.1. Prima del tag zr-core la lancia su `campo-chiave.html`, in italiano, spagnolo e inglese (`?lingua=`).
+const colCampoChiave = argomenti.includes('--campo-chiave') && argomenti.splice(argomenti.indexOf('--campo-chiave'), 1).length > 0;
 // --schede (dalla voce 4258, richiesta 344): la pagina è quella delle schede, dei comandi della testata e dei filtri del design
 // system, senza la cornice: girano axe e le righe SC, la CSP ed E.1. Prima del tag zr-core la lancia su `schede.html`.
 const colSchede = argomenti.includes('--schede') && argomenti.splice(argomenti.indexOf('--schede'), 1).length > 0;
@@ -1932,6 +1935,145 @@ async function campoFile(page, apri) {
 }
 
 /**
+ * CC (voce #5559, AI Board F2): la chiave mostrata una volta col pulsante «Copia», sulla pagina di prova `campo-chiave.html`.
+ * CC.1 la chiave intera in sola lettura con l'avviso legato al campo, CC.2 «Copia» con gli appunti concessi, CC.3 gli appunti
+ * che rifiutano, CC.4 Tab al pulsante con l'anello e, al tocco, 44 px, CC.5 «UAT Fatto» toglie la chiave dalla pagina e dagli
+ * storage. I testi attesi vengono dai file delle lingue del pacchetto.
+ */
+async function campoChiave(page, apri) {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(indirizzo).origin });
+    await apri(indirizzo);
+    await page.waitForSelector('[data-chiave]', { timeout: 15000 });
+    await pausa(300);
+    const lingua = await page.evaluate(() => document.documentElement.lang);
+    const testi = JSON.parse(readFileSync(new URL(`../resources/lingue/campo-chiave/${['it', 'es'].includes(lingua) ? lingua : 'en'}.json`, import.meta.url), 'utf8'));
+    const stato = (p = page) =>
+        p.evaluate(() => {
+            const campo = document.querySelector('[data-chiave]');
+            const pulsante = document.querySelector('[data-copia-chiave]');
+            const descritto = (campo?.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+            const stile = pulsante ? getComputedStyle(pulsante) : null;
+            const prova = document.createElement('span');
+            prova.style.color = 'var(--focus)';
+            document.body.append(prova);
+            const fuoco = getComputedStyle(prova).color;
+            prova.remove();
+            return {
+                chiave: campo?.textContent ?? null,
+                intera: campo ? campo.scrollWidth <= campo.clientWidth && campo.scrollHeight <= campo.clientHeight : false,
+                ruolo: campo?.getAttribute('role'),
+                solaLettura: campo?.getAttribute('aria-readonly'),
+                descrizioni: descritto.map((id) => document.getElementById(id)?.textContent ?? ''),
+                pulsante: pulsante?.textContent ?? null,
+                live: document.querySelector('[aria-live="polite"]')?.textContent ?? null,
+                errore: document.querySelector('.zr-field-msg.is-error')?.textContent ?? null,
+                selezione: window.getSelection()?.toString() ?? '',
+                copie: document.querySelector('[data-uat-copia]')?.textContent,
+                fuocoSulPulsante: document.activeElement === pulsante,
+                anello: stile ? stile.outlineStyle === 'solid' && parseFloat(stile.outlineWidth) >= 2 && stile.outlineColor === fuoco : false,
+                altoCampo: campo?.getBoundingClientRect().height ?? 0,
+                // L'area del dito è il `::after` del design system (44 px attorno alla scatola, col puntatore grosso): conta quella,
+                // e il punto a 1 px fuori dalla scatola deve ancora colpire il pulsante.
+                altoPulsante: pulsante ? Math.max(pulsante.getBoundingClientRect().height, parseFloat(getComputedStyle(pulsante, '::after').height) || 0) : 0,
+                largoPulsante: pulsante ? Math.max(pulsante.getBoundingClientRect().width, parseFloat(getComputedStyle(pulsante, '::after').width) || 0) : 0,
+                bordiAlDito: pulsante
+                    ? (() => {
+                          const r = pulsante.getBoundingClientRect();
+                          const x = r.left + r.width / 2;
+                          return [r.top - 1, r.bottom + 1].every((y) => document.elementFromPoint(x, y)?.closest('[data-copia-chiave]') === pulsante);
+                      })()
+                    : false,
+                largo: document.documentElement.scrollWidth,
+            };
+        });
+    const chiave = await page.evaluate(() => document.querySelector('[data-chiave]').textContent);
+
+    await controllaAxe(page, 'A.1', 'campo della chiave, a 1280 px');
+    const prima = await stato();
+    await page.screenshot({ path: join(cartella, `campo-chiave-${lingua}.png`) });
+    scrivi(
+        prima.chiave === chiave && chiave.startsWith('zg_UAT') && prima.intera && prima.ruolo === 'textbox' && prima.solaLettura === 'true' && prima.descrizioni.includes(testi.once) ? '✅' : '❌',
+        'CC.1',
+        'la chiave si vede intera, in sola lettura, e l\'avviso «non verrà più mostrata» è legato al campo (aria-describedby)',
+        `intera ${prima.intera}, role ${prima.ruolo}, aria-readonly ${prima.solaLettura}, descrizioni ${prima.descrizioni.map((t) => `«${t}»`).join(', ')}`,
+    );
+
+    await page.getByRole('button', { name: testi.copy }).click();
+    await pausa(300);
+    const copiata = await stato();
+    const negliAppunti = await page.evaluate(() => navigator.clipboard.readText()).catch((e) => `errore: ${e.message}`);
+    await page.screenshot({ path: join(cartella, `campo-chiave-copiata-${lingua}.png`) });
+    scrivi(
+        negliAppunti === chiave && copiata.pulsante === testi.copied && copiata.live === testi.copiedNotice && copiata.copie === '1' && copiata.errore === null ? '✅' : '❌',
+        'CC.2',
+        `«${testi.copy}» mette negli appunti esattamente la chiave, il pulsante dice «${testi.copied}» e la regione live lo annuncia`,
+        `appunti uguali ${negliAppunti === chiave} (${negliAppunti.length} caratteri), pulsante «${copiata.pulsante}», live «${copiata.live}», copie ${copiata.copie}`,
+    );
+
+    await apri(indirizzo);
+    await page.waitForSelector('[data-chiave]', { timeout: 15000 });
+    await page.evaluate(() => {
+        navigator.clipboard.writeText = () => Promise.reject(new DOMException('UAT appunti rifiutati', 'NotAllowedError'));
+    });
+    await page.getByRole('button', { name: testi.copy }).click();
+    await pausa(300);
+    const rifiutata = await stato();
+    await page.screenshot({ path: join(cartella, `campo-chiave-errore-${lingua}.png`) });
+    scrivi(
+        rifiutata.errore === testi.copyFailed && rifiutata.live === testi.copyFailed && rifiutata.selezione.trim() === chiave && rifiutata.descrizioni.includes(testi.copyFailed) && rifiutata.copie === '0' ? '✅' : '❌',
+        'CC.3',
+        'se gli appunti rifiutano, un errore annunciato dice di copiarla a mano e la chiave resta selezionata',
+        `errore «${rifiutata.errore}», live «${rifiutata.live}», selezionata ${rifiutata.selezione.trim() === chiave}, copie ${rifiutata.copie}`,
+    );
+    await controllaAxe(page, 'A.2', 'campo della chiave con l\'errore');
+
+    await apri(indirizzo);
+    await page.waitForSelector('[data-chiave]', { timeout: 15000 });
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await pausa(200);
+    const tastiera = await stato();
+    await page.screenshot({ path: join(cartella, `campo-chiave-anello-${lingua}.png`) });
+    let tocco = null;
+    if (telefonoNuovo) {
+        const telefono = await telefonoNuovo();
+        try {
+            await vai(telefono, indirizzo, { waitUntil: 'networkidle' });
+            await telefono.waitForSelector('[data-chiave]', { timeout: 15000 });
+            await pausa(300);
+            tocco = await stato(telefono);
+            await telefono.screenshot({ path: join(cartella, `campo-chiave-tocco-${lingua}.png`) });
+        } finally {
+            await telefono.context().close();
+        }
+    }
+    scrivi(
+        !tastiera.fuocoSulPulsante || !tastiera.anello ? '❌' : tocco === null ? '➖' : tocco.altoCampo >= 44 && tocco.altoPulsante >= 44 && tocco.largoPulsante >= 44 && tocco.bordiAlDito && tocco.largo <= 390 && tocco.intera ? '✅' : '❌',
+        'CC.4',
+        'Tab arriva a «Copia» con l\'anello del fuoco dei token; al tocco, a 390 px, il campo e l\'area del dito del pulsante alti almeno 44 px, niente scorrimento di lato',
+        `fuoco sul pulsante ${tastiera.fuocoSulPulsante}, anello ${tastiera.anello}` + (tocco ? `, al tocco campo ${Math.round(tocco.altoCampo)} px, area del pulsante ${Math.round(tocco.largoPulsante)}×${Math.round(tocco.altoPulsante)} px, 1 px fuori dalla scatola ancora sul pulsante ${tocco.bordiAlDito}, scrollWidth ${tocco.largo}` : ', al tocco ➖ (browser condiviso)'),
+    );
+
+    await page.getByRole('button', { name: 'UAT Fatto' }).click();
+    await pausa(300);
+    const dopo = await page.evaluate((chiave) => {
+        const negli = (s) => Array.from({ length: s.length }, (_, i) => s.getItem(s.key(i)) ?? '').some((v) => v.includes(chiave));
+        return {
+            chiusa: document.querySelector('[data-uat-chiusa]') !== null,
+            nelDom: document.documentElement.outerHTML.includes(chiave),
+            storage: negli(localStorage) || negli(sessionStorage),
+            url: location.href.includes(chiave),
+        };
+    }, chiave);
+    scrivi(
+        dopo.chiusa && !dopo.nelDom && !dopo.storage && !dopo.url ? '✅' : '❌',
+        'CC.5',
+        '«UAT Fatto» smonta il campo: la chiave non è più nella pagina, né in localStorage, sessionStorage o nell\'indirizzo',
+        `chiusa ${dopo.chiusa}, nel DOM ${dopo.nelDom}, negli storage ${dopo.storage}, nell'indirizzo ${dopo.url}`,
+    );
+}
+
+/**
  * PB (dalla v5.16.0, voce #4225, richiesta 342): l'aspetto delle pagine pubbliche, sulla pagina di prova `pubblica.html` col
  * tema e i colori del workspace nell'indirizzo (`?tema=scuro&sfondo=1a1a2e&principale=ff8fa3`). A 1280 e a 390 px: PB.1 il
  * pulsante primario, PB.2 il link, PB.3 l'orario scelto e la casella spuntata, PB.4 il fuoco da tastiera, PB.5 i testi, coi
@@ -2811,6 +2953,12 @@ async function uat(page, apri) {
     }
     if (colSchede) {
         await schede(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
+    }
+    if (colCampoChiave) {
+        await campoChiave(page, apri);
         cspSenzaBlocchi(csp.politica, csp.blocchi);
         scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
         return;
