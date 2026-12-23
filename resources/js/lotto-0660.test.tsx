@@ -67,6 +67,12 @@ describe('lotto 0660: la lista vuota dice cosa ci andrà (T1.1)', () => {
         expect(vuoti()).toStrictEqual(['Nessuna scheda']);
     });
 
+    it('anche il contatore non conta i figli `false` e `null`: con un limite dice 0/3 (seconda lettura, R5)', () => {
+        const mostra = false as boolean;
+        monta(<KanbanColumn title="Da fare" limit={3} empty="Nessuna scheda">{mostra && <div className="zr-card">Ada</div>}{null}</KanbanColumn>);
+        expect(document.querySelector('.zr-count')?.textContent).toBe('0/3');
+    });
+
     it('la fase vuota della DealPipeline resta com\'era: una regola sola per .zr-col-empty, senza margine sopra (R3 della revisione)', () => {
         for (const file of ['zeiras/bundle.css', 'css/zeiras/KanbanBoard.css']) {
             const regole = leggi(file).match(/^\.zr-col-empty \{[^}]*\}/gm) ?? [];
