@@ -1393,7 +1393,8 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
     // Le letture del design system non sono vuote: chiavi, testi con l'apostrofo, menu di partenza coi nomi dei prodotti.
     expect(chiaviDiAppShellLabels())->toContain('soon', 'logout', 'crumbs')
         // `crumbBack` sta ancora nei tipi del design system, deprecata, ma un testo non ce l'ha più (lotto 0633).
-        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...idDeiProdotti()])
+        // AI Board (voce #5584) il design system non la ha ancora: il suo nome sta solo nelle lingue della cornice, differenza dichiarata.
+        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...array_diff(idDeiProdotti(), ['aiboard'])])
         ->and($italiano['searchEmptyText'])->toStartWith("Prova con un'altra parola")
         ->and($italiano['dashboard'])->toBe('Dashboard')
         ->and($italiano['automations'])->toBe('Automazioni')
