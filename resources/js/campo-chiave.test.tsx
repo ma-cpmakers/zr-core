@@ -216,7 +216,7 @@ describe('T1.6 lingue, ingressi', () => {
     });
 });
 
-describe('Revisione di PR #395: i casi al bordo', () => {
+describe('Revisione della PR 395: i casi al bordo', () => {
     it('senza chiave «Copia» non si preme: gli appunti restano com’erano, niente «Copiata»', async () => {
         const writeText = appunti(() => Promise.resolve());
         const onCopy = vi.fn();
@@ -270,7 +270,7 @@ describe('Revisione di PR #395: i casi al bordo', () => {
         expect(chiave().style.outlineColor).toBe('');
         act(() => chiave().focus());
         expect(chiave().style.outlineColor).toBe('var(--focus)');
-        expect(chiave().style.outlineWidth).toBe('2px');
+        expect(chiave().style.outlineStyle).toBe('solid');
         act(() => chiave().blur());
         expect(chiave().style.outlineColor).toBe('');
     });
