@@ -2767,8 +2767,8 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     'dalla v5.32.3 nemmeno Project' => ['Dalla `v5.32.3` nemmeno Project è in arrivo (`in_arrivo: false`): project.zeiras.com è aperto a tutti dal 4/12/2026'],
     // Voce #5365 (zr-pm-ac, 19/12/2026): Bookings è aperta a tutti, e in arrivo restano i soli «Presto».
     'dalla v5.153.0 nemmeno Bookings' => ['Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti'],
-    // Voce #5584 (zr-pm-ac, 23/12/2026): AI Board entra «Presto», e i «Presto» sono quattro.
-    'quali restano in arrivo' => ['in arrivo restano i quattro «Presto»'],
+    // Voce #5584 (zr-pm-ac, 23/12/2026): AI Board è entrata «Presto» nella v5.172.0 ed è aperta dalla v5.172.1: i «Presto» tornano tre.
+    'quali restano in arrivo' => ['in arrivo restano i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2800,7 +2800,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano i quattro «Presto»', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano i tre «Presto»', PASSO_DEL_REGISTRO],
     ];
 }
 

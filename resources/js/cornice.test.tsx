@@ -254,7 +254,7 @@ describe('la Cornice', () => {
         // Un modulo `disponibile` non è attivo nel workspace, e chi non ha `moduli` non può attivarlo: la sua voce non c'è, come
         // nella griglia della Home (regola 2209). Restano gli attivi e i «Presto», anche quelli del registro che il backoffice
         // desse `disponibile` (Report, Automazioni, Contenuti): un «Presto» non è spento, è futuro.
-        const visibili = ordine.map((id) => ['aiboard', 'reports', 'automations', 'content'].includes(id) || prodotti[id as keyof typeof prodotti] !== 'disponibile');
+        const visibili = ordine.map((id) => ['reports', 'automations', 'content'].includes(id) || prodotti[id as keyof typeof prodotti] !== 'disponibile');
         const fra = <T,>(valori: T[]) => valori.filter((_valore, posto) => visibili[posto]);
         expect(voci.map((voce) => voce.querySelector('.zr-nav-label')?.textContent))
             .toStrictEqual(fra(['Dashboard', 'Board', 'CRM', 'Bookings', 'Finanze', 'Project', 'AI Board', 'Report', 'Automazioni', 'Contenuti']));
@@ -287,7 +287,7 @@ describe('la Cornice', () => {
         if (product) await clic(uno('.zr-product-switch'));
         const voci = tutti(product ? '.zr-product-menu .zr-nav-item' : '.zr-nav .zr-nav-group .zr-nav-item');
         const conSegno = voci.filter((voce) => voce.querySelector('.zr-nav-plus') !== null).map((voce) => voce.querySelector('.zr-nav-label')?.textContent);
-        // Dalla voce 5584 anche AI Board (decisione di zr-pm-ac 23/12: «agenti Plus»), anche se è «Presto».
+        // Dalla voce 5584 anche AI Board (decisione di zr-pm-ac 23/12: «agenti Plus»), aperta dalla v5.172.1.
         expect(conSegno).toStrictEqual(['Project', 'AI Board']);
         const aiboard = voci.find((voce) => voce.querySelector('.zr-nav-label')?.textContent === 'AI Board');
         expect(aiboard?.textContent?.replace(/\s+/g, ' ')).toMatch(/^AI Board, Plus/);
@@ -513,11 +513,11 @@ describe('la Cornice', () => {
         const ingresso = await import('./index');
 
         // Come lo legge una pagina senza sessione: `voce.in_arrivo`, un sì o un no su ogni voce.
-        expect(ingresso.registro.filter((voce) => voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['aiboard', 'reports', 'automations', 'content']);
-        expect(ingresso.registro.filter((voce) => !voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project']);
+        expect(ingresso.registro.filter((voce) => voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['reports', 'automations', 'content']);
+        expect(ingresso.registro.filter((voce) => !voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard']);
         expect(ingresso.registro.map((voce) => typeof voce.in_arrivo)).toStrictEqual(ordine.map(() => 'boolean'));
         // «Presto» è un'altra cosa, della cornice: oggi i due elenchi coincidono, e possono tornare diversi.
-        expect(ingresso.registro.filter((voce) => voce.presto).map((voce) => voce.id)).toStrictEqual(['aiboard', 'reports', 'automations', 'content']);
+        expect(ingresso.registro.filter((voce) => voce.presto).map((voce) => voce.id)).toStrictEqual(['reports', 'automations', 'content']);
     });
 
     it.each<[DatiDellaCornice['prodotti'], string[]]>([
