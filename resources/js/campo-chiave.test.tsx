@@ -178,6 +178,33 @@ describe('T1.5 la chiave non resta da nessuna parte', () => {
             expect(spia.mock.calls.flat().map(String).join(' ')).not.toContain(CHIAVE);
         }
     });
+
+    // Revisione di sicurezza della PR 395, rilievo 3: anche la copia rifiutata non lascia la chiave da nessuna parte.
+    it('con gli appunti che rifiutano: niente storage, niente cookie, niente console', async () => {
+        localStorage.clear();
+        sessionStorage.clear();
+        const console_ = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) => vi.spyOn(console, m));
+        appunti(async () => {
+            throw new Error('NotAllowedError');
+        });
+        disegna();
+        await clicca();
+        expect(errore()).not.toBeNull();
+        expect(localStorage.length).toBe(0);
+        expect(sessionStorage.length).toBe(0);
+        expect(document.cookie).not.toContain(CHIAVE);
+        expect(location.href).not.toContain(CHIAVE);
+        for (const spia of console_) {
+            expect(spia.mock.calls.flat().map(String).join(' ')).not.toContain(CHIAVE);
+        }
+    });
+
+    // Revisione di sicurezza della PR 395, rilievo 1: la chiave non passa dal traduttore del browser né dal correttore.
+    it('la chiave non si traduce e non si corregge', () => {
+        disegna();
+        expect(chiave().getAttribute('translate')).toBe('no');
+        expect(chiave().getAttribute('spellcheck')).toBe('false');
+    });
 });
 
 describe('T1.6 lingue, ingressi', () => {

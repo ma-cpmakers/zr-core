@@ -3714,8 +3714,10 @@ import { CampoChiave } from '../../vendor/zeiras/zr-core/resources/js/app';
   l'avviso che non verrà più mostrata.
 - **«Copia»** la mette negli appunti, diventa «Copiata» e lo dice al lettore di schermo. Se gli appunti non ci sono o rifiutano,
   l'errore lo dice sotto il campo e la chiave resta selezionata col fuoco, pronta per Ctrl+C (⌘C).
-- **Niente copie**: la chiave arriva solo dalla prop. Il campo non la scrive in nessuno storage né in console, e smontato non la
-  tiene: chi la mostra la toglie dalla pagina quando la persona ha finito.
+- **Niente copie**: la chiave arriva solo dalla prop. Il campo non la scrive in nessuno storage né in console, neanche quando
+  gli appunti rifiutano, e smontato non la tiene: chi la mostra la toglie dalla pagina quando la persona ha finito. Dopo «Copia»
+  però la chiave resta negli appunti del sistema finché la persona non copia altro: il campo non li svuota, e la pagina può
+  ricordarlo accanto a «Fatto». Il campo ha `translate="no"` e niente correttore: il traduttore del browser non la riceve.
 - **In che lingua**: quella di `<html lang>`, come `CampoFile`: i testi stanno in `resources/lingue/campo-chiave/` (in inglese per
   una lingua che zr-core non ha), e `labels` li sostituisce chiave per chiave (`copy`, `copied`, `copiedNotice`, `once`,
   `copyFailed`); una chiave vuota lascia il testo della lingua.

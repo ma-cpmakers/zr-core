@@ -122,6 +122,9 @@ export function CampoChiave({ label, chiave, onCopy, labels }: CampoChiaveProps)
                     aria-labelledby={idEtichetta}
                     aria-describedby={descritto}
                     tabIndex={0}
+                    // La chiave non passa dal traduttore del browser né dal correttore (revisione di sicurezza della PR 395).
+                    translate="no"
+                    spellCheck={false}
                     onFocus={() => mettiAFuoco(true)}
                     onBlur={() => mettiAFuoco(false)}
                     style={{
