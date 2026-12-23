@@ -2804,7 +2804,7 @@ registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `
 nessun modulo è in arrivo senza essere «Presto». Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
 dà `disponibile` a ogni workspace. Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà
 `disponibile` a ogni workspace e la accende in quelli nuovi. Dalla `v5.32.3` nemmeno Project è in arrivo (`in_arrivo: false`): project.zeiras.com è aperto a tutti dal 4/12/2026.
-Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano i tre «Presto». Fino alla `v1.15.0` il
+Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano i quattro «Presto» (dalla `v5.172.0` anche AI Board). Fino alla `v1.15.0` il
 registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino alla `v5.32.2` anche Project, fino alla `v5.152.0` anche Bookings. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión
