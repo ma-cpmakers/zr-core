@@ -78,7 +78,8 @@
     gantt: 'M4 4v16M7 7h7M10 12h10M7 17h6',
     archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', /* la scatola col coperchio: «Archivia» (richiesta 187) */
     gem: 'M6 3h12l4 6-10 12L2 9zM2 9h20M10 3 8 9l4 12 4-12-2-6', /* la gemma del segno «Plus» (richiesta 374): coi token plus e plus-soft in PlusMark */
-    lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4' /* il lucchetto: una voce che non si apre perché non è attiva (richieste 238 e 239) */
+    lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4', /* il lucchetto: una voce che non si apre perché non è attiva (richieste 238 e 239) */
+    bot: 'M12 4v3M8 7h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM9.5 11.5v2M14.5 11.5v2M3 12v2M21 12v2' /* gli agenti: AI Board nel menu Moduli (richiesta 616) */
   };
   var ICON_NAMES = Object.keys(PATHS);
   /* il numero accanto a un nome: si vede da solo, il lettore di schermo lo sente staccato e col suo nome (richieste 12, 70, 35) */
@@ -979,10 +980,10 @@
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
     cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
-  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista' };
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista', lanes: 'Liste della board' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list' },
-    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista' } };
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
   function boardNames(HL) { return [HL.board].concat(Object.keys(KANBAN_HEAD_TEXTS).map(function (l) { return KANBAN_HEAD_TEXTS[l].board; })); } /* senza `product` la prima voce è la Board: è il modulo in alto solo se lì è scritto uno dei suoi nomi, non in un altro modulo */
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
@@ -1191,7 +1192,7 @@
     var count = p.count != null ? p.count : React.Children.count(p.children);
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
     var T = kanbanTexts(p.texts);
-    var rest = omit(p, ['title', 'count', 'limit', 'children', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
+    var rest = omit(p, ['title', 'count', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
@@ -1229,7 +1230,7 @@
       watch ? h('p', { className: below ? 'zr-col-threshold' : 'zr-visually-hidden', role: 'status' }, below ? textOf(textOf(T.belowThreshold, '{n}', String(count)), '{threshold}', String(p.threshold)) : '') : null, /* la zona viva resta montata: cambia solo il testo */
       p.action ? h(Button, { variant: 'secondary', size: 'sm', icon: p.action.icon, className: 'zr-col-action', onClick: p.action.onClick }, p.action.label) : null,
       p.refused ? h('div', { className: 'zr-col-refused' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, T.refused)) : null, /* durante il trascinamento: qui la scheda non entra (richieste 225-227) */
-      h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children),
+      h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children, p.empty && !React.Children.count(p.children) ? h('p', { className: 'zr-col-empty' }, p.empty) : null), /* la lista senza schede dice cosa ci andrà, solo se il modulo lo scrive (richiesta 616) */
       h('span', { id: hint, hidden: true }, T.cardKeys), /* letto solo come descrizione delle schede */
       p.readOnly ? null : p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
       stop && !p.readOnly ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
@@ -1637,7 +1638,7 @@
       jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
-      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving') },
+      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
         shown.map(function (l, i) {
           var err = addErr && addErr.list === l.id ? addErr.text : null;
           var composer = addingIn === l.id ? h('div', { className: 'zr-composer' },
@@ -1660,7 +1661,7 @@
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
             readOnly: ro, nameMaxLength: p.listNameMaxLength,
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,

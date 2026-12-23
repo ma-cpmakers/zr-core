@@ -316,7 +316,7 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
-            'home' => 'home', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'aiboard' => 'sparkle', 'reports' => 'chart',
+            'home' => 'home', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'aiboard' => 'bot', 'reports' => 'chart',
             'automations' => 'bolt', 'content' => 'sparkle',
         ])
         ->and(array_column($voci, 'tono', 'id'))->toBe([

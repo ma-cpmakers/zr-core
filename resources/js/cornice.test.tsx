@@ -266,7 +266,7 @@ describe('la Cornice', () => {
         expect(voci.map((voce) => voce.getAttribute('aria-disabled'))).toStrictEqual(presto.map((si) => (si ? 'true' : null)));
         expect(voci[0].getAttribute('aria-current')).toBe('page');
         // Voce 5231 (zr-home, 17/12): la Dashboard ha la casa del set Zeiras, non la griglia.
-        const icone: IconName[] = ['home', 'board', 'users', 'calendar', 'euro', 'gantt', 'sparkle', 'chart', 'bolt', 'sparkle'];
+        const icone: IconName[] = ['home', 'board', 'users', 'calendar', 'euro', 'gantt', 'bot', 'chart', 'bolt', 'sparkle'];
         expect(voci.map((voce) => voce.querySelector('path')?.getAttribute('d'))).toStrictEqual(fra(icone).map(tracciatoDi));
         expect(uno('.zr-product-switch')).toBeNull();
         expect(uno('main')?.textContent).toBe('La pagina');
