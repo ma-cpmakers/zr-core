@@ -3693,6 +3693,35 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
 - La pagina di prova è `campo-file.html` (`?lingua=es`, `?lingua=en`), e `scripts/uat-cornice.mjs --campo-file` la misura
   (righe CF.1-CF.5): la scelta, il trascinamento con l'anello, gli errori, «Togli» col fuoco, la larghezza di 390 px.
 
+## La chiave mostrata una volta
+
+Con la #5559 il pacchetto ha `CampoChiave`, il campo che mostra una chiave appena creata, intera e una volta sola, col pulsante
+«Copia» (AI Board, la chiave di un agente: Decisione 46589). Come `CampoFile` è **provvisorio**: il design system non ne ha uno,
+e questo è fatto coi soli pezzi del design system — il `Button`, l'`Icon`, le classi del `Field`, i token —, e si toglie quando
+il design system porta il suo. Si prende dai due ingressi, e un'app che non lo usa non lo porta nella build:
+
+```tsx
+import { CampoChiave } from '../../vendor/zeiras/zr-core/resources/js/app';
+
+<CampoChiave label="Chiave dell'agente" chiave={chiave} onCopy={() => setCopiata(true)} />
+```
+
+- **Che cosa prende**: `label`, `chiave` (la chiave intera), `onCopy` (dopo una copia riuscita: per esempio per abilitare
+  «Fatto»), `labels`. Il tipo è `CampoChiaveProps`.
+- **La chiave** si legge in sola lettura, intera: va a capo, non si taglia, e un clic la seleziona tutta. Sotto, legato al campo,
+  l'avviso che non verrà più mostrata.
+- **«Copia»** la mette negli appunti, diventa «Copiata» e lo dice al lettore di schermo. Se gli appunti non ci sono o rifiutano,
+  l'errore lo dice sotto il campo e la chiave resta selezionata col fuoco, pronta per Ctrl+C (⌘C).
+- **Niente copie**: la chiave arriva solo dalla prop. Il campo non la scrive in nessuno storage né in console, e smontato non la
+  tiene: chi la mostra la toglie dalla pagina quando la persona ha finito.
+- **In che lingua**: quella di `<html lang>`, come `CampoFile`: i testi stanno in `resources/lingue/campo-chiave/` (in inglese per
+  una lingua che zr-core non ha), e `labels` li sostituisce chiave per chiave (`copy`, `copied`, `copiedNotice`, `once`,
+  `copyFailed`); una chiave vuota lascia il testo della lingua.
+- **Lo stile** non ha un CSS del pacchetto: sta sull'elemento, coi token; il campo è alto almeno 44 px, e al tocco «Copia» ha
+  l'area da 44 px del design system.
+- La pagina di prova è `campo-chiave.html` (`?lingua=es`, `?lingua=en`), e `scripts/uat-cornice.mjs --campo-chiave` la misura
+  (righe CC.1-CC.5): la chiave intera con l'avviso, la copia, gli appunti che rifiutano, Tab e tocco, la chiave tolta dopo «Fatto».
+
 ## La pagina d'ingresso ammessa
 
 A una richiesta JSON senza sessione la guardia di zr-auth risponde 401 con il campo `ingresso`, la pagina di zr-home dove la persona
