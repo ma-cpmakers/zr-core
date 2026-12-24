@@ -2425,7 +2425,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   :root :is(.zr-nav, .zr-nav-group, .zr-side-foot) { align-items: center; align-self: stretch; }
   :root .zr-nav { gap: var(--space-2); }
   :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item { position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); translate: min(calc(100% - 18px), var(--space-2)) 0; } /* il numero più largo di un tondo («99+») cresce verso destra, fino a 8 px, e non copre l'icona; il tondo resta dov'era (richiesta 618) */
+  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; min-height: 18px; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); translate: min(calc(100% - 18px), var(--space-2)) 0; } /* il numero più largo di un tondo («99+») cresce verso destra, fino a 8 px, e non copre l'icona; il tondo resta dov'era (richiesta 618) */
   :root .zr-asst { position: relative; width: 44px; min-height: 48px; padding: 0; justify-content: center; }
   :root .zr-asst .zr-asst-count { position: absolute; top: 0; right: -4px; min-width: 20px; height: 18px; line-height: 18px; font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
   :root .zr-ws { align-self: stretch; align-items: center; }

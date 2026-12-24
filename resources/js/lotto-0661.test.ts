@@ -22,6 +22,11 @@ describe('lotto 0661: la barra laterale col testo ingrandito', () => {
         expect(css).toMatch(/\.zr-nav-item > \.zr-count \{ line-height: max\(.+?, [\d.]+em\); min-height: \d+px; height: auto; \}/);
     });
 
+    it('T1.3 nella barra a icone il numero resta un tondo di 18 px: la min-height della voce non lo allunga', () => {
+        const tondo = 18; // il lato del tondo nella barra a icone (richiesta 618)
+        expect(regola(':root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count')).toContain(`height: ${tondo}px; min-height: ${tondo}px;`);
+    });
+
     it('T1.2 i nomi delle voci non si spezzano a metà: niente sillabazione né taglio in mezzo alla parola', () => {
         const stretta = css.slice(css.indexOf('@container zr-voci'), css.indexOf('/* testo ingrandito: il nome intero'));
         expect(stretta).toContain('white-space: normal; overflow-wrap: normal;');
