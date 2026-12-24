@@ -159,6 +159,11 @@ function valoriAMano(iterable $file): array
         if ($sorgente->getFilename() === 'campo-chiave.tsx') {
             $testo = (string) preg_replace("/outline(?:Width|Offset): aFuoco \\? '2px'/", '', $testo);
         }
+        // Voce 5604 (lotto 0662): coi token del testo in rem, `1rem` è anche un'interlinea del design system; il rimedio della
+        // richiesta 247 (i campi al tocco a 16 px, che iOS non ingrandisce) non è un'interlinea, e il caso che lo aspetta. Solo lì, solo quello.
+        if (in_array($sorgente->getFilename(), ['rimedi.css', 'stili.test.ts'], true)) {
+            $testo = str_replace('.zr-search input) { font-size: 1rem; } }', '', $testo);
+        }
         if ($sorgente->getFilename() === 'campo-file.test.tsx') {
             $testo = str_replace("const ACCESO = '2px solid var(--focus)';", '', $testo);
         }

@@ -26,6 +26,7 @@ afterEach(() => {
 });
 
 const px = (n: number) => `${n}px`; // le misure scritte così: la guardia dei valori a mano legge anche i casi
+const rem = (n: number) => `${n / 16}rem`; // dal lotto 0662 (voce 5604) testo e interlinea in rem: le misure restano quelle in px
 const css = (file: string) => readFileSync(resolve(__dirname, file), 'utf8');
 const regola = (t: string, sel: string) => {
     for (let i = t.indexOf(`${sel} {`); i >= 0; i = t.indexOf(`${sel} {`, i + 1)) {
@@ -50,15 +51,15 @@ describe('lotto 0610: la barra laterale come nel mockup unico (richiesta 498)', 
     it('T1.2 T1.3 titoli dei gruppi e soprattitoli a 12 px, il nome dell\'azienda a peso 500', () => {
         for (const file of fogli) {
             const t = css(file);
-            expect(regola(t, '.zr-nav-title')).toContain(`font-size: ${px(12)}; line-height: max(${px(16)}, 1.33em); font-weight: 600;`); // interlinea che cresce col testo dalla richiesta 619
-            expect(regola(t, '.zr-product-over')).toContain(`font-size: ${px(12)}; line-height: ${px(14)}; font-weight: 600;`);
-            expect(regola(t, '.zr-ws-company')).toContain(`font-size: ${px(12)}; line-height: ${px(14)}; font-weight: 500;`);
+            expect(regola(t, '.zr-nav-title')).toContain(`font-size: ${rem(12)}; line-height: max(${px(16)}, 1.33em); font-weight: 600;`); // interlinea che cresce col testo dalla richiesta 619
+            expect(regola(t, '.zr-product-over')).toContain(`font-size: ${rem(12)}; line-height: ${rem(14)}; font-weight: 600;`);
+            expect(regola(t, '.zr-ws-company')).toContain(`font-size: ${rem(12)}; line-height: ${rem(14)}; font-weight: 500;`);
         }
     });
 
     it('T1.4 il contatore delle voci a peso 500, il resto com\'era', () => {
         for (const file of fogli) {
-            expect(regola(css(file), '.zr-count')).toContain(`font-size: ${px(12)}; line-height: ${px(16)}; font-weight: 500;`);
+            expect(regola(css(file), '.zr-count')).toContain(`font-size: ${rem(12)}; line-height: ${rem(16)}; font-weight: 500;`);
         }
     });
 
