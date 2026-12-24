@@ -47,7 +47,7 @@ export default defineConfig({
         // Il manifest, come quello di un modulo: `scripts/servi-demo.mjs` ci trova i file delle lingue da precaricare (dalla `v4.4.0`).
         manifest: true,
         rolldownOptions: {
-            input: ['index.html', 'app.html', 'layout.html', 'staff.html', 'cliente.html', 'campo-file.html', 'pubblica.html', 'schede.html', 'ripetizione.html', 'aggiungi.html'].filter(solaLApp).map((pagina) => delRepo(`resources/demo/${pagina}`)),
+            input: ['index.html', 'app.html', 'layout.html', 'staff.html', 'cliente.html', 'campo-file.html', 'pubblica.html', 'schede.html', 'ripetizione.html', 'aggiungi.html', 'campo-chiave.html'].filter(solaLApp).map((pagina) => delRepo(`resources/demo/${pagina}`)),
             output: process.env.ZR_PEZZI_ALTROVE
                 ? { chunkFileNames: (pezzo) => `assets/${pezzo.name === 'campanella' ? 'pezzi/' : ''}[name]-[hash].js` }
                 : {},

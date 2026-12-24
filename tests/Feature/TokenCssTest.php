@@ -155,6 +155,10 @@ function valoriAMano(iterable $file): array
         if ($sorgente->getFilename() === 'campo-file.tsx') {
             $testo = (string) preg_replace("/outline(?:Width|Offset): sopra \\? '2px'/", '', $testo);
         }
+        // Voce 5559 (revisione di PR 395): lo stesso anello sul campo della chiave quando ha il fuoco. Solo lì, solo quelli.
+        if ($sorgente->getFilename() === 'campo-chiave.tsx') {
+            $testo = (string) preg_replace("/outline(?:Width|Offset): aFuoco \\? '2px'/", '', $testo);
+        }
         if ($sorgente->getFilename() === 'campo-file.test.tsx') {
             $testo = str_replace("const ACCESO = '2px solid var(--focus)';", '', $testo);
         }

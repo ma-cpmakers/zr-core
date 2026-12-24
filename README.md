@@ -1036,6 +1036,9 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.171.1` | correzione (voce #5481, R9 della revisione della #5475). In assistenza, prima di Chrome 129 e Safari 18.4 e in Firefox fino alla 132, il pannello delle notifiche, la ricerca e il menu del profilo sotto i 721 px partivano più in basso dell'altezza della barra di assistenza, e il velo di un dialogo e i menu aperti dal codice anche: il corpo sotto la barra era un contenitore delle query, che in quei browser tiene dentro di sé ciò che è fisso alla finestra. Ora lo è solo dove non lo fa (la condizione del lotto 0656), e altrove l'altezza della barra la scrive la fascia (`--zr-assist-barra`). Nei browser di oggi non cambia niente. Nessun cambio per chi installa. |
 | `v5.172.0` | minore (voce #5584, decisione di zr-pm del 23/12): AI Board nel registro dei moduli, `aiboard`, «AI Board» in italiano, spagnolo e inglese, verso `https://agents.zeiras.com`, dopo Project. Entra «Presto» e in arrivo, come Project alla `v5.32.0`: la voce del menu Moduli non porta da nessuna parte finché una versione nuova non la apre. Il design system non ha un'icona né un tono per AI Board: la voce usa i più vicini del set, `sparkle` (come Contenuti) e `plum` (come Automazioni), ed è una differenza dichiarata finché il design system non dà i suoi. `IdDiProdotto` ha un valore in più. Per i moduli: niente da fare; zr-aiboard la installa per avere la cornice con `product="aiboard"`. |
 | `v5.172.1` | correzione (voce #5584, decisione di zr-pm del 23/12): AI Board è un modulo Plus, come Project. Nel menu Moduli ha il segno Plus accanto al nome, e il lettore di schermo sente «AI Board, Plus»; la voce del registro ha `plus: true`. E AI Board è aperta: agents.zeiras.com risponde a tutti dal 23/12/2026 e il backoffice la accende in ogni workspace (zr-pm-ac), quindi non è più «Presto» né in arrivo (`presto: false`, `in_arrivo: false`, come Project dalla `v5.32.3`). Nel menu Moduli la voce porta ad agents.zeiras.com come gli altri moduli attivi. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
+| `v5.173.0` | dal design system `ds-1798070760-dc6a` (lotto 0658; voce #5474; richiesta 613). `DataTable`: nelle schede (sotto i 720 px, con `cardsBelow` e con `mobile="list"`) un campo vuoto mostrava l’etichetta senza niente sotto; ora la cella vuota non si mostra, né a vista né per il lettore di schermo, e accanto alla casella di selezione resta «—». Un link, un `aria-label` o un `title` fanno la cella piena. La tabella larga non cambia. Niente da fare per chi installa. |
+| `v5.174.0` | dal design system `ds-1798070904-c807` (lotto 0659; voce #5511; richiesta 614). I cinque temi pronti dei workspace, `pino`, `cielo`, `ardesia`, `laguna` e `indaco`: i colori in `workspaceThemes` di `tokens.json`, e la cornice li applica quando il workspace ne ha uno, `tema: { pronto: 'pino' }` (prima il tema personalizzato, poi il pronto). Un ingresso nuovo, `resources/js/temi` (`temiPronti`, `TEMI_PRONTI`), dà alla pagina che lo fa scegliere l'elenco coi nomi nella lingua e i colori dell'anteprima (vedi «I temi pronti dei workspace»). Il pezzo del tema passa a 3.544 B. Niente da fare per chi installa; zr-home lo usa nelle Impostazioni del workspace. |
+| `v5.175.0` | `CampoChiave` (voce #5559; richiesta 615): il campo che mostra una chiave appena creata, intera e una volta sola, col pulsante «Copia» (AI Board, la chiave di un agente). Provvisorio come `CampoFile`, coi soli pezzi del design system, finché il design system non porta il suo; si prende dai due ingressi e un'app che non lo usa non lo porta nella build (vedi «La chiave mostrata una volta»). Niente da fare per chi installa; AI Board lo usa per la chiave dell'agente. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3695,6 +3698,37 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
   almeno 44 px.
 - La pagina di prova è `campo-file.html` (`?lingua=es`, `?lingua=en`), e `scripts/uat-cornice.mjs --campo-file` la misura
   (righe CF.1-CF.5): la scelta, il trascinamento con l'anello, gli errori, «Togli» col fuoco, la larghezza di 390 px.
+
+## La chiave mostrata una volta
+
+Con la #5559 il pacchetto ha `CampoChiave`, il campo che mostra una chiave appena creata, intera e una volta sola, col pulsante
+«Copia» (AI Board, la chiave di un agente: Decisione 46589). Come `CampoFile` è **provvisorio**: il design system non ne ha uno,
+e questo è fatto coi soli pezzi del design system — il `Button`, l'`Icon`, le classi del `Field`, i token —, e si toglie quando
+il design system porta il suo. Si prende dai due ingressi, e un'app che non lo usa non lo porta nella build:
+
+```tsx
+import { CampoChiave } from '../../vendor/zeiras/zr-core/resources/js/app';
+
+<CampoChiave label="Chiave dell'agente" chiave={chiave} onCopy={() => setCopiata(true)} />
+```
+
+- **Che cosa prende**: `label`, `chiave` (la chiave intera), `onCopy` (dopo una copia riuscita: per esempio per abilitare
+  «Fatto»), `labels`. Il tipo è `CampoChiaveProps`.
+- **La chiave** si legge in sola lettura, intera: va a capo, non si taglia, e un clic la seleziona tutta. Sotto, legato al campo,
+  l'avviso che non verrà più mostrata.
+- **«Copia»** la mette negli appunti, diventa «Copiata» e lo dice al lettore di schermo. Se gli appunti non ci sono o rifiutano,
+  l'errore lo dice sotto il campo e la chiave resta selezionata col fuoco, pronta per Ctrl+C (⌘C).
+- **Niente copie**: la chiave arriva solo dalla prop. Il campo non la scrive in nessuno storage né in console, neanche quando
+  gli appunti rifiutano, e smontato non la tiene: chi la mostra la toglie dalla pagina quando la persona ha finito. Dopo «Copia»
+  però la chiave resta negli appunti del sistema finché la persona non copia altro: il campo non li svuota, e la pagina può
+  ricordarlo accanto a «Fatto». Il campo ha `translate="no"` e niente correttore: il traduttore del browser non la riceve.
+- **In che lingua**: quella di `<html lang>`, come `CampoFile`: i testi stanno in `resources/lingue/campo-chiave/` (in inglese per
+  una lingua che zr-core non ha), e `labels` li sostituisce chiave per chiave (`copy`, `copied`, `copiedNotice`, `once`,
+  `copyFailed`); una chiave vuota lascia il testo della lingua.
+- **Lo stile** non ha un CSS del pacchetto: sta sull'elemento, coi token; il campo è alto almeno 44 px, e al tocco «Copia» ha
+  l'area da 44 px del design system.
+- La pagina di prova è `campo-chiave.html` (`?lingua=es`, `?lingua=en`), e `scripts/uat-cornice.mjs --campo-chiave` la misura
+  (righe CC.1-CC.5): la chiave intera con l'avviso, la copia, gli appunti che rifiutano, Tab e tocco, la chiave tolta dopo «Fatto».
 
 ## La pagina d'ingresso ammessa
 

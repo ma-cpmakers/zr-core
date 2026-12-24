@@ -2099,6 +2099,18 @@ it('i testi del campo file stanno in resources/lingue/campo-file, un file per og
         ->and(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('choose', $delCodice), fileDelleLingue(''))))->toBe([]);
 });
 
+it('i testi del campo della chiave stanno in resources/lingue/campo-chiave, un file per ogni lingua dei testi con le stesse chiavi e nessun testo vuoto, e non nelle lingue della cornice (voce #5559, revisione di PR #395)', function () {
+    $campo = fileDelleLingue('campo-chiave/');
+    $chiavi = ['copy', 'copied', 'copiedNotice', 'once', 'copyFailed'];
+
+    // Una lingua nuova della cornice senza il suo file mostrerebbe l'inglese proprio sul campo che dà la chiave.
+    expect(array_keys($campo))->toEqualCanonicalizing(array_keys(fileDelleLingue('')))
+        ->and(array_map(fn (array $delCodice): array => array_keys($delCodice), $campo))->toBe(array_fill_keys(array_keys($campo), $chiavi))
+        ->and(array_map(fn (array $delCodice): bool => count(array_filter($delCodice, fn ($testo) => is_string($testo) && trim($testo) !== '')) === count($chiavi), $campo))->each->toBeTrue()
+        ->and(['it' => $campo['it']['copy'] ?? null, 'es' => $campo['es']['copy'] ?? null, 'en' => $campo['en']['copy'] ?? null])->toBe(['it' => 'Copia', 'es' => 'Copiar', 'en' => 'Copy'])
+        ->and(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('copiedNotice', $delCodice), fileDelleLingue(''))))->toBe([]);
+});
+
 it('i testi del rimedio della 259 non ci sono più: dalla v5.12.0 «valore non indicato» lo dice la DealCard del design system, nella lingua dell\'app (#4112, lotto 0534)', function () {
     expect(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('noAmount', $delCodice), [...array_values(fileDelleLingue('')), ...array_values(fileDelleLingue('rimedi/'))])))->toBe([]);
 });
