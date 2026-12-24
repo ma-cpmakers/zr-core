@@ -15,7 +15,7 @@
     listTaken: 'Hai preso la lista {title}.', listAt: 'Lista {title} al posto {n} di {total}.', listDropped: 'Lista {title} lasciata al posto {n} di {total}.',
     listCancelled: 'Spostamento annullato: la lista {title} è tornata dov’era.', listBack: 'Non spostata: la lista {title} è tornata al posto {n} di {total}.',
     listWait: 'La lista {title} aspetta ancora la conferma dello spostamento.',
-    moveLeft: 'Sposta a sinistra', moveRight: 'Sposta a destra', rename: 'Rinomina', listName: 'Nome della lista', jumpTo: 'Vai alla lista',
+    moveLeft: 'Sposta a sinistra', moveRight: 'Sposta a destra', rename: 'Rinomina', listName: 'Nome della lista', jumpTo: 'Vai alla lista', lanes: 'Liste della board',
     /* la scheda spostata dalla tastiera (richiesta 466) e l'aggiunta che il modulo rifiuta (richiesta 465) */
     cardMoveKeys: 'Per spostarla premi Spazio, poi le frecce; Spazio o Invio per lasciarla, Esc per rimetterla dov’era.',
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
