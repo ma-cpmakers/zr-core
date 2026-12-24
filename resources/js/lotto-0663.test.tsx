@@ -41,11 +41,20 @@ function apri(limiti: Partial<Extract<SetupField, { kind: 'date' }>>) {
 
 describe('lotto 0663: SetupFlow a 390 px e il campo data coi limiti', () => {
     it('T1.1 sotto i 560 px la barra sta su una riga: Indietro a sinistra, Avanti a destra, e una frase sola sotto', () => {
-        expect(css).toContain('.zr-setup.has-bar .zr-setup-foot { justify-content: flex-end; gap: var(--space-2) var(--space-3); }');
-        expect(css).toContain('.zr-setup.has-bar .zr-setup-go { display: contents; }');
-        expect(css).toContain('.zr-setup.has-bar .zr-setup-foot > :first-child { margin-right: auto; }');
+        // dentro il blocco del componente stretto, e solo lì: sopra i 560 px niente cambia (rilievo della revisione)
+        const inizio = css.indexOf('@container (max-width: 560px) {', css.indexOf('.zr-setup') );
+        const stretto = css.slice(inizio, css.indexOf('\n}', inizio));
+        const riga = '.zr-setup.has-bar .zr-setup-go { display: contents; }';
+        expect(stretto).toContain('.zr-setup.has-bar .zr-setup-foot { justify-content: flex-end; gap: var(--space-2) var(--space-3); }');
+        expect(stretto).toContain(riga);
+        expect(stretto).toContain('.zr-setup.has-bar .zr-setup-foot > :first-child { margin-right: auto; }');
+        // fuori dal blocco solo la copia per i browser di prima, sotto `@supports not (…) { @media (max-width: 720px) {`
+        const fuori = css.slice(0, inizio) + css.slice(inizio + stretto.length);
+        const altrove = fuori.indexOf(riga);
+        expect(fuori.lastIndexOf('@supports not ', altrove)).toBeGreaterThan(fuori.lastIndexOf('\n}', altrove));
+        expect(fuori.indexOf(riga, altrove + 1)).toBe(-1);
         // con la frase che dice perché Avanti aspetta, quella del salvataggio resta solo per il lettore di schermo
-        expect(css).toMatch(/\.zr-setup\.has-bar \.zr-setup-foot:has\(\.zr-setup-block\) > \.zr-setup-status \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+        expect(stretto).toMatch(/\.zr-setup\.has-bar \.zr-setup-foot:has\(\.zr-setup-block\) > \.zr-setup-status \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
     });
 
     it('T2.1 un campo date con min dopo oggi: «Oggi» non si sceglie (deve fallire se SetupFlow non passa min al DateField)', () => {
