@@ -33,7 +33,7 @@ final class DopoSenzaErrori
         }
 
         if ($risposta instanceof JsonResponse && $risposta->headers->get('X-Inertia') === 'true') {
-            $pagina = json_decode((string) $risposta->getContent(), false, 512, JSON_BIGINT_AS_STRING);
+            $pagina = json_decode((string) $risposta->getContent(), false);
             if (is_object($pagina) && isset($pagina->props) && is_object($pagina->props) && property_exists($pagina->props, 'errors')) {
                 unset($pagina->props->errors);
                 $risposta->setData($pagina);

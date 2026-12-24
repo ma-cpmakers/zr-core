@@ -36,7 +36,7 @@ function paginaCheScriveErrori(): void
                     'props' => [
                         'errors' => (object) $errori,
                         'dopo' => ['persona' => 'Anna Rossi', 'filtri' => new stdClass, 'notifiche' => []],
-                        'titolo' => 'Perché è già così? Ελληνικά 🙂',
+                        'titolo' => 'Perché è già così? Ελληνικά 🙂 <b> & \'x\' "y"',
                     ],
                     'url' => PAGINA_ERRORI_5606,
                     'version' => '',
@@ -60,7 +60,7 @@ function erroriInSessione5606(): ViewErrorBag
 it('T1.1 · deve fallire se la parziale di `dopo` porta `errors`, anche vuoto: le altre proprietà restano', function () {
     paginaCheScriveErrori();
 
-    foreach (['dopo', ' dopo ', 'altro,dopo'] as $chieste) {
+    foreach (['dopo', ' dopo ', 'altro,dopo', 'dopo,errors_x'] as $chieste) {
         $this->withSession(['errors' => erroriInSessione5606()])->get(PAGINA_ERRORI_5606, parzialeDiDopo5606($chieste))
             ->assertOk()
             ->assertJsonMissingPath('props.errors')
@@ -87,6 +87,9 @@ it('T1.3 · la visita intera e la parziale che chiede anche `errors` lo portano 
     $this->withSession(['errors' => erroriInSessione5606()])->get(PAGINA_ERRORI_5606, parzialeDiDopo5606('dopo,errors'))
         ->assertOk()->assertJsonPath('props.errors.nome', 'Scrivi qualcosa qui.');
     // `withSession` non è un flash: l'errore resta in sessione, e la parziale con lo spazio dopo la virgola lo chiede ancora.
+    // I nomi si confrontano interi: `dopo_tardi` non è `dopo`.
+    $this->withSession(['errors' => erroriInSessione5606()])->get(PAGINA_ERRORI_5606, parzialeDiDopo5606('dopo_tardi'))
+        ->assertOk()->assertJsonPath('props.errors.nome', 'Scrivi qualcosa qui.');
     $this->get(PAGINA_ERRORI_5606, parzialeDiDopo5606('dopo, errors'))->assertOk()->assertJsonPath('props.errors.nome', 'Scrivi qualcosa qui.');
 });
 
@@ -103,6 +106,12 @@ it('T1.3 · una risposta che non è di Inertia resta com\'è, anche con le intes
     paginaCheScriveErrori();
     Route::middleware('web')->withoutMiddleware([ConGettone::class, SoloDallaPersona::class, PreventRequestForgery::class])
         ->get('/progetti/7/esporta', fn () => response()->json(['props' => ['errors' => ['x' => 'y']]]));
+    Route::middleware('web')->withoutMiddleware([ConGettone::class, SoloDallaPersona::class, PreventRequestForgery::class])
+        ->match(['get', 'post'], '/progetti/7/anteprima', fn () => response()->json(['props' => ['errors' => ['x' => 'y']]], 200, ['X-Inertia' => 'true']));
+
+    // Solo una GET con `X-Inertia`: una POST con le intestazioni della parziale, o una GET senza `X-Inertia`, resta com'è.
+    $this->post('/progetti/7/anteprima', [], parzialeDiDopo5606('dopo'))->assertOk()->assertJsonPath('props.errors.x', 'y');
+    $this->get('/progetti/7/anteprima', ['X-Inertia-Partial-Data' => 'dopo'])->assertOk()->assertJsonPath('props.errors.x', 'y');
 
     $this->get('/progetti/7/esporta', parzialeDiDopo5606('dopo'))->assertOk()->assertExactJson(['props' => ['errors' => ['x' => 'y']]]);
     $this->get(PAGINA_ERRORI_5606)->assertOk()->assertSee('<div id="app"></div>', false);
@@ -117,11 +126,14 @@ it('T1.4 · deve fallire se la risposta toccata cambia altro che `props.errors`:
     $attesa = json_decode((string) $intera, true);
     unset($attesa['props']['errors']);
 
-    expect($contenuto)->toContain('"filtri":{}')
+    // I byte: le stesse opzioni di codifica della risposta, nient'altro tolto o riscritto.
+    expect($intera)->toContain('"errors":{},')
+        ->and($contenuto)->toBe(str_replace('"errors":{},', '', (string) $intera))
+        ->and($contenuto)->toContain('"filtri":{}')
         ->and($contenuto)->toContain('"notifiche":[]')
         ->and($contenuto)->not->toContain('"errors"')
         ->and(json_decode((string) $contenuto, true))->toBe($attesa)
-        ->and(json_decode((string) $contenuto, true)['props']['titolo'])->toBe('Perché è già così? Ελληνικά 🙂');
+        ->and(json_decode((string) $contenuto, true)['props']['titolo'])->toBe('Perché è già così? Ελληνικά 🙂 <b> & \'x\' "y"');
 });
 
 it('T1.5 · il pacchetto lo mette nel gruppo web una volta, dopo StartSession anche dopo l\'ordinamento per priorità, senza una riga del modulo', function () {
