@@ -1032,7 +1032,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // accanto alla casella (613). Sotto i 100 B, detto nell'annuncio. La misura + 20.
         // Il lotto 0660 (voce #5588) ne aggiunge 204 (34.182 → 34.386): al tocco la «×» della Label 44×44 e le file dei filtri attivi a 44 px
         // (617), il «99+» della barra a icone che cresce verso destra (618), coi loro commenti. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_610);
+        // Il lotto 0661 (voce #5603) ne aggiunge 103 (34.386 → 34.489): col testo ingrandito le interlinee della barra laterale crescono col
+        // carattere e i nomi vanno a capo fra le parole (619). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_507);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
