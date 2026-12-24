@@ -88,7 +88,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
 
         // Voce #5064: una riga dentro un `@media` su più righe che va in un CSS a parte ci va col suo `@media`, che resta anche in
         // zeiras.css se vi restano altre righe: quelle due righe (l'apertura e la graffa) possono esserci due volte.
-        const involucro = (riga: string) => /^@(media|supports|container)\b[^{]*\{\s*(\/\*.*\*\/)?\s*$/.test(riga) || riga === '}';
+        // Dal lotto 0663 (voce #5635) anche l'involucro a due condizioni del lotto 0656, `@supports … { @media … {` e `} }`, come lo legge lo script.
+        const involucro = (riga: string) => /^@(media|supports|container)\b[^{]*\{(\s*@(media|container)\b[^{]*\{)?\s*(\/\*.*\*\/)?\s*$/.test(riga) || /^\}(\s*\})?$/.test(riga);
         expect([...piene(delCss), ...NOMI.flatMap((nome) => piene(corpo(divisi.stili[nome])))].filter((riga) => !involucro(riga)).sort()).toStrictEqual(piene(coiCssDelPacchetto(bundleCss)).filter((riga) => !involucro(riga)).sort());
         expect(delCss).not.toMatch(/\.zr-(mention|address)/);
         // Dalla `v5.6.0` (voce 4088): degli assistenti nel CSS del primo carico c'è solo la zona del fumetto, che è dell'AppShell.
@@ -1034,7 +1035,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // (617), il «99+» della barra a icone che cresce verso destra (618), coi loro commenti. La misura + 20, entro i 300 B.
         // Il lotto 0661 (voce #5603) ne aggiunge 103 (34.386 → 34.489): col testo ingrandito le interlinee della barra laterale crescono col
         // carattere e i nomi vanno a capo fra le parole (619). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_507);
+        // Il lotto 0663 (voce #5635) ne aggiunge 269 (34.489 → 34.758): a 390 px la barra di SetupFlow su una riga (621), regole che l'ordine
+        // trattiene in zeiras.css, con la copia per i browser di prima. La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_238);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

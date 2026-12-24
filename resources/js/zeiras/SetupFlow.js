@@ -220,7 +220,7 @@ import '../../css/zeiras/SetupFlow.css';
         if (e.target.tagName !== 'INPUT' && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return; /* dal campo di testo sempre, dal calendario quando il fuoco esce */
         if (cur.current !== own && sent.current !== cur.current) save(cur.current);
       } },
-      h(DateField, { label: f.label, hint: f.hint, error: f.error || undefined, value: ds[0], onChange: function (d) { d = d || ''; ds[1](d); cur.current = d; save(d); } }));
+      h(DateField, { label: f.label, hint: f.hint, error: f.error || undefined, value: ds[0], min: f.min, max: f.max, onChange: function (d) { d = d || ''; ds[1](d); cur.current = d; save(d); } }));
   }
   function SetupFieldView(p) {
     var f = p.f, q = Object.assign({}, p, { cls: cx('zr-setup-f', f.half && 'is-half') });

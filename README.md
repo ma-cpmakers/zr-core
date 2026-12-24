@@ -672,8 +672,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 247,2 KB | 39,9 KB | 16,4 KB | 4,8 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 124,0 KB | 21,7 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 248,2 KB | 39,9 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 125,2 KB | 21,7 KB | 16,4 KB | 4,8 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -1041,6 +1041,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.175.0` | `CampoChiave` (voce #5559; richiesta 615): il campo che mostra una chiave appena creata, intera e una volta sola, col pulsante «Copia» (AI Board, la chiave di un agente). Provvisorio come `CampoFile`, coi soli pezzi del design system, finché il design system non porta il suo; si prende dai due ingressi e un'app che non lo usa non lo porta nella build (vedi «La chiave mostrata una volta»). Niente da fare per chi installa; AI Board lo usa per la chiave dell'agente. |
 | `v5.176.0` | dal design system `ds-1798084285-7fcc` (lotto 0660; voce #5588; richieste 616, 617 e 618). `KanbanBoard`: la lista senza schede mostra il testo di `empty`, e la fila delle liste, quando scorre di lato, si raggiunge col Tab e scorre con le frecce. AI Board nel menu Moduli con l’icona `bot` del set Zeiras. Al tocco la «×» della `Label` ha un’area di 44×44 px e le file dei filtri attivi sono alte 44 px; nella barra a icone il «99+» cresce verso destra e non copre l’icona. L’ingresso della cornice sale di 55 byte, l’icona: niente da cambiare per chi installa. |
 | `v5.177.0` | dal design system `ds-1798093479-cd17` (lotto 0661; voce #5603; richiesta 619). Barra laterale col testo ingrandito al 200 %: titoli, voci, «Presto», numero e riquadro dello staff hanno l’interlinea `max(px, em)`, uguale a prima col testo normale, e le righe non si sovrappongono più; i nomi vanno a capo fra le parole, mai a metà, e una parola che non ci sta finisce con «…», intera nel `title`. Nella barra a icone il numero resta un tondo di 18 px. Niente da fare per chi installa: si aggiorna. |
+| `v5.178.0` | dal design system `ds-1798118761-de3b` (lotto 0663; voce #5635; richieste 621 e 622). `SetupFlow`: sotto i 560 px la barra dei comandi sta su una riga, Indietro a sinistra e Avanti a destra, e sotto una frase sola (perché Avanti aspetta, o l’operazione in corso, altrimenti il salvataggio, che resta per il lettore di schermo); sopra niente cambia. Un campo `date` accetta `min` e `max` (`AAAA-MM-GG`), che vanno al `DateField`: i giorni fuori non si scelgono e scritti a mano danno l’errore. `zeiras.css` sale di 269 byte con gzip. Niente da fare per chi installa: si aggiorna, e chi vuole i limiti li passa al campo. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
