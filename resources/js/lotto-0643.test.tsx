@@ -64,7 +64,7 @@ describe('voce 5409: aria-describedby del modulo', () => {
     });
 });
 
-it.each(['css/bundle.css', 'css/zeiras.css'])('%s: col testo ingrandito la parola lunga della barra e del menu Moduli si divide in sillabe (voce 5392, richiesta 580)', (file) => {
+it.each(['css/bundle.css', 'css/zeiras.css'])('%s: col testo ingrandito la parola lunga del menu Moduli si divide in sillabe (voce 5392, richiesta 580); quella della barra dalla richiesta 619 va a capo fra le parole', (file) => {
     const css = readFileSync(`resources/${file}`, 'utf8');
-    expect(css.match(/\.zr-nav-label \{[^}]*hyphens: auto/g)).toHaveLength(2);
+    expect(css.match(/\.zr-nav-label \{[^}]*hyphens: auto/g)).toHaveLength(1);
 });

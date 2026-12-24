@@ -50,7 +50,7 @@ describe('lotto 0610: la barra laterale come nel mockup unico (richiesta 498)', 
     it('T1.2 T1.3 titoli dei gruppi e soprattitoli a 12 px, il nome dell\'azienda a peso 500', () => {
         for (const file of fogli) {
             const t = css(file);
-            expect(regola(t, '.zr-nav-title')).toContain(`font-size: ${px(12)}; line-height: ${px(16)}; font-weight: 600;`);
+            expect(regola(t, '.zr-nav-title')).toContain(`font-size: ${px(12)}; line-height: max(${px(16)}, 1.33em); font-weight: 600;`); // interlinea che cresce col testo dalla richiesta 619
             expect(regola(t, '.zr-product-over')).toContain(`font-size: ${px(12)}; line-height: ${px(14)}; font-weight: 600;`);
             expect(regola(t, '.zr-ws-company')).toContain(`font-size: ${px(12)}; line-height: ${px(14)}; font-weight: 500;`);
         }
