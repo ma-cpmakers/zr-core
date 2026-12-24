@@ -398,6 +398,11 @@ nell'azienda del workspace della sessione, come il pulsante del selettore. Con `
 pulsante. Il percorso di zr-home non lo scrivi tu, e la chiami nella pagina che la usa: legge il backoffice a ogni
 chiamata, e un suo errore arriva a te come da `Cornice::dati()` (README, «Un workspace nuovo da una pagina del modulo»).
 
+**L'errore del server resta in pagina**, dalla `v5.179.0`: la richiesta rimandata di `dopo` non riporta `errors` e non
+consuma il flash della scrittura appena rifiutata. Lo fa un middleware che il pacchetto registra da sé: tu nel `share()`
+non scrivi niente, e la proprietà rimandata la chiami `dopo`
+(README, «L'errore del server e la richiesta rimandata di `dopo`»).
+
 ## 7. La cornice montata una volta sola
 
 **Scrivi**, nel file d'ingresso di Inertia (`resources/js/app.tsx`), il layout del frontend: un componente a livello di

@@ -1043,6 +1043,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.177.0` | dal design system `ds-1798093479-cd17` (lotto 0661; voce #5603; richiesta 619). Barra laterale col testo ingrandito al 200 %: titoli, voci, «Presto», numero e riquadro dello staff hanno l’interlinea `max(px, em)`, uguale a prima col testo normale, e le righe non si sovrappongono più; i nomi vanno a capo fra le parole, mai a metà, e una parola che non ci sta finisce con «…», intera nel `title`. Nella barra a icone il numero resta un tondo di 18 px. Niente da fare per chi installa: si aggiorna. |
 | `v5.178.0` | dal design system `ds-1798118761-de3b` (lotto 0663; voce #5635; richieste 621 e 622). `SetupFlow`: sotto i 560 px la barra dei comandi sta su una riga, Indietro a sinistra e Avanti a destra, e sotto una frase sola (perché Avanti aspetta, o l’operazione in corso, altrimenti il salvataggio, che resta per il lettore di schermo); sopra niente cambia. Un campo `date` accetta `min` e `max` (`AAAA-MM-GG`), che vanno al `DateField`: i giorni fuori non si scelgono e scritti a mano danno l’errore. `zeiras.css` sale di 269 byte con gzip. Niente da fare per chi installa: si aggiorna, e chi vuole i limiti li passa al campo. |
 | `v5.178.1` | correzione (voce #5652, decisione di zr-pm del 24/12): i test del pacchetto girano con `ZR_AUTH_RIVALIDA=off` nel `phpunit.xml.dist`. La versione di zr-auth che ricontrolla il gettone a ogni richiesta, perché l'«Esci» chiuda l'accesso in tutti i moduli, chiama il backoffice anche dove i casi della cornice hanno una `Http::fake` stretta che non lo conosce: spento solo nelle prove, come dice il README di zr-auth (`off` o `0`, mai `false`). Il codice che si installa non cambia: niente da fare per chi aggiorna. |
+| `v5.179.0` | l'errore del server che resta in pagina (voce #5606, zr-aiboard): `Zeiras\Core\Http\DopoSenzaErrori`, in coda al gruppo `web`, registrato dal pacchetto, toglie `errors` dalla risposta parziale di `dopo` che non lo chiede e lascia i flash alla richiesta dopo; il modulo non scrive niente («L'errore del server e la richiesta rimandata di `dopo`») |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -4414,6 +4415,26 @@ fuori dal gruppo `web` non cambia.
   pacchetti, in un suo provider, lo toglie: il gruppo si dichiara in `bootstrap/app.php`.
 - **Nei test del modulo**: `assertRedirect()` accetta il `303`; un `assertStatus(302)` dopo una scrittura diventa
   `assertStatus(303)`. Un middleware del modulo che fa la stessa cosa si può togliere: due insieme non cambiano niente.
+
+## L'errore del server e la richiesta rimandata di `dopo`
+
+Dalla `v5.179.0` il pacchetto ha un middleware, `Zeiras\Core\Http\DopoSenzaErrori`, che tiene in pagina l'errore che il
+server ha appena dato a una scrittura. Lo registra il pacchetto da solo, in coda al gruppo `web`: il modulo non scrive
+niente nel suo `share()` né nel suo `bootstrap/app.php`.
+
+- **Perché**: la richiesta rimandata di `dopo` (la cornice in due dati) parte subito dopo ogni visita e, per Inertia,
+  `errors` è una proprietà che ogni risposta porta. La risposta parziale lo riportava vuoto, perché la visita aveva già
+  letto il flash, e nel browser cancellava in pochi millisecondi il messaggio appena mostrato. E se partiva fra la
+  scrittura e il GET del suo redirect (la parziale della pagina di prima, ancora in volo), consumava il flash: la visita
+  non trovava più l'errore (zr-aiboard, voce #5606).
+- **Che cosa fa**: a una richiesta parziale di Inertia (GET, `X-Inertia-Partial-Data`) che chiede `dopo` e non `errors`
+  toglie `props.errors` dalla risposta, così il browser tiene quelli della visita, e lascia i flash della sessione alla
+  richiesta dopo. La risposta cambia solo lì: un `{}` resta `{}`.
+- **Che cosa lascia com'è**: la visita intera; una parziale che chiede anche `errors`; una parziale che non chiede `dopo`,
+  come un `only` del modulo, anche dopo una scrittura, con gli errori della validazione; una risposta che non è di Inertia.
+  Per questo la proprietà rimandata della cornice si chiama `dopo`, come nella guida al passo 6.
+- **Nei test del modulo**: una parziale di `dopo` non ha `props.errors` (`assertJsonMissingPath`). Una correzione del modulo
+  che fa la stessa cosa nel suo `share()` si può togliere: due insieme non cambiano niente.
 
 ## Il precarico dei file d'ingresso
 

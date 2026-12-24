@@ -25,6 +25,7 @@ use Zeiras\Auth\Http\Middleware\ConGettone;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Errori\PagineDErrore;
+use Zeiras\Core\Http\DopoSenzaErrori;
 use Zeiras\Core\Http\FlashDelModulo;
 use Zeiras\Core\Http\RedirectDopoScrittura;
 use Zeiras\Core\Http\SessioneSoloSeCEra;
@@ -62,6 +63,9 @@ class ZrCoreServiceProvider extends ServiceProvider
                 // Due volte non entra: prependMiddlewareToGroup guarda se c'è già.
                 if (array_key_exists('web', $kernel->getMiddlewareGroups())) {
                     $kernel->prependMiddlewareToGroup('web', RedirectDopoScrittura::class);
+                    // La parziale di `dopo` senza `errors` e senza consumare i flash (voce #5606): in coda al gruppo, quindi dentro
+                    // StartSession, che salva la sessione dopo che la risposta gli è tornata. Due volte non entra nemmeno lui.
+                    $kernel->appendMiddlewareToGroup('web', DopoSenzaErrori::class);
                 }
             }
         });
