@@ -482,9 +482,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 134,7 KB | 29,6 KB |
-| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 134,9 KB | 29,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 471,5 KB | 152,5 KB | 123,0 KB | 25,3 KB |
+| solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 135,5 KB | 29,6 KB |
+| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 135,4 KB | 29,7 KB |
+| la stessa cornice, dall'ingresso di sempre | 471,5 KB | 152,5 KB | 123,5 KB | 25,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -602,7 +602,8 @@ moduli, col suo nome e la sua icona (#4579, +22, Decisione di zr-pm 31004), e i 
 file dell'inglese e dello spagnolo salgono a 998 e 1.127 byte, la misura più 20. Dalla `v5.35.0` sale di 72, alla misura più
 20: la riga che chiede il pezzo del tema del workspace solo coi dati che lo portano, e lo toglie (#4701); le derivazioni e i due
 temi dei token stanno nel pezzo, che ha il suo tetto, 3.177 byte (la misura più 20); 3.370 dalla `v5.117.0`, coi
-colori della striscia delle carte nei due temi (#5195). Col principale del workspace gli stati
+colori della striscia delle carte nei due temi (#5195); 3.544 dalla voce #5511, coi cinque
+temi pronti dei workspace, due colori per modo. Col principale del workspace gli stati
 restano quelli del design system: «Fatto» non prende il colore del tema. Dalla `v5.41.0` sale di 351, alla misura più 20:
 la `DataTable` nella lingua della pagina, coi suoi testi inglese e spagnolo nei file delle lingue e il `LabelsProvider` del
 design system attorno alla pagina (#4735, richiesta 398); i file dell'inglese e dello spagnolo salgono a 1.213 e 1.364 byte,
@@ -1036,6 +1037,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.172.0` | minore (voce #5584, decisione di zr-pm del 23/12): AI Board nel registro dei moduli, `aiboard`, «AI Board» in italiano, spagnolo e inglese, verso `https://agents.zeiras.com`, dopo Project. Entra «Presto» e in arrivo, come Project alla `v5.32.0`: la voce del menu Moduli non porta da nessuna parte finché una versione nuova non la apre. Il design system non ha un'icona né un tono per AI Board: la voce usa i più vicini del set, `sparkle` (come Contenuti) e `plum` (come Automazioni), ed è una differenza dichiarata finché il design system non dà i suoi. `IdDiProdotto` ha un valore in più. Per i moduli: niente da fare; zr-aiboard la installa per avere la cornice con `product="aiboard"`. |
 | `v5.172.1` | correzione (voce #5584, decisione di zr-pm del 23/12): AI Board è un modulo Plus, come Project. Nel menu Moduli ha il segno Plus accanto al nome, e il lettore di schermo sente «AI Board, Plus»; la voce del registro ha `plus: true`. E AI Board è aperta: agents.zeiras.com risponde a tutti dal 23/12/2026 e il backoffice la accende in ogni workspace (zr-pm-ac), quindi non è più «Presto» né in arrivo (`presto: false`, `in_arrivo: false`, come Project dalla `v5.32.3`). Nel menu Moduli la voce porta ad agents.zeiras.com come gli altri moduli attivi. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
 | `v5.173.0` | dal design system `ds-1798070760-dc6a` (lotto 0658; voce #5474; richiesta 613). `DataTable`: nelle schede (sotto i 720 px, con `cardsBelow` e con `mobile="list"`) un campo vuoto mostrava l’etichetta senza niente sotto; ora la cella vuota non si mostra, né a vista né per il lettore di schermo, e accanto alla casella di selezione resta «—». Un link, un `aria-label` o un `title` fanno la cella piena. La tabella larga non cambia. Niente da fare per chi installa. |
+| `v5.174.0` | dal design system `ds-1798070904-c807` (lotto 0659; voce #5511; richiesta 614). I cinque temi pronti dei workspace, `pino`, `cielo`, `ardesia`, `laguna` e `indaco`: i colori in `workspaceThemes` di `tokens.json`, e la cornice li applica quando il workspace ne ha uno, `tema: { pronto: 'pino' }` (prima il tema personalizzato, poi il pronto). Un ingresso nuovo, `resources/js/temi` (`temiPronti`, `TEMI_PRONTI`), dà alla pagina che lo fa scegliere l'elenco coi nomi nella lingua e i colori dell'anteprima (vedi «I temi pronti dei workspace»). Il pezzo del tema passa a 3.544 B. Niente da fare per chi installa; zr-home lo usa nelle Impostazioni del workspace. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -3785,9 +3787,10 @@ e 4963cb92). Il modulo non scrive niente: lo fa la cornice.
 
 - **I dati.** `Cornice::dati()` legge il `tema` del workspace della sessione nella riga di io.workspace.elenca che legge già
   (forma della bozza #4699 di zr-backoffice: `null`, o `nome`, `sfondo` e `principale`) e lo dà dopo `non_lette`, come `tema`:
-  `{ sfondo, principale }`, ognuno `#rrggbb` in minuscolo o `null`, almeno uno dei due. Esce solo il tema `personalizzato`
-  (i temi pronti aspettano la loro voce, #4702); il tema di un altro workspace, un colore in un'altra forma o un valore che non
-  è un testo non escono, e la cornice resta com'è.
+  `{ sfondo, principale }`, ognuno `#rrggbb` in minuscolo o `null`, almeno uno dei due, per il tema `personalizzato`; dalla voce
+  #5511 un tema pronto del design system (`pino`, `cielo`, `ardesia`, `laguna`, `indaco`) esce col solo nome, `{ pronto: 'pino' }`,
+  e i colori, uno per modo, li prende il pezzo del tema dai token. Il tema di un altro workspace, un nome che il design system non
+  ha, un colore in un'altra forma o un valore che non è un testo non escono, e la cornice resta com'è.
 - **La cornice** chiede il pezzo del tema solo coi dati che lo portano, e lui mette sui token di `<html>` le variabili che il
   tema cambia, con le derivazioni di `aspettoPubblico` (sopra): l'`AppShell`, la pagina dentro e ciò che un dialogo apre sul
   `body` le prendono da lì. Un altro workspace senza tema, o la cornice smontata, le tolgono.
@@ -3949,6 +3952,29 @@ campo.value = daScrivere(importo.centesimi / 100, lingua); // «1500,5»: si ril
 - `leggiNumero(testo, lingua)` è la stessa lettura senza i limiti di un importo; `daScrivere(numero, lingua)` scrive il numero
   senza migliaia e coi decimali della lingua: un importo del server in centesimi, diviso per 100, si rilegge uguale.
 - L'ingresso pesa circa 670 byte con gzip.
+
+## I temi pronti dei workspace
+
+Dalla voce #5511 (richiesta 614) un workspace può prendere uno dei temi pronti del design system: la pagina che lo fa scegliere,
+le Impostazioni del workspace di zr-home, prende da zr-core l'elenco, coi nomi nella lingua della pagina e i colori
+dell'anteprima, e salva l'id. L'ingresso è a parte, `resources/js/temi`, come quello della squadra: i due ingressi della cornice
+non lo portano.
+
+```ts
+import { temiPronti, TEMI_PRONTI } from '../../vendor/zeiras/zr-core/resources/js/temi';
+
+const temi = await temiPronti(document.documentElement.lang);
+// [{ id: 'pino', nome: 'Pino', light: { sfondo: '…', principale: '…' }, dark: { sfondo: '…', principale: '…' }, lang: 'it' }, …]
+```
+
+- `temiPronti(lingua)` dà una promessa: i temi nell'ordine del design system, ognuno con l'id (`id`, ciò che il workspace salva e
+  la cornice riceve in `tema.pronto`), il nome nella lingua (`nome`), i due colori dell'anteprima in chiaro (`light`) e in scuro
+  (`dark`), lo sfondo (`sfondo`) e il principale (`principale`), e la lingua del nome (`lang`). Ogni chiamata dà oggetti nuovi.
+- `TEMI_PRONTI` sono gli id, nell'ordine del design system: `pino`, `cielo`, `ardesia`, `laguna`, `indaco`.
+- I colori sono quelli dei token (`workspaceThemes` di `tokens.json`), gli stessi che la cornice applica; i nomi stanno in
+  `resources/lingue/temi/<lingua>.json`, ognuno coi cinque temi. Le lingue sono quelle della cornice, `it`, `en` ed `es`: un'altra
+  dà l'inglese. I nomi di una lingua sono un pezzo a sé, che arriva alla prima chiamata in quella lingua.
+- L'ingresso pesa 650 byte con gzip.
 
 ## Il logo
 
