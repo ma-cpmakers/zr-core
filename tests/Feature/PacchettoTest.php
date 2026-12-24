@@ -5212,7 +5212,7 @@ it('il README importa dall\'ingresso per le app solo nomi che quell\'ingresso es
     // Un esempio che importa dall'ingresso per le app il nome che lì non c'è.
     $conZeiras = str_replace('import { Cornice, type DatiDellaCornice } from \'../../vendor/zeiras/zr-core/resources/js/app\';', 'import { Cornice, Zeiras } from \'../../vendor/zeiras/zr-core/resources/js/app\';', $readme);
 
-    expect($importati($readme))->toBe(['Cornice', 'DatiDellaCornice', 'CorniceDelloStaff', 'CorniceDelCliente', 'DatiDelCliente', 'ToastDellaCornice', 'mostraToast', 'CampoFile', 'ingressoAmmesso'])
+    expect($importati($readme))->toBe(['Cornice', 'DatiDellaCornice', 'CorniceDelloStaff', 'CorniceDelCliente', 'DatiDelCliente', 'ToastDellaCornice', 'mostraToast', 'CampoFile', 'CampoChiave', 'ingressoAmmesso'])
         ->and(array_values(array_diff($importati($readme), $esportati)))->toBe([])
         ->and($conZeiras)->not->toBe($readme)
         ->and(array_values(array_diff($importati($conZeiras), $esportati)))->toBe(['Zeiras']);
@@ -5301,10 +5301,10 @@ it('la guida dice a un modulo che nasce di partire dall\'ingresso per le app, co
     'il test di allineamento' => ['lo sha256 di `bundle.js` resta il segno che il design system è cambiato'],
 ]);
 
-it('le pagine di prova sono dieci, e quella dell\'ingresso per le app prende la cornice da lì e scrive se window.Zeiras c\'è (sprint 25 · T2.3; dalla v3.16.0 anche staff.html, la cornice dello staff; dalla v4.13.0 cliente.html, la cornice del cliente: sprint 110 · T3.1; dalla v5.1.0 campo-file.html, il campo file: voce #3813)', function () {
+it('le pagine di prova sono undici, e quella dell\'ingresso per le app prende la cornice da lì e scrive se window.Zeiras c\'è (sprint 25 · T2.3; dalla v3.16.0 anche staff.html, la cornice dello staff; dalla v4.13.0 cliente.html, la cornice del cliente: sprint 110 · T3.1; dalla v5.1.0 campo-file.html, il campo file: voce #3813; campo-chiave.html, la chiave mostrata una volta: voce #5559)', function () {
     $costruzione = (string) file_get_contents(__DIR__.'/../../vite.demo.config.ts');
 
-    expect(substr_count($costruzione, "input: ['index.html', 'app.html', 'layout.html', 'staff.html', 'cliente.html', 'campo-file.html', 'pubblica.html', 'schede.html', 'ripetizione.html', 'aggiungi.html']"))->toBe(1)
+    expect(substr_count($costruzione, "input: ['index.html', 'app.html', 'layout.html', 'staff.html', 'cliente.html', 'campo-file.html', 'pubblica.html', 'schede.html', 'ripetizione.html', 'aggiungi.html', 'campo-chiave.html']"))->toBe(1)
         ->and(scritteNellaPaginaDiProva('app.html', ['<script type="module" src="./app.tsx"></script>']))->toBe(['<script type="module" src="./app.tsx"></script>' => 1])
         ->and(scritteNellaPaginaDiProva('app.tsx', ["import { Cornice } from '../js/app';", "window.Zeiras: {'Zeiras' in window ? 'presente' : 'assente'}"]))
         ->toBe(["import { Cornice } from '../js/app';" => 1, "window.Zeiras: {'Zeiras' in window ? 'presente' : 'assente'}" => 1])

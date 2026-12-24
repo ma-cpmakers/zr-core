@@ -18,7 +18,7 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
   «+». Sono una copia **derivata** dal design system: non si modificano a mano, si riallineano. Accanto alla `Cornice`, la
   cornice dello staff (`CorniceDelloStaff`, dalla `v3.16.0`) e, dalla `v4.13.0`, quella di chi è solo cliente (`CorniceDelCliente`,
   coi dati di `Cornice::datiDelCliente()`, per «Il mio spazio» di zr-home). Dalla `v5.1.0` (#3813) anche `CampoFile`, il campo file con la zona di
-  rilascio: provvisorio, coi soli pezzi del design system, finché la richiesta 264 non porta il suo.
+  rilascio: provvisorio, coi soli pezzi del design system, finché la richiesta 264 non porta il suo. Dalla #5559 anche `CampoChiave`, la chiave mostrata una volta col pulsante Copia: provvisorio allo stesso modo.
 - **Il design system nella build**, una copia sola per app (quella di zr-core: il frontend non ne tiene una sua). I
   componenti sono un modulo ES generato dal `bundle.js` del design system (`resources/js/zeiras/componenti.js`, vedi «Stack
   e CI»): il bundle non si importa più. Gli ingressi sono due: quello di sempre (`resources/js`) dà `Zeiras`, il design
@@ -147,7 +147,7 @@ serve uno è un segnale di progetto sbagliato. Il resto dipende da te.
 ## Come esce una versione
 Un tag `vX.Y.Z` su `main` con la CI verde, e prima del tag `scripts/uat-cornice.mjs` in un Chromium vero sulle pagine di
 prova costruite dal commit (`npm run demo`, `dist/demo` servito in locale con la CSP di tutti da `node scripts/servi-demo.mjs`, e dalla `v4.0.0` anche R.C ✅, e dalla `v4.4.0` R.L ✅ su `layout.html` e `staff.html`, in italiano e con `?lingua=es`, e dalla `v4.5.1` anche con `?lingua=en`; dalla `v4.13.0` anche
-`cliente.html` con `--cliente`, e dalla `v4.25.0` `layout.html?spazio=1` con `--spazio` in italiano, spagnolo e inglese, e dalla `v4.33.0` `layout.html?barra=1` con `--barra`, e dalla `v5.1.0` `campo-file.html` con `--campo-file` in italiano, spagnolo e inglese, e dalla `v5.2.0`
+`cliente.html` con `--cliente`, e dalla `v4.25.0` `layout.html?spazio=1` con `--spazio` in italiano, spagnolo e inglese, e dalla `v4.33.0` `layout.html?barra=1` con `--barra`, e dalla `v5.1.0` `campo-file.html` con `--campo-file` in italiano, spagnolo e inglese, e dalla #5559 `campo-chiave.html` con `--campo-chiave` nelle tre lingue, e dalla `v5.2.0`
 `layout.html?pagina=senza-dati` con `--ripiego`, la barra di ripiego a 320 px col testo al 200%, nelle tre lingue, e dalla `v5.16.0` `pubblica.html` con `--pubblica`, in chiaro e in scuro coi colori del workspace, e dalla `v5.31.0` `layout.html?tocco=1` con `--al-tocco`, col dito, e dalla `v5.35.0` `layout.html` col tema del workspace e `--tema`: `?principale=6a1b9a` applicato, `?principale=b58900` illeggibile, `?sfondo=101820&principale=4dd0e1&theme=dark` applicato e lo stesso senza `theme` illeggibile, e dalla `v5.38.0` l'origine di `servi-demo` con `--errori`, le pagine d'errore minima e con la cornice), con R.0 ✅ — il campo della ricerca tiene tutti i
 caratteri scritti: un difetto che vitest non vede (sprint 74, #2062; zr-pm 26/10); e, da solo, `node scripts/tipi-del-contratto.mjs`
 con esito 0: un tipo di evento nuovo del contratto ha un titolo o sta nell'elenco dei tipi che non arrivano alla campanella
