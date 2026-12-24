@@ -2591,7 +2591,7 @@ it('nel README «Le intestazioni di sicurezza» sta fra «La favicon» e «La CS
     preg_match_all('/default-src \'[^"`\n]*/', $sezione[1] ?? '', $scritte);
 
     // Dallo sprint 28 dopo «La CSP» c'è «Il precarico dei file d'ingresso», in fondo, e dallo sprint 29 fra i due «Gli host
-    // fidati», e dalla v5.109.0 (voce #5112) «Il 303 dopo una scrittura» dopo gli host, e dalla v5.178.0 (voce #5606) dopo il 303
+    // fidati», e dalla v5.109.0 (voce #5112) «Il 303 dopo una scrittura» dopo gli host, e dalla v5.179.0 (voce #5606) dopo il 303
     // «L'errore del server e la richiesta rimandata di `dopo`»: i primi tre restano uno dopo l'altro.
     expect(array_slice($titoli[1], -7))->toBe(['La favicon', 'Le intestazioni di sicurezza', 'La CSP', 'Gli host fidati', 'Il 303 dopo una scrittura', 'L\'errore del server e la richiesta rimandata di `dopo`', 'Il precarico dei file d\'ingresso'])
         ->and($sottotitoli[1])->toBe(['Le sorgenti di un modulo', 'Per una pagina sola', 'Il test nel modulo', 'La barra d\'avanzamento di Inertia', 'Che cosa resta al server web'])

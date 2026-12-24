@@ -69,7 +69,7 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
 - **Il 303 dopo una scrittura**: `Zeiras\Core\Http\RedirectDopoScrittura` (dalla `v5.109.0`, #5112, Decisione di zr-pm del 15/12) —
   ogni 301/302 dopo un verbo che non è GET/HEAD/OPTIONS esce 303. A differenza dei due sopra lo registra il pacchetto, primo
   del gruppo `web`: un `back()` dopo una DELETE da `fetch` ripeteva la DELETE (zr-project #5111).
-- **L'errore del server che resta in pagina**: `Zeiras\Core\Http\DopoSenzaErrori` (dalla `v5.178.0`, #5606, zr-aiboard) — la
+- **L'errore del server che resta in pagina**: `Zeiras\Core\Http\DopoSenzaErrori` (dalla `v5.179.0`, #5606, zr-aiboard) — la
   parziale di `dopo` che non chiede `errors` non lo porta e lascia i flash alla richiesta dopo. Lo registra il pacchetto, in coda al
   gruppo `web` (dentro `StartSession`).
 
