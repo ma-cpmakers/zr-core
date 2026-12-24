@@ -299,9 +299,10 @@ it('un workspace col colore scelto, uno dei cinque toni, lo porta dopo lo slug; 
 
 // v5.35.0 · voce #4701 (bozza #4699 di zr-backoffice, #4627 di zr-home). io.workspace.elenca dà a ogni workspace il suo `tema`:
 // null, o il nome del tema con lo sfondo e il principale. Del solo workspace della sessione esce `tema`, dopo le non lette, se è
-// il tema personalizzato coi suoi colori #rrggbb (in minuscolo) e almeno uno dei due: i temi pronti aspettano la loro voce. Il
+// il tema personalizzato coi suoi colori #rrggbb (in minuscolo) e almeno uno dei due, o (dalla voce #5511) un tema pronto, col solo
+// nome: i colori li dà il design system (`temi-pronti.json`, dai token), nel modo della persona. Il
 // tema di un altro workspace e ogni altra forma non escono, e la cornice resta com'è (T1.4). Nessuna lettura in più.
-it('il tema personalizzato del workspace della sessione esce in `tema` dopo le non lette; quello di un altro workspace, null, un tema pronto e un colore che non è #rrggbb no (#4701 T1.1, T1.4)', function (mixed $tema, int $posto, array $atteso) {
+it('il tema personalizzato del workspace della sessione esce in `tema` dopo le non lette; e un tema pronto col nome; quello di un altro workspace, null, un nome sconosciuto e un colore che non è #rrggbb no (#4701 T1.1, T1.4; #5511 T1.2)', function (mixed $tema, int $posto, array $atteso) {
     sessioneAMano(marketing());
     $righe = [[...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-a'], [...workspaceAlPosto(1), 'ruolo' => 'membro', 'azienda_id' => 'az-a']];
     $righe[$posto]['tema'] = $tema;
@@ -323,13 +324,34 @@ it('il tema personalizzato del workspace della sessione esce in `tema` dopo le n
     'di un altro workspace' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => '#6a1b9a'], 1, []],
     'null' => [null, 0, []],
     'senza colori' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => null], 0, []],
-    'un tema pronto' => [['nome' => 'pino', 'sfondo' => '#ffffff', 'principale' => '#0e5e4e'], 0, []],
+    'un tema pronto (#5511 T1.2)' => [['nome' => 'pino', 'sfondo' => null, 'principale' => null], 0, ['tema' => ['pronto' => 'pino']]],
+    'un tema pronto coi colori: valgono quelli del design system (#5511 T1.2)' => [['nome' => 'indaco', 'sfondo' => '#ffffff', 'principale' => '#0e5e4e'], 0, ['tema' => ['pronto' => 'indaco']]],
+    'un tema pronto di un altro workspace (#5511 T1.2)' => [['nome' => 'cielo', 'sfondo' => null, 'principale' => null], 1, []],
+    'un nome che il design system non ha (#5511 T1.2)' => [['nome' => 'rosa', 'sfondo' => null, 'principale' => null], 0, []],
+    'un nome pronto scritto in un altro modo (#5511 T1.2)' => [['nome' => 'Pino', 'sfondo' => null, 'principale' => null], 0, []],
     'senza nome' => [['sfondo' => null, 'principale' => '#6a1b9a'], 0, []],
     'un colore corto' => [['nome' => 'personalizzato', 'sfondo' => '#fff', 'principale' => '#6a1b9a'], 0, []],
     'un colore con altro dopo' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => "#6a1b9a\n"], 0, []],
     'un colore che non è un testo' => [['nome' => 'personalizzato', 'sfondo' => null, 'principale' => 6953882], 0, []],
     'un testo' => ['personalizzato', 0, []],
 ]);
+
+// Voce #5511, R1 della revisione di sicurezza: i nomi dei temi pronti la cornice li prende da resources/aspetto/temi-pronti.json, la
+// stessa fonte da cui `tema.ts` prende i colori: ogni tema che il browser sa colorare esce col suo nome, e nessun altro.
+it('i temi pronti di temi-pronti.json sono i cinque del design system (#5511 R1)', function (): void {
+    expect(array_keys(json_decode((string) file_get_contents(__DIR__.'/../../resources/aspetto/temi-pronti.json'), true)))->toBe(['pino', 'cielo', 'ardesia', 'laguna', 'indaco']);
+});
+
+it('ogni tema di temi-pronti.json esce col suo nome, e il tema personalizzato resta coi suoi colori (#5511 R1)', function (string $nome): void {
+    sessioneAMano(marketing());
+    $riga = [...marketing(), 'ruolo' => 'membro', 'azienda_id' => 'az-a', 'tema' => ['nome' => $nome, 'sfondo' => null, 'principale' => '#6a1b9a']];
+    backoffice([
+        '/v1/io/aziende' => ['data' => [['id' => 'az-a', 'nome' => 'UAT az-a']], 'successivo' => null],
+        '/v1/io/workspace' => ['data' => [$riga], 'successivo' => null],
+    ]);
+
+    expect(Cornice::dati()['tema'] ?? null)->toBe($nome === 'personalizzato' ? ['sfondo' => null, 'principale' => '#6a1b9a'] : ['pronto' => $nome]);
+})->with(['pino', 'cielo', 'ardesia', 'laguna', 'indaco', 'personalizzato']);
 
 // Voce del 16/12 (zr-home #4627, UAT dell'amministratrice con più workspace): il workspace della sessione non è sempre il primo
 // di io.workspace.elenca. Il tema esce anche quando lo precede un altro workspace della stessa azienda, o di un'azienda che non è

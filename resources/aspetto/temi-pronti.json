@@ -1,0 +1,52 @@
+{
+    "pino": {
+        "light": {
+            "sfondo": "#f1f4f1",
+            "principale": "#0e5e4e"
+        },
+        "dark": {
+            "sfondo": "#13211d",
+            "principale": "#4cc9a8"
+        }
+    },
+    "cielo": {
+        "light": {
+            "sfondo": "#f1f4f5",
+            "principale": "#1d67a6"
+        },
+        "dark": {
+            "sfondo": "#171f21",
+            "principale": "#7cb8ea"
+        }
+    },
+    "ardesia": {
+        "light": {
+            "sfondo": "#f3f4f3",
+            "principale": "#4f6272"
+        },
+        "dark": {
+            "sfondo": "#1a201f",
+            "principale": "#a9b9c6"
+        }
+    },
+    "laguna": {
+        "light": {
+            "sfondo": "#fafaf8",
+            "principale": "#0b7285"
+        },
+        "dark": {
+            "sfondo": "#13201f",
+            "principale": "#4cc3c8"
+        }
+    },
+    "indaco": {
+        "light": {
+            "sfondo": "#fafaf8",
+            "principale": "#3b5bdb"
+        },
+        "dark": {
+            "sfondo": "#191f23",
+            "principale": "#9db1ff"
+        }
+    }
+}

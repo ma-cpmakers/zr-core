@@ -1028,7 +1028,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // schermo (600). Sotto i 34.100. La misura + 20.
         // Il lotto 0652 (voce #5468, v5.166.0) ne aggiunge 59 (34.093 → 34.152): i campi del pannello di «Filtra» che scorrono quando non ci
         // sta nella finestra (606). Sotto i 100 B, detto nell'annuncio. La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_844);
+        // Il lotto 0658 (voce #5474) ne aggiunge 81 (34.150 → 34.231): la cella vuota che nelle schede non si mostra, e «—» in quella
+        // accanto alla casella (613). Sotto i 100 B, detto nell'annuncio. La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_765);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

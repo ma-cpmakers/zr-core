@@ -17,6 +17,9 @@ import toastSpagnolo from '../lingue/toast/es.json';
 import profiliInglesi from '../lingue/assistenti/profili/en.json';
 import profiliItaliani from '../lingue/assistenti/profili/it.json';
 import profiliSpagnoli from '../lingue/assistenti/profili/es.json';
+import temiInglesi from '../lingue/temi/en.json';
+import temiItaliani from '../lingue/temi/it.json';
+import temiSpagnoli from '../lingue/temi/es.json';
 
 // Sprint 25 · T2 (voce #1759). L'ingresso per le app, `resources/js/app.ts`: la cornice senza `Zeiras`, cioè senza i componenti
 // del design system che l'app non usa. Qui si costruiscono le tre app di prova di resources/demo/peso come le costruisce un
@@ -524,6 +527,7 @@ let ingressoDelleFrasi: Costruito;
 let ingressoDellAspetto: Costruito;
 let ingressoDellaSquadra: Costruito;
 let ingressoDegliImporti: Costruito;
+let ingressoDeiTemi: Costruito;
 let dalBundle: Costruito;
 let dalModulo: Costruito;
 let conIDatiDiEsempio: Costruito;
@@ -586,6 +590,7 @@ beforeAll(async () => {
     ingressoDellAspetto = await ingresso('resources/js/aspetto.tsx');
     ingressoDellaSquadra = await ingresso('resources/js/squadra.ts');
     ingressoDegliImporti = await ingresso('resources/js/importi.ts');
+    ingressoDeiTemi = await ingresso('resources/js/temi.ts');
     ingressoDegliErrori = await ingresso('resources/js/errori.tsx');
     dalBundle = await appCheImporta(DAL_BUNDLE);
     dalModulo = await appCheImporta(DAL_MODULO);
@@ -1397,11 +1402,43 @@ describe('la lettura degli importi sta nel suo ingresso, `resources/js/importi` 
     });
 });
 
+// Voce #5511 T1.3 (richiesta 614): l'elenco dei temi pronti, coi nomi nelle lingue di zr-core e i colori dell'anteprima, sta in un
+// ingresso a parte, `resources/js/temi`, come la squadra: i due ingressi della cornice non lo esportano e non portano i nomi, né
+// nel JS d'ingresso né in un pezzo a richiesta (i colori sì: il pezzo del tema li applica). Ogni lingua è un pezzo a richiesta suo.
+// Il tetto dell'ingresso, con gzip, è la misura più 20: 650 misurati.
+const NOMI_PER_LINGUA = [temiItaliani, temiInglesi, temiSpagnoli].map((nomi) => Object.values(nomi));
+/** I nomi delle tre lingue, ognuno una volta (lo spagnolo ne ha tre uguali all'italiano), fra virgolette nel JS costruito. */
+const NOMI_DEI_TEMI = [...new Set(NOMI_PER_LINGUA.flat())];
+const TETTO_DEI_TEMI = 670;
+
+describe('i temi pronti dei workspace stanno nel loro ingresso, `resources/js/temi` (voce 5511)', () => {
+    it.each([
+        ['l\'ingresso per le app', () => ingressoPerLeApp],
+        ['l\'ingresso di sempre', () => ingressoDiSempre],
+        ['l\'app che prende solo la cornice', () => soloCornice],
+        ['l\'app dall\'ingresso di sempre', () => diSempre],
+    ])('T1.3: %s non esporta l\'elenco e non porta i nomi, né nel JS d\'ingresso né in un pezzo a richiesta', (_nome, costruito) => {
+        expect(costruito().esporta).not.toEqual(expect.arrayContaining(['temiPronti']));
+        expect(costruito().esporta).not.toEqual(expect.arrayContaining(['TEMI_PRONTI']));
+        expect(NOMI_DEI_TEMI.filter((nome) => costruito().js.includes(`"${nome}"`))).toStrictEqual([]);
+        expect(costruito().aRichiesta.filter((pezzo) => NOMI_DEI_TEMI.some((nome) => pezzo.includes(`"${nome}"`)))).toStrictEqual([]);
+    });
+
+    it(`T1.3: esporta l'elenco e gli id, ogni lingua in un pezzo a richiesta suo, e l'ingresso pesa con gzip al più ${TETTO_DEI_TEMI} byte`, () => {
+        expect(ingressoDeiTemi.esporta).toStrictEqual(['TEMI_PRONTI', 'temiPronti']);
+        expect(NOMI_DEI_TEMI.filter((nome) => ingressoDeiTemi.js.includes(`"${nome}"`))).toStrictEqual([]);
+        expect(NOMI_PER_LINGUA.map((nomi) => ingressoDeiTemi.pezzi.filter((pezzo) => nomi.every((nome) => pezzo.includes(`"${nome}"`))).length)).toStrictEqual([1, 1, 1]);
+        expect(ingressoDeiTemi.pezzi).toHaveLength(3);
+        expect(gzip(ingressoDeiTemi.js)).toBeLessThanOrEqual(TETTO_DEI_TEMI);
+    });
+});
+
 // v5.35.0 (voce 4701): il tema del workspace su tutto il portale. Le derivazioni di `aspettoPubblico` e i due temi dei token stanno
 // in un pezzo a richiesta, che la cornice chiede solo coi dati che portano un tema (`tema-a-richiesta.test.tsx`). Il suo tetto, con
 // gzip, è la misura più 20: 3.133 misurati; 3.157 con gli stati del design system che restano quelli (voce 4702); 3.350 coi 24 colori
-// della striscia delle carte del lotto 0609 nei due temi (voce 5195).
-const TETTO_DEL_TEMA = 3_370;
+// della striscia delle carte del lotto 0609 nei due temi (voce 5195); 3.524 coi cinque temi pronti dei workspace, due colori per
+// modo (voce 5511, richiesta 614).
+const TETTO_DEL_TEMA = 3_544;
 
 describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', () => {
     const app = [
