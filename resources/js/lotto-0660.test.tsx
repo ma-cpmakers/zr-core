@@ -116,3 +116,27 @@ describe('lotto 0660: AI Board ha un\'icona sua (T1.3, T1.4)', () => {
         expect(icona('content')).toBe('sparkle');
     });
 });
+
+describe('lotto 0660: al tocco la «×» delle etichette è 44×44 e le file dei filtri attivi non si coprono (richiesta 617)', () => {
+    it('la «×» della Label al tocco è alta 44 px, nei due CSS della cornice', () => {
+        for (const file of ['zeiras/bundle.css', 'css/zeiras.css']) {
+            expect(leggi(file)).toContain('.zr-label-x::after { right: -2px; width: 44px; height: 44px; }');
+        }
+    });
+
+    it('al tocco le file dei filtri attivi stanno a 44 px; col mouse resta lo spazio di prima', () => {
+        for (const file of ['zeiras/bundle.css', 'css/zeiras.css']) {
+            const css = leggi(file);
+            expect(css).toContain('@media (pointer: coarse) { .zr-filter-active { row-gap: var(--space-4-5); } }');
+            expect(css.indexOf('.zr-filter-active { row-gap')).toBeGreaterThan(css.indexOf('.zr-filter-active { display: flex'));
+        }
+    });
+});
+
+describe('lotto 0660: nella barra a icone il «99+» cresce verso destra e non copre l\'icona (richiesta 618)', () => {
+    it('il numero si sposta di lato al più di 8 px, solo quando è più largo di un tondo', () => {
+        for (const file of ['zeiras/bundle.css', 'css/zeiras.css']) {
+            expect(leggi(file)).toContain('translate: min(calc(100% - 18px), var(--space-2)) 0;');
+        }
+    });
+});

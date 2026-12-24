@@ -52,7 +52,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-label-add { gap: var(--space-1); box-sizing: border-box; border: var(--border-strong, 1.5px) dashed var(--line-strong); background: transparent; font-family: inherit; color: var(--ink-muted); cursor: pointer; }
 .zr-label-add:hover { color: var(--ink); border-color: var(--ink-muted); }
 .zr-label-x:focus-visible, .zr-label-add:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-@media (pointer: coarse) { .zr-label-add { position: relative; } .zr-label-x::after, .zr-label-add::after { content: ''; position: absolute; top: 50%; height: 22px; transform: translateY(-50%); } .zr-label-x::after { right: -2px; width: 44px; } .zr-label-add::after { left: 50%; width: max(100%, 44px); height: 100%; transform: translate(-50%, -50%); } } /* al tocco l'area si allarga solo di lato: alta come la pillola, su più righe non copre quella sopra; la «×» si allarga verso il testo, non sull'etichetta dopo */
+@media (pointer: coarse) { .zr-label-add { position: relative; } .zr-label-x::after, .zr-label-add::after { content: ''; position: absolute; top: 50%; height: 22px; transform: translateY(-50%); } .zr-label-x::after { right: -2px; width: 44px; height: 44px; } .zr-label-add::after { left: 50%; width: max(100%, 44px); height: 100%; transform: translate(-50%, -50%); } } /* al tocco la «×» ha 44×44 e si allarga verso il testo, non sull'etichetta dopo; dove le etichette vanno a capo le file stanno a 44 px l'una dall'altra, così l'area non copre la «×» sopra o sotto (richiesta 617) */
 .zr-label.zr-label-type { gap: var(--space-1-5); box-sizing: border-box; background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); color: var(--ink); }
 .zr-label-dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--ink-muted); }
 .zr-label-dot.is-pine { background: var(--pine); } .zr-label-dot.is-citrus { background: var(--citrus); } .zr-label-dot.is-coral { background: var(--coral); } .zr-label-dot.is-sky { background: var(--sky); } .zr-label-dot.is-plum { background: var(--plum); } .zr-label-dot.is-tang { background: var(--tang); }
@@ -573,6 +573,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-filter-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .zr-filter-active { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
 .zr-filter-active > li { max-width: 100%; }
+@media (pointer: coarse) { .zr-filter-active { row-gap: var(--space-4-5); } } /* al tocco le file dei filtri attivi a 44 px l'una dall'altra: l'area della «×» non copre quella sopra o sotto (richiesta 617) */
 
 /* Charts */
 .zr-legend li { display: inline-flex; align-items: center; gap: var(--space-1-5); }
@@ -1249,7 +1250,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   :root :is(.zr-nav, .zr-nav-group, .zr-side-foot) { align-items: center; align-self: stretch; }
   :root .zr-nav { gap: var(--space-2); }
   :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item { position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
+  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); translate: min(calc(100% - 18px), var(--space-2)) 0; } /* il numero più largo di un tondo («99+») cresce verso destra, fino a 8 px, e non copre l'icona; il tondo resta dov'era (richiesta 618) */
   :root .zr-asst { position: relative; width: 44px; min-height: 48px; padding: 0; justify-content: center; }
   :root .zr-asst .zr-asst-count { position: absolute; top: 0; right: -4px; min-width: 20px; height: 18px; line-height: 18px; font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
   :root .zr-ws { align-self: stretch; align-items: center; }
