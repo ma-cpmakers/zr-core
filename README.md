@@ -483,8 +483,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 134,7 KB | 29,6 KB |
-| la cornice e due componenti per nome | 84,7 KB | 29,0 KB | 134,6 KB | 29,5 KB |
-| la stessa cornice, dall'ingresso di sempre | 470,9 KB | 152,3 KB | 122,7 KB | 25,1 KB |
+| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 134,9 KB | 29,7 KB |
+| la stessa cornice, dall'ingresso di sempre | 471,5 KB | 152,5 KB | 123,0 KB | 25,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -671,7 +671,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 245,9 KB | 39,7 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 246,6 KB | 39,7 KB | 16,4 KB | 4,8 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 123,5 KB | 21,5 KB | 16,4 KB | 4,8 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -1035,6 +1035,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.171.1` | correzione (voce #5481, R9 della revisione della #5475). In assistenza, prima di Chrome 129 e Safari 18.4 e in Firefox fino alla 132, il pannello delle notifiche, la ricerca e il menu del profilo sotto i 721 px partivano più in basso dell'altezza della barra di assistenza, e il velo di un dialogo e i menu aperti dal codice anche: il corpo sotto la barra era un contenitore delle query, che in quei browser tiene dentro di sé ciò che è fisso alla finestra. Ora lo è solo dove non lo fa (la condizione del lotto 0656), e altrove l'altezza della barra la scrive la fascia (`--zr-assist-barra`). Nei browser di oggi non cambia niente. Nessun cambio per chi installa. |
 | `v5.172.0` | minore (voce #5584, decisione di zr-pm del 23/12): AI Board nel registro dei moduli, `aiboard`, «AI Board» in italiano, spagnolo e inglese, verso `https://agents.zeiras.com`, dopo Project. Entra «Presto» e in arrivo, come Project alla `v5.32.0`: la voce del menu Moduli non porta da nessuna parte finché una versione nuova non la apre. Il design system non ha un'icona né un tono per AI Board: la voce usa i più vicini del set, `sparkle` (come Contenuti) e `plum` (come Automazioni), ed è una differenza dichiarata finché il design system non dà i suoi. `IdDiProdotto` ha un valore in più. Per i moduli: niente da fare; zr-aiboard la installa per avere la cornice con `product="aiboard"`. |
 | `v5.172.1` | correzione (voce #5584, decisione di zr-pm del 23/12): AI Board è un modulo Plus, come Project. Nel menu Moduli ha il segno Plus accanto al nome, e il lettore di schermo sente «AI Board, Plus»; la voce del registro ha `plus: true`. E AI Board è aperta: agents.zeiras.com risponde a tutti dal 23/12/2026 e il backoffice la accende in ogni workspace (zr-pm-ac), quindi non è più «Presto» né in arrivo (`presto: false`, `in_arrivo: false`, come Project dalla `v5.32.3`). Nel menu Moduli la voce porta ad agents.zeiras.com come gli altri moduli attivi. Niente da cambiare per chi installa: si aggiorna con `composer update zeiras/zr-core`. |
+| `v5.173.0` | dal design system `ds-1798070760-dc6a` (lotto 0658; voce #5474; richiesta 613). `DataTable`: nelle schede (sotto i 720 px, con `cardsBelow` e con `mobile="list"`) un campo vuoto mostrava l’etichetta senza niente sotto; ora la cella vuota non si mostra, né a vista né per il lettore di schermo, e accanto alla casella di selezione resta «—». Un link, un `aria-label` o un `title` fanno la cella piena. La tabella larga non cambia. Niente da fare per chi installa. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
