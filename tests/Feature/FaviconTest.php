@@ -17,7 +17,7 @@ use Zeiras\Core\ZrCoreServiceProvider;
 // nell'icona Apple. Così uno script cambiato non porta con sé un file sbagliato.
 
 /**
- * I tre file della favicon come stanno in public/ del frontend: il nome lì → il file del pacchetto da cui viene.
+ * I file della favicon (e, dalla voce #5646, le due icone della web app) come stanno in public/ del frontend: il nome lì → il file del pacchetto da cui viene.
  *
  * @return array<string, string|false>
  */
@@ -27,6 +27,8 @@ function fileDellaFavicon(): array
         'apple-touch-icon.png' => realpath(__DIR__.'/../../resources/favicon/apple-touch-icon.png'),
         'favicon.ico' => realpath(__DIR__.'/../../resources/favicon/favicon.ico'),
         'favicon.svg' => realpath(__DIR__.'/../../resources/zeiras/logos/zeiras-favicon.svg'),
+        'icona-192.png' => realpath(__DIR__.'/../../resources/favicon/icona-192.png'),
+        'icona-512.png' => realpath(__DIR__.'/../../resources/favicon/icona-512.png'),
     ];
 }
 
@@ -105,7 +107,7 @@ function righeDi(string $html): array
 }
 
 /**
- * Le quattro righe che la vista deve dare, col colore del tema calcolato qui da tokens.json: il token `surface`, tema chiaro.
+ * Le cinque righe che la vista deve dare, col colore del tema calcolato qui da tokens.json: il token `surface`, tema chiaro.
  *
  * @return list<string>
  */
@@ -118,6 +120,7 @@ function righeAtteseDellaFavicon(): array
         '<link rel="icon" href="/favicon.ico" sizes="32x32">',
         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+        '<link rel="manifest" href="/manifest.webmanifest">',
         '<meta name="theme-color" content="'.$surface.'">',
     ];
 }
@@ -134,7 +137,7 @@ it('vendor:publish mette in public/ favicon.svg, favicon.ico e apple-touch-icon.
     // Come in un frontend di oggi: in public/ c'è già un favicon.ico vuoto, quello dello scheletro di Laravel.
     File::put(public_path('favicon.ico'), '');
 
-    // Ciò che il provider dichiara per quel tag: i tre file, ognuno col suo nome nella radice di public/, e niente altro.
+    // Ciò che il provider dichiara per quel tag: i file della favicon, ognuno col suo nome nella radice di public/, e niente altro.
     $dichiarati = collect(ServiceProvider::pathsToPublish(ZrCoreServiceProvider::class, $tag))
         ->mapWithKeys(fn (string $a, string $da) => [Str::after($a, public_path().DIRECTORY_SEPARATOR) => realpath($da)])
         ->sortKeys()->all();
@@ -158,15 +161,18 @@ it('favicon.ico e apple-touch-icon.png, letti byte per byte: nell\'ICO tre immag
 
     expect($file)->not->toContain(false)
         ->and(dentroLIco(File::get($file['favicon.ico'])))->toBe(['testa' => ['riservato' => 0, 'tipo' => 1, 'immagini' => 3], 'voci' => [$voce(16), $voce(32), $voce(48)], 'dopo' => 0])
-        ->and(dentroIlPng(File::get($file['apple-touch-icon.png'])))->toBe($png(180, 2));
+        ->and(dentroIlPng(File::get($file['apple-touch-icon.png'])))->toBe($png(180, 2))
+        // Le icone della web app (voce #5646): la favicon com'è, con l'alfa.
+        ->and(dentroIlPng(File::get($file['icona-192.png'])))->toBe($png(192, 6))
+        ->and(dentroIlPng(File::get($file['icona-512.png'])))->toBe($png(512, 6));
 });
 
-it('@include(\'zr-core::favicon\') dà quattro righe: le due icone, l\'icona Apple e il theme-color, col valore del token surface nel tema chiaro letto da tokens.json (sprint 15 · T3.4)', function () {
+it('@include(\'zr-core::favicon\') dà cinque righe: le due icone, l\'icona Apple, il manifest (voce #5646) e il theme-color, col valore del token surface nel tema chiaro letto da tokens.json (sprint 15 · T3.4)', function () {
     $attese = righeAtteseDellaFavicon();
 
-    expect($attese[3])->toMatch('/^<meta name="theme-color" content="#[0-9a-f]{6}">$/')
+    expect($attese[4])->toMatch('/^<meta name="theme-color" content="#[0-9a-f]{6}">$/')
         ->and(righeDi(Blade::render("@include('zr-core::favicon')")))->toBe($attese)
-        ->and('<meta name="theme-color" content="'.Favicon::coloreDelTema().'">')->toBe($attese[3]);
+        ->and('<meta name="theme-color" content="'.Favicon::coloreDelTema().'">')->toBe($attese[4]);
 });
 
 it('la vista della favicon non prende niente dalla richiesta: su un altro dominio, con un altro percorso e una query, dà le stesse quattro righe (sprint 15 · T3.4)', function () {
@@ -178,10 +184,10 @@ it('la vista della favicon non prende niente dalla richiesta: su un altro domini
         ->and(righeDi((string) $risposta->getContent()))->toBe(righeAtteseDellaFavicon());
 });
 
-it('le pagine di prova hanno nella testa le quattro righe della vista della favicon, com\'è resa, e nessun altro link (sprint 15 · T3.5; dallo sprint 25 anche app.html)', function (string $pagina) {
+it('le pagine di prova hanno nella testa le righe della vista della favicon, com\'è resa, e nessun altro link (sprint 15 · T3.5; dallo sprint 25 anche app.html)', function (string $pagina) {
     $testa = Str::between(File::get(__DIR__.'/../../resources/demo/'.$pagina), '<head>', '</head>');
     $nellaPagina = array_values(array_filter(righeDi($testa), fn (string $riga) => str_starts_with($riga, '<link') || str_contains($riga, 'name="theme-color"')));
 
     expect($nellaPagina)->toBe(righeDi(Blade::render("@include('zr-core::favicon')")))
-        ->and($nellaPagina)->toHaveCount(4);
+        ->and($nellaPagina)->toHaveCount(5);
 })->with(['index.html', 'layout.html', 'app.html', 'staff.html', 'cliente.html', 'campo-file.html', 'pubblica.html', 'schede.html', 'ripetizione.html', 'aggiungi.html', 'campo-chiave.html']);

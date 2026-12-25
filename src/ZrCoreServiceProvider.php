@@ -143,6 +143,9 @@ class ZrCoreServiceProvider extends ServiceProvider
             __DIR__.'/../resources/zeiras/logos/zeiras-favicon.svg' => public_path('favicon.svg'),
             __DIR__.'/../resources/favicon/favicon.ico' => public_path('favicon.ico'),
             __DIR__.'/../resources/favicon/apple-touch-icon.png' => public_path('apple-touch-icon.png'),
+            // Le icone del manifest della web app (voce #5646), anche loro da `npm run favicon`.
+            __DIR__.'/../resources/favicon/icona-192.png' => public_path('icona-192.png'),
+            __DIR__.'/../resources/favicon/icona-512.png' => public_path('icona-512.png'),
         ], ['zr-core-favicon', 'laravel-assets']);
 
         // La configurazione ha un tag suo, e non `laravel-assets`: lì un `--force` a ogni aggiornamento riscriverebbe le

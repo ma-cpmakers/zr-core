@@ -12,5 +12,7 @@
     "503.title": "Servizio non disponibile",
     "503.text": "Stiamo facendo manutenzione, oppure un servizio non risponde. Riprova fra qualche minuto.",
     "backToDashboard": "Torna alla Dashboard",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "offline.title": "Sei senza rete",
+    "offline.text": "Zeiras non raggiunge il server. Controlla la connessione e riprova."
 }

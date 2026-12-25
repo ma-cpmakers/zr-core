@@ -71,6 +71,30 @@ final class PaginaMinima
         ];
     }
 
+    /**
+     * La pagina «senza rete» della web app (voce #5646): la pagina minima, coi testi suoi, nella lingua del browser (la chiede il
+     * service worker, senza sessione). «Riprova» porta alla stessa pagina: il service worker la dà al posto di una navigazione che
+     * non arriva alla rete, e un `href` vuoto è l'indirizzo che il browser stava aprendo.
+     */
+    public static function senzaRete(Request $richiesta): Response
+    {
+        $lingue = self::lingue();
+        $preferita = $richiesta->getPreferredLanguage($lingue);
+        $lingua = is_string($preferita) && in_array($preferita, $lingue, true) ? $preferita : self::LINGUA_DI_RIPIEGO;
+        $testi = self::testi($lingua);
+
+        return new Response(view()->file(self::CARTELLA.'/views/errori/pagina.blade.php', [
+            'lingua' => $lingua,
+            'titolo' => $testi['offline.title'],
+            'testo' => $testi['offline.text'],
+            'azione' => $testi['retry'],
+            'indirizzo' => '',
+            'foglio' => self::indirizzoDelFoglio(),
+            'segnoChiaro' => self::segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
+            'segnoScuro' => self::segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
+        ])->render(), 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-cache', 'Vary' => 'Accept-Language']);
+    }
+
     /** Il CSS della pagina, com'è nel file. */
     public static function css(): string
     {
