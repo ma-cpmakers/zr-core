@@ -64,7 +64,7 @@ Route::middleware(['web', FlashDelModulo::class])->withoutMiddleware(SoloDallaPe
 // fuori dalla manutenzione (ZrCoreServiceProvider), perché anche il 503 di artisan down lo chiede.
 Route::get(ltrim(PaginaMinima::FOGLIO, '/'), FoglioDellaPaginaMinima::class)->name('zr-core.errori.foglio');
 
-// La web app del modulo (voce #5646, dalla v5.180.0): il manifest, il service worker comune e la pagina «senza rete» che il service
+// La web app del modulo (voce 5646, dalla v5.180.0): il manifest, il service worker comune e la pagina «senza rete» che il service
 // worker tiene in cache. Fuori dal gruppo web, senza sessione né cookie: non portano niente della persona né del workspace.
 Route::get('manifest.webmanifest', [WebAppDelModulo::class, 'manifest'])->name('zr-core.web-app.manifest');
 Route::get('sw.js', [WebAppDelModulo::class, 'serviceWorker'])->name('zr-core.web-app.service-worker');

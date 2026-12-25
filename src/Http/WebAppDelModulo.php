@@ -10,7 +10,7 @@ use Zeiras\Core\Favicon;
 use Zeiras\Core\Registro;
 
 /**
- * La web app del modulo (voce #5646): il manifest, il service worker comune e la pagina «senza rete». Tre rotte fuori dal gruppo
+ * La web app del modulo (voce 5646): il manifest, il service worker comune e la pagina «senza rete». Tre rotte fuori dal gruppo
  * `web`, senza sessione né cookie: niente della persona o del workspace. Il modulo è quello del registro il cui indirizzo ha l'host
  * di `app.url`; la Dashboard di zr-home, e un indirizzo che il registro non ha, sono «Zeiras».
  */

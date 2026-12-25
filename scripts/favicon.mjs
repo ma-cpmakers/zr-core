@@ -12,7 +12,7 @@ import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const MISURE_DELL_ICO = [16, 32, 48];
 const MISURA_APPLE = 180;
-// Le icone del manifest della web app (voce #5646): la favicon com'è, con gli angoli trasparenti, `purpose: "any"`.
+// Le icone del manifest della web app (voce 5646): la favicon com'è, con gli angoli trasparenti, `purpose: "any"`.
 const MISURE_DELLA_WEB_APP = [192, 512];
 const FIRMA_PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 

@@ -72,7 +72,7 @@ final class PaginaMinima
     }
 
     /**
-     * La pagina «senza rete» della web app (voce #5646): la pagina minima, coi testi suoi, nella lingua del browser (la chiede il
+     * La pagina «senza rete» della web app (voce 5646): la pagina minima, coi testi suoi, nella lingua del browser (la chiede il
      * service worker, senza sessione). «Riprova» porta alla stessa pagina: il service worker la dà al posto di una navigazione che
      * non arriva alla rete, e un `href` vuoto è l'indirizzo che il browser stava aprendo.
      */

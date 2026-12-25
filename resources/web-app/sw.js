@@ -1,7 +1,7 @@
-// Il service worker comune dei moduli di Zeiras (voce #5646): lo dà il pacchetto, a /sw.js, con la versione al posto del segnaposto
+// Il service worker comune dei moduli di Zeiras (voce 5646): lo dà il pacchetto, a /sw.js, con la versione al posto del segnaposto
 // (cambia coi testi e col foglio della pagina «senza rete», e con questo file). In cache vanno solo i file della build, che hanno
 // l'impronta nel nome, e la pagina «senza rete». Una navigazione va sempre alla rete, e se la rete non risponde arriva quella
-// pagina; tutto il resto (le visite di Inertia, /cornice/*, le richieste che non sono GET) non passa di qui.
+// pagina; tutto il resto (le visite di Inertia, le chiamate della cornice, le richieste che non sono GET) non passa di qui.
 const CACHE = 'zr-core-__VERSIONE__';
 const SENZA_RETE = '/zr-core/senza-rete';
 
