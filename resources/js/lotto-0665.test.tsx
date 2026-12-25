@@ -45,9 +45,11 @@ describe.each(Object.entries(fogli))('lotto 0665: «Indietro» del DetailPanel a
         const alTocco = blocchi(css).filter((b) => /pointer: coarse/.test(b.condizione) && /max-width: 720px/.test(b.condizione));
         expect(alTocco).toHaveLength(1);
         expect(alTocco[0].corpo).toMatch(/\.zr-detail-head \.zr-detail-back \{ min-height: 44px; \}/);
-        // due classi contro una di `.zr-btn-sm { min-height: 32px }`, e dopo di lei: vince comunque
-        expect(css.indexOf('.zr-btn-sm { min-height: 32px;')).toBeGreaterThan(-1);
-        expect(css.indexOf('.zr-btn-sm { min-height: 32px;')).toBeLessThan(css.indexOf('.zr-detail-head .zr-detail-back { min-height: 44px; }'));
+        // due classi contro una della regola del pulsante piccolo, e dopo di lei: vince comunque
+        const piccolo = /\.zr-btn-sm \{ min-height: (\d+)px;/.exec(css);
+        expect(piccolo).not.toBeNull();
+        expect(Number(piccolo![1])).toBeLessThan(44);
+        expect(piccolo!.index).toBeLessThan(css.indexOf('.zr-detail-head .zr-detail-back { min-height: 44px; }'));
     });
 
     it('T1.2 col mouse niente cambia: fuori dal blocco del tocco «Indietro» non ha un\'altezza sua', () => {
