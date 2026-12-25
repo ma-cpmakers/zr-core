@@ -590,6 +590,8 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
 
         return () => via.abort();
     }, [tema?.sfondo, tema?.principale, tema?.pronto]);
+    // Il service worker comune (voce 5646): un percorso, quindi l'origine del modulo; dove il browser non lo ha, niente.
+    useLayoutEffect(() => void navigator.serviceWorker?.register('/sw.js').catch(() => 0), []);
     // I due testi della ricerca: il segnaposto, uno solo dove la ricerca ha delle fonti, e l'invito, che dice che cosa si può
     // cercare. Le fonti sono i tipi di risorsa dei moduli attivi nel workspace dei dati e, dopo, i membri del workspace, che ci
     // sono anche senza moduli attivi. Nello stato ridotto nessuna: i moduli non si mostrano e la ricerca è spenta, anche quando

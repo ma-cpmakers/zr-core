@@ -118,6 +118,36 @@ createServer((richiesta, risposta) => {
         risposta.end(pagina);
         return;
     }
+    // La web app (voce 5646) come la serve il pacchetto, perché la cornice registra /sw.js anche nelle pagine di prova: il manifest
+    // (fuori dal registro, l'host della demo dà «Zeiras»), il service worker con la sua versione, la pagina «senza rete» e le icone.
+    const delBrowser = (richiesta.headers['accept-language'] ?? '').slice(0, 2).toLowerCase();
+    const linguaDelBrowser = ['it', 'en', 'es'].includes(delBrowser) ? delBrowser : 'it';
+    if (percorso === '/manifest.webmanifest') {
+        const tokens = JSON.parse(readFileSync(join(radice, 'resources/zeiras/tokens.json'), 'utf8'));
+        const superficie = tokens.color.tokens.find((token) => token.name === 'surface').value.light;
+        const icone = [192, 512].map((lato) => ({ src: `/icona-${lato}.png`, sizes: `${lato}x${lato}`, type: 'image/png', purpose: 'any' }));
+        risposta.writeHead(200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache', ...(csp ? { 'Content-Security-Policy': csp } : {}) });
+        risposta.end(JSON.stringify({ lang: linguaDelBrowser, name: 'Zeiras', short_name: 'Zeiras', start_url: '/', scope: '/', display: 'standalone', theme_color: superficie, background_color: superficie, icons: icone }));
+        return;
+    }
+    if (percorso === '/sw.js') {
+        const codice = readFileSync(join(radice, 'resources/web-app/sw.js'), 'utf8');
+        risposta.writeHead(200, { 'Content-Type': 'text/javascript; charset=UTF-8', 'Cache-Control': 'no-cache' });
+        risposta.end(codice.replace('__VERSIONE__', createHash('sha256').update(codice).digest('hex').slice(0, 16)));
+        return;
+    }
+    if (percorso === '/zr-core/senza-rete') {
+        const { pagina, csp: suaCsp } = paginaMinima('offline', linguaDelBrowser, '');
+        risposta.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8', ...(suaCsp ? { 'Content-Security-Policy': suaCsp } : {}) });
+        risposta.end(pagina);
+        return;
+    }
+    const icona = percorso.match(/^\/icona-(192|512)\.png$/);
+    if (icona) {
+        risposta.writeHead(200, { 'Content-Type': 'image/png' });
+        createReadStream(join(radice, `resources/favicon/icona-${icona[1]}.png`)).pipe(risposta);
+        return;
+    }
     let file = normalize(join(cartella, percorso));
     if (file !== cartella && !file.startsWith(cartella + sep)) {
         risposta.writeHead(403).end();
