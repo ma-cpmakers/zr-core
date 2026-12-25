@@ -727,6 +727,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
   .zr-detail-close { display: none; }
   .zr-detail-ctx { text-align: right; }
 }
+@media (max-width: 720px) and (pointer: coarse) { .zr-detail-head .zr-detail-back { min-height: 44px; } } /* col dito 44 px sul pulsante (richiesta 628) */
 
 /* ---------- Mobile first: AppShell, dialoghi, intestazioni ---------- */
 .zr-shell { height: 100vh; height: 100dvh; }

@@ -8,11 +8,12 @@ import { describe, expect, it } from 'vitest';
 const fogli = {
     bundle: readFileSync(resolve(__dirname, '..', 'zeiras/bundle.css'), 'utf8'),
     zeiras: readFileSync(resolve(__dirname, '..', 'css/zeiras.css'), 'utf8'),
+    'bundle diviso': readFileSync(resolve(__dirname, '..', 'css/bundle.css'), 'utf8'),
 };
 
-// I blocchi @media su una riga, o aperti su più righe fino alla graffa a inizio riga, che nominano «Indietro».
-function blocchi(css: string): { condizione: string; corpo: string }[] {
-    const trovati: { condizione: string; corpo: string }[] = [];
+// I blocchi @media, con le graffe bilanciate: quelli che nominano «Indietro», e il CSS che resta fuori da tutti.
+function blocchi(css: string, tutti = false): { condizione: string; corpo: string; da: number; a: number }[] {
+    const trovati: { condizione: string; corpo: string; da: number; a: number }[] = [];
     for (const m of css.matchAll(/@media ([^{]+)\{/g)) {
         const inizio = m.index! + m[0].length;
         let profondita = 1;
@@ -23,9 +24,20 @@ function blocchi(css: string): { condizione: string; corpo: string }[] {
             i++;
         }
         const corpo = css.slice(inizio, i - 1);
-        if (corpo.includes('.zr-detail-back')) trovati.push({ condizione: m[1].trim(), corpo });
+        if (tutti || corpo.includes('.zr-detail-back')) trovati.push({ condizione: m[1].trim(), corpo, da: m.index!, a: i });
     }
     return trovati;
+}
+
+function fuoriDaiMedia(css: string): string {
+    let resto = '';
+    let da = 0;
+    for (const b of blocchi(css, true)) {
+        if (b.da < da) continue; // un @media dentro un altro è già tolto col suo
+        resto += css.slice(da, b.da);
+        da = b.a;
+    }
+    return resto + css.slice(da);
 }
 
 describe.each(Object.entries(fogli))('lotto 0665: «Indietro» del DetailPanel al tocco (%s)', (_nome, css) => {
@@ -33,16 +45,22 @@ describe.each(Object.entries(fogli))('lotto 0665: «Indietro» del DetailPanel a
         const alTocco = blocchi(css).filter((b) => /pointer: coarse/.test(b.condizione) && /max-width: 720px/.test(b.condizione));
         expect(alTocco).toHaveLength(1);
         expect(alTocco[0].corpo).toMatch(/\.zr-detail-head \.zr-detail-back \{ min-height: 44px; \}/);
+        // due classi contro una di `.zr-btn-sm { min-height: 32px }`, e dopo di lei: vince comunque
+        expect(css.indexOf('.zr-btn-sm { min-height: 32px;')).toBeGreaterThan(-1);
+        expect(css.indexOf('.zr-btn-sm { min-height: 32px;')).toBeLessThan(css.indexOf('.zr-detail-head .zr-detail-back { min-height: 44px; }'));
     });
 
     it('T1.2 col mouse niente cambia: fuori dal blocco del tocco «Indietro» non ha un\'altezza sua', () => {
         const fuori = blocchi(css).filter((b) => !/pointer: coarse/.test(b.condizione));
         for (const b of fuori) expect(b.corpo).not.toMatch(/\.zr-detail-back[^{]*\{[^}]*(min-)?height/);
-        expect(css.replace(/@media[^{]+\{[^]*?\n\}|@media[^{]+\{[^\n]*\}\s*\}/g, '')).not.toMatch(/\.zr-detail-back[^{]*\{[^}]*height/);
+        expect(fuoriDaiMedia(css)).not.toMatch(/\.zr-detail-back[^{]*\{[^}]*height/);
     });
 
     it('T1.3 sopra i 720 px «Indietro» resta nascosto: il blocco del tocco non lo mostra', () => {
-        expect(css).toContain('.zr-detail-back { display: none; }');
+        // fuori da ogni @media nascosto; lo mostra solo il blocco dei 720 px
+        expect(fuoriDaiMedia(css)).toContain('.zr-detail-back { display: none; }');
+        const mostrano = blocchi(css).filter((b) => /\.zr-detail-back \{ display: (?!none)/.test(b.corpo));
+        expect(mostrano.map((b) => b.condizione)).toEqual(['(max-width: 720px)']);
         for (const b of blocchi(css).filter((x) => /pointer: coarse/.test(x.condizione))) {
             expect(b.condizione).toMatch(/max-width: 720px/);
             expect(b.corpo).not.toMatch(/\.zr-detail-back[^{]*\{[^}]*display/);

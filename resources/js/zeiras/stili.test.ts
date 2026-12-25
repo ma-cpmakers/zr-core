@@ -1037,7 +1037,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // carattere e i nomi vanno a capo fra le parole (619). La misura + 20, entro i 300 B.
         // Il lotto 0663 (voce #5635) ne aggiunge 269 (34.489 → 34.758): a 390 px la barra di SetupFlow su una riga (621), regole che l'ordine
         // trattiene in zeiras.css, con la copia per i browser di prima. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_238);
+        // Il lotto 0665 (voce #5732) ne aggiunge 39 (34.758 → 34.797): col dito «Indietro» del DetailPanel alto 44 px sul pulsante (628).
+        // La misura + 20, entro i 100 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_199);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
