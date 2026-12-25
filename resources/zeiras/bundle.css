@@ -1420,6 +1420,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-detail-close { display: none; }
   .zr-detail-ctx { text-align: right; }
 }
+@media (max-width: 720px) and (pointer: coarse) { .zr-detail-head .zr-detail-back { min-height: 44px; } } /* col dito 44 px sul pulsante (richiesta 628) */
 
 /* AssistantPanel (307): la conversazione a destra sopra la pagina, coi messaggi e il campo che usa anche AssistantSession */
 .zr-typing { display: inline-flex; gap: 3px; padding: 6px 0; }
