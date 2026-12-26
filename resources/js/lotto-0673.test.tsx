@@ -31,8 +31,20 @@ describe('lotto 0673 · colonna piena, DataTable fillHeight, KanbanCard compatta
         expect(css).toContain('.zr-table-wrap.is-fill { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; }');
         expect(css).toContain('.zr-table-wrap.is-fill > .zr-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }');
     });
+    it('639.1 con cardsBelow anche i due contenitori delle schede prendono l\'altezza, e la regola arriva col CSS della DataTable', () => {
+        const d = dom(renderToStaticMarkup(createElement(C.DataTable, { columns: colonne, rows: righe, fillHeight: true, cardsBelow: 600 })));
+        expect(d.querySelector('.zr-table-fit')?.classList.contains('is-fill')).toBe(true);
+        expect(d.querySelector('.zr-table-fit-in > .zr-table-wrap.is-fill')).not.toBeNull();
+        expect(leggi('css/zeiras/DataTable.css')).toContain('.zr-table-fit.is-fill, .zr-table-fit.is-fill > .zr-table-fit-in { height: 100%; min-height: 0; }');
+        const senza = dom(renderToStaticMarkup(createElement(C.DataTable, { columns: colonne, rows: righe, cardsBelow: 600 })));
+        expect(senza.querySelector('.zr-table-fit')?.className).toBe('zr-table-fit');
+    });
     it('639.2 sotto i 720 px il riquadro con fillHeight non scorre: scorre solo il corpo', () => {
-        expect(leggi('css/zeiras.css')).toContain('.zr-table-wrap.is-fill { overflow: hidden; }');
+        // una nel blocco sotto i 720 px (zeiras.css), una nella sua copia per cardsBelow (il CSS della DataTable)
+        const conta = (t: string) => t.split('.zr-table-wrap.is-fill { overflow: hidden; }').length - 1;
+        expect(conta(leggi('css/zeiras.css'))).toBe(1);
+        expect(conta(leggi('css/zeiras/DataTable.css'))).toBe(1);
+        expect(conta(leggi('zeiras/bundle.css'))).toBe(2);
     });
     it('639.3 senza fillHeight il markup è quello di sempre, senza is-fill', () => {
         const senzaId = (html: string) => html.replace(/ (id|for|aria-[a-z]+)="[^"]*"/g, '');
@@ -51,6 +63,10 @@ describe('lotto 0673 · colonna piena, DataTable fillHeight, KanbanCard compatta
         expect(riga.querySelector('.zr-card-owner')?.getAttribute('title')).toBe('Analista dei contratti');
         expect(c.querySelector('.zr-card-stale')?.classList.contains('is-long')).toBe(true);
         expect(c.querySelector('.zr-card-wait')?.textContent).toBe('Manca: la firma del cliente');
+        const css = leggi('css/zeiras.css');
+        expect(css).toContain('.zr-card-stale { color: var(--ink-muted); font-variant-numeric: tabular-nums; }');
+        expect(css).toContain('.zr-card-owner, .zr-card-stale { font-weight: 500; }');
+        expect(css).toContain('.zr-card-wait > .zr-avatar, .zr-card-wait > svg { flex: none; }');
     });
     it('640.1 «fermo da» solo se il modulo lo dà', () => {
         const c = dom(renderToStaticMarkup(createElement(C.KanbanCard, compatta({ stale: undefined }))));
