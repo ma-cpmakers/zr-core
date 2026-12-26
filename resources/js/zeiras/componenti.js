@@ -144,3 +144,5 @@ export { PlusState } from './PlusState';
 export { SETUP_LABELS } from './SETUP_LABELS';
 export { SetupFlow } from './SetupFlow';
 export { SetupCard } from './SetupCard';
+export { STEPNAV_LABELS } from './STEPNAV_LABELS';
+export { StepNav } from './StepNav';

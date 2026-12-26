@@ -383,9 +383,15 @@ export interface SetupFlowProps { /** il nome della procedura, sopra i passi (il
   labels?: Partial<SetupLabels>; className?: string }
 export declare function SetupFlow(props: SetupFlowProps): React.ReactElement;
 export interface SetupCardProps { /** default «Completa le informazioni di partenza» */ title?: string; steps: { id: string; title: string; short?: string; done: boolean }[];
-  /** riceve l'indice del primo passo che manca */ onOpen: (step: number) => void; /** default 3 */ headingLevel?: 2 | 3 | 4; labels?: Partial<SetupLabels>; className?: string }
+  /** riceve l'indice del primo passo che manca; con `href` anche l'evento del clic (preventDefault per navigare da sé). Obbligatorio senza `href` */ onOpen?: (step: number, event?: React.MouseEvent<HTMLAnchorElement>) => void;
+  /** richiesta 632: il pulsante diventa un link alla pagina del passo; una funzione riceve l'indice del primo passo che manca */ href?: string | ((step: number) => string); /** default 3 */ headingLevel?: 2 | 3 | 4; labels?: Partial<SetupLabels>; className?: string }
 /** null quando tutti i passi sono compilati */
 export declare function SetupCard(props: SetupCardProps): React.ReactElement | null;
+export interface StepNavStep { id: string; title: string; /** sottotitolo breve, sotto il titolo */ text?: string; /** nome corto per la riga «Passo N di M · nome» sotto i 720 px; se manca, title */ short?: string; /** l'indirizzo della pagina del passo: con href il passo è un link, senza è solo testo */ href?: string; /** fatto; se manca, fatti i passi prima di current */ done?: boolean }
+export interface StepNavLabels { label: string; stepOf: string; allDone: string; done: string; current: string; next: string }
+/** Richiesta 631: i passi di un percorso con una pagina per tappa. Ogni passo con href è un <a>; quello di adesso ha aria-current="step"; lo stato è scritto per chi legge con lo schermo; 44 px al tocco. Sotto i 720 px una riga «Passo N di M · nome» e l'elenco solo col fuoco dentro. */
+export declare function StepNav(props: { steps: StepNavStep[]; /** indice del passo di adesso (da 0); fuori dall'elenco = nessuno */ current?: number; /** il nome della navigazione (aria-label); default labels.label */ label?: string; /** al clic su un link, prima di seguirlo: e.preventDefault() per navigare da sé (Inertia) */ onNavigate?: (index: number, event: React.MouseEvent<HTMLAnchorElement>) => void; labels?: Partial<StepNavLabels>; className?: string }): React.ReactElement;
+export declare const STEPNAV_LABELS: StepNavLabels;
 export declare function TimeField(props: TimeFieldCommon & ({ mode?: 'time'; value?: string | null; defaultValue?: string | null; /** 'hh:mm', o '' quando l'ora si toglie */ onChange?: (value: string) => void; name?: string; placeholder?: string; /** il messaggio di un'ora fuori da min e max */ offMessage?: string | ((value: string) => string) }
   | { mode: 'range'; value?: TimeFieldRange | null; defaultValue?: TimeFieldRange | null; onChange?: (value: TimeFieldRange) => void; name?: { from?: string; to?: string } })): React.ReactElement;
 /** La ripetizione di una data (lotto 0631, richiesta 548; il mockup unico, SerieDate): il valore. `days` 0 = lunedì, solo con 'week' (vuoto: il giorno di `start`); `every` da 1 a 52 */

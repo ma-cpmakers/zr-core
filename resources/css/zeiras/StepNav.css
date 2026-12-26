@@ -1,0 +1,31 @@
+@layer theme, base, zeiras, components, utilities;
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di StepNav di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importa il modulo resources/js/zeiras/StepNav.js. A un riallineamento si rigenera con `npm run componenti`. */
+@layer zeiras {
+/* StepNav (richiesta 631): i passi di un percorso a pagine, dalle tappe del mockup di AI Board. Fatto = pine, adesso = pine-soft col bordo pine, dopo = surface-sunken; lo stato è anche scritto */
+.zr-stepnav { min-width: 0; }
+.zr-stepnav-sum { display: none; margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.zr-stepnav-sum b { color: var(--ink); font-weight: 600; }
+.zr-stepnav-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.zr-stepnav-link { display: flex; align-items: flex-start; gap: 10px; box-sizing: border-box; height: 100%; min-width: 0; padding: 10px var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); text-decoration: none; }
+a.zr-stepnav-link { cursor: pointer; transition-property: border-color, background-color; transition-duration: 120ms; }
+a.zr-stepnav-link:hover { border-color: var(--line-strong); }
+a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-stepnav-item.is-current .zr-stepnav-link { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); background: var(--pine-soft); }
+.zr-stepnav-item.is-next .zr-stepnav-link { background: var(--surface-sunken); }
+.zr-stepnav-n { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid var(--ink-muted); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.zr-stepnav-item.is-current .zr-stepnav-n { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.zr-stepnav-item.is-done .zr-stepnav-n { border-color: var(--pine); color: var(--pine); }
+.zr-stepnav-t { display: flex; flex-direction: column; min-width: 0; }
+.zr-stepnav-t b { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: break-word; }
+.zr-stepnav-t small { color: var(--ink-muted); font-size: 12px; line-height: 16px; overflow-wrap: break-word; }
+.zr-stepnav-item.is-current .zr-stepnav-t small { color: var(--ink); }
+@media (pointer: coarse) { .zr-stepnav-link { min-height: 44px; } }
+@media (max-width: 720px) {
+  .zr-stepnav-sum { display: block; }
+  /* sul telefono una riga sola; l'elenco resta per chi legge con lo schermo, e col fuoco dentro (Tab) torna visibile, un passo per riga */
+  .zr-stepnav-list:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; }
+  .zr-stepnav-list:focus-within { grid-auto-flow: row; margin-top: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) { a.zr-stepnav-link { transition: none; } }
+@media (forced-colors: active) { .zr-stepnav-link { border-color: CanvasText; } .zr-stepnav-item.is-current .zr-stepnav-link { outline: 2px solid Highlight; outline-offset: -2px; } }
+}

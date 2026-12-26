@@ -7094,7 +7094,18 @@
   /* l'area accanto al passo (aside) resta in vista quando il componente è largo più di 820 px, la stessa soglia del CSS (@container 820px);
      sotto si apre da «Anteprima» (richiesta 404). Si misura il componente e non la finestra: col menu dell'app aperto, fra 1024 e ~1130 px di
      finestra, il CSS mette già l'area sotto il passo (R5 della revisione del lotto 0554). Prima della misura, e senza ResizeObserver, la finestra da 1024 px */
-  var SETUP_WIDE = '(min-width: 1024px)', SETUP_WIDE_PX = 820;
+  var SETUP_WIDE = '(min-width: 1024px)', SETUP_WIDE_PX = 820, SETUP_NARROW = '(max-width: 559.98px)';
+  /* richiesta 625: sotto i 560 px la frase che dice perché Avanti aspetta esce dal piede e sta nel passo, sopra la barra */
+  function useSetupNarrow() {
+    var ns = useState(function () { return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(SETUP_NARROW).matches : false; });
+    useEffect(function () {
+      var m = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(SETUP_NARROW) : null; if (!m) return undefined;
+      function f() { ns[1](m.matches); } f();
+      if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+      return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); };
+    }, []);
+    return ns[0];
+  }
   function useSetupWide(root) {
     var ws = useState(function () { return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(SETUP_WIDE).matches : true; });
     useEffect(function () {
@@ -7118,7 +7129,7 @@
     var L = useCompLabels(SETUP_TEXTS, p.labels), steps = p.steps || [], noSum = !!p.noSummary && steps.length > 0, N = steps.length + (noSum ? 0 : 1);
     var i = Math.max(0, Math.min(N - 1, p.step | 0)), last = !noSum && i === N - 1, st = last ? null : steps[i];
     var sv = useSetupSave(i), track = sv[1], tid = useId('setup'), title = useRef(null), form = useRef(null), first = useRef(true), root = useRef(null), aside = useRef(null);
-    var wide = useSetupWide(root), pv = useState(false), nb = useState(false), tk = useState(0), wantBad = useRef(false), wantGo = useRef(false), wantAside = useRef(false), live = useRef(true), cur = useRef(i);
+    var wide = useSetupWide(root), narrow = useSetupNarrow(), pv = useState(false), nb = useState(false), tk = useState(0), wantBad = useRef(false), wantGo = useRef(false), wantAside = useRef(false), live = useRef(true), cur = useRef(i);
     cur.current = i;
     useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
     useEffect(function () { if (first.current) { first.current = false; return; } wantBad.current = false; if (title.current) title.current.focus(); }, [i]);
@@ -7189,7 +7200,7 @@
     /* sotto i 560 px, con la barra fissa, il riquadro del passo arriva al fondo della finestra anche con un campo solo: la barra sta sempre lì, non a metà
        pagina (richiesta 586). Il margine sotto il riquadro si toglie solo se dopo la procedura la pagina non ha altro */
     var scritto = useState(-1); /* il passo in cui c'è del testo scritto e non ancora salvato: il pulsante dice già «Avanti» */
-    var bar = seq || hasAside || noSum || anyOp;
+    var bar = seq || hasAside || noSum || anyOp, inStep = !!block && bar && narrow;
     React.useLayoutEffect(function () {
       var fm = form.current, box = root.current, win = fm && fm.ownerDocument.defaultView; if (!bar || !box || !win || !win.ResizeObserver) return undefined;
       var doc = fm.ownerDocument, raf = 0, sc = fm.parentElement;
@@ -7261,7 +7272,7 @@
             steps.map(function (s, k) { return h('li', { key: s.id, className: cx(k === i && 'is-current', s.done && 'is-done') }, stepButton(k, s.short || s.title, s.done)); })
               .concat(noSum ? [] : [h('li', { key: '_summary', className: cx(last && 'is-current') }, stepButton(N - 1, L.summary, false))]))),
         /* niente aria-busy: tratterrebbe l'annuncio dell'esito (R1). Il fuoco o una lettera dopo un onNext che rifiuta tolgono la richiesta di portare il fuoco all'errore (R7) */
-        h('form', { ref: form, className: 'zr-setup-form', noValidate: true, 'aria-labelledby': tid,
+        h('form', { ref: form, className: cx('zr-setup-form', inStep && 'has-step-block'), noValidate: true, 'aria-labelledby': tid,
           onFocus: function (e) { wantBad.current = false; scopri(e.target); }, onInput: function (e) { wantBad.current = false; scritto[1]((e.target.isContentEditable ? e.target.textContent.trim() : e.target.value) ? i : -1); },
           onSubmit: function (e) { e.preventDefault(); next(); } },
           h('div', { className: 'zr-setup-form-h' },
@@ -7283,13 +7294,15 @@
               h('span', null, tpl(missing.length === 1 ? L.missingOne : L.missingMany, { n: missing.length, steps: missing.map(function (k) { return steps[k].short || steps[k].title; }).join(', ') })))
               : h('p', { className: 'zr-setup-note is-ok' }, h(Icon, { name: 'checkCircle', size: 16 }), h('span', null, L.allDone)))
             : h('div', { key: 'f' + i, className: 'zr-setup-fields' }, (st.fields || []).map(function (f) { return h(SetupFieldView, { key: f.key, f: f, L: L, track: track }); })),
+          /* richiesta 625: stesso id, stesso testo; Avanti la cita con aria-describedby come nel piede */
+          inStep ? h('p', { id: bid, className: 'zr-setup-block is-step' }, block) : null,
           h('div', { className: 'zr-setup-foot' },
             running ? (op.onCancel ? h(Button, { variant: 'secondary', onClick: function () { op.onCancel(); } }, L.cancel) : h('span', { className: 'zr-setup-gap', 'aria-hidden': true }))
               : report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true })
               : h(Button, { variant: 'ghost', icon: 'chevronLeft', disabled: i === 0 || nb[0], onClick: function () { go(i - 1); } }, L.back),
             op || report ? h('span', { className: 'zr-setup-gap', 'aria-hidden': true }) : h('span', { className: 'zr-setup-status', role: 'status' }, sv[0] ? [h(Icon, { key: 'i', name: 'check', size: 14 }), L.saved] : L.autosave),
             /* con la barra «Avanti» sta sempre nello stesso contenitore: quando si spegne o si accende non viene ricreato e non perde il fuoco (R2) */
-            block || retry || bar ? h('div', { className: 'zr-setup-go' }, block ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
+            block || retry || bar ? h('div', { className: 'zr-setup-go' }, block && !inStep ? h('span', { id: bid, className: 'zr-setup-block' }, block) : null, retry, goBtn) : goBtn)),
         hasAside && wide ? h('aside', { ref: aside, tabIndex: -1, className: 'zr-setup-aside', 'aria-label': asideName }, p.aside) : null),
       hasAside && !wide ? h(Dialog, { open: pv[0], title: asideName, size: 'lg', onClose: function () { pv[1](false); } }, p.aside) : null);
   }
@@ -7305,7 +7318,36 @@
         h('h' + lvl, { id: id }, p.title || L.cardTitle, ' · ', h('span', { className: 'zr-setupcard-n' }, tpl(L.cardCount, { done: done, total: steps.length }))),
         h('p', null, next[0], h('b', null, s0.short || s0.title), next[1] || '', more ? ' ' + (more === 1 ? L.cardThenOne : tpl(L.cardThenMany, { n: more })) : ''),
         h(Progress, { value: done, max: steps.length, tone: 'pine', 'aria-label': tpl(L.progress, { done: done, total: steps.length }) })),
-      h(Button, { onClick: function () { if (p.onOpen) p.onOpen(miss[0]); } }, done ? L.resume : L.start));
+      /* richiesta 632: con href il pulsante è un link vero alla pagina del passo (si apre anche in un'altra scheda); onOpen, se c'è, riceve anche l'evento */
+      p.href ? h('a', { className: 'zr-btn zr-btn-primary zr-btn-md', href: typeof p.href === 'function' ? p.href(miss[0]) : p.href,
+        onClick: p.onOpen ? function (e) { p.onOpen(miss[0], e); } : undefined }, h('span', null, done ? L.resume : L.start))
+        : h(Button, { onClick: function () { if (p.onOpen) p.onOpen(miss[0]); } }, done ? L.resume : L.start));
+  }
+
+  /* richiesta 631 (voce #5745 di zr-core): i passi di un percorso con una pagina per tappa, dalle tappe del mockup di AI Board (v74-v76).
+     Ogni passo con href è un link; quello di adesso ha aria-current="step"; lo stato (fatto, adesso, dopo) è scritto, non solo il colore.
+     Sotto i 720 px si vede una riga «Passo N di M · nome» e l'elenco resta per chi legge con lo schermo; col fuoco dentro torna visibile. */
+  var STEPNAV_LABELS = { label: 'Passi', stepOf: 'Passo {n} di {total}', allDone: 'Tutti i passi sono fatti', done: ' (fatto)', current: ' (il passo di adesso)', next: ' (dopo)' };
+  var STEPNAV_TEXTS = { it: STEPNAV_LABELS,
+    en: { label: 'Steps', stepOf: 'Step {n} of {total}', allDone: 'All the steps are done', done: ' (done)', current: ' (current step)', next: ' (to do)' },
+    es: { label: 'Pasos', stepOf: 'Paso {n} de {total}', allDone: 'Todos los pasos están hechos', done: ' (hecho)', current: ' (el paso actual)', next: ' (después)' } };
+  function StepNav(p) {
+    var L = useCompLabels(STEPNAV_TEXTS, p.labels, 'StepNav'), steps = p.steps || [], cur = typeof p.current === 'number' && p.current >= 0 && p.current < steps.length ? p.current : -1;
+    var st = steps.map(function (s, k) { return k === cur ? 'current' : (s.done != null ? s.done : cur >= 0 ? k < cur : false) ? 'done' : 'next'; });
+    var all = steps.length > 0 && st.every(function (x) { return x === 'done'; });
+    return h('nav', { className: cx('zr-stepnav', p.className), 'aria-label': p.label || L.label },
+      h('p', { className: 'zr-stepnav-sum', 'aria-hidden': true }, all ? h('b', null, L.allDone)
+        : cur >= 0 ? [h('b', { key: 'n' }, tpl(L.stepOf, { n: cur + 1, total: steps.length })), ' · ' + (steps[cur].short || steps[cur].title)] : null),
+      h('ol', { className: 'zr-stepnav-list' }, steps.map(function (s, k) {
+        var x = st[k], inner = [
+          h('span', { key: 'n', className: 'zr-stepnav-n', 'aria-hidden': true }, x === 'done' ? h(Icon, { name: 'check', size: 14 }) : k + 1),
+          h('span', { key: 't', className: 'zr-stepnav-t' }, h('b', null, s.title), s.text ? h('small', null, s.text) : null),
+          h('span', { key: 's', className: 'zr-visually-hidden' }, L[x])];
+        return h('li', { key: s.id != null ? s.id : k, className: 'zr-stepnav-item is-' + x },
+          s.href ? h('a', { className: 'zr-stepnav-link', href: s.href, 'aria-current': x === 'current' ? 'step' : undefined,
+            onClick: p.onNavigate ? function (e) { p.onNavigate(k, e); } : undefined }, inner)
+            : h('span', { className: 'zr-stepnav-link', 'aria-current': x === 'current' ? 'step' : undefined }, inner));
+      })));
   }
 
   window.Zeiras = Object.assign(window.Zeiras || {}, {
@@ -7316,7 +7358,7 @@
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb, SectionNav: SectionNav, SettingsLayout: SettingsLayout,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, BotCheck: BotCheck, BOTCHECK_LABELS: BOTCHECK_LABELS, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, formatDate: formatDate, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, TreeTable: TreeTable, TREETABLE_LABELS: TREETABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, StatGrid: StatGrid, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
-    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
+    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, StepNav: StepNav, STEPNAV_LABELS: STEPNAV_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantAsk: AssistantAsk, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, AddField: AddField, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });
 })();

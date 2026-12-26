@@ -2329,6 +2329,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-setup.has-bar .zr-setup-fields :is(input, select, textarea, button, [tabindex]) { scroll-margin-bottom: 7.5rem; }
 } }
 @supports not ((interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal)) { @media (max-width: 431.98px) { .zr-setup-head { justify-content: flex-end; } .zr-setup-head-l { flex: 1 1 100%; } } } /* «Salta» a destra, sulla riga sotto il titolo */
+@media (max-width: 559.98px) { .zr-setup.has-bar .zr-setup-block.is-step { order: 0; flex: none; margin: auto 0 0; max-width: none; text-align: start; } .zr-setup.has-bar .zr-setup-form.has-step-block .zr-setup-foot { margin-top: 0; } .zr-setup.has-bar .zr-setup-form.has-step-block .zr-setup-foot > .zr-setup-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } } /* richiesta 625: sotto i 560 px la frase di nextBlocked sta nel passo, sopra la barra, e la barra resta su una riga con Indietro e Avanti */
 .zr-setupcard { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine); }
 .zr-setupcard-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); }
 .zr-setupcard-text { flex: 1 1 16rem; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -2339,6 +2340,33 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-setupcard-text .zr-progress { max-width: 360px; margin-top: var(--space-1); }
 @media (pointer: coarse) { .zr-setupcard > .zr-btn { min-height: 44px; } } /* al tocco il pulsante della carta è alto un dito sul pulsante, non solo nell'area invisibile del tocco; col mouse niente cambia (richiesta 630) */
 @media (forced-colors: active) { .zr-setupcard { border: 1px solid CanvasText; } .zr-setup-steps .is-current button { outline: 1px solid Highlight; } }
+/* StepNav (richiesta 631): i passi di un percorso a pagine, dalle tappe del mockup di AI Board. Fatto = pine, adesso = pine-soft col bordo pine, dopo = surface-sunken; lo stato è anche scritto */
+.zr-stepnav { min-width: 0; }
+.zr-stepnav-sum { display: none; margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.zr-stepnav-sum b { color: var(--ink); font-weight: 600; }
+.zr-stepnav-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.zr-stepnav-link { display: flex; align-items: flex-start; gap: 10px; box-sizing: border-box; height: 100%; min-width: 0; padding: 10px var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); text-decoration: none; }
+a.zr-stepnav-link { cursor: pointer; transition-property: border-color, background-color; transition-duration: 120ms; }
+a.zr-stepnav-link:hover { border-color: var(--line-strong); }
+a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-stepnav-item.is-current .zr-stepnav-link { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); background: var(--pine-soft); }
+.zr-stepnav-item.is-next .zr-stepnav-link { background: var(--surface-sunken); }
+.zr-stepnav-n { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid var(--ink-muted); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.zr-stepnav-item.is-current .zr-stepnav-n { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.zr-stepnav-item.is-done .zr-stepnav-n { border-color: var(--pine); color: var(--pine); }
+.zr-stepnav-t { display: flex; flex-direction: column; min-width: 0; }
+.zr-stepnav-t b { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: break-word; }
+.zr-stepnav-t small { color: var(--ink-muted); font-size: 12px; line-height: 16px; overflow-wrap: break-word; }
+.zr-stepnav-item.is-current .zr-stepnav-t small { color: var(--ink); }
+@media (pointer: coarse) { .zr-stepnav-link { min-height: 44px; } }
+@media (max-width: 720px) {
+  .zr-stepnav-sum { display: block; }
+  /* sul telefono una riga sola; l'elenco resta per chi legge con lo schermo, e col fuoco dentro (Tab) torna visibile, un passo per riga */
+  .zr-stepnav-list:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; }
+  .zr-stepnav-list:focus-within { grid-auto-flow: row; margin-top: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) { a.zr-stepnav-link { transition: none; } }
+@media (forced-colors: active) { .zr-stepnav-link { border-color: CanvasText; } .zr-stepnav-item.is-current .zr-stepnav-link { outline: 2px solid Highlight; outline-offset: -2px; } }
 @media (prefers-reduced-motion: no-preference) { .zr-setup-fields { animation: zr-setup-in 180ms cubic-bezier(0.23, 1, 0.32, 1); } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
