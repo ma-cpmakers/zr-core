@@ -91,7 +91,7 @@ describe('lotto 0670 · SetupFlow, il piede fisso dentro un contenitore che scor
     };
 
     it('col padding in fondo al contenitore il piede si ferma a filo del fondo: bottom = −padding', () => {
-        expect(monta('24px').style.bottom).toBe('-24px');
+        expect(monta('37px').style.bottom).toBe('-37px');
     });
 
     it('senza padding il piede non ha bottom', () => {
@@ -99,7 +99,7 @@ describe('lotto 0670 · SetupFlow, il piede fisso dentro un contenitore che scor
     });
 
     it('allo smontaggio il bottom si toglie', () => {
-        const piede = monta('24px');
+        const piede = monta('37px');
         const r = radice as Root;
         act(() => { r.render(createElement('div')); });
         expect(piede.style.bottom).toBe('');
