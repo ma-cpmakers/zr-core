@@ -1211,6 +1211,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-setupcard-text > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .zr-setupcard-text > p > b { color: var(--ink); font-weight: 600; }
 .zr-setupcard-text .zr-progress { max-width: 360px; margin-top: var(--space-1); }
+@media (pointer: coarse) { .zr-setupcard > .zr-btn { min-height: 44px; } } /* al tocco il pulsante della carta è alto un dito sul pulsante, non solo nell'area invisibile del tocco; col mouse niente cambia (richiesta 630) */
 @media (forced-colors: active) { .zr-setupcard { border: 1px solid CanvasText; } .zr-setup-steps .is-current button { outline: 1px solid Highlight; } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
