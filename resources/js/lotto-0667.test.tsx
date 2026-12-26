@@ -14,7 +14,8 @@ const fogli = {
     'bundle diviso': readFileSync(resolve(__dirname, '..', 'css/bundle.css'), 'utf8'),
 };
 
-const REGOLA = '.zr-setupcard > .zr-btn { min-height: 44px; }';
+// dal lotto 0670 (richiesta 634) la stessa regola vale anche per i pulsanti del piede del SetupFlow
+const REGOLA = '.zr-setupcard > .zr-btn, .zr-setup-foot .zr-btn { min-height: 44px; }';
 
 // I blocchi @media, con le graffe bilanciate: quelli che nominano il pulsante della carta, e il CSS che resta fuori da tutti.
 function blocchi(css: string, tutti = false): { condizione: string; corpo: string; da: number; a: number }[] {
