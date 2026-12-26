@@ -1039,7 +1039,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // trattiene in zeiras.css, con la copia per i browser di prima. La misura + 20, entro i 300 B.
         // Il lotto 0665 (voce #5732) ne aggiunge 39 (34.758 → 34.797): col dito «Indietro» del DetailPanel alto 44 px sul pulsante (628).
         // La misura + 20, entro i 100 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_199);
+        // Il lotto 0667 (voce #5744) ne aggiunge 66 (34.797 → 34.863): col dito il pulsante della SetupCard alto 44 px (630).
+        // La misura + 20, entro i 100 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_133);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
