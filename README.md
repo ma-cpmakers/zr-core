@@ -4066,7 +4066,8 @@ modulo non scrive niente: le tre rotte le registra il pacchetto, fuori dal grupp
 ```
 
 - `/manifest.webmanifest`: il nome è «Zeiras <nome del modulo>», nella lingua del browser, dal registro e dalle traduzioni
-  della cornice; il modulo si riconosce dall'host di `app.url` (la Dashboard e un host che il registro non ha danno «Zeiras»).
+  della cornice (non nella lingua del profilo: il browser chiede il manifest senza la sessione, decisione di zr-pm del
+  26/12); il modulo si riconosce dall'host di `app.url` (la Dashboard e un host che il registro non ha danno «Zeiras»).
   Colore del tema e dello sfondo sono il token `surface`, come la favicon; l'icona è una sola, il segno Zeiras, a 192 e
   512 px (`icona-192.png` e `icona-512.png`, pubblicate in `public/` dal provider con la favicon e generate da `npm run
   favicon` come le altre).
