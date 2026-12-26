@@ -330,7 +330,9 @@ function AzioniDellaTabella() {
  * Con `?fermate=1` (dalla `v5.40.0`, voci 4722 e 4723, lotto 0551), per le righe FD della UAT (`--fermate`): una `DataTable` con
  * `onRowClick` e il link nella prima cella (una fermata del Tab per riga, sul link, richiesta 406), una senza link (la riga è la
  * fermata, Invio la apre), e un `Dialog` `destructive` con «UAT Elimina» `danger` e «UAT Annulla» (il fuoco su Annulla, richiesta
- * 407). «UAT aperta» dice l'ultima riga aperta o l'ultimo link seguito.
+ * 407). «UAT aperta» dice l'ultima riga aperta o l'ultimo link seguito. Dalla voce 5680 (richiesta 626, lotto 0664) anche una con
+ * `mobile="list"` e il link nella seconda cella: una fermata per riga, sul link, anche lì. Dalla voce 5681 (richiesta 627) una con
+ * `mobile="list"` e due colonne ordinabili, per le righe OL: «Ordina per» sopra l'elenco a 390 px, non a 1280.
  */
 function FermateDelTab() {
     const [aperta, setAperta] = useState('');
@@ -345,6 +347,12 @@ function FermateDelTab() {
         <section data-uat="fermate">
             <div data-uat="con-link">
                 <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome', render: link }, { key: 'id', label: 'UAT Numero' }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
+            </div>
+            <div data-uat="link-dopo">
+                <Zeiras.DataTable mobile="list" columns={[{ key: 'id', label: 'UAT Numero' }, { key: 'nome', label: 'UAT Cliente', render: link }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
+            </div>
+            <div data-uat="ordina-elenco">
+                <Zeiras.DataTable mobile="list" columns={[{ key: 'nome', label: 'UAT Nome', sortable: true }, { key: 'id', label: 'UAT Numero', sortable: true }]} rows={righe} />
             </div>
             <div data-uat="senza-link">
                 <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome' }, { key: 'id', label: 'UAT Numero' }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />

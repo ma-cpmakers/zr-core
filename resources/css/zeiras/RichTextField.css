@@ -9,15 +9,15 @@
 .zr-rte.is-disabled .zr-rte-text { color: var(--ink-muted); cursor: not-allowed; }
 .zr-rte-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border-bottom: 1px solid var(--line); }
 .zr-rte-pair { display: inline-flex; gap: var(--space-1); } /* Annulla e Ripeti vanno a capo insieme (richiesta 565) */
-.zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
-.zr-rte-btn.is-text { font-size: 13px; font-weight: 600; }
+.zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 0.875rem; line-height: 1.25rem; cursor: pointer; }
+.zr-rte-btn.is-text { font-size: 0.8125rem; font-weight: 600; }
 .zr-rte-btn:hover:not(:disabled) { background: var(--surface-sunken); }
 .zr-rte-btn.is-on { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
 .zr-rte-btn[aria-expanded="true"] { color: var(--pine); }
 .zr-rte-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .zr-rte-btn:disabled, .zr-rte-btn[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
-.zr-rte-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.zr-rte-glyph { font-size: 16px; line-height: 1; }
+.zr-rte-num { font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zr-rte-glyph { font-size: 1rem; line-height: 1; }
 .zr-rte-sep[data-line-end] { visibility: hidden; } /* Annulla e Ripeti sono andati a capo: il segno non resta solo in fondo alla riga, e tiene il suo posto (richiesta 570) */
 .zr-rte-sep { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-1); background: var(--line); }
 @media (pointer: coarse) { .zr-rte-btn { min-width: 44px; height: 44px; } } /* al tocco ogni pulsante della barra è largo e alto un dito */
@@ -27,9 +27,9 @@
 .zr-field.is-error .zr-rte-link .zr-input input { border-color: var(--line-strong); } /* l'errore del campo non è dell'indirizzo */
 .zr-field .zr-rte-link.is-error .zr-input input { border-color: var(--danger); }
 .zr-rte-link > .zr-field-msg { flex: 1 0 100%; margin: 0; }
-.zr-rte-text { position: relative; box-sizing: border-box; min-height: calc(var(--zr-rte-rows, 4) * 20px + 2 * var(--space-2)); padding: var(--space-2) var(--space-3); color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; outline: none; }
-.zr-rte-read { color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; } /* lo stesso testo fuori dal campo, in sola lettura (richiesta 601) */
-@media (pointer: coarse) { .zr-rte-text, .zr-rte-read { font-size: 16px; } } /* come i campi: sotto i 16 px il browser dell'iPhone ingrandisce la pagina al fuoco */
+.zr-rte-text { position: relative; box-sizing: border-box; min-height: calc(var(--zr-rte-rows, 4) * 20px + 2 * var(--space-2)); padding: var(--space-2) var(--space-3); color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; outline: none; }
+.zr-rte-read { color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; } /* lo stesso testo fuori dal campo, in sola lettura (richiesta 601) */
+@media (pointer: coarse) { .zr-rte-text, .zr-rte-read { font-size: 1rem; } } /* come i campi: sotto i 16 px il browser dell'iPhone ingrandisce la pagina al fuoco */
 .zr-rte-text.is-empty::before { content: attr(data-placeholder); content: attr(data-placeholder) / ""; position: absolute; color: var(--ink-muted); pointer-events: none; }
 :is(.zr-rte-text, .zr-rte-read) > :first-child { margin-top: 0; }
 :is(.zr-rte-text, .zr-rte-read) > :last-child { margin-bottom: 0; }

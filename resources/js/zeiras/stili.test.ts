@@ -1049,7 +1049,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // e la mano senza trascinamento (635). La misura + 20, entro i 100 B.
         // Il lotto 0673 (voce #5774) ne aggiunge 297 (34.980 → 35.277): le carte di una colonna piena che non si restringono (638), la
         // DataTable con fillHeight (639) e la KanbanCard compatta (640). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 719);
+        // Il lotto 0664b (voci #5647, #5680 e #5681) ne aggiunge 140 (34.980 → 35.120): col testo grande il piede di SetupFlow smette di
+        // essere fisso e la frase d'aiuto sta sopra i pulsanti (623); «Ordina per» sopra l'elenco della DataTable (627). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - XXX);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

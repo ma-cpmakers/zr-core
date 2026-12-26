@@ -5,7 +5,7 @@
 .zr-board-head { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-6) 0; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
 .zr-board-head.is-tabless { padding-bottom: var(--space-5); } /* senza le viste fisse la testata chiude col suo margine (richiesta 494) */
 .zr-board-titlebar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-.zr-board-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -.01em; }
+.zr-board-title { margin: 0; font-family: var(--font-display); font-size: 1.625rem; line-height: 2rem; font-weight: 650; letter-spacing: -.01em; }
 .zr-board-actions { display: flex; align-items: center; gap: var(--space-2); }
 .zr-col-head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
 .zr-col-name:not(:last-child) { padding-top: 6px; padding-top: max(0px, (32px - 1lh) / 2); } /* richiesta 596 */
@@ -15,8 +15,8 @@
 :root .zr-lanes .zr-col button.zr-cur-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { :root .zr-lanes .zr-col button.zr-cur-more { min-height: 44px; min-width: 44px; } }
 .zr-col-meta-tot.is-end { color: var(--ink); } /* su vinta e persa il totale in inchiostro (richiesta 492) */
-.zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
-.zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
+.zr-col-warn { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--coral); }
+.zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 0.8125rem; line-height: 1.125rem; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-lanes .zr-card[draggable="true"] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .zr-card-actions { position: absolute; top: var(--space-1-5); right: var(--space-1-5); z-index: 1; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink-muted); cursor: pointer; opacity: 0; }
 .zr-card-actions:hover { background: var(--surface-sunken); color: var(--ink); }
@@ -26,10 +26,10 @@
 @media (pointer: coarse) { .zr-card-actions { top: var(--space-2); right: var(--space-2); } /* a 8 px dal bordo l'area da 44 sta tutta dentro la scheda */ .zr-card-actions::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } }
 .zr-card-cover { height: 32px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
 .zr-card-num { color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* «#12» davanti al titolo (richiesta 209) */
-.zr-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.zr-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--ink-muted); }
 .zr-card-point { position: absolute; width: 0; height: 0; pointer-events: none; } /* il punto del clic destro, da cui si apre il menu delle azioni (richiesta 471) */
 .zr-card-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); min-width: 0; } .zr-card.has-actions .zr-card-extra { padding-right: var(--space-6); } /* il contenuto del modulo sopra il titolo (richiesta 301) */
-.zr-composer-error { margin: 0; font-size: 13px; line-height: 18px; color: var(--danger); } /* l'aggiunta rifiutata dal modulo (richiesta 465) */
+.zr-composer-error { margin: 0; font-size: 0.8125rem; line-height: 1.125rem; color: var(--danger); } /* l'aggiunta rifiutata dal modulo (richiesta 465) */
 .zr-card-people { margin-left: auto; }
 .zr-col-handle:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -37,15 +37,15 @@
 .zr-lanes.is-moving { user-select: none; }
 .zr-col.is-lifted .zr-col-handle { cursor: grabbing; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .zr-lanes.is-moving > .zr-col { transition: none; } }
-.zr-col-refused { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger); font-size: 13px; line-height: 18px; font-weight: 600; }
+.zr-col-refused { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger); font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; }
 .zr-col-refused svg { flex: none; }
-.zr-col-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0 var(--space-1) 0 var(--space-2); list-style: none; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
-.zr-list-empty { margin: 0; padding: var(--space-3) var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; } /* richiesta 616 */
+.zr-col-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0 var(--space-1) 0 var(--space-2); list-style: none; font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--ink-muted); }
+.zr-list-empty { margin: 0; padding: var(--space-3) var(--space-2); font-size: 0.8125rem; line-height: 1.125rem; color: var(--ink-muted); text-align: center; } /* richiesta 616 */
 .zr-deal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.zr-deal-company { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 12px; line-height: 16px; color: var(--ink-muted); font-weight: 500; }
+.zr-deal-company { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); font-weight: 500; }
 .zr-deal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.zr-deal-amount { font-size: 15px; font-variant-numeric: tabular-nums; }
-.zr-col-sum { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-2); padding: var(--space-2); font-size: 13px; color: var(--ink-muted); border-top: 1px solid var(--line); }
+.zr-deal-amount { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.zr-col-sum { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-2); padding: var(--space-2); font-size: 0.8125rem; color: var(--ink-muted); border-top: 1px solid var(--line); }
 .zr-col-sum strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .zr-cur { display: flex; flex-direction: column; align-items: flex-end; margin-inline-start: auto; min-width: 0; } .zr-cur-list { margin: 0; padding: 0; list-style: none; text-align: end; font-variant-numeric: tabular-nums; } :root .zr-lanes .zr-col .zr-cur > button.zr-cur-more { align-self: flex-end; text-align: end; }
 .zr-col-sum.is-sub { border-top: 0; padding-top: 0; } /* il ponderato sotto il totale della fase aperta (richiesta 1) */

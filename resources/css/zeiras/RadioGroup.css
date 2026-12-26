@@ -5,7 +5,7 @@
 .zr-radio input:checked + .zr-radio-dot::after { transform: scale(1); }
 .zr-radio-group.is-error .zr-radio-dot { border-color: var(--danger); }
 .zr-radio-text { display: flex; flex-direction: column; min-width: 0; }
-.zr-radio-hint { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-radio-hint { font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
 .zr-radio.is-disabled, .zr-radio-group:disabled .zr-radio { opacity: .5; cursor: not-allowed; }
 .zr-radio.is-disabled input, .zr-radio-group:disabled .zr-radio input { cursor: not-allowed; }
 .zr-radio-group.is-card.is-grid { contain: inline-size; min-width: 0; } @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-radio-group.is-card.is-grid { container-type: inline-size; } }

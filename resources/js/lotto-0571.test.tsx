@@ -68,9 +68,9 @@ describe('lotti 0570 e 0571: DataTable mobile="list" (richiesta 434)', () => {
     });
 
     for (const file of ['../css/zeiras/DataTable.css', '../css/bundle.css']) {
-        it(`T1.3 in ${file.slice(7)} niente «Ordina per» ed etichette solo al lettore di schermo`, () => {
+        it(`T1.3 in ${file.slice(7)} etichette solo al lettore di schermo`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
-            expect(regola(css, 'div.zr-table-wrap.is-mobile-list > .zr-table-sortbar')).toContain('display: none;');
+            // «Ordina per» nell'elenco compatto c'è dalla richiesta 627: lotto-0664-627.test.tsx
             const etichetta = regola(css, `${RIGA} td[data-label]::before`);
             expect(etichetta).toContain(`width: ${px(1)};`);
             expect(etichetta).toContain('clip-path: inset(50%);');
