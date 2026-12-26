@@ -50,7 +50,8 @@ class ZrCoreServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/cornice.php');
         // Il foglio della pagina d'errore minima risponde anche in manutenzione: il 503 di artisan down lo chiede (voce #5071).
-        PreventRequestsDuringMaintenance::except(ltrim(PaginaMinima::FOGLIO, '/'));
+        // Anche la web app (voce #5646): in manutenzione il service worker si installa lo stesso, con la pagina «senza rete».
+        PreventRequestsDuringMaintenance::except([ltrim(PaginaMinima::FOGLIO, '/'), 'sw.js', 'manifest.webmanifest', 'zr-core/senza-rete']);
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'zr-core');
 
         // Il flash del modulo (voce #5062): FlashDelModulo subito dopo StartSession, prima della guardia di zr-auth, così anche una

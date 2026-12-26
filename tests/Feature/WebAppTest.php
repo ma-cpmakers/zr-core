@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
+use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Favicon;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 use Zeiras\Core\Registro;
@@ -90,6 +91,8 @@ it('#5646 T1.4 dà il service worker comune, senza cache del browser e senza coo
     expect($codice)->toContain("'/zr-core/senza-rete'")
         ->toContain("'/build/'")
         ->not->toContain('__VERSIONE__')
+        ->not->toContain('__FOGLIO__')
+        ->toContain('const FOGLIO = "'.PaginaMinima::indirizzoDelFoglio().'";')
         ->toMatch("/const CACHE = 'zr-core-[0-9a-f]{16}'/");
 });
 
@@ -98,10 +101,33 @@ it('#5646 T1.4 T1.7 il service worker non tocca le richieste che non sono GET e 
 
     // La prima cosa del gestore di fetch: una richiesta che non è GET va alla rete senza respondWith.
     expect($codice)->toMatch("/addEventListener\\('fetch'[^\\n]*\\n[^\\n]*\\n\\s*if \\(richiesta\\.method !== 'GET'\\) return;/");
-    // L'unica put in cache sta dentro il ramo dei file della build.
-    expect(substr_count($codice, '.put('))->toBe(1)
-        ->and(strpos($codice, "startsWith('/build/')"))->toBeLessThan(strpos($codice, '.put('))
+    // Due put in cache: all'installazione, solo la pagina «senza rete» e il suo foglio, presi senza rinvii; poi solo nel ramo dei
+    // file della build con l'impronta, e solo per un 200 che non è un rinvio né una pagina HTML.
+    $install = (int) strpos($codice, "addEventListener('install'");
+    $fetch = (int) strpos($codice, "addEventListener('fetch'");
+    $build = (int) strpos($codice, "startsWith('/build/assets/')");
+    expect(substr_count($codice, '.put('))->toBe(2)
+        ->and(strpos($codice, '.put(', $install))->toBeLessThan($fetch)
+        ->and(substr($codice, $install, $fetch - $install))->toContain('Promise.all([prendi(SENZA_RETE), prendi(FOGLIO)])')
+        ->and($codice)->toContain('if (!risposta.ok || risposta.redirected) throw')
+        ->and(strpos($codice, '.put(', $fetch))->toBeGreaterThan($build)
+        ->and($build)->toBeGreaterThan($fetch)
+        ->and($codice)->toContain("risposta.status === 200 && risposta.type === 'basic' && !risposta.redirected && !html")
         ->and($codice)->not->toContain('/cornice');
+});
+
+it('#5646 in manutenzione manifest, service worker e pagina «senza rete» rispondono 200', function () {
+    $this->app->maintenanceMode()->activate(['except' => [], 'redirect' => null, 'retry' => 60, 'refresh' => null, 'secret' => null, 'status' => 503, 'template' => null]);
+
+    try {
+        $risposte = array_map(fn (string $indirizzo) => $this->get($indirizzo), ['/manifest.webmanifest', '/sw.js', '/zr-core/senza-rete', PaginaMinima::indirizzoDelFoglio()]);
+    } finally {
+        $this->app->maintenanceMode()->deactivate();
+    }
+
+    foreach ($risposte as $risposta) {
+        $risposta->assertOk();
+    }
 });
 
 it('#5646 T1.5 la pagina «senza rete» è la pagina minima, coi testi suoi in ogni lingua e «Riprova» che ricarica', function () {

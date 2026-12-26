@@ -50,9 +50,12 @@ final class WebAppDelModulo
     {
         $codice = (string) file_get_contents(self::RISORSE.'/web-app/sw.js');
         $lingue = array_map(fn (string $lingua) => (string) file_get_contents(self::RISORSE.'/lingue/errori/'.$lingua.'.json'), PaginaMinima::lingue());
-        $versione = substr(hash('sha256', $codice.PaginaMinima::impronta().implode('', $lingue)), 0, 16);
+        $foglio = PaginaMinima::indirizzoDelFoglio();
+        // Con la CSP nell'impronta, una CSP che cambia rinnova anche la pagina «senza rete» tenuta in cache con le intestazioni di prima.
+        $versione = substr(hash('sha256', $codice.PaginaMinima::impronta().implode('', $lingue).IntestazioniSicurezza::CSP), 0, 16);
+        $codice = str_replace(['__VERSIONE__', "'__FOGLIO__'"], [$versione, (string) json_encode($foglio, JSON_UNESCAPED_SLASHES)], $codice);
 
-        return new Response(str_replace('__VERSIONE__', $versione, $codice), 200, ['Content-Type' => 'text/javascript; charset=UTF-8', 'Cache-Control' => 'no-cache']);
+        return new Response($codice, 200, ['Content-Type' => 'text/javascript; charset=UTF-8', 'Cache-Control' => 'no-cache']);
     }
 
     public function senzaRete(Request $richiesta): Response
