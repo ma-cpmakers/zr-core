@@ -484,7 +484,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 135,5 KB | 29,6 KB |
 | la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 135,4 KB | 29,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 474,5 KB | 153,4 KB | 123,5 KB | 25,3 KB |
+| la stessa cornice, dall'ingresso di sempre | 475,7 KB | 153,4 KB | 123,5 KB | 25,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -672,8 +672,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 251,1 KB | 40,4 KB | 16,4 KB | 4,8 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 125,2 KB | 21,7 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 253,1 KB | 40,4 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 126,9 KB | 21,7 KB | 16,4 KB | 4,8 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -1051,6 +1051,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.184.0` | dal design system `ds-1798273773-0f74` (lotto 0670; voce #5678; richiesta 634, da zr-aiboard). `SetupFlow` sotto i 560 px, con la barra: anche lo stato («✓ Salvato», la frase dell'autosalvataggio) sta nel passo, sopra il piede, che resta su una riga; con la frase di `nextBlocked` nel passo lo stato si legge soltanto. Dentro un contenitore che scorre il piede fisso arriva a filo del fondo e non copre la fine del passo. Col dito i pulsanti del piede sono alti almeno 44 px. Niente da fare nei moduli oltre all'aggiornamento. |
 | `v5.185.0` | dal design system `ds-1798278753-0a8e` (lotto 0671; voce #5752; richiesta 635, da zr-aiboard). `KanbanCard` con `href`: la carta intera è un link, un elemento `a` con lo stesso aspetto; un clic apre l'indirizzo, Ctrl/Cmd+clic lo apre in una scheda nuova, Invio sul link lo apre, e nel Tab è una fermata sola con l'anello del fuoco. Nel link non sta un pulsante: con `href` il «⋯» (`actions`) non c'è e il voto si mostra come numero. `title` resta testo. Senza `href` la carta è come prima. Dentro la `KanbanBoard` un `onOpenCard` scatta anche sulla carta col link, insieme al link: un modulo che dà `href` alle carte non dà `onOpenCard`. Per il resto niente da fare nei moduli oltre all'aggiornamento. |
 | `v5.186.0` | dal design system `ds-1798302712-d84b` (lotto 0672; voce #5771; richieste 636 e 637, da zr-aiboard). `KanbanCard` con `detailsBelow`: etichette e contenuto del modulo (`meta`) sotto il titolo invece che sopra; con `href` la carta resta un solo link. `KanbanBoard` con `lists[].meta`: una riga sotto il nome della lista, nella testa della colonna, e il numero delle schede resta accanto al nome (`countBeside` di `KanbanColumn`). La `DealPipeline` con `sums="head"` non cambia. Senza le due prop nuove niente cambia. |
+| `v5.187.0` | dal design system `ds-1798321351-1dcb` (lotto 0673; voce #5774; richieste 638-640, da zr-aiboard). Nella `KanbanColumn` le carte di una colonna piena tengono la loro altezza e la colonna scorre. `DataTable` con `fillHeight`: in un contenitore con un'altezza la tabella lo riempie, l'intestazione resta ferma e scorre solo il corpo, in verticale e in larghezza nello stesso riquadro. `KanbanCard` compatta (`compact`, `status`, `owner`, `stale`, `waiting`): il titolo, sotto lo stato e il responsabile su una riga, «fermo da N g» solo se il modulo lo dà, l'attesa col motivo in una chip; con `href` resta un solo link. Senza le prop nuove niente cambia. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
