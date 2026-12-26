@@ -271,6 +271,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
+.zr-col-body > * { flex-shrink: 0; } /* richiesta 638 */
 .zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
@@ -322,6 +323,11 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-card-vote:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { .zr-card-vote::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } }
 .zr-card-people { margin-left: auto; }
+.zr-card.is-compact { gap: var(--space-1-5); padding: var(--space-2) var(--space-3); } /* richiesta 640 */
+.zr-card-state { display: flex; align-items: center; gap: var(--space-2); } .zr-card-state > .zr-label { min-width: 0; } .zr-card-state-text, .zr-card-owner > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zr-card-owner { display: inline-flex; flex: 0 1000 auto; align-items: center; gap: var(--space-1); min-width: 24px; margin-left: auto; color: var(--ink-muted); } .zr-card-owner > .zr-avatar { flex: none; }
+.zr-card-owner, .zr-card-stale, .zr-card-wait { font-size: 12px; line-height: 16px; font-weight: 500; } .zr-card-stale, .zr-card-wait { align-self: flex-start; } .zr-card-stale { color: var(--ink-muted); } .zr-card-stale.is-long, .zr-card-wait { padding: 2px var(--space-1-5); border-radius: var(--radius-sm); } .zr-card-stale.is-long { background: var(--citrus-soft); color: var(--citrus-ink); font-weight: 600; }
+.zr-card-wait { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; background: var(--surface-sunken); color: var(--ink); overflow-wrap: anywhere; }
 
 .zr-composer { display: flex; flex-direction: column; gap: var(--space-2); }
 .zr-composer textarea { font: inherit; font-size: 14px; line-height: 20px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); resize: none; box-shadow: var(--shadow-card); }
@@ -1026,6 +1032,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-table-wrap { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
 .zr-panel .zr-table-wrap { border: 0; border-radius: 0; margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
 .zr-table-scroll { overflow-x: auto; }
+.zr-table-wrap.is-fill { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; } .zr-panel .zr-table-wrap.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } .zr-table-wrap.is-fill > * { flex-shrink: 0; } .zr-table-wrap.is-fill > .zr-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; } /* fillHeight (richiesta 639) */
 .zr-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 40px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -1582,6 +1589,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; } /* nella scheda etichetta e valore stanno a sinistra in ogni colonna, anche i numeri: la lettura non salta da un lato all'altro (richiesta 553) */
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; } /* nella scheda il contenuto va a capo invece di uscire (richiesta 277) */
   .zr-table-wrap { overflow-x: auto; } /* ciò che ancora non sta si scorre, non si nasconde (277) */
+  .zr-table-wrap.is-fill { overflow: hidden; }
   .zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; } /* le schede senza la cornice del riquadro (bordo, angoli, fondo): stanno sul fondo della pagina, separate dalla linea da 1 px sotto ognuna, col padding 12/16, come nel mockup di Documenti di Project; la tabella ad albero lo stesso, che usa le stesse classi. Sopra i 720 px niente cambia (richiesta 486) */
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; } .zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); } /* nella scheda la cella vuota non c'è: niente etichetta senza niente sotto (richiesta 613) */
@@ -2129,7 +2137,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-table-fit { box-sizing: border-box; min-width: 0; } .zr-table-fit-in > .zr-table-wrap { box-sizing: border-box; margin: 0; }
 /* solo dove ciò che è fisso alla finestra non resta chiuso nel contenitore (Chrome 129, Firefox 136, Safari 18.4): prima, un dialogo aperto da una cella (richiesta 609) */
 @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-table-fit { inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; } .zr-table-fit-in, .zr-table-fit-in :is(.zr-scrim, .zr-detail) { container: zr-table-fit / inline-size; } .zr-table-fit-in { width: calc(100% / var(--zr-fit)); } .zr-table-fit-in > .zr-table-wrap { width: calc(100% * var(--zr-fit)); } }
-.zr-panel .zr-table-fit { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
+.zr-panel .zr-table-fit { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); } .zr-table-fit.is-fill, .zr-table-fit.is-fill > .zr-table-fit-in { height: 100%; min-height: 0; } .zr-panel .zr-table-fit.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } /* fillHeight (639) */
 @container zr-table-fit (max-width: 239.9px) {
   .zr-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
   .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
@@ -2141,6 +2149,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; }
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; }
   .zr-table-wrap { overflow-x: auto; }
+  .zr-table-wrap.is-fill { overflow: hidden; }
   .zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; } .zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); }
