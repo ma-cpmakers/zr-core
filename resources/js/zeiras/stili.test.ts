@@ -1045,7 +1045,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // La misura + 20, entro i 100 B.
         // Il lotto 0670 (voce #5678) ne aggiunge 43 (34.863 → 34.906): col dito anche i pulsanti del piede del SetupFlow alti 44 px,
         // nella regola della SetupCard (634). La misura + 20, entro i 100 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_090);
+        // Il lotto 0671 (voce #5752) ne aggiunge 74 (34.906 → 34.980): la KanbanCard che è un link tiene il testo e i colori della carta,
+        // e la mano senza trascinamento (635). La misura + 20, entro i 100 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_016);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

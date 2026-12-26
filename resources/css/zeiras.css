@@ -184,6 +184,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 /* il trascinamento col dito (richieste 293 e 294): sulla scheda il dito fa scorrere la pagina e lo zoom come sempre, ma la pressione lunga non seleziona il testo né apre il menu del browser; la copia che segue il dito sta sopra tutto e non prende i tocchi */
 .zr-card.zr-card-ghost { position: fixed; top: 0; left: 0; z-index: var(--z-toast); margin: 0; pointer-events: none; box-shadow: var(--shadow-lift); }
 .zr-card:hover { border-color: var(--line-strong); }
+.zr-card.is-link { color: inherit; text-decoration: none; } .zr-card.is-link:not([draggable="true"]) { cursor: pointer; } /* la carta che è un link (richiesta 635): il testo e i colori della carta, non quelli del link; il trascinamento tiene la sua mano */
 .zr-card:active { cursor: grabbing; }
 .zr-card.is-dragging { opacity: .45; box-shadow: var(--shadow-lift); }
 /* il «⋯» delle azioni rapide (richiesta 157): in alto a destra, si vede al passaggio, col fuoco sulla scheda, a menu aperto; al tocco sempre */
