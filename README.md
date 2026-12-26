@@ -484,7 +484,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 135,5 KB | 29,6 KB |
 | la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 135,4 KB | 29,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 472,0 KB | 152,5 KB | 123,5 KB | 25,3 KB |
+| la stessa cornice, dall'ingresso di sempre | 474,5 KB | 153,4 KB | 123,5 KB | 25,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -672,7 +672,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 248,2 KB | 39,9 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 251,1 KB | 40,4 KB | 16,4 KB | 4,8 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 125,2 KB | 21,7 KB | 16,4 KB | 4,8 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
@@ -1047,6 +1047,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.180.0` | dal design system `ds-1798240102-0dbc` (lotto 0665; voce #5732; richiesta 628, da zr-aiboard). `DetailPanel`: sotto i 720 px col dito «Indietro» è alto almeno 44 px sul pulsante, non solo nell'area invisibile del tocco; col mouse resta il `Button` ghost `sm` di prima, e sopra i 720 px resta nascosto. Niente da fare nei moduli oltre all'aggiornamento. |
 | `v5.181.0` | dal design system `ds-1798244136-f60a` (lotto 0666; voce #5733; richiesta 629, da zr-aiboard). `AppShell`: un gruppo della barra laterale senza `title` non mostra il titolo (niente riga vuota sopra le voci), e `count` di una voce di `nav` è un numero o un testo breve, per lo stato di un passo (per esempio «✓»), con `countLabel` che lo dice ai lettori di schermo. Niente da fare nei moduli oltre all'aggiornamento. |
 | `v5.182.0` | dal design system `ds-1798256834-5edc` (lotto 0667; voce #5744; richiesta 630, da zr-aiboard). `SetupCard`: col dito il pulsante della carta («Comincia», «Continua») è alto almeno 44 px sul pulsante, non solo nell'area invisibile del tocco; col mouse resta il `Button` di prima. Nel design system il README di `SetupFlow` dice `id` obbligatorio e unico per ogni passo; nel pacchetto `index.d.ts` non cambia. Niente da fare nei moduli oltre all'aggiornamento. |
+| `v5.183.0` | dal design system `ds-1798263782-9cde` (lotto 0668; voci #5678 e #5745; richieste 625, 631 e 632, da zr-aiboard). (1) `SetupFlow` sotto i 560 px: il piede sta su una riga e la frase di `nextBlocked` sta nel passo, subito sopra i pulsanti, anche con pochi campi. (2) Un componente nuovo, `StepNav`, i passi di un percorso con una pagina per tappa: `steps` (`title`, `text`, `short`, `href`, `done`), `current`, `onNavigate`; ogni passo con `href` è un link, quello di adesso ha `aria-current="step"`, lo stato (fatto, adesso, dopo) è scritto e non solo nel colore, 44 px col dito; sotto i 720 px una riga «Passo N di M · nome», e l'elenco torna visibile col fuoco dentro. Testi in italiano, inglese e spagnolo dalla lingua dell'app. I suoi stili stanno in `resources/css/zeiras/StepNav.css`, che il modulo del componente importa: `zeiras.css` e il JS d'ingresso della cornice non cambiano per lui. (3) `SetupCard` con `href` (una stringa o una funzione dell'indice del primo passo che manca): il pulsante è un link vero alla pagina del passo, che si apre anche in un'altra scheda; `onOpen`, se c'è, riceve anche l'evento. Senza `href` resta il pulsante di prima. Niente da fare nei moduli oltre all'aggiornamento. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
