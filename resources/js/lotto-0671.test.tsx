@@ -76,6 +76,15 @@ describe('lotto 0671 · KanbanCard con href, la carta intera è un link (richies
         act(() => { link[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })); });
         document.removeEventListener('click', ascolta);
         expect(fermato).toBe(false);
+        // Spazio prende la carta col link per spostarla, come le altre; a carta presa Invio la lascia e non apre il link
+        const spazio = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+        act(() => { link[0].dispatchEvent(spazio); });
+        expect(spazio.defaultPrevented).toBe(true);
+        expect(host.querySelector('a.zr-card.is-lifted')?.getAttribute('href')).toBe('#l1');
+        const lascia = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        act(() => { (host.querySelector('a.zr-card.is-lifted') as HTMLElement).dispatchEvent(lascia); });
+        expect(lascia.defaultPrevented).toBe(true);
+        expect(host.querySelector('.zr-card.is-lifted')).toBeNull();
     });
 
     it('635.4 la regola della carta che è un link nei due CSS: il testo e i colori della carta, non quelli del link', () => {
