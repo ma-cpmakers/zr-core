@@ -998,12 +998,13 @@
     var done = cl && cl.total > 0 && cl.done >= cl.total;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
     var pt = useState(null), point = pt[0], at = useRef(null), keyAt = useRef(0); /* il punto del clic destro, dentro la scheda (richiesta 471) */
-    var acts = p.actions && p.actions.length ? p.actions : null;
-    var rest = omit(p, ['title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
+    var link = typeof p.href === 'string' && p.href !== ''; /* con href la carta intera è un link: nel link non sta un pulsante, quindi niente «⋯» e il voto solo come numero (richiesta 635) */
+    var acts = !link && p.actions && p.actions.length ? p.actions : null;
+    var rest = omit(p, ['href', 'title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
     var ds = p.dueStatus && DUE_ICONS[p.dueStatus] ? p.dueStatus : null;
     /* il voto anonimo della retrospettiva: quanti e «hai votato», il pulsante premuto; senza onToggle solo il numero (richiesta 170) */
     var vt = p.votes, vn = vt ? Math.max(0, vt.count || 0) : 0, vs = vt ? (vn === 1 ? T.oneVote : textOf(T.votes, '{n}', String(vn))) : '';
-    var vote = !vt ? null : vt.onToggle ? h('button', { type: 'button', draggable: false, className: 'zr-card-vote', 'aria-pressed': vt.mine ? 'true' : 'false', 'aria-label': T.vote + ': ' + vs, title: vt.mine ? T.unvote : T.vote,
+    var vote = !vt ? null : vt.onToggle && !link ? h('button', { type: 'button', draggable: false, className: 'zr-card-vote', 'aria-pressed': vt.mine ? 'true' : 'false', 'aria-label': T.vote + ': ' + vs, title: vt.mine ? T.unvote : T.vote,
         onKeyDown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.stopPropagation(); if (e.repeat) e.preventDefault(); } }, /* Invio e Spazio sono del voto, non della scheda; tenuti premuti non votano a ripetizione. Gli altri tasti passano */
         onClick: function (e) { e.stopPropagation(); vt.onToggle(); } }, h(Icon, { name: vt.mine ? 'check' : 'chevronUp', size: 14 }), h('span', { 'aria-hidden': true }, vn))
       : h('span', { className: cx('zr-meta', vt.mine && 'is-voted'), title: vt.mine ? vs + ', ' + T.voted : vs }, h(Icon, { name: vt.mine ? 'check' : 'chevronUp', size: 14 }), h('span', { 'aria-hidden': true }, vn), h('span', { className: 'zr-visually-hidden' }, vt.mine ? vs + ', ' + T.voted : vs));
@@ -1025,7 +1026,7 @@
       var b = e.currentTarget.getBoundingClientRect(); pt[1]({ x: e.clientX - b.left, y: e.clientY - b.top }); ms[1](true);
     };
     /* il menu sta accanto alla scheda, non dentro: un clic su una voce non apre la scheda */
-    var card = h('article', Object.assign({ tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', cc && 'has-color is-card-' + cc, p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
+    var card = h(link ? 'a' : 'article', Object.assign(link ? { href: p.href } : { tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', link && 'is-link', cc && 'has-color is-card-' + cc, p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
       acts ? h('button', { ref: btn, type: 'button', tabIndex: -1, draggable: false, className: 'zr-card-actions', 'aria-label': p.actionsLabel || T.cardActions, 'aria-haspopup': 'menu', 'aria-expanded': menu,
         onMouseDown: function (e) { e.stopPropagation(); }, onClick: function (e) { e.stopPropagation(); kb.current = false; ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 })) : null,
       p.cover ? h('div', { className: cx('zr-card-cover', 'zr-cover-' + p.cover) }) : null,
