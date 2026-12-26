@@ -4075,9 +4075,10 @@ modulo non scrive niente: le tre rotte le registra il pacchetto, fuori dal grupp
   richiesta che non sia GET.
 - `/zr-core/senza-rete`: la pagina minima d'errore, col titolo e la frase dei file di `resources/lingue/errori/` e «Riprova».
 
-La cornice registra `/sw.js` quando si mostra; dove il browser non ha i service worker (un'origine senza HTTPS che non è
-localhost) non succede niente. Il server web deve passare i due indirizzi al framework: non sono file di `public/`. La CSP
-non cambia: manifest e service worker sono della stessa origine.
+La cornice registra `/sw.js` quando si mostra, e così la `CorniceDelCliente`: anche «Il mio spazio» si installa sul
+telefono. La `CorniceDelloStaff` no: il pannello dello staff non è una web app. Dove il browser non ha i service worker
+(un'origine senza HTTPS che non è localhost) non succede niente. Il server web deve passare i due indirizzi al framework:
+non sono file di `public/`. La CSP non cambia: manifest e service worker sono della stessa origine.
 
 ## La favicon
 

@@ -4877,7 +4877,7 @@ async function webApp(dove) {
             window.__prompt = 0;
             addEventListener('beforeinstallprompt', (evento) => { window.__prompt++; evento.preventDefault(); });
         });
-        await pagina.goto(dove, { waitUntil: 'networkidle' });
+        await vai(pagina, dove, { waitUntil: 'networkidle' });
         const origine = new URL(dove).origin;
         const cdp = await contesto.newCDPSession(pagina);
         const { errors: erroriDelManifest, data } = await cdp.send('Page.getAppManifest');
@@ -4900,7 +4900,7 @@ async function webApp(dove) {
         const prompt = await pagina.evaluate(() => window.__prompt);
         scrivi(prompt > 0 ? '✅' : '❌', 'PW.4', 'Chromium dà l\'evento beforeinstallprompt', `${prompt} volte`);
         await pagina.screenshot({ path: join(cartella, 'pw-390.png') });
-        await pagina.reload({ waitUntil: 'networkidle' });
+        await ricarica(pagina, { waitUntil: 'networkidle' });
         const tenuti = await pagina.evaluate(async () => {
             const chiavi = [];
             for (const nome of await caches.keys()) for (const richiesta of await (await caches.open(nome)).keys()) chiavi.push(new URL(richiesta.url).pathname + new URL(richiesta.url).search);
@@ -4922,7 +4922,7 @@ async function webApp(dove) {
         }
         scrivi('➖', 'PW.6', 'display-mode: standalone dopo l\'installazione', 'Chromium senza schermo apre l\'app in una scheda: si prova sul telefono');
         await contesto.setOffline(true);
-        await pagina.goto(`${origine}/campo-file.html`).catch(() => {});
+        await vai(pagina, `${origine}/campo-file.html`).catch(() => {});
         const senzaRete = await pagina.evaluate(() => ({
             lingua: document.documentElement.lang,
             titolo: document.querySelector('h1')?.textContent?.trim() ?? '',
