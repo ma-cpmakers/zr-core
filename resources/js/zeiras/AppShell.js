@@ -394,9 +394,9 @@ import { PlusMark } from './PlusMark';
         createAt && hasCreate ? h(Menu, { anchor: createAt, align: rail ? 'beside' : undefined /* nella barra a icone accanto alla barra, non sopra (revisione del lotto 0629, R4) */, items: p.create, label: p.createLabel || L.create, onClose: function () { setCreateAt(null); } }) : null,
         switcher,
         h('nav', { ref: navRef, onClick: p.assistantNav ? slotClick : undefined, className: cx('zr-nav', behind && 'is-dimmed'), 'aria-label': L.sideNav, 'aria-hidden': behind ? 'true' : undefined }, /* il nome del nav della barra, accanto al «Percorso» (richiesta 223) */
-          groups.map(function (g) {
-            return h('div', { key: g.group, className: cx('zr-nav-group', (g.products || (g.group === 'Prodotti' || g.group === 'Moduli')) && 'is-products') },
-              h('div', { className: 'zr-nav-title' }, g.group),
+          groups.map(function (g, gi) {
+            return h('div', { key: g.group || '#' + gi, className: cx('zr-nav-group', (g.products || (g.group === 'Prodotti' || g.group === 'Moduli')) && 'is-products') }, /* un gruppo senza titolo: niente titolo vuoto, la chiave dalla posizione (richiesta 629) */
+              g.group ? h('div', { className: 'zr-nav-title' }, g.group) : null,
               g.items.map(function (it, i, all) { return item(it, i, all, !!(g.products || g.group === 'Prodotti' || g.group === 'Moduli')); }));
           }), p.assistantNav || null),
         wsSwitch, /* il selettore «Azienda › workspace» fra le voci e il piede con «Impostazioni», fuori dal piede che diventa inert quando si apre (richieste 415 e 422) */
