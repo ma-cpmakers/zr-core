@@ -129,7 +129,8 @@ const colTestiTabella = argomenti.includes('--testi-tabella') && argomenti.splic
 const colAzioni = argomenti.includes('--azioni') && argomenti.splice(argomenti.indexOf('--azioni'), 1).length > 0;
 // --pwa (voce #5646, T1.8): solo le righe PW, la web app del modulo su `layout.html` servita da `servi-demo` (localhost), a 390 × 844, in
 // un Chromium suo col profilo su disco (in incognito Chromium non installa): manifest valido, nessun errore d'installabilità, service
-// worker attivo che controlla la pagina, l'evento `beforeinstallprompt`, l'installazione e l'avvio, e senza rete la pagina «senza rete».
+// worker attivo che controlla la pagina, l'evento `beforeinstallprompt`, in cache solo /build/assets/ e la pagina «senza rete» col suo
+// foglio, l'installazione e l'avvio, e senza rete la pagina «senza rete» con lo stile.
 // `display-mode: standalone` dopo l'installazione è ➖: Chromium senza schermo apre l'app in una scheda, si prova sul telefono.
 // Con UAT_PAGE sono ➖. Prima del tag zr-core la lancia lì.
 const colPwa = argomenti.includes('--pwa') && argomenti.splice(argomenti.indexOf('--pwa'), 1).length > 0;
@@ -4899,6 +4900,15 @@ async function webApp(dove) {
         const prompt = await pagina.evaluate(() => window.__prompt);
         scrivi(prompt > 0 ? '✅' : '❌', 'PW.4', 'Chromium dà l\'evento beforeinstallprompt', `${prompt} volte`);
         await pagina.screenshot({ path: join(cartella, 'pw-390.png') });
+        await pagina.reload({ waitUntil: 'networkidle' });
+        const tenuti = await pagina.evaluate(async () => {
+            const chiavi = [];
+            for (const nome of await caches.keys()) for (const richiesta of await (await caches.open(nome)).keys()) chiavi.push(new URL(richiesta.url).pathname + new URL(richiesta.url).search);
+            return chiavi;
+        });
+        const fuori = tenuti.filter((chiave) => chiave !== '/zr-core/senza-rete' && !chiave.startsWith('/zr-core/errore-stile?v=') && !/^\/build\/assets\/[^?]+$/.test(chiave));
+        scrivi(!fuori.length && tenuti.includes('/zr-core/senza-rete') && tenuti.some((chiave) => chiave.startsWith('/zr-core/errore-stile?v=')) ? '✅' : '❌', 'PW.8',
+            'in cache solo /build/assets/, la pagina «senza rete» e il suo foglio', JSON.stringify(tenuti.slice(0, 12)));
         const id = manifest.id ? new URL(manifest.id, origine).href : new URL(manifest.start_url ?? '/', origine).href;
         let avviata = '';
         try {
@@ -4913,9 +4923,13 @@ async function webApp(dove) {
         scrivi('➖', 'PW.6', 'display-mode: standalone dopo l\'installazione', 'Chromium senza schermo apre l\'app in una scheda: si prova sul telefono');
         await contesto.setOffline(true);
         await pagina.goto(`${origine}/campo-file.html`).catch(() => {});
-        const senzaRete = await pagina.evaluate(() => ({ lingua: document.documentElement.lang, titolo: document.querySelector('h1')?.textContent?.trim() ?? '' }));
+        const senzaRete = await pagina.evaluate(() => ({
+            lingua: document.documentElement.lang,
+            titolo: document.querySelector('h1')?.textContent?.trim() ?? '',
+            regole: [...document.styleSheets].reduce((somma, foglio) => { try { return somma + foglio.cssRules.length; } catch { return somma; } }, 0),
+        }));
         await pagina.screenshot({ path: join(cartella, 'pw-senza-rete.png') });
-        scrivi(senzaRete.titolo === 'Sei senza rete' ? '✅' : '❌', 'PW.7', 'senza rete una pagina nuova apre «senza rete»', JSON.stringify(senzaRete));
+        scrivi(senzaRete.titolo === 'Sei senza rete' && senzaRete.regole > 0 ? '✅' : '❌', 'PW.7', 'senza rete una pagina nuova apre «senza rete», col suo foglio', JSON.stringify(senzaRete));
         await contesto.close();
     } finally {
         rmSync(profilo, { recursive: true, force: true });
@@ -4924,7 +4938,7 @@ async function webApp(dove) {
 
 if (colPwa) {
     if (process.env.UAT_PAGE) {
-        for (const id of ['PW.1', 'PW.2', 'PW.3', 'PW.4', 'PW.5', 'PW.6', 'PW.7']) scrivi('➖', id, 'web app', 'col browser condiviso (UAT_PAGE) non gira: serve un profilo suo');
+        for (const id of ['PW.1', 'PW.2', 'PW.3', 'PW.4', 'PW.5', 'PW.6', 'PW.7', 'PW.8']) scrivi('➖', id, 'web app', 'col browser condiviso (UAT_PAGE) non gira: serve un profilo suo');
     } else {
         await webApp(indirizzo);
     }

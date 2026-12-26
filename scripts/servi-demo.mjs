@@ -133,7 +133,9 @@ createServer((richiesta, risposta) => {
     if (percorso === '/sw.js') {
         const codice = readFileSync(join(radice, 'resources/web-app/sw.js'), 'utf8');
         risposta.writeHead(200, { 'Content-Type': 'text/javascript; charset=UTF-8', 'Cache-Control': 'no-cache' });
-        risposta.end(codice.replace('__VERSIONE__', createHash('sha256').update(codice).digest('hex').slice(0, 16)));
+        const css = readFileSync(join(radice, 'resources/errori/pagina.css'), 'utf8');
+        const foglio = `/zr-core/errore-stile?v=${createHash('sha256').update(css).digest('hex').slice(0, 16)}`;
+        risposta.end(codice.replace('__VERSIONE__', createHash('sha256').update(codice + css).digest('hex').slice(0, 16)).replace("'__FOGLIO__'", JSON.stringify(foglio)));
         return;
     }
     if (percorso === '/zr-core/senza-rete') {
