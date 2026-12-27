@@ -71,8 +71,8 @@ describe('la destinazione di una notifica', () => {
             // v4.12.0 (#2791): il Gate deciso apre il Gate, che è una scheda.
             { tipo: 'board.gate.deciso', percorso: '/c/{id}' },
             { tipo: 'board.todo.promemoria', percorso: '/todo?todo={id}' },
-            // v5.30.0 (#4331): le schede senza assegnatario aprono la Board del workspace, finché Board non ha la loro pagina (#4330).
-            { tipo: 'board.schede.senza_assegnatario', percorso: '' },
+            // #5818: le schede senza assegnatario aprono la To-do con la scelta «Senza assegnatario» (#4330 di zr-board).
+            { tipo: 'board.schede.senza_assegnatario', percorso: '/todo?vista=senza-assegnatario' },
         ]);
         expect(righe.crm).toStrictEqual([
             { tipo: 'com.zeiras.crm.persona.creata', percorso: '/contatti/{id}' },
@@ -437,13 +437,15 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...gate, app: null })).toBeUndefined();
     });
 
-    // v5.30.0 (#4331, zr-home-9c 24/11): Board non ha ancora una pagina delle schede senza assegnatario (zr-board #4330), e il
-    // ripiego deciso è la Board del workspace: il percorso vuoto, l'indirizzo del workspace senza niente dopo.
-    it('una notifica delle schede senza assegnatario apre la Board del workspace, `https://board.zeiras.com/w/<slug>`; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (v5.30.0)', () => {
+    // #5818 (zr-board-2c, Decisione di zr-pm-ac 27/12): Board ha la pagina delle schede senza assegnatario (#4330), la To-do con
+    // la scelta «Senza assegnatario»; prima (v5.30.0, #4331) il clic apriva la Board del workspace.
+    it('una notifica delle schede senza assegnatario apre la To-do con la scelta «Senza assegnatario», `https://board.zeiras.com/w/<slug>/todo?vista=senza-assegnatario`, con o senza id; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (voce 5818)', () => {
         const schede = { app: 'pm', tipo: 'board.schede.senza_assegnatario' };
-        expect(apre({ ...schede, ids: {} })).toBe(BOARD);
-        expect(apre({ ...schede })).toBe(BOARD);
-        expect(apre({ ...schede, ids: { id: 'uat-scheda-1' } })).toBe(BOARD);
+        const senzaAssegnatario = `${BOARD}/todo?vista=senza-assegnatario`;
+        expect(apre({ ...schede, ids: {} })).toBe(senzaAssegnatario);
+        expect(apre({ ...schede })).toBe(senzaAssegnatario);
+        expect(apre({ ...schede, ids: { id: 'uat-scheda-1' } })).toBe(senzaAssegnatario);
+        expect(apre({ ...schede })).not.toBe(BOARD);
         expect(destinazioneDellaNotifica({ ...schede, ids: {} }, '', prodotti)).toBeUndefined();
         expect(destinazioneDellaNotifica({ ...schede, ids: {} }, 'acme/marketing', prodotti)).toBeUndefined();
         expect(apre({ ...schede, app: 'crm' })).toBeUndefined();

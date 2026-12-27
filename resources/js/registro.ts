@@ -77,7 +77,8 @@ export interface NotificaDelProdotto {
      * quella chiave (`ids`): `{trattativa_id}` per una nota, che si apre nell'opportunità a cui è attaccata. Un percorso può non
      * avere un segnaposto (`/da-fare`, per un'attività, che non ha una pagina sua): allora non chiede un id. Senza uno dei suoi
      * id questo percorso non si apre, e si provano quelli di `altrimenti`. Dalla `v3.6.1` può finire con un parametro col suo
-     * segnaposto (`/todo?todo={id}`, il promemoria di una To-do).
+     * segnaposto (`/todo?todo={id}`, il promemoria di una To-do), e dalla #5818 con un parametro dal valore fisso, una minuscola e poi
+     * minuscole, cifre o trattini (`/todo?vista=senza-assegnatario`, le schede senza assegnatario).
      */
     percorso: string;
     /**
