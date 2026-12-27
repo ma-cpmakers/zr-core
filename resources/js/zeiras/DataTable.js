@@ -152,7 +152,7 @@ import '../../css/zeiras/DataTable.css';
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
-    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
+    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
@@ -188,7 +188,7 @@ import '../../css/zeiras/DataTable.css';
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevronLeft', 'aria-label': L.prev, disabled: page === 0, onClick: function () { setPage(page - 1); } }),
           h(Button, { variant: 'secondary', size: 'sm', icon: 'chevron', 'aria-label': L.next, disabled: page >= pages - 1, onClick: function () { setPage(page + 1); } }))) : null);
     /* cardsBelow: due elementi attorno, solo con la prop. Il primo è largo il riquadro, il secondo fa da misura al CSS (bundle.css, «cardsBelow») */
-    return fit ? h('div', { className: 'zr-table-fit' }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
+    return fit ? h('div', { className: cx('zr-table-fit', p.fillHeight && 'is-fill') }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
   }
 
 export { DataTable };

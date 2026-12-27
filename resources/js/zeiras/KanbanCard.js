@@ -10,6 +10,7 @@ import { cx } from './interni/cx';
 import { omit } from './interni/omit';
 import { Icon } from './Icon';
 import { Label } from './Label';
+import { Avatar } from './interni/Avatar';
 import { AvatarStack } from './AvatarStack';
 import { kanbanTexts } from './interni/kanbanTexts';
 import { textOf } from './interni/textOf';
@@ -28,12 +29,16 @@ import '../../css/zeiras/KanbanBoard.css';
     var done = cl && cl.total > 0 && cl.done >= cl.total;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
     var pt = useState(null), point = pt[0], at = useRef(null), keyAt = useRef(0); /* il punto del clic destro, dentro la scheda (richiesta 471) */
-    var acts = p.actions && p.actions.length ? p.actions : null;
-    var rest = omit(p, ['title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
+    var link = typeof p.href === 'string' && p.href !== ''; /* con href la carta intera è un link: nel link non sta un pulsante, quindi niente «⋯» e il voto solo come numero (richiesta 635) */
+    var acts = !link && p.actions && p.actions.length ? p.actions : null;
+    var rest = omit(p, ['href', 'detailsBelow', 'compact', 'status', 'owner', 'stale', 'waiting', 'title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
+    var top = [p.labels && p.labels.length ? h('div', { key: 'l', className: 'zr-card-labels' }, p.labels.map(function (l, i) { return h(Label, { key: i, tone: l.tone }, l.text); })) : null,
+      p.meta != null && p.meta !== false ? h('div', { key: 'm', className: 'zr-card-extra' }, p.meta) : null]; /* il contenuto del modulo, coi componenti del design system: sopra il titolo (richiesta 301), sotto con detailsBelow (636) */
     var ds = p.dueStatus && DUE_ICONS[p.dueStatus] ? p.dueStatus : null;
+    var own = p.owner ? (typeof p.owner === 'string' ? { name: p.owner } : p.owner) : null, stale = p.stale ? (typeof p.stale === 'string' ? { text: p.stale } : p.stale) : null; /* richiesta 640 */
     /* il voto anonimo della retrospettiva: quanti e «hai votato», il pulsante premuto; senza onToggle solo il numero (richiesta 170) */
     var vt = p.votes, vn = vt ? Math.max(0, vt.count || 0) : 0, vs = vt ? (vn === 1 ? T.oneVote : textOf(T.votes, '{n}', String(vn))) : '';
-    var vote = !vt ? null : vt.onToggle ? h('button', { type: 'button', draggable: false, className: 'zr-card-vote', 'aria-pressed': vt.mine ? 'true' : 'false', 'aria-label': T.vote + ': ' + vs, title: vt.mine ? T.unvote : T.vote,
+    var vote = !vt ? null : vt.onToggle && !link ? h('button', { type: 'button', draggable: false, className: 'zr-card-vote', 'aria-pressed': vt.mine ? 'true' : 'false', 'aria-label': T.vote + ': ' + vs, title: vt.mine ? T.unvote : T.vote,
         onKeyDown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.stopPropagation(); if (e.repeat) e.preventDefault(); } }, /* Invio e Spazio sono del voto, non della scheda; tenuti premuti non votano a ripetizione. Gli altri tasti passano */
         onClick: function (e) { e.stopPropagation(); vt.onToggle(); } }, h(Icon, { name: vt.mine ? 'check' : 'chevronUp', size: 14 }), h('span', { 'aria-hidden': true }, vn))
       : h('span', { className: cx('zr-meta', vt.mine && 'is-voted'), title: vt.mine ? vs + ', ' + T.voted : vs }, h(Icon, { name: vt.mine ? 'check' : 'chevronUp', size: 14 }), h('span', { 'aria-hidden': true }, vn), h('span', { className: 'zr-visually-hidden' }, vt.mine ? vs + ', ' + T.voted : vs));
@@ -55,14 +60,18 @@ import '../../css/zeiras/KanbanBoard.css';
       var b = e.currentTarget.getBoundingClientRect(); pt[1]({ x: e.clientX - b.left, y: e.clientY - b.top }); ms[1](true);
     };
     /* il menu sta accanto alla scheda, non dentro: un clic su una voce non apre la scheda */
-    var card = h('article', Object.assign({ tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', cc && 'has-color is-card-' + cc, p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
+    var card = h(link ? 'a' : 'article', Object.assign(link ? { href: p.href } : { tabIndex: 0, 'aria-keyshortcuts': acts ? '. Shift+F10' : undefined }, rest, { className: cx('zr-card', p.compact && 'is-compact', link && 'is-link', cc && 'has-color is-card-' + cc, p.dragging && 'is-dragging', acts && 'has-actions', p.className) }),
       acts ? h('button', { ref: btn, type: 'button', tabIndex: -1, draggable: false, className: 'zr-card-actions', 'aria-label': p.actionsLabel || T.cardActions, 'aria-haspopup': 'menu', 'aria-expanded': menu,
         onMouseDown: function (e) { e.stopPropagation(); }, onClick: function (e) { e.stopPropagation(); kb.current = false; ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 })) : null,
       p.cover ? h('div', { className: cx('zr-card-cover', 'zr-cover-' + p.cover) }) : null,
       acts ? h('span', { ref: at, className: 'zr-card-point', 'aria-hidden': true, style: point ? { left: point.x + 'px', top: point.y + 'px' } : undefined }) : null,
-      p.labels && p.labels.length ? h('div', { className: 'zr-card-labels' }, p.labels.map(function (l, i) { return h(Label, { key: i, tone: l.tone }, l.text); })) : null,
-      p.meta != null && p.meta !== false ? h('div', { className: 'zr-card-extra' }, p.meta) : null, /* il contenuto del modulo sopra il titolo, coi componenti del design system (richiesta 301) */
+      p.detailsBelow ? null : top,
       h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.number != null && p.number !== '' ? h('span', { className: 'zr-card-num' }, '#' + p.number + ' ') : null, p.title), /* il numero della scheda davanti al titolo, in grigio: per cercarla e citarla (richiesta 209) */
+      p.status || p.owner ? h('div', { className: 'zr-card-state' }, p.status ? h(Label, { tone: p.status.tone }, p.status.icon ? h(Icon, { name: p.status.icon, size: 14 }) : null, h('span', { className: 'zr-card-state-text', title: p.status.text }, p.status.text)) : null,
+        own ? h('span', { className: 'zr-card-owner', title: own.name }, h(Avatar, { name: own.name, initials: own.initials, tone: own.tone, size: 'sm', decorative: true }), h('span', null, own.name)) : null) : null, /* sotto il titolo, su una riga, lo stato e chi ne risponde; il nome lungo si taglia con «…» e si legge intero nel title (richiesta 640) */
+      stale && stale.text ? h('span', { className: cx('zr-meta', 'zr-card-stale', stale.long && 'is-long') }, h(Icon, { name: 'clock', size: 14 }), stale.text) : null, /* «fermo da N g», solo se il modulo lo dà (640) */
+      p.waiting != null && p.waiting !== false ? h('div', { className: 'zr-card-wait' }, p.waiting) : null, /* l'attesa col motivo, in una chip (640) */
+      p.detailsBelow ? top : null, /* con detailsBelow etichette e contenuto del modulo sotto il titolo: titolo, stato, chi (richiesta 636) */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
       (p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
         p.due ? ds ? h('span', { className: cx('zr-meta', 'zr-due', 'is-' + ds) }, h(Icon, { name: DUE_ICONS[ds], size: 14 }), p.due) /* con dueStatus il testo è quello del modulo, la fascia la dice lui (richiesta 469) */

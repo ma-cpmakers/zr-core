@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'StepNav', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -161,6 +161,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
             RecurrenceField: expect.arrayContaining(['zr-recurrence', 'zr-recurrence-day', 'zr-recurrence-summary', 'zr-recurrence-out']),
             // Dalla `v5.145.0` (lotto 0632, richiesta 549) quelli dell'AddField.
             AddField: expect.arrayContaining(['zr-addfield', 'zr-addfield-input', 'zr-addfield-btn']),
+            // Dalla `v5.183.0` (lotto 0668, richiesta 631) quelli dello StepNav.
+            StepNav: expect.arrayContaining(['zr-stepnav', 'zr-stepnav-list', 'zr-stepnav-link', 'zr-stepnav-n']),
         });
         expect(divisi.proprie.AddressField).not.toContain('zr-mention-x');
         expect(divisi.proprie.MentionField).not.toContain('zr-avatar');
@@ -225,7 +227,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0635 (voce #5321) anche ciò che Combobox e AddField fanno del loro elenco, con `zr-combo-list`: l'AddField ne ha
         // bisogno, perché la regola dell'elenco nel flusso sta in Combobox.css. Dal lotto 0636 (voce #5332) sta in
         // `interni/usePopInView.js`: il clic sotto l'elenco (`useCloseAfterPress`) serve anche a MentionField e AddressField, senza CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -1037,7 +1039,17 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // carattere e i nomi vanno a capo fra le parole (619). La misura + 20, entro i 300 B.
         // Il lotto 0663 (voce #5635) ne aggiunge 269 (34.489 → 34.758): a 390 px la barra di SetupFlow su una riga (621), regole che l'ordine
         // trattiene in zeiras.css, con la copia per i browser di prima. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 1_238);
+        // Il lotto 0665 (voce #5732) ne aggiunge 39 (34.758 → 34.797): col dito «Indietro» del DetailPanel alto 44 px sul pulsante (628).
+        // La misura + 20, entro i 100 B.
+        // Il lotto 0667 (voce #5744) ne aggiunge 66 (34.797 → 34.863): col dito il pulsante della SetupCard alto 44 px (630).
+        // La misura + 20, entro i 100 B.
+        // Il lotto 0670 (voce #5678) ne aggiunge 43 (34.863 → 34.906): col dito anche i pulsanti del piede del SetupFlow alti 44 px,
+        // nella regola della SetupCard (634). La misura + 20, entro i 100 B.
+        // Il lotto 0671 (voce #5752) ne aggiunge 74 (34.906 → 34.980): la KanbanCard che è un link tiene il testo e i colori della carta,
+        // e la mano senza trascinamento (635). La misura + 20, entro i 100 B.
+        // Il lotto 0673 (voce #5774) ne aggiunge 297 (34.980 → 35.277): le carte di una colonna piena che non si restringono (638), la
+        // DataTable con fillHeight (639) e la KanbanCard compatta (640). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 719);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

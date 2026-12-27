@@ -1,5 +1,5 @@
 @layer theme, base, zeiras, components, utilities;
-/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di AssistantAsk e di RecurrenceField e di AddField e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder e di LineChart e di SiteHeader e di ProjectFolder, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di AssistantAsk e di RecurrenceField e di AddField e di StepNav e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder e di LineChart e di SiteHeader e di ProjectFolder, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
 @import './font.css';
 @import './movimento.css';
 @import './avanzamento.css';
@@ -173,6 +173,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-col-meta-tot { flex-basis: 100%; } /* richiesta 492 */
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
+.zr-col-body > * { flex-shrink: 0; } /* 638 */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-add[aria-disabled="true"] { opacity: .5; cursor: not-allowed; } .zr-col-add[aria-disabled="true"]:hover { background: transparent; color: var(--ink-muted); } /* la lista piena col limite che blocca (richiesta 227) */
@@ -184,6 +185,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 /* il trascinamento col dito (richieste 293 e 294): sulla scheda il dito fa scorrere la pagina e lo zoom come sempre, ma la pressione lunga non seleziona il testo né apre il menu del browser; la copia che segue il dito sta sopra tutto e non prende i tocchi */
 .zr-card.zr-card-ghost { position: fixed; top: 0; left: 0; z-index: var(--z-toast); margin: 0; pointer-events: none; box-shadow: var(--shadow-lift); }
 .zr-card:hover { border-color: var(--line-strong); }
+.zr-card.is-link { color: inherit; text-decoration: none; } .zr-card.is-link:not([draggable="true"]) { cursor: pointer; } /* la carta che è un link (richiesta 635): il testo e i colori della carta, non quelli del link; il trascinamento tiene la sua mano */
 .zr-card:active { cursor: grabbing; }
 .zr-card.is-dragging { opacity: .45; box-shadow: var(--shadow-lift); }
 /* il «⋯» delle azioni rapide (richiesta 157): in alto a destra, si vede al passaggio, col fuoco sulla scheda, a menu aperto; al tocco sempre */
@@ -208,6 +210,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-meta.is-voted { padding: 0 var(--space-1-5); border-radius: var(--radius-pill); }
 .zr-card-vote:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { .zr-card-vote::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } }
+.zr-card.is-compact { gap: var(--space-1-5); padding: var(--space-2) var(--space-3); } /* 640 */
+.zr-card-state { display: flex; align-items: center; gap: var(--space-2); } .zr-card-state > .zr-label { min-width: 0; } .zr-card-state-text, .zr-card-owner > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zr-card-owner { display: inline-flex; flex: 0 1000 auto; align-items: center; gap: var(--space-1); min-width: 24px; margin-left: auto; color: var(--ink-muted); } .zr-card-owner > .zr-avatar { flex: none; }
+.zr-card-owner, .zr-card-stale, .zr-card-wait { font-size: 12px; line-height: 16px; } .zr-card-owner, .zr-card-stale { font-weight: 500; } .zr-card-stale, .zr-card-wait { align-self: flex-start; } .zr-card-stale { color: var(--ink-muted); font-variant-numeric: tabular-nums; } .zr-card-stale.is-long, .zr-card-wait { padding: 2px var(--space-1-5); border-radius: var(--radius-sm); } .zr-card-stale.is-long { background: var(--citrus-soft); color: var(--citrus-ink); font-weight: 600; }
+.zr-card-wait { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; background: var(--surface-sunken); color: var(--ink); overflow-wrap: anywhere; } .zr-card-wait > .zr-avatar, .zr-card-wait > svg { flex: none; }
 
 .zr-composer { display: flex; flex-direction: column; gap: var(--space-2); }
 .zr-composer textarea { font: inherit; font-size: 14px; line-height: 20px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); resize: none; box-shadow: var(--shadow-card); }
@@ -519,6 +526,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .zr-table-wrap { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
 .zr-panel .zr-table-wrap { border: 0; border-radius: 0; margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
 .zr-table-scroll { overflow-x: auto; }
+.zr-table-wrap.is-fill { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; } .zr-panel .zr-table-wrap.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } .zr-table-wrap.is-fill > * { flex-shrink: 0; } .zr-table-wrap.is-fill > .zr-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; } /* 639 */
 .zr-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 40px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -727,6 +735,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
   .zr-detail-close { display: none; }
   .zr-detail-ctx { text-align: right; }
 }
+@media (max-width: 720px) and (pointer: coarse) { .zr-detail-head .zr-detail-back { min-height: 44px; } } /* col dito 44 px sul pulsante (richiesta 628) */
 
 /* ---------- Mobile first: AppShell, dialoghi, intestazioni ---------- */
 .zr-shell { height: 100vh; height: 100dvh; }
@@ -776,6 +785,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; } /* nella scheda etichetta e valore stanno a sinistra in ogni colonna, anche i numeri: la lettura non salta da un lato all'altro (richiesta 553) */
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; } /* nella scheda il contenuto va a capo invece di uscire (richiesta 277) */
   .zr-table-wrap { overflow-x: auto; } /* ciò che ancora non sta si scorre, non si nasconde (277) */
+  .zr-table-wrap.is-fill { overflow: hidden; }
   .zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; } /* le schede senza la cornice del riquadro (bordo, angoli, fondo): stanno sul fondo della pagina, separate dalla linea da 1 px sotto ognuna, col padding 12/16, come nel mockup di Documenti di Project; la tabella ad albero lo stesso, che usa le stesse classi. Sopra i 720 px niente cambia (richiesta 486) */
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; } .zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); } /* nella scheda la cella vuota non c'è: niente etichetta senza niente sotto (richiesta 613) */
@@ -1210,6 +1220,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-setupcard-text > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .zr-setupcard-text > p > b { color: var(--ink); font-weight: 600; }
 .zr-setupcard-text .zr-progress { max-width: 360px; margin-top: var(--space-1); }
+@media (pointer: coarse) { .zr-setupcard > .zr-btn, .zr-setup-foot .zr-btn { min-height: 44px; } } /* al tocco il pulsante della carta è alto un dito sul pulsante, non solo nell'area invisibile del tocco; col mouse niente cambia (richiesta 630); così anche Indietro e Avanti nel piede di SetupFlow, che resta alto al più 72 px (richiesta 634) */
 @media (forced-colors: active) { .zr-setupcard { border: 1px solid CanvasText; } .zr-setup-steps .is-current button { outline: 1px solid Highlight; } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 

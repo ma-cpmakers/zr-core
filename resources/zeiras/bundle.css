@@ -271,6 +271,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-warn { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--coral); }
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
+.zr-col-body > * { flex-shrink: 0; } /* 638 */
 .zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
@@ -284,6 +285,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-lanes .zr-card[draggable="true"] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .zr-card.zr-card-ghost { position: fixed; top: 0; left: 0; z-index: var(--z-toast); margin: 0; pointer-events: none; box-shadow: var(--shadow-lift); }
 .zr-card:hover { border-color: var(--line-strong); }
+.zr-card.is-link { color: inherit; text-decoration: none; } .zr-card.is-link:not([draggable="true"]) { cursor: pointer; } /* la carta che è un link (richiesta 635): il testo e i colori della carta, non quelli del link; il trascinamento tiene la sua mano */
 .zr-card:active { cursor: grabbing; }
 .zr-card.is-dragging { opacity: .45; box-shadow: var(--shadow-lift); }
 /* il «⋯» delle azioni rapide (richiesta 157): in alto a destra, si vede al passaggio, col fuoco sulla scheda, a menu aperto; al tocco sempre */
@@ -321,6 +323,11 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-card-vote:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { .zr-card-vote::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } }
 .zr-card-people { margin-left: auto; }
+.zr-card.is-compact { gap: var(--space-1-5); padding: var(--space-2) var(--space-3); } /* 640 */
+.zr-card-state { display: flex; align-items: center; gap: var(--space-2); } .zr-card-state > .zr-label { min-width: 0; } .zr-card-state-text, .zr-card-owner > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zr-card-owner { display: inline-flex; flex: 0 1000 auto; align-items: center; gap: var(--space-1); min-width: 24px; margin-left: auto; color: var(--ink-muted); } .zr-card-owner > .zr-avatar { flex: none; }
+.zr-card-owner, .zr-card-stale, .zr-card-wait { font-size: 12px; line-height: 16px; } .zr-card-owner, .zr-card-stale { font-weight: 500; } .zr-card-stale, .zr-card-wait { align-self: flex-start; } .zr-card-stale { color: var(--ink-muted); font-variant-numeric: tabular-nums; } .zr-card-stale.is-long, .zr-card-wait { padding: 2px var(--space-1-5); border-radius: var(--radius-sm); } .zr-card-stale.is-long { background: var(--citrus-soft); color: var(--citrus-ink); font-weight: 600; }
+.zr-card-wait { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; background: var(--surface-sunken); color: var(--ink); overflow-wrap: anywhere; } .zr-card-wait > .zr-avatar, .zr-card-wait > svg { flex: none; }
 
 .zr-composer { display: flex; flex-direction: column; gap: var(--space-2); }
 .zr-composer textarea { font: inherit; font-size: 14px; line-height: 20px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); resize: none; box-shadow: var(--shadow-card); }
@@ -1025,6 +1032,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-table-wrap { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
 .zr-panel .zr-table-wrap { border: 0; border-radius: 0; margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
 .zr-table-scroll { overflow-x: auto; }
+.zr-table-wrap.is-fill { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; } .zr-panel .zr-table-wrap.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } .zr-table-wrap.is-fill > * { flex-shrink: 0; } .zr-table-wrap.is-fill > .zr-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; } /* 639 */
 .zr-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 40px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -1420,6 +1428,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-detail-close { display: none; }
   .zr-detail-ctx { text-align: right; }
 }
+@media (max-width: 720px) and (pointer: coarse) { .zr-detail-head .zr-detail-back { min-height: 44px; } } /* col dito 44 px sul pulsante (richiesta 628) */
 
 /* AssistantPanel (307): la conversazione a destra sopra la pagina, coi messaggi e il campo che usa anche AssistantSession */
 .zr-typing { display: inline-flex; gap: 3px; padding: 6px 0; }
@@ -1580,6 +1589,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; } /* nella scheda etichetta e valore stanno a sinistra in ogni colonna, anche i numeri: la lettura non salta da un lato all'altro (richiesta 553) */
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; } /* nella scheda il contenuto va a capo invece di uscire (richiesta 277) */
   .zr-table-wrap { overflow-x: auto; } /* ciò che ancora non sta si scorre, non si nasconde (277) */
+  .zr-table-wrap.is-fill { overflow: hidden; }
   .zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; } /* le schede senza la cornice del riquadro (bordo, angoli, fondo): stanno sul fondo della pagina, separate dalla linea da 1 px sotto ognuna, col padding 12/16, come nel mockup di Documenti di Project; la tabella ad albero lo stesso, che usa le stesse classi. Sopra i 720 px niente cambia (richiesta 486) */
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; } .zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); } /* nella scheda la cella vuota non c'è: niente etichetta senza niente sotto (richiesta 613) */
@@ -2127,7 +2137,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-table-fit { box-sizing: border-box; min-width: 0; } .zr-table-fit-in > .zr-table-wrap { box-sizing: border-box; margin: 0; }
 /* solo dove ciò che è fisso alla finestra non resta chiuso nel contenitore (Chrome 129, Firefox 136, Safari 18.4): prima, un dialogo aperto da una cella (richiesta 609) */
 @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-table-fit { inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; } .zr-table-fit-in, .zr-table-fit-in :is(.zr-scrim, .zr-detail) { container: zr-table-fit / inline-size; } .zr-table-fit-in { width: calc(100% / var(--zr-fit)); } .zr-table-fit-in > .zr-table-wrap { width: calc(100% * var(--zr-fit)); } }
-.zr-panel .zr-table-fit { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
+.zr-panel .zr-table-fit { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); } .zr-table-fit.is-fill, .zr-table-fit.is-fill > .zr-table-fit-in { height: 100%; min-height: 0; } .zr-panel .zr-table-fit.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } /* fillHeight (639) */
 @container zr-table-fit (max-width: 239.9px) {
   .zr-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
   .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
@@ -2139,6 +2149,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; }
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; }
   .zr-table-wrap { overflow-x: auto; }
+  .zr-table-wrap.is-fill { overflow: hidden; }
   .zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; } .zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); }
@@ -2328,6 +2339,7 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
   .zr-setup.has-bar .zr-setup-fields :is(input, select, textarea, button, [tabindex]) { scroll-margin-bottom: 7.5rem; }
 } }
 @supports not ((interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal)) { @media (max-width: 431.98px) { .zr-setup-head { justify-content: flex-end; } .zr-setup-head-l { flex: 1 1 100%; } } } /* «Salta» a destra, sulla riga sotto il titolo */
+@media (max-width: 559.98px) { .zr-setup.has-bar .zr-setup-block.is-step { order: 0; flex: none; margin: auto 0 0; max-width: none; text-align: start; } .zr-setup.has-bar .zr-setup-form.has-step-block .zr-setup-foot { margin-top: 0; } .zr-setup.has-bar .zr-setup-form.has-step-block .zr-setup-foot > .zr-setup-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .zr-setup.has-bar .zr-setup-status.is-step { display: flex; margin: auto 0 0; } .zr-setup.has-bar .zr-setup-form.has-step-status .zr-setup-foot { margin-top: 0; } .zr-setup.has-bar .zr-setup-form.has-step-block .zr-setup-status.is-step { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } } /* richiesta 634: anche lo stato sta nel passo, sopra la barra; con la frase di nextBlocked la frase basta, e lo stato si legge soltanto. Richiesta 625: sotto i 560 px la frase di nextBlocked sta nel passo, sopra la barra, e la barra resta su una riga con Indietro e Avanti */
 .zr-setupcard { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--pine-soft); box-shadow: inset 0 0 0 1px var(--pine); }
 .zr-setupcard-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--pine); color: var(--on-pine); }
 .zr-setupcard-text { flex: 1 1 16rem; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -2336,7 +2348,35 @@ a.zr-appt-title:focus-visible, button.zr-appt-title:focus-visible { outline: 2px
 .zr-setupcard-text > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .zr-setupcard-text > p > b { color: var(--ink); font-weight: 600; }
 .zr-setupcard-text .zr-progress { max-width: 360px; margin-top: var(--space-1); }
+@media (pointer: coarse) { .zr-setupcard > .zr-btn, .zr-setup-foot .zr-btn { min-height: 44px; } } /* al tocco il pulsante della carta è alto un dito sul pulsante, non solo nell'area invisibile del tocco; col mouse niente cambia (richiesta 630); così anche Indietro e Avanti nel piede di SetupFlow, che resta alto al più 72 px (richiesta 634) */
 @media (forced-colors: active) { .zr-setupcard { border: 1px solid CanvasText; } .zr-setup-steps .is-current button { outline: 1px solid Highlight; } }
+/* StepNav (richiesta 631): i passi di un percorso a pagine, dalle tappe del mockup di AI Board. Fatto = pine, adesso = pine-soft col bordo pine, dopo = surface-sunken; lo stato è anche scritto */
+.zr-stepnav { min-width: 0; }
+.zr-stepnav-sum { display: none; margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.zr-stepnav-sum b { color: var(--ink); font-weight: 600; }
+.zr-stepnav-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.zr-stepnav-link { display: flex; align-items: flex-start; gap: 10px; box-sizing: border-box; height: 100%; min-width: 0; padding: 10px var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); text-decoration: none; }
+a.zr-stepnav-link { cursor: pointer; transition-property: border-color, background-color; transition-duration: 120ms; }
+a.zr-stepnav-link:hover { border-color: var(--line-strong); }
+a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-stepnav-item.is-current .zr-stepnav-link { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); background: var(--pine-soft); }
+.zr-stepnav-item.is-next .zr-stepnav-link { background: var(--surface-sunken); }
+.zr-stepnav-n { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid var(--ink-muted); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.zr-stepnav-item.is-current .zr-stepnav-n { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.zr-stepnav-item.is-done .zr-stepnav-n { border-color: var(--pine); color: var(--pine); }
+.zr-stepnav-t { display: flex; flex-direction: column; min-width: 0; }
+.zr-stepnav-t b { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: break-word; }
+.zr-stepnav-t small { color: var(--ink-muted); font-size: 12px; line-height: 16px; overflow-wrap: break-word; }
+.zr-stepnav-item.is-current .zr-stepnav-t small { color: var(--ink); }
+@media (pointer: coarse) { .zr-stepnav-link { min-height: 44px; } }
+@media (max-width: 720px) {
+  .zr-stepnav-sum { display: block; }
+  /* sul telefono una riga sola; l'elenco resta per chi legge con lo schermo, e col fuoco dentro (Tab) torna visibile, un passo per riga */
+  .zr-stepnav-list:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; }
+  .zr-stepnav-list:focus-within { grid-auto-flow: row; margin-top: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) { a.zr-stepnav-link { transition: none; } }
+@media (forced-colors: active) { .zr-stepnav-link { border-color: CanvasText; } .zr-stepnav-item.is-current .zr-stepnav-link { outline: 2px solid Highlight; outline-offset: -2px; } }
 @media (prefers-reduced-motion: no-preference) { .zr-setup-fields { animation: zr-setup-in 180ms cubic-bezier(0.23, 1, 0.32, 1); } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 

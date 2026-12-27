@@ -24,7 +24,10 @@ import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
         h('h' + lvl, { id: id }, p.title || L.cardTitle, ' · ', h('span', { className: 'zr-setupcard-n' }, tpl(L.cardCount, { done: done, total: steps.length }))),
         h('p', null, next[0], h('b', null, s0.short || s0.title), next[1] || '', more ? ' ' + (more === 1 ? L.cardThenOne : tpl(L.cardThenMany, { n: more })) : ''),
         h(Progress, { value: done, max: steps.length, tone: 'pine', 'aria-label': tpl(L.progress, { done: done, total: steps.length }) })),
-      h(Button, { onClick: function () { if (p.onOpen) p.onOpen(miss[0]); } }, done ? L.resume : L.start));
+      /* richiesta 632: con href il pulsante è un link vero alla pagina del passo (si apre anche in un'altra scheda); onOpen, se c'è, riceve anche l'evento */
+      p.href ? h('a', { className: 'zr-btn zr-btn-primary zr-btn-md', href: typeof p.href === 'function' ? p.href(miss[0]) : p.href,
+        onClick: p.onOpen ? function (e) { p.onOpen(miss[0], e); } : undefined }, h('span', null, done ? L.resume : L.start))
+        : h(Button, { onClick: function () { if (p.onOpen) p.onOpen(miss[0]); } }, done ? L.resume : L.start));
   }
 
 export { SetupCard };

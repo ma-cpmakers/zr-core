@@ -38,7 +38,7 @@
 .zr-table-fit { box-sizing: border-box; min-width: 0; } .zr-table-fit-in > .zr-table-wrap { box-sizing: border-box; margin: 0; }
 /* solo dove ciò che è fisso alla finestra non resta chiuso nel contenitore (Chrome 129, Firefox 136, Safari 18.4): prima, un dialogo aperto da una cella (richiesta 609) */
 @supports (interpolate-size: allow-keywords) or selector(:has-slotted) or (font-width: normal) { .zr-table-fit { inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; } .zr-table-fit-in, .zr-table-fit-in :is(.zr-scrim, .zr-detail) { container: zr-table-fit / inline-size; } .zr-table-fit-in { width: calc(100% / var(--zr-fit)); } .zr-table-fit-in > .zr-table-wrap { width: calc(100% * var(--zr-fit)); } }
-.zr-panel .zr-table-fit { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); }
+.zr-panel .zr-table-fit { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); } .zr-table-fit.is-fill, .zr-table-fit.is-fill > .zr-table-fit-in { height: 100%; min-height: 0; } .zr-panel .zr-table-fit.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } /* fillHeight (639) */
 @container zr-table-fit (max-width: 239.9px) {
   .zr-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
   .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
@@ -50,6 +50,7 @@
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td.is-right { text-align: left; }
   .zr-table .zr-cell-person { display: flex; max-width: 100%; } .zr-table .zr-cell-person > span:last-child { min-width: 0; } .zr-table .zr-cell-owner { display: flex; flex-wrap: wrap; max-width: 100%; } .zr-table .zr-avatar { overflow-wrap: normal; }
   .zr-table-wrap { overflow-x: auto; }
+  .zr-table-wrap.is-fill { overflow: hidden; }
   .zr-table-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
   .zr-table > tbody > tr > td:not([colspan])[data-empty]:not(.zr-td-check + td):not(#_) { display: none; } .zr-table > tbody > tr > td.zr-td-check + td:not([colspan])[data-empty]::after { content: "—" / ""; color: var(--ink-muted); }
