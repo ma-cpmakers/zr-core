@@ -1052,7 +1052,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // Il lotto 0674 (voci #5604, #5647, #5680 e #5681) ne aggiunge 209 (35.277 → 35.486): col testo grande il piede di SetupFlow
         // smette di essere fisso e la frase d'aiuto sta sopra i pulsanti (623), «Ordina per» sopra l'elenco della DataTable (627), testo e
         // interlinea in rem, che crescono col carattere scelto nel browser (620, WCAG 1.4.4). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 510);
+        // Il lotto 0675 (voce #5840) ne aggiunge 51 (35.486 → 35.537): l'anello dell'area che scorre presa col Tab, anche coi colori
+        // forzati (642). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 459);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

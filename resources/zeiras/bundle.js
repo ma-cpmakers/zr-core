@@ -491,13 +491,13 @@
 
   var SHELL_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
   /* ciò che scorre entra nel giro del Tab finché dentro niente prende il fuoco; un tabindex che ha già resta (richieste 30 e 129) */
-  function scrollStop(el, ifScrolls) { /* ifScrolls: la fermata solo finché il contenuto non ci sta (richiesta 129) */
-    var mine = false;
-    function fix() { var want = !el.querySelector(SHELL_FOCUSABLE) && (!ifScrolls || el.scrollHeight > el.clientHeight); if (!want && mine && el.ownerDocument.activeElement !== el) { el.removeAttribute('tabindex'); mine = false; } else if (want && !mine && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); mine = true; } }
+  function scrollStop(el, ifScrolls, name) { /* ifScrolls: la fermata solo finché il contenuto non ci sta (richiesta 129); name: la fermata è una regione con quel nome, e i 13 px dei margini dell'anello non contano come contenuto (642) */
+    var mine = false, min = name ? 13 : 0;
+    function fix() { var want = !el.querySelector(SHELL_FOCUSABLE) && (!ifScrolls || el.scrollHeight - el.clientHeight > min); if (!want && mine && el.ownerDocument.activeElement !== el) { el.removeAttribute('tabindex'); if (name) { el.removeAttribute('role'); el.removeAttribute('aria-label'); } mine = false; } else if (want && !mine && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); if (name) { el.setAttribute('role', 'region'); el.setAttribute('aria-label', name() || ''); } mine = true; } }
     fix(); var mo = new MutationObserver(fix); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'disabled', 'tabindex', 'contenteditable'] });
     el.addEventListener('blur', fix); /* la fermata non cade sotto il fuoco: si toglie quando il fuoco se ne va */
     var ro = ifScrolls && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fix) : null; if (ro) ro.observe(el);
-    return function () { mo.disconnect(); el.removeEventListener('blur', fix); if (ro) ro.disconnect(); if (mine) el.removeAttribute('tabindex'); };
+    return function () { mo.disconnect(); el.removeEventListener('blur', fix); if (ro) ro.disconnect(); if (mine) { el.removeAttribute('tabindex'); if (name) { el.removeAttribute('role'); el.removeAttribute('aria-label'); } } };
   }
   /* il testo che si vede di un elemento, senza i numeri e i testi per il solo lettore di schermo (il conteggio accanto al titolo di PageHeader) */
   function plainText(el) {
@@ -1196,12 +1196,19 @@
       };
     }, []);
   }
+  /* il corpo del DetailPanel e la lista di una colonna vuota in una board bassa: se scorrono e dentro niente prende il fuoco entrano nel giro del Tab, col loro nome (richiesta 642, WCAG 2.1.1) */
+  function useScrollRegion(ref, label) {
+    var lab = useRef(label); lab.current = label;
+    React.useEffect(function () { var el = ref.current; return el && typeof MutationObserver !== 'undefined' ? scrollStop(el, true, function () { return lab.current; }) : undefined; }, []);
+    React.useEffect(function () { var el = ref.current; if (el && el.getAttribute('role') === 'region') el.setAttribute('aria-label', label || ''); }, [label]);
+  }
   function KanbanColumn(p) {
     var count = p.count != null ? p.count : React.Children.toArray(p.children).length;
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
-    var T = kanbanTexts(p.texts);
+    var T = kanbanTexts(p.texts), CL = useLabels();
     var rest = omit(p, ['title', 'count', 'countBeside', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
+    useScrollRegion(body, textOf(T.content || CL.content || '', '{name}', String(p.title == null ? '' : p.title))); /* 642 */
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
     var watch = p.kind === 'ready' && p.threshold > 0, below = watch && typeof count === 'number' && count < p.threshold; /* «Pronte» sotto la soglia (richiesta 228) */
@@ -3886,9 +3893,9 @@
      LabelsProvider, altrimenti <html lang> (letto a ogni disegno); una lingua che non c'è prende quella di sopra, poi <html lang>, poi l'inglese (senza nessuna lingua, l'italiano). La prop del
      componente (closeLabel, backLabel, submitLabel…) vince sempre */
   var COMMON_LABELS = {
-    it: { lang: 'it', close: 'Chiudi', cancel: 'Annulla', back: 'Indietro', add: 'Aggiungi', remove: 'Togli', unread: 'non letta', newTab: '(si apre in una nuova scheda)', open: 'Apri', start: 'Per cominciare' },
-    en: { lang: 'en', close: 'Close', cancel: 'Cancel', back: 'Back', add: 'Add', remove: 'Remove', unread: 'unread', newTab: '(opens in a new tab)', open: 'Open', start: 'Get started' },
-    es: { lang: 'es', close: 'Cerrar', cancel: 'Cancelar', back: 'Atrás', add: 'Añadir', remove: 'Quitar', unread: 'no leída', newTab: '(se abre en una pestaña nueva)', open: 'Abrir', start: 'Primeros pasos' }
+    it: { lang: 'it', close: 'Chiudi', cancel: 'Annulla', back: 'Indietro', add: 'Aggiungi', remove: 'Togli', unread: 'non letta', newTab: '(si apre in una nuova scheda)', open: 'Apri', start: 'Per cominciare', content: 'Contenuto di {name}' },
+    en: { lang: 'en', close: 'Close', cancel: 'Cancel', back: 'Back', add: 'Add', remove: 'Remove', unread: 'unread', newTab: '(opens in a new tab)', open: 'Open', start: 'Get started', content: 'Content of {name}' },
+    es: { lang: 'es', close: 'Cerrar', cancel: 'Cancelar', back: 'Atrás', add: 'Añadir', remove: 'Quitar', unread: 'no leída', newTab: '(se abre en una pestaña nueva)', open: 'Abrir', start: 'Primeros pasos', content: 'Contenido de {name}' }
   };
   var labelsCtx = null; /* creato al primo uso: nessuna chiamata a React mentre il bundle si carica */
   function labelsContext() { return labelsCtx || (labelsCtx = React.createContext(null)); }
@@ -6533,7 +6540,8 @@
       h('div', { className: 'zr-ases-body' }, narrow ? null : list, chat, work));
   }
   function DetailPanel(p) {
-    var ref = useRef(null), last = useRef(p), C = useLabels(); last.current = p;
+    var ref = useRef(null), last = useRef(p), C = useLabels(), bodyRef = useRef(null); last.current = p;
+    useScrollRegion(bodyRef, textOf(C.content || '', '{name}', String(p.label == null ? '' : p.label))); /* 642 */
     var mqRef = useRef(undefined); if (mqRef.current === undefined) mqRef.current = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(PANEL_FULL) : null;
     var mq = mqRef.current;
     var fullSt = useState(mq ? mq.matches : false), full = fullSt[0], setFull = fullSt[1];
@@ -6581,7 +6589,7 @@
         h('div', { className: 'zr-detail-ctx' }, p.head),
         hasActs ? h('div', { className: 'zr-detail-actions' }, p.actions) : null, /* le azioni del pannello a destra, con la chiusura (richiesta 191): la ✕ resta al suo posto, non si rimonta */
         closeBtn),
-      h('div', { className: 'zr-detail-body' }, p.children),
+      h('div', { ref: bodyRef, className: 'zr-detail-body' }, p.children),
       p.foot ? h('footer', { className: 'zr-detail-foot' }, p.foot) : null);
   }
 

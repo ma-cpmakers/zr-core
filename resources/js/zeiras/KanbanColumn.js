@@ -14,17 +14,20 @@ import { useId } from './AppShell';
 import { kanbanTexts } from './interni/kanbanTexts';
 import { textOf } from './interni/textOf';
 import { besideCard, colCards, roveCards } from './interni/colCards';
+import { useScrollRegion } from './interni/useScrollRegion';
 import { useEffect } from './interni/useEffect';
 import { InlineEdit } from './InlineEdit';
+import { useLabels } from './useLabels';
 import { Menu } from './Menu';
 import '../../css/zeiras/KanbanBoard.css';
 
   function KanbanColumn(p) {
     var count = p.count != null ? p.count : React.Children.toArray(p.children).length;
     var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
-    var T = kanbanTexts(p.texts);
+    var T = kanbanTexts(p.texts), CL = useLabels();
     var rest = omit(p, ['title', 'count', 'countBeside', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
+    useScrollRegion(body, textOf(T.content || CL.content || '', '{name}', String(p.title == null ? '' : p.title))); /* 642 */
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
     var watch = p.kind === 'ready' && p.threshold > 0, below = watch && typeof count === 'number' && count < p.threshold; /* «Pronte» sotto la soglia (richiesta 228) */

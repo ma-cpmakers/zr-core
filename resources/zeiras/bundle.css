@@ -1421,6 +1421,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (pointer: coarse) { .zr-detail-actions { gap: var(--space-3); } .zr-detail-actions + .zr-detail-close { margin-left: 0; } } /* al tocco 12 px fra le azioni e la ✕: le aree da 44 dei pulsanti da 32 si toccano senza coprirsi, come la paginazione (233) (richiesta 305) */
 .zr-detail-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); }
 .zr-detail-body > * { flex: none; }
+.zr-detail-body[role="region"]:focus-visible, .zr-col-body[role="region"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* l'area che scorre presa col Tab si vede (richiesta 642) */
+@media (forced-colors: active) { .zr-detail-body[role="region"]:focus-visible, .zr-col-body[role="region"]:focus-visible { outline-color: Highlight; } }
 .zr-detail-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); }
 @media (max-width: 720px) {
   .zr-detail:not(.is-inline) { top: 0; width: 100%; border-left: 0; z-index: calc(var(--z-dialog) + 1); }
