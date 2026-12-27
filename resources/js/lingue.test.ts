@@ -825,7 +825,7 @@ describe('le lingue della cornice', () => {
     // di un'opportunità aperta non si mostra.
     it('nel registro l\'opportunità ha per seconda riga pipeline, fase ed esito, e dell\'esito i soli due codici di un\'opportunità chiusa: `aperta` non è fra quelli (sprint 28 · T1.4)', () => {
         expect(registro.find((voce) => voce.id === 'crm')?.risorse?.find((risorsa) => risorsa.tipo === 'crm.trattativa')).toStrictEqual(
-            { tipo: 'crm.trattativa', icona: 'target', percorso: '/opportunita/{id}', contenitore: false, contesto: ['pipeline', 'fase', 'esito'], codici: { esito: ['vinta', 'persa'] } },
+            { tipo: 'crm.trattativa', icona: 'target', percorso: '/opportunities/{id}', contenitore: false, contesto: ['pipeline', 'fase', 'esito'], codici: { esito: ['vinta', 'persa'] } },
         );
         expect(codiciDelRegistro.filter((codice) => codice.endsWith('.aperta'))).toStrictEqual([]);
         expect([italiano, spagnolo, inglese, ricercaItaliana, ricercaSpagnola, ricercaInglese].flatMap((file) => Object.keys(file).filter((chiave) => chiave.startsWith('searchContext.') && chiave.endsWith('.aperta')))).toStrictEqual([]);

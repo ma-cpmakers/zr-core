@@ -339,13 +339,13 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
         // Quelle del CRM, con le rotte e le icone di zr-crm (nota 10716 del progetto): i percorsi sono quelli che le notifiche
         // aprono già. Un'azienda non ha una seconda riga: il backoffice non dà testi per riconoscerla.
         ->and($voci[2]['risorse'])->toBe([
-            ['tipo' => 'crm.persona', 'icona' => 'users', 'percorso' => '/contatti/{id}', 'contenitore' => false, 'contesto' => ['organizzazione', 'ruolo']],
-            ['tipo' => 'crm.organizzazione', 'icona' => 'building', 'percorso' => '/aziende/{id}', 'contenitore' => false],
+            ['tipo' => 'crm.persona', 'icona' => 'users', 'percorso' => '/contacts/{id}', 'contenitore' => false, 'contesto' => ['organizzazione', 'ruolo']],
+            ['tipo' => 'crm.organizzazione', 'icona' => 'building', 'percorso' => '/companies/{id}', 'contenitore' => false],
             // Sprint 28 · T1.4 (voce #1826): un'opportunità chiusa dice l'esito. Il backoffice dà `esito` come codice (`aperta`,
             // `vinta`, `persa`), e alla chiave il registro dà i soli due codici di un'opportunità chiusa: `aperta` non è fra
             // quelli, ed è così che di un'opportunità aperta non si mostra.
             [
-                'tipo' => 'crm.trattativa', 'icona' => 'target', 'percorso' => '/opportunita/{id}', 'contenitore' => false,
+                'tipo' => 'crm.trattativa', 'icona' => 'target', 'percorso' => '/opportunities/{id}', 'contenitore' => false,
                 'contesto' => ['pipeline', 'fase', 'esito'], 'codici' => ['esito' => ['vinta', 'persa']],
             ],
         ])
@@ -447,7 +447,7 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
     // Lo stesso tipo in un altro prodotto: la cornice non saprebbe di chi è un risultato. Un tipo suo, invece, va bene.
     $voci[2]['risorse'] = [
         ['tipo' => 'board.cartelle', 'icona' => 'folder', 'percorso' => '/cartelle/{id}', 'contenitore' => true],
-        ['tipo' => 'uat.contatti', 'icona' => 'users', 'percorso' => '/contatti/{id}', 'contenitore' => false],
+        ['tipo' => 'uat.contatti', 'icona' => 'users', 'percorso' => '/contacts/{id}', 'contenitore' => false],
         // Un percorso vuoto va bene: la risorsa non ha una pagina sua, e si apre sulla pagina del prodotto nel workspace.
         ['tipo' => 'uat.elenchi', 'icona' => 'folder', 'percorso' => '', 'contenitore' => true],
     ];
@@ -648,52 +648,52 @@ it('il tipo `CodiceDelContesto` di registro.ts elenca i codici che il registro d
 // si vede nella pagina della cosa più specifica a cui è attaccata — l'opportunità, poi il contatto, poi l'azienda (sprint 23 ·
 // T3; fino alla `v1.12.0` solo il contatto, `persona_id`) —, anche quando è stata eliminata.
 
-it('nel registro le notifiche del CRM che aprono la loro risorsa sono ventiquattro, col tipo intero: un contatto apre la sua pagina, e la sua pagina apre anche il credito sotto zero di un pacchetto, col `persona_id` dei `dati` e non l\'`id` dell\'acquisto (v2.25.3), la richiesta di un cliente sul preventivo apre il preventivo, `/preventivi/{id}` (v3.2.2), una pipeline le sue impostazioni, un motivo di perdita le Impostazioni del CRM, senza un id (sprint 41 · T2.1), un\'azienda la sua pagina in `/aziende`, mai in `/organizzazioni`, un\'opportunità la sua in `/opportunita`, mai in `/trattative`, un\'attività «Da fare», senza un id, e una nota la cosa più specifica a cui è attaccata: l\'opportunità, altrimenti il contatto, altrimenti l\'azienda; nessun altro prodotto ne ha (sprint 21 · T3.1, T5.2; sprint 23 · T3.1-T3.4)', function () {
+it('nel registro le notifiche del CRM che aprono la loro risorsa sono ventiquattro, col tipo intero: un contatto apre la sua pagina, e la sua pagina apre anche il credito sotto zero di un pacchetto, col `persona_id` dei `dati` e non l\'`id` dell\'acquisto (v2.25.3), la richiesta di un cliente sul preventivo apre il preventivo, `/quotes/{id}` (v3.2.2), una pipeline le sue impostazioni, un motivo di perdita le Impostazioni del CRM, senza un id (sprint 41 · T2.1), un\'azienda la sua pagina in `/companies`, mai in `/organizzazioni`, un\'opportunità la sua in `/opportunities`, mai in `/trattative`, un\'attività «Da fare», senza un id, e una nota la cosa più specifica a cui è attaccata: l\'opportunità, altrimenti il contatto, altrimenti l\'azienda; nessun altro prodotto ne ha (sprint 21 · T3.1, T5.2; sprint 23 · T3.1-T3.4)', function () {
     $voci = registroDeiProdotti();
-    $dellaNota = ['percorso' => '/opportunita/{trattativa_id}', 'altrimenti' => ['/contatti/{persona_id}', '/aziende/{organizzazione_id}']];
+    $dellaNota = ['percorso' => '/opportunities/{trattativa_id}', 'altrimenti' => ['/contacts/{persona_id}', '/companies/{organizzazione_id}']];
 
     expect(problemiDelRegistro($voci))->toBe([])
         ->and($voci[2]['id'])->toBe('crm')
         ->and($voci[2]['notifiche'] ?? null)->toBe([
-            ['tipo' => 'com.zeiras.crm.persona.creata', 'percorso' => '/contatti/{id}'],
-            ['tipo' => 'com.zeiras.crm.persona.modificata', 'percorso' => '/contatti/{id}'],
-            ['tipo' => 'com.zeiras.crm.pipeline.creata', 'percorso' => '/pipeline/{id}/impostazioni'],
-            ['tipo' => 'com.zeiras.crm.pipeline.modificata', 'percorso' => '/pipeline/{id}/impostazioni'],
+            ['tipo' => 'com.zeiras.crm.persona.creata', 'percorso' => '/contacts/{id}'],
+            ['tipo' => 'com.zeiras.crm.persona.modificata', 'percorso' => '/contacts/{id}'],
+            ['tipo' => 'com.zeiras.crm.pipeline.creata', 'percorso' => '/pipeline/{id}/settings'],
+            ['tipo' => 'com.zeiras.crm.pipeline.modificata', 'percorso' => '/pipeline/{id}/settings'],
             // Sprint 41 · T2.1 (voce #1997): i motivi di perdita stanno nelle Impostazioni del CRM (zr-crm, 13/10/2026).
-            ['tipo' => 'com.zeiras.crm.motivo.creato', 'percorso' => '/impostazioni'],
-            ['tipo' => 'com.zeiras.crm.motivo.modificato', 'percorso' => '/impostazioni'],
+            ['tipo' => 'com.zeiras.crm.motivo.creato', 'percorso' => '/settings'],
+            ['tipo' => 'com.zeiras.crm.motivo.modificato', 'percorso' => '/settings'],
             ['tipo' => 'com.zeiras.crm.nota.creata'] + $dellaNota,
             ['tipo' => 'com.zeiras.crm.nota.modificata'] + $dellaNota,
             ['tipo' => 'com.zeiras.crm.nota.eliminata'] + $dellaNota,
-            // Nel contratto un'azienda è una `organizzazione`; la pagina del CRM è `/aziende` (zr-crm, 11/10/2026).
-            ['tipo' => 'com.zeiras.crm.organizzazione.creata', 'percorso' => '/aziende/{id}'],
-            ['tipo' => 'com.zeiras.crm.organizzazione.modificata', 'percorso' => '/aziende/{id}'],
-            // Sprint 23 · T3: nel contratto un'opportunità è una `trattativa`; la pagina del CRM è `/opportunita` (zr-crm, nota
+            // Nel contratto un'azienda è una `organizzazione`; la pagina del CRM è `/companies` (zr-crm, 11/10/2026).
+            ['tipo' => 'com.zeiras.crm.organizzazione.creata', 'percorso' => '/companies/{id}'],
+            ['tipo' => 'com.zeiras.crm.organizzazione.modificata', 'percorso' => '/companies/{id}'],
+            // Sprint 23 · T3: nel contratto un'opportunità è una `trattativa`; la pagina del CRM è `/opportunities` (zr-crm, nota
             // 10406 del #95). Un'attività non ha una pagina sua. I quattro «assegnata» arrivano senza `com.zeiras.` davanti.
-            ['tipo' => 'com.zeiras.crm.trattativa.creata', 'percorso' => '/opportunita/{id}'],
-            ['tipo' => 'com.zeiras.crm.trattativa.modificata', 'percorso' => '/opportunita/{id}'],
-            ['tipo' => 'crm.trattativa.assegnata', 'percorso' => '/opportunita/{id}'],
-            ['tipo' => 'com.zeiras.crm.attivita.creata', 'percorso' => '/da-fare'],
-            ['tipo' => 'com.zeiras.crm.attivita.modificata', 'percorso' => '/da-fare'],
-            ['tipo' => 'com.zeiras.crm.attivita.eliminata', 'percorso' => '/da-fare'],
-            ['tipo' => 'crm.attivita.assegnata', 'percorso' => '/da-fare'],
-            ['tipo' => 'crm.persona.assegnata', 'percorso' => '/contatti/{id}'],
-            ['tipo' => 'crm.organizzazione.assegnata', 'percorso' => '/aziende/{id}'],
+            ['tipo' => 'com.zeiras.crm.trattativa.creata', 'percorso' => '/opportunities/{id}'],
+            ['tipo' => 'com.zeiras.crm.trattativa.modificata', 'percorso' => '/opportunities/{id}'],
+            ['tipo' => 'crm.trattativa.assegnata', 'percorso' => '/opportunities/{id}'],
+            ['tipo' => 'com.zeiras.crm.attivita.creata', 'percorso' => '/to-do'],
+            ['tipo' => 'com.zeiras.crm.attivita.modificata', 'percorso' => '/to-do'],
+            ['tipo' => 'com.zeiras.crm.attivita.eliminata', 'percorso' => '/to-do'],
+            ['tipo' => 'crm.attivita.assegnata', 'percorso' => '/to-do'],
+            ['tipo' => 'crm.persona.assegnata', 'percorso' => '/contacts/{id}'],
+            ['tipo' => 'crm.organizzazione.assegnata', 'percorso' => '/companies/{id}'],
             // v2.25.3: il credito di un pacchetto sotto zero apre il contatto (zr-crm, nota 16079 del #95). L'`id` dei `dati` è
             // quello dell'acquisto, che non ha una pagina sua; arriva senza `com.zeiras.` davanti, come i quattro «assegnata».
-            ['tipo' => 'crm.acquisto.scoperto', 'percorso' => '/contatti/{persona_id}'],
+            ['tipo' => 'crm.acquisto.scoperto', 'percorso' => '/contacts/{persona_id}'],
             // Sprint 70 · T2.1 (voce #2429; zr-backoffice, #2428 SC.6): il preavviso di una scadenza apre il contatto, poi l'azienda,
             // poi le scadenze; il riepilogo del giorno le scadenze. L'`id` della scadenza non entra nel percorso.
-            ['tipo' => 'crm.scadenza.in_preavviso', 'percorso' => '/contatti/{persona_id}', 'altrimenti' => ['/aziende/{organizzazione_id}', '/scadenze']],
-            ['tipo' => 'crm.scadenze.riepilogo_del_giorno', 'percorso' => '/scadenze'],
+            ['tipo' => 'crm.scadenza.in_preavviso', 'percorso' => '/contacts/{persona_id}', 'altrimenti' => ['/companies/{organizzazione_id}', '/renewals']],
+            ['tipo' => 'crm.scadenze.riepilogo_del_giorno', 'percorso' => '/renewals'],
             // v3.2.2 (zr-crm, Decisione 16510 del #95): la modifica chiesta da un cliente dal link apre il preventivo; l'id
             // dell'opportunità, che può essere `null`, non entra nel percorso.
-            ['tipo' => 'crm.preventivo.richiesta', 'percorso' => '/preventivi/{id}'],
+            ['tipo' => 'crm.preventivo.richiesta', 'percorso' => '/quotes/{id}'],
         ])
         // Sprint 24 · T3: anche Project Management ha le sue, tre, col loro caso qui sotto; quelle del CRM erano venti dalla `v2.7.0`, ventuno dalla v2.25.3, ventitré dalla v3.0.0, ventiquattro dalla v3.2.2.
         ->and(array_keys(array_filter(array_column($voci, 'notifiche', 'id'))))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project'])
         // I nomi del backoffice non entrano in un indirizzo, e l'id di un'attività nemmeno.
-        ->and(preg_match('~/(trattative|attivita|organizzazioni|persone)\\b|/da-fare/~', (string) json_encode($voci[2]['notifiche'], JSON_UNESCAPED_SLASHES)))->toBe(0);
+        ->and(preg_match('~/(trattative|attivita|organizzazioni|persone)\\b|/to-do/~', (string) json_encode($voci[2]['notifiche'], JSON_UNESCAPED_SLASHES)))->toBe(0);
 });
 
 // Sprint 24 · T3 (voce #1748). Project Management ha le sue prime destinazioni: una scheda nuova, modificata o assegnata apre la
@@ -754,13 +754,13 @@ it('il controllo accetta `altrimenti` solo come lista non vuota di percorsi, ogn
         ['tipo' => 'board.uat.assegnata', 'percorso' => '/c/{id}'],
     ];
     // Nella sua voce va bene; `crm` attaccato a un'altra parola, o non all'inizio, non dice l'app.
-    $voci[2]['notifiche'][] = ['tipo' => 'crm.uat.assegnato', 'percorso' => '/contatti/{id}'];
-    $voci[2]['notifiche'][] = ['tipo' => 'crmx.uat.attaccato', 'percorso' => '/contatti/{id}'];
-    $voci[2]['notifiche'][] = ['tipo' => 'x.crm.uat.davanti', 'percorso' => '/contatti/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'crm.uat.assegnato', 'percorso' => '/contacts/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'crmx.uat.attaccato', 'percorso' => '/contacts/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'x.crm.uat.davanti', 'percorso' => '/contacts/{id}'];
     // `board.…` fra quelli del CRM non si aprirebbe mai; attaccato a un'altra parola, o non all'inizio, non dice l'app.
-    $voci[2]['notifiche'][] = ['tipo' => 'board.uat.assegnato', 'percorso' => '/contatti/{id}'];
-    $voci[2]['notifiche'][] = ['tipo' => 'boardx.uat.attaccato', 'percorso' => '/contatti/{id}'];
-    $voci[2]['notifiche'][] = ['tipo' => 'x.board.uat.davanti', 'percorso' => '/contatti/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'board.uat.assegnato', 'percorso' => '/contacts/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'boardx.uat.attaccato', 'percorso' => '/contacts/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'x.board.uat.davanti', 'percorso' => '/contacts/{id}'];
 
     $nonLista = fn (string $tipo) => "pm, notifica com.zeiras.board.uat.$tipo: «altrimenti» non è una lista di percorsi, o è vuota";
     $sbagliato = fn (string $tipo, string $percorso) => "pm, notifica com.zeiras.board.uat.$tipo: il percorso «{$percorso}» di «altrimenti» non comincia con /, o ha un carattere o un segnaposto che non è ammesso";
@@ -850,9 +850,9 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         ['tipo' => 'com.zeiras.boardx.uat.attaccato', 'percorso' => '/b/{id}'],
     ];
     // Lo stesso tipo in un altro prodotto: la cornice cerca nella voce dell'app, e uno dei due non si aprirebbe mai.
-    $voci[2]['notifiche'][] = ['tipo' => 'com.zeiras.board.uat.scheda', 'percorso' => '/contatti/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'com.zeiras.board.uat.scheda', 'percorso' => '/contacts/{id}'];
     // Un tipo di una board, scritto una volta sola, ma fra quelli del CRM.
-    $voci[2]['notifiche'][] = ['tipo' => 'com.zeiras.board.uat.altrove', 'percorso' => '/contatti/{id}'];
+    $voci[2]['notifiche'][] = ['tipo' => 'com.zeiras.board.uat.altrove', 'percorso' => '/contacts/{id}'];
 
     $sbagliato = fn (string $tipo, string $percorso) => "pm, notifica com.zeiras.board.uat.$tipo: il percorso «{$percorso}» non comincia con /, o ha un carattere o un segnaposto che non è ammesso";
 
@@ -946,8 +946,8 @@ it('ogni tipo di notifica del registro ha il suo titolo in ogni lingua, e il con
         ->and(notificheSenzaTitolo(registroDeiProdotti(), $lingue))->toBe([]);
 
     $voci = [['id' => 'crm', 'notifiche' => [
-        ['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/contatti/{persona_id}'],
-        ['tipo' => 'com.zeiras.crm.persona.creata', 'percorso' => '/contatti/{id}'],
+        ['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/contacts/{persona_id}'],
+        ['tipo' => 'com.zeiras.crm.persona.creata', 'percorso' => '/contacts/{id}'],
         ['tipo' => 'com.zeiras.crm.uat.ignoto', 'percorso' => '/uat/{id}'],
     ]]];
     unset($lingue['es']['notificationTitle.com.zeiras.crm.nota.creata']);

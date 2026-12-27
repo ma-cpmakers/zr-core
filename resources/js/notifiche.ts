@@ -16,13 +16,13 @@ const SEGNAPOSTO = /\{(id|[a-z][a-z_]*_id)\}/g;
 
 /**
  * L'indirizzo che una notifica apre: la sua risorsa nel prodotto da cui viene, nel workspace dello slug — per una notifica di
- * un contatto del CRM, `https://crm.zeiras.com/w/<slug>/contatti/<id>`. Niente (`undefined`) quando non c'è dove andare, e chi
+ * un contatto del CRM, `https://crm.zeiras.com/w/<slug>/contacts/<id>`. Niente (`undefined`) quando non c'è dove andare, e chi
  * la mostra apre la pagina delle notifiche: l'app della notifica non è un prodotto del registro, o il registro non ha il suo
  * tipo, intero, fra le notifiche di quel prodotto; il prodotto non si può aprire (è «Presto», o nel workspace non è `attivo` né
  * `disponibile`: `prodotti` è lo stato dei prodotti nei dati della cornice); alla notifica manca un id che il percorso chiede,
  * o quell'id non ha la forma di un id; lo slug non ha la forma di uno slug. Mai un indirizzo composto a metà. Un tipo può avere
  * più percorsi, dal più specifico (`percorso`, poi quelli di `altrimenti`): si apre il primo che ha tutti i suoi id — per una
- * nota l'opportunità, poi il contatto, poi l'azienda —, e un percorso senza segnaposto (`/da-fare`) non ne chiede. È la
+ * nota l'opportunità, poi il contatto, poi l'azienda —, e un percorso senza segnaposto (`/to-do`) non ne chiede. È la
  * funzione del pannello delle notifiche della cornice: chi mostra le notifiche in una pagina sua apre gli stessi indirizzi.
  */
 export function destinazioneDellaNotifica(notifica: { app?: unknown; tipo?: unknown; ids?: unknown }, slug: string, prodotti: DatiDellaCornice['prodotti']): string | undefined {

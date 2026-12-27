@@ -2007,8 +2007,8 @@ cornice === null ? pagina : (
   24/10/2026 il contratto pubblicato non le ha ancora: i nomi li ha fissati il backoffice, e nei `dati` il preavviso porta
   l'`id` della scadenza e `persona_id` o `organizzazione_id`, il riepilogo il numero. Nella `v2.25.4` un clic su tutte e
   due apre la pagina delle notifiche. Dalla `v3.0.0` il preavviso apre il contatto,
-  `https://crm.zeiras.com/w/<slug>/contatti/<persona_id>`, altrimenti l'azienda (`…/aziende/<organizzazione_id>`), altrimenti
-  la pagina delle scadenze (`…/scadenze`), e il riepilogo la pagina delle scadenze: l'`id` della scadenza non entra
+  `https://crm.zeiras.com/w/<slug>/contacts/<persona_id>`, altrimenti l'azienda (`…/companies/<organizzazione_id>`), altrimenti
+  la pagina delle scadenze (`…/renewals`), e il riepilogo la pagina delle scadenze: l'`id` della scadenza non entra
   nell'indirizzo, perché una scadenza non ha una pagina sua. Dal 24/10/2026 il contratto ha anche i tipi di evento di preventivi,
   acquisti, consumi, rate, pagamenti e catalogo del CRM: nessuno genera notifiche, e nessuno ha un titolo. Dalla
   `v3.2.2` ha un titolo anche la notifica che arriva al responsabile del contatto, o ai proprietari del workspace,
@@ -2018,7 +2018,7 @@ cornice === null ? pagina : (
   titoli erano 48: 38 tipi di evento, i cinque «assegnata», la menzione, il credito sotto zero, le due delle scadenze e
   la richiesta sul preventivo. Nei `dati` porta l'`id` del preventivo e `trattativa_id`, l'opportunità o `null`, mai il
   testo del cliente, e non ha chi l'ha fatto. Un clic apre il preventivo,
-  `https://crm.zeiras.com/w/<slug>/preventivi/<id>`. Dalla `v3.5.0` ha un titolo anche la notifica che arriva al
+  `https://crm.zeiras.com/w/<slug>/quotes/<id>`. Dalla `v3.5.0` ha un titolo anche la notifica che arriva al
   proprietario e agli amministratori quando una persona lascia il workspace e restano schede senza nessun assegnatario:
   «Restano schede senza assegnatario» (`board.schede.senza_assegnatario`). Non è un evento nemmeno lei, e il suo `tipo` non
   ha `com.zeiras.` davanti; chi l'ha fatto è la persona che è uscita («Marta Rossi ha lasciato il workspace: restano schede
@@ -2295,12 +2295,12 @@ cornice === null ? pagina : (
   torna con l'elenco chiesto coi dati di adesso, alla prossima apertura del pannello.
   Dalla `v1.11.0` un clic su una notifica apre la sua risorsa, nel modulo da cui viene e, dalla `v1.12.0`, nel workspace
   dell'elenco: una
-  notifica di un contatto del CRM apre `https://crm.zeiras.com/w/<slug>/contatti/<id>`, una di una pipeline le sue
+  notifica di un contatto del CRM apre `https://crm.zeiras.com/w/<slug>/contacts/<id>`, una di una pipeline le sue
   impostazioni, una di un'azienda l'elenco delle aziende col suo pannello
-  aperto (`https://crm.zeiras.com/w/<slug>/aziende/<id>`). Dalla `v1.13.0` una di un'opportunità — nuova, modificata o
-  assegnata — apre `https://crm.zeiras.com/w/<slug>/opportunita/<id>`, un contatto o un'azienda assegnati la loro pagina,
+  aperto (`https://crm.zeiras.com/w/<slug>/companies/<id>`). Dalla `v1.13.0` una di un'opportunità — nuova, modificata o
+  assegnata — apre `https://crm.zeiras.com/w/<slug>/opportunities/<id>`, un contatto o un'azienda assegnati la loro pagina,
   e una di un'attività — nuova, modificata, eliminata o assegnata — la pagina «Da fare»
-  (`https://crm.zeiras.com/w/<slug>/da-fare`), senza un id: un'attività non ha una pagina sua. Di opportunità e attività
+  (`https://crm.zeiras.com/w/<slug>/to-do`), senza un id: un'attività non ha una pagina sua. Di opportunità e attività
   oggi arrivano solo le «assegnata» (più sopra). Dalla `v1.14.0` una di una scheda di Project Management — nuova,
   modificata o assegnata — apre la scheda, `https://board.zeiras.com/w/<slug>/c/<id>`; una di una scheda eliminata no:
   la sua pagina non c'è più. Dalla `v1.16.0` una menzione in un commento apre la scheda del commento, allo stesso
@@ -2309,7 +2309,7 @@ cornice === null ? pagina : (
   stesso indirizzo, il promemoria di una To-do apre la To-do, `https://board.zeiras.com/w/<slug>/todo?todo=<id>`, e
   l'invito accettato, che non è di un'app, apre Impostazioni › Membri della Dashboard,
   `https://app.zeiras.com/w/<slug>/impostazioni/membri`. Dalla `v2.25.3` il credito di un pacchetto sotto zero apre il contatto,
-  `https://crm.zeiras.com/w/<slug>/contatti/<persona_id>`: l'id dell'acquisto non entra nell'indirizzo, perché un
+  `https://crm.zeiras.com/w/<slug>/contacts/<persona_id>`: l'id dell'acquisto non entra nell'indirizzo, perché un
   acquisto non ha una pagina sua. Una nota apre la cosa più
   specifica a cui è attaccata: l'opportunità se ne ha una, altrimenti il contatto, altrimenti l'azienda (fino alla
   `v1.12.0` apriva solo il contatto, e senza quello la pagina delle notifiche). Dove si apre ogni tipo lo dice il registro (dalla
@@ -2331,7 +2331,7 @@ cornice === null ? pagina : (
   dalla `v1.14.0` tre di Project Management: una scheda nuova, modificata o assegnata; una scheda eliminata e gli altri
   tipi di Project Management — board, liste, aree, etichette, viste — non hanno una destinazione; dalla `v1.16.0` ne
   ha una anche una menzione in un commento; i due tipi dei motivi di perdita del CRM, che hanno un titolo dalla `v2.3.0`,
-  dalla `v2.7.0` ne hanno una: aprono le Impostazioni del CRM (`https://crm.zeiras.com/w/<slug>/impostazioni`), dove i motivi
+  dalla `v2.7.0` ne hanno una: aprono le Impostazioni del CRM (`https://crm.zeiras.com/w/<slug>/settings`), dove i motivi
   stanno, senza un id; un altro tipo dei motivi di perdita, che il registro non ha, resta senza; dalla `v2.25.3` ne ha
   una il credito di un pacchetto sotto zero, che apre il contatto), le mancano gli id di ogni percorso del suo tipo, o il
   modulo in quel
@@ -2474,8 +2474,8 @@ cornice === null ? pagina : (
   risultato apre l'indirizzo del suo prodotto, nel workspace dei risultati, seguito dal percorso del tipo: una board si apre
   su `https://board.zeiras.com/w/<slug>/b/<id>`; un'area non ha una pagina sua, e si apre sulla pagina del workspace
   dove stanno le aree, `https://board.zeiras.com/w/<slug>`; una scheda su `https://board.zeiras.com/w/<slug>/c/<id>`, un
-  contatto su `https://crm.zeiras.com/w/<slug>/contatti/<id>`, un'azienda su `https://crm.zeiras.com/w/<slug>/aziende/<id>`,
-  un'opportunità su `https://crm.zeiras.com/w/<slug>/opportunita/<id>`: gli stessi percorsi che aprono le notifiche. Dalla
+  contatto su `https://crm.zeiras.com/w/<slug>/contacts/<id>`, un'azienda su `https://crm.zeiras.com/w/<slug>/companies/<id>`,
+  un'opportunità su `https://crm.zeiras.com/w/<slug>/opportunities/<id>`: gli stessi percorsi che aprono le notifiche. Dalla
   `v1.17.0` un membro si apre su `https://app.zeiras.com/w/<slug>/impostazioni/membri/<id>`, in Impostazioni › Membri: la
   pagina è di zr-home, apre l'elenco dei membri col pannello di quel membro, per tutti e tre i ruoli, e per un id che non è
   più di un membro del workspace rimanda all'elenco. Nel CRM
@@ -2752,10 +2752,10 @@ Le destinazioni stanno nel registro, non nel codice: dalla `v3.0.0` in `resource
 l'id di ogni modulo una riga per tipo (fino alla `v2.25.4` stavano in `notifiche` della voce del modulo, un campo che dalla
 `v3.0.0` le voci non hanno più), col tipo intero dell'evento (`com.zeiras.crm.nota.creata`) e il
 percorso nel modulo dopo `/w/<slug>`, dove un segnaposto è `{id}` o `{<nome>_id}` e prende l'id che la notifica ha con
-quella chiave (`/contatti/{id}` per un contatto). Un percorso può non avere un segnaposto (`/da-fare`, per un'attività):
+quella chiave (`/contacts/{id}` per un contatto). Un percorso può non avere un segnaposto (`/to-do`, per un'attività):
 allora non chiede un id. Dalla `v1.13.0` una riga può avere anche `altrimenti`, la lista dei percorsi che si provano dopo
 `percorso`, in ordine, quando la risorsa può stare in più pagine: si apre il primo che ha tutti i suoi id — per una nota
-`/opportunita/{trattativa_id}`, altrimenti `/contatti/{persona_id}`, altrimenti `/aziende/{organizzazione_id}`. Per questo
+`/opportunities/{trattativa_id}`, altrimenti `/contacts/{persona_id}`, altrimenti `/companies/{organizzazione_id}`. Per questo
 un percorso che chiede gli stessi id di uno che viene prima, o di più, non si aprirebbe mai, e nemmeno uno dopo un percorso
 senza segnaposto: dalla `v1.14.0` il controllo del registro li rifiuta. Un tipo
 che non è un evento, come ciò che il CRM manda a chi diventa responsabile (`crm.persona.assegnata`), è scritto com'è nel
@@ -2777,12 +2777,12 @@ non è nel percorso. Dalla `v4.23.0` (#3398) la voce `home` ha anche le quattro 
 Bookings (`bookings.cliente.prenotazione.confermata`, `….spostata`, `….annullata`, `….promemoria`), con `/spazio/prenotazioni/{id}`:
 aprono la prenotazione in «Il mio spazio» di zr-home, e `pagina_id` e `calendario_id`, che i `dati` portano, non sono nel percorso;
 la cornice del cliente le cerca lì solo per una notifica che il backoffice dice da cliente. Dalla `v2.25.3` la voce del CRM ha anche il credito di un pacchetto sotto zero
-(`crm.acquisto.scoperto`), con `/contatti/{persona_id}`: apre il contatto, e l'`id` dell'acquisto, che i `dati` portano,
+(`crm.acquisto.scoperto`), con `/contacts/{persona_id}`: apre il contatto, e l'`id` dell'acquisto, che i `dati` portano,
 non è nel percorso. Dalla `v3.0.0` il CRM ha anche le due notifiche delle scadenze: il preavviso
-(`crm.scadenza.in_preavviso`), con `/contatti/{persona_id}`, altrimenti `/aziende/{organizzazione_id}`, altrimenti
-`/scadenze`, e il riepilogo del giorno (`crm.scadenze.riepilogo_del_giorno`), con `/scadenze`; l'`id` della scadenza, che i
+(`crm.scadenza.in_preavviso`), con `/contacts/{persona_id}`, altrimenti `/companies/{organizzazione_id}`, altrimenti
+`/renewals`, e il riepilogo del giorno (`crm.scadenze.riepilogo_del_giorno`), con `/renewals`; l'`id` della scadenza, che i
 `dati` portano, non è nel percorso. Dalla `v3.2.2` il CRM ha anche la richiesta di un cliente sul preventivo
-(`crm.preventivo.richiesta`), con `/preventivi/{id}`: apre il preventivo, e `trattativa_id`, che i `dati` portano, non è
+(`crm.preventivo.richiesta`), con `/quotes/{id}`: apre il preventivo, e `trattativa_id`, che i `dati` portano, non è
 nel percorso. Dalla `v5.4.0` (#3569) c'è anche la voce di Finanze, `flow`, coi due avvisi che arrivano alla campanella
 (`flow.avviso.saldo_non_basta`, `flow.avviso.addebito_non_arrivato`), con `/avvisi/{avviso_id}`, altrimenti `/avvisi`: apre
 l'avviso con l'`avviso_id` dei `dati`, mai l'id del soggetto o quello della notifica. Un modulo che vuole i titoli e le destinazioni delle sue notifiche

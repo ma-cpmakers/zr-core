@@ -1766,7 +1766,7 @@ it('la lettura di una notifica risponde ancora coi soli id e letta, anche quando
 /**
  * Una notifica di /v1 non letta coi `dati` che si vogliono; il soggetto resta quello di `notificaDelBackoffice()`, una cartella.
  * Senza altro è una nota del CRM, che nel registro si apre nella cosa più specifica a cui è attaccata: l'opportunità, poi il
- * contatto (`/contatti/{persona_id}`), poi l'azienda (fino alla `v1.12.0` solo il contatto).
+ * contatto (`/contacts/{persona_id}`), poi l'azienda (fino alla `v1.12.0` solo il contatto).
  *
  * @return array<string, mixed>
  */
@@ -2158,7 +2158,7 @@ it('PATCH /cornice/notifiche/{id}/lettura risponde senza leggere il registro dei
 it('la parte server prende dal registro l\'id di ogni segnaposto del percorso, e nessuno per una voce «Presto»: con un registro di prova, un percorso con due segnaposto dà i due id, e una voce «Presto» con le sue notifiche non ne dà (sprint 22 · T3.3)', function () {
     sessioneAMano(WORKSPACE_DELLE_NOTIFICHE);
     registroGiaLetto([
-        ['id' => 'crm', 'presto' => false, 'notifiche' => [['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/aziende/{organizzazione_id}/note/{id}']]],
+        ['id' => 'crm', 'presto' => false, 'notifiche' => [['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/companies/{organizzazione_id}/note/{id}']]],
         ['id' => 'reports', 'presto' => true, 'notifiche' => [['tipo' => 'com.zeiras.reports.report.creato', 'percorso' => '/report/{id}']]],
     ]);
     Http::fake(['*' => Http::response(['data' => [
@@ -2209,7 +2209,7 @@ it('`idsDellaNotifica()` dà gli stessi `ids` che `GET /cornice/notifiche` dà p
 it('`idsDellaNotifica()` legge il registro dei moduli come l\'elenco: con un registro di prova un percorso con due segnaposto dà i due id, nell\'ordine del percorso, uno solo se l\'altro è fuori dalla forma, e una voce «Presto» non ne dà; la rotta dà gli stessi (sprint 22 · T7.1, T7.2)', function () {
     sessioneAMano(WORKSPACE_DELLE_NOTIFICHE);
     registroGiaLetto([
-        ['id' => 'crm', 'presto' => false, 'notifiche' => [['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/aziende/{organizzazione_id}/note/{id}']]],
+        ['id' => 'crm', 'presto' => false, 'notifiche' => [['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/companies/{organizzazione_id}/note/{id}']]],
         ['id' => 'reports', 'presto' => true, 'notifiche' => [['tipo' => 'com.zeiras.reports.report.creato', 'percorso' => '/report/{id}']]],
     ]);
     // Una nota con tre id: il percorso di prova ne chiede due, e quello del contatto resta dov'è.
@@ -2709,7 +2709,7 @@ it('GET /cornice/notifiche dà a una menzione in un commento il solo `id` della 
 });
 
 // v2.25.3 (parole e pagina di zr-crm, nota 16079 del #95). La notifica del credito di un pacchetto sotto zero porta nei `dati`
-// l'id dell'acquisto e quello del contatto, mai il nome. Apre il contatto, `/contatti/{persona_id}`: al browser va il solo
+// l'id dell'acquisto e quello del contatto, mai il nome. Apre il contatto, `/contacts/{persona_id}`: al browser va il solo
 // `persona_id`, e l'id dell'acquisto, che non ha una pagina sua, resta qui.
 
 it('GET /cornice/notifiche dà al credito sotto zero il solo `persona_id` del contatto: l\'`id` dell\'acquisto resta qui, senza `persona_id` gli `ids` sono vuoti e l\'`id` non prende il suo posto, e l\'evento con `com.zeiras.` davanti non ne ha; `idsDellaNotifica()` dà lo stesso (v2.25.3)', function () {
@@ -2736,7 +2736,7 @@ it('GET /cornice/notifiche dà al credito sotto zero il solo `persona_id` del co
 
 // v3.2.2 (parole e pagina di zr-crm, Decisione 16510 del #95). La notifica della modifica che un cliente chiede dal link di un
 // preventivo porta nei `dati` l'id del preventivo e quello dell'opportunità, o `null`, mai il testo. Apre il preventivo,
-// `/preventivi/{id}`: al browser va il solo `id`, e quello dell'opportunità resta qui.
+// `/quotes/{id}`: al browser va il solo `id`, e quello dell'opportunità resta qui.
 
 it('GET /cornice/notifiche dà alla richiesta sul preventivo il solo `id` del preventivo: `trattativa_id` resta qui, anche quando è `null`, senza `id` gli `ids` sono vuoti e `trattativa_id` non prende il suo posto, e l\'evento con `com.zeiras.` davanti non ne ha; `idsDellaNotifica` dà lo stesso (v3.2.2)', function () {
     sessioneAMano(WORKSPACE_DELLE_NOTIFICHE);
@@ -2940,6 +2940,6 @@ it('un caso che scrive un registro di prova non lo lascia al caso dopo: il primo
 
     expect(senzaGettone($this->getJson('cornice/notifiche'))->assertOk()->json('data.0.ids'))->toBe($ids);
 })->with([
-    'il primo: un registro di prova che apre la nota dall\'azienda' => [[['id' => 'crm', 'presto' => false, 'notifiche' => [['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/aziende/{organizzazione_id}/note/{id}']]]], ['organizzazione_id' => 'uat-azienda-1', 'id' => 'uat-nota-1']],
+    'il primo: un registro di prova che apre la nota dall\'azienda' => [[['id' => 'crm', 'presto' => false, 'notifiche' => [['tipo' => 'com.zeiras.crm.nota.creata', 'percorso' => '/companies/{organizzazione_id}/note/{id}']]]], ['organizzazione_id' => 'uat-azienda-1', 'id' => 'uat-nota-1']],
     'il secondo: nessuno lo scrive, ed è quello del pacchetto' => [null, ['persona_id' => 'uat-persona-1']],
 ]);

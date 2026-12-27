@@ -20,17 +20,17 @@ const apre = (notifica: Parameters<typeof destinazioneDellaNotifica>[0], stati =
 
 describe('la destinazione di una notifica', () => {
     it.each([
-        ['persona.creata', { id: 'uat-persona-1' }, '/contatti/uat-persona-1'],
-        ['persona.modificata', { id: 'uat-persona-1' }, '/contatti/uat-persona-1'],
-        ['pipeline.creata', { id: 'uat-pipeline-1' }, '/pipeline/uat-pipeline-1/impostazioni'],
-        ['pipeline.modificata', { id: 'uat-pipeline-1' }, '/pipeline/uat-pipeline-1/impostazioni'],
-        // Una nota non ha una pagina sua: si apre il contatto a cui è attaccata, mai `/contatti/<id della nota>`.
-        ['nota.creata', { id: 'uat-nota-1', persona_id: 'uat-persona-2' }, '/contatti/uat-persona-2'],
-        ['nota.modificata', { id: 'uat-nota-1', persona_id: 'uat-persona-2' }, '/contatti/uat-persona-2'],
-        ['nota.eliminata', { id: 'uat-nota-1', persona_id: 'uat-persona-2' }, '/contatti/uat-persona-2'],
-        // Sprint 21 · T5: nel contratto un'azienda è una `organizzazione`; la pagina del CRM è `/aziende`, mai `/organizzazioni`.
-        ['organizzazione.creata', { id: 'uat-azienda-1' }, '/aziende/uat-azienda-1'],
-        ['organizzazione.modificata', { id: 'uat-azienda-1' }, '/aziende/uat-azienda-1'],
+        ['persona.creata', { id: 'uat-persona-1' }, '/contacts/uat-persona-1'],
+        ['persona.modificata', { id: 'uat-persona-1' }, '/contacts/uat-persona-1'],
+        ['pipeline.creata', { id: 'uat-pipeline-1' }, '/pipeline/uat-pipeline-1/settings'],
+        ['pipeline.modificata', { id: 'uat-pipeline-1' }, '/pipeline/uat-pipeline-1/settings'],
+        // Una nota non ha una pagina sua: si apre il contatto a cui è attaccata, mai `/contacts/<id della nota>`.
+        ['nota.creata', { id: 'uat-nota-1', persona_id: 'uat-persona-2' }, '/contacts/uat-persona-2'],
+        ['nota.modificata', { id: 'uat-nota-1', persona_id: 'uat-persona-2' }, '/contacts/uat-persona-2'],
+        ['nota.eliminata', { id: 'uat-nota-1', persona_id: 'uat-persona-2' }, '/contacts/uat-persona-2'],
+        // Sprint 21 · T5: nel contratto un'azienda è una `organizzazione`; la pagina del CRM è `/companies`, mai `/organizzazioni`.
+        ['organizzazione.creata', { id: 'uat-azienda-1' }, '/companies/uat-azienda-1'],
+        ['organizzazione.modificata', { id: 'uat-azienda-1' }, '/companies/uat-azienda-1'],
     ])('una notifica del CRM di tipo «%s» apre la sua risorsa nel CRM, dopo `/w/<slug>` del workspace (sprint 21 · T3.1, T5.2)', (tipo, ids, percorso) => {
         expect(apre(delCrm(tipo, ids))).toBe(CRM + percorso);
     });
@@ -38,7 +38,7 @@ describe('la destinazione di una notifica', () => {
     // Sprint 23 · T3: una nota ha tre percorsi, dal più specifico: l'opportunità, poi (`altrimenti`) il contatto, poi l'azienda.
     // Un'attività non ha una pagina sua: apre «Da fare», un percorso senza un id.
     it('le ventiquattro destinazioni del CRM sono quelle del registro (dalla `v2.7.0` anche i due motivi di perdita: sprint 41 · T2.1; dalla v2.25.3 il credito sotto zero; dalla v3.0.0 le due delle Scadenze: sprint 70 · T2.1; dalla v3.2.2 la richiesta sul preventivo), e ogni tipo ha il suo percorso; ne ha quattro anche Project Management, tre di una scheda e una di una menzione in un commento, e nessun altro prodotto (sprint 21 · T3.1, T5.2; sprint 23 · T3.1-T3.4; sprint 24 · T3.4; sprint 26 · T6.2)', () => {
-        const dellaNota = { percorso: '/opportunita/{trattativa_id}', altrimenti: ['/contatti/{persona_id}', '/aziende/{organizzazione_id}'] };
+        const dellaNota = { percorso: '/opportunities/{trattativa_id}', altrimenti: ['/contacts/{persona_id}', '/companies/{organizzazione_id}'] };
 
         // Sprint 70 · T1.4: le voci del registro non hanno più `notifiche`; le righe sono per id del prodotto, nell'ordine del registro.
         expect(registro.filter((voce) => 'notifiche' in voce)).toStrictEqual([]);
@@ -75,42 +75,42 @@ describe('la destinazione di una notifica', () => {
             { tipo: 'board.schede.senza_assegnatario', percorso: '' },
         ]);
         expect(righe.crm).toStrictEqual([
-            { tipo: 'com.zeiras.crm.persona.creata', percorso: '/contatti/{id}' },
-            { tipo: 'com.zeiras.crm.persona.modificata', percorso: '/contatti/{id}' },
-            { tipo: 'com.zeiras.crm.pipeline.creata', percorso: '/pipeline/{id}/impostazioni' },
-            { tipo: 'com.zeiras.crm.pipeline.modificata', percorso: '/pipeline/{id}/impostazioni' },
-            { tipo: 'com.zeiras.crm.motivo.creato', percorso: '/impostazioni' },
-            { tipo: 'com.zeiras.crm.motivo.modificato', percorso: '/impostazioni' },
+            { tipo: 'com.zeiras.crm.persona.creata', percorso: '/contacts/{id}' },
+            { tipo: 'com.zeiras.crm.persona.modificata', percorso: '/contacts/{id}' },
+            { tipo: 'com.zeiras.crm.pipeline.creata', percorso: '/pipeline/{id}/settings' },
+            { tipo: 'com.zeiras.crm.pipeline.modificata', percorso: '/pipeline/{id}/settings' },
+            { tipo: 'com.zeiras.crm.motivo.creato', percorso: '/settings' },
+            { tipo: 'com.zeiras.crm.motivo.modificato', percorso: '/settings' },
             { tipo: 'com.zeiras.crm.nota.creata', ...dellaNota },
             { tipo: 'com.zeiras.crm.nota.modificata', ...dellaNota },
             { tipo: 'com.zeiras.crm.nota.eliminata', ...dellaNota },
-            { tipo: 'com.zeiras.crm.organizzazione.creata', percorso: '/aziende/{id}' },
-            { tipo: 'com.zeiras.crm.organizzazione.modificata', percorso: '/aziende/{id}' },
-            { tipo: 'com.zeiras.crm.trattativa.creata', percorso: '/opportunita/{id}' },
-            { tipo: 'com.zeiras.crm.trattativa.modificata', percorso: '/opportunita/{id}' },
-            { tipo: 'crm.trattativa.assegnata', percorso: '/opportunita/{id}' },
-            { tipo: 'com.zeiras.crm.attivita.creata', percorso: '/da-fare' },
-            { tipo: 'com.zeiras.crm.attivita.modificata', percorso: '/da-fare' },
-            { tipo: 'com.zeiras.crm.attivita.eliminata', percorso: '/da-fare' },
-            { tipo: 'crm.attivita.assegnata', percorso: '/da-fare' },
-            { tipo: 'crm.persona.assegnata', percorso: '/contatti/{id}' },
-            { tipo: 'crm.organizzazione.assegnata', percorso: '/aziende/{id}' },
+            { tipo: 'com.zeiras.crm.organizzazione.creata', percorso: '/companies/{id}' },
+            { tipo: 'com.zeiras.crm.organizzazione.modificata', percorso: '/companies/{id}' },
+            { tipo: 'com.zeiras.crm.trattativa.creata', percorso: '/opportunities/{id}' },
+            { tipo: 'com.zeiras.crm.trattativa.modificata', percorso: '/opportunities/{id}' },
+            { tipo: 'crm.trattativa.assegnata', percorso: '/opportunities/{id}' },
+            { tipo: 'com.zeiras.crm.attivita.creata', percorso: '/to-do' },
+            { tipo: 'com.zeiras.crm.attivita.modificata', percorso: '/to-do' },
+            { tipo: 'com.zeiras.crm.attivita.eliminata', percorso: '/to-do' },
+            { tipo: 'crm.attivita.assegnata', percorso: '/to-do' },
+            { tipo: 'crm.persona.assegnata', percorso: '/contacts/{id}' },
+            { tipo: 'crm.organizzazione.assegnata', percorso: '/companies/{id}' },
             // v2.25.3 (zr-crm, nota 16079 del #95): il credito sotto zero apre il contatto, non l'acquisto.
-            { tipo: 'crm.acquisto.scoperto', percorso: '/contatti/{persona_id}' },
+            { tipo: 'crm.acquisto.scoperto', percorso: '/contacts/{persona_id}' },
             // Sprint 70 · T2.1 (zr-backoffice, #2428 SC.6): il preavviso di una scadenza apre il contatto, poi l'azienda, poi le
             // scadenze; il riepilogo del giorno le scadenze.
-            { tipo: 'crm.scadenza.in_preavviso', percorso: '/contatti/{persona_id}', altrimenti: ['/aziende/{organizzazione_id}', '/scadenze'] },
-            { tipo: 'crm.scadenze.riepilogo_del_giorno', percorso: '/scadenze' },
+            { tipo: 'crm.scadenza.in_preavviso', percorso: '/contacts/{persona_id}', altrimenti: ['/companies/{organizzazione_id}', '/renewals'] },
+            { tipo: 'crm.scadenze.riepilogo_del_giorno', percorso: '/renewals' },
             // v3.2.2 (zr-crm, Decisione 16510 del #95): la modifica chiesta da un cliente dal link apre il preventivo.
-            { tipo: 'crm.preventivo.richiesta', percorso: '/preventivi/{id}' },
+            { tipo: 'crm.preventivo.richiesta', percorso: '/quotes/{id}' },
         ]);
     });
 
     it.each([
-        ['crm.scadenza.in_preavviso', { id: 'uat-scadenza-1', persona_id: 'uat-persona-7', organizzazione_id: 'uat-azienda-2' }, '/contatti/uat-persona-7'],
-        ['crm.scadenza.in_preavviso', { id: 'uat-scadenza-1', organizzazione_id: 'uat-azienda-2' }, '/aziende/uat-azienda-2'],
-        ['crm.scadenza.in_preavviso', { id: 'uat-scadenza-1' }, '/scadenze'],
-        ['crm.scadenze.riepilogo_del_giorno', {}, '/scadenze'],
+        ['crm.scadenza.in_preavviso', { id: 'uat-scadenza-1', persona_id: 'uat-persona-7', organizzazione_id: 'uat-azienda-2' }, '/contacts/uat-persona-7'],
+        ['crm.scadenza.in_preavviso', { id: 'uat-scadenza-1', organizzazione_id: 'uat-azienda-2' }, '/companies/uat-azienda-2'],
+        ['crm.scadenza.in_preavviso', { id: 'uat-scadenza-1' }, '/renewals'],
+        ['crm.scadenze.riepilogo_del_giorno', {}, '/renewals'],
     ])('una notifica «%s» con gli id %j apre %s nel CRM, mai la scadenza (sprint 70 · T2.1)', (tipo, ids, percorso) => {
         expect(apre({ app: 'crm', tipo, ids })).toBe(CRM + percorso);
     });
@@ -119,15 +119,15 @@ describe('la destinazione di una notifica', () => {
         const lungo = `${'a'.repeat(31)}-B_9${'z'.repeat(29)}`;
 
         expect(lungo).toHaveLength(64);
-        expect(apre(delCrm('persona.creata', { id: lungo, lista_id: 'uat-lista-1' }))).toBe(`${CRM}/contatti/${lungo}`);
+        expect(apre(delCrm('persona.creata', { id: lungo, lista_id: 'uat-lista-1' }))).toBe(`${CRM}/contacts/${lungo}`);
         // Disponibile ma non ancora attivo: il modulo si può aprire, come dal menu.
-        expect(apre(delCrm('persona.creata', { id: '42' }), { crm: 'disponibile' })).toBe(`${CRM}/contatti/42`);
+        expect(apre(delCrm('persona.creata', { id: '42' }), { crm: 'disponibile' })).toBe(`${CRM}/contacts/42`);
     });
 
     // Review della PR #31, R7: lo slug entra nell'indirizzo solo con la forma che il contratto del backoffice gli dà
     // (`^[a-z0-9]+(-[a-z0-9]+)*$`). `encodeURIComponent` non tocca i punti: con `..` il browser aprirebbe un'altra pagina.
     it.each([['acme'], ['acme-marketing'], ['a'], ['9'], ['uat-marketing-2'], ['a-b-c']])('lo slug del workspace entra nell\'indirizzo com\'è: %s (sprint 21 · review della PR #31, R7)', (slug) => {
-        expect(destinazioneDellaNotifica(delCrm('persona.creata', { id: 'uat-persona-1' }), slug, prodotti)).toBe(`https://crm.zeiras.com/w/${slug}/contatti/uat-persona-1`);
+        expect(destinazioneDellaNotifica(delCrm('persona.creata', { id: 'uat-persona-1' }), slug, prodotti)).toBe(`https://crm.zeiras.com/w/${slug}/contacts/uat-persona-1`);
     });
 
     it.each<[string, unknown]>([
@@ -212,8 +212,8 @@ describe('la destinazione di una notifica', () => {
     // v2.25.3 (zr-crm, nota 16079 del #95). Il credito di un pacchetto sotto zero apre il contatto col `persona_id` dei `dati`:
     // l'`id` è quello dell'acquisto, che non ha una pagina sua, e non prende il posto del contatto.
     it('una notifica del credito sotto zero apre il contatto col suo `persona_id`; con il solo `id` dell\'acquisto, o con un id fuori forma, il pannello apre la pagina delle notifiche (v2.25.3)', () => {
-        expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: { persona_id: 'uat-persona-1' } })).toBe(CRM + '/contatti/uat-persona-1');
-        expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: { persona_id: 'uat-persona-1', id: 'uat-acquisto-1' } })).toBe(CRM + '/contatti/uat-persona-1');
+        expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: { persona_id: 'uat-persona-1' } })).toBe(CRM + '/contacts/uat-persona-1');
+        expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: { persona_id: 'uat-persona-1', id: 'uat-acquisto-1' } })).toBe(CRM + '/contacts/uat-persona-1');
         expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: { id: 'uat-acquisto-1' } })).toBeUndefined();
         expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: {} })).toBeUndefined();
         expect(apre({ app: 'crm', tipo: 'crm.acquisto.scoperto', ids: { persona_id: '../x' } })).toBeUndefined();
@@ -337,8 +337,8 @@ describe('la destinazione di una notifica', () => {
     });
 
     it('una notifica della richiesta sul preventivo apre il preventivo col suo `id`; senza `id`, con la sola opportunità, con un id fuori forma o col tipo col prefisso, il pannello apre la pagina delle notifiche (v3.2.2)', () => {
-        expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: { id: 'uat-preventivo-1' } })).toBe(CRM + '/preventivi/uat-preventivo-1');
-        expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: { id: 'uat-preventivo-1', trattativa_id: 'uat-opportunita-1' } })).toBe(CRM + '/preventivi/uat-preventivo-1');
+        expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: { id: 'uat-preventivo-1' } })).toBe(CRM + '/quotes/uat-preventivo-1');
+        expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: { id: 'uat-preventivo-1', trattativa_id: 'uat-opportunita-1' } })).toBe(CRM + '/quotes/uat-preventivo-1');
         expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: { trattativa_id: 'uat-opportunita-1' } })).toBeUndefined();
         expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: {} })).toBeUndefined();
         expect(apre({ app: 'crm', tipo: 'crm.preventivo.richiesta', ids: { id: '../x' } })).toBeUndefined();
@@ -347,16 +347,16 @@ describe('la destinazione di una notifica', () => {
     });
 
     // Sprint 23 · T3 (voce #1743). I nove tipi che dallo sprint 22 (T5, voce #1720) avevano un titolo e nessuna destinazione ora
-    // aprono la loro risorsa, coi nomi delle pagine di zr-crm (nota 10406 del #95): un'opportunità `/opportunita/<id>` — nel
+    // aprono la loro risorsa, coi nomi delle pagine di zr-crm (nota 10406 del #95): un'opportunità `/opportunities/<id>` — nel
     // contratto è una `trattativa`, e `/trattative` in un indirizzo è il difetto —, un contatto o un'azienda assegnati la loro
     // pagina. I quattro «assegnata» arrivano senza `com.zeiras.` davanti. Resta ciò che il caso di prima provava per gli altri id:
     // conta solo quello che il percorso chiede.
     it.each([
-        ['com.zeiras.crm.trattativa.creata', '/opportunita/uat-risorsa-1'],
-        ['com.zeiras.crm.trattativa.modificata', '/opportunita/uat-risorsa-1'],
-        ['crm.trattativa.assegnata', '/opportunita/uat-risorsa-1'],
-        ['crm.persona.assegnata', '/contatti/uat-risorsa-1'],
-        ['crm.organizzazione.assegnata', '/aziende/uat-risorsa-1'],
+        ['com.zeiras.crm.trattativa.creata', '/opportunities/uat-risorsa-1'],
+        ['com.zeiras.crm.trattativa.modificata', '/opportunities/uat-risorsa-1'],
+        ['crm.trattativa.assegnata', '/opportunities/uat-risorsa-1'],
+        ['crm.persona.assegnata', '/contacts/uat-risorsa-1'],
+        ['crm.organizzazione.assegnata', '/companies/uat-risorsa-1'],
     ])('una notifica del CRM di tipo «%s» apre la sua risorsa, con l\'`id` che porta; senza, o con un id fuori forma, il pannello apre la pagina delle notifiche (sprint 23 · T3.1, T3.3)', (tipo, percorso) => {
         expect(apre({ app: 'crm', tipo, ids: { id: 'uat-risorsa-1' } })).toBe(CRM + percorso);
         expect(apre({ app: 'crm', tipo, ids: { id: 'uat-risorsa-1', persona_id: 'uat-x-2', organizzazione_id: 'uat-x-3', trattativa_id: 'uat-x-4' } })).toBe(CRM + percorso);
@@ -371,10 +371,10 @@ describe('la destinazione di una notifica', () => {
     it.each([
         ['com.zeiras.crm.attivita.creata'], ['com.zeiras.crm.attivita.modificata'], ['com.zeiras.crm.attivita.eliminata'], ['crm.attivita.assegnata'],
     ])('una notifica di un\'attività, di tipo «%s», apre la pagina «Da fare» del CRM, e l\'id dell\'attività non entra nell\'indirizzo (sprint 23 · T3.2)', (tipo) => {
-        expect(apre({ app: 'crm', tipo, ids: {} })).toBe(`${CRM}/da-fare`);
-        expect(apre({ app: 'crm', tipo, ids: { id: 'uat-attivita-1' } })).toBe(`${CRM}/da-fare`);
-        expect(apre({ app: 'crm', tipo, ids: null })).toBe(`${CRM}/da-fare`);
-        expect(apre({ app: 'crm', tipo })).toBe(`${CRM}/da-fare`);
+        expect(apre({ app: 'crm', tipo, ids: {} })).toBe(`${CRM}/to-do`);
+        expect(apre({ app: 'crm', tipo, ids: { id: 'uat-attivita-1' } })).toBe(`${CRM}/to-do`);
+        expect(apre({ app: 'crm', tipo, ids: null })).toBe(`${CRM}/to-do`);
+        expect(apre({ app: 'crm', tipo })).toBe(`${CRM}/to-do`);
         // Il resto vale come per ogni destinazione: lo slug con la forma di uno slug, e un modulo che si può aprire.
         expect(destinazioneDellaNotifica({ app: 'crm', tipo, ids: {} }, 'Acme', prodotti)).toBeUndefined();
         expect(apre({ app: 'crm', tipo, ids: {} }, { crm: 'in_arrivo' })).toBeUndefined();
@@ -383,10 +383,10 @@ describe('la destinazione di una notifica', () => {
     // Sprint 41 · T2.1 (voce #1997): dalla `v2.7.0` un motivo di perdita creato o modificato apre le Impostazioni del CRM, dove i
     // motivi stanno (zr-crm, 13/10/2026): `/impostazioni` dopo `/w/<slug>`, un percorso senza segnaposto, e quindi senza id.
     it.each([['com.zeiras.crm.motivo.creato'], ['com.zeiras.crm.motivo.modificato']])('una notifica di un motivo di perdita, di tipo «%s», apre le Impostazioni del CRM nel workspace, con o senza id (sprint 41 · T2.1)', (tipo) => {
-        expect(apre({ app: 'crm', tipo, ids: {} })).toBe(`${CRM}/impostazioni`);
-        expect(apre({ app: 'crm', tipo, ids: { id: 'uat-motivo-1' } })).toBe(`${CRM}/impostazioni`);
-        expect(apre({ app: 'crm', tipo, ids: null })).toBe(`${CRM}/impostazioni`);
-        expect(apre({ app: 'crm', tipo })).toBe(`${CRM}/impostazioni`);
+        expect(apre({ app: 'crm', tipo, ids: {} })).toBe(`${CRM}/settings`);
+        expect(apre({ app: 'crm', tipo, ids: { id: 'uat-motivo-1' } })).toBe(`${CRM}/settings`);
+        expect(apre({ app: 'crm', tipo, ids: null })).toBe(`${CRM}/settings`);
+        expect(apre({ app: 'crm', tipo })).toBe(`${CRM}/settings`);
         // Il resto vale come per ogni destinazione: lo slug con la forma di uno slug, e un modulo che si può aprire.
         expect(destinazioneDellaNotifica({ app: 'crm', tipo, ids: {} }, 'Acme', prodotti)).toBeUndefined();
         expect(apre({ app: 'crm', tipo, ids: {} }, { crm: 'in_arrivo' })).toBeUndefined();
@@ -535,15 +535,15 @@ describe('la destinazione di una notifica', () => {
         const nota = (ids: unknown) => apre(delCrm(`nota.${quando}`, ids));
 
         it.each<[string, Record<string, unknown>, string]>([
-            ['legata a un\'opportunità, a un contatto e a un\'azienda apre l\'opportunità', { trattativa_id: 'uat-opp-1', persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, '/opportunita/uat-opp-1'],
-            ['legata a un\'opportunità e a un contatto apre l\'opportunità', { trattativa_id: 'uat-opp-1', persona_id: 'uat-persona-2' }, '/opportunita/uat-opp-1'],
-            ['con la sola opportunità, come la dà la parte server, apre l\'opportunità', { trattativa_id: 'uat-opp-1' }, '/opportunita/uat-opp-1'],
-            ['legata a un contatto e a un\'azienda apre il contatto', { trattativa_id: null, persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, '/contatti/uat-persona-2'],
-            ['col solo contatto apre il contatto', { persona_id: 'uat-persona-2' }, '/contatti/uat-persona-2'],
-            ['con la sola azienda apre l\'azienda', { trattativa_id: null, persona_id: null, organizzazione_id: 'uat-azienda-3' }, '/aziende/uat-azienda-3'],
-            ['con l\'opportunità fuori forma e il contatto buono apre il contatto', { trattativa_id: '../x', persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, '/contatti/uat-persona-2'],
-            ['con opportunità e contatto fuori forma e l\'azienda buona apre l\'azienda', { trattativa_id: 'uat/opp', persona_id: '..', organizzazione_id: 'uat-azienda-3' }, '/aziende/uat-azienda-3'],
-            ['con un\'opportunità che è un numero e il contatto buono apre il contatto', { trattativa_id: 42, persona_id: 'uat-persona-2' }, '/contatti/uat-persona-2'],
+            ['legata a un\'opportunità, a un contatto e a un\'azienda apre l\'opportunità', { trattativa_id: 'uat-opp-1', persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, '/opportunities/uat-opp-1'],
+            ['legata a un\'opportunità e a un contatto apre l\'opportunità', { trattativa_id: 'uat-opp-1', persona_id: 'uat-persona-2' }, '/opportunities/uat-opp-1'],
+            ['con la sola opportunità, come la dà la parte server, apre l\'opportunità', { trattativa_id: 'uat-opp-1' }, '/opportunities/uat-opp-1'],
+            ['legata a un contatto e a un\'azienda apre il contatto', { trattativa_id: null, persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, '/contacts/uat-persona-2'],
+            ['col solo contatto apre il contatto', { persona_id: 'uat-persona-2' }, '/contacts/uat-persona-2'],
+            ['con la sola azienda apre l\'azienda', { trattativa_id: null, persona_id: null, organizzazione_id: 'uat-azienda-3' }, '/companies/uat-azienda-3'],
+            ['con l\'opportunità fuori forma e il contatto buono apre il contatto', { trattativa_id: '../x', persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, '/contacts/uat-persona-2'],
+            ['con opportunità e contatto fuori forma e l\'azienda buona apre l\'azienda', { trattativa_id: 'uat/opp', persona_id: '..', organizzazione_id: 'uat-azienda-3' }, '/companies/uat-azienda-3'],
+            ['con un\'opportunità che è un numero e il contatto buono apre il contatto', { trattativa_id: 42, persona_id: 'uat-persona-2' }, '/contacts/uat-persona-2'],
         ])('%s (sprint 23 · T3.4)', (_quale, legami, percorso) => {
             expect(nota({ id: 'uat-nota-1', ...legami })).toBe(CRM + percorso);
             expect(nota(legami)).toBe(CRM + percorso);
@@ -629,7 +629,7 @@ describe('la destinazione di una notifica, con un registro di prova', () => {
         }));
         vi.doMock('../registro/notifiche.json', () => ({
             default: {
-                crm: [{ tipo: 'com.zeiras.crm.persona.creata', percorso: '/contatti/{id}' }],
+                crm: [{ tipo: 'com.zeiras.crm.persona.creata', percorso: '/contacts/{id}' }],
                 bookings: [
                     { tipo: 'com.zeiras.bookings.uat.scheda', percorso: '/b/{board_id}/c/{id}' },
                     { tipo: 'com.zeiras.bookings.uat.elenco', percorso: '/elenco' },
