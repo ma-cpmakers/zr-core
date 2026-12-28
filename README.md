@@ -3739,7 +3739,8 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
   `disabled`, `labels`. Il tipo è `CampoFileProps`.
 - **La zona**: «Scegli un file» apre la scelta del sistema; un file trascinato sopra la zona le accende l'anello di fuoco del
   design system, e al rilascio è scelto come col clic. Il file scelto si vede col nome, la dimensione e «Togli», che riporta il
-  fuoco su «Scegli un file». Un file alla volta.
+  fuoco su «Scegli un file». Un file alla volta. La dimensione, e quella massima nell'errore, ha una cifra dopo la virgola da
+  1 kB in su («3,0 kB», «25,0 MB»: unità decimali, il separatore della lingua) e i byte interi sotto (dalla voce #5876).
 - **Gli errori**: un file fuori da `accept`, oltre `maxSize` o insieme ad altri non arriva a `onChange` e non prende il posto di
   quello scelto prima; sotto la zona l'errore dice quali tipi sono ammessi o la dimensione massima. `error` è l'errore di chi lo
   usa (il server, per esempio) e si mostra al suo posto.

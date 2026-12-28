@@ -52,11 +52,12 @@ const nessunAscolto = () => () => undefined;
 
 const sostituisci = (testo: string, valori: Record<string, string>) => testo.replace(/\{(\w+)\}/g, (tutto, chiave: string) => valori[chiave] ?? tutto);
 
-/** Una dimensione in byte, nella lingua dei testi: byte sotto il migliaio, kB sotto il milione, MB da lì (unità decimali, come i sistemi). */
+/** Una dimensione in byte, nella lingua dei testi: byte interi sotto il migliaio, kB sotto il milione e MB da lì sempre con una cifra dopo la virgola («25,0 MB», voce 5876; unità decimali, come i sistemi). */
 function dimensione(byte: number, lingua: string | undefined): string {
     const [unita, divisore] = byte >= 1_000_000 ? ['megabyte', 1_000_000] : byte >= 1_000 ? ['kilobyte', 1_000] : ['byte', 1];
+    const cifre = divisore > 1 ? 1 : 0;
 
-    return new Intl.NumberFormat(lingua, { style: 'unit', unit: unita, maximumFractionDigits: 1 }).format(byte / divisore);
+    return new Intl.NumberFormat(lingua, { style: 'unit', unit: unita, minimumFractionDigits: cifre, maximumFractionDigits: cifre }).format(byte / divisore);
 }
 
 /** Il file è di un tipo ammesso? L'estensione senza guardare le maiuscole, il tipo MIME anche intero (`image/*`). */
