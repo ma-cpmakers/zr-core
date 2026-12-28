@@ -4261,6 +4261,23 @@ e si lascia con un caricamento intero: ci si arriva con un link normale (`<a hre
 stesso modo o, dal server, con `Inertia::location()`. Aperta con una visita di Inertia, le sue sorgenti restano bloccate;
 lasciata con una visita di Inertia, la sua CSP più larga resta sulle pagine dopo.
 
+### La pagina delle copie
+
+Dalla voce #5955 la classe scrive da sé due cose, e solo queste, per la pagina delle copie dei testi (`/zr/copie`):
+
+- **`/zr/copie` si lascia incorniciare dai moduli**: la risposta a quel percorso esatto ha `frame-ancestors` con le
+  origini del registro, una per modulo e scritte per intero, senza jolly. Ogni altra risposta resta a
+  `frame-ancestors 'none'`, anche `/zr/copie.js`, `/zr/copie/<altro>` e `/zr/copiex`.
+- **Le pagine con la cornice incorniciano `/zr/copie`**: `Cornice::dati()`, `Cornice::subito()` e
+  `Cornice::datiDelCliente()` chiamano `IntestazioniSicurezza::conLeCopie()`, e la risposta ha in `frame-src` la pagina
+  delle copie di ogni origine del registro, col percorso (`https://board.zeiras.com/zr/copie`). Se né il modulo né la
+  pagina scrivono `frame-src`, entra anche `'self'`: senza, le cornici della propria origine, che prima seguivano
+  `default-src`, non si caricherebbero più. Con `frame-src` scritto (Turnstile) si aggiungono solo i percorsi.
+  La cornice dello staff non passa da `Cornice::dati()`: il modulo che la usa chiama `conLeCopie()` nel controller.
+
+Un modulo che confronta la CSP intera di una pagina con la cornice ci scrive anche quel `frame-src`; le altre risposte
+non cambiano.
+
 ### Il test nel modulo
 
 Ogni modulo tiene nel suo repo un test che chiede una sua pagina e confronta le cinque intestazioni coi valori scritti per

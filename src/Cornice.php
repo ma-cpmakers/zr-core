@@ -16,6 +16,7 @@ use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Persona;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\FotoDellaCornice;
+use Zeiras\Core\Http\IntestazioniSicurezza;
 
 /**
  * I dati della cornice per la pagina del frontend: chi è la persona, la sua lingua, il workspace in cui è entrata, lo stato
@@ -159,6 +160,7 @@ final class Cornice
      */
     public static function dati(): ?array
     {
+        IntestazioniSicurezza::conLeCopie();
         self::tenuta();
         $utente = Sessione::utente();
         $workspace = Sessione::workspace();
@@ -234,6 +236,7 @@ final class Cornice
      */
     public static function subito(): ?array
     {
+        IntestazioniSicurezza::conLeCopie();
         $utente = Sessione::utente();
         $workspace = Sessione::workspace();
 
@@ -423,6 +426,7 @@ final class Cornice
      */
     public static function datiDelCliente(?string $lingua = null): ?array
     {
+        IntestazioniSicurezza::conLeCopie();
         $utente = Sessione::utente();
 
         if ($utente === null) {

@@ -15,6 +15,7 @@ use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Zeiras\Auth\Ingresso;
+use Zeiras\Core\Cornice;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
 // Sprint 16 · T1 (voce #1472). La CSP di un frontend di Zeiras composta da tre strati: quella di tutti, ciò che un modulo
@@ -1232,3 +1233,110 @@ it('in img-src di una pagina le forme vicine a blob: restano scartate e la CSP r
     'mediastream' => 'mediastream:',
     'filesystem' => 'filesystem:',
 ]);
+
+// Voce #5955 · T1.3. La pagina delle copie (/zr/copie) si lascia incorniciare dalle sole origini del registro; ogni altra
+// risposta resta a frame-ancestors 'none'. Le pagine con la cornice (conLeCopie) incorniciano /zr/copie di ogni origine: con
+// frame-src scritto, e 'self' accanto se il modulo e la pagina non ne scrivono uno loro (prima le cornici seguivano default-src).
+
+/** Le origini dei moduli lette dal registro, senza passare dal codice che le compone: https:// e l'host. */
+function originiDelleCopie(): array
+{
+    $voci = json_decode((string) file_get_contents(__DIR__.'/../../resources/registro/prodotti.json'), true, flags: JSON_THROW_ON_ERROR)['prodotti'];
+
+    return array_values(array_unique(array_map(fn (array $v): string => 'https://'.parse_url($v['indirizzo'], PHP_URL_HOST), $voci)));
+}
+
+/** Le pagine delle copie di ogni origine, come le scrive frame-src. */
+function percorsiDelleCopie(): string
+{
+    return implode(' ', array_map(fn (string $o): string => $o.'/zr/copie', originiDelleCopie()));
+}
+
+/** La CSP di tutti con frame-src delle pagine con la cornice. */
+function cspDiTuttiConLeCopie(string $frameSrc): string
+{
+    return str_replace("connect-src 'self'; ", "connect-src 'self'; frame-src ".$frameSrc.'; ', CSP_DI_TUTTI);
+}
+
+it('GET /zr/copie si lascia incorniciare dalle sole origini del registro, scritte per intero (#5955 · T1.3)', function () {
+    primoDeiGlobali();
+
+    $csp = $this->get('/zr/copie')->assertOk()->headers->all('Content-Security-Policy');
+
+    expect(originiDelleCopie())->toContain('https://app.zeiras.com')->toContain('https://board.zeiras.com')
+        ->and($csp)->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors '.implode(' ', originiDelleCopie()), CSP_DI_TUTTI)])
+        ->and($csp[0])->not->toContain('*')->not->toContain('frame-src');
+});
+
+it('ogni altra risposta resta a frame-ancestors \'none\', anche accanto alla pagina delle copie (#5955 · T1.3)', function (string $percorso) {
+    primoDeiGlobali();
+    rotteDiProva();
+
+    expect($this->get($percorso)->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI]);
+})->with(['/zr/copie.js', '/zr/copie/x', '/zr/copiex', '/ZR/COPIE', '/prova/pagina', '/prova/non-esiste', '/prova/json']);
+
+it('una pagina con conLeCopie incornicia /zr/copie di ogni origine, con \'self\' se nessuno scrive frame-src (#5955 · T1.3)', function () {
+    primoDeiGlobali();
+    Route::get('/prova/con-le-copie', function () {
+        IntestazioniSicurezza::conLeCopie();
+
+        return 'con le copie';
+    });
+
+    expect($this->get('/prova/con-le-copie')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([cspDiTuttiConLeCopie("'self' ".percorsiDelleCopie())])
+        ->and($this->get('/prova/con-le-copie')->headers->all('Content-Security-Policy')[0])->toContain('frame-ancestors \'none\'');
+});
+
+it('con frame-src del modulo o della pagina conLeCopie aggiunge solo i percorsi, senza \'self\' in più (#5955 · T1.3)', function () {
+    primoDeiGlobali();
+    configurazioneDiHome();
+    Route::get('/prova/registrati-con-le-copie', function () {
+        IntestazioniSicurezza::perLaPagina('turnstile');
+        IntestazioniSicurezza::conLeCopie();
+
+        return 'registrati';
+    });
+    Route::get('/prova/modulo-con-le-copie', function () {
+        IntestazioniSicurezza::conLeCopie();
+
+        return 'modulo';
+    });
+
+    $turnstile = $this->get('/prova/registrati-con-le-copie')->assertOk()->headers->all('Content-Security-Policy');
+    config(['zr-core.csp' => ['frame-src' => ["'self'"]]]);
+    $delModulo = $this->get('/prova/modulo-con-le-copie')->assertOk()->headers->all('Content-Security-Policy');
+
+    expect($turnstile)->toBe([str_replace('frame-src https://challenges.cloudflare.com;', 'frame-src https://challenges.cloudflare.com '.percorsiDelleCopie().';', CSP_DI_HOME_CON_TURNSTILE)])
+        ->and($turnstile[0])->not->toContain("frame-src 'self'")
+        ->and($delModulo)->toBe([cspDiTuttiConLeCopie("'self' ".percorsiDelleCopie())]);
+});
+
+it('sulla pagina delle copie conLeCopie non aggiunge niente: frame-ancestors le origini e niente frame-src (#5955 · T1.3)', function () {
+    $richiesta = Request::create('/zr/copie');
+    app()->instance('request', $richiesta);
+    IntestazioniSicurezza::conLeCopie();
+
+    $csp = (new IntestazioniSicurezza)->handle($richiesta, fn () => response('x'))->headers->all('Content-Security-Policy');
+
+    expect($csp)->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors '.implode(' ', originiDelleCopie()), CSP_DI_TUTTI)]);
+});
+
+it('Cornice::dati, subito e datiDelCliente chiedono le copie anche senza persona (#5955 · T1.3)', function (string $metodo) {
+    primoDeiGlobali();
+    Route::get('/prova/cornice', function () use ($metodo) {
+        Cornice::{$metodo}();
+
+        return 'cornice';
+    });
+
+    expect($this->get('/prova/cornice')->headers->all('Content-Security-Policy'))->toBe([cspDiTuttiConLeCopie("'self' ".percorsiDelleCopie())]);
+})->with(['dati', 'subito', 'datiDelCliente']);
+
+it('senza conLeCopie la CSP resta quella di tutti, byte per byte (#5955 · T1.3)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+
+    expect($this->get('/prova/pagina')->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI])
+        ->and(IntestazioniSicurezza::componi())->toBe([CSP_DI_TUTTI, []]);
+});

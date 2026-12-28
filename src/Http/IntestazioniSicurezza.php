@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+use Zeiras\Core\Copie\PaginaDelleCopie;
 
 /**
  * Le intestazioni di sicurezza dei frontend di Zeiras, su ogni risposta che passa dai middleware di Laravel: solo HTTPS per un
@@ -24,8 +25,12 @@ use Throwable;
  * scarica da sé e mostra come blob:. Dal modulo, o in un'altra direttiva, è scartato come il resto.
  *
  * `frame-src` nella CSP di tutti non c'è: finché nessuno la scrive le cornici seguono `default-src`, e dalla prima sorgente
- * vale solo ciò che è scritto lì — chi incornicia anche la propria origine scrive anche `'self'`. La classe non lo aggiunge
- * da sé: alla CSP di una pagina non aggiunge niente che il modulo non abbia dichiarato.
+ * vale solo ciò che è scritto lì — chi incornicia anche la propria origine scrive anche `'self'`. Alla CSP di una pagina la
+ * classe non aggiunge niente che il modulo non abbia dichiarato, tranne la pagina delle copie (voce #5955): una pagina con la
+ * cornice (conLeCopie, che chiamano Cornice::dati, subito e datiDelCliente) incornicia `/zr/copie` di ogni origine del
+ * registro, percorso per intero, e `'self'` accanto se né il modulo né la pagina scrivono `frame-src`; e `/zr/copie`, quel
+ * percorso esatto e nessun altro, si lascia incorniciare dalle sole origini del registro (`frame-ancestors`). Ogni altra
+ * risposta resta a `frame-ancestors 'none'`.
  *
  * Una CSP che la risposta porta già non si tocca: resta, e quella del modulo le esce accanto. Una sola è scartata, quella che
  * PHP all'invio non saprebbe scrivere: al suo posto esce la più stretta (PIU_STRETTA), e lo dice il log (handle).
@@ -52,6 +57,9 @@ final class IntestazioniSicurezza
 
     /** L'attributo della richiesta su cui una pagina scrive il nome del suo insieme di sorgenti (perLaPagina). */
     private const PAGINA = 'zr-core.csp-pagina';
+
+    /** L'attributo della richiesta con cui una pagina con la cornice chiede di incorniciare la pagina delle copie (conLeCopie). */
+    private const COPIE = 'zr-core.csp-copie';
 
     /**
      * La politica più stretta, che esce al posto di una CSP della risposta che non si può mandare: il browser non carica e non
@@ -196,6 +204,16 @@ final class IntestazioniSicurezza
     }
 
     /**
+     * La pagina che risponde a questa richiesta ha la cornice, e la cornice incornicia la pagina delle copie di ogni modulo
+     * (voce #5955): `frame-src` ne porta i percorsi. Vale per la risposta a questa richiesta sola; su `/zr/copie` non aggiunge
+     * niente. Il segno sta sulla richiesta del container, come in perLaPagina.
+     */
+    public static function conLeCopie(): void
+    {
+        request()->attributes->set(self::COPIE, true);
+    }
+
+    /**
      * La CSP di una risposta: quella di tutti, più ciò che il modulo aggiunge per sempre, più ciò che la pagina aggiunge per
      * sé. Le direttive escono nell'ordine di ORDINE, e una senza sorgenti non esce; dentro una direttiva prima le parole fra
      * apici e poi le origini, ognuna una volta sola e nell'ordine in cui sono dichiarate: tutti, modulo, pagina. Non lancia:
@@ -290,7 +308,41 @@ final class IntestazioniSicurezza
 
         [$csp, $dallaComposizione] = self::componi(config('zr-core.csp', []), $dellaPagina);
 
+        $origini = PaginaDelleCopie::origini();
+        if ($origini !== [] && request()->getPathInfo() === PaginaDelleCopie::PAGINA) {
+            $csp = str_replace("frame-ancestors 'none'", 'frame-ancestors '.implode(' ', $origini), $csp);
+        } elseif ($origini !== [] && request()->attributes->get(self::COPIE) === true) {
+            $csp = self::conLeCornici($csp, array_map(fn (string $origine): string => $origine.PaginaDelleCopie::PAGINA, $origini));
+        }
+
         return [$csp, [...$dallaComposizione, ...$scartate]];
+    }
+
+    /**
+     * La CSP con i percorsi in `frame-src`: in coda a quello che c'è, o in una direttiva nuova con `'self'` davanti, al suo
+     * posto nell'ordine (prima di `object-src`, che c'è sempre): con la prima sorgente le cornici non seguono più `default-src`.
+     *
+     * @param  list<string>  $percorsi
+     */
+    private static function conLeCornici(string $csp, array $percorsi): string
+    {
+        $pezzi = explode('; ', $csp);
+        foreach ($pezzi as $i => $pezzo) {
+            if (str_starts_with($pezzo, 'frame-src ')) {
+                $pezzi[$i] = $pezzo.' '.implode(' ', $percorsi);
+
+                return implode('; ', $pezzi);
+            }
+        }
+        foreach ($pezzi as $i => $pezzo) {
+            if (str_starts_with($pezzo, 'object-src ')) {
+                array_splice($pezzi, $i, 0, ["frame-src 'self' ".implode(' ', $percorsi)]);
+
+                break;
+            }
+        }
+
+        return implode('; ', $pezzi);
     }
 
     /**
