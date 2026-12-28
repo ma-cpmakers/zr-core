@@ -26,6 +26,9 @@ import * as componenti from './zeiras/componenti';
 // Dalla revisione (R7) ogni cornice di un modulo richiede lo stato al montaggio, e la risposta di un caso arriverebbe nella `fetch`
 // finta del caso dopo: qui il pezzo non chiama la rotta.
 vi.mock('./assistenti', () => ({ sezioneDellAssistente: async () => null }));
+// Dalla voce #5955 «Esci» conta prima le copie nei moduli, con un riquadro per origine che jsdom non carica: qui il conto è
+// zero, ed «Esci» chiama `onLogout` come prima. Il conto e la conferma si provano in uscita.test.ts ed esci.test.tsx.
+vi.mock('./uscita', async (originale) => ({ ...(await originale<typeof import('./uscita')>()), contaNeiModuli: async () => ({ esito_da_controllare: 0, non_partita: 0 }) }));
 
 // Sprint 1 · T6 (voce #1255), riscritto nello sprint 2 · T4 (voce #1256). La `Cornice` resa in un DOM finto coi dati della parte
 // server (`Cornice::dati()`): il menu Moduli dal registro incrociato con lo stato dei prodotti nel workspace, il pulsante del
@@ -1026,7 +1029,7 @@ describe('la Cornice', () => {
         ]);
 
         await scegliDalProfilo('Esci');
-        expect(esci).toHaveBeenCalledOnce();
+        await vi.waitFor(() => expect(esci).toHaveBeenCalledOnce());
         expect(naviga).toHaveBeenCalledTimes(4);
     });
 
@@ -1058,7 +1061,7 @@ describe('la Cornice', () => {
         expect(esci).not.toHaveBeenCalled();
 
         await scegliDalProfilo('Esci');
-        expect(esci).toHaveBeenCalledOnce();
+        await vi.waitFor(() => expect(esci).toHaveBeenCalledOnce());
         expect(naviga).toHaveBeenCalledTimes(4);
     });
 
@@ -7021,7 +7024,7 @@ describe('chi non ha accettato i documenti legali', () => {
         await clic(uno('.zr-avatar-btn'));
         expect(vociDelProfilo().map((voce) => voce?.testo ?? null)).toStrictEqual(['Profilo', 'Impostazioni', 'Azienda', 'Informativa privacy', null, 'Esci']);
         await clic(tutti('.zr-profile-menu [role="menuitem"]').at(-1) ?? null);
-        expect(esci).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => expect(esci).toHaveBeenCalledTimes(1));
     });
 
     const accettazione = 'https://app.zeiras.com/legale/accetta';
@@ -7660,8 +7663,9 @@ describe('chi non ha accettato i documenti legali', () => {
                 frammento: dato.type === Fragment,
                 figli: dato.props.children.length,
                 senzaAvviso: dato.props.children[0] === null,
-                // Dalla `v5.41.0` (richiesta 398) il secondo figlio dà alla pagina i testi della DataTable: la pagina è il suo figlio.
-                laPagina: (dato.props.children[1] as ReactElement<{ children: unknown }>).props.children === pagina,
+                // Dalla `v5.41.0` (richiesta 398) il secondo figlio dà alla pagina i testi della DataTable: la pagina è il suo figlio;
+                // dalla voce #5955 il primo, e accanto, sempre al secondo posto, la conferma di «Esci» (null finché non serve).
+                laPagina: (dato.props.children[1] as ReactElement<{ children: unknown[] }>).props.children[0] === pagina,
                 montaggi: montata.mock.calls.length,
             };
         };

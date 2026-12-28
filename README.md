@@ -482,9 +482,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 135,5 KB | 29,6 KB |
-| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 135,4 KB | 29,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 475,7 KB | 153,4 KB | 123,5 KB | 25,3 KB |
+| solo la cornice, dall'ingresso per le app | 70,8 KB | 24,4 KB | 149,3 KB | 34,8 KB |
+| la cornice e due componenti per nome | 86,2 KB | 29,4 KB | 149,2 KB | 34,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 475,8 KB | 153,3 KB | 131,0 KB | 28,3 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -515,7 +515,9 @@ Il nono, dalla `v4.35.2`, è il pezzo del tocco (circa 1,2 KB con gzip): le cart
 `v4.36.0` anche le schede della `KanbanBoard` (vedi «Le schede della KanbanBoard col dito»). Dalla `v5.16.0` non c'è più: le
 carte e le schede col dito le porta il design system (lotto 0536, voce #4164). Il decimo, dalla `v5.35.0`, è il pezzo del tema
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
-quando i dati portano un tema (vedi «Il tema del workspace», sotto).
+quando i dati portano un tema (vedi «Il tema del workspace», sotto). Dalla `v5.188.0` (voce #5955) c'è anche il pezzo
+di «Esci» (circa 5 KB con gzip): il conto delle copie nei moduli e la conferma prima di uscire, che la cornice chiede solo
+al clic su «Esci».
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
 tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.963 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
