@@ -42,7 +42,7 @@ const CHIAVE_DI_UN_SEGNAPOSTO = 'id|[a-z][a-z_]*_id';
  * notifiche da cliente, `bookings.cliente.`, sono della Dashboard: le apre «Il mio spazio» di zr-home (#3398). Vince l'inizio più lungo,
  * che sta dopo.
  */
-const APP_DI_UN_TIPO_DI_NOTIFICA = ['com.zeiras.crm.' => 'crm', 'com.zeiras.board.' => 'pm', 'crm.' => 'crm', 'board.' => 'pm', 'bookings.' => 'bookings', 'bookings.cliente.' => 'home', 'io.' => 'home', 'assistenti.' => 'home', 'flow.' => 'flow', 'project.' => 'project'];
+const APP_DI_UN_TIPO_DI_NOTIFICA = ['com.zeiras.crm.' => 'crm', 'com.zeiras.board.' => 'pm', 'crm.' => 'crm', 'board.' => 'pm', 'bookings.' => 'bookings', 'bookings.cliente.' => 'home', 'io.' => 'home', 'assistenti.' => 'home', 'flow.' => 'flow', 'project.' => 'project', 'aiboard.' => 'aiboard'];
 
 /** @return list<string> i valori di un tipo fatto di stringhe, di index.d.ts o di un altro file: `export type Tone = 'pine' | …;` */
 function valoriDelTipo(string $tipo, string $file = 'resources/zeiras/index.d.ts'): array
@@ -311,8 +311,8 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'presto', 'tono'],
             // Voce 4626: e Project, con la menzione in un commento del piano; dalla `v5.46.0` (voce 4782, richiesta 417) anche `plus`.
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'plus', 'presto', 'tono'],
-            // Voce 5584: AI Board è Plus (decisione di zr-pm-ac 23/12).
-            ['icona', 'id', 'in_arrivo', 'indirizzo', 'plus', 'presto', 'tono'],
+            // Voce 5584: AI Board è Plus (decisione di zr-pm-ac 23/12). Voce 5907: e ha `notifiche`, il lavoro che aspetta il sì.
+            ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'plus', 'presto', 'tono'],
             ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
@@ -542,7 +542,9 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
     expect(array_filter($file, fn (array $voce): bool => array_key_exists('notifiche', $voce)))->toBe([])
         // v3.6.1: per prima la Dashboard, con l'invito accettato.
         // Voce #3569: e Finanze, coi due avvisi. Voce #4626: e Project, con la menzione in un commento del piano.
-        ->and(array_keys($righe))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project'])
+        // Voce #5907: e AI Board, col lavoro che aspetta il sì.
+        ->and(array_keys($righe))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard'])
+        ->and($righe['aiboard'])->toBe([['tipo' => 'aiboard.lavoro.aspetta_si', 'percorso' => '/jobs?job={id}']])
         ->and(array_map(fn (array $voce) => $voce['notifiche'] ?? null, Registro::voci()))->toBe(array_map(fn (array $voce) => $righe[$voce['id']] ?? null, $file))
         // Dalla v3.2.2 ventotto: in più la richiesta sul preventivo; dalla v3.6.1 trentuno: le due scadenze di una scheda e il
         // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso; dalla v5.30.0 trentatré: le schede senza assegnatario.
@@ -691,7 +693,7 @@ it('nel registro le notifiche del CRM che aprono la loro risorsa sono ventiquatt
             ['tipo' => 'crm.preventivo.richiesta', 'percorso' => '/preventivi/{id}'],
         ])
         // Sprint 24 · T3: anche Project Management ha le sue, tre, col loro caso qui sotto; quelle del CRM erano venti dalla `v2.7.0`, ventuno dalla v2.25.3, ventitré dalla v3.0.0, ventiquattro dalla v3.2.2.
-        ->and(array_keys(array_filter(array_column($voci, 'notifiche', 'id'))))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project'])
+        ->and(array_keys(array_filter(array_column($voci, 'notifiche', 'id'))))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard'])
         // I nomi del backoffice non entrano in un indirizzo, e l'id di un'attività nemmeno.
         ->and(preg_match('~/(trattative|attivita|organizzazioni|persone)\\b|/da-fare/~', (string) json_encode($voci[2]['notifiche'], JSON_UNESCAPED_SLASHES)))->toBe(0);
 });

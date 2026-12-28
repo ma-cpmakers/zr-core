@@ -84,6 +84,8 @@
     "notificationTitle.flow.avviso.saldo_non_basta": "Money won't last the next 30 days",
     "notificationTitle.flow.avviso.addebito_non_arrivato": "An expected charge hasn't arrived yet",
     "notificationTitle.assistenti.crediti.finiti": "Assistant credits have run out: assistants are paused until the company tops up",
+    "notificationTitle.aiboard.lavoro.aspetta_si": "A job is waiting for your go-ahead",
+    "notificationTitle.aiboard.proposta.nuova": "An agent has made a proposal",
     "notificationTitleWhoWhat.com.zeiras.board.cartella.creata": "{who} created the area “{what}”",
     "notificationTitleWhoWhat.com.zeiras.board.cartella.modificata": "{who} changed the area “{what}”",
     "notificationTitleWhoWhat.com.zeiras.board.board.creata": "{who} created the board “{what}”",
