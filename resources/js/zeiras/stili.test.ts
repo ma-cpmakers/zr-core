@@ -1056,7 +1056,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // forzati (642). La misura + 20, entro i 300 B.
         // Il lotto 0676 (voce #5875) ne aggiunge 30 (35.537 → 35.567): `.zr-btn > span.zr-btn-iconspan` al posto di `:has(> .zr-icon)`,
         // che a ogni cambio della pagina si ricalcolava (645), col commento che lo dice. La misura + 20, entro i 100 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 429);
+        // Il lotto 0679 (voce #5944) ne aggiunge 72 (35.567 → 35.639): `a.zr-seg-item` senza sottolineatura e col bordo nella misura,
+        // le linguette coi link del Tabs (648). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 357);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
