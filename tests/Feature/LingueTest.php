@@ -256,7 +256,7 @@ function tipiDiNotificaDelContratto(): array
  */
 function tipiDiNotificaConUnTitolo(): array
 {
-    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano()), ...array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), ...array_keys(titoliDelleNotificheDiProjectDellaV5321())];
+    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoliDelleNotificheDiAiBoard()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano()), ...array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), ...array_keys(titoliDelleNotificheDiProjectDellaV5321())];
 }
 
 /**
@@ -759,6 +759,20 @@ function titoloDeiCreditiDegliAssistentiFiniti(): array
 {
     return [
         'assistenti.crediti.finiti' => ['it' => "I crediti degli assistenti sono finiti: si fermano finché l'azienda non li ricarica", 'en' => 'Assistant credits have run out: assistants are paused until the company tops up', 'es' => 'Se han agotado los créditos de los asistentes: se detienen hasta que la empresa recargue'],
+    ];
+}
+
+/**
+ * Voce #5907 (zr-backoffice-73 e zr-aiboard, 28/12): i titoli delle due notifiche di AI Board, senza chi, con le parole del
+ * modulo: un «lavoro» che aspetta il «sì» di chi lo guarda, e la «proposta» di un agente.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function titoliDelleNotificheDiAiBoard(): array
+{
+    return [
+        'aiboard.lavoro.aspetta_si' => ['it' => 'Un lavoro aspetta il tuo sì', 'en' => 'A job is waiting for your go-ahead', 'es' => 'Un trabajo espera tu sí'],
+        'aiboard.proposta.nuova' => ['it' => 'Un agente ha fatto una proposta', 'en' => 'An agent has made a proposal', 'es' => 'Un agente ha hecho una propuesta'],
     ];
 }
 
@@ -1421,7 +1435,7 @@ it('ogni lingua ha il titolo di ognuno dei 75 tipi di notifica, 40 tipi di event
     ));
 
     expect(array_unique(tipiDiNotificaDelContratto()))->toHaveCount(40)
-        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(75)
+        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(77)
         ->and($titoli)->toEqualCanonicalizing(chiaviDeiTitoliDelleNotifiche());
 })->with(['it', 'es', 'en']);
 
@@ -1943,6 +1957,19 @@ it('i crediti degli assistenti finiti hanno il titolo della tabella nella lingua
         ->and(array_key_exists('notificationTitleWho.assistenti.crediti.finiti', $testi))->toBe(false)
         ->and(tipiDiNotificaDelContratto())->not->toContain('assistenti.crediti.finiti')
         ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.assistenti.crediti.finiti');
+})->with(['it', 'en', 'es']);
+
+// Voce #5907 · T1.1, T1.2, T1.3: le due notifiche di AI Board hanno il titolo della tabella in ogni lingua, senza chi, e non il
+// titolo di ripiego; il tipo col prefisso `com.zeiras.` non ha un titolo.
+it('le due notifiche di AI Board hanno il titolo della tabella nella lingua, senza chi e non quello di ripiego; col prefisso `com.zeiras.` nessun titolo (voce #5907 · T1.1-T1.3)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+
+    foreach (titoliDelleNotificheDiAiBoard() as $tipo => $titolo) {
+        expect($testi["notificationTitle.$tipo"] ?? null)->toBe($titolo[$codice])
+            ->and($titolo[$codice])->not->toBe($testi['notificationTitle'] ?? null)
+            ->and(array_key_exists("notificationTitle.com.zeiras.$tipo", $testi))->toBe(false)
+            ->and(array_key_exists("notificationTitleWho.$tipo", $testi))->toBe(false);
+    }
 })->with(['it', 'en', 'es']);
 
 it('ogni lingua ha due file con lo stesso nome, i testi e le frasi delle notifiche: le frasi stanno solo nel secondo, il titolo di ripiego resta nel primo, e insieme sono i testi della cornice (sprint 30 · T1.9)', function () {
@@ -2581,7 +2608,7 @@ it('ogni tipo di notifica che ha un titolo ha in ogni lingua la frase con solo c
     // v3.6.0: nemmeno il promemoria di una To-do e le due scadenze di una scheda, che il backoffice manda da sé, senza chi.
     // v4.12.0: nemmeno il Gate deciso, che ha un titolo solo. Voce #3569: né i due avvisi di Finanze, senza chi.
     // Voce #4630: né i codici sbagliati per un invito, senza chi. v5.32.1: né le sette di Project, senza chi.
-    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), array_keys(titoliDelleNotificheDiProjectDellaV5321()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
+    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), array_keys(titoliDelleNotificheDiAiBoard()), array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), array_keys(titoliDelleNotificheDiProjectDellaV5321()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
     sort($conLeFrasi);
     sort($conUnTitolo);
 
