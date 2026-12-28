@@ -124,8 +124,10 @@
     if (p.busy) rest = Object.assign(rest, { 'aria-busy': true, 'aria-disabled': true, onClick: function (e) { e.preventDefault(); } });
     return h('button', Object.assign({ type: 'button' }, rest, {
       className: cx('zr-btn', 'zr-btn-' + v, 'zr-btn-' + s, !p.children && 'zr-btn-icon', p.busy && 'is-busy', p.className)
-    }), p.busy ? h('span', { className: 'zr-btn-spin', 'aria-hidden': true }) : p.icon ? h(Icon, { name: p.icon, size: s === 'sm' ? 16 : 18 }) : null, p.children ? h('span', null, p.children) : null);
+    }), p.busy ? h('span', { className: 'zr-btn-spin', 'aria-hidden': true }) : p.icon ? h(Icon, { name: p.icon, size: s === 'sm' ? 16 : 18 }) : null, p.children ? h('span', { className: hasIcon(p.children) ? 'zr-btn-iconspan' : undefined }, p.children) : null);
   }
+  /* un'icona fra i figli dell'etichetta: una classe al posto di :has, che a ogni cambio della pagina si ricalcola su ogni pulsante (richiesta 645) */
+  function hasIcon(ch) { return React.Children.toArray(ch).some(function (c) { return c && (c.type === Icon || /(^|\s)zr-icon(\s|$)/.test((c.props && c.props.className) || '')); }); }
 
   /* ---------- Disclosure: un <details> aperto da un pulsante con l'aspetto del Button (richiesta 451) ---------- */
   /* il summary porta le classi e gli stati del Button (variant, size, icon) e la freccia che gira; Invio e Spazio aprono e chiudono (lo fa il summary da sé), Esc dentro il details lo chiude e rende il fuoco al pulsante */
@@ -4213,12 +4215,24 @@
     var segnaVuote = function () {
       var tb = body.current;
       if (!tb) return;
+      var lista = tb.closest('.is-mobile-list');
       Array.prototype.forEach.call(tb.rows, function (tr) {
         Array.prototype.forEach.call(tr.cells, function (td) {
           var vuota = !td.hasAttribute('colspan') && !td.classList.contains('zr-td-check') && !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, textarea, progress, meter, iframe, object, [role], a[href], [aria-label], [title]');
           if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
         });
+        if (lista) segnaElenco(tr);
       });
+    };
+    /* elenco compatto: al posto di :has, che a ogni cambio della pagina si ricalcolava su ogni cella (richiesta 645), due attributi scritti qui:
+       data-block, la cella fatta di un solo blocco (div o p) che tiene il «·» accanto (591); data-dot, la cella sotto il nome seguita da un'altra non vuota, che prende il «·» (434) */
+    var segnaElenco = function (tr) {
+      var sotto = Array.prototype.filter.call(tr.cells, function (td) {
+        var el = td.firstElementChild, blocco = td.childElementCount === 1 && (el.tagName === 'DIV' || el.tagName === 'P');
+        if (td.hasAttribute('data-block') !== blocco) td.toggleAttribute('data-block', blocco);
+        return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not([data-empty]):not(:empty)');
+      });
+      Array.prototype.forEach.call(tr.cells, function (td) { var punto = sotto.indexOf(td) > -1 && sotto.indexOf(td) < sotto.length - 1; if (td.hasAttribute('data-dot') !== punto) td.toggleAttribute('data-dot', punto); });
     };
     var vuoteSu = useRef(null);
     React.useLayoutEffect(function () {
@@ -4302,6 +4316,7 @@
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
+    var conLato = p.mobile === 'list' && cols.some(function (c, k) { return k && c.list === 'end'; }); /* il nome con una colonna a destra: una classe, non :has (richiesta 645) */
     var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza etichette sopra le celle (richiesta 434), con «Ordina per» (richiesta 627) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
@@ -4327,7 +4342,7 @@
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
-              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
+              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', !k && conLato && 'has-side', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
           }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
@@ -5801,6 +5816,54 @@
   function dealStageOf(list, id) { var r = null; list.forEach(function (s) { s.deals.forEach(function (d, i) { if (d.id === id) r = { stage: s.id, index: i, deal: d }; }); }); return r; }
   var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
   var DEAL_EMPTY_TEXTS = { it: 'Nessuna trattativa', en: 'No deals', es: 'Ninguna oportunidad' }; /* il testo della colonna senza carte nella lingua dell'app; labels.empty vince, anche con {stage} (richiesta 358) */
+  /* richiesta 644: la lavagna con mille carte. A ogni spostamento si ridisegnano solo le colonne toccate e, dentro, solo le carte cambiate: colonne e carte sono memoizzate.
+     Le funzioni del modulo (onOpen, onMove, onMore, onSeeAll, formatAmount, dealActions) si chiamano all'ultima versione; testi e opzioni della lavagna, se cambiano, ridisegnano tutto */
+  function dealReuse(old, n) { /* stages nuova dal modulo: le fasi e le carte uguali a quelle che c'erano restano gli stessi oggetti, così la memo le riconosce */
+    var by = {}; (old || []).forEach(function (s) { by[s.id] = s; });
+    return n.map(function (s) {
+      var o = by[s.id]; if (!o) return s; if (JSON.stringify(o) === JSON.stringify(s)) return o;
+      var od = {}; (o.deals || []).forEach(function (d) { od[d.id] = d; });
+      return Object.assign({}, s, { deals: (s.deals || []).map(function (d) { var x = od[d.id]; return x && JSON.stringify(x) === JSON.stringify(d) ? x : d; }) });
+    });
+  }
+  var DealSlot = null, DealLane = null; /* React.memo al primo disegno: il bundle non chiama React quando si carica */
+  function DealSlotBody(q) {
+    var X = q.x.current, p = X.p, L = X.L, cy = X.cy, d = q.d, k = q.kind;
+            var acts = (p.onOpen ? [{ label: L.openDeal, onClick: function () { q.x.current.p.onOpen(d); } }, { sep: true }] : []).concat(q.targets.filter(function (x) { return x.id !== q.sid; }).map(function (x) { return { label: textOf(L.moveTo, '{stage}', x.title), onClick: function () { q.x.current.move(d.id, x.id, true); } }; }));
+            var extra = p.dealActions ? p.dealActions(d) || [] : [];
+            extra = extra.map(function (a, i) { return a && a.onClick ? Object.assign({}, a, { onClick: function () { var P = q.x.current.p, z = P.dealActions ? (P.dealActions(d) || [])[i] : null; return (z && z.onClick ? z : a).onClick.apply(this, arguments); } }) : a; }); /* al clic la voce dell'ultima dealActions (rilievo 2) */
+            if (extra.length) acts = acts.concat([{ sep: true }], extra);
+            /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
+            return h(DealCard, Object.assign({ headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return q.x.current.money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: q.busy, actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
+              draggable: true, dragging: q.dragging, onDragStart: function (e) { q.x.current.setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { var Y = q.x.current; Y.setDrag(null); Y.setOver(null); },
+              onClick: p.onOpen ? function () { q.x.current.p.onOpen(d); } : undefined,
+              onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.x.current.p.onOpen(d); } } : undefined }));
+  }
+  function dealSlotEq(a, b) { return a.d === b.d && a.kind === b.kind && a.sid === b.sid && a.busy === b.busy && a.dragging === b.dragging && a.targets === b.targets && a.cview === b.cview; }
+  function DealLaneBody(q) {
+    var X = q.x.current, p = X.p, L = X.L, HT = X.HT, s = q.s, money = X.money, curBtn = X.curBtn;
+        var k = q.kind, sum = X.sumOf(s), wsum = X.weightOf(s);
+        var top = p.sums === 'head', cnt = s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length;
+        /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
+        var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
+        var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
+        var meta = top ? [h('span', { key: 'v', className: 'zr-col-meta-n', 'aria-hidden': true }, [ns + (plus ? '+' : ''), pct].filter(Boolean).join(' · ')),
+          sum ? X.shown(sum, s.id + ':t').map(function (x, i) { return h('span', { key: 't' + i, className: cx('zr-col-meta-tot', k !== 'open' && 'is-end', sum.length > 1 && !i && 'is-main'), 'aria-hidden': true }, i ? null : HT.total + ' ', breakMoney(money(x.amount, false, x.currency))); }) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
+          h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum ? HT.total + ' ' + X.inline(sum) : null].filter(Boolean).join(', ')), sum ? curBtn(sum, s.id + ':t', HT.total + ', ' + s.title) : null] : undefined;
+        /* stageWeighted={false}: niente ponderato in fondo alle fasi aperte, il ponderato sta solo nelle metriche in alto; predefinita true, come prima (richiesta 492) */
+        var foot = [!top && sum ? X.footSum(sum, 't', L.total, null, false, s) : null,
+          k === 'open' && wsum && p.stageWeighted !== false ? X.footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
+          k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll) : null];
+        var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { q.x.current.p.onMore(s.id); } }, L.more) : null;
+        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: q.isOver, className: k === 'won' ? 'is-won' : undefined,
+          onDragOver: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.over !== s.id) Y.setOver(s.id); },
+          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) q.x.current.setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
+          onDrop: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.drag) Y.move(Y.drag, s.id); Y.setDrag(null); Y.setOver(null); },
+          composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
+          s.deals.map(function (d) { return h(DealSlot, { key: d.id, x: q.x, d: d, kind: k, sid: s.id, targets: q.targets, cview: q.cview, busy: !!q.busy[d.id], dragging: q.drag === d.id }); }).concat(more ? [more] : [],
+            !s.deals.length && !s.hasMore && !(s.count > 0) && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+  }
+  function dealLaneEq(a, b) { return a.s === b.s && a.kind === b.kind && a.isOver === b.isOver && a.drag === b.drag && a.busyKey === b.busyKey && a.targets === b.targets && a.view === b.view; }
   function DealPipeline(p) {
     var st = useState(function () { return JSON.parse(JSON.stringify(p.stages || SAMPLE_STAGES)); }), stages = st[0], setStages = st[1];
     var cur = useRef(stages); cur.current = stages;
@@ -5835,7 +5898,7 @@
       if (lastStages.current === null) { lastStages.current = j; return; }
       if (j === lastStages.current) return;
       lastStages.current = j;
-      var n = JSON.parse(j);
+      var n = dealReuse(cur.current, JSON.parse(j)); /* le fasi che non cambiano restano gli stessi oggetti: non si ridisegnano (richiesta 644) */
       Object.keys(pend.current).forEach(function (id) { var w = dealStageOf(n, id), to = pend.current[id].to; if (w && w.stage !== to) n = dealMove(n, id, to, -1, Object.assign({}, w.deal, { age: 0 }), cy); });
       /* il fuoco chiesto da uno spostamento (il modulo che rimanda onChange come stages) vale per le fasi nuove; altrimenti si tiene dov'è */
       var k = keep(), q = refocus.current; if (k) refocus.current = q && q.acts ? { id: q.id, acts: true } : k; if (refocus.current) refocus.current.for = n; set(n); /* il ritorno al «⋯» chiesto da «Sposta in…» annullato resta (richiesta 490, R1) */
@@ -5865,7 +5928,7 @@
       if (r === false) { if (keys) { refocus.current = { id: id, acts: true }; say(told('back', w.deal, w.stage)); } return; }
       var d = delta(cur.current, w.deal, w.stage, to);
       var n = dealMove(cur.current, id, to, -1, Object.assign({}, w.deal, { age: 0 }), cy);
-      if (keys) refocus.current = { id: id, for: n };
+      if (keys) { refocus.current = { id: id, for: n }; var fa = document.activeElement; if (fa && fa !== document.body && root.current && root.current.contains(fa)) fa.blur(); } /* il fuoco lascia la carta prima che si sposti: gli stili si ricalcolano una volta, quando arriva sulla carta nella fase nuova, non anche alla carta tolta (richiesta 644) */
       bump(d, 1); set(n); if (p.onChange) p.onChange(n);
       if (keys) say(told('moved', w.deal, to));
       if (!r || typeof r.then !== 'function') return;
@@ -5930,6 +5993,14 @@
     /* compact: «Filtra» e «Nuova» in un contenitore loro, così vanno a capo insieme e restano a destra (richiesta 431) */
     var actions = p.compact ? [plPick, h('span', { key: 'a', className: 'zr-board-head-acts' }, acts)] : [plPick].concat(acts);
     /* header={false}: la testata (h1, somme, menu delle pipeline, «Filtra», «Nuova») la mette il modulo sopra la lavagna; l'annuncio e il resto restano (richiesta 410) */
+    /* richiesta 644: i valori dell'ultimo disegno per colonne e carte memoizzate; le fasi per «Sposta in…» restano lo stesso elenco finché non cambiano nomi o ordine */
+    if (!DealLane) { DealLane = React.memo(DealLaneBody, dealLaneEq); DealSlot = React.memo(DealSlotBody, dealSlotEq); }
+    var fx = useRef(null); fx.current = { p: p, L: L, HT: HT, cy: cy, money: money, move: move, setDrag: setDrag, setOver: setOver, drag: drag, over: over, sumOf: sumOf, weightOf: weightOf, shown: shown, curBtn: curBtn, footSum: footSum, inline: inline };
+    var tk = JSON.stringify(stages.map(function (s) { return [s.id, s.title]; }));
+    var targets = React.useMemo(function () { return stages.map(function (s) { return { id: s.id, title: s.title }; }); }, [tk]);
+    var cview = JSON.stringify([L, HT, cy, p.colorNames, p.companyIcon === undefined ? 0 : [p.companyIcon], p.cardHeadingLevel, p.columnHeadingLevel, p.sums, p.stageWeighted, !!p.onOpen, !!p.onSeeAll, !!p.onMore, !!p.formatAmount, !!p.dealActions]), view = cview + JSON.stringify(curOpen); /* companyIcon: assente e null sono diversi (rilievo 1); curOpen solo per le colonne (rilievo 4) */
+    var dragIn = drag ? (dealStageOf(stages, drag) || {}).stage : null, busyIn = {};
+    Object.keys(busy).forEach(function (id) { var w = dealStageOf(stages, id); if (w) busyIn[w.stage] = (busyIn[w.stage] || '') + JSON.stringify(id); });
     var head = p.header !== false; /* compact: da 1280 px la testata su una riga, ~46 px (richiesta 431); sotto, e senza la prop, come prima */
     return h('div', { ref: root, className: 'zr-board' },
       head ? h('div', { className: cx('zr-board-head zr-board-head-plain', p.compact && 'is-compact') },
@@ -5938,34 +6009,7 @@
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
-        var k = kindOf(s), sum = sumOf(s), wsum = weightOf(s);
-        var top = p.sums === 'head', cnt = s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length;
-        /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
-        var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
-        var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
-        var meta = top ? [h('span', { key: 'v', className: 'zr-col-meta-n', 'aria-hidden': true }, [ns + (plus ? '+' : ''), pct].filter(Boolean).join(' · ')),
-          sum ? shown(sum, s.id + ':t').map(function (x, i) { return h('span', { key: 't' + i, className: cx('zr-col-meta-tot', k !== 'open' && 'is-end', sum.length > 1 && !i && 'is-main'), 'aria-hidden': true }, i ? null : HT.total + ' ', breakMoney(money(x.amount, false, x.currency))); }) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
-          h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum ? HT.total + ' ' + inline(sum) : null].filter(Boolean).join(', ')), sum ? curBtn(sum, s.id + ':t', HT.total + ', ' + s.title) : null] : undefined;
-        /* stageWeighted={false}: niente ponderato in fondo alle fasi aperte, il ponderato sta solo nelle metriche in alto; predefinita true, come prima (richiesta 492) */
-        var foot = [!top && sum ? footSum(sum, 't', L.total, null, false, s) : null,
-          k === 'open' && wsum && p.stageWeighted !== false ? footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
-          k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { p.onSeeAll(s.id); } }, L.seeAll) : null];
-        var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
-        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
-          onDragOver: function (e) { e.preventDefault(); if (over !== s.id) setOver(s.id); },
-          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
-          onDrop: function (e) { e.preventDefault(); if (drag) move(drag, s.id); setDrag(null); setOver(null); },
-          composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
-          s.deals.map(function (d) {
-            var acts = (p.onOpen ? [{ label: L.openDeal, onClick: function () { p.onOpen(d); } }, { sep: true }] : []).concat(stages.filter(function (x) { return x.id !== s.id; }).map(function (x) { return { label: textOf(L.moveTo, '{stage}', x.title), onClick: function () { move(d.id, x.id, true); } }; }));
-            var extra = p.dealActions ? p.dealActions(d) || [] : [];
-            if (extra.length) acts = acts.concat([{ sep: true }], extra);
-            /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
-            return h(DealCard, Object.assign({ key: d.id, headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
-              draggable: true, dragging: drag === d.id, onDragStart: function (e) { setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { setDrag(null); setOver(null); },
-              onClick: p.onOpen ? function () { p.onOpen(d); } : undefined,
-              onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.onOpen(d); } } : undefined })); }).concat(more ? [more] : [],
-            !s.deals.length && !s.hasMore && !(s.count > 0) && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+        return h(DealLane, { key: s.id, x: fx, s: s, kind: kindOf(s), isOver: !!(over === s.id && drag), drag: drag && dragIn === s.id ? drag : null, busy: busy, busyKey: busyIn[s.id] || '', targets: targets, view: view, cview: cview });
       })));
   }
 
