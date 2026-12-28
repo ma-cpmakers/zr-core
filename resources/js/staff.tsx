@@ -4,6 +4,7 @@ import { vocePrivacy, type GruppoDiVoci } from './cornice';
 import { ContestoDellaCornice, datoDallaPagina, niente } from './layout';
 import { DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, testi, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { AppShell, LabelsProvider } from './zeiras/componenti';
+import type { RitornoDellUscita } from './esci';
 import inglese from '../lingue/staff/en.json';
 
 // La cornice dello staff (dalla `v3.16.0`, voce #2944, Decisioni 19872 e 19904): l'`AppShell` del design system per chi lavora in
@@ -90,8 +91,11 @@ export interface CorniceDelloStaffProps {
     statusBar?: ReactNode;
     /** Le voci del modulo nel menu del profilo, prima di «Esci». */
     menu?: MenuItem[] | undefined;
-    /** «Esci»: la sessione la chiude il modulo. Obbligatorio: senza, «Esci» non farebbe niente. */
-    onLogout: () => void;
+    /**
+     * «Esci»: la sessione la chiude il modulo. Obbligatorio: senza, «Esci» non farebbe niente. Dalla voce #5955 prima conta le copie
+     * dei testi e, se ce ne sono, chiede conferma, come la `Cornice`; può restituire la promessa dell'esito (T1.14).
+     */
+    onLogout: () => RitornoDellUscita;
     /**
      * La ricerca della barra: dal secondo carattere, 300 ms dopo l'ultimo tasto (con `cercaAllInvio`, a Invio), con la parola e un
      * segnale che si annulla quando la persona scrive un'altra parola o la cornice si smonta. Dà i risultati, o rifiuta (la ricerca è
@@ -123,6 +127,7 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
     const t = testi(lingua);
     // La ricerca: lo stato dell'`AppShell` e i risultati dell'ultima parola. Una parola nuova annulla quella di prima, e una
     // risposta di una richiesta annullata — arrivata, o rifiutata per l'annullo — non entra: lo stato è sempre dell'ultima.
+    const [uscita, setUscita] = useState<ReactNode>(null);
     const [ricerca, setRicerca] = useState<{ stato: 'loading' | 'error' } | { stato: 'ready'; risultati: ShellSearchResult[] }>();
     const inVolo = useRef<AbortController>(undefined);
     // Smontata, la cornice annulla la richiesta in volo.
@@ -169,7 +174,8 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
         const frase = giorni === 0 ? planUntil : giorni === 1 ? planUntilTomorrow : planUntilDay.replace('{giorno}', () => nel({ weekday: 'long' })).replace('{data}', () => nel({ day: 'numeric', month: 'long' }));
         dello.planText = frase.replace('{ora}', () => ora);
     }
-    const esci: MenuItem = { icon: 'arrow', label: logout, onClick: onLogout };
+    // «Esci» passa dal pezzo che conta le copie di questa origine (voce #5955); se il pezzo non arriva, si esce come prima.
+    const esci: MenuItem = { icon: 'arrow', label: logout, onClick: () => void import('./esci').then((pezzo) => pezzo.esciConLaConferma({ origini: [location.origin], persona: '', lingua, onLogout, mostra: setUscita }), () => void onLogout()) };
 
     const barra = pagina.crumbs?.length && 'statusBar' in dellaPagina ? dellaPagina.statusBar : statusBar;
 
@@ -199,6 +205,7 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
             <LabelsProvider texts={testiDellaTabella(lingua)}>
                 {/* da `useCornice` la sola barra di stato (dalla `v5.147.0`, #5286) */}
                 <ContestoDellaCornice value={daLaPagina}>{children}</ContestoDellaCornice>
+                {uscita}
             </LabelsProvider>
         </AppShell>
     );

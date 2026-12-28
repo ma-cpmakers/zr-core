@@ -105,7 +105,9 @@ describe('la cornice dello staff', () => {
 
         await clic(uno('.zr-avatar-btn'));
         await clic(tutti('.zr-profile-menu [role="menuitem"]').at(-1)!);
-        expect(onLogout).toHaveBeenCalledTimes(1);
+        // Voce #5955: «Esci» conta prima le copie di questa origine; senza copie onLogout, una volta, come prima.
+        await vi.waitFor(() => expect(onLogout).toHaveBeenCalledTimes(1));
+        expect(document.querySelector('[role="dialog"]')).toBeNull();
         expect(voce).not.toHaveBeenCalled();
     });
 
@@ -199,7 +201,9 @@ describe('la cornice dello staff', () => {
         expect(dallIngressoDelleApp.CorniceDelloStaff).toBe(CorniceDelloStaff);
         expectTypeOf<dallIngresso.CorniceDelloStaffProps>().toEqualTypeOf<CorniceDelloStaffProps>();
         expectTypeOf<dallIngressoDelleApp.CorniceDelloStaffProps>().toEqualTypeOf<CorniceDelloStaffProps>();
-        expectTypeOf<CorniceDelloStaffProps['onLogout']>().toEqualTypeOf<() => void>();
+        // Voce #5955, T1.14: onLogout può restituire la promessa dell'esito; un onLogout di prima, senza, va ancora bene.
+        expectTypeOf<CorniceDelloStaffProps['onLogout']>().toEqualTypeOf<() => void | Promise<'riuscita' | 'fallita' | 'non_noto'>>();
+        expectTypeOf<() => void>().toExtend<CorniceDelloStaffProps['onLogout']>();
     });
 });
 

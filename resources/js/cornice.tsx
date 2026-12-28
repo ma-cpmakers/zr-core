@@ -6,6 +6,7 @@ import { fontiDellaRicerca, nelWorkspace, prodottoDelRegistro, raggiungibile, re
 import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicerca, mostra, ricerca as laRicerca, segno, type NotificaDellaCornice, type RisultatoDellaRicerca } from './servizi';
 import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
 import type { CampoDellAssistente } from './chiedi';
+import type { RitornoDellUscita } from './esci';
 import { AppShell, Button, LabelsProvider } from './zeiras/componenti';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
@@ -193,8 +194,12 @@ export interface CorniceProps {
      * che scorre). `null` dalla pagina toglie anche quella del layout.
      */
     statusBar?: ReactNode;
-    /** «Esci»: la sessione la chiude il frontend, ovunque. Obbligatorio: senza, «Esci» non farebbe niente. */
-    onLogout: () => void;
+    /**
+     * «Esci»: la sessione la chiude il frontend, ovunque. Obbligatorio: senza, «Esci» non farebbe niente. Dalla voce #5955 la
+     * cornice conta prima le copie dei testi (`copie`) e, se ce ne sono, chiede conferma; può restituire la promessa dell'esito
+     * (T1.14): senza, l'esito vale «non noto».
+     */
+    onLogout: () => RitornoDellUscita;
     /** Come si apre un indirizzo: di norma il browser ci va. */
     naviga?: ((indirizzo: string) => void) | undefined;
     /**
@@ -630,6 +635,8 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const assistenti = !agente ? undefined : (sezione && sezione.di === diChi ? sezione.nodo : sezioni.get(diChi!)) || undefined;
     // Il campo «Chiedi al <mestiere>» (voce #5205): il componente arriva col suo pezzo, e lo stato lo guarda lui.
     const [Campo, setCampo] = useState<typeof CampoDellAssistente>();
+    // La conferma prima di «Esci» (voce #5955), quando il pezzo la mostra.
+    const [uscita, setUscita] = useState<ReactNode>(null);
     const conCampo = alCampo && agente && !vetrina;
     useLayoutEffect(() => void (conCampo && import('./chiedi').then((pezzo) => setCampo(() => pezzo.CampoDellAssistente), () => 0)), [!conCampo]);
     const prodotti = {
@@ -1025,8 +1032,10 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const risultati = ricerca?.stato === 'ready' ? laRicerca!.risultatiDellaRicerca(ricerca.risultati, lingua, t, ricerca.workspace) : [];
     const voci = [prodotti, ...nav];
 
-    // Le voci del menu del profilo: «Esci» è del frontend, le altre sono pagine di app.zeiras.com.
-    const suAccount = (azione: AccountAction) => (azione === 'logout' ? onLogout() : naviga(dashboard.indirizzo + pagineDiApp[azione]));
+    // Le voci del menu del profilo: «Esci» è del frontend, le altre sono pagine di app.zeiras.com. «Esci» passa dal pezzo che conta
+    // le copie (voce #5955); se il pezzo non arriva, si esce come prima: nessun caso blocca l'uscita (T1.11).
+    const esci = () => void import('./esci').then((pezzo) => pezzo.esciConLaConferma({ origini: pezzo.originiDaContare(dati.prodotti), persona: dati.persona.impronta ?? '', lingua, onLogout, mostra: setUscita }), () => void onLogout());
+    const suAccount = (azione: AccountAction) => (azione === 'logout' ? esci() : naviga(dashboard.indirizzo + pagineDiApp[azione]));
 
     // Una notifica apre la sua risorsa, dove dice il registro (`destinazioneDellaNotifica`): nel prodotto da cui viene, nel
     // workspace dell'elenco — quello che la parte server dice, mai quello dei dati della pagina: la sessione ha un workspace
@@ -1172,7 +1181,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
                 assistantNav: assistenti,
                 // La pagina ha i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`): sempre lo stesso
                 // elemento, con i testi o senza, perché la pagina non si rimonti quando la lingua arriva.
-                children: <>{sopraLaPagina}<LabelsProvider texts={testiDellaTabella(lingua)}>{pagina.children}</LabelsProvider></>,
+                children: <>{sopraLaPagina}<LabelsProvider texts={testiDellaTabella(lingua)}>{pagina.children}{uscita}</LabelsProvider></>,
             })}
             nav={voci}
             email={persona.email}

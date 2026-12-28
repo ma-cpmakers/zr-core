@@ -6,6 +6,7 @@ import { campanella, chiediLaCampanella, DELL_INGRESSO, fileDelleLingue, linguaD
 import { nelWorkspace, prodottoDelRegistro, registro } from './registro';
 import type { NotificaDellaCornice } from './servizi';
 import { AppShell, LabelsProvider } from './zeiras/componenti';
+import type { RitornoDellUscita } from './esci';
 import inglese from '../lingue/cliente/en.json';
 
 // La cornice del cliente (dalla `v4.13.0`, voce #3319, Decisione 21687 di zr-pm-07, da zr-home #3317): l'`AppShell` del design
@@ -95,8 +96,11 @@ export interface CorniceDelClienteProps {
      * di app.zeiras.com. Sempre una voce sola, attiva con `active="settings"`. Senza, quella di sempre.
      */
     settings?: CorniceProps['settings'];
-    /** «Esci»: la sessione la chiude il modulo. Obbligatorio: senza, «Esci» non farebbe niente. */
-    onLogout: () => void;
+    /**
+     * «Esci»: la sessione la chiude il modulo. Obbligatorio: senza, «Esci» non farebbe niente. Dalla voce #5955 prima conta le copie
+     * dei testi e, se ce ne sono, chiede conferma, come la `Cornice`; può restituire la promessa dell'esito (T1.14).
+     */
+    onLogout: () => RitornoDellUscita;
     /** Come si apre un indirizzo (Profilo, Impostazioni, un workspace, «Crea il tuo workspace»): di norma il browser ci va. */
     naviga?: ((indirizzo: string) => void) | undefined;
     children?: ReactNode;
@@ -132,6 +136,7 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
     // La campanella (dalla `v4.23.0`, voce 3398). Il numero è quello dei dati, finché un clic non lo fa scendere: vale per quei dati,
     // e i dati di una visita nuova (un altro `aggiornati_il`, un altro numero) lo riportano a sé. I dati ridotti non hanno numero.
     const diQuestiDati = `${dati.aggiornati_il}|${dati.non_lette}`;
+    const [uscita, setUscita] = useState<ReactNode>(null);
     const [sceso, setSceso] = useState<{ di: string; n: number }>();
     const nonLette = dati.accettazione_richiesta ? 0 : sceso?.di === diQuestiDati ? sceso.n : (dati.non_lette ?? 0);
     // L'elenco si chiede a ogni apertura del pannello, e conta l'ultima richiesta partita. Con le notifiche arrivano le frasi della
@@ -260,7 +265,8 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
         // L'informativa privacy, come nel menu della `Cornice` (dalla `v4.35.0`, #3753).
         vocePrivacy(t),
         { sep: true },
-        { icon: 'arrow', label: t.logout, onClick: onLogout },
+        // «Esci» passa dal pezzo che conta le copie (voce #5955); se il pezzo non arriva, si esce come prima.
+        { icon: 'arrow', label: t.logout, onClick: () => void import('./esci').then((pezzo) => pezzo.esciConLaConferma({ origini: pezzo.originiDaContare(), persona: dati.persona.impronta ?? '', lingua, onLogout, mostra: setUscita }), () => void onLogout()) },
     ];
 
     const cornice = (
@@ -293,7 +299,7 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
             labels={{ ...t, ...dello, ...(settings && { settings: settings.label }) }}
         >
             {/* i testi della DataTable nella lingua della cornice (richiesta 398, dalla `v5.41.0`) */}
-            <LabelsProvider texts={testiDellaTabella(lingua)}>{children}</LabelsProvider>
+            <LabelsProvider texts={testiDellaTabella(lingua)}>{children}{uscita}</LabelsProvider>
         </AppShell>
     );
 

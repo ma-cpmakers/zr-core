@@ -3,6 +3,10 @@ import { resolve } from 'node:path';
 import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
+
+// Voce #5955: il conto delle copie prima di «Esci» aprirebbe in un riquadro la pagina delle copie della Dashboard, che jsdom
+// andrebbe a prendere in rete. Qui il conto è «non noto» subito; come si conta lo provano uscita.test.ts ed esci.test.tsx.
+vi.mock('./uscita', async (originale) => ({ ...(await originale<typeof import('./uscita')>()), contaNeiModuli: () => Promise.resolve(null) }));
 import * as dallIngresso from './index';
 import * as dallIngressoDelleApp from './app';
 import { CorniceDelCliente, type CorniceDelClienteProps, type DatiDelCliente } from './cliente';
@@ -124,6 +128,16 @@ describe('la cornice del cliente', () => {
 
         await clic(uno('.zr-avatar-btn'));
         await clic(tutti('.zr-profile-menu > [role="menuitem"]')[3]!);
+        // Voce #5955: «Esci» conta prima le copie, anche quelle della Dashboard; col conto «non noto» la conferma senza numeri, e
+        // onLogout solo da «Esci dall'account».
+        expect(onLogout).not.toHaveBeenCalled();
+        for (let i = 0; i < 40 && !document.querySelector('[role="dialog"]'); i++) {
+            await act(() => new Promise((fatto) => setTimeout(fatto, 50)));
+        }
+        const dialogo = document.querySelector('[role="dialog"]')!;
+        expect(dialogo.textContent).toContain('Uscire dall');
+        expect(onLogout).not.toHaveBeenCalled();
+        await clic([...dialogo.querySelectorAll('button')].at(-1)!);
         expect(onLogout).toHaveBeenCalledTimes(1);
         expect(naviga).toHaveBeenCalledTimes(2);
     });
@@ -313,7 +327,9 @@ describe('la cornice del cliente', () => {
         expectTypeOf<dallIngresso.CorniceDelClienteProps>().toEqualTypeOf<CorniceDelClienteProps>();
         expectTypeOf<dallIngressoDelleApp.CorniceDelClienteProps>().toEqualTypeOf<CorniceDelClienteProps>();
         expectTypeOf<dallIngressoDelleApp.DatiDelCliente>().toEqualTypeOf<DatiDelCliente>();
-        expectTypeOf<CorniceDelClienteProps['onLogout']>().toEqualTypeOf<() => void>();
+        // Voce #5955, T1.14: onLogout può restituire la promessa dell'esito; un onLogout di prima, senza, va ancora bene.
+        expectTypeOf<CorniceDelClienteProps['onLogout']>().toEqualTypeOf<() => void | Promise<'riuscita' | 'fallita' | 'non_noto'>>();
+        expectTypeOf<() => void>().toExtend<CorniceDelClienteProps['onLogout']>();
         expectTypeOf<CorniceDelClienteProps['nuovoWorkspace']>().toEqualTypeOf<string | undefined>();
     });
 });
