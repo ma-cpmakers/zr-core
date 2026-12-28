@@ -10,7 +10,6 @@ import { cx } from './interni/cx';
 import { useEffect } from './interni/useEffect';
 import { useCompLabels } from './interni/useCompLabels';
 import { STATUS_BAR_LABELS } from './STATUS_BAR_LABELS';
-import '../../css/zeiras/KanbanBoard.css';
 
   var STATUS_BAR_TEXTS = { it: STATUS_BAR_LABELS,
     en: { more: 'More', moreName: 'More: {n} notes', moreNameOne: 'More: 1 note' },
@@ -30,7 +29,7 @@ import '../../css/zeiras/KanbanBoard.css';
     }
     var kids = React.Children.toArray(p.children);
     /* a ogni disegno si legge solo il testo delle note (textContent non chiede il layout) e si misura solo se cambiano il testo, la piega o
-       `foldAt`: clientWidth e scrollWidth a ogni disegno ricalcolavano il layout di tutta la pagina (richiesta 647, zr-board con 1.000 schede:
+       `foldAt`: clientWidth e scrollWidth a ogni disegno ricalcolavano il layout di tutta la pagina (richiesta 647, una board con 1.000 schede:
        548 ms su 1.300). Il resto, la barra che cambia misura, lo dice il ResizeObserver */
     var seen = useRef(null);
     React.useLayoutEffect(function () {
