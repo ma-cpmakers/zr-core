@@ -355,6 +355,8 @@ const DEL_TOCCO = 'zr-tocco-ombra';
 const DELLA_BARRA = 'var(--topbar-height)';
 /** Ciò che nel codice costruito c'è solo nel pezzo del tema del workspace (dalla `v5.35.0`, voce 4701): l'attributo che dice com'è andata. */
 const DEL_TEMA = 'data-tema-del-workspace';
+/** Il segno del pezzo dell'uscita dall'account (voce 5955): la pagina che conta le copie degli altri moduli. */
+const DELL_USCITA = '/zr/copie';
 
 interface Costruito {
     /** Il JS d'ingresso: ciò che la pagina scarica subito, coi pezzi che l'ingresso importa in modo statico. */
@@ -708,7 +710,11 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
         expect(tutto.replace(/(['"\x60])Hecho: \{short\}\1,undo:\1Deshacer\1/g, '')).not.toContain(toastSpagnolo.undo);
         // Dalla v5.31.0 (voce 4515) il pezzo dei rimedi nomina le classi dei Toast in un selettore, per tenerli vivi a dialogo
         // aperto: è il solo posto, e il codice del Toast resta fuori.
-        expect(tutto.replace(/(['"\x60])\.zr-toast, \.zr-toast-region\1/, '')).not.toContain('zr-toast');
+        // Dalla voce 5955 il pezzo dell'uscita porta il `Dialog` del design system, che ha la sua `ToastRegion` (richiesta 600): è il
+        // Toast del dialogo, non quello di turno, e arriva solo al clic su «Esci». Il segno del Toast di turno, «Deshacer», resta
+        // escluso anche lì (il controllo di sopra legge tutti i pezzi).
+        const senzaLUscita = [soloCornice.js, ...soloCornice.aRichiesta.filter((pezzo) => !pezzo.includes(DELL_USCITA))].join('\n');
+        expect(senzaLUscita.replace(/(['"\x60])\.zr-toast, \.zr-toast-region\1/, '')).not.toContain('zr-toast');
     });
 });
 
@@ -892,18 +898,18 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(costruita().fileDelleFrasi.map((nome) => nome.replace(/-[\w-]{8,}\.json$/, '-<impronta>.json'))).toStrictEqual(['assets/en-<impronta>.json', 'assets/es-<impronta>.json', 'assets/it-<impronta>.json']);
     });
 
-    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri otto sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0), il tema del workspace (dalla v5.35.0), il campo «Chiedi» (dalla v5.143.0) e gli assistenti (dalla v5.57.0); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
+    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri nove sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0), il tema del workspace (dalla v5.35.0), il campo «Chiedi» (dalla v5.143.0), gli assistenti (dalla v5.57.0) e l\'uscita dall\'account (voce 5955); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
         const lingueDeiPezzi = costruita().aRichiesta.map((pezzo) => Object.entries(FRASI).flatMap(([lingua, frase]) => (pezzo.includes(frase) ? [lingua] : [])));
 
-        expect(lingueDeiPezzi.sort()).toStrictEqual([[], [], [], [], [], [], [], [], ['en'], ['es'], ['it']]);
-        expect(costruita().pezzi).toHaveLength(8);
+        expect(lingueDeiPezzi.sort()).toStrictEqual([[], [], [], [], [], [], [], [], [], ['en'], ['es'], ['it']]);
+        expect(costruita().pezzi).toHaveLength(9);
     });
 
     // Sprint 33 · T1.2 (voce #1915). Che il pezzo si chieda all'apertura della campanella, e non al montaggio, lo provano i casi
     // della cornice (`cornice.test.tsx`).
     it.each(app)('«%s»: ciò che compone la riga di una notifica non sta nel JS d\'ingresso ma in un pezzo a richiesta solo, che non è quello dei rimedi (sprint 33 · T1.2)', (_nome, costruita) => {
         expect(volte(costruita().js, DELLA_CAMPANELLA)).toBe(0);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, true], [true, false]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, true], [true, false]]);
     });
 
     // Sprint 42 · T2.1 (voce #2054). Che il pezzo si chieda al primo fuoco nel campo, o alla prima parola, e non al montaggio, lo
@@ -919,7 +925,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     it.each(app)('«%s»: nel JS d\'ingresso il nome del pezzo della campanella sta fra virgolette dentro `import(`, dove «Riprova» lo legge, e così quello della ricerca (sprint 39 · T4.2; sprint 42 · T2.1)', (_nome, costruita) => {
         const nomi = [...costruita().js.matchAll(/import\(([\x22\x27\x60])(.+?)\1/g)].map(([, , nome = '']) => nome.replace(/-[\w-]{8,}\.js$/, '-<impronta>.js'));
 
-        expect(nomi.sort()).toStrictEqual(['./assistenti-<impronta>.js', './avvisi-<impronta>.js', './campanella-<impronta>.js', './chiedi-<impronta>.js', './ricerca-<impronta>.js', './rimedi-<impronta>.js', './tema-<impronta>.js']);
+        expect(nomi.sort()).toStrictEqual(['./assistenti-<impronta>.js', './avvisi-<impronta>.js', './campanella-<impronta>.js', './chiedi-<impronta>.js', './esci-<impronta>.js', './ricerca-<impronta>.js', './rimedi-<impronta>.js', './tema-<impronta>.js']);
     });
 
     // Il pezzo importa il JS d'ingresso col nome del file, senza code: se un frontend serve l'ingresso con una coda sua
@@ -939,7 +945,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     it.each(app)('«%s»: il taglio del nome di chi ha fatto non sta nel JS d\'ingresso ma nel pezzo della campanella; l\'ingresso ha solo il Segmenter della sigla (sprint 33 · T2.4; voce 5203)', (_nome, costruita) => {
         expect(volte(costruita().js, 'Segmenter')).toBe(1);
         expect(volte(costruita().js, 'new Intl.Segmenter().segment(')).toBe(1);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [true, true]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [true, true]]);
     });
 
     // Sprint 74 · T1.6 (voce 2548): il giorno e l'ora di una notifica (`weekday` è un'opzione che solo quel formattatore usa) li
@@ -1457,6 +1463,28 @@ describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', ()
         expect(costruita().js).not.toContain(DEL_TEMA);
         expect(pezzi.map((pezzo) => [DELLA_CAMPANELLA, DELLA_RICERCA, DEI_RIMEDI, DEGLI_AVVISI, DELLA_TASTIERA].some((di) => pezzo.includes(di)))).toStrictEqual([false]);
         expect(gzip(pezzi[0] ?? '')).toBeLessThanOrEqual(TETTO_DEL_TEMA);
+    });
+});
+
+// Voce 5955 (T1.4, T1.5, T1.14): la conferma prima di «Esci» — il conto delle copie nei moduli, il `Dialog` e i due `Button` del
+// design system, i testi nelle tre lingue — sta in un pezzo a richiesta suo, chiesto al clic su «Esci» dalle tre cornici. Il suo
+// tetto, con gzip, è la misura più 20: 5.015 misurati (la cornice e due componenti per nome; 5.002 con la sola cornice, 2.954
+// dall'ingresso di sempre, che il `Dialog` lo ha già).
+const TETTO_DELL_USCITA = 5_035;
+
+describe('la conferma prima di «Esci» sta in un pezzo a richiesta suo (voce 5955)', () => {
+    const app = [
+        ['solo la cornice, dall\'ingresso per le app', () => soloCornice],
+        ['la cornice e due componenti per nome', () => perNome],
+        ['la stessa cornice, dall\'ingresso di sempre', () => diSempre],
+    ] as const;
+
+    it.each(app)(`«%s»: non nel JS d'ingresso, in un pezzo solo che non è un altro, al più ${TETTO_DELL_USCITA} byte con gzip`, (_nome, costruita) => {
+        const pezzi = costruita().pezzi.filter((pezzo) => pezzo.includes(DELL_USCITA));
+
+        expect(costruita().js).not.toContain(DELL_USCITA);
+        expect(pezzi.map((pezzo) => [DELLA_CAMPANELLA, DELLA_RICERCA, DEI_RIMEDI, DEGLI_AVVISI, DELLA_TASTIERA, DEL_TEMA].some((di) => pezzo.includes(di)))).toStrictEqual([false]);
+        expect(gzip(pezzi[0] ?? '')).toBeLessThanOrEqual(TETTO_DELL_USCITA);
     });
 });
 
