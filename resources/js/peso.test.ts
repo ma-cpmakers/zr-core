@@ -1472,8 +1472,8 @@ describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', ()
 // Voce 5955 (T1.4, T1.5, T1.14): la conferma prima di «Esci» — il conto delle copie nei moduli, il `Dialog` e i due `Button` del
 // design system, i testi nelle tre lingue — sta in un pezzo a richiesta suo, chiesto al clic su «Esci» dalle tre cornici. Il suo
 // tetto, con gzip, è la misura più 20: 5.015 misurati (la cornice e due componenti per nome; 5.002 con la sola cornice, 2.954
-// dall'ingresso di sempre, che il `Dialog` lo ha già).
-const TETTO_DELL_USCITA = 5_035;
+// dall'ingresso di sempre, che il `Dialog` lo ha già); 5.050 col conto uno alla volta (zr-pm-ac 28/12), tetto 5.070.
+const TETTO_DELL_USCITA = 5_070;
 
 describe('la conferma prima di «Esci» sta in un pezzo a richiesta suo (voce 5955)', () => {
     const app = [

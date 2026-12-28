@@ -68,13 +68,23 @@ export interface EsciConLaConferma {
     mostra: (conferma: ReactNode) => void;
 }
 
-/** Il clic su «Esci»: conta, poi esce come oggi o mostra la conferma. */
-export function esciConLaConferma({ origini, persona, lingua, onLogout, mostra }: EsciConLaConferma): Promise<void> {
-    const ritorno = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+// Il conto in corso: un secondo «Esci» mentre si conta (al più 1,5 s, senza segno d'attesa) non ne avvia un altro (zr-pm-ac 28/12).
+let inCorso: Promise<void> | null = null;
 
-    return primaDiUscire({
+/** Il clic su «Esci»: conta, poi esce come oggi o mostra la conferma; un conto alla volta. */
+export function esciConLaConferma({ origini, persona, lingua, onLogout, mostra }: EsciConLaConferma): Promise<void> {
+    if (inCorso !== null) {
+        return inCorso;
+    }
+    const ritorno = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const questo = primaDiUscire({
         conta: () => contaNeiModuli(origini, persona),
         esci: () => void onLogout(),
         conferma: (conto) => mostra(<Conferma conto={conto} lingua={lingua} onLogout={onLogout} ritorno={ritorno} chiudi={() => mostra(null)} />),
+    }).finally(() => {
+        inCorso = null;
     });
+    inCorso = questo;
+
+    return questo;
 }

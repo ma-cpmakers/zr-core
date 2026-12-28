@@ -32,6 +32,20 @@ describe('voce #5955 · «Esci» con la conferma', () => {
         expect(mostra).not.toHaveBeenCalled();
     });
 
+    it('T1.4 un secondo «Esci» durante il conto non ne avvia un altro: un conto alla volta, e dopo il conto un clic conta di nuovo (zr-pm-ac 28/12)', async () => {
+        localStorage.clear();
+        const onLogout = vi.fn();
+        const mostra = vi.fn();
+        const dati = { origini: [location.origin], persona: 'p1', lingua: 'it', onLogout, mostra };
+        const primo = esciConLaConferma(dati);
+        const secondo = esciConLaConferma(dati);
+        await Promise.all([primo, secondo]);
+        expect(secondo).toBe(primo);
+        expect(onLogout).toHaveBeenCalledTimes(1);
+        await esciConLaConferma(dati);
+        expect(onLogout).toHaveBeenCalledTimes(2);
+    });
+
     it('T1.4 con una copia la conferma, e onLogout non parte', async () => {
         localStorage.clear();
         salvaCopia('p1', { id: 'n1', tipo: 'esito_da_controllare', testo: 'la nota' });
