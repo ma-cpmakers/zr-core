@@ -141,5 +141,10 @@ jobs:
       - name: Il CSS della pagina d'errore minima (il file generato è quello che tokens.json genera)
         run: npm run errori -- --controlla
 
+      # resources/copie/pagina.js esce da scripts/copie-pagina.mjs (voce #5955): lo script della pagina /zr/copie, servito con la sua
+      # impronta. Un file ritoccato a mano, o un sorgente cambiato senza rigenerarlo, ferma la CI.
+      - name: Lo script della pagina delle copie (il file generato è quello che i sorgenti generano)
+        run: npm run copie -- --controlla
+
       - name: Test (Pest, Testbench)
         run: ./vendor/bin/pest

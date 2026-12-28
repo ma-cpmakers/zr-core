@@ -14,7 +14,8 @@
         "token": "node scripts/token-css.mjs",
         "favicon": "node scripts/favicon.mjs",
         "componenti": "node scripts/componenti.mjs",
-        "errori": "node scripts/errori-css.mjs"
+        "errori": "node scripts/errori-css.mjs",
+        "copie": "node scripts/copie-pagina.mjs"
     },
     "peerDependencies": {
         "react": "^19.3.0",

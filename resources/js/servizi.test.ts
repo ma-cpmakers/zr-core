@@ -816,7 +816,9 @@ describe('una risposta che dice di chi è', () => {
 
             expect(sorgenti).toContain('servizi.ts');
             expect(sorgenti).toContain('zeiras/componenti.js');
-            expect(conUnArchivio).toStrictEqual([]);
+            // Voce #5955: l'unica eccezione è il pezzo `copie`, l'unico modo di salvare la copia di un testo che non si sa se è
+            // arrivato; prima dell'uscita la cornice le conta e, a uscita riuscita, il segno dell'uscita le toglie.
+            expect(conUnArchivio).toStrictEqual(['copie.ts']);
         });
 
         // Sprint 44 · T4 (voce #2061): dalla `v2.10.0` anche il 403 di chi è entrato senza workspace dice di chi è (`persona`),

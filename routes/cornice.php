@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
+use Zeiras\Core\Copie\PaginaDelleCopie;
 use Zeiras\Core\Errori\FoglioDellaPaginaMinima;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Http\AssistentiDellaCornice;
@@ -62,3 +63,8 @@ Route::middleware(['web', FlashDelModulo::class])->withoutMiddleware(SoloDallaPe
 // Il foglio di stile della pagina d'errore minima (voce #5071, dalla v5.88.0): fuori dal gruppo web, senza sessione né cookie, e
 // fuori dalla manutenzione (ZrCoreServiceProvider), perché anche il 503 di artisan down lo chiede.
 Route::get(ltrim(PaginaMinima::FOGLIO, '/'), FoglioDellaPaginaMinima::class)->name('zr-core.errori.foglio');
+
+// La pagina delle copie (voce #5955, T1.2) e il suo script: fuori dal gruppo web, senza sessione né cookie, come il foglio della pagina
+// d'errore. La pagina risponde con postMessage alle sole origini dei moduli del registro (PaginaDelleCopie).
+Route::get(ltrim(PaginaDelleCopie::PAGINA, '/'), [PaginaDelleCopie::class, 'pagina'])->name('zr-core.copie.pagina');
+Route::get(ltrim(PaginaDelleCopie::SCRIPT, '/'), [PaginaDelleCopie::class, 'codice'])->name('zr-core.copie.script');
