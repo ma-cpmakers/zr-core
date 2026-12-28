@@ -6407,9 +6407,10 @@
       } else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } /* Esc chiude l'elenco, non il dialogo intorno; il testo resta */
     }
     function opt(i, kids, cls, k, off) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, 'aria-disabled': off ? true : undefined, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
-    var name = p.label || p.placeholder, verb = p.addLabel || C.add;
-    return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', p.className) },
-      h('input', Object.assign({ ref: inp, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': name, 'aria-describedby': describedBy('', p), maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
+    var name = p.label || p.placeholder, verb = p.addLabel || C.add, shown = p.showLabel && p.label; /* showLabel: l'etichetta si vede sopra, va a capo ed è la label del campo (richiesta 646) */
+    return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', shown && 'has-label', p.className) },
+      shown ? h('label', { htmlFor: id + '-i', className: 'zr-field-label zr-addfield-label' }, p.label) : null,
+      h('input', Object.assign({ ref: inp, id: shown ? id + '-i' : undefined, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': shown ? undefined : name, 'aria-describedby': describedBy('', p), maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
         onChange: change,
         onKeyDown: key,
         onBlur: leave }, /* il fuoco che va su «Aggiungi» non salva: salva il suo clic, una volta sola */
