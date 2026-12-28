@@ -8,7 +8,7 @@ import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 
   /* ---------- Menu (P-15: menu contestuali e «+») ---------- */
   function Menu(p) {

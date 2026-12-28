@@ -9,8 +9,8 @@ import { useRef } from './useRef';
 import { cx } from './cx';
 import { describedBy } from './describedBy';
 import { Icon } from '../Icon';
-import { useId } from '../AppShell';
 import { useEffect } from './useEffect';
+import { useId } from './uid';
 import { pad2 } from './pad2';
 import { TIME_FIELD_LABELS } from '../TIME_FIELD_LABELS';
 

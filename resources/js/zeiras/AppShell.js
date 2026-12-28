@@ -1,31 +1,64 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // È AppShell di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) in un modulo suo: le sue
 // righe del bundle e quelle private che usa lui solo; il resto lo importa.
-// Qui stanno anche useId, che altri moduli importano da qui: AppShell
-// dà un valore a un nome delle loro righe, e in un modulo ES un nome importato non si assegna.
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { DEFAULT_NAV, SEARCH_SOURCES_TEXTS, SIDE_DLG, capCount, countParts, listOf, moduleContext, narrowShell, plainText, sideShown, sigla, titleSays, useOutside, useRail } from './interni/SIDE_DLG';
+import { countParts } from './interni/countParts';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Avatar } from './interni/Avatar';
+import { MODULES_NAV } from './MODULES_NAV';
 import { APPSHELL_LABELS } from './APPSHELL_LABELS';
 import { TOP_NARROW } from './interni/TOP_NARROW';
+import { useRail } from './interni/RAIL';
 import { IS_MAC } from './interni/IS_MAC';
 import { Logo } from './Logo';
 import { NotificationItem } from './NotificationItem';
 import { scrollStop } from './interni/SHELL_FOCUSABLE';
 import { useEffect } from './interni/useEffect';
+import { assegna$uid, uid } from './interni/uid';
 import { useLabels } from './useLabels';
+import { moduleContext } from './interni/moduleCtx';
 import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
 import { Menu } from './Menu';
 import { PlusMark } from './PlusMark';
 
+  /* il fuoco che tornerebbe a un elemento del cassetto chiuso o che si sta chiudendo (fino a 720 px, richiesta 546) va ad «Apri il menu» (richiesta 283): Dialog e DetailPanel */
+  /* i dialoghi e i pannelli visibili fuori dalle azioni del cassetto (richiesta 283) */
+  var SIDE_DLG = '[role="dialog"], [role="alertdialog"], dialog[open], .zr-scrim, .zr-detail';
+  function sideShown(side) { return Array.prototype.filter.call(document.querySelectorAll(SIDE_DLG), function (x) { return !x.contains(side) && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden'; }); }
+  function capCount(n) { return n != null && n !== '' && Number(n) > 99 ? '99+' : n; } /* nella barra e nella testata un numero oltre 99 si vede «99+», come la campanella; il lettore di schermo sente il numero vero (richiesta 257) */
+  var DEFAULT_NAV = [MODULES_NAV];
+  /* la frase delle fonti a zero risultati nella lingua dell'app, se labels.searchSources non la dà (richiesta 295) */
+  var SEARCH_SOURCES_TEXTS = { it: APPSHELL_LABELS.searchSources, en: 'You can search {sources}.', es: 'Aquí puedes buscar {sources}.' };
+  function listOf(items, lang) { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch (e) { return items.join(', '); } }
+  /* la sigla del workspace nella barra a icone: le iniziali delle prime due parole con la maiuscola («Officina Verde › Sede di Brescia» → «OV»), o della prima parola */
+  function grafema(x) { try { return new Intl.Segmenter().segment(x)[Symbol.iterator]().next().value.segment; } catch (e) { return Array.from(x)[0] || ''; } } /* il primo grafema intero: bandiere e sequenze ZWJ non si tagliano (revisione del lotto 0629, R10) */
+  function sigla(t) { var w = t.split(/\s+/).filter(Boolean), u = w.filter(function (x) { return /^\p{Lu}/u.test(x); }); return (u.length ? u : w).slice(0, 2).map(function (x) { return grafema(grafema(x).toUpperCase()); }).join(''); } /* «ß» → «S», non «SS» */
+  function useOutside(open, refs, onClose) {
+    useEffect(function () {
+      if (!open) return;
+      function down(e) { for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
+      var t = setTimeout(function () { document.addEventListener('mousedown', down); document.addEventListener('touchstart', down); }, 0);
+      return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
+    }, [open]);
+  }
+  /* il testo che si vede di un elemento, senza i numeri e i testi per il solo lettore di schermo (il conteggio accanto al titolo di PageHeader) */
+  function plainText(el) {
+    var c = el.cloneNode(true); c.querySelectorAll('[aria-hidden="true"], .zr-visually-hidden').forEach(function (n) { n.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function narrowShell() { return window.matchMedia ? window.matchMedia('(max-width: 720px)') : { matches: false }; }
+  /* il primo titolo h1 che si vede nella pagina, non quello di un dialogo, dice `name`; un h1 per il solo lettore di schermo non conta */
+  function titleSays(main, name) {
+    var t = Array.from(main.querySelectorAll('h1')).find(function (el) { return el.offsetWidth > 1 && !el.closest('[role="dialog"], dialog, .zr-scrim'); });
+    return !!name && !!t && plainText(t) === name;
+  }
   function AppShell(p) {
     var L = Object.assign({}, APPSHELL_LABELS, p.labels), C = useLabels(), lang = C.lang || 'it';
     var nav = p.nav || DEFAULT_NAV;
@@ -43,7 +76,7 @@ import { PlusMark } from './PlusMark';
     var tabSt = useState('me'), tab = tabSt[0], setTab = tabSt[1];
     var switchRef = useRef(null), prodRef = useRef(null), wsRef = useRef(null), wsBtn = useRef(null), bellRef = useRef(null), notifRef = useRef(null);
     var avatarRef = useRef(null), searchRef = useRef(null), inputRef = useRef(null), timer = useRef(null), mainRef = useRef(null);
-    var ids = useRef(null); if (!ids.current) { uid += 1; ids.current = 'zr-shell-' + uid; }
+    var ids = useRef(null); if (!ids.current) { assegna$uid(uid + (1)); ids.current = 'zr-shell-' + uid; }
     var sid = ids.current;
     /* il menu «+» se ne va con le sue voci: create vuoto lo chiude, e non torna da solo quando le voci tornano (richiesta 28) */
     var hasCreate = !!(p.create && p.create.length);
@@ -434,6 +467,5 @@ import { PlusMark } from './PlusMark';
         hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids),
           statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
   }
-  var uid = 0; function useId(prefix) { var r = useRef(null); if (!r.current) { uid += 1; r.current = (prefix || 'zr') + '-' + uid; } return r.current; }
 
-export { AppShell, useId };
+export { AppShell };

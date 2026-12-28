@@ -4,7 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { cx } from './interni/cx';
-import { countParts } from './interni/SIDE_DLG';
+import { countParts } from './interni/countParts';
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { Breadcrumb } from './Breadcrumb';

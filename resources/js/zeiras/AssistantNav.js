@@ -4,12 +4,12 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { cx } from './interni/cx';
-import { useRail } from './interni/SIDE_DLG';
 import { ASSISTANT_TEXTS } from './interni/ASSISTANT_TEXTS';
 import { tpl } from './interni/tpl';
 import { assistantOf } from './interni/assistantOf';
 import { AssistantAvatar } from './AssistantAvatar';
-import { useId } from './AppShell';
+import { useRail } from './interni/RAIL';
+import { useId } from './interni/uid';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/AssistantNav.css';
 

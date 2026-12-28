@@ -7,7 +7,7 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { tpl } from './interni/tpl';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { useCompLabels } from './interni/useCompLabels';
 import { Progress } from './Progress';
 import { SETUP_TEXTS } from './interni/SETUP_TEXTS';

@@ -53,7 +53,7 @@ describe('lotto 0629 del design system (richieste 545 e 546)', () => {
         expect(shell).toContain('title: rail ? it.label : undefined');
         expect(shell).toContain("var wsSigla = onPersonal ? '' : sigla(");
         expect(leggi('js/zeiras/AssistantNav.js')).toContain('title: rail ? full : undefined');
-        const interni = leggi('js/zeiras/interni/SIDE_DLG.js');
+        const interni = leggi('js/zeiras/interni/RAIL.js');
         expect(interni).toContain("var RAIL = '(min-width: 720.02px) and (max-width: 1279.98px)';");
         expect(interni).toContain('function useRail()');
         for (const file of CSS) expect(leggi(file)).toContain(':root .zr-ws-switch[data-sigla]::before { content: attr(data-sigla);');

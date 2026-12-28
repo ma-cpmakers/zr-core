@@ -7,9 +7,9 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
-import { countParts } from './interni/SIDE_DLG';
+import { countParts } from './interni/countParts';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { Menu } from './Menu';
 
   /* le schede non scorrono mai di lato (richiesta 344, Luciano 23/11: sostituisce lo scorrimento della 204): se entrano nella larghezza che hanno restano schede;

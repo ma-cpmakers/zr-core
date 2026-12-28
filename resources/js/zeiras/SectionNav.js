@@ -4,7 +4,7 @@
 // A un riallineamento si rigenera con `npm run componenti`.
 import { h } from './interni/h';
 import { cx } from './interni/cx';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import '../../css/zeiras/SectionNav.css';
 
   /* ---------- SectionNav: l'indice delle sezioni (Impostazioni), link e non schede (richiesta 432) ---------- */

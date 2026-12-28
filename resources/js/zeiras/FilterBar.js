@@ -10,7 +10,7 @@ import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Label } from './Label';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { useCompLabels } from './interni/useCompLabels';
 import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
 

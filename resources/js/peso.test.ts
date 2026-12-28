@@ -935,7 +935,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
 
     // Sprint 33 · T2.4 (voce #1890): il taglio del nome di chi ha fatto (`Intl.Segmenter`) sta nel pezzo della campanella.
     // Dal lotto 0629 (voce #5203, richiesta 546) l'ingresso ha un `Intl.Segmenter` suo, una volta: il primo grafema della sigla
-    // della barra a icone (`grafema` di `interni/SIDE_DLG.js`). Il taglio del nome resta nel pezzo della campanella, col suo.
+    // della barra a icone (`grafema` di `AppShell.js`). Il taglio del nome resta nel pezzo della campanella, col suo.
     it.each(app)('«%s»: il taglio del nome di chi ha fatto non sta nel JS d\'ingresso ma nel pezzo della campanella; l\'ingresso ha solo il Segmenter della sigla (sprint 33 · T2.4; voce 5203)', (_nome, costruita) => {
         expect(volte(costruita().js, 'Segmenter')).toBe(1);
         expect(volte(costruita().js, 'new Intl.Segmenter().segment(')).toBe(1);

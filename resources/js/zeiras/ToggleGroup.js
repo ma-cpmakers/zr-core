@@ -6,9 +6,9 @@ import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
-import { countParts } from './interni/SIDE_DLG';
+import { countParts } from './interni/countParts';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import '../../css/zeiras/ToggleGroup.css';
 
   /* ---------- ToggleGroup: scelte a pulsanti con lo stato premuto, una o più (richiesta 141) ---------- */

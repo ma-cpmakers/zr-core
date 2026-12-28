@@ -8,8 +8,8 @@ import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
 import { omit } from './interni/omit';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
+import { useId } from './interni/uid';
 import { fieldFoot } from './interni/fieldFoot';
 
   function Field(p) {

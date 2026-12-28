@@ -956,7 +956,10 @@ function nomiIn(nodo, letti, inFunzione = false, funzioniSubito = false, locali 
         return;
     }
     const assegnato = nodo.type === 'AssignmentExpression' ? nodo.left : nodo.type === 'UpdateExpression' ? nodo.argument : null;
-    if (assegnato?.type === 'Identifier' && !locali.has(assegnato.name)) letti.assegnati.add(assegnato.name);
+    if (assegnato?.type === 'Identifier' && !locali.has(assegnato.name)) {
+        letti.assegnati.add(assegnato.name);
+        letti.assegnazioni?.push(nodo);
+    }
     if ((nodo.type === 'CallExpression' || nodo.type === 'NewExpression') && !inFunzione) {
         if (nodo.callee.type === 'Identifier') letti.chiamati.add(nodo.callee.name);
         nomiIn(nodo.callee, letti, false, true, locali);
@@ -995,25 +998,82 @@ function istruzioni(corpo) {
             proprietaDi = assegnazione?.type === 'AssignmentExpression' && assegnazione.left.type === 'MemberExpression' && !assegnazione.left.computed && assegnazione.left.object.type === 'Identifier' ? assegnazione.left.object.name : null;
             vuole(proprietaDi !== null, `la riga ${numero} («${testo.slice(istruzione.start, Math.min(istruzione.end, istruzione.start + 60)).split('\n')[0]}») non dichiara un nome né dà una proprietà a un nome: lo script non sa in quale modulo metterla`);
         }
-        const letti = { usati: new Set(), subito: new Set(), chiamati: new Set(), assegnati: new Set() };
+        const letti = { usati: new Set(), subito: new Set(), chiamati: new Set(), assegnati: new Set(), assegnazioni: [] };
         nomiIn(istruzione, letti);
+        // Dove sta ogni assegnazione a un nome che la funzione non ha suo: riga del corpo, colonne, operatore e testo del valore.
+        const inizioRiga = (posto) => testo.lastIndexOf('\n', posto - 1) + 1;
+        letti.assegnazioni = letti.assegnazioni.map((nodo) => ({
+            nome: (nodo.left ?? nodo.argument).name,
+            tipo: nodo.type,
+            operatore: nodo.operator,
+            riga: rigaDi(nodo.start),
+            suUnaRiga: rigaDi(nodo.start) === rigaDi(nodo.end),
+            colonna: nodo.start - inizioRiga(nodo.start),
+            fine: nodo.end - inizioRiga(nodo.start),
+            valore: nodo.right ? testo.slice(nodo.right.start, nodo.right.end) : null,
+        }));
         const sullaStessaRiga = unita.at(-1)?.ultima === prima ? unita.at(-1) : null;
         if (sullaStessaRiga !== null) {
             sullaStessaRiga.ultima = ultima;
             sullaStessaRiga.dichiarati.push(...(dichiarati ?? []));
             vuole(proprietaDi === null && sullaStessaRiga.proprietaDi === null, `la riga ${numero} dà una proprietà a un nome sulla riga di un'altra istruzione: lo script non sa in quale modulo metterla`);
             for (const chiave of ['usati', 'subito', 'chiamati', 'assegnati']) letti[chiave].forEach((nome) => sullaStessaRiga[chiave].add(nome));
+            sullaStessaRiga.assegnazioni.push(...letti.assegnazioni);
             continue;
         }
         unita.push({ prima, ultima, numero, dichiarati: dichiarati ?? [], proprietaDi, dichiarazione: istruzione.type, ...letti });
     }
     // Il testo di un'istruzione va dalla riga dopo quella che chiude la precedente alla riga che la chiude: i commenti sopra sono suoi.
     unita.forEach((una, indice) => {
-        una.testo = corpo.slice(indice === 0 ? 0 : unita[indice - 1].ultima + 1, una.ultima + 1);
-        while (una.testo.length > 1 && una.testo[0].trim() === '') una.testo = una.testo.slice(1);
+        una.daRiga = indice === 0 ? 0 : unita[indice - 1].ultima + 1;
+        una.testo = corpo.slice(una.daRiga, una.ultima + 1);
+        while (una.testo.length > 1 && una.testo[0].trim() === '') {
+            una.testo = una.testo.slice(1);
+            una.daRiga += 1;
+        }
     });
 
     return unita;
+}
+
+/**
+ * Un nome registrato che dà un valore a un nome di un'istruzione senza nomi registrati, che serve anche ad altre istruzioni
+ * (`uid += 1` di AppShell sul contatore di `useId`, che usano Dialog e gli altri): unirle metterebbe `useId` nel modulo di AppShell,
+ * e chi prende `useId` prenderebbe il modulo di AppShell (in un pezzo a richiesta spacca l'ingresso, #5955). L'istruzione che
+ * dichiara il nome riceve `assegna$<nome>(valore)`, e l'assegnazione del nome registrato diventa una sua chiamata: il contatore
+ * resta uno, nel modulo di `useId`. Le altre assegnazioni fra istruzioni restano unioni (vedi `moduli`).
+ */
+function conAssegnaCondivisi(unita, nomi) {
+    const dichiaratoIn = new Map();
+    unita.forEach((una, indice) => una.dichiarati.forEach((nome) => dichiaratoIn.set(nome, indice)));
+    const registrato = (indice) => unita[indice].dichiarati.some((nome) => nomi.includes(nome));
+    unita.forEach((una, indice) => {
+        if (!registrato(indice)) return;
+        for (const nome of [...una.assegnati]) {
+            const suo = dichiaratoIn.get(nome);
+            if (suo === undefined || suo === indice || registrato(suo)) continue;
+            const condiviso = unita.some((altra, quale) => quale !== indice && quale !== suo && unita[suo].dichiarati.some((dichiarato) => altra.usati.has(dichiarato)));
+            if (!condiviso) continue;
+            const funzione = `assegna$${nome}`;
+            const dichiara = unita[suo];
+            if (!dichiara.dichiarati.includes(funzione)) {
+                vuole(!dichiaratoIn.has(funzione), `il corpo del bundle dichiara già «${funzione}», il nome che lo script dà a chi assegna «${nome}»`);
+                dichiara.dichiarati.push(funzione);
+                dichiara.testo = [...dichiara.testo, `  function ${funzione}(valore) { return (${nome} = valore); } /* zr-core: chi assegna «${nome}» da un altro modulo */`];
+                dichiaratoIn.set(funzione, suo);
+            }
+            const posti = una.assegnazioni.filter((posto) => posto.nome === nome).sort((a, b) => b.riga - a.riga || b.colonna - a.colonna);
+            for (const posto of posti) {
+                vuole(posto.tipo === 'AssignmentExpression' && posto.suUnaRiga, `la riga ${posto.riga + 4} dà un valore a «${nome}» con ++, -- o su più righe: lo script sa riscrivere solo «${nome} = …» e «${nome} += …» su una riga`);
+                const quale = posto.riga - una.daRiga;
+                const riga = una.testo[quale];
+                const valore = posto.operatore === '=' ? posto.valore : `${nome} ${posto.operatore.slice(0, -1)} (${posto.valore})`;
+                una.testo = una.testo.with(quale, `${riga.slice(0, posto.colonna)}${funzione}(${valore})${riga.slice(posto.fine)}`);
+            }
+            una.assegnati.delete(nome);
+            una.usati.add(funzione);
+        }
+    });
 }
 
 /** Il nome del file di un modulo, da resources/js/zeiras. */
@@ -1032,6 +1092,7 @@ function percorso(da, a) {
  */
 export function moduli({ corpo, nomi }, divisi = undefined) {
     const unita = istruzioni(corpo);
+    conAssegnaCondivisi(unita, nomi);
     const dove = new Map();
     unita.forEach((una, indice) => una.dichiarati.forEach((nome) => {
         vuole(!dove.has(nome), `«${nome}» è dichiarato due volte (righe ${unita[dove.get(nome) ?? 0]?.numero} e ${una.numero})`);

@@ -7,7 +7,7 @@ import { useState } from './interni/useState';
 import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import '../../css/zeiras/RadioGroup.css';
 
   /* ---------- RadioGroup: una scelta fra poche, tutte in vista (richiesta 89) ---------- */

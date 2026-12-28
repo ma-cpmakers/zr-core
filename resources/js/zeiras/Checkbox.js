@@ -9,8 +9,8 @@ import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
 import { omit } from './interni/omit';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
+import { useId } from './interni/uid';
 
   function Checkbox(p) {
     var id = useId('chk');

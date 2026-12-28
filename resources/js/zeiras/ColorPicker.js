@@ -8,7 +8,7 @@ import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
 import { TONES } from './interni/TONES';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { COLOR_TEXTS } from './interni/COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';
 import '../../css/zeiras/ColorPicker.css';

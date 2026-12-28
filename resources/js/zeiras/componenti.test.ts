@@ -63,9 +63,16 @@ const PURO = '/* @__PURE__ */ ';
 /** La riga del bundle com'è nel modulo: una delle tre col segno dopo l'uguale, le altre uguali. */
 function nelModulo(riga: string): string {
     const segnata = SEGNATE.find((inizio) => riga.startsWith(inizio));
+    if (segnata !== undefined) return segnata + PURO + riga.slice(segnata.length);
 
-    return segnata === undefined ? riga : segnata + PURO + riga.slice(segnata.length);
+    return riga.includes(DI_APPSHELL) ? riga.replace(DI_APPSHELL, IN_APPSHELL) : riga;
 }
+
+// Voce #5955: AppShell dà un valore al contatore di `useId`, che sta in interni/uid.js; lo script riscrive l'assegnazione come chiamata
+// della funzione che aggiunge accanto al contatore (`conAssegnaCondivisi`).
+const DI_APPSHELL = 'if (!ids.current) { uid += 1; ';
+const IN_APPSHELL = 'if (!ids.current) { assegna$uid(uid + (1)); ';
+const AGGIUNTA = "  function assegna$uid(valore) { return (uid = valore); } /* zr-core: chi assegna «uid» da un altro modulo */";
 
 /** Rigenerare tutti i moduli dal bundle supera i 5 s di vitest su una macchina carica: un tempo esplicito (voce #5083, T1.8). */
 const RIGENERA_MS = 60_000;
@@ -102,7 +109,7 @@ describe('i file generati sono quelli che il bundle genera (T1.1; voce 3511 · A
 
     it('ogni riga del corpo del bundle sta in un modulo solo: nessuna è copiata in due, nessuna manca, e i moduli non leggono la finestra (voce 3511 · AC 3)', () => {
         const delCorpo = righeDelBundle.slice(3, rigaDellaRegistrazione).map(nelModulo);
-        const neiModuli = Object.entries(testi).filter(([percorso]) => percorso !== 'componenti.js').flatMap(([, testo]) => corpoDi(testo));
+        const neiModuli = Object.entries(testi).filter(([percorso]) => percorso !== 'componenti.js').flatMap(([, testo]) => corpoDi(testo)).filter((riga) => riga !== AGGIUNTA);
 
         expect(rigaDellaRegistrazione).toBeGreaterThan(3);
         expect(ordinate(neiModuli)).toEqual(ordinate(delCorpo));
@@ -117,12 +124,27 @@ describe('davanti a un corpo che non sa dividere lo script si ferma e dice perch
     it.each<[string, string[], string[], RegExp]>([
         ['un nome dichiarato due volte', ['  function A() {}', '  function A() {}'], ['A'], /«A» è dichiarato due volte \(righe 4 e 5\)/],
         ['una proprietà data a un nome che il corpo non dichiara', ['  function A() {}', '  B.x = A;'], ['A'], /la riga 5 dà una proprietà a «B», che il corpo del bundle non dichiara/],
-        ['due nomi registrati che danno un valore allo stesso nome', ['  var n = 0;', '  function A() { n += 1; }', '  function B() { n += 1; }'], ['A', 'B'], /dichiarano due nomi registrati e devono stare nello stesso modulo/],
+        ['un nome registrato che dà un valore a un altro nome registrato', ['  var B = 0;', '  function A() { B = 1; }'], ['A', 'B'], /dichiarano due nomi registrati e devono stare nello stesso modulo/],
         ['due nomi registrati con lo stesso file', ['  function Ab() {}', '  function AB() {}'], ['Ab', 'AB'], /due moduli avrebbero lo stesso file, AB\.js/],
         ['un nome registrato col file di componenti.js', ['  function componenti() {}'], ['componenti'], /due moduli avrebbero lo stesso file, componenti\.js/],
         ['una var letta appena caricato da un modulo che lei importa', ['  function A() { return y; }', '  var y = B.k;', '  var B = { k: 1, a: function () { return A; } };'], ['A', 'B'], /la riga 5 legge subito «B» di B\.js, che importa interni\/y\.js: in un giro il nome può non esserci ancora/],
     ])('%s', (_caso, corpo, nomi, messaggio) => {
         expect(() => moduli({ corpo, nomi })).toThrow(messaggio);
+    });
+
+    it('con ++ su un nome che serve a più moduli lo script si ferma: sa riscrivere solo «n = …» e «n += …» (voce 5955)', () => {
+        expect(() => moduli({ corpo: ['  var n = 0;', '  function A() { n++; }', '  function B() { return n; }'], nomi: ['A', 'B'] })).toThrow(/la riga 5 dà un valore a «n» con \+\+, -- o su più righe/);
+    });
+
+    it('due nomi registrati che danno un valore allo stesso nome: il nome resta uno, in interni/, e ognuno lo assegna con la sua funzione (voce 5955)', () => {
+        const fatti = moduli({ corpo: ['  var n = 0;', '  function A() { n += 1; }', '  function B() { n += 2; }'], nomi: ['A', 'B'] });
+
+        expect(Object.keys(fatti).sort()).toStrictEqual(['A.js', 'B.js', 'componenti.js', 'interni/n.js']);
+        expect(fatti['interni/n.js']).toContain('var n = 0;');
+        expect(fatti['interni/n.js']).toContain('function assegna$n(valore) { return (n = valore); }');
+        expect(fatti['A.js']).toContain('function A() { assegna$n(n + (1)); }');
+        expect(fatti['B.js']).toContain('function B() { assegna$n(n + (2)); }');
+        expect(`${fatti['A.js']}${fatti['B.js']}`).not.toMatch(/var n\b/);
     });
 
     it('lo stesso giro con una funzione dichiarata, solo letta e non chiamata, passa: in un giro c\'è già', () => {
@@ -160,11 +182,12 @@ describe('ogni nome è lo stesso oggetto da componenti.js e dal suo modulo, e un
 });
 
 describe('il modulo segna pure le tre righe dei dati di esempio e dei formattatori dei numeri, e nessun\'altra (sprint 50 · T1.3)', () => {
-    it('dal corpo del bundle cambiano tre righe sole, quelle, e solo per il segno', () => {
+    it('dal corpo del bundle cambiano tre righe sole, quelle, e solo per il segno, più le due del contatore di useId (voce 5955)', () => {
         const delCorpo = new Set(righeDelBundle.slice(3, rigaDellaRegistrazione));
         const diverse = Object.values(testi).flatMap((testo) => corpoDi(testo)).filter((riga) => !delCorpo.has(riga));
 
-        expect(diverse.sort()).toEqual([
+        expect(diverse.filter((riga) => riga === AGGIUNTA || riga.includes(IN_APPSHELL))).toHaveLength(2);
+        expect(diverse.filter((riga) => riga !== AGGIUNTA && !riga.includes(IN_APPSHELL)).sort()).toEqual([
             "  var EUR = /* @__PURE__ */ new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }); /* il punto delle migliaia anche a quattro cifre, «1.200 €» (richiesta 594) */",
             "  var NF = /* @__PURE__ */ new Intl.NumberFormat('it-IT');",
             '  var SAMPLE_CONTACTS = /* @__PURE__ */ [',

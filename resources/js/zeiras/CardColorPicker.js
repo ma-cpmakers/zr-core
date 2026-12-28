@@ -7,7 +7,7 @@ import { useState } from './interni/useState';
 import { cx } from './interni/cx';
 import { describedBy } from './interni/describedBy';
 import { Icon } from './Icon';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { CARD_COLORS } from './CARD_COLORS';
 import { CARD_COLOR_TEXTS, cardColorOf } from './interni/CARD_COLOR_TEXTS';
 import { useCompLabels } from './interni/useCompLabels';

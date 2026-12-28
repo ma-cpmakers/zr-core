@@ -6,7 +6,7 @@ import { h } from './interni/h';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { TONES } from './interni/TONES';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { COLOR_TEXTS } from './interni/COLOR_TEXTS';
 import { useLabels } from './useLabels';
 

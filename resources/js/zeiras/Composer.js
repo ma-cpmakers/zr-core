@@ -7,7 +7,7 @@ import { useState } from './interni/useState';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { useLabels } from './useLabels';
 
   /* ---------- Composer (P-15: creazione in linea) ---------- */

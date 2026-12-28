@@ -5,7 +5,7 @@
 import { h } from './interni/h';
 import { useState } from './interni/useState';
 import { cx } from './interni/cx';
-import { useId } from './AppShell';
+import { useId } from './interni/uid';
 import { Axes, ChartTooltip, Legend, PAD, niceMax, useWidth } from './interni/niceMax';
 import { compact } from './interni/compact';
 import { barPath } from './interni/barPath';
