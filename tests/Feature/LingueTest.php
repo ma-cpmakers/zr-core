@@ -2111,6 +2111,17 @@ it('i testi del campo della chiave stanno in resources/lingue/campo-chiave, un f
         ->and(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('copiedNotice', $delCodice), fileDelleLingue(''))))->toBe([]);
 });
 
+it('i testi della conferma prima di uscire dall\'account stanno in resources/lingue/uscita, un file per ogni lingua dei testi con le stesse chiavi, nessun testo vuoto, e nessuno dice che la copia si cancella (voce #5955, T1.5, K.18)', function () {
+    $uscita = fileDelleLingue('uscita/');
+    $chiavi = ['titolo', 'rigaA1', 'rigaA', 'rigaB1', 'rigaB', 'chiusura1', 'chiusura1Dopo', 'chiusura', 'chiusuraDopo', 'senzaNumeri', 'senzaNumeriChiusura', 'senzaNumeriChiusuraDopo', 'resta', 'esci'];
+
+    expect(array_keys($uscita))->toEqualCanonicalizing(array_keys(fileDelleLingue('')))
+        ->and(array_map(fn (array $delCodice): array => array_keys($delCodice), $uscita))->toBe(array_fill_keys(array_keys($uscita), $chiavi))
+        ->and(array_map(fn (array $delCodice): bool => count(array_filter($delCodice, fn ($testo) => is_string($testo) && trim($testo) !== '')) === count($chiavi), $uscita))->each->toBeTrue()
+        ->and(['it' => $uscita['it']['resta'] ?? null, 'es' => $uscita['es']['resta'] ?? null, 'en' => $uscita['en']['resta'] ?? null])->toBe(['it' => 'Resta in Zeiras', 'es' => 'Quédate en Zeiras', 'en' => 'Stay in Zeiras'])
+        ->and(preg_grep('/cancell|perd|borr|pierd|elimin|delet|lose|lost/i', array_merge(...array_map('array_values', array_values($uscita)))))->toBe([]);
+});
+
 it('i testi del rimedio della 259 non ci sono più: dalla v5.12.0 «valore non indicato» lo dice la DealCard del design system, nella lingua dell\'app (#4112, lotto 0534)', function () {
     expect(array_filter(array_map(fn (array $delCodice): bool => array_key_exists('noAmount', $delCodice), [...array_values(fileDelleLingue('')), ...array_values(fileDelleLingue('rimedi/'))])))->toBe([]);
 });

@@ -1,0 +1,16 @@
+{
+    "titolo": "Uscire dall'account?",
+    "rigaA1": "Hai 1 testo con l'esito da controllare: non sappiamo ancora se è arrivato.",
+    "rigaA": "Hai {n} testi con l'esito da controllare: non sappiamo ancora se sono arrivati.",
+    "rigaB1": "Hai 1 testo che non è partito.",
+    "rigaB": "Hai {n} testi che non sono partiti.",
+    "chiusura1": "Se esci dall'account, non contare di ritrovare la copia che è in questo browser.",
+    "chiusura1Dopo": "Può restarci, ma Zeiras non la mostra a un'altra persona.",
+    "chiusura": "Se esci dall'account, non contare di ritrovare le copie che sono in questo browser.",
+    "chiusuraDopo": "Possono restarci, ma Zeiras non le mostra a un'altra persona.",
+    "senzaNumeri": "Non siamo riusciti a controllare se in questo browser ci sono copie di testi che non sono partiti o che hanno l'esito da controllare.",
+    "senzaNumeriChiusura": "Se ci sono ed esci dall'account, non contare di ritrovarle.",
+    "senzaNumeriChiusuraDopo": "Possono restare in questo browser, ma Zeiras non le mostra a un'altra persona.",
+    "resta": "Resta in Zeiras",
+    "esci": "Esci dall'account"
+}

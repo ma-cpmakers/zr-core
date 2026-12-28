@@ -1,0 +1,16 @@
+{
+    "titolo": "¿Salir de la cuenta?",
+    "rigaA1": "Tienes 1 texto con el resultado por comprobar: aún no sabemos si ha llegado.",
+    "rigaA": "Tienes {n} textos con el resultado por comprobar: aún no sabemos si han llegado.",
+    "rigaB1": "Tienes 1 texto que no se ha enviado.",
+    "rigaB": "Tienes {n} textos que no se han enviado.",
+    "chiusura1": "Si sales de la cuenta, no cuentes con volver a encontrar la copia que está en este navegador.",
+    "chiusura1Dopo": "Puede quedarse, pero Zeiras no se la muestra a otra persona.",
+    "chiusura": "Si sales de la cuenta, no cuentes con volver a encontrar las copias que están en este navegador.",
+    "chiusuraDopo": "Pueden quedarse, pero Zeiras no se las muestra a otra persona.",
+    "senzaNumeri": "No hemos podido comprobar si en este navegador hay copias de textos que no se han enviado o que tienen el resultado por comprobar.",
+    "senzaNumeriChiusura": "Si las hay y sales de la cuenta, no cuentes con volver a encontrarlas.",
+    "senzaNumeriChiusuraDopo": "Pueden quedarse en este navegador, pero Zeiras no se las muestra a otra persona.",
+    "resta": "Quédate en Zeiras",
+    "esci": "Salir de la cuenta"
+}

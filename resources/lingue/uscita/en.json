@@ -1,0 +1,16 @@
+{
+    "titolo": "Log out of your account?",
+    "rigaA1": "You have 1 text whose outcome needs checking: we don't know yet whether it arrived.",
+    "rigaA": "You have {n} texts whose outcome needs checking: we don't know yet whether they arrived.",
+    "rigaB1": "You have 1 text that wasn't sent.",
+    "rigaB": "You have {n} texts that weren't sent.",
+    "chiusura1": "If you log out, don't count on finding the copy that is in this browser again.",
+    "chiusura1Dopo": "It may stay here, but Zeiras won't show it to anyone else.",
+    "chiusura": "If you log out, don't count on finding the copies that are in this browser again.",
+    "chiusuraDopo": "They may stay here, but Zeiras won't show them to anyone else.",
+    "senzaNumeri": "We couldn't check whether this browser has copies of texts that weren't sent or whose outcome needs checking.",
+    "senzaNumeriChiusura": "If there are any and you log out, don't count on finding them again.",
+    "senzaNumeriChiusuraDopo": "They may stay in this browser, but Zeiras won't show them to anyone else.",
+    "resta": "Stay in Zeiras",
+    "esci": "Log out of your account"
+}
