@@ -124,7 +124,7 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
       var t = 0, n = 0;
       (function add(b) { for (var c = b.firstElementChild; c; c = c.nextElementSibling) {
         if (getComputedStyle(c).display === 'contents') { add(c); continue; }
-        var tl = c.classList.contains('zr-tabs-fit') ? c.querySelector('[role="tablist"]') : null;
+        var tl = c.classList.contains('zr-tabs-fit') ? c.querySelector('[role="tablist"], nav.zr-seg') : null; /* anche le linguette coi link (richiesta 648) */
         t += (tl || c).getBoundingClientRect().width; n++; if (list) list.push(tl || c);
       } })(box);
       if (list) list.push(box); /* anche la fila: un pezzo nuovo che un filtro aggiunge da sé allarga gli strumenti e stringe le schede */
