@@ -38,12 +38,13 @@ import '../../css/zeiras/DataTable.css';
     /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
        Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
-       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2) */
+       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2).
+       Il link vale in qualunque cella, non solo nella prima (richiesta 626); non in una colonna fuori dall'elenco di mobile="list" (list: 'none'), che lì non si vede */
     var syncRowStops = function () {
       if (!body.current || !p.onRowClick) return;
       Array.prototype.forEach.call(body.current.rows, function (tr) {
         if (!tr.classList.contains('is-clickable')) return;
-        var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
+        var link = tr.querySelector(':scope > td:not(.zr-td-nolist) a[href]:not([tabindex="-1"])');
         /* la riga che ha il fuoco e smette di essere una fermata lo passa al suo link: mai al body, che rimanderebbe in cima alla pagina (richiesta 408) */
         if (link) { var conFuoco = tr === tr.ownerDocument.activeElement; tr.removeAttribute('tabindex'); if (conFuoco) link.focus(); }
         else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
@@ -152,7 +153,7 @@ import '../../css/zeiras/DataTable.css';
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
-    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
+    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza etichette sopra le celle (richiesta 434), con «Ordina per» (richiesta 627) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,

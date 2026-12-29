@@ -2800,8 +2800,11 @@ async function azioniDellaTabella(page, apri) {
 /**
  * FD (dalla v5.40.0, voci #4722 e #4723, lotto 0551), su `layout.html?fermate=1` con `--fermate`, a 390 e a 1280 px. FD.1 nella
  * DataTable con `onRowClick` e il link nella prima cella il Tab si ferma una volta per riga, sul link, con l'anello, e Invio segue il
- * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.3 il
+ * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.4 (richiesta 626) con mobile="list" e il link nella
+ * seconda cella una fermata per riga, sul link, e il clic fuori dal link apre la riga; FD.3 il
  * Dialog `destructive` è un `alertdialog` e all'apertura il fuoco è su «UAT Annulla», non sulla ✕ né su «UAT Elimina» (richiesta 407).
+ * OL (voce 5681, richiesta 627) nella DataTable mobile="list" con due colonne ordinabili: OL.1 a 390 px «Ordina per» sopra l'elenco, col
+ * suo nome e le quattro scelte; OL.2 la scelta riordina; OL.3 a 1280 px non si vede.
  * Il Tab parte da un pulsante messo dalla prova subito prima della tabella, e tolto dopo, e passa i comandi dell'ordinamento della
  * testata (a 390 px il select, a 1280 i pulsanti delle colonne): le fermate contate sono quelle nel corpo della tabella.
  */
@@ -2849,6 +2852,42 @@ async function fermateDelTab(page, apri) {
         const dopoInvio = (await aperta()).trim();
         scrivi(sulLink && dopoInvio === 'link UAT Anna' ? '✅' : '❌', 'FD.1', `a ${larghezza} px nella DataTable col link il Tab si ferma una volta per riga, sul link con l'anello, e Invio segue il link (richiesta 406)`,
             `${viste.map((v) => `${v.tag} «${v.testo}» anello ${v.anello}`).join(' · ')}; dopo Invio «${dopoInvio}»`);
+
+        await daPrima('[data-uat="link-dopo"]');
+        const dopo = [await descrivi()];
+        for (let volta = 0; volta < 2; volta += 1) {
+            await page.keyboard.press('Tab');
+            dopo.push(await descrivi());
+        }
+        const sulLinkDopo = dopo.every((v, riga) => v.tag === 'A' && v.tabella === 'link-dopo' && v.testo === `UAT ${['Anna', 'Bruno', 'Carla'][riga]}` && v.anello);
+        await page.evaluate(() => document.querySelector('[data-uat="uat-partenza"]')?.remove());
+        await page.locator('[data-uat="link-dopo"] tbody tr').nth(1).locator('td').first().click();
+        const dopoClic = (await aperta()).trim();
+        scrivi(sulLinkDopo && dopoClic === 'riga UAT Bruno' ? '✅' : '❌', 'FD.4', `a ${larghezza} px nella DataTable mobile="list" col link nella seconda cella il Tab si ferma una volta per riga, sul link con l'anello, e il clic fuori dal link apre la riga (richiesta 626)`,
+            `${dopo.map((v) => `${v.tag} «${v.testo}» anello ${v.anello}`).join(' · ')}; dopo il clic «${dopoClic}»`);
+
+        // OL (voce 5681, richiesta 627): con mobile="list" a 390 px «Ordina per» sopra l'elenco, con un nome, alto almeno 44 px al
+        // tocco o 40 col puntatore, e la scelta riordina; a 1280 px non si vede (si ordina dall'intestazione).
+        const ordina = await page.evaluate(() => {
+            const s = document.querySelector('[data-uat="ordina-elenco"] .zr-table-sortbar select');
+            if (!s) return null;
+            const r = s.getBoundingClientRect();
+            const etichetta = s.labels?.[0]?.textContent ?? '';
+            return { visibile: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden', altezza: Math.round(r.height), etichetta, scelte: [...s.options].map((o) => o.value).filter(Boolean) };
+        });
+        if (larghezza === 390) {
+            let ordine = [];
+            if (ordina?.visibile) {
+                await page.locator('[data-uat="ordina-elenco"] .zr-table-sortbar select').selectOption('nome:desc');
+                ordine = await page.$$eval('[data-uat="ordina-elenco"] tbody tr', (righe) => righe.map((tr) => tr.querySelector('td')?.textContent?.trim()));
+            }
+            scrivi(ordina?.visibile && ordina.etichetta === 'Ordina per' && ordina.altezza >= 40 && ordina.scelte.join(',') === 'nome:asc,nome:desc,id:asc,id:desc' ? '✅' : '❌', 'OL.1',
+                'a 390 px nella DataTable mobile="list" «Ordina per» sta sopra l\'elenco, col suo nome, ogni colonna ordinabile crescente e decrescente (richiesta 627)',
+                ordina ? `visibile ${ordina.visibile}, alto ${ordina.altezza} px, nome «${ordina.etichetta}», scelte ${ordina.scelte.join(',')}` : 'nessun select');
+            scrivi(ordine.join(',') === 'UAT Carla,UAT Bruno,UAT Anna' ? '✅' : '❌', 'OL.2', 'a 390 px la scelta «UAT Nome, decrescente» riordina l\'elenco (richiesta 627)', `ordine ${ordine.join(', ')}`);
+        } else {
+            scrivi(ordina && !ordina.visibile ? '✅' : '❌', 'OL.3', 'a 1280 px «Ordina per» non si vede: si ordina dall\'intestazione (richiesta 627)', ordina ? `visibile ${ordina.visibile}` : 'nessun select');
+        }
 
         await daPrima('[data-uat="senza-link"]');
         const riga = await descrivi();

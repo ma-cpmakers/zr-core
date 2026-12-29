@@ -18,6 +18,7 @@ import { richTextClean } from './richTextClean';
 import { RichTextField } from './RichTextField';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
+import { piedeInFlusso } from './interni/radioChosen';
 import { Dialog } from './Dialog';
 import { Progress } from './Progress';
 import { SETUP_TEXTS } from './interni/SETUP_TEXTS';
@@ -353,6 +354,7 @@ import '../../css/zeiras/SetupFlow.css';
       function via() { fm.style.removeProperty('min-height'); fm.style.removeProperty('margin-bottom'); var f = fm.querySelector('.zr-setup-foot'); if (f) f.style.removeProperty('bottom'); }
       function misura() {
         var foot = fm.querySelector('.zr-setup-foot'); if (!foot) return;
+        piedeInFlusso(foot, page ? win.innerHeight : sc.clientHeight); /* pulsanti su più righe o meno di 500 px: il piede scorre col passo (richiesta 623) */
         if (win.getComputedStyle(foot).position !== 'sticky') { via(); return; }
         var alto = fm.getBoundingClientRect().top + (page ? win.scrollY : sc.scrollTop - sc.getBoundingClientRect().top - sc.clientTop), sotto = 0;
         for (var e = fm; e && e !== sc && e !== doc.documentElement; e = e.parentElement) {
@@ -369,9 +371,11 @@ import '../../css/zeiras/SetupFlow.css';
         fm.style.marginBottom = sotto ? -sotto + 'px' : '';
       }
       misura();
-      var ro = new win.ResizeObserver(function () { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); });
+      function poi() { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); }
+      var ro = new win.ResizeObserver(poi); win.addEventListener('resize', poi);
       ro.observe(box); if (box.firstElementChild) ro.observe(box.firstElementChild); if (!page) ro.observe(sc); if (page) ro.observe(doc.documentElement);
-      return function () { ro.disconnect(); win.cancelAnimationFrame(raf); via(); };
+      var piede = fm.querySelector('.zr-setup-foot'); if (piede) ro.observe(piede); /* un'etichetta del piede che va a capo rimisura anche se il passo non cambia (revisione del lotto 0664, R4) */
+      return function () { ro.disconnect(); win.removeEventListener('resize', poi); win.cancelAnimationFrame(raf); via(); };
     }, [bar, i]);
     /* Firefox non conta scroll-margin per un campo che si vede già in parte: se il campo col fuoco resta sotto la barra fissa, scorre sopra (richiesta 586) */
     function scopri(el) {

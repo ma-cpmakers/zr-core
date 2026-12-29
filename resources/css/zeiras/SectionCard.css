@@ -3,7 +3,7 @@
 @layer zeiras {
 .zr-section-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .zr-section-card-heading { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.zr-section-card-sub { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+.zr-section-card-sub { margin: 0; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; color: var(--ink-muted); }
 .zr-section-card-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .zr-section-card-more { display: flex; margin-left: calc(-1 * var(--space-3)); }
 .zr-section-card:not(.is-standalone) { gap: var(--space-2); padding: var(--space-3) var(--space-4); }

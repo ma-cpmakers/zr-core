@@ -3952,6 +3952,14 @@
     return g ? Array.prototype.find.call(g.nodeType ? [g] : g, function (o) { return o.type === 'radio' && o.checked; }) || null : null;
   }
 
+  /* un piede fisso (sticky) non copre il contenuto col testo grande: se i suoi pulsanti vanno su più righe, o l'altezza disponibile è sotto i 500 px,
+     il piede prende la classe is-flow e scorre in fondo al contenuto (richiesta 623, WCAG 1.4.10) */
+  function piedeInFlusso(foot, alto) {
+    var su = Infinity, giu = -Infinity;
+    Array.prototype.forEach.call(foot.querySelectorAll('.zr-btn'), function (b) { var r = b.getBoundingClientRect(); if (r.height > 0) { su = Math.min(su, r.bottom); giu = Math.max(giu, r.top); } });
+    var flow = giu >= su - 1 || alto < 500;
+    foot.classList.toggle('is-flow', flow); return flow;
+  }
   function Dialog(p) {
     var id = useId('dlg'), C = useLabels(), ref = useRef(null), last = useRef(p); last.current = p;
     useEffect(function () {
@@ -4035,6 +4043,16 @@
       mo.observe(region, { childList: true, subtree: true });
       return function () { mo.disconnect(); };
     }, [p.open, inline]);
+    /* il piede che resta in vista (sticky) scorre col contenuto quando i pulsanti vanno su più righe o la finestra è bassa (richiesta 623) */
+    React.useLayoutEffect(function () {
+      var box = ref.current, win = box && box.ownerDocument.defaultView; if (!p.open || !box || !win || !win.ResizeObserver) return undefined;
+      var raf = 0;
+      function misura() { var foot = box.querySelector(':scope > .zr-dialog-foot'); if (foot) piedeInFlusso(foot, win.innerHeight); }
+      function poi() { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); }
+      misura();
+      var ro = new win.ResizeObserver(poi), piede = box.querySelector(':scope > .zr-dialog-foot'); ro.observe(box); if (piede) ro.observe(piede); win.addEventListener('resize', poi); /* anche il piede: un'etichetta che va a capo senza cambiare il dialogo rimisura (revisione del lotto 0664, R4) */
+      return function () { ro.disconnect(); win.removeEventListener('resize', poi); win.cancelAnimationFrame(raf); };
+    }, [p.open]);
     /* il Tab resta dentro: dall'ultimo elemento torna al primo, e da Maiusc+Tab sul primo all'ultimo (richiesta 4) */
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;
@@ -4162,12 +4180,13 @@
     /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
        Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
-       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2) */
+       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2).
+       Il link vale in qualunque cella, non solo nella prima (richiesta 626); non in una colonna fuori dall'elenco di mobile="list" (list: 'none'), che lì non si vede */
     var syncRowStops = function () {
       if (!body.current || !p.onRowClick) return;
       Array.prototype.forEach.call(body.current.rows, function (tr) {
         if (!tr.classList.contains('is-clickable')) return;
-        var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
+        var link = tr.querySelector(':scope > td:not(.zr-td-nolist) a[href]:not([tabindex="-1"])');
         /* la riga che ha il fuoco e smette di essere una fermata lo passa al suo link: mai al body, che rimanderebbe in cima alla pagina (richiesta 408) */
         if (link) { var conFuoco = tr === tr.ownerDocument.activeElement; tr.removeAttribute('tabindex'); if (conFuoco) link.focus(); }
         else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
@@ -4276,7 +4295,7 @@
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
-    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
+    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza etichette sopra le celle (richiesta 434), con «Ordina per» (richiesta 627) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
@@ -7219,6 +7238,7 @@
       function via() { fm.style.removeProperty('min-height'); fm.style.removeProperty('margin-bottom'); var f = fm.querySelector('.zr-setup-foot'); if (f) f.style.removeProperty('bottom'); }
       function misura() {
         var foot = fm.querySelector('.zr-setup-foot'); if (!foot) return;
+        piedeInFlusso(foot, page ? win.innerHeight : sc.clientHeight); /* pulsanti su più righe o meno di 500 px: il piede scorre col passo (richiesta 623) */
         if (win.getComputedStyle(foot).position !== 'sticky') { via(); return; }
         var alto = fm.getBoundingClientRect().top + (page ? win.scrollY : sc.scrollTop - sc.getBoundingClientRect().top - sc.clientTop), sotto = 0;
         for (var e = fm; e && e !== sc && e !== doc.documentElement; e = e.parentElement) {
@@ -7235,9 +7255,11 @@
         fm.style.marginBottom = sotto ? -sotto + 'px' : '';
       }
       misura();
-      var ro = new win.ResizeObserver(function () { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); });
+      function poi() { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); }
+      var ro = new win.ResizeObserver(poi); win.addEventListener('resize', poi);
       ro.observe(box); if (box.firstElementChild) ro.observe(box.firstElementChild); if (!page) ro.observe(sc); if (page) ro.observe(doc.documentElement);
-      return function () { ro.disconnect(); win.cancelAnimationFrame(raf); via(); };
+      var piede = fm.querySelector('.zr-setup-foot'); if (piede) ro.observe(piede); /* un'etichetta del piede che va a capo rimisura anche se il passo non cambia (revisione del lotto 0664, R4) */
+      return function () { ro.disconnect(); win.removeEventListener('resize', poi); win.cancelAnimationFrame(raf); via(); };
     }, [bar, i]);
     /* Firefox non conta scroll-margin per un campo che si vede già in parte: se il campo col fuoco resta sotto la barra fissa, scorre sopra (richiesta 586) */
     function scopri(el) {

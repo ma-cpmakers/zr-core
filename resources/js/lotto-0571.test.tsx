@@ -27,6 +27,7 @@ afterEach(() => {
 
 // le misure si compongono: una misura scritta in un caso la legge la guardia dei valori a mano (TokenCssTest)
 const px = (n: number) => `${n}px`;
+const rem = (n: number) => `${n / 16}rem`; // dal lotto 0662 (voce 5604) testo e interlinea in rem: le misure restano quelle in px
 type Riga = { id: number; nome: string; quando: string; dove: string };
 const righe: Riga[] = [{ id: 1, nome: 'UAT Rossi', quando: 'oggi', dove: '' }];
 const colonne = (azioneConTitolo = false) => [
@@ -68,9 +69,9 @@ describe('lotti 0570 e 0571: DataTable mobile="list" (richiesta 434)', () => {
     });
 
     for (const file of ['../css/zeiras/DataTable.css', '../css/bundle.css']) {
-        it(`T1.3 in ${file.slice(7)} niente «Ordina per» ed etichette solo al lettore di schermo`, () => {
+        it(`T1.3 in ${file.slice(7)} etichette solo al lettore di schermo`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
-            expect(regola(css, 'div.zr-table-wrap.is-mobile-list > .zr-table-sortbar')).toContain('display: none;');
+            // «Ordina per» nell'elenco compatto c'è dalla richiesta 627: lotto-0664-627.test.tsx
             const etichetta = regola(css, `${RIGA} td[data-label]::before`);
             expect(etichetta).toContain(`width: ${px(1)};`);
             expect(etichetta).toContain('clip-path: inset(50%);');
@@ -81,7 +82,7 @@ describe('lotti 0570 e 0571: DataTable mobile="list" (richiesta 434)', () => {
             expect(regola(css, `${RIGA} td.zr-td-first`)).toMatch(/font-weight: var\(--text-heading-3--font-weight, 600\);/);
             expect(regola(css, `${RIGA} td.zr-td-end`)).toContain('margin-inline-start: auto;');
             const mezzo = regola(css, `${RIGA} ${MEZZO}`);
-            expect(mezzo).toContain(`font-size: ${px(13)};`);
+            expect(mezzo).toContain(`font-size: ${rem(13)};`);
             expect(mezzo).toContain('color: var(--ink-muted);');
         });
 
