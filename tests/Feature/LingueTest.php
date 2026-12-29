@@ -2665,7 +2665,7 @@ it('ogni lingua della cornice ha la voce dell\'informativa privacy e la sua pagi
         ->and(array_filter($pagine, fn (?string $pagina): bool => ! is_string($pagina) || preg_match('~^https://zeiras\.com/(?:[a-z]{2}/)?[a-z]+/$~', $pagina) !== 1))->toBe([])
         ->and(array_intersect_key($pagine, array_flip(['it', 'es', 'en'])))->toEqual([
             'it' => 'https://zeiras.com/privacy/',
-            'es' => 'https://zeiras.com/es/privacidad/',
+            'es' => 'https://zeiras.com/es/privacy/',
             'en' => 'https://zeiras.com/en/privacy/',
         ]);
 });
