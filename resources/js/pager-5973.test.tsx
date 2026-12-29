@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, createElement } from 'react';
+import { act, createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Componenti from './zeiras/componenti';
 
 // Voce 5973, T1 (richiesta 655 del design system): il Pager, il paginatore unico sotto una lista. Le misure vere (una riga a
@@ -145,5 +145,166 @@ describe('voce 5973 · T1 · Pager (richiesta 655)', () => {
         expect(en.textContent).not.toContain('10.000');
         expect(en.firstElementChild?.getAttribute('aria-label')).toBe('Pages: Contatti');
         expect(pager({ page: 2, pageSize: 25, total: 287 }, 'es').querySelector('.zr-pager-of')?.textContent).toBe('Página 2 de 12');
+    });
+});
+
+// Voce 5973, T2 (richiesta 655): la DataTable col Pager. Montata in jsdom: le pagine dal server o in memoria, l'attesa, gli errori,
+// la selezione fra le pagine, la dimensione ricordata per lista nel cookie `zr_rows` (zr-pm-ac 29/12 22:54 UTC), onMore deprecato.
+const colonne = [{ key: 'nome', label: 'Nome' }];
+const righe = (n: number, da = 1) => Array.from({ length: n }, (_, i) => ({ id: da + i, nome: `Riga ${String(da + i).padStart(3, '0')}` }));
+let smonta: (() => void) | undefined;
+afterEach(() => {
+    if (smonta) act(() => smonta?.());
+    smonta = undefined;
+    document.body.innerHTML = '';
+    document.cookie = 'zr_rows=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+});
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const monta = (el: any) => {
+    const d = document.createElement('div');
+    document.body.append(d);
+    const r = createRoot(d);
+    act(() => r.render(el));
+    smonta = () => r.unmount();
+    return { d, ridisegna: (n: unknown) => act(() => r.render(n as never)) };
+};
+const tabella = (props: Record<string, unknown>) => createElement(C.DataTable, { label: 'Contatti', columns: colonne, ...props });
+const nomi = (d: HTMLElement) => [...d.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
+const clic = (el: Element | null | undefined) => { expect(el).toBeTruthy(); act(() => (el as HTMLElement).click()); };
+const numero = (d: HTMLElement, n: string) => [...d.querySelectorAll<HTMLElement>('.zr-pager-page')].find((b) => b.textContent === n);
+const scegli = (sel: HTMLSelectElement, v: string) => act(() => {
+    sel.value = v;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+describe('voce 5973 · T2 · DataTable col Pager (richiesta 655)', () => {
+    it('T2.1 · in memoria 25 righe e un piè solo; dal server le righe come arrivano, senza riordinarle né tagliarle', () => {
+        const { d } = monta(tabella({ rows: righe(60) }));
+        expect(d.querySelectorAll('tbody tr')).toHaveLength(25);
+        expect(d.querySelectorAll('.zr-pager')).toHaveLength(1);
+        expect(d.querySelector('.zr-table-more')).toBeNull();
+        act(() => smonta?.());
+        const arrivate = righe(30).reverse();
+        const s = monta(tabella({ rows: arrivate, page: 2, pageSize: 25, total: 300, onPage: () => {}, defaultSort: { key: 'nome', dir: 'asc' } }));
+        expect(nomi(s.d)).toEqual(arrivate.map((r) => r.nome));
+        expect(s.d.querySelector('.zr-pager-page[aria-current="page"]')?.textContent).toBe('2');
+    });
+
+    it('T2.2 · in attesa righe attenuate, aria-busy, inerti, pagina chiesta evidenziata, scheletro solo oltre 1 s', () => {
+        vi.useFakeTimers();
+        const { d } = monta(tabella({ rows: righe(25), page: 3, pageSize: 25, total: 100, onPage: () => {}, loading: true }));
+        expect(d.querySelector('table')?.getAttribute('aria-busy')).toBe('true');
+        expect(d.querySelector('tbody')?.hasAttribute('inert')).toBe(true);
+        expect(d.querySelector('.zr-table-wrap')?.classList.contains('is-busy')).toBe(true);
+        expect(d.querySelector('.zr-pager-page[aria-current="page"]')?.textContent).toBe('3');
+        act(() => vi.advanceTimersByTime(999));
+        expect(d.querySelector('.zr-table-wrap')?.classList.contains('is-slow')).toBe(false);
+        act(() => vi.advanceTimersByTime(1));
+        expect(d.querySelector('.zr-table-wrap')?.classList.contains('is-slow')).toBe(true);
+    });
+
+    it('T2.2 · dopo il cambio di pagina il fuoco va alla lista, senza animazione con prefers-reduced-motion; «Righe per pagina» lo tiene', () => {
+        const vista = vi.fn();
+        Element.prototype.scrollIntoView = vista;
+        vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }));
+        let carica: (v: boolean) => void = () => {};
+        function Lista() {
+            const [pagina, setPagina] = useState(1), [attesa, setAttesa] = useState(false);
+            carica = setAttesa;
+            return tabella({ rows: righe(25, (pagina - 1) * 25 + 1), page: pagina, pageSize: 25, total: 100, loading: attesa, onPage: (k: number) => { setPagina(k); setAttesa(true); } });
+        }
+        const { d } = monta(createElement(Lista));
+        const due = numero(d, '2');
+        due?.focus();
+        clic(due);
+        expect(document.activeElement).toBe(due);
+        act(() => carica(false));
+        expect(document.activeElement).toBe(d.querySelector('table'));
+        expect(d.querySelector('table')?.getAttribute('tabindex')).toBe('-1');
+        expect(vista).toHaveBeenLastCalledWith({ block: 'start', behavior: 'auto' });
+        const sel = d.querySelector<HTMLSelectElement>('.zr-pager select');
+        sel?.focus();
+        scegli(sel as HTMLSelectElement, '50');
+        expect(document.activeElement).toBe(sel);
+    });
+
+    it('T2.3 · errore al cambio di pagina: restano righe e selezione, avviso sopra il piè con Riprova; alla prima lettura niente piè e mai lo stato vuoto', () => {
+        const riprova = vi.fn();
+        const { d } = monta(tabella({ rows: righe(25), page: 2, pageSize: 25, total: 100, onPage: () => {}, error: true, onRetry: riprova, selectable: true, selected: [3] }));
+        expect(d.querySelectorAll('tbody tr')).toHaveLength(25);
+        expect(d.querySelector('.zr-bulk strong')?.textContent).toBe('Selezione: 1');
+        const avviso = d.querySelector('.zr-table-error');
+        expect(avviso?.textContent).toContain(C.DATATABLE_LABELS.error);
+        expect(avviso && d.querySelector('.zr-pager') && avviso.compareDocumentPosition(d.querySelector('.zr-pager') as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        clic([...(avviso?.querySelectorAll('button') ?? [])].find((b) => b.textContent === C.DATATABLE_LABELS.retry));
+        expect(riprova).toHaveBeenCalledTimes(1);
+        act(() => smonta?.());
+        const p = monta(tabella({ rows: [], page: 1, pageSize: 25, onPage: () => {}, error: true, onRetry: riprova }));
+        expect(p.d.querySelector('.zr-table-error')?.textContent).toContain(C.DATATABLE_LABELS.errorList);
+        expect(p.d.querySelector('.zr-pager')).toBeNull();
+        expect(p.d.textContent).not.toContain(C.DATATABLE_LABELS.emptyTitle);
+    });
+
+    it('T2.4 · la selezione resta cambiando pagina e conta anche le righe nascoste; «Seleziona questa pagina» e «Togli la selezione»', () => {
+        const { d } = monta(tabella({ rows: righe(60), selectable: true }));
+        const caselle = () => [...d.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')];
+        clic(caselle()[0]);
+        clic(numero(d, '2'));
+        expect(d.querySelector('.zr-bulk strong')?.textContent).toBe('Selezione: 1, di cui 1 non visibile qui');
+        clic(numero(d, '1'));
+        clic(caselle()[1]);
+        clic(numero(d, '3'));
+        expect(d.querySelector('.zr-bulk strong')?.textContent).toBe('Selezione: 2, di cui 2 non visibili qui');
+        const testa = d.querySelector<HTMLInputElement>('thead input[type="checkbox"]');
+        expect(testa?.getAttribute('aria-label')).toBe('Seleziona questa pagina');
+        clic(testa);
+        expect(d.querySelector('.zr-bulk strong')?.textContent).toBe('Selezione: 12, di cui 2 non visibili qui');
+        clic([...d.querySelectorAll('.zr-bulk button')].find((b) => b.textContent === 'Togli la selezione'));
+        expect(d.querySelector('.zr-bulk')).toBeNull();
+    });
+
+    it('T2.5 · la dimensione si ricorda per lista nel cookie zr_rows, con la chiave del modulo; senza chiave no', () => {
+        const a = monta(tabella({ rows: righe(120), pageSizeKey: 'crm.contatti' }));
+        scegli(a.d.querySelector('.zr-pager select') as HTMLSelectElement, '50');
+        expect(a.d.querySelectorAll('tbody tr')).toHaveLength(50);
+        act(() => smonta?.());
+        expect(decodeURIComponent(document.cookie)).toContain('zr_rows=crm.contatti:50');
+        const b = monta(tabella({ rows: righe(120), pageSizeKey: 'crm.aziende' }));
+        expect(b.d.querySelectorAll('tbody tr')).toHaveLength(25);
+        act(() => smonta?.());
+        const a2 = monta(tabella({ rows: righe(120), pageSizeKey: 'crm.contatti' }));
+        expect(a2.d.querySelectorAll('tbody tr')).toHaveLength(50);
+        act(() => smonta?.());
+        document.cookie = 'zr_rows=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        const n = monta(tabella({ rows: righe(120) }));
+        scegli(n.d.querySelector('.zr-pager select') as HTMLSelectElement, '100');
+        act(() => smonta?.());
+        expect(document.cookie).not.toContain('zr_rows');
+        expect(monta(tabella({ rows: righe(120) })).d.querySelectorAll('tbody tr')).toHaveLength(25);
+    });
+
+    it('T2.6 · onMore funziona come oggi; un solo avviso in sviluppo, nessuno in produzione', async () => {
+        const avvisi = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.resetModules();
+        const prod = ((await import('./zeiras/componenti')) as typeof C).DataTable;
+        const altri = vi.fn();
+        const { d } = monta(createElement(prod, { label: 'Contatti', columns: colonne, rows: righe(8), total: 40, onMore: altri }));
+        expect(d.querySelectorAll('tbody tr')).toHaveLength(8);
+        expect(d.querySelector('.zr-pager')).toBeNull();
+        clic([...d.querySelectorAll('.zr-table-more button')].find((b) => b.textContent === 'Mostra altri'));
+        expect(altri).toHaveBeenCalledTimes(1);
+        expect(avvisi).not.toHaveBeenCalled();
+        act(() => smonta?.());
+        vi.stubEnv('NODE_ENV', 'development');
+        vi.resetModules();
+        const svil = ((await import('./zeiras/componenti')) as typeof C).DataTable;
+        monta(createElement(svil, { label: 'Contatti', columns: colonne, rows: righe(8), total: 40, onMore: altri }));
+        act(() => smonta?.());
+        monta(createElement(svil, { label: 'Contatti', columns: colonne, rows: righe(8), total: 40, onMore: altri }));
+        expect(avvisi.mock.calls.filter((c) => String(c[0]).includes('onMore'))).toHaveLength(1);
     });
 });
