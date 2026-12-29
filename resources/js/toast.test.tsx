@@ -525,6 +525,19 @@ describe('fino a 720 px con un dialogo aperto il Toast sta nel dialogo, nel flus
         expect(fasce()[0]!.previousElementSibling!.className).toBe('zr-dialog-body');
     });
 
+    it('la fascia che va via stacca il suo osservatore e l\'ascolto dello scorrimento: un Toast dopo l\'altro non li accumula', async () => {
+        // Deve fallire se: a ogni fascia nuova restano sul dialogo un ResizeObserver e un ascolto di `scroll` (revisione della PR #411, R1).
+        const stacca = vi.spyOn(ResizeObserver.prototype, 'disconnect');
+        await disegna(<Prova modulo />);
+        const dialogo = document.querySelector<HTMLElement>('.zr-dialog')!;
+        const togli = vi.spyOn(dialogo, 'removeEventListener');
+        await disegna(<Prova modulo toast={[]} />);
+        expect(fasce()).toHaveLength(0);
+        expect(stacca).toHaveBeenCalledTimes(1);
+        expect(togli.mock.calls.map(([tipo]) => tipo)).toContain('scroll');
+        stacca.mockRestore();
+    });
+
     it('in un modulo a passi il piede arriva dopo: la fascia gli va sopra, il fuoco su «Annulla» resta, e senza piede c\'è il bordo sicuro', async () => {
         // Deve fallire se: spostando la fascia il fuoco cade nel body (R2), o «Annulla» finisce sotto l'indicatore del telefono (R3).
         const Passi = ({ piede }: { piede: boolean }) => (

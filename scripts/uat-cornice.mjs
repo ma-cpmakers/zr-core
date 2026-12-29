@@ -1644,7 +1644,8 @@ async function toastColDialogo(page, apri) {
         const corpo = campo && r(document.activeElement.closest('.zr-dialog-body'));
         return {
             piede: piede.map((b) => `${Math.round(r(b).left)},${Math.round(r(b).top)}`).join(' '),
-            piedeLibero: piede.every((b) => b.contains(sotto(b)) && r(b).bottom <= innerHeight && r(b).top >= 0),
+            // Col testo grande il piede scorre in fondo al dialogo (`is-flow`, richiesta 623): ci si arriva scorrendo, e lì è libero.
+            piedeLibero: ((su) => { const tieni = dialogo?.scrollTop; if (su) dialogo.scrollTo({ top: dialogo.scrollHeight, behavior: 'instant' }); const l = piede.every((b) => b.contains(sotto(b)) && r(b).bottom <= innerHeight && r(b).top >= 0); if (su) dialogo.scrollTo({ top: tieni, behavior: 'instant' }); return l; })(dialogo?.querySelector('.zr-dialog-foot.is-flow')),
             chiudi: !dialogo || [dialogo.querySelector('.zr-dialog-head .zr-btn-icon')].every((x) => x === null || !sotto(x)?.closest('.zr-toast')),
             coperti: !dialogo ? 0 : [...dialogo.querySelectorAll('h2, input')].filter((e) => inVista(e) && toast.some((x) => { const q = r(x); const c = sotto(e); return tocca(q, r(e)) && c && x.contains(c); })).length,
             fraLoro: toast.some((x, n) => toast.slice(n + 1).some((y) => tocca(r(x), r(y)))),
@@ -1692,7 +1693,11 @@ async function toastColDialogo(page, apri) {
         for (const nome of ["Tieni l'invito", 'Revoca', 'toast Annulla']) if (!raggiunti.has(nome)) no(`il Tab non arriva a «${nome}»`);
         // Se ne va e ritorna a dialogo aperto, mentre si scrive.
         if (forma === 'modulo') await page.locator('.zr-dialog-body input').nth(doppio ? 1 : 2).focus();
-        else await page.locator('.zr-dialog-foot button').first().focus();
+        else {
+            // Il piede che scorre (623) si porta in vista prima di toccarlo: da lì i pulsanti non si muovono.
+            await page.evaluate(() => { const d = [...document.querySelectorAll('.zr-scrim > .zr-dialog')].at(-1); if (d.querySelector('.zr-dialog-foot.is-flow')) d.scrollTo({ top: d.scrollHeight, behavior: 'instant' }); });
+            await page.locator('.zr-dialog-foot button').first().focus();
+        }
         await pausa(100);
         const col = await guarda();
         await uat({ toast: 0 });
@@ -2873,7 +2878,7 @@ async function fermateDelTab(page, apri) {
             if (!s) return null;
             const r = s.getBoundingClientRect();
             const etichetta = s.labels?.[0]?.textContent ?? '';
-            return { visibile: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden', altezza: Math.round(r.height), etichetta, scelte: [...s.options].map((o) => o.value).filter(Boolean) };
+            return { visibile: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden', altezza: Math.round(r.height), etichetta, lingua: document.documentElement.lang.slice(0, 2), scelte: [...s.options].map((o) => o.value).filter(Boolean) };
         });
         if (larghezza === 390) {
             let ordine = [];
@@ -2881,7 +2886,7 @@ async function fermateDelTab(page, apri) {
                 await page.locator('[data-uat="ordina-elenco"] .zr-table-sortbar select').selectOption('nome:desc');
                 ordine = await page.$$eval('[data-uat="ordina-elenco"] tbody tr', (righe) => righe.map((tr) => tr.querySelector('td')?.textContent?.trim()));
             }
-            scrivi(ordina?.visibile && ordina.etichetta === 'Ordina per' && ordina.altezza >= 40 && ordina.scelte.join(',') === 'nome:asc,nome:desc,id:asc,id:desc' ? '✅' : '❌', 'OL.1',
+            scrivi(ordina?.visibile && ({ it: 'Ordina per', es: 'Ordenar por', en: 'Sort by' })[ordina.lingua] === ordina.etichetta && ordina.altezza >= 40 && ordina.scelte.join(',') === 'nome:asc,nome:desc,id:asc,id:desc' ? '✅' : '❌', 'OL.1',
                 'a 390 px nella DataTable mobile="list" «Ordina per» sta sopra l\'elenco, col suo nome, ogni colonna ordinabile crescente e decrescente (richiesta 627)',
                 ordina ? `visibile ${ordina.visibile}, alto ${ordina.altezza} px, nome «${ordina.etichetta}», scelte ${ordina.scelte.join(',')}` : 'nessun select');
             scrivi(ordine.join(',') === 'UAT Carla,UAT Bruno,UAT Anna' ? '✅' : '❌', 'OL.2', 'a 390 px la scelta «UAT Nome, decrescente» riordina l\'elenco (richiesta 627)', `ordine ${ordine.join(', ')}`);

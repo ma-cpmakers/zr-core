@@ -2553,7 +2553,7 @@ cornice === null ? pagina : (
   la prop `piano` (`<Cornice piano … />`, o sul layout della cornice) quando la pagina del piano esiste su app.zeiras.com
   (`/azienda/impostazioni/piano`): allora il menu è quello del design system, con «Piano» fra Impostazioni e Azienda.
   Dalla `v4.35.0` (#3753) prima della linea c'è sempre anche «Informativa privacy», con o senza `piano`: apre in una scheda
-  nuova l'informativa di Zeiras nella lingua della pagina (`https://zeiras.com/privacy/`, `/en/privacy/`, `/es/privacidad/`;
+  nuova l'informativa di Zeiras nella lingua della pagina (`https://zeiras.com/privacy/`, `/en/privacy/`, `/es/privacy/`;
   una lingua nuova dà la sua pagina, o quella inglese, nel suo file in `resources/lingue/`, chiave `privacyUrl`). Serve alla
   verifica di Google, che vuole il link all'informativa ben visibile nell'app (Decisione di zr-pm-cc del 13/11). Il design
   system non ha la voce: la aggiunge la cornice, coi suoi pezzi (icona `lock`), e il menu lo dà sempre la cornice

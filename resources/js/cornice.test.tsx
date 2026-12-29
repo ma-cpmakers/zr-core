@@ -1096,7 +1096,7 @@ describe('la Cornice', () => {
 
     it.each([
         ['it', 'https://zeiras.com/privacy/'],
-        ['es', 'https://zeiras.com/es/privacidad/'],
+        ['es', 'https://zeiras.com/es/privacy/'],
         ['en', 'https://zeiras.com/en/privacy/'],
         ['de', 'https://zeiras.com/en/privacy/'],
     ])('in "%s" l\'informativa privacy del menu del profilo apre %s in una scheda nuova (dalla v4.35.0, voce 3753)', async (lingua, indirizzo) => {
