@@ -88,8 +88,10 @@ describe('lotti 0570 e 0571: DataTable mobile="list" (richiesta 434)', () => {
 
         it(`T1.5 in ${file.slice(7)} il «·» solo fra celle di mezzo non vuote`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
-            const punto = regola(css, `${RIGA} ${PIENA}:has(~ ${PIENA})::after`);
+            // dal lotto 0676 (richiesta 645, voce #5875) senza :has: data-dot lo mette la DataTable sulle celle di mezzo piene seguite da un'altra piena
+            const punto = regola(css, `${RIGA} td[data-dot]::after`);
             expect(punto).toContain('content: "·" / "";');
+            expect(css).not.toContain(`${PIENA}:has(~ ${PIENA})::after`);
             expect(css).not.toContain(`${MEZZO}::after {`);
         });
     }

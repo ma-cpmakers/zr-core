@@ -170,6 +170,12 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-col-name .zr-count { flex: none; height: auto; min-height: 20px; margin-top: max(0px, (1.25lh - max(20px, 1lh)) / 2); white-space: nowrap; } /* richiesta 593 */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
+.zr-col-open { position: relative; display: inline-flex; align-items: flex-start; gap: var(--space-1); max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; overflow-wrap: inherit; cursor: pointer; }
+.zr-col-open::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); } /* 44 px da premere senza cambiare l'aspetto (richiesta 652) */
+.zr-col-open-text { min-width: 0; }
+.zr-col-open > .zr-icon { flex: none; margin-top: max(0px, (1lh - 16px) / 2); color: var(--ink-muted); }
+.zr-col-open:hover > .zr-col-open-text { text-decoration: underline; text-underline-offset: 2px; }
+.zr-col-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-col-meta-tot { flex-basis: 100%; } /* richiesta 492 */
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
@@ -234,7 +240,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 
 /* ===================== Homepage (sito pubblico) ===================== */
 .zr-btn { text-decoration: none; box-sizing: border-box; }
-.zr-btn > span:has(> .zr-icon) { display: inline-flex; align-items: center; gap: var(--space-2); } /* un'icona fra i figli dell'etichetta (una freccia dopo il testo) sta sulla stessa riga del testo, alla distanza dell'icona di `icon`: .zr-icon è un blocco e da sola andava sotto (richiesta 485) */
+.zr-btn > span.zr-btn-iconspan { display: inline-flex; align-items: center; gap: var(--space-2); } /* un'icona fra i figli dell'etichetta (una freccia dopo il testo) sta sulla stessa riga del testo, alla distanza dell'icona di `icon`: .zr-icon è un blocco e da sola andava sotto (richiesta 485); la classe la mette il Button, non :has (richiesta 645) */
 .zr-btn-lg { min-height: 48px; padding: var(--space-2) var(--space-5); font-size: 0.9375rem; line-height: 1.375rem; }
 .zr-btn-onpine { background: var(--on-pine); color: var(--pine); }
 .zr-btn-onpine:hover { background: var(--pine-soft); }
@@ -728,6 +734,8 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 @media (pointer: coarse) { .zr-detail-actions { gap: var(--space-3); } .zr-detail-actions + .zr-detail-close { margin-left: 0; } } /* al tocco 12 px fra le azioni e la ✕: le aree da 44 dei pulsanti da 32 si toccano senza coprirsi, come la paginazione (233) (richiesta 305) */
 .zr-detail-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); }
 .zr-detail-body > * { flex: none; }
+.zr-detail-body[role="region"]:focus-visible, .zr-col-body[role="region"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* l'area che scorre presa col Tab si vede (richiesta 642) */
+@media (forced-colors: active) { .zr-detail-body[role="region"]:focus-visible, .zr-col-body[role="region"]:focus-visible { outline-color: Highlight; } }
 .zr-detail-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); }
 @media (max-width: 720px) {
   .zr-detail:not(.is-inline) { top: 0; width: 100%; border-left: 0; z-index: calc(var(--z-dialog) + 1); }
