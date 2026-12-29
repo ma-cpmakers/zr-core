@@ -19,7 +19,7 @@ import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
 import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
-import { dimensioneLetta } from './interni/dimensioneLetta';
+import { dimensioneLetta, dimensioneScritta } from './interni/righeLette';
 import { breakMoney } from './interni/breakMoney';
 import { Pager } from './Pager';
 import '../../css/zeiras/DataTable.css';
@@ -153,7 +153,7 @@ import '../../css/zeiras/DataTable.css';
     if (sizes.indexOf(size) < 0) sizes = sizes.concat([size]).sort(function (a, b) { return a - b; }); /* una dimensione del modulo fuori dall'elenco ci entra */
     var pg = useState(1), page = srv ? Math.max(1, p.page || 1) : pg[0], focusDopo = useRef(false), tbl = useRef(null);
     function vaiA(k) { focusDopo.current = true; if (srv) p.onPage(k); else pg[1](k); } /* dopo il cambio il fuoco va alla tabella */
-    function dimensione(v) { if (p.pageSizeKey) try { window.localStorage.setItem('zr-pagesize:' + p.pageSizeKey, String(v)); } catch (e) {} sz[1](v); if (!srv) pg[1](1); if (p.onPageSize) p.onPageSize(v); } /* il fuoco resta sul selettore */
+    function dimensione(v) { dimensioneScritta(p.pageSizeKey, v); sz[1](v); if (!srv) pg[1](1); if (p.onPageSize) p.onPageSize(v); } /* il fuoco resta sul selettore */
     React.useEffect(function () { var v = dimensioneLetta(p.pageSizeKey); if (srv && v && v !== p.pageSize && p.onPageSize) p.onPageSize(v); }, []); /* dal server: la dimensione ricordata si chiede al modulo all'avvio */
     var sorted = rows.slice();
     if (sort && !sortOwn && !srv) {

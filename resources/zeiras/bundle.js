@@ -4180,8 +4180,17 @@
     });
     return out;
   }
-  /* richiesta 655: la dimensione della pagina scelta si ricorda per lista sul dispositivo, con la chiave data dal modulo (pageSizeKey); senza chiave niente */
-  function dimensioneLetta(k) { if (!k) return null; try { var v = Number(window.localStorage.getItem('zr-pagesize:' + k)); return v > 0 ? v : null; } catch (e) { return null; } }
+  /* richiesta 655: la dimensione della pagina scelta si ricorda per lista sul dispositivo, con la chiave data dal modulo (pageSizeKey), nel cookie funzionale zr_rows
+     che il server legge alla prima pagina («crm.contatti:50,project.progetti:25»: solo il nome della lista e il numero, al più 20 liste); senza chiave niente.
+     Niente archivi del browser: il cookie lo toglie la cornice all'uscita (zr-pm-ac 29/12) */
+  function righeLette() { try { var m = /(?:^|;\s*)zr_rows=([^;]*)/.exec(document.cookie); return m ? decodeURIComponent(m[1]).split(',').filter(Boolean) : []; } catch (e) { return []; } }
+  function chiaveDi(x) { return x.slice(0, x.lastIndexOf(':')); }
+  function dimensioneLetta(k) { if (!k) return null; var v = null; righeLette().forEach(function (x) { if (chiaveDi(x) === k) v = Number(x.slice(x.lastIndexOf(':') + 1)); }); return v > 0 && v === Math.floor(v) ? v : null; }
+  function dimensioneScritta(k, n) {
+    if (!k || /[,;:\s]/.test(k)) return;
+    var l = righeLette().filter(function (x) { return chiaveDi(x) !== k; }).concat([k + ':' + n]).slice(-20);
+    try { document.cookie = 'zr_rows=' + encodeURIComponent(l.join(',')) + '; path=/; max-age=31536000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } catch (e) {}
+  }
   var DATATABLE_ONMORE_DETTO = false; /* l'avviso di onMore deprecato esce una volta sola, non a ogni tabella */
   function DataTable(p) {
     var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
@@ -4311,7 +4320,7 @@
     if (sizes.indexOf(size) < 0) sizes = sizes.concat([size]).sort(function (a, b) { return a - b; }); /* una dimensione del modulo fuori dall'elenco ci entra */
     var pg = useState(1), page = srv ? Math.max(1, p.page || 1) : pg[0], focusDopo = useRef(false), tbl = useRef(null);
     function vaiA(k) { focusDopo.current = true; if (srv) p.onPage(k); else pg[1](k); } /* dopo il cambio il fuoco va alla tabella */
-    function dimensione(v) { if (p.pageSizeKey) try { window.localStorage.setItem('zr-pagesize:' + p.pageSizeKey, String(v)); } catch (e) {} sz[1](v); if (!srv) pg[1](1); if (p.onPageSize) p.onPageSize(v); } /* il fuoco resta sul selettore */
+    function dimensione(v) { dimensioneScritta(p.pageSizeKey, v); sz[1](v); if (!srv) pg[1](1); if (p.onPageSize) p.onPageSize(v); } /* il fuoco resta sul selettore */
     React.useEffect(function () { var v = dimensioneLetta(p.pageSizeKey); if (srv && v && v !== p.pageSize && p.onPageSize) p.onPageSize(v); }, []); /* dal server: la dimensione ricordata si chiede al modulo all'avvio */
     var sorted = rows.slice();
     if (sort && !sortOwn && !srv) {

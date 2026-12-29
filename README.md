@@ -3164,7 +3164,8 @@ l'errore di sempre, il pannello con «Riprova» e la ricerca col suo avviso, dal
 niente è tenuto, come quando la pagina si ricarica (l'orologio dei 30 secondi, sotto, tiene solo chi ha risposto). Da 30 secondi in poi la pagina si ricarica come prima: al più una
 ricarica ogni 30 secondi. Per ricordarselo il pacchetto non scrive niente nel browser — né `sessionStorage`, né
 `localStorage`, né il nome della finestra, né un cookie —: guarda l'orologio della pagina (`performance.now()`), e
-all'uscita non c'è niente da togliere. Dalla `v2.10.0` la cornice di chi c'era prima non resta a schermo oltre i 30
+all'uscita non c'è niente da togliere (l'unico cookie che il pacchetto scrive, dalla voce #5973 e con la decisione di zr-pm-ac del 29/12,
+è `zr_rows`, le righe per pagina che la `DataTable` ricorda per lista: solo il nome della lista e il numero, e «Esci» lo toglie). Dalla `v2.10.0` la cornice di chi c'era prima non resta a schermo oltre i 30
 secondi: una pagina che ha ricevuto la risposta di un'altra persona nei suoi primi 30 secondi si ricarica da sola quando li
 compie, senza un clic e senza un'altra richiesta. Salvo due eccezioni: la ricarica allo scadere si chiede una volta sola, e
 se la pagina la annulla (`beforeunload`) la cornice di prima resta finché da lì non parte un'altra richiesta; in una

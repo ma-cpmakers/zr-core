@@ -7,6 +7,7 @@ import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicer
 import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
 import type { CampoDellAssistente } from './chiedi';
 import { AppShell, Button, LabelsProvider } from './zeiras/componenti';
+import { esciSenzaRighe } from './righe';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
 // chiede. `caricaFrasi` chiede prima il pezzo e poi, a lui, le frasi di una lingua; `frasiPronte` le dà se pezzo e frasi sono
@@ -1026,7 +1027,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const voci = [prodotti, ...nav];
 
     // Le voci del menu del profilo: «Esci» è del frontend, le altre sono pagine di app.zeiras.com.
-    const suAccount = (azione: AccountAction) => (azione === 'logout' ? onLogout() : naviga(dashboard.indirizzo + pagineDiApp[azione]));
+    const suAccount = (azione: AccountAction) => (azione === 'logout' ? esciSenzaRighe(onLogout)() : naviga(dashboard.indirizzo + pagineDiApp[azione]));
 
     // Una notifica apre la sua risorsa, dove dice il registro (`destinazioneDellaNotifica`): nel prodotto da cui viene, nel
     // workspace dell'elenco — quello che la parte server dice, mai quello dei dati della pagina: la sessione ha un workspace
