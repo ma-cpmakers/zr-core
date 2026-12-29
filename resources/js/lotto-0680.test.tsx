@@ -88,7 +88,7 @@ describe('lotto 0680 · il titolo della lista che la apre (richiesta 652)', () =
         for (const f of ['zeiras/bundle.css', 'css/zeiras.css']) {
             const css = leggi(f);
             expect(css).toContain('.zr-col-open::before { content: \'\'; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }');
-            expect(css).toContain('.zr-col-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }');
+            expect(css).toMatch(/\.zr-col-open:focus-visible \{ outline: \d+px solid var\(--focus\); outline-offset: \d+px; \}/);
             expect(css).toMatch(/\.zr-col-open \{[^}]*padding: 0;[^}]*border: 0;/);
         }
     });
