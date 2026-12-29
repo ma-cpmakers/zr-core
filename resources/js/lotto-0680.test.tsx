@@ -110,6 +110,26 @@ describe('lotto 0680 · il titolo della lista che la apre (richiesta 652)', () =
         expect(document.activeElement).toBe(titolo('Grafica'));
     });
 
+    it('T1.2 con un modificatore il link si apre altrove e non apre anche qui; dalla testa, coi modificatori, niente', () => {
+        const aperte: string[] = [];
+        disegna(createElement(C.KanbanColumn, { title: 'Grafica', headingHref: '#fase', meta: 'Agente previsto: Ada', onOpen: (e: MouseEvent) => { e.preventDefault(); aperte.push('grafica'); } }));
+        act(() => { titolo('Grafica').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })); });
+        act(() => { contenitore.querySelector('.zr-col-meta')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true })); });
+        expect(aperte).toEqual([]);
+        act(() => (contenitore.querySelector('.zr-col-meta') as HTMLElement).click());
+        expect(aperte).toEqual(['grafica']);
+    });
+
+    it('T1.5 un summary o un role="link" nella riga meta fa il suo, e la riga sta sopra l’area del titolo', () => {
+        const aperte: string[] = [];
+        const meta = createElement('span', null, createElement('details', null, createElement('summary', null, 'Altro')), createElement('span', { role: 'link', tabIndex: 0, className: 'rl' }, 'Agente'));
+        disegna(createElement(C.KanbanColumn, { title: 'Grafica', meta, onOpen: () => aperte.push('grafica') }));
+        act(() => (contenitore.querySelector('summary') as HTMLElement).click());
+        act(() => (contenitore.querySelector('.rl') as HTMLElement).click());
+        expect(aperte).toEqual([]);
+        for (const f of ['zeiras/bundle.css', 'css/zeiras/KanbanBoard.css']) expect(leggi(f)).toContain('.zr-col-meta.is-open { position: relative; z-index: 1; }'); // con zeiras.css la regola va col CSS della KanbanColumn
+    });
+
     it('T1.7 senza onOpenList né headingHref la testa è quella di prima: titolo di testo, niente chevron né clic', () => {
         disegna(createElement(C.KanbanBoard, { lists: liste() }));
         expect(contenitore.querySelector('.zr-col-open, .zr-col-head.is-open, .zr-col-meta.is-open')).toBeNull();

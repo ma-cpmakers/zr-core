@@ -274,7 +274,7 @@ a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-col-open > .zr-icon { flex: none; margin-top: max(0px, (1lh - 16px) / 2); color: var(--ink-muted); }
 .zr-col-open:hover > .zr-col-open-text { text-decoration: underline; text-underline-offset: 2px; }
 .zr-col-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-col-head.is-open, .zr-col-meta.is-open { cursor: pointer; } /* tutta la testa apre la lista; i comandi dentro restano i loro */
+.zr-col-head.is-open, .zr-col-meta.is-open { cursor: pointer; } .zr-col-meta.is-open { position: relative; z-index: 1; } /* sopra i 44 px del titolo: un link della riga si preme intero anche senza «⋯» */ /* tutta la testa apre la lista; i comandi dentro restano i loro */
 .zr-col-meta-tot { flex-basis: 100%; } /* richiesta 492 */
 .zr-col-meta > .zr-col-meta-tot.is-main { color: var(--ink); font-weight: 600; } /* più valute: la prima in evidenza, le altre sotto, una per riga (richiesta 592) */
 :root .zr-lanes .zr-col button.zr-cur-more { align-self: flex-start; min-height: 24px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-weight: 600; color: var(--ink); text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
