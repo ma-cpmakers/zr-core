@@ -55,6 +55,9 @@ const alTelefono = (): boolean => self.matchMedia?.('(max-width: 720px)').matche
  */
 const FASCIA = 'zr-cornice-toasts';
 
+/** Per ogni fascia: rimisura il piede prima di un Toast nuovo (il `Dialog` mette e toglie `is-flow` da sé), e stacca osservatore e ascolto quando va via. */
+const misure = new WeakMap<Element, { rimisura: () => void; stacca: () => void }>();
+
 const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
     let fascia = dialogo.querySelector<HTMLElement>(`:scope > .${FASCIA}`);
 
@@ -74,15 +77,21 @@ const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
         let era = dove();
         const fermo = fascia;
 
-        new ResizeObserver(() => {
+        const osserva = new ResizeObserver(() => {
             const ora = dove();
 
             if (fermo.isConnected && ora !== undefined && era !== undefined) {
                 dialogo.scrollTop += ora - era;
             }
             era = dove();
-        }).observe(fermo);
-        dialogo.addEventListener('scroll', () => { era = dove(); }, { passive: true });
+        });
+        const scorre = (): void => { era = dove(); };
+
+        osserva.observe(fermo);
+        dialogo.addEventListener('scroll', scorre, { passive: true });
+        misure.set(fermo, { rimisura: scorre, stacca: () => { osserva.disconnect(); dialogo.removeEventListener('scroll', scorre); } });
+    } else {
+        misure.get(fascia)?.rimisura();
     }
     const breve = dialogo.classList.contains('is-sm');
     // Nel documento sta dov'è sullo schermo, e il Tab la trova lì: sotto il titolo, dopo la ✕ (il fuoco che entra all'apertura non
@@ -113,6 +122,7 @@ const lascia = (nodo: HTMLElement, sposta: () => void): void => {
     sposta();
     if (fascia && !fascia.firstElementChild?.childElementCount) {
         (fascia.parentElement as HTMLElement | null)?.style.removeProperty('scroll-padding-top');
+        misure.get(fascia)?.stacca();
         fascia.remove();
     }
 };

@@ -2878,7 +2878,7 @@ async function fermateDelTab(page, apri) {
             if (!s) return null;
             const r = s.getBoundingClientRect();
             const etichetta = s.labels?.[0]?.textContent ?? '';
-            return { visibile: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden', altezza: Math.round(r.height), etichetta, scelte: [...s.options].map((o) => o.value).filter(Boolean) };
+            return { visibile: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden', altezza: Math.round(r.height), etichetta, lingua: document.documentElement.lang.slice(0, 2), scelte: [...s.options].map((o) => o.value).filter(Boolean) };
         });
         if (larghezza === 390) {
             let ordine = [];
@@ -2886,7 +2886,7 @@ async function fermateDelTab(page, apri) {
                 await page.locator('[data-uat="ordina-elenco"] .zr-table-sortbar select').selectOption('nome:desc');
                 ordine = await page.$$eval('[data-uat="ordina-elenco"] tbody tr', (righe) => righe.map((tr) => tr.querySelector('td')?.textContent?.trim()));
             }
-            scrivi(ordina?.visibile && ['Ordina per', 'Ordenar por', 'Sort by'].includes(ordina.etichetta) && ordina.altezza >= 40 && ordina.scelte.join(',') === 'nome:asc,nome:desc,id:asc,id:desc' ? '✅' : '❌', 'OL.1',
+            scrivi(ordina?.visibile && ({ it: 'Ordina per', es: 'Ordenar por', en: 'Sort by' })[ordina.lingua] === ordina.etichetta && ordina.altezza >= 40 && ordina.scelte.join(',') === 'nome:asc,nome:desc,id:asc,id:desc' ? '✅' : '❌', 'OL.1',
                 'a 390 px nella DataTable mobile="list" «Ordina per» sta sopra l\'elenco, col suo nome, ogni colonna ordinabile crescente e decrescente (richiesta 627)',
                 ordina ? `visibile ${ordina.visibile}, alto ${ordina.altezza} px, nome «${ordina.etichetta}», scelte ${ordina.scelte.join(',')}` : 'nessun select');
             scrivi(ordine.join(',') === 'UAT Carla,UAT Bruno,UAT Anna' ? '✅' : '❌', 'OL.2', 'a 390 px la scelta «UAT Nome, decrescente» riordina l\'elenco (richiesta 627)', `ordine ${ordine.join(', ')}`);
