@@ -55,8 +55,8 @@ const alTelefono = (): boolean => self.matchMedia?.('(max-width: 720px)').matche
  */
 const FASCIA = 'zr-cornice-toasts';
 
-/** Per ogni fascia: rimisura il piede prima di un Toast nuovo (il `Dialog` mette e toglie `is-flow` da sé), e stacca osservatore e ascolto quando va via. */
-const misure = new WeakMap<Element, { rimisura: () => void; stacca: () => void }>();
+/** Per ogni fascia: stacca osservatore e ascolto dello scorrimento quando va via (revisione della PR #411, R1). */
+const stacche = new WeakMap<Element, () => void>();
 
 const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
     let fascia = dialogo.querySelector<HTMLElement>(`:scope > .${FASCIA}`);
@@ -89,9 +89,7 @@ const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
 
         osserva.observe(fermo);
         dialogo.addEventListener('scroll', scorre, { passive: true });
-        misure.set(fermo, { rimisura: scorre, stacca: () => { osserva.disconnect(); dialogo.removeEventListener('scroll', scorre); } });
-    } else {
-        misure.get(fascia)?.rimisura();
+        stacche.set(fermo, () => { osserva.disconnect(); dialogo.removeEventListener('scroll', scorre); });
     }
     const breve = dialogo.classList.contains('is-sm');
     // Nel documento sta dov'è sullo schermo, e il Tab la trova lì: sotto il titolo, dopo la ✕ (il fuoco che entra all'apertura non
@@ -122,7 +120,7 @@ const lascia = (nodo: HTMLElement, sposta: () => void): void => {
     sposta();
     if (fascia && !fascia.firstElementChild?.childElementCount) {
         (fascia.parentElement as HTMLElement | null)?.style.removeProperty('scroll-padding-top');
-        misure.get(fascia)?.stacca();
+        stacche.get(fascia)?.();
         fascia.remove();
     }
 };
