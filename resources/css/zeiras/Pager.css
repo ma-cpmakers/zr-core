@@ -9,6 +9,7 @@
 .zr-pager-prev:hover, .zr-pager-next:hover, .zr-pager-page:hover { background: var(--surface-sunken); }
 .zr-pager-prev:focus-visible, .zr-pager-next:focus-visible, .zr-pager-page:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-pager-page.is-current { border-color: var(--pine); background: var(--pine-soft); font-weight: 600; } /* la corrente: bordo e peso, non solo il colore */
+.zr-pager [aria-disabled="true"]:hover { background: none; }
 .zr-pager-gap { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; color: var(--ink-muted); }
 .zr-pager-of { display: none; padding: 0 var(--space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .zr-pager-size { display: flex; align-items: center; gap: var(--space-2); }

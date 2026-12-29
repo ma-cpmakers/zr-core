@@ -5,11 +5,13 @@
 .zr-site-head { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
 .zr-site-head-row { display: flex; align-items: center; gap: var(--space-6); height: 72px; }
 .zr-site-logo { text-decoration: none; }
+.zr-site-nav a:hover { color: var(--ink); }
 .zr-site-cta { display: flex; align-items: center; gap: var(--space-2); }
 .zr-site-burger { display: none; margin-left: auto; }
 .zr-sec { padding: var(--space-8) 0; }
 .zr-sec-alt { background: var(--surface-raised); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .zr-sec-sub { margin: 0; font-size: 1.0625rem; line-height: 1.625rem; color: var(--ink-muted); }
+.zr-sec-head.is-page { max-width: 760px; }
 .zr-price { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
 .zr-price.is-featured { border: 2px solid var(--pine); background: var(--surface-raised); box-shadow: var(--shadow-lift); }
 .zr-price-top { display: flex; align-items: center; justify-content: space-between; }
@@ -23,24 +25,31 @@
 .zr-cta-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; }
 .zr-site-foot { padding: var(--space-7) 0 var(--space-5); border-top: 1px solid var(--line); }
 .zr-foot-col { display: flex; flex-direction: column; gap: var(--space-2); }
+.zr-foot-col a:hover { color: var(--ink); text-decoration: underline; }
 .zr-foot-nolink { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--ink-muted); font-size: 0.875rem; line-height: 1.25rem; }
 .zr-foot-legal-links .zr-foot-nolink { font-size: 0.75rem; gap: var(--space-1); }
 .zr-foot-soon { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 0.6875rem; line-height: 1.125rem; font-weight: 600; white-space: nowrap; }
 .zr-foot-legal { display: flex; justify-content: space-between; margin-top: var(--space-7); padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink-muted); }
+.zr-site-nav a:focus-visible, .zr-foot-col a:focus-visible, .zr-site-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 720px) {
   .zr-site-wrap { padding: 0 var(--space-4); }
   .zr-site-nav, .zr-site-cta { display: none; }
   .zr-site-burger { display: inline-flex; }
+  .zr-site-head.is-open .zr-site-head-row { flex-wrap: wrap; height: auto; padding: var(--space-3) var(--space-4) var(--space-4); }
   .zr-site-head-row { height: 64px; }
   .zr-sec { padding: var(--space-7) 0; }
   .zr-foot-legal { flex-direction: column; gap: var(--space-1); }
 }
+.zr-lang a:hover { color: var(--ink); text-decoration: underline; }
+.zr-lang a.is-current { color: var(--ink); font-weight: 600; }
+.zr-lang a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .zr-lang.is-compact ul { gap: 0; }
 .zr-lang.is-compact a { justify-content: center; min-width: 32px; font-weight: 600; letter-spacing: .04em; }
 .zr-sectors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
 a.zr-sector:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lift); }
 a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-sector-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.zr-sector .zr-tile-go { margin-top: auto; padding-top: var(--space-1); }
 @media (max-width: 960px) {
   .zr-sectors { grid-template-columns: 1fr 1fr; }
   .zr-foot-grid { grid-template-columns: 1fr 1fr; }
@@ -58,5 +67,6 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-foot-missing { padding: 0 4px; border-radius: 4px; background: var(--warning-soft); color: var(--warning); font-weight: 600; }
 .zr-foot-legal { margin-top: var(--space-3) !important; border-top: 0 !important; padding-top: 0 !important; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: 0.75rem !important; }
 .zr-foot-legal-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.zr-foot-legal-links a:hover, .zr-foot-legal-links button:hover { color: var(--ink); text-decoration: underline; }
 .zr-site-logo { display: inline-flex; align-items: center; color: var(--ink); }
 }

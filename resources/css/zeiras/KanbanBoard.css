@@ -7,17 +7,21 @@
 .zr-board-titlebar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .zr-board-title { margin: 0; font-family: var(--font-display); font-size: 1.625rem; line-height: 2rem; font-weight: 650; letter-spacing: -.01em; }
 .zr-board-actions { display: flex; align-items: center; gap: var(--space-2); }
+.zr-board-actions .zr-avatars { margin-right: var(--space-2); }
 .zr-col-head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
 .zr-col-name:not(:last-child) { padding-top: 6px; padding-top: max(0px, (32px - 1lh) / 2); } /* richiesta 596 */
 .zr-col-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* sotto il titolo della colonna: «n · %» e il totale della fase (richiesta 436) */
+.zr-col-head.is-open, .zr-col-meta.is-open { cursor: pointer; } .zr-col-meta.is-open { position: relative; z-index: 1; } /* sopra i 44 px del titolo: un link della riga si preme intero anche senza «⋯» */ /* tutta la testa apre la lista; i comandi dentro restano i loro */
 .zr-col-meta > .zr-col-meta-tot.is-main { color: var(--ink); font-weight: 600; } /* più valute: la prima in evidenza, le altre sotto, una per riga (richiesta 592) */
 :root .zr-lanes .zr-col button.zr-cur-more { align-self: flex-start; min-height: 24px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-weight: 600; color: var(--ink); text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 :root .zr-lanes .zr-col button.zr-cur-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { :root .zr-lanes .zr-col button.zr-cur-more { min-height: 44px; min-width: 44px; } }
+.zr-col-meta-tot.is-end { color: var(--ink); } /* su vinta e persa il totale in inchiostro (richiesta 492) */
 .zr-col-warn { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--coral); }
 .zr-col-empty { margin: 0; padding: 0 var(--space-2); font-size: 0.8125rem; line-height: 1.125rem; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; } /* il testo di una colonna senza carte (DealPipeline, labels.empty): una riga nel corpo vuoto (richiesta 358) */
 .zr-lanes .zr-card[draggable="true"] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .zr-card-actions { position: absolute; top: var(--space-1-5); right: var(--space-1-5); z-index: 1; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink-muted); cursor: pointer; opacity: 0; }
+.zr-card-actions:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-card:hover .zr-card-actions, .zr-card:focus-within .zr-card-actions, .zr-card-actions[aria-expanded="true"] { opacity: 1; }
 .zr-card-actions:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: none) { .zr-card-actions { opacity: 1; } }
@@ -29,6 +33,8 @@
 .zr-card-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); min-width: 0; } .zr-card.has-actions .zr-card-extra { padding-right: var(--space-6); } /* il contenuto del modulo sopra il titolo (richiesta 301) */
 .zr-composer-error { margin: 0; font-size: 0.8125rem; line-height: 1.125rem; color: var(--danger); } /* l'aggiunta rifiutata dal modulo (richiesta 465) */
 .zr-card-people { margin-left: auto; }
+.zr-col-handle { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 28px; margin-left: calc(-1 * var(--space-1)); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: grab; touch-action: none; }
+.zr-col-handle:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (pointer: coarse) { .zr-col-handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } } /* al tocco la maniglia si prende su 44 px senza cambiare aspetto */
 .zr-lanes.is-moving { user-select: none; }
@@ -38,6 +44,7 @@
 .zr-col-refused svg { flex: none; }
 .zr-col-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0 var(--space-1) 0 var(--space-2); list-style: none; font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--ink-muted); }
 .zr-list-empty { margin: 0; padding: var(--space-3) var(--space-2); font-size: 0.8125rem; line-height: 1.125rem; color: var(--ink-muted); text-align: center; } /* richiesta 616 */
+.zr-lanes:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .zr-deal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .zr-deal-company { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); font-weight: 500; }
 .zr-deal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
@@ -51,6 +58,7 @@
 @media (hover: hover) { .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar { opacity: 0; } } /* col mouse il «⋯» compare al posto del responsabile, che a riposo resta allineato a destra e per il lettore di schermo c'è sempre */
 .zr-deal.has-actions .zr-deal-top { min-height: 24px; } /* senza azienda né responsabile la riga resta: il titolo non passa sotto il «⋯» */
 .zr-deal.is-ownerless .zr-deal-top { padding-right: var(--space-6); } /* senza responsabile l'azienda lunga non finisce sotto il «⋯» */
+.zr-deal.is-busy { cursor: progress; }
 .zr-deal-spin { color: var(--ink-muted); }
 .zr-board-head-plain { padding-bottom: var(--space-5); }
 @media (max-width: 720px) { .zr-main.is-flush .zr-board-head { padding-left: var(--space-4); padding-right: var(--space-4); } } /* nella cornice la testata della Board e della DealPipeline parte al margine del percorso, 16 px come la barra del percorso (richiesta 476) */
