@@ -29,14 +29,14 @@ const corta = (lingua: string, opzioni: Intl.DateTimeFormatOptions) =>
 describe('lotto 0598 · voce 5096 (483): onSelect dice da dove viene il cambio', () => {
     const righe = Array.from({ length: 3 }, (_, i) => ({ id: i + 1, nome: `Riga ${i + 1}` }));
 
-    it('T1.1 «Seleziona tutti» → { via: "tutte" }, la casella di una riga → { via: "riga" }; la lista resta il primo argomento', () => {
+    it('T1.1 «Seleziona questa pagina» (era «Seleziona tutti», voce #5973) → { via: "tutte" }, la casella di una riga → { via: "riga" }; la lista resta il primo argomento', () => {
         const chiamate: unknown[][] = [];
         act(() =>
             radice.render(
                 <DataTable columns={[{ key: 'nome', label: 'Nome' }]} rows={righe} selectable onSelect={(...a: unknown[]) => chiamate.push(a)} />,
             ),
         );
-        const tutti = contenitore.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Seleziona tutti"]');
+        const tutti = contenitore.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Seleziona questa pagina"]');
         const caselle = [...contenitore.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')];
         expect([tutti === null, caselle.length]).toStrictEqual([false, 3]);
         act(() => caselle[0]!.click());
