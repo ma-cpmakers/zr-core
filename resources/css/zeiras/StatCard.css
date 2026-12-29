@@ -8,8 +8,6 @@
 .zr-stat-value { font-family: var(--font-display); font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .zr-stat-foot { display: flex; align-items: center; gap: var(--space-2); font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
 .zr-delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
-.zr-delta.is-good { background: var(--success-soft); color: var(--success); }
-.zr-delta.is-bad { background: var(--danger-soft); color: var(--danger); }
 .zr-delta.is-flat { background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-stat { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-1); padding: var(--space-2) var(--space-3); } /* il numero sopra e l'etichetta sotto a ogni larghezza, nel riquadro basso degli indicatori di Project (richiesta 458; dalla 345 alla 458 su una riga sopra i 720 px, sotto come la 454) */
 .zr-stat-top { justify-content: flex-start; gap: var(--space-2); min-width: 0; }
