@@ -13,7 +13,6 @@
 .zr-th-sort .zr-icon { align-self: center; opacity: .5; } /* la riga di base è quella del titolo, anche a destra, dove la freccia viene prima (richiesta 588) */
 .zr-bulk { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--pine-soft); color: var(--ink); font-size: 0.875rem; }
 .zr-bulk { flex-wrap: wrap; row-gap: var(--space-1); } @media (pointer: coarse) { .zr-bulk { row-gap: var(--space-3); } } /* stretta o col testo grande la barra della selezione va a capo invece di uscire dalla tabella (richiesta 352) */
-.zr-pager.is-norange { justify-content: flex-end; } /* senza «1–N di T» (showRange={false}, richiesta 403) «Mostra altri» e le pagine restano alla fine */
 @media (max-width: 720px) {
   .zr-table-sortbar .zr-select select { height: auto; min-height: 40px; padding-block: 9px; white-space: normal; overflow-wrap: anywhere; } @media (pointer: coarse) { .zr-table-sortbar .zr-select select { min-height: 44px; padding-block: 11px; } } /* la scelta lunga va a capo e si legge intera (richiesta 574) */
   .zr-table-selectall { padding-block: var(--space-1-5); } /* la riga con la sola casella è alta al più 36 px (richiesta 424) */

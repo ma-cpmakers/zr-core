@@ -1,5 +1,5 @@
 @layer theme, base, zeiras, components, utilities;
-/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di AssistantAsk e di RecurrenceField e di AddField e di StepNav e di DataTable e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder e di LineChart e di SiteHeader e di ProjectFolder, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
+/* Generato da scripts/componenti.mjs: non si ritocca a mano. È resources/zeiras/bundle.css (il design system di Zeiras, copia derivata) senza gli stili di MentionField e di AddressField e di AssistantAvatar e di AssistantNav e di AssistantPanel e di AssistantSession e di DateField e di RichTextField e di Calendar e di AgendaGrid e di ReorderList e di AppointmentItem e di ColorPicker e di InlineEdit e di Combobox e di ColumnsMenu e di SavedViewsMenu e di ShareDialog e di TreeTable e di SectionNav e di Disclosure e di BotCheck e di SettingsLayout e di AssistantAsk e di RecurrenceField e di AddField e di StepNav e di DataTable e di Pager e di KanbanBoard e di StatCard e di StepList e di RadioGroup e di ToggleGroup e di SetupFlow e di SectionCard e di EmptyState e di Hero e di WorkflowBuilder e di LineChart e di SiteHeader e di ProjectFolder, che stanno in resources/css/zeiras/ e arrivano col loro modulo, coi font del pacchetto (resources/css/font.css) al posto di Google Fonts, la regola del pacchetto per chi chiede meno movimento (resources/css/movimento.css), la barra d'avanzamento di Inertia (resources/css/avanzamento.css) e i rimedi provvisori al design system (resources/css/rimedi.css), con le regole del design system e i rimedi in `@layer zeiras`. A un riallineamento si rigenera con `npm run componenti`. */
 @import './font.css';
 @import './movimento.css';
 @import './avanzamento.css';
@@ -1253,31 +1253,11 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 
 /* ---- Pager, il piè unico sotto una lista (richiesta 655): una riga sopra i 720 px, tre righe centrate sotto, le sole frecce sotto i 360 ---- */
 .zr-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; }
-.zr-pager-range { margin: 0; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.zr-pager-ctl { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
-.zr-pager-pages { display: flex; align-items: center; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
-.zr-pager-prev, .zr-pager-next, .zr-pager-page { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); box-sizing: border-box; min-width: 36px; height: 36px; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-md); background: none; color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; text-decoration: none; cursor: pointer; }
-.zr-pager-prev:hover, .zr-pager-next:hover, .zr-pager-page:hover { background: var(--surface-sunken); }
-.zr-pager-prev:focus-visible, .zr-pager-next:focus-visible, .zr-pager-page:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.zr-pager-page.is-current { border-color: var(--pine); background: var(--pine-soft); font-weight: 600; } /* la corrente: bordo e peso, non solo il colore */
 .zr-pager [aria-disabled="true"] { color: var(--ink-muted); cursor: default; }
 .zr-pager [aria-disabled="true"]:hover { background: none; }
-.zr-pager-gap { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; color: var(--ink-muted); }
-.zr-pager-of { display: none; padding: 0 var(--space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.zr-pager-size { display: flex; align-items: center; gap: var(--space-2); }
-.zr-pager-size label { color: var(--ink-muted); white-space: nowrap; }
-.zr-pager-size select { width: auto; height: 36px; }
-.zr-pager-cap { flex-basis: 100%; margin: 0; color: var(--ink-muted); }
-@media (pointer: coarse) { .zr-pager-prev, .zr-pager-next, .zr-pager-page, .zr-pager-size select { min-height: 44px; min-width: 44px; } }
 @media (max-width: 719px) {
-  .zr-pager-pages { display: none; }
-  .zr-pager-of { display: inline-flex; }
   .zr-pager { flex-direction: column; justify-content: center; text-align: center; }
 }
-@media (max-width: 359px) {
-  .zr-pager-word { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-}
-@media (forced-colors: active) { .zr-pager-page.is-current { outline: 2px solid Highlight; outline-offset: -2px; } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ---- la testata della KanbanBoard come l'Oggetto di lavoro della linea guida 50 (lotto 0548, richiesta 384): la barra dei comandi sotto le viste ---- */

@@ -11,7 +11,7 @@ import { useId } from './AppShell';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { PAGER_LABELS } from './PAGER_LABELS';
-import '../../css/zeiras/DataTable.css';
+import '../../css/zeiras/Pager.css';
 
   /* richiesta 655 (voce #5973 di zr-core, paginazione unica di Luciano del 29/12): il Pager, il piè unico sotto una lista. Pagine dal server (total)
      o oltre il tetto (totalAtLeast): si sfogliano le prime 10.000. Totale fino a 25: niente piè; fino alla dimensione scelta: intervallo e selettore;

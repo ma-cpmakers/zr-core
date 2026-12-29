@@ -19,6 +19,7 @@ import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
 import { breakMoney } from './interni/breakMoney';
 import '../../css/zeiras/DataTable.css';
+import '../../css/zeiras/Pager.css';
 
   function DataTable(p) {
     var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
