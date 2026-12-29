@@ -9,9 +9,12 @@ import { describe, expect, it } from 'vitest';
 const css = resolve(__dirname, '..', 'css');
 const fogli: Record<string, string> = {
     'zeiras/bundle.css': readFileSync(resolve(__dirname, '..', 'zeiras/bundle.css'), 'utf8'),
-    'css/bundle.css': readFileSync(resolve(css, 'bundle.css'), 'utf8'),
-    'css/zeiras.css': readFileSync(resolve(css, 'zeiras.css'), 'utf8'),
+    // anche i fogli scritti a mano (rimedi, movimento, assistenza…) e la pagina d'errore: revisione della PR #410, R3
+    'errori/pagina.css': readFileSync(resolve(__dirname, '..', 'errori/pagina.css'), 'utf8'),
 };
+for (const f of readdirSync(css)) {
+    if (f.endsWith('.css')) fogli[`css/${f}`] = readFileSync(resolve(css, f), 'utf8');
+}
 for (const f of readdirSync(resolve(css, 'zeiras'))) {
     if (f.endsWith('.css')) fogli[`css/zeiras/${f}`] = readFileSync(resolve(css, 'zeiras', f), 'utf8');
 }

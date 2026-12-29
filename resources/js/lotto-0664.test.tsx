@@ -38,7 +38,7 @@ describe('lotto 0664: col testo grande il piede fisso scorre col contenuto (rich
     });
 
     it('T1.1 e T1.3 is-flow toglie il fisso al piede di SetupFlow (nei due blocchi stretti) e a quello del Dialog', () => {
-        expect(css.split('.zr-setup.has-bar .zr-setup-foot.is-flow { position: static; }').length - 1).toBe(2);
+        expect(css.match(/\.zr-setup\.has-bar \.zr-setup-foot\.is-flow\s*\{\s*position:\s*static;?\s*\}/g)).toHaveLength(2); // non dagli spazi (R6)
         expect(css).toContain(':root .zr-dialog > .zr-dialog-foot.zr-dialog-foot.is-flow { position: static; }');
     });
 

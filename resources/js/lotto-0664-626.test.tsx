@@ -41,7 +41,9 @@ describe('richiesta 626: DataTable, il link in una cella qualunque è la sola fe
         });
     });
 
-    it('T1.1: anche con mobile="list"; un link solo in una colonna fuori dall\'elenco (list: none) lascia la fermata alla riga', async () => {
+    // Limite dichiarato (revisione della PR #410, R2): la colonna list: 'none' si nasconde solo sotto i 720 px; sopra si vede, e un
+    // link solo lì fa due fermate (riga e link). La correzione va nel design system, al prossimo lotto: qui si prova il sotto 720.
+    it('T1.1: anche con mobile="list"; un link solo in una colonna fuori dall\'elenco (list: none) lascia la fermata alla riga (sotto i 720 px)', async () => {
         await act(async () => radice.render(<DataTable columns={linkNellaSeconda()} rows={righe} mobile="list" onRowClick={() => {}} />));
         righeDelCorpo().forEach((tr) => expect(tr.hasAttribute('tabindex')).toBe(false));
         await act(async () => radice.render(<DataTable columns={linkNellaSeconda('none')} rows={righe} mobile="list" onRowClick={() => {}} />));
