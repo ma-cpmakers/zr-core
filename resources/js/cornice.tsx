@@ -645,8 +645,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
         // sia lo dice la pagina, e il suo nome, il percorso e il fuoco sul menu Moduli non cambiano quando arrivano (#5405).
         // All'ospite (dalla `v4.32.0`, #3686, decisione di zr-pm-97) i soli moduli che il backoffice gli dà, e il modulo aperto:
         // niente «Presto», niente moduli che esistono ma non sono suoi, e niente Dashboard, che Home non gli apre.
+        // Niente moduli che il registro chiude agli ospiti (`ospiti: false`, voce #6020), anche se il backoffice li dà attivi.
         items: registro.filter((voce) => (!ridotta || voce === dashboard || (!daAccettare && voce === aperto)) && (dati.ospite
-            ? voce === aperto || (voce !== dashboard && !voce.presto && dati.prodotti[voce.id as IdDiProdotto] === 'attivo')
+            ? voce === aperto || (voce !== dashboard && !voce.presto && voce.ospiti !== false && dati.prodotti[voce.id as IdDiProdotto] === 'attivo')
             : voce.presto || voce === aperto || dati.moduli || dati.prodotti[voce.id as IdDiProdotto] !== 'disponibile')).map((voce) => {
             // «Presto» è un prodotto futuro: per il registro, o perché il backoffice non lo dà `attivo` né `disponibile` (in
             // arrivo, non elencato, o in uno stato che zr-core non conosce). Uno `disponibile` porta a Impostazioni › Moduli

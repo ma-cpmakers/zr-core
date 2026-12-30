@@ -64,6 +64,7 @@ function mappaDegliIndirizzi(): array
         'flow' => 'https://flow.zeiras.com',
         'project' => 'https://project.zeiras.com',
         'aiboard' => 'https://agents.zeiras.com',
+        'business' => 'https://business.zeiras.com',
         'reports' => 'https://report.zeiras.com',
         'automations' => 'https://auto.zeiras.com',
         'content' => 'https://ai.zeiras.com',
@@ -112,6 +113,10 @@ function problemiDelRegistro(array $voci): array
         }
         if (! is_bool($voce['presto'] ?? null)) {
             $problemi[] = "$id: «Presto» non è un sì o un no";
+        }
+        // Voce 6020: `ospiti` si scrive solo dove è falso (il modulo non si mostra agli ospiti del workspace); senza, vale sì.
+        if (array_key_exists('ospiti', $voce) && $voce['ospiti'] !== false) {
+            $problemi[] = "$id: «ospiti» c'è solo dove è falso";
         }
         // Sprint 16 · T7.1: ogni voce lo dice; un prodotto che non c'è ancora è in arrivo anche per chi non ha una sessione, e
         // la Dashboard non è un prodotto.
@@ -293,7 +298,7 @@ it('un registro di prova scritto dall\'ultimo caso di un altro file non arriva q
 it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodotti, con icone del set, toni, indirizzi della mappa e «Presto», senza nomi (T4.1, T7.3; sprint 6 · T5.2)', function () {
     $voci = registroDeiProdotti();
 
-    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'reports', 'automations', 'content'])
+    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'business', 'reports', 'automations', 'content'])
         ->and(problemiDelRegistro($voci))->toBe([])
         // Nessun nome: la Dashboard ha il testo `dashboard` delle lingue, ogni prodotto il testo col suo id. La Dashboard non ha tono.
         ->and(collect($voci)->map(fn (array $voce) => collect($voce)->keys()->sort()->values()->all())->all())->toBe([
@@ -313,19 +318,23 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'plus', 'presto', 'tono'],
             // Voce 5584: AI Board è Plus (decisione di zr-pm-ac 23/12).
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'plus', 'presto', 'tono'],
+            // Voce 6014: Business è Plus (GO di zr-pm-ac 29/12); voce 6020: gli ospiti del workspace non lo vedono nel menu Moduli.
+            ['icona', 'id', 'in_arrivo', 'indirizzo', 'ospiti', 'plus', 'presto', 'tono'],
             ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
-            'home' => 'home', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'aiboard' => 'bot', 'reports' => 'chart',
+            'home' => 'home', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'aiboard' => 'bot', 'business' => 'building', 'reports' => 'chart',
             'automations' => 'bolt', 'content' => 'sparkle',
         ])
         ->and(array_column($voci, 'tono', 'id'))->toBe([
-            'pm' => 'pine', 'crm' => 'sky', 'bookings' => 'sky', 'flow' => 'pine', 'project' => 'tang', 'aiboard' => 'plum', 'reports' => 'citrus', 'automations' => 'plum', 'content' => 'coral',
+            'pm' => 'pine', 'crm' => 'sky', 'bookings' => 'sky', 'flow' => 'pine', 'project' => 'tang', 'aiboard' => 'plum', 'business' => 'pine', 'reports' => 'citrus', 'automations' => 'plum', 'content' => 'coral',
         ])
         // «Presto» come nell'anteprima dell'AppShell: provvisorio, finché non si sa quali prodotti sono disponibili.
         ->and(array_keys(array_filter(array_column($voci, 'presto', 'id'))))->toBe(['reports', 'automations', 'content'])
         // Dalla `v5.46.0` (voce 4782, richiesta 417) Project è a pagamento, col segno Plus; dalla `v5.172.1` anche AI Board (voce 5584).
-        ->and(array_column($voci, 'plus', 'id'))->toBe(['project' => true, 'aiboard' => true])
+        ->and(array_column($voci, 'plus', 'id'))->toBe(['project' => true, 'aiboard' => true, 'business' => true])
+        // Voce 6020: `ospiti` c'è solo dove è falso, e oggi solo in Business (richiesta di zr-business).
+        ->and(array_column($voci, 'ospiti', 'id'))->toBe(['business' => false])
         // Le risorse di Project Management che la ricerca mostra, col tipo del contratto (ricerca.crea) e con le rotte di
         // zr-board: la scheda si apre nel pannello della sua board, e la sua seconda riga sono board e lista; la board ha la sua
         // pagina; la cartella no, sta con le altre sulla pagina del workspace, e il suo percorso è vuoto. Icone: `file` per la
@@ -481,12 +490,12 @@ it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una s
     $voci = registroDeiProdotti();
 
     expect(array_column($voci, 'in_arrivo', 'id'))->toBe([
-        'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'aiboard' => false, 'reports' => true, 'automations' => true, 'content' => true,
+        'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'aiboard' => false, 'business' => false, 'reports' => true, 'automations' => true, 'content' => true,
     ])
         // «Presto» non cambia: con `crm` o `bookings` «Presto» la cornice chiuderebbe la voce in ogni workspace, anche dove il
         // backoffice dà il modulo. Non è la leva per le pagine senza sessione.
         ->and(array_column($voci, 'presto', 'id'))->toBe([
-            'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'aiboard' => false, 'reports' => true, 'automations' => true, 'content' => true,
+            'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'aiboard' => false, 'business' => false, 'reports' => true, 'automations' => true, 'content' => true,
         ])
         ->and(problemiDelRegistro($voci))->toBe([]);
 });
@@ -502,7 +511,7 @@ it('il controllo trova la Dashboard in arrivo, una voce senza «in arrivo», una
     $voci[9]['presto'] = false;
     $voci[9]['in_arrivo'] = false;
 
-    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'reports', 'automations', 'content'])
+    expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'business', 'reports', 'automations', 'content'])
         ->and(problemiDelRegistro($voci))->toEqualCanonicalizing([
             'home: la Dashboard non è mai in arrivo',
             'crm: «in arrivo» non è un sì o un no',
@@ -524,6 +533,8 @@ it('il tipo `VoceDelRegistro` di registro.ts dichiara `in_arrivo`, un sì o un n
         'in_arrivo' => 'boolean',
         // Dalla `v5.46.0` (voce 4782, richiesta 417): il modulo a pagamento, col segno Plus nel menu Moduli.
         'plus?' => 'boolean',
+        // Voce 6020: il modulo che gli ospiti del workspace non vedono nel menu Moduli.
+        'ospiti?' => 'boolean',
         'risorse?' => 'RisorsaDelProdotto[]',
         // Sprint 74 · T2 (voce 2549): i tipi delle risorse di resources/registro/ricerca.json, per l'invito della ricerca.
         'fonti?' => 'string[]',
@@ -596,8 +607,21 @@ it('nel registro le quattro notifiche da cliente di Bookings stanno nella voce d
         ->and(array_filter(array_column($voci[3]['notifiche'] ?? [], 'tipo'), fn (string $tipo) => str_contains($tipo, '.cliente.')))->toBe([]);
 });
 
+// Voce 6020 (richiesta di zr-business, ordine di zr-pm-ac 29/12): un modulo può non mostrarsi agli ospiti del workspace.
+it('il controllo trova `ospiti` scritto vero o non booleano: si scrive solo `false`, e senza il campo il modulo si mostra agli ospiti (voce #6020 · T2.1)', function () {
+    $voci = registroDeiProdotti();
+    $voci[1]['ospiti'] = true;
+    $voci[2]['ospiti'] = 'no';
+    $voci[3]['ospiti'] = false;
+
+    expect(problemiDelRegistro($voci))->toBe([
+        "pm: «ospiti» c'è solo dove è falso",
+        "crm: «ospiti» c'è solo dove è falso",
+    ]);
+});
+
 it('il tipo `IdDiProdotto` di registro.ts elenca i prodotti del registro: tsc chiede all\'inglese il nome di ognuno (T7.1)', function () {
-    expect(idDeiProdotti())->toBe(['pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'reports', 'automations', 'content'])
+    expect(idDeiProdotti())->toBe(['pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'business', 'reports', 'automations', 'content'])
         ->and(valoriDelTipo('IdDiProdotto', 'resources/js/registro.ts'))->toEqualCanonicalizing(idDeiProdotti());
 });
 
