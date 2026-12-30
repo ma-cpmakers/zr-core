@@ -2831,10 +2831,11 @@ nessuno, salvo i workspace che il backoffice ammette in anteprima. Dentro la ses
 backoffice, workspace per workspace, e la cornice `in_arrivo` non lo legge: nel workspace di un'anteprima il prodotto si
 apre, se il registro non lo dà «Presto». Ogni prodotto «Presto» è anche in arrivo; quali prodotti lo sono lo dice il
 registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`:
-Amministrazione è in arrivo e non è «Presto» (dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti). Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
+Amministrazione e Supporto sono in arrivo e non sono «Presto» (Amministrazione dalla `v5.192.1`, Supporto da quando è nel
+registro, finché il loro indirizzo non è aperto a tutti). Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
 dà `disponibile` a ogni workspace. Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà
 `disponibile` a ogni workspace e la accende in quelli nuovi. Dalla `v5.32.3` nemmeno Project è in arrivo (`in_arrivo: false`): project.zeiras.com è aperto a tutti dal 4/12/2026.
-Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano Amministrazione e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`). Fino alla `v1.15.0` il
+Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano Amministrazione, Supporto e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`). Fino alla `v1.15.0` il
 registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino alla `v5.32.2` anche Project, fino alla `v5.152.0` anche Bookings. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión

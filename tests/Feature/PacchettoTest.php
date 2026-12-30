@@ -2760,7 +2760,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     '«Presto» è anche in arrivo' => ['Ogni prodotto «Presto» è anche in arrivo'],
     'quali, lo dice il registro' => ['quali prodotti lo sono lo dice il registro (`resources/registro/prodotti.json`)'],
     // Sprint 26 · T8.4 (voce #1792): dal 12/10/2026 il CRM è per tutti. Chi legge che cosa, e quali restano in arrivo.
-    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Amministrazione è in arrivo e non è «Presto» (dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti)'],
+    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Amministrazione e Supporto sono in arrivo e non sono «Presto» (Amministrazione dalla `v5.192.1`, Supporto da quando è nel registro, finché il loro indirizzo non è aperto a tutti)'],
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
@@ -2769,7 +2769,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     // Voce #5365 (zr-pm-ac, 19/12/2026): Bookings è aperta a tutti, e in arrivo restano i soli «Presto».
     'dalla v5.153.0 nemmeno Bookings' => ['Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti'],
     // Voce #5584 (zr-pm-ac, 23/12/2026): AI Board è entrata «Presto» nella v5.172.0 ed è aperta dalla v5.172.1: i «Presto» tornano tre.
-    'quali restano in arrivo' => ['in arrivo restano Amministrazione e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
+    'quali restano in arrivo' => ['in arrivo restano Amministrazione, Supporto e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2801,7 +2801,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano Amministrazione e i tre «Presto» (Amministrazione dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti)', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano Amministrazione, Supporto e i tre «Presto» (Amministrazione dalla `v5.192.1`, Supporto da quando è nel registro, finché il loro indirizzo non è aperto a tutti)', PASSO_DEL_REGISTRO],
     ];
 }
 

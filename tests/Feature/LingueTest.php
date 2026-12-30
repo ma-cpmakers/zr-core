@@ -1367,7 +1367,7 @@ it('italiano, spagnolo e inglese hanno ogni testo della cornice e il nome di ogn
         ->and(problemiDelleLingue($lingue))->toBe([])
         ->and($lingue['it'])->toMatchArray(italianoAtteso())
         ->and(array_intersect_key($lingue['it'], array_flip(idDeiProdotti())))->toBe([
-            'pm' => 'Board', 'crm' => 'CRM', 'bookings' => 'Bookings', 'flow' => 'Finanze', 'project' => 'Project', 'aiboard' => 'AI Board', 'business' => 'Amministrazione', 'reports' => 'Report',
+            'pm' => 'Board', 'crm' => 'CRM', 'bookings' => 'Bookings', 'flow' => 'Finanze', 'project' => 'Project', 'aiboard' => 'AI Board', 'business' => 'Amministrazione', 'support' => 'Supporto', 'reports' => 'Report',
             'automations' => 'Automazioni', 'content' => 'Contenuti',
         ])
         ->and(array_intersect_key($lingue['it'], array_flip(tipiDiRisorsa())))->toBe([
@@ -1394,7 +1394,7 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
     expect(chiaviDiAppShellLabels())->toContain('soon', 'logout', 'crumbs')
         // `crumbBack` sta ancora nei tipi del design system, deprecata, ma un testo non ce l'ha più (lotto 0633).
         // AI Board (voce #5584) e Amministrazione (id business, voce #6014) il design system non le ha ancora: il loro nome sta solo nelle lingue della cornice, differenza dichiarata.
-        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...array_diff(idDeiProdotti(), ['aiboard', 'business'])])
+        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...array_diff(idDeiProdotti(), ['aiboard', 'business', 'support'])])
         ->and($italiano['searchEmptyText'])->toStartWith("Prova con un'altra parola")
         ->and($italiano['dashboard'])->toBe('Dashboard')
         ->and($italiano['automations'])->toBe('Automazioni')
