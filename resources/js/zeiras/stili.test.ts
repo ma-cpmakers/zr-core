@@ -1068,7 +1068,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // e col dito tenuto fermo, sotto o sopra il suo elemento, dentro la finestra (richiesta 663). La misura + 20.
         // Il lotto 0690 ne aggiunge 82 (36.071 → 36.153): il valore sopra la barra del BarChart (.zr-chart-bar-value, richiesta 664).
         // La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_427 - 254);
+        // Il lotto 0693 ne aggiunge 192 (36.153 → 36.345): il pulsante del menu di Tabs che va a capo e cresce, col mouse e al tocco
+        // (richiesta 667). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_619 - 254);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
