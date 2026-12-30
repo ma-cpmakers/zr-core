@@ -5338,14 +5338,23 @@
   function niceMax(v) { if (v <= 0) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i]) return st[i] * e; return 10 * e; }
   /* il passo delle tacche quando l'asse scende sotto zero (richiesta 335): 1, 2, 2,5, 5 per una potenza di 10 */
   function niceStep(v) { if (!(v > 0)) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 2, 2.5, 5, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i] + 1e-9) return st[i] * e; return 10 * e; }
+  /* le tacche a soli interi (richiesta 664): un conteggio non ha «1,5 prenotazioni». Il passo più piccolo fra 1, 2, 5, 10, 20, 50… che sta in m intervalli */
+  function intStep(v, m) { var st = 1; for (var k = 1; Math.ceil(v / st - 1e-9) > m; k++) st = [1, 2, 5][k % 3] * Math.pow(10, Math.floor(k / 3)); return st; }
+  function allInt(vals) { return vals.every(function (v) { return v === Math.floor(v); }); }
+  /* da 0 al massimo in quarti; con int, se un quarto non è intero, a passo intero fino al primo multiplo sopra il massimo (richiesta 664) */
+  function posScale(hi, m, int) {
+    var max = niceMax(hi), q = [0, .25, .5, .75, 1].map(function (t) { return max * t; });
+    if (int && !allInt(q)) { var st = intStep(hi, m || 4), n = Math.max(1, Math.ceil(hi / st - 1e-9)); q = []; for (var j = 0; j <= n; j++) q.push(j * st); max = n * st; }
+    return { lo: 0, hi: max, ticks: q };
+  }
   /* le tacche dell'asse Y: da 0 al massimo in quarti, come sempre; con un valore sotto zero (richiesta 335) da un valore tondo
      sotto il minimo a uno sopra il massimo, a passo tondo, con lo 0 fra le tacche */
-  function yScale(vals, m) {
+  function yScale(vals, m, int) {
     var hi = Math.max.apply(null, vals.concat([1])), lo = Math.min.apply(null, vals.concat([0]));
-    if (lo >= 0) { var max = niceMax(hi); return { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }; }
+    if (lo >= 0) return posScale(hi, m, int);
     var top = Math.max.apply(null, vals.concat([0])), span = top - lo;
     var giri = function (st) { return Math.ceil(top / st - 1e-9) - Math.floor(lo / st + 1e-9); };
-    m = m || 6; var step = niceStep(span / m); while (giri(step) > m) step = niceStep(step * 1.01); /* il passo tondo più fitto che sta in m intervalli: un millesimo sotto zero non prende un terzo del grafico */
+    m = m || 6; var step = niceStep(span / m); while (giri(step) > m) step = niceStep(step * 1.01); if (int) while (step !== Math.floor(step)) step = niceStep(step * 1.01); /* a soli interi niente passo 0,5 né 2,5 (richiesta 664) */ /* il passo tondo più fitto che sta in m intervalli: un millesimo sotto zero non prende un terzo del grafico */
     var a = Math.floor(lo / step + 1e-9), b = Math.max(Math.ceil(top / step - 1e-9), a + 1), ticks = [];
     for (var i = a; i <= b; i++) ticks.push(+(i * step).toPrecision(12) || 0);
     return { lo: ticks[0], hi: ticks[ticks.length - 1], ticks: ticks };
@@ -5405,7 +5414,7 @@
   }
   var ELL = '\u2026';
   function Axes(p) {
-    var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+    var T = p.t != null ? p.t : PAD.t, sc = p.scale, yAt = function (v) { return T + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     var L = p.l != null ? p.l : PAD.l; /* il margine sinistro: quello del LineChart, largo quanto la tacca più larga (richiesta 448) */
     var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = L + p.iw + PAD.r, max = Wt - 2;
     var gy = useRef(null), onY = p.onY, ykey = sc.ticks.map(function (v) { return p.fmt(v); }).join('\n');
@@ -5461,9 +5470,9 @@
     /* le etichette accorciate che si vedono, intere, per il lettore di schermo: il LineChart le mette nella descrizione del grafico (R8 della richiesta 405) */
     var lunghe = on ? on.filter(function (i) { return cut[i] != null; }).map(function (i) { return String(p.labels[i]); }).join(', ') : '', onCut = p.onCut;
     useEffect(function () { if (onCut) onCut(lunghe); }, [lunghe]);
-    var y = PAD.t + p.ih + 18;
+    var y = T + p.ih + 18;
     return h('g', null,
-      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
+      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = T + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
       sc.lo < 0 ? h('line', { x1: L, x2: L + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
       p.fit ? h('g', { ref: gr, visibility: 'hidden', 'aria-hidden': 'true', 'data-misura': '' }, p.labels.map(function (l, i) { return h('text', { key: i, x: 0, y: y, className: 'zr-axis' }, l); }), h('text', { x: 0, y: y, className: 'zr-axis' }, ELL)) : null,
       h('g', null, p.labels.map(function (l, i) {
@@ -5486,7 +5495,7 @@
     var vals = series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []);
     /* mini: da zero (o dal minimo, se sotto zero) al massimo vero, senza tacche da arrotondare: il riquadro è tutto per la linea (richiesta 430) */
     var sc = mini ? (function () { var lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0])); /* lo zero sempre dentro: l'area si chiude lì (revisione del lotto 0566, R1) */ return { lo: lo, hi: hi > lo ? hi : lo + 1 }; })()
-      : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28)))); /* al più 6 intervalli, e almeno 28 px fra due tacche */
+      : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28))), p.integer != null ? !!p.integer : allInt(vals)); /* al più 6 intervalli, e almeno 28 px fra due tacche; a soli interi se tutti i valori lo sono (richiesta 664) */
     /* il margine sinistro è largo quanto la tacca più larga dell'asse Y più gli 8 px fra la tacca e il grafico (e 1 px d'aria), mai meno di 44:
        «2.000,00 €» si legge intera (richiesta 448). Prima della misura, che Axes fa sul testo vero, vale la stima di 7 px a carattere */
     var yk = mini ? '' : sc.ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
@@ -5560,26 +5569,40 @@
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, [1])));
-    var ticks = [0, .25, .5, .75, 1].map(function (t) { return max * t; }), yk = ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
+    var vals = series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []);
+    var sv = !!p.showValues, T = PAD.t + (sv ? 14 : 0), ih = H - T - PAD.b; /* con i valori sopra le barre, 14 px in alto per la barra più alta (richiesta 664) */
+    var sc = posScale(Math.max.apply(null, vals.concat([1])), Math.max(2, Math.min(6, Math.floor(ih / 28))), p.integer != null ? !!p.integer : allInt(vals)), max = sc.hi; /* a soli interi se tutti i valori lo sono (richiesta 664) */
+    var ticks = sc.ticks, yk = ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
     var yw = yws[0] && yws[0].key === yk ? yws[0].w : Math.max.apply(null, ticks.map(function (v) { return String(fmt(v)).length * 7; })), L = Math.max(PAD.l, Math.ceil(yw) + 8); /* il margine sinistro largo quanto la tacca più larga, come nel LineChart: un importo si legge intero (richiesta 590) */
-    var iw = Math.max(24, W - L - PAD.r), ih = H - PAD.t - PAD.b;
+    var iw = Math.max(24, W - L - PAD.r);
     var band = iw / labels.length, gw = Math.min(band * 0.7, series.length * 28), bw = (gw - (series.length - 1) * 2) / series.length;
     var xAt = function (i) { return L + band * i + band / 2; };
     var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 56)));
+    /* showValues: il valore sopra ogni barra, col format del grafico (richiesta 664). Si vedono se il più largo sta nello spazio della sua barra
+       (il passo fra due barre vicine meno 4 px di respiro; con una serie sola la fascia della categoria meno 4 px): se no nessuno, e i valori vanno in una tabella accanto */
+    var vr = useRef(null), vws = useState(null), vkey = sv ? labels.length + '|' + series.map(function (s) { return s.data.map(function (v) { return v == null ? '' : fmt(v); }).join(','); }).join(';') : '';
+    var vw = !sv ? 0 : vws[0] && vws[0].k === vkey ? vws[0].w : Math.max.apply(null, [0].concat(vals.map(function (v) { return String(fmt(v)).length * 6.5; })));
+    var vroom = (series.length > 1 ? bw + 2 : band) - 4, vfit = vw <= vroom;
+    React.useLayoutEffect(function () { var g = vr.current; if (!g) return; var w = 0; try { [].forEach.call(g.querySelectorAll('text'), function (t) { w = Math.max(w, t.getBBox().width); }); } catch (e) { return; /* jsdom non ha getBBox: resta la stima */ } if (w && (!vws[0] || vws[0].k !== vkey || Math.abs(vws[0].w - w) > .5)) vws[1]({ k: vkey, w: w }); });
+    var vfr = useState(0); /* i font arrivati dopo la prima misura, anche dopo che fonts.ready è risolto: si rimisura (revisione del lotto 0690, R2) */
+    useEffect(function () { var on = true, ff = document.fonts; if (!sv || !ff) return undefined; var su = function () { if (on) vfr[1](function (n) { return n + 1; }); }; if (ff.ready) ff.ready.then(su); if (ff.addEventListener) ff.addEventListener('loadingdone', su); return function () { on = false; if (ff.removeEventListener) ff.removeEventListener('loadingdone', su); }; }, [sv]);
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
           series.some(function (s, k) { return (s.color || k + 1) === 1; }) ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-bar-top' }), h('stop', { offset: 1, className: 'zr-grad-bar-bottom' }))) : null, /* le barre della serie 1 sfumano da chart-1 a chart-bar-bottom (richiesta 543) */
-          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: ticks }, fmt: fmt, labels: labels, xAt: xAt, every: every, l: L, onY: yws[1] }),
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, every: every, l: L, t: T, onY: yws[1] }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
               onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) }); } },
-              h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih, fill: 'transparent' }),
-              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1), style: (s.color || k + 1) === 1 ? { fill: 'url(#' + gid + ')' } : undefined }); }));
-          })),
+              h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih + T - PAD.t, fill: 'transparent' }), /* anche sopra la barra più alta, dove sta il suo valore (revisione del lotto 0690, R4) */
+              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), T + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1), style: (s.color || k + 1) === 1 ? { fill: 'url(#' + gid + ')' } : undefined }); }));
+          }),
+          sv ? h('g', { ref: vr, className: 'zr-bar-values', visibility: vfit ? undefined : 'hidden', 'aria-hidden': 'true' }, labels.map(function (l, i) { /* i valori: il nome del grafico non li dice, li dà il tooltip o una tabella */
+            var x0 = xAt(i) - gw / 2;
+            return series.map(function (s, k) { var v = s.data[i]; return v == null ? null : h('text', { key: i + '-' + k, x: (x0 + k * (bw + 2) + bw / 2).toFixed(1), y: (T + ih - Math.max(1, ih * v / max) - 4).toFixed(1), textAnchor: 'middle', className: cx('zr-chart-bar-value', tip && tip.i !== i && 'is-dim') }, fmt(v)); });
+          })) : null),
         h(ChartTooltip, { data: tip })));
   }
 

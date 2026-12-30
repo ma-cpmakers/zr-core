@@ -576,6 +576,8 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 @media (pointer: coarse) { .zr-filter-active { row-gap: var(--space-4-5); } } /* al tocco le file dei filtri attivi a 44 px l'una dall'altra: l'area della «×» non copre quella sopra o sotto (richiesta 617) */
 
 /* Charts */
+.zr-chart-bar-value { pointer-events: none; fill: var(--ink); font-size: 0.6875rem; font-weight: 600; font-family: var(--font-sans); font-variant-numeric: tabular-nums; transition: opacity .15s; } /* il valore sopra la barra (richiesta 664) */
+.zr-chart-bar-value.is-dim { opacity: .35; }
 .zr-legend li { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .zr-legend.is-list { flex-direction: column; flex-wrap: nowrap; flex: 1 1 min-content; min-width: 160px; gap: var(--space-2); }
 .zr-legend-name { flex: 1; color: var(--ink); }
