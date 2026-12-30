@@ -51,7 +51,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.stili.DateField).not.toContain('zr-timefield');
         expect(divisi.stili.RecurrenceField).not.toContain('zr-timefield');
         expect(divisi.zeiras).not.toMatch(/\.zr-recurrence/); // `.zr-rec` dell'AC è anche `.zr-record` del RecordHeader
-    });
+        }, 30_000); // divide il bundle: in CI, nel giro con zr-auth minima, 5.056 ms il 30/12 (PR #417)
 
     it('una regola d\'altri sotto un commento va nel CSS del componente di cui nomina un prefisso proprio, anche se nomina `.zr-input` come zeiras.css (voce 5206, revisione R1)', () => {
         // La coda del TimeField resta in zeiras.css perché i suoi prefissi o non sono del DateField (`zr-timefield`) o sono di tutti
@@ -458,7 +458,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-2-5)); overflow-wrap: break-word; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }',
-            '@media (max-width: 720px) { .zr-shell .zr-top-menu { min-width: 44px; flex-shrink: 1; } .zr-shell .zr-top-menu > .zr-top-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }',
+            '@media (max-width: 720px) { .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu { min-width: 44px; flex-shrink: 1; } .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu > .zr-top-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }',
         ].join(' '));
     });
 
@@ -749,7 +749,8 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(shell).toContain("className: 'zr-side-actions'");
         expect(shell).toContain('new ResizeObserver(fit)');
         expect(shell).toContain('matchMedia(TOP_NARROW)');
-        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8')).not.toContain('zr-top-actions');
+        // Dalla v5.192.2 (R19) rimedi.css nomina le azioni solo per sapere se il modulo ne ha nella barra: non le stringe.
+        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8').replaceAll(':has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden))', '')).not.toContain('zr-top-actions');
     });
 
     // Voce #3891 (richiesta 291; zr-pm-74 15/11, Decisione 25442). Il Toast ha lo sfondo var(--ink) e l'anello del fuoco del design

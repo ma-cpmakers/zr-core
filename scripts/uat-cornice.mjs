@@ -2468,6 +2468,12 @@ async function nomeDelModulo(page, apri) {
     await page.setViewportSize({ width: 320, height: 640 });
     await apri(indirizzo);
     await page.waitForSelector('.zr-top-menu .zr-top-product', { timeout: 15000 });
+    await pausa(500);
+    // NM.4: al 100% un nome che ci sta non si accorcia: prima escono le azioni del modulo (zr-pm-ac 30/12, regressione della prima R19).
+    for (const nome of ['CRM', 'Board', 'Bookings']) {
+        const m = await page.evaluate(async (n) => { const prodotto = document.querySelector('.zr-top-product'); prodotto.textContent = n; await new Promise((fatto) => setTimeout(fatto, 300)); return { vista: prodotto.clientWidth, piena: prodotto.scrollWidth, pagina: document.documentElement.scrollWidth }; }, nome);
+        scrivi(m.piena <= m.vista && m.pagina <= 320 ? '✅' : '❌', 'NM.4', `a 320 px col testo al 100% «${nome}» resta intero e la barra sta nella finestra`, `${m.vista}/${m.piena} px, pagina ${m.pagina}`);
+    }
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await pausa(500);
     for (const nome of ['Bookings', 'Reservas', 'Prenotazioni', 'Amministrazione', 'CRM']) {

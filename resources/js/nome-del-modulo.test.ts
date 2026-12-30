@@ -10,10 +10,12 @@ import { describe, expect, it } from 'vitest';
 const rimedi = readFileSync(resolve(__dirname, '..', 'css/rimedi.css'), 'utf8');
 
 describe('il nome del modulo nella barra stretta (R19)', () => {
-    it('sotto i 720 px il nome si accorcia con «…» e il pulsante resta largo almeno 44 px', () => {
-        const regola = rimedi.match(/@media \(max-width: 720px\) \{ \.zr-shell \.zr-top-menu \{[^}]*\} \.zr-shell \.zr-top-menu > \.zr-top-product \{[^}]*\} \}/)?.[0] ?? '';
+    it('sotto i 720 px il nome si accorcia con «…», solo con le azioni del modulo già nel cassetto o senza azioni, e il pulsante resta largo almeno 44 px', () => {
+        const quando = '.zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden))))';
+        const regola = rimedi.split('\n').find((riga) => riga.startsWith('@media (max-width: 720px) { .zr-shell:is(')) ?? '';
 
-        expect(regola).toContain('.zr-top-menu { min-width: 44px; flex-shrink: 1; }');
+        expect(regola).toContain(`${quando} .zr-top-menu { min-width: 44px; flex-shrink: 1; }`);
+        expect(regola).toContain(`${quando} .zr-top-menu > .zr-top-product {`);
         expect(regola).toMatch(/\.zr-top-product \{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; \}/);
     });
 

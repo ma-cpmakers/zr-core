@@ -212,7 +212,7 @@ all'icona. Il gruppo Moduli resta com'è. Righe NA di
 `uat-cornice`. Il rimedio esce quando il design system porta la 459.
 **Dalla `v5.192.2` il nome del modulo nella barra stretta si accorcia con «…»** (R19, da zr-bookings, sì di zr-pm del 30/12).
 Sotto i 720 px, col testo al 200%, un nome lungo accanto ad «Apri il menu» («Bookings», «Reservas», «Amministrazione») portava
-la barra oltre i 320 px. Ora si accorcia con «…», come già col segno Plus, e il pulsante resta largo almeno 44 px; il nome intero
+la barra oltre i 320 px. Ora si accorcia con «…», come già col segno Plus, ma solo dopo che le azioni del modulo sono uscite nel cassetto (o se non ne ha): un nome che ci sta resta intero; il pulsante resta largo almeno 44 px; il nome intero
 resta il testo del pulsante per i lettori di schermo e, col mouse, il suo `title`. Al tocco il pulsante apre il menu, dove il nome
 c'è intero. Righe NM di `uat-cornice`. Il rimedio esce quando il design system porta la 663 (il suggerimento anche al tocco e col fuoco).
 
