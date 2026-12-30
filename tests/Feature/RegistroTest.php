@@ -506,11 +506,11 @@ it('il controllo trova la Dashboard in arrivo, una voce senza «in arrivo», una
     $voci[0]['in_arrivo'] = true;
     unset($voci[2]['in_arrivo']);
     $voci[3]['in_arrivo'] = 'sì';
-    $voci[8]['in_arrivo'] = false;
+    $voci[9]['in_arrivo'] = false;
     // Un prodotto in arrivo che non è «Presto» va bene (qui Automazioni), e uno che non è né l'uno né l'altro anche (il CRM).
-    $voci[9]['presto'] = false;
     $voci[10]['presto'] = false;
-    $voci[10]['in_arrivo'] = false;
+    $voci[11]['presto'] = false;
+    $voci[11]['in_arrivo'] = false;
 
     expect(array_column($voci, 'id'))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'business', 'support', 'reports', 'automations', 'content'])
         ->and(problemiDelRegistro($voci))->toEqualCanonicalizing([
