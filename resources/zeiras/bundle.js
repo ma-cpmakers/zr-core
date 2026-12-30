@@ -1056,14 +1056,15 @@
 
   /* ---------- KanbanColumn ---------- */
   /* la tastiera fra le schede (richiesta 84): un Tab per lista, sulla scheda dove si era rimasti (la prima la prima volta); ↑ ↓ Home Fine nella lista, ← → la lista accanto */
+  function inCol(body, c, all) { var x; return c.closest('.zr-col-body') === body && (all || !(x = c.closest('[hidden], [aria-hidden="true"]')) || !body.contains(x)); } /* conta solo ciò che si nasconde dentro la lista: un dialogo che nasconde il resto della pagina non le toglie */
   function colCards(body, all) { /* le schede della lista; senza all, non quelle nascoste (hidden, aria-hidden) */
-    return body ? Array.prototype.filter.call(body.querySelectorAll('.zr-card'), function (c) { var x; return c.closest('.zr-col-body') === body && (all || !(x = c.closest('[hidden], [aria-hidden="true"]')) || !body.contains(x)); }) : []; /* conta solo ciò che si nasconde dentro la lista: un dialogo che nasconde il resto della pagina non le toglie */
+    return body ? Array.prototype.filter.call(body.querySelectorAll('.zr-card'), function (c) { return inCol(body, c, all); }) : [];
   }
+  function roveTo(c, on) { setAttr(c, 'tabindex', on ? '0' : '-1'); Array.prototype.forEach.call(c.querySelectorAll('.zr-card-vote'), function (v) { setAttr(v, 'tabindex', on ? null : '-1'); }); }
   function setAttr(el, k, v) { if (v == null) { if (el.hasAttribute(k)) el.removeAttribute(k); } else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
   function roveCards(body, cur, hint) { /* nel giro del Tab una sola scheda della lista, cur o la prima; il voto delle altre fuori; a tutte il suggerimento dei tasti, se il modulo non ne dà uno suo */
     var cs = colCards(body); if (cs.indexOf(cur) < 0) cur = cs[0] || null;
-    colCards(body, true).forEach(function (c) { var on = c === cur; /* una nascosta resta fuori dal Tab */ setAttr(c, 'tabindex', on ? '0' : '-1'); var d = c.getAttribute('aria-describedby'); if (hint && (!d || d === c.getAttribute('data-zr-keys'))) { setAttr(c, 'aria-describedby', hint); setAttr(c, 'data-zr-keys', hint); }
-      Array.prototype.forEach.call(c.querySelectorAll('.zr-card-vote'), function (v) { setAttr(v, 'tabindex', on ? null : '-1'); }); });
+    colCards(body, true).forEach(function (c) { /* una nascosta resta fuori dal Tab */ roveTo(c, c === cur); var d = c.getAttribute('aria-describedby'); if (hint && (!d || d === c.getAttribute('data-zr-keys'))) { setAttr(c, 'aria-describedby', hint); setAttr(c, 'data-zr-keys', hint); } });
     return cur;
   }
   function besideCard(body, i, dir) { /* la scheda nella stessa posizione della lista accanto, o la sua ultima; le liste vuote si saltano */
@@ -1221,7 +1222,8 @@
       fix(); var mo = new MutationObserver(fix); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden'] }); /* anche una scheda che il filtro del modulo nasconde o rimostra */
       return function () { mo.disconnect(); };
     }, []);
-    function onFocus(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (c && c !== cur.current && colCards(body.current).indexOf(c) >= 0) cur.current = roveCards(body.current, c, hint); }
+    function onFocus(e) { var c = e.target.closest && e.target.closest('.zr-card'), o = cur.current, b = body.current; if (!c || c === o || !inCol(b, c)) return;
+      if (o && inCol(b, o, true)) { roveTo(o, false); roveTo(c, true); cur.current = c; } else cur.current = roveCards(b, c, hint); } /* il fuoco su un'altra scheda della lista cambia solo le due schede: le altre, e il suggerimento dei tasti di una scheda appena arrivata, le mette a posto fix, che ogni cambio della lista richiama (richiesta 665) */
     function onKeyDown(e) { /* dopo l'onKeyDown della scheda: un tasto che il modulo ha già usato non si muove */
       var c = e.target, k = e.key; if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !c.classList || !c.classList.contains('zr-card')) return;
       var cs = colCards(body.current), i = cs.indexOf(c); if (i < 0) return;
@@ -5991,6 +5993,11 @@
       return { cur: deal.currency || '', open: g * a, weighted: g * a * (deal.probability || 0) / 100 };
     }
     function bump(d, k) { var o = adj.current[d.cur] || { open: 0, weighted: 0 }, n = {}; n[d.cur] = { open: o.open + k * d.open, weighted: o.weighted + k * d.weighted }; adj.current = Object.assign({}, adj.current, n); } /* per valuta: '' è la carta che non la dice */
+    function dealEl(rt, id) { /* la carta cercata per id nella sua fase, senza scorrere le carte di tutta la lavagna (richiesta 665) */
+      var w = dealStageOf(cur.current, id), q = function (v) { return '="' + String(v).replace(/["\\]/g, '\\$&') + '"]'; }, c = null;
+      try { var col = w && rt.querySelector('[data-stage' + q(w.stage)); return (col || rt).querySelector('[data-deal-id' + q(id)) || (col ? rt.querySelector('[data-deal-id' + q(id)) : null); }
+      catch (e) { Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === id) c = el; }); return c; } /* un id che non sta in un selettore (un a capo): la ricerca di prima */
+    }
     function keep() { var a = document.activeElement; if (!a || !root.current || !root.current.contains(a)) return null; var m = a.getAttribute('data-more'); return { el: a, id: a.getAttribute('data-deal-id'), more: m, n: m ? (cur.current.filter(function (s) { return s.id === m; })[0] || { deals: [] }).deals.length : 0 }; }
     /* stages controllata: il modulo la rinnova (anche ogni 20 s); gli spostamenti che aspettano il modulo restano dove sono, e il fuoco resta dov'era (richiesta 1) */
     React.useEffect(function () {
@@ -6010,11 +6017,10 @@
     React.useEffect(function () {
       var r = refocus.current; if (!r || !root.current || r.for && r.for !== stages) return; refocus.current = null; /* aspetta il disegno con le fasi per cui è stato chiesto */
       /* annullato «Sposta in…» dal «⋯»: il fuoco torna sul «⋯» della carta, dopo che il menu chiuso l'ha reso alla carta; non se nel frattempo è andato altrove (richiesta 490) */
-      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === r.id) c = el; }); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
+      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; c = dealEl(rt, r.id); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
       var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
       if (r.el && document.contains(r.el)) { r.el.focus(); return; }
-      var cards = Array.prototype.slice.call(root.current.querySelectorAll('[data-deal-id]'));
-      if (r.id) { cards.forEach(function (el) { if (el.getAttribute('data-deal-id') === r.id) el.focus(); }); return; }
+      if (r.id) { var e = dealEl(root.current, r.id); if (e) e.focus(); return; } /* la carta cercata per id, senza scorrere tutte le carte della lavagna (richiesta 665) */
       /* «Mostra altre» sparito con l'ultima pagina: il fuoco va alla prima scheda arrivata, o all'ultima della fase */
       if (r.more) { var col = root.current.querySelector('[data-stage="' + r.more.replace(/["\\]/g, '') + '"]'), cs = col ? col.querySelectorAll('[data-deal-id]') : []; var t = cs[r.n] || cs[cs.length - 1]; if (t) t.focus(); }
     });
