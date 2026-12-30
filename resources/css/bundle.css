@@ -2430,6 +2430,21 @@ a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offse
   .zr-pager-word { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 }
 @media (forced-colors: active) { .zr-pager-page.is-current { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* ---- Tooltip, il suggerimento (richiesta 663): da .zr-tip solo superficie, bordo, raggio e ombra; testo 13/18, al più 20rem, senza freccia né animazione.
+   Riceve il mouse; col popover sta nel top layer, senza un livello sopra gli avvisi. Sta accanto al pulsante e ne eredita gli stili: maiuscole, spaziatura e corsivo si azzerano ---- */
+.zr-tooltip { position: fixed; inset: auto; margin: 0; box-sizing: border-box; width: max-content; height: auto; max-width: min(20rem, calc(100vw - 2 * var(--space-2)));
+  padding: var(--space-1-5) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-lift);
+  font-family: var(--font-sans); font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; font-style: normal; letter-spacing: normal; text-transform: none; text-align: start; text-indent: 0; text-decoration: none;
+  cursor: default; white-space: normal; overflow: visible; overflow-wrap: anywhere; pointer-events: auto; z-index: calc(var(--z-toast) + 1); }
+/* lo spazio fra il pulsante e il suggerimento: il mouse lo attraversa senza farlo sparire */
+.zr-tooltip::before { content: ""; position: absolute; }
+.zr-tooltip[data-place="top"]::before { left: 0; right: 0; top: 100%; height: var(--space-2); }
+.zr-tooltip[data-place="bottom"]::before { left: 0; right: 0; bottom: 100%; height: var(--space-2); }
+.zr-tooltip[data-place="side"]::before { top: 0; bottom: 0; left: 100%; width: var(--space-2); }
+/* sul pulsante, sempre: il dito tenuto non seleziona il testo né apre il riquadro di Safari; sui link resta il menu del telefono */
+.zr-has-tooltip:not(a) { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.zr-tooltip-wrap { display: contents; }
 @media (prefers-reduced-motion: no-preference) { .zr-setup-fields { animation: zr-setup-in 180ms cubic-bezier(0.23, 1, 0.32, 1); } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 

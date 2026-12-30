@@ -113,15 +113,14 @@ function apertoIlCassetto(clic: MouseEvent): void {
 }
 
 /**
- * Sotto i 720 px il nome del modulo accanto ad «Apri il menu» si accorcia con «…» (R19 di `rimedi.css`): col mouse sopra il pulsante,
- * quando il nome è accorciato, il suo `title` lo dice intero; quando ci sta, niente suggerimento. Il nome per i lettori di schermo è
- * il testo del pulsante, intero. Provvisorio, finché il design system non porta il suo (richiesta 663).
+ * Sotto i 720 px il nome del modulo accanto ad «Apri il menu» si accorcia con «…» (R19 di `rimedi.css`), e si legge intero nel
+ * suggerimento del design system (richiesta 663): lo attacca un pezzo suo, `suggerimento.ts`, chiesto solo quando la finestra è
+ * stretta, al caricamento o quando lo diventa. Provvisorio, finché l'`AppShell` non lo fa da sé (voce #6103).
  */
-function nomeIntero(evento: Event): void {
-    const menu = (evento.target as Element).closest?.<HTMLElement>('.zr-shell .zr-top-menu');
-    const nome = menu?.querySelector<HTMLElement>(':scope > .zr-top-product');
-    if (menu && nome) {
-        menu.title = nome.scrollWidth > nome.clientWidth ? nome.textContent ?? '' : '';
+const stretta = self.matchMedia?.('(max-width: 720px)');
+function suggerimento(): void {
+    if (stretta?.matches) {
+        void import('./suggerimento').catch(() => undefined);
     }
 }
 
@@ -219,7 +218,8 @@ document.addEventListener('keydown', sceltoUnRisultato, true);
 document.addEventListener('focusout', () => setTimeout(azioniSottoLaRicerca));
 document.addEventListener('keydown', azioniSottoLaRicerca, true);
 document.addEventListener('keydown', spazioSullaRiga);
-document.addEventListener('pointerover', nomeIntero);
+stretta?.addEventListener('change', suggerimento);
+suggerimento();
 self.matchMedia?.('(max-width: 720px)').addEventListener('change', cassetto);
 
 /**

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"BotCheck"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RecurrenceField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"StatGrid"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantAsk"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"AddField"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"SettingsLayout"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"},{"name":"Pager"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"BotCheck"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RecurrenceField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"StatGrid"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantAsk"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"AddField"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"SettingsLayout"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"},{"name":"Pager"},{"name":"Tooltip"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -438,7 +438,7 @@
   function useOutside(open, refs, onClose) {
     useEffect(function () {
       if (!open) return;
-      function down(e) { for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
+      function down(e) { if (onTip(e)) return; for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
       var t = setTimeout(function () { document.addEventListener('mousedown', down); document.addEventListener('touchstart', down); }, 0);
       return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
     }, [open]);
@@ -1615,7 +1615,7 @@
     });
     useEffect(function () { /* un clic altrove lascia la scheda dov'era */
       if (!cardLift) return;
-      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      function down(e) { if (onTip(e)) return; var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
       document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
     }, [!!cardLift]);
 
@@ -3173,7 +3173,7 @@
     useEffect(function () {
       var root = ref.current, g = root && (root.querySelector('.zr-cal-day[tabindex="0"]') || root.querySelector('.zr-cal-day'));
       if (g) try { g.focus({ preventScroll: true }); } catch (e) { g.focus(); }
-      function out(e) { var q = last.current; if (ref.current && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
+      function out(e) { var q = last.current; if (ref.current && !onTip(e) && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
       var raf = 0;
       function move(e) { if (e && e.type === 'scroll' && ref.current && e.target instanceof Node && ref.current.contains(e.target)) return; if (!raf) raf = requestAnimationFrame(function () { raf = 0; follow(function (n) { return n + 1; }); }); }
       var t = setTimeout(function () { document.addEventListener('pointerdown', out); }, 0);
@@ -4431,7 +4431,7 @@
     /* fuori dal pannello: il clic chiude; il fuoco che va altrove chiude (una riga che cambia gruppo perde il fuoco per un attimo: quello non chiude) */
     useEffect(function () {
       if (!open) return;
-      function down(e) { if (wrap.current && !wrap.current.contains(e.target)) setOpen(false); }
+      function down(e) { if (wrap.current && !onTip(e) && !wrap.current.contains(e.target)) setOpen(false); }
       function size() { tk(function (n) { return n + 1; }); }
       document.addEventListener('mousedown', down); window.addEventListener('resize', size);
       return function () { document.removeEventListener('mousedown', down); window.removeEventListener('resize', size); };
@@ -4599,7 +4599,7 @@
     React.useEffect(function () {
       if (!open) return;
       function out(e) {
-        var a = anc.current; if (!a || a.contains(e.target)) return;
+        var a = anc.current; if (!a || onTip(e) || a.contains(e.target)) return;
         setOpen(false); var ae = document.activeElement;
         if (!ae || ae === document.body || a.contains(ae)) { var b = fbtn(); if (b) b.focus(); }
       }
@@ -6314,7 +6314,7 @@
   function Menu(p) {
     var ref = useRef(null), mid = useId('mnu'), last = useRef(p); last.current = p; /* Esc legge le props di adesso (returnFocus arrivato dopo l'apertura) */
     React.useEffect(function () {
-      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
+      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !onTip(e) && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
       function key(e) { if (e.key === 'Escape') { e.stopPropagation(); last.current.onClose(); back(); } }
       var t = setTimeout(function () { document.addEventListener('mousedown', close); }, 0);
       document.addEventListener('keydown', key, true);
@@ -6754,7 +6754,7 @@
     function key(e) { if (e.key === 'Escape' && more.current && more.current.open) { e.preventDefault(); e.stopPropagation(); more.current.open = false; var s = more.current.querySelector('summary'); if (s) s.focus(); } }
     useEffect(function () {
       if (!fold) return;
-      function out(e) { var d = more.current; if (d && d.open && !d.contains(e.target)) d.open = false; }
+      function out(e) { var d = more.current; if (d && d.open && !onTip(e) && !d.contains(e.target)) d.open = false; }
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);
@@ -7578,6 +7578,174 @@
       h('div', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, ms[0]));
   }
 
+  /* richiesta 663 (lotto 0687, voce #6103 di zr-core): il suggerimento, Tooltip. Il nome di un pulsante a sola icona, o il testo intero di un nome tagliato
+     con «…» (whenTruncated); mai un'informazione che non stia anche altrove. Mouse: dopo 300 ms; resta finché il mouse è sul pulsante, sul suggerimento
+     o fra i due; subito se un altro è aperto o si è chiuso da meno di 300 ms; un pulsante che arriva sotto il mouse fermo non conta. Tastiera: subito, ma solo
+     col fuoco spostato da Tab, frecce, Home o Fine, mai col fuoco dato dal programma (un dialogo che si apre o si chiude). Dito o penna: tenuti 500 ms; resta
+     dopo aver alzato il dito e l'azione non parte; il tocco breve è l'azione; sui link resta il menu del telefono. Esc chiude solo lui, e solo se si vede.
+     Sopra a 8 px, sotto se sopra non c'è posto; «side» a sinistra del gruppo di icone. Accanto al pulsante con popover="manual" (sopra dialoghi e avvisi, e
+     dentro i pannelli che si chiudono col clic fuori); senza popover in fondo alla pagina o nel <dialog> aperto, a z-index 81. Spento, o col suo menu aperto
+     (aria-expanded="true"), niente. Gli ascolti sulla pagina sono uno per tutti i suggerimenti, tolti quando esce l'ultimo */
+  var TIP = { wait: 300, out: 150, near: 300, press: 500, slop: 8, gap: 8, edge: 8 };
+  var TIP_NAV = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+  var tipG = { pend: null, open: null, closedAt: -1e9, nav: false, mx: null, my: null, moved: false, skip: null, n: 0, uses: 0 };
+  /* il fuoco conta solo se lo sposta la persona: un tasto di spostamento, nello stesso istante, e solo il primo fuoco che ne segue (quello dato dopo dal programma no) */
+  function tipKey(e) { tipG.nav = TIP_NAV.indexOf(e.key) >= 0; if (tipG.nav) setTimeout(function () { tipG.nav = false; }, 0); }
+  /* il mouse conta solo se si muove: un dialogo che si chiude o una riga che scorre sotto il mouse fermo non bastano */
+  function tipMove(e) { if (e.pointerType === 'mouse') { tipG.moved = e.clientX !== tipG.mx || e.clientY !== tipG.my; tipG.mx = e.clientX; tipG.my = e.clientY; } }
+  /* aperto col dito: il tocco fuori lo chiude e fa la sua azione; il fuoco che va altrove (D5) e la pagina che scorre lo chiudono. Il clic da scartare vale fino al tocco dopo */
+  function tipDown(e) { tipG.skip = null; var a = tipG.open; if (a && a.touched() && !a.owns(e.target)) a.untouch(); }
+  function tipFocus(e) { tipG.nav = false; var a = tipG.open; if (a && a.touched() && !a.el.contains(e.target)) a.untouch(); }
+  function tipScroll() { var a = tipG.open; if (a && a.touched() && !a.held()) a.untouch(); }
+  /* Esc: si ascolta solo mentre un suggerimento è aperto, prima di dialoghi, pannelli e menu; nascosto dallo scorrimento, Esc è di chi sta sotto (D2) */
+  function tipEsc(e) { var a = tipG.open; if (e.key === 'Escape' && a && a.seen()) { e.preventDefault(); e.stopImmediatePropagation(); a.drop(); } }
+  function tipListen(on) { var f = on ? 'addEventListener' : 'removeEventListener'; document[f]('keydown', tipKey, true); document[f]('pointermove', tipMove, true); document[f]('pointerdown', tipDown, true); document[f]('focusin', tipFocus, true); window[f]('scroll', tipScroll, true); }
+  /* un bersaglio dentro un suggerimento: per chi chiude «col clic fuori» non è fuori (D1, anche nel ripiego senza popover) */
+  function onTip(e) { var t = e && e.target; return !!(t && t.closest && t.closest('.zr-tooltip')); }
+
+  /* il suggerimento su un elemento qualsiasi: lo usa Tooltip, e chi non disegna il pulsante con React. Torna { update(props), detach() } */
+  function attachTooltip(el, o) {
+    var s = {}, cutEl = null, inside = false, hover = false, focus = false, touch = false, off = false, gesture = false, byOther = false;
+    var tE = 0, tU = 0, tP = 0, p0 = null, pop = null, raf = 0, areas = [], trail = null, desc = null, own = el.getAttribute('aria-describedby');
+    function set(q) { q = q || {}; el.classList.add('zr-has-tooltip'); /* React riscrive class quando cambia className: la si rimette a ogni disegno */ s = { text: q.text == null ? '' : String(q.text), side: q.placement === 'side', group: q.group, cut: q.whenTruncated }; cutEl = null; if (pop) pop.textContent = s.text; if (desc) desc.textContent = s.text; }
+    set(o);
+    function grp() { var g = s.group; if (g && !g.nodeType && typeof g === 'object' && 'current' in g) g = g.current; if (typeof g === 'string') g = el.closest(g); return g && g.getBoundingClientRect ? g : el; }
+    /* il testo tagliato: l'elemento dato, o il primo coi puntini (text-overflow: ellipsis), il pulsante stesso o un figlio */
+    function cut() {
+      if (!s.cut) return null; if (s.cut.nodeType === 1) return s.cut;
+      if (!cutEl || !el.contains(cutEl)) { cutEl = el; if (getComputedStyle(el).textOverflow !== 'ellipsis') { var all = el.querySelectorAll('*'); for (var i = 0; i < all.length; i++) if (getComputedStyle(all[i]).textOverflow === 'ellipsis') { cutEl = all[i]; break; } } }
+      return cutEl;
+    }
+    function serve() { var c = cut(); return el.isConnected && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.getAttribute('aria-expanded') !== 'true' && (!c || over(c)); }
+    function over(c) { /* scrollWidth è intero: 120,4 px in 120 non lo vede, la larghezza vera del testo sì */
+      if (c.scrollWidth > c.clientWidth) return true;
+      var r = document.createRange(), k = getComputedStyle(c); r.selectNodeContents(c);
+      return r.getBoundingClientRect().width > c.getBoundingClientRect().width - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) - parseFloat(k.borderLeftWidth) - parseFloat(k.borderRightWidth) + 0.05;
+    }
+    if (o && o.describe) { /* la descrizione sta sempre nella pagina, anche a suggerimento chiuso, dopo quelle che c'erano (il Tooltip con describe la disegna da sé) */
+      desc = document.createElement('span'); desc.className = 'zr-visually-hidden'; desc.id = 'zr-tip-' + (++tipG.n); desc.textContent = s.text; el.after(desc);
+      el.setAttribute('aria-describedby', cx(own, desc.id));
+    }
+
+    function place() { /* a ogni fotogramma: finestra, testo, carattere, menu aperto, lista che scorre */
+      if (!pop) return;
+      if (!serve()) { io.drop(); return; }
+      var b = el.getBoundingClientRect(), g = grp().getBoundingClientRect(), q = pop.getBoundingClientRect(), w = Math.ceil(q.width), a = Math.ceil(q.height);
+      var W = document.documentElement.clientWidth, H = window.innerHeight, D = TIP.gap, B = TIP.edge;
+      function keep(v, max) { return Math.max(B, Math.min(v, max - B)); }
+      var gone = [{ top: 0, left: 0, right: W, bottom: H }].concat(areas.map(function (x) { return x.getBoundingClientRect(); })).some(function (x) { return b.bottom <= x.top || b.top >= x.bottom || b.right <= x.left || b.left >= x.right; });
+      pop.style.visibility = gone ? 'hidden' : ''; /* il pulsante è uscito dalla finestra o dalla lista che scorre: torna con lui */
+      var at = s.side && g.left - D - w >= B ? 'side' : b.top - D - a >= B ? 'top' : b.bottom + D + a <= H - B || H - b.bottom >= b.top ? 'bottom' : 'top';
+      pop.setAttribute('data-place', at);
+      pop.style.left = (at === 'side' ? g.left - D - w : keep(b.left + b.width / 2 - w / 2, W - w)) + 'px';
+      pop.style.top = (at === 'side' ? keep(b.top + b.height / 2 - a / 2, H - a) : keep(at === 'top' ? b.top - D - a : b.bottom + D, H - a)) + 'px';
+      raf = requestAnimationFrame(place);
+    }
+    function open() {
+      if (pop) return;
+      areas = []; for (var x = el.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowY !== 'visible') areas.push(x);
+      if (tipG.pend && tipG.pend !== io) tipG.pend.hold(); tipG.pend = null; /* il mouse che aspettava altrove perde: vince l'ultimo gesto */
+      if (tipG.open) tipG.open.drop(true); /* uno alla volta: vince l'ultimo gesto */
+      pop = document.createElement('div'); pop.className = 'zr-tooltip'; pop.textContent = s.text; pop.setAttribute('aria-hidden', 'true'); pop.setAttribute('draggable', 'false'); /* dentro una scheda il dito sul suggerimento non la prende */
+      pop.addEventListener('mousedown', function (e) { e.preventDefault(); }); /* il clic sul suggerimento non sposta il fuoco */
+      pop.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(tU); hover = true; } });
+      pop.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') leave(); });
+      pop.addEventListener('click', function (e) { e.stopPropagation(); if (touch) io.drop(); }); /* il tocco sul suggerimento chiude e basta; col mouse niente */
+      if (pop.showPopover) { pop.setAttribute('popover', 'manual'); el.after(pop); pop.showPopover(); } /* accanto al pulsante: chi si chiude «col clic fuori» lo trova dentro (D1) */
+      else { /* senza popover (D3): in fondo alla pagina o nel <dialog> aperto, col solo z-index; il clic non arriva a chi si chiude «col clic fuori» */
+        (el.closest('dialog[open]') || document.body).appendChild(pop);
+        ['mousedown', 'touchstart', 'pointerdown'].forEach(function (n) { pop.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+      }
+      tipG.open = io; window.addEventListener('keydown', tipEsc, true); place();
+    }
+    function close() {
+      if (!pop) return;
+      cancelAnimationFrame(raf); pop.remove(); pop = null; tipG.closedAt = performance.now();
+      if (tipG.open === io) { tipG.open = null; window.removeEventListener('keydown', tipEsc, true); }
+    }
+    function show() { cutEl = null; if ((hover || focus || touch) && !off && serve()) open(); else close(); if (!hover && !focus && !touch) off = false; }
+    var io = { el: el, group: grp, pop: function () { return pop; }, seen: function () { return !!pop && pop.style.visibility !== 'hidden'; },
+      hold: function () { clearTimeout(tE); },
+      touched: function () { return touch; }, held: function () { return gesture; }, owns: function (t) { return el.contains(t) || !!(pop && pop.contains(t)); },
+      untouch: function () { touch = false; show(); },
+      /* tolto con Esc o col clic non torna finché non si va via; tolto da un altro suggerimento torna col mouse che rientra (D4) */
+      drop: function (other) { if (!inside) hover = false; off = hover || focus; byOther = !!other; touch = false; clearTimeout(tE); close(); } };
+
+    /* mouse; di lato, sulla strada verso il suggerimento del vicino, l'icona accanto conta solo se ci si ferma */
+    function lane() { var a = tipG.open; return !!a && a !== io && !!a.pop() && a.group() === grp() && a.pop().getAttribute('data-place') === 'side'; }
+    function wait() {
+      clearTimeout(tE);
+      var now = !lane() && ((tipG.open && tipG.open !== io && tipG.open.seen()) || performance.now() - tipG.closedAt < TIP.near);
+      function go() { if (byOther) { off = false; byOther = false; } hover = true; show(); }
+      if (now) go(); else { tipG.pend = io; tE = setTimeout(function () { if (tipG.pend === io) tipG.pend = null; go(); }, TIP.wait); }
+    }
+    function enter(e) { if (e.pointerType !== 'mouse') return; clearTimeout(tU); if (pop) { inside = hover = true; return; } if (e.type === 'pointerenter' ? e.clientX === tipG.mx && e.clientY === tipG.my : !tipG.moved) return; inside = true; wait(); }
+    function leave() { clearTimeout(tU); tU = setTimeout(function () { hover = false; show(); }, TIP.out); }
+    function pMove(e) {
+      if (e.pointerType === 'mouse') { if (!inside) enter(e); else if (!pop && lane()) wait(); return; }
+      if (gesture && !touch && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > TIP.slop) { clearTimeout(tP); gesture = false; }
+    }
+    function pLeave(e) {
+      if (e.pointerType !== 'mouse') return;
+      inside = false; clearTimeout(tE);
+      if (!pop || pop.getAttribute('data-place') !== 'side') { leave(); return; }
+      if (trail) window.removeEventListener('pointermove', trail, true);
+      trail = function (m) { /* di lato: fra il pulsante e il suggerimento c'è l'icona accanto, passarci sopra non lo toglie */
+        if (!pop || inside) { window.removeEventListener('pointermove', trail, true); trail = null; return; }
+        var b = el.getBoundingClientRect(), q = pop.getBoundingClientRect();
+        if (m.clientX >= q.left && m.clientX <= b.right && m.clientY >= Math.min(b.top, q.top) && m.clientY <= Math.max(b.bottom, q.bottom)) { clearTimeout(tU); return; }
+        window.removeEventListener('pointermove', trail, true); trail = null; leave();
+      };
+      window.addEventListener('pointermove', trail, true); trail(e);
+    }
+    /* tastiera */
+    function fIn() { if (!tipG.nav || !el.matches(':focus-visible')) return; focus = true; off = false; show(); }
+    function fOut() { focus = false; show(); }
+    /* dito e penna: prima dei 500 ms uno spostamento oltre 8 px o pointercancel annullano, dopo la comparsa no */
+    function held() { clearTimeout(tP); if (touch || !serve()) return; touch = true; off = false; tipG.skip = io; show(); }
+    function pDown(e) { if (e.pointerType === 'mouse' || el.matches('a[href]')) return; gesture = true; p0 = [e.clientX, e.clientY]; tP = setTimeout(held, TIP.press); }
+    function pUp() { clearTimeout(tP); gesture = false; }
+    function menu(e) { if (!gesture) return; e.preventDefault(); e.stopPropagation(); held(); } /* il telefono può riconoscere la pressione prima di noi; il tasto destro resta */
+    function sel(e) { if (gesture) e.preventDefault(); }
+    /* l'azione del pulsante toglie il suggerimento; il clic dopo il dito tenuto si scarta, una volta sola */
+    function click(e) { if (tipG.skip === io && e.detail !== 0) { tipG.skip = null; e.preventDefault(); e.stopImmediatePropagation(); return; } if (inside) hover = true; io.drop(); }
+    var on = [['pointerenter', enter], ['pointermove', pMove], ['pointerleave', pLeave], ['focus', fIn], ['blur', fOut], ['pointerdown', pDown], ['pointerup', pUp], ['pointercancel', pUp], ['contextmenu', menu], ['selectstart', sel]];
+    on.forEach(function (x) { el.addEventListener(x[0], x[1]); }); el.addEventListener('click', click, true);
+    el.classList.add('zr-has-tooltip');
+    if (++tipG.uses === 1) tipListen(true);
+    var done = false;
+    return { el: el, update: set, detach: function () {
+      if (done) return; done = true; if (tipG.pend === io) tipG.pend = null;
+      clearTimeout(tE); clearTimeout(tU); clearTimeout(tP); if (trail) window.removeEventListener('pointermove', trail, true); trail = null;
+      close(); if (tipG.skip === io) tipG.skip = null;
+      on.forEach(function (x) { el.removeEventListener(x[0], x[1]); }); el.removeEventListener('click', click, true); el.classList.remove('zr-has-tooltip');
+      if (desc) { desc.remove(); desc = null; if (own) el.setAttribute('aria-describedby', own); else el.removeAttribute('aria-describedby'); }
+      if (--tipG.uses === 0) tipListen(false);
+    } };
+  }
+
+  /* <Tooltip> attorno a un solo pulsante o link: il figlio resta com'è, dentro uno span con display: contents. Il nome lo dà aria-label, non il suggerimento */
+  function Tooltip(p) {
+    var wrap = useRef(null), api = useRef(null), id = useId('tip'), desc = !!p.describe;
+    var child = React.Children.only(p.children);
+    if (desc) child = React.cloneElement(child, { 'aria-describedby': cx(child.props['aria-describedby'], id) }); /* aggiunta a quelle che ci sono; mai sul pulsante del menu (prenderebbe il posto di «Apri il menu») */
+    var o = { text: p.text, placement: p.placement, group: p.group, whenTruncated: p.whenTruncated };
+    React.useLayoutEffect(function () {
+      var w = wrap.current, el = w && w.firstElementChild, a = api.current;
+      while (el && el.classList.contains('zr-tooltip')) el = el.nextElementSibling; /* React mette il figlio nuovo dopo il suggerimento aperto */
+      if (a && a.el !== el) { a.detach(); a = api.current = null; }
+      if (!el) return;
+      if (a) { a.update(o); return; }
+      api.current = attachTooltip(el, o);
+      try { if (process.env.NODE_ENV !== 'production') {
+        if (!desc && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !(el.textContent || '').trim()) console.warn('Tooltip: il pulsante a sola icona vuole aria-label, il suggerimento non gli dà il nome (richiesta 663)');
+        if (el.hasAttribute('title')) console.warn('Tooltip: togli il title dal pulsante, se no i suggerimenti sono due (richiesta 663)');
+      } } catch (e) {}
+    });
+    React.useLayoutEffect(function () { return function () { if (api.current) { api.current.detach(); api.current = null; } }; }, []);
+    return h('span', { ref: wrap, className: 'zr-tooltip-wrap' }, child, desc ? h('span', { id: id, className: 'zr-visually-hidden' }, p.text) : null);
+  }
+
   window.Zeiras = Object.assign(window.Zeiras || {}, {
     Logo: Logo, Button: Button, Disclosure: Disclosure, Label: Label, Avatar: Avatar, AvatarStack: AvatarStack, Icon: Icon,
     AppShell: AppShell, DashboardHome: DashboardHome, ProductTile: ProductTile, ProjectFolder: ProjectFolder,
@@ -7586,7 +7754,7 @@
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb, SectionNav: SectionNav, SettingsLayout: SettingsLayout,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, BotCheck: BotCheck, BOTCHECK_LABELS: BOTCHECK_LABELS, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, formatDate: formatDate, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
     DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, TreeTable: TreeTable, TREETABLE_LABELS: TREETABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, StatGrid: StatGrid, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
-    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, StepNav: StepNav, STEPNAV_LABELS: STEPNAV_LABELS, Pager: Pager, PAGER_LABELS: PAGER_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
+    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, StepNav: StepNav, STEPNAV_LABELS: STEPNAV_LABELS, Pager: Pager, PAGER_LABELS: PAGER_LABELS, Tooltip: Tooltip, attachTooltip: attachTooltip, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantAsk: AssistantAsk, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, AddField: AddField, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });
 })();
