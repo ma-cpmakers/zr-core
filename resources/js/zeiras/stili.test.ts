@@ -451,7 +451,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
             '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
-            '.zr-table .zr-td-first { overflow-wrap: anywhere; }',
+            '.zr-table td.zr-td-first { overflow-wrap: anywhere; }',
             '.zr-nav-group.is-assistants:empty { min-height: calc(var(--space-4) + var(--space-1) + 46px); }',
             '.zr-asst:not(:has(a.zr-asst-label)) { cursor: default; }',
             '.zr-asst:not(:has(a.zr-asst-label)):hover { background: none; }',
@@ -620,8 +620,10 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         const cella = '.zr-table > thead,tbody,tfoot > tr > td';
         expect(alTocco(bundleCss, cella, false)['overflow-wrap']).toBeUndefined();
         expect(alTocco(bundleCss, cella, true)['overflow-wrap']).toBe('anywhere');
-        for (const dito of [false, true]) expect(alTocco(regole, '.zr-table .zr-td-first', dito)).toStrictEqual({ 'overflow-wrap': 'anywhere' });
-        expect(regole).toContain('.zr-table .zr-td-first { overflow-wrap: anywhere; }');
+        for (const dito of [false, true]) expect(alTocco(regole, '.zr-table td.zr-td-first', dito)).toStrictEqual({ 'overflow-wrap': 'anywhere' });
+        expect(regole).toContain('.zr-table td.zr-td-first { overflow-wrap: anywhere; }');
+        // Richiesta 668 (zr-superadmin, sì di zr-pm-ac 30/12): solo le celle del corpo; il titolo della prima colonna non si spezza.
+        expect(regole).not.toMatch(/(?:^|[\s,}])\.zr-table (?:th)?\.zr-td-first \{/);
         expect(rimedi).toMatch(/R15 \(voce .4743, richiesta 399/);
     });
 
