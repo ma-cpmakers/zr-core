@@ -318,7 +318,7 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'notifiche', 'plus', 'presto', 'tono'],
             // Voce 5584: AI Board è Plus (decisione di zr-pm-ac 23/12).
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'plus', 'presto', 'tono'],
-            // Voce 6014: Business è Plus (GO di zr-pm-ac 29/12); voce 6020: gli ospiti del workspace non lo vedono nel menu Moduli.
+            // Voce 6014: Business (Amministrazione) è Plus (GO di zr-pm-ac 29/12); voce 6020: gli ospiti del workspace non lo vedono nel menu Moduli.
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'ospiti', 'plus', 'presto', 'tono'],
             ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
@@ -484,13 +484,13 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
 });
 
 // Sprint 26 · T8 (voce #1792): dal 12/10/2026 il backoffice dà il CRM `disponibile` a ogni workspace, e nel registro non è più in
-// arrivo. In arrivo restano i tre «Presto» (Bookings lo è stato fino alla v5.152.0, voce #5365: aperto a tutti, zr-pm-ac 19/12; Project lo è stato dalla v5.32.0 alla v5.32.2, voce #4579; dalla v5.32.3 non più, voce #4692: project.zeiras.com aperto a tutti il 4/12, zr-pm-a6; AI Board lo è stato nella v5.172.0, voce #5584: agents.zeiras.com aperto a tutti il 23/12, zr-pm-ac); `presto` non cambia per gli altri. Voce #3567: dal deploy della #3550 il
+// arrivo. In arrivo restano i tre «Presto» (Bookings lo è stato fino alla v5.152.0, voce #5365: aperto a tutti, zr-pm-ac 19/12; Project lo è stato dalla v5.32.0 alla v5.32.2, voce #4579; dalla v5.32.3 non più, voce #4692: project.zeiras.com aperto a tutti il 4/12, zr-pm-a6; AI Board lo è stato nella v5.172.0, voce #5584: agents.zeiras.com aperto a tutti il 23/12, zr-pm-ac). Dalla v5.192.1 è in arrivo anche Amministrazione (id business), senza essere «Presto», finché business.zeiras.com non è aperto (zr-pm-ac 29/12); `presto` non cambia per gli altri. Voce #3567: dal deploy della #3550 il
 // backoffice dà anche Finanze `disponibile` a ogni workspace, e nemmeno lei è più in arrivo.
-it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una sessione: i tre «Presto» sì, Dashboard, Project Management, CRM, Bookings, Finanze, Project e AI Board no; «Presto» resta dei tre (sprint 16 · T7.1; sprint 26 · T8.1; voce #3567; voce #4692 · T1.1; voce #5365 · T1.1)', function () {
+it('ogni voce del registro dice se il prodotto è in arrivo per chi non ha una sessione: i tre «Presto» e Amministrazione sì, Dashboard, Project Management, CRM, Bookings, Finanze, Project e AI Board no; «Presto» resta dei tre (sprint 16 · T7.1; sprint 26 · T8.1; voce #3567; voce #4692 · T1.1; voce #5365 · T1.1; voce #6014)', function () {
     $voci = registroDeiProdotti();
 
     expect(array_column($voci, 'in_arrivo', 'id'))->toBe([
-        'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'aiboard' => false, 'business' => false, 'reports' => true, 'automations' => true, 'content' => true,
+        'home' => false, 'pm' => false, 'crm' => false, 'bookings' => false, 'flow' => false, 'project' => false, 'aiboard' => false, 'business' => true, 'reports' => true, 'automations' => true, 'content' => true,
     ])
         // «Presto» non cambia: con `crm` o `bookings` «Presto» la cornice chiuderebbe la voce in ogni workspace, anche dove il
         // backoffice dà il modulo. Non è la leva per le pagine senza sessione.
