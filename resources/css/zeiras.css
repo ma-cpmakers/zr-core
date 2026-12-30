@@ -179,6 +179,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
 .zr-col-body > * { flex-shrink: 0; } /* 638 */
+.zr-col-body > .zr-card { content-visibility: auto; contain-intrinsic-size: auto 80px; } /* una lavagna di mille carte disegna solo quelle vicine allo schermo: la carta lontana tiene il posto (la sua altezza vera, una volta vista, o quella di una DealCard) e resta nel testo della pagina, per Ctrl+F e per il lettore di schermo (richiesta 671) */
 .zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-add[aria-disabled="true"] { opacity: .5; cursor: not-allowed; } .zr-col-add[aria-disabled="true"]:hover { background: transparent; color: var(--ink-muted); } /* la lista piena col limite che blocca (richiesta 227) */

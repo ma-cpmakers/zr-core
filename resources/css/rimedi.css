@@ -80,8 +80,9 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
 /* R15 (voce #4743, richiesta 399, sì di zr-pm-70 05/12, da zr-project): sopra i 720 px la cella della DataTable non ha overflow-wrap,
  * e un nome lungo senza spazi nella prima colonna allargava la tabella oltre il suo riquadro (in Project, a 1280 px, 1707 px in 950):
  * le colonne a destra uscivano dalla vista. overflow-wrap: anywhere abbassa la larghezza minima della cella e il nome va a capo; un
- * nome corto e le altre colonne restano come prima. Sotto i 720 px il bundle lo dà già a ogni cella. */
-.zr-table .zr-td-first { overflow-wrap: anywhere; }
+ * nome corto e le altre colonne restano come prima. Sotto i 720 px il bundle lo dà già a ogni cella. Solo le celle del corpo, non
+ * l'intestazione: il titolo della prima colonna non si spezza dentro la parola (richiesta 668, zr-superadmin, sì di zr-pm-ac 30/12). */
+.zr-table td.zr-td-first { overflow-wrap: anywhere; }
 /* R16 (voce #4797, sì di zr-pm-70 06/12): lo scheletro della sezione «Assistenti», che la cornice mette finché il pezzo degli
  * assistenti non risponde, è un gruppo vuoto alto quanto la sezione con un assistente: il titolo (la sua riga e il suo margine), i 2 px del gap
  * fra titolo e riga della .zr-nav-group e la riga da 44 px. Lo mette solo dove l'ultima risposta della pagina era una sezione. La barra non salta quando la sezione arriva. */
