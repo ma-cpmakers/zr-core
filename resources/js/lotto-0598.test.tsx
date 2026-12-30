@@ -29,7 +29,7 @@ const corta = (lingua: string, opzioni: Intl.DateTimeFormatOptions) =>
 describe('lotto 0598 · voce 5096 (483): onSelect dice da dove viene il cambio', () => {
     const righe = Array.from({ length: 3 }, (_, i) => ({ id: i + 1, nome: `Riga ${i + 1}` }));
 
-    it('T1.1 «Seleziona questa pagina» (era «Seleziona tutti», voce #5973) → { via: "tutte" }, la casella di una riga → { via: "riga" }; la lista resta il primo argomento', () => {
+    it('T1.1 «Seleziona questa pagina» (era «Seleziona tutti», voce 5973) → { via: "tutte" }, la casella di una riga → { via: "riga" }; la lista resta il primo argomento', () => {
         const chiamate: unknown[][] = [];
         act(() =>
             radice.render(
