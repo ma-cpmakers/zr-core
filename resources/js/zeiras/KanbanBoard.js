@@ -24,6 +24,7 @@ import { Tabs } from './Tabs';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
+import { onTip } from './interni/onTip';
 import '../../css/zeiras/KanbanBoard.css';
 
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
@@ -376,7 +377,7 @@ import '../../css/zeiras/KanbanBoard.css';
     });
     useEffect(function () { /* un clic altrove lascia la scheda dov'era */
       if (!cardLift) return;
-      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      function down(e) { if (onTip(e)) return; var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
       document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
     }, [!!cardLift]);
 

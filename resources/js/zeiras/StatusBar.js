@@ -10,6 +10,7 @@ import { cx } from './interni/cx';
 import { useEffect } from './interni/useEffect';
 import { useCompLabels } from './interni/useCompLabels';
 import { STATUS_BAR_LABELS } from './STATUS_BAR_LABELS';
+import { onTip } from './interni/onTip';
 
   var STATUS_BAR_TEXTS = { it: STATUS_BAR_LABELS,
     en: { more: 'More', moreName: 'More: {n} notes', moreNameOne: 'More: 1 note' },
@@ -45,7 +46,7 @@ import { STATUS_BAR_LABELS } from './STATUS_BAR_LABELS';
     function key(e) { if (e.key === 'Escape' && more.current && more.current.open) { e.preventDefault(); e.stopPropagation(); more.current.open = false; var s = more.current.querySelector('summary'); if (s) s.focus(); } }
     useEffect(function () {
       if (!fold) return;
-      function out(e) { var d = more.current; if (d && d.open && !d.contains(e.target)) d.open = false; }
+      function out(e) { var d = more.current; if (d && d.open && !onTip(e) && !d.contains(e.target)) d.open = false; }
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);

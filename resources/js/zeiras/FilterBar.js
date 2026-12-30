@@ -14,6 +14,7 @@ import { useId } from './AppShell';
 import { useCompLabels } from './interni/useCompLabels';
 import { Dialog } from './Dialog';
 import { FILTER_TEXTS, filterCut } from './interni/FILTER_TEXTS';
+import { onTip } from './interni/onTip';
 
   function FilterBar(p) {
     var id = useId('flt'), L = useCompLabels(FILTER_TEXTS, p.labels, 'FilterBar'), act = Array.isArray(p.activeFilters) ? p.activeFilters : null;
@@ -50,7 +51,7 @@ import { FILTER_TEXTS, filterCut } from './interni/FILTER_TEXTS';
     React.useEffect(function () {
       if (!open) return;
       function out(e) {
-        var a = anc.current; if (!a || a.contains(e.target)) return;
+        var a = anc.current; if (!a || onTip(e) || a.contains(e.target)) return;
         setOpen(false); var ae = document.activeElement;
         if (!ae || ae === document.body || a.contains(ae)) { var b = fbtn(); if (b) b.focus(); }
       }

@@ -1064,7 +1064,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // la apre, coi 44 px da premere, l'anello e il chevron (richiesta 652, AI Board). La misura + 20.
         // Il lotto 0681 (voce #6074) ne aggiunge 38 (35.704 → 35.742): il sottotitolo del Dialog con una parola più larga della riga del
         // dialogo che va a capo dentro (richiesta 653, zr-home). La misura + 20, entro i 100 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 254);
+        // Il lotto 0687 (voce #6103) ne aggiunge 309 (35.762 di tetto → 36.071 misurati): il suggerimento del Tooltip anche col fuoco
+        // e col dito tenuto fermo, sotto o sopra il suo elemento, dentro la finestra (richiesta 663). La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_345 - 254);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

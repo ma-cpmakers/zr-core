@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 61 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 62 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
@@ -8,6 +8,7 @@ import { useState } from './useState';
 import { MODULES_NAV } from '../MODULES_NAV';
 import { APPSHELL_LABELS } from '../APPSHELL_LABELS';
 import { useEffect } from './useEffect';
+import { onTip } from './onTip';
 
   /* il fuoco che tornerebbe a un elemento del cassetto chiuso o che si sta chiudendo (fino a 720 px, richiesta 546) va ad «Apri il menu» (richiesta 283): Dialog e DetailPanel */
   /* i dialoghi e i pannelli visibili fuori dalle azioni del cassetto (richiesta 283) */
@@ -33,7 +34,7 @@ import { useEffect } from './useEffect';
   function useOutside(open, refs, onClose) {
     useEffect(function () {
       if (!open) return;
-      function down(e) { for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
+      function down(e) { if (onTip(e)) return; for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
       var t = setTimeout(function () { document.addEventListener('mousedown', down); document.addEventListener('touchstart', down); }, 0);
       return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
     }, [open]);
