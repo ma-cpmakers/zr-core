@@ -113,6 +113,19 @@ function apertoIlCassetto(clic: MouseEvent): void {
 }
 
 /**
+ * Sotto i 720 px il nome del modulo accanto ad «Apri il menu» si accorcia con «…» (R19 di `rimedi.css`): col mouse sopra il pulsante,
+ * quando il nome è accorciato, il suo `title` lo dice intero; quando ci sta, niente suggerimento. Il nome per i lettori di schermo è
+ * il testo del pulsante, intero. Provvisorio, finché il design system non porta il suo (richiesta 663).
+ */
+function nomeIntero(evento: Event): void {
+    const menu = (evento.target as Element).closest?.<HTMLElement>('.zr-shell .zr-top-menu');
+    const nome = menu?.querySelector<HTMLElement>(':scope > .zr-top-product');
+    if (menu && nome) {
+        menu.title = nome.scrollWidth > nome.clientWidth ? nome.textContent ?? '' : '';
+    }
+}
+
+/**
  * Scelto un risultato della ricerca — un clic sulla riga, Invio con una riga attiva — l'`AppShell` lascia la parola nel campo
  * (riga 60 delle richieste al design system). Il campo si svuota come lo svuota chi scrive, con un `input` che l'`AppShell`
  * legge, e la ricerca che quel cambio riapre si chiude con Esc, come la chiude una persona: l'`AppShell` ferma il suo Esc, che
@@ -206,6 +219,7 @@ document.addEventListener('keydown', sceltoUnRisultato, true);
 document.addEventListener('focusout', () => setTimeout(azioniSottoLaRicerca));
 document.addEventListener('keydown', azioniSottoLaRicerca, true);
 document.addEventListener('keydown', spazioSullaRiga);
+document.addEventListener('pointerover', nomeIntero);
 self.matchMedia?.('(max-width: 720px)').addEventListener('change', cassetto);
 
 /**
