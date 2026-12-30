@@ -2,6 +2,7 @@
 /* Generato da scripts/componenti.mjs: non si ritocca a mano. Sono gli stili di ToggleGroup di resources/zeiras/bundle.css (il design system di Zeiras, copia derivata), in `@layer zeiras`: li importano i moduli di resources/js/zeiras/ che usano le sue classi. A un riallineamento si rigenera con `npm run componenti`. */
 @layer zeiras {
 .zr-toggle-group { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.zr-toggle-group.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
 .zr-toggle:hover:not(:disabled) { background: var(--surface-sunken); }
 .zr-toggle.is-on, .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
 .zr-toggle-group.is-multi .zr-toggle.is-on, .zr-toggle-group.is-multi .zr-toggle.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); }

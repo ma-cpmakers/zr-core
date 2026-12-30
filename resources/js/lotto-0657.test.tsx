@@ -99,7 +99,7 @@ describe('voce 5482: lo stato vuoto della DataTable in lista', () => {
         const css = readFileSync('resources/css/zeiras/DataTable.css', 'utf8');
         const regole = css.match(/> td\[colspan\]:not\(#_\) \{[^}]*\}/g);
         expect(regole).toStrictEqual(Array(2).fill('> td[colspan]:not(#_) { flex: 1 1 100%; display: block; margin: 0; font-size: inherit; color: inherit; }'));
-        // Le celle con `colspan` sono solo quella: le righe coi dati non cambiano.
-        expect(readFileSync('resources/js/zeiras/DataTable.js', 'utf8').match(/colSpan/g)).toHaveLength(1);
+        // Le celle con `colspan` sono solo quella e, dalla voce #5973, lo scheletro dell'attesa senza righe: le righe coi dati non cambiano.
+        expect(readFileSync('resources/js/zeiras/DataTable.js', 'utf8').match(/colSpan/g)).toHaveLength(2);
     });
 });

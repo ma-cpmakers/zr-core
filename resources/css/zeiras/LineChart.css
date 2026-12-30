@@ -22,9 +22,11 @@
 .zr-legend strong { color: var(--ink); font-weight: 600; }
 .zr-legend.is-list li { flex-wrap: wrap; font-size: 0.8125rem; }
 .zr-legend-pct { width: 36px; text-align: right; }
+.zr-swatch { width: 10px; height: 10px; border-radius: var(--radius-xs); flex: none; }
 .zr-tip-title { font-weight: 600; margin-bottom: 4px; color: var(--ink); }
 .zr-tip-row { display: flex; align-items: center; gap: var(--space-1-5); color: var(--ink-muted); }
 .zr-tip-row strong { margin-left: auto; padding-left: var(--space-3); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zr-spark { flex: none; }
 .zr-spark .zr-line { stroke-width: 1.75; }
 .zr-area.is-grad { opacity: 1; }
 .zr-grad-area-top { stop-color: var(--chart-1); stop-opacity: .3; } .zr-grad-area-bottom { stop-color: var(--chart-1); stop-opacity: 0; }

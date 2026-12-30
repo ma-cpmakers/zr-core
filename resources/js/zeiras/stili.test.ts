@@ -32,7 +32,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
         const divisi = dividiIlCss(bundleCss);
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'StepNav', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'StepNav', 'DataTable', 'Pager', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -103,7 +103,9 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(piene(corpo(divisi.stili.MentionField!)).every((riga) => /^\/\* MentionField[: ]|zr-mention/.test(riga))).toBe(true);
         expect(piene(corpo(divisi.stili.AddressField!)).every((riga) => /^\/\* AddressField[: ]|zr-address/.test(riga))).toBe(true);
         expect(divisi.proprie).toStrictEqual({
-            DataTable: expect.arrayContaining(['zr-td-first', 'zr-pager']),
+            DataTable: expect.arrayContaining(['zr-td-first']),
+            // Voce #5973: la `.zr-pager` sta col Pager, che la DataTable importa.
+            Pager: expect.arrayContaining(['zr-pager', 'zr-pager-page']),
             KanbanBoard: expect.arrayContaining(['zr-board', 'zr-deal']),
             StatCard: expect.arrayContaining(['zr-stat']),
             StepList: expect.arrayContaining(['zr-steps']),
@@ -227,7 +229,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0635 (voce #5321) anche ciò che Combobox e AddField fanno del loro elenco, con `zr-combo-list`: l'AddField ne ha
         // bisogno, perché la regola dell'elenco nel flusso sta in Combobox.css. Dal lotto 0636 (voce #5332) sta in
         // `interni/usePopInView.js`: il clic sotto l'elenco (`useCloseAfterPress`) serve anche a MentionField e AddressField, senza CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'Pager.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -1162,5 +1164,27 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
 
         expect([insieme('zr-card', 'zr-deal'), insieme('zr-deal', 'zr-stat'), insieme('zr-col-see', 'zr-btn'), insieme('zr-col-see', 'zr-deal'), insieme('zr-btn', 'zr-stat'), insieme('zr-card-ghost', 'zr-deal')])
             .toStrictEqual([true, false, true, false, false, true]);
+    });
+
+    it('voce 5973: un soggetto senza classi sotto una classe si contende solo con ciò che può stare dentro un elemento di quella classe', () => {
+        const insieme = classiInsieme([
+            "h('nav', { className: 'zr-p' }, h('span', { className: 'zr-p-x' }), h(Button, { variant: v }, 'x'));",
+            "function Button(p) { return h('button', { className: cx('zr-btn', 'zr-btn-' + p.variant, p.className) }, p.children); }",
+            "h('div', { className: 'zr-q' }, p.children);",
+            "h('div', { className: cx('zr-k', on && 'is-on') });",
+        ].join('\n'));
+        const dividi = (resto: string[]) => dividiPerClassi(resto, [], insieme, { A: ['zr-k', 'zr-btn'] }).blocchi.A;
+        const grigio = (dentro: string) => `${dentro} [aria-disabled="true"] { color: gray; }`;
+
+        // `.zr-k` non sta dentro la `nav` della `.zr-p`: la regola va nel gruppo.
+        expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-p')])).toHaveLength(1);
+        // Il Button sì, dentro la `.zr-p`, con le classi che compone (`zr-btn-` + variante): resta.
+        expect(dividi(['.zr-btn.is-on { color: red; }', grigio('.zr-p')])).toHaveLength(0);
+        expect(dividi(['.zr-btn-ghost.is-on { color: red; }', grigio('.zr-p')])).toHaveLength(0);
+        // Dentro un elemento che rende i `children` può stare tutto, e senza una classe davanti anche: resta.
+        expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-q')])).toHaveLength(0);
+        expect(dividi(['.zr-k.is-on { color: red; }', '[aria-disabled="true"].x { color: gray; }'])).toHaveLength(0);
+        // Una classe che nessun elemento ha: non si sa cosa contiene, resta.
+        expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-ignota')])).toHaveLength(0);
     });
 });

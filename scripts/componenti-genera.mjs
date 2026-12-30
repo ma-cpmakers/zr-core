@@ -243,7 +243,10 @@ export function bundleIntero(css) {
 // Il CSS a parte lo importano i moduli che usano una di quelle classi.
 export const PER_CLASSI = {
     // `zr-table-fit` e `zr-table-fit-in` dalla voce #5471 (lotto 0654, richiesta 608): le schede secondo il riquadro, `cardsBelow`.
-    DataTable: ['zr-table-fit', 'zr-table-fit-in', 'zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-td-side', 'zr-td-nolist', 'zr-td-num', 'is-mobile-list', 'zr-pager'],
+    DataTable: ['zr-table-fit', 'zr-table-fit-in', 'zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-td-side', 'zr-td-nolist', 'zr-td-num', 'is-mobile-list'],
+    // Dalla voce #5973 (lotto 0685, richiesta 655): il Pager, il piè unico sotto una lista, ha un CSS suo; `zr-pager` era della
+    // DataTable, che lo usa ancora e ne importa gli stili.
+    Pager: ['zr-pager', 'zr-pager-range', 'zr-pager-ctl', 'zr-pager-pages', 'zr-pager-prev', 'zr-pager-next', 'zr-pager-page', 'zr-pager-gap', 'zr-pager-of', 'zr-pager-size', 'zr-pager-cap', 'zr-pager-word'],
     // `zr-card-ghost` dalla voce #5260 (lotto 0621, Decisione 42443 di zr-pm-ac): il fantasma del tocco, che la lavagna appende al body.
     KanbanBoard: ['zr-col-menu', 'zr-col-handle', 'zr-board', 'zr-board-head', 'zr-board-titlebar', 'zr-board-title', 'zr-board-actions', 'zr-board-cmdbar', 'zr-board-cmds', 'zr-col-head', 'zr-col-title', 'zr-col-name', 'zr-col-limit', 'zr-col-warn', 'zr-col-meta', 'zr-col-rules', 'zr-col-threshold', 'zr-col-action', 'zr-col-refused', 'zr-card-actions', 'zr-card-cover', 'zr-card-title', 'zr-card-num', 'zr-card-meta', 'zr-card-people', 'zr-deal-pipeline', 'zr-board-head-acts', 'zr-board-head-plain', 'zr-col-meta-n', 'zr-col-meta-tot', 'zr-cur', 'zr-cur-list', 'zr-cur-more', 'zr-col-more', 'zr-col-sums', 'zr-col-sum', 'zr-col-see', 'zr-col-empty', 'zr-list-empty', 'zr-deal', 'zr-deal-top', 'zr-deal-company', 'zr-deal-spin', 'zr-deal-foot', 'zr-deal-amount', 'zr-card-point', 'zr-card-extra', 'zr-lanes', 'zr-composer-error', 'zr-due', 'zr-card-ghost'],
     // `zr-stat-cmd`, `zr-stat-grid` e `zr-stat-dd` dalla voce #5201 (lotto 0626): la tessera che è un comando e lo StatGrid (533, 534).
@@ -428,8 +431,13 @@ function soggetti(selettore) {
         });
     }
 
+    const classiDi = (composto) => [...composto.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, '').matchAll(/\.(zr-[\w-]+)/g)].map((trovata) => trovata[1]);
+    // Voce #5973: per un soggetto senza classi (`.zr-pager [aria-disabled="true"]`), la prima classe del composto più vicino che ne ha.
+    const antenato = composti.slice(0, -1).reverse().map(classiDi).find((classi) => classi.length > 0)?.[0] ?? '';
+
     return [{
-        classi: [...ultimo.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, '').matchAll(/\.(zr-[\w-]+)/g)].map((trovata) => trovata[1]),
+        classi: classiDi(ultimo),
+        antenato,
         tipo: /^[a-z][a-z0-9-]*/i.exec(ultimo)?.[0].toLowerCase() ?? '',
         pseudo: /::?(before|after|placeholder|marker|selection|backdrop|first-line|first-letter|-webkit-[a-z-]+|-moz-[a-z-]+)/i.exec(ultimo)?.[1].toLowerCase() ?? '',
     }];
@@ -464,6 +472,71 @@ function toccanoLoStesso(una, altra) {
     if (a === b || copre(a, b) || copre(b, a)) return true;
 
     return GRUPPI_DI_PROPRIETA.some((gruppo) => gruppo.includes(una) && gruppo.includes(altra));
+}
+
+/** L'indice della parentesi che chiude quella aperta in `aperta`, saltando le stringhe. */
+function chiusaDi(js, aperta) {
+    const coppia = { '(': ')', '{': '}' }[js[aperta]];
+    let profondita = 0;
+    for (let posto = aperta, virgolette = null; posto < js.length; posto += 1) {
+        const carattere = js[posto];
+        if (virgolette !== null) {
+            if (carattere === '\\') posto += 1;
+            else if (carattere === virgolette) virgolette = null;
+            continue;
+        }
+        if (carattere === '\'' || carattere === '"' || carattere === '`') virgolette = carattere;
+        else if (carattere === js[aperta]) profondita += 1;
+        else if (carattere === coppia && --profondita === 0) return posto;
+    }
+
+    return js.length;
+}
+
+/**
+ * Voce #5973: per ogni classe di un elemento della pagina, le classi che possono stare dentro di lui: quelle scritte nella sua
+ * chiamata `h(…)` e quelle dei componenti che vi compaiono (`h(Button, …)`), di componente in componente, coi prefissi che si
+ * compongono (`'zr-btn-' + variante`). `null` se l'elemento rende i `children`, cioè può contenere ogni cosa.
+ */
+export function classiDentro(js) {
+    const corpi = new Map();
+    for (const trovata of js.matchAll(/\bfunction ([A-Z]\w*)\s*\(/g)) {
+        const graffa = js.indexOf('{', chiusaDi(js, trovata.index + trovata[0].length - 1));
+        if (graffa >= 0 && !corpi.has(trovata[1])) corpi.set(trovata[1], js.slice(graffa, chiusaDi(js, graffa) + 1));
+    }
+    const delTesto = (testo, visti = new Set()) => {
+        const classi = new Set(testo.match(/zr-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []);
+        const prefissi = [...new Set(testo.match(/zr-[a-z0-9-]*-(?=['"`])/g) ?? [])];
+        for (const usato of testo.matchAll(/\bh\(\s*([A-Z]\w*)/g)) {
+            if (visti.has(usato[1]) || !corpi.has(usato[1])) continue;
+            visti.add(usato[1]);
+            const suo = delTesto(corpi.get(usato[1]), visti);
+            suo.classi.forEach((classe) => classi.add(classe));
+            prefissi.push(...suo.prefissi);
+        }
+
+        return { classi, prefissi };
+    };
+    const dentro = new Map();
+    for (const trovata of js.matchAll(/\bh\(\s*(['"])[a-z][a-z0-9]*\1\s*,\s*(?:Object\.assign\((?:\{[^{}]*\}|[\w.]+|\s|,)*)?\{/g)) {
+        const fine = chiusaDi(js, trovata.index + 1);
+        const graffa = trovata.index + trovata[0].length - 1;
+        const props = js.slice(graffa, chiusaDi(js, graffa) + 1);
+        const suo = /\bclassName:\s*([^,}]*(?:\([^()]*\))?)/.exec(props);
+        if (suo === null) continue;
+        const chiamata = js.slice(graffa, fine);
+        const contenuto = /\bchildren\b/.test(chiamata.slice(props.length)) ? null : delTesto(chiamata.slice(props.length));
+        for (const classe of suo[1].match(/zr-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []) {
+            const prima = dentro.get(classe);
+            if (prima === null) continue;
+            if (contenuto === null) { dentro.set(classe, null); continue; }
+            if (prima === undefined) { dentro.set(classe, { classi: new Set(contenuto.classi), prefissi: [...contenuto.prefissi] }); continue; }
+            contenuto.classi.forEach((una) => prima.classi.add(una));
+            prima.prefissi.push(...contenuto.prefissi);
+        }
+    }
+
+    return dentro;
 }
 
 /**
@@ -521,9 +594,17 @@ export function classiInsieme(js) {
     }
 
     const data = (una, altra) => conTutte.has(una) && (aperteATutte.has(altra) || conTutte.has(altra));
+    const dentro = classiDentro(js);
 
-    return (una, altra) => una === altra || ovunque.has(una) || ovunque.has(altra) || data(una, altra) || data(altra, una) || insieme.get(una)?.has(altra) === true
-        || prefissi.some(([prefisso, classi]) => (altra.startsWith(prefisso) && classi.includes(una)) || (una.startsWith(prefisso) && classi.includes(altra)));
+    return Object.assign((una, altra) => una === altra || ovunque.has(una) || ovunque.has(altra) || data(una, altra) || data(altra, una) || insieme.get(una)?.has(altra) === true
+        || prefissi.some(([prefisso, classi]) => (altra.startsWith(prefisso) && classi.includes(una)) || (una.startsWith(prefisso) && classi.includes(altra))), {
+        dentro: (antenato) => {
+            const suo = dentro.get(antenato);
+            if (suo === undefined || suo === null) return null;
+
+            return (classe) => ovunque.has(classe) || suo.classi.has(classe) || suo.prefissi.some((prefisso) => classe.startsWith(prefisso));
+        },
+    });
 }
 
 /** Una funzione di una stringa che ricorda le risposte: il punto fisso di `dividiPerClassi` rifà gli stessi confronti a ogni giro. */
@@ -558,8 +639,20 @@ function siContendono(una, altra, insieme) {
         const [a, b] = [specificita(selettore), specificita(suo)];
         if (a.some((valore, posto) => valore !== b[posto])) return false;
         return soggettiDi(selettore).some((x) => soggettiDi(suo).some((y) => x.pseudo === y.pseudo && (x.tipo === '' || y.tipo === '' || x.tipo === y.tipo)
-            && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua)))));
+            && x.classi.every((classe) => y.classi.every((sua) => insieme(classe, sua))) && puoStareDentro(x, y, insieme) && puoStareDentro(y, x, insieme)));
     }));
+}
+
+/**
+ * Voce #5973: un soggetto senza classi sotto una classe (`.zr-pager [aria-disabled="true"]`) è un elemento dentro un elemento di
+ * quella classe: si contende solo con un soggetto che può starci. Senza antenato, o con un antenato che rende i `children` o che il
+ * bundle non ha, può essere ogni elemento.
+ */
+function puoStareDentro(x, y, insieme) {
+    if (x.classi.length > 0 || x.antenato === '' || y.classi.length === 0 || insieme.dentro === undefined) return true;
+    const dentro = insieme.dentro(x.antenato);
+
+    return dentro === null || y.classi.some(dentro);
 }
 
 /**

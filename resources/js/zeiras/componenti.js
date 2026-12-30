@@ -146,3 +146,5 @@ export { SetupFlow } from './SetupFlow';
 export { SetupCard } from './SetupCard';
 export { STEPNAV_LABELS } from './STEPNAV_LABELS';
 export { StepNav } from './StepNav';
+export { PAGER_LABELS } from './PAGER_LABELS';
+export { Pager } from './Pager';

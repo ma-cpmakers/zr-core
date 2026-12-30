@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useReducer, useState } from 'react';
 import { Cornice, type CorniceProps, type DatiDellaCornice, type DatiDopo, type DatiSubito } from './cornice';
 import { testi, testiDellaTabella, useLinguaPronta } from './lingue';
+import { esciSenzaRighe } from './righe';
 import { segno } from './servizi';
 import { Button, LabelsProvider, Logo } from './zeiras/componenti';
 
@@ -182,8 +183,9 @@ function SenzaDati({ children, flush, ...barra }: Pick<CorniceProps, 'nav' | 'ac
 
     return (
         <>
-            {/* I testi che alla lingua del documento mancano sono in inglese, come nella cornice. */}
-            {Barra && lingua !== undefined && <Barra h={createElement} Button={Button} Logo={Logo} t={testi(lingua)} {...barra} />}
+            {/* I testi che alla lingua del documento mancano sono in inglese, come nella cornice. «Esci» toglie `zr_rows` (#5973): lo
+                fa il layout, perché il pezzo della barra non importi niente. */}
+            {Barra && lingua !== undefined && <Barra h={createElement} Button={Button} Logo={Logo} t={testi(lingua)} {...barra} onLogout={esciSenzaRighe(barra.onLogout)} />}
             {/* Dalla `v5.30.0` (#4464) la pagina sta in un `main` anche qui, come nella cornice intera (`main.zr-main`): da subito,
                 con la barra e senza. Dalla `v5.41.0` (richiesta 398) coi testi della DataTable nella lingua del documento, come
                 nella cornice: sempre lo stesso elemento, perché la pagina non si rimonti quando la lingua arriva. */}

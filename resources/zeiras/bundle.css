@@ -1078,10 +1078,17 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-bulk { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--pine-soft); color: var(--ink); font-size: 0.875rem; }
 .zr-bulk { flex-wrap: wrap; row-gap: var(--space-1); } @media (pointer: coarse) { .zr-bulk { row-gap: var(--space-3); } } /* stretta o col testo grande la barra della selezione va a capo invece di uscire dalla tabella (richiesta 352) */
 .zr-bulk strong { margin-right: var(--space-2); }
-.zr-pager { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink-muted); }
-.zr-pager > div { display: flex; gap: var(--space-1); }
-.zr-pager.is-norange { justify-content: flex-end; } /* senza «1–N di T» (showRange={false}, richiesta 403) «Mostra altri» e le pagine restano alla fine */
-@media (pointer: coarse) { .zr-pager > div { gap: var(--space-3); } } /* al tocco 12 px fra i pulsanti sm della paginazione: le aree da 44 (6 px per lato) si toccano senza coprirsi (richiesta 233) */
+.zr-table-more { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink-muted); }
+.zr-table-more > div { display: flex; gap: var(--space-1); }
+.zr-table-more.is-norange { justify-content: flex-end; } /* senza «1–N di T» (showRange={false}, richiesta 403) «Mostra altri» e le pagine restano alla fine */
+@media (pointer: coarse) { .zr-table-more > div { gap: var(--space-3); } } /* al tocco 12 px fra i pulsanti sm della paginazione: le aree da 44 (6 px per lato) si toccano senza coprirsi (richiesta 233) */
+.zr-pager.zr-table-pager { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); } /* il Pager sotto la tabella, coi margini della scheda (richiesta 655) */
+.zr-table-error { margin: var(--space-3) var(--space-4); }
+.zr-table:focus { outline: none; } .zr-table:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* il fuoco dopo un cambio di pagina */
+.zr-table-wrap.is-busy > .zr-table-scroll tbody { opacity: .55; pointer-events: none; } /* il cambio di pagina in corso: le righe di prima attenuate, senza gesti */
+.zr-table-wrap.is-slow > .zr-table-scroll tbody td { position: relative; color: transparent; } .zr-table-wrap.is-slow > .zr-table-scroll tbody td > * { visibility: hidden; }
+.zr-table-wrap.is-slow > .zr-table-scroll tbody td::after { content: ''; position: absolute; left: var(--space-3); right: var(--space-3); top: 50%; height: 12px; margin-top: -6px; border-radius: var(--radius-pill); background: var(--surface-sunken); animation: zr-pulse 1.2s ease-in-out infinite; } /* oltre 1 s lo scheletro sulle celle */
+@media (prefers-reduced-motion: reduce) { .zr-table-wrap.is-slow > .zr-table-scroll tbody td::after { animation: none; } }
 /* ReorderList: un elenco che si riordina trascinando la maniglia, o con «Sposta su» e «Sposta giù» (richiesta 25) */
 .zr-reorder { list-style: none; margin: 0; padding: 0; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .zr-reorder-item { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-3); background: var(--surface-raised); border-bottom: 1px solid var(--line); box-sizing: border-box; }
@@ -2389,6 +2396,34 @@ a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offse
 }
 @media (prefers-reduced-motion: reduce) { a.zr-stepnav-link { transition: none; } }
 @media (forced-colors: active) { .zr-stepnav-link { border-color: CanvasText; } .zr-stepnav-item.is-current .zr-stepnav-link { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* ---- Pager, il piè unico sotto una lista (richiesta 655): una riga sopra i 720 px, tre righe centrate sotto, le sole frecce sotto i 360 ---- */
+.zr-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; }
+.zr-pager-range { margin: 0; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.zr-pager-ctl { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.zr-pager-pages { display: flex; align-items: center; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+.zr-pager-prev, .zr-pager-next, .zr-pager-page { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); box-sizing: border-box; min-width: 36px; height: 36px; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-md); background: none; color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; text-decoration: none; cursor: pointer; }
+.zr-pager-prev:hover, .zr-pager-next:hover, .zr-pager-page:hover { background: var(--surface-sunken); }
+.zr-pager-prev:focus-visible, .zr-pager-next:focus-visible, .zr-pager-page:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-pager-page.is-current { border-color: var(--pine); background: var(--pine-soft); font-weight: 600; } /* la corrente: bordo e peso, non solo il colore */
+.zr-pager [aria-disabled="true"] { color: var(--ink-muted); cursor: default; }
+.zr-pager [aria-disabled="true"]:hover { background: none; }
+.zr-pager-gap { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; color: var(--ink-muted); }
+.zr-pager-of { display: none; padding: 0 var(--space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zr-pager-size { display: flex; align-items: center; gap: var(--space-2); }
+.zr-pager-size label { color: var(--ink-muted); white-space: nowrap; }
+.zr-pager-size select { width: auto; height: 36px; }
+.zr-pager-cap { flex-basis: 100%; margin: 0; color: var(--ink-muted); }
+@media (pointer: coarse) { .zr-pager-prev, .zr-pager-next, .zr-pager-page, .zr-pager-size select { min-height: 44px; min-width: 44px; } }
+@media (max-width: 719px) {
+  .zr-pager-pages { display: none; }
+  .zr-pager-of { display: inline-flex; }
+  .zr-pager { flex-direction: column; justify-content: center; text-align: center; }
+}
+@media (max-width: 359px) {
+  .zr-pager-word { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+@media (forced-colors: active) { .zr-pager-page.is-current { outline: 2px solid Highlight; outline-offset: -2px; } }
 @media (prefers-reduced-motion: no-preference) { .zr-setup-fields { animation: zr-setup-in 180ms cubic-bezier(0.23, 1, 0.32, 1); } }
 @keyframes zr-setup-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 

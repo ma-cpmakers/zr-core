@@ -14,12 +14,17 @@ import { fmtNum } from './interni/fmtNum';
 import { Field } from './Field';
 import { Checkbox } from './Checkbox';
 import { useCompLabels } from './interni/useCompLabels';
+import { Alert } from './Alert';
 import { EmptyState } from './EmptyState';
+import { Skeleton } from './Skeleton';
 import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
+import { dimensioneLetta, dimensioneScritta } from './interni/righeLette';
 import { breakMoney } from './interni/breakMoney';
+import { Pager } from './Pager';
 import '../../css/zeiras/DataTable.css';
 
+  var DATATABLE_ONMORE_DETTO = false; /* l'avviso di onMore deprecato esce una volta sola, non a ogni tabella */
   function DataTable(p) {
     var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
     var body = useRef(null), pressoDaControllo = useRef(false);
@@ -138,25 +143,51 @@ import '../../css/zeiras/DataTable.css';
     function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
     var se = useState([]), selOwn = p.selected !== undefined, sel = selOwn ? p.selected || [] : se[0];
     function setSel(n, via) { if (!selOwn) se[1](n); if (p.onSelect) p.onSelect(n, { via: via }); } /* il secondo argomento dice da dove viene il cambio: «tutte» da «Seleziona tutti» e «Deseleziona», «riga» dalla casella di una riga (richiesta 483) */
-    var pg = useState(0), page = pg[0], setPage = pg[1];
-    var more = !!p.onMore; /* con onMore le righe arrivano a blocchi: si mostrano tutte, niente pagine */
-    var showRange = p.showRange !== false; /* «1–N di T» nel piè: false quando lo mostra la StatusBar (richiesta 403) */
-    var size = p.pageSize || 8, from = more ? 0 : page * size;
+    /* le pagine (richiesta 655): con onPage le dà il server (page da 1, pageSize, total o totalAtLeast) e la tabella mostra le righe come arrivano;
+       senza, le fa la tabella in memoria, 25 righe per pagina. Il piè è il Pager, uno solo. onMore (le righe a blocchi) resta com'era, deprecato */
+    var srv = !!p.onPage, more = !!p.onMore && !srv;
+    if (more && !DATATABLE_ONMORE_DETTO) { DATATABLE_ONMORE_DETTO = true; try { if (process.env.NODE_ENV !== 'production') console.warn('DataTable: onMore è deprecato, usa page, pageSize, total e onPage (richiesta 655)'); } catch (e) {} }
+    var showRange = p.showRange !== false; /* «1–N di T» nel piè di onMore: false quando lo mostra la StatusBar (richiesta 403) */
+    var sizes = p.pageSizes || [25, 50, 100], sz = useState(function () { return dimensioneLetta(p.pageSizeKey) || p.pageSize || sizes[0]; });
+    var size = srv && p.pageSize ? p.pageSize : sz[0];
+    if (sizes.indexOf(size) < 0) sizes = sizes.concat([size]).sort(function (a, b) { return a - b; }); /* una dimensione del modulo fuori dall'elenco ci entra */
+    var pg = useState(1), page = srv ? Math.max(1, p.page || 1) : pg[0], focusDopo = useRef(false), tbl = useRef(null);
+    function vaiA(k) { focusDopo.current = true; if (srv) p.onPage(k); else pg[1](k); } /* dopo il cambio il fuoco va alla tabella */
+    function dimensione(v) { dimensioneScritta(p.pageSizeKey, v); sz[1](v); if (!srv) pg[1](1); if (p.onPageSize) p.onPageSize(v); } /* il fuoco resta sul selettore */
+    React.useEffect(function () { var v = dimensioneLetta(p.pageSizeKey); if (srv && v && v !== p.pageSize && p.onPageSize) p.onPageSize(v); }, []); /* dal server: la dimensione ricordata si chiede al modulo all'avvio */
     var sorted = rows.slice();
-    if (sort && !sortOwn) {
+    if (sort && !sortOwn && !srv) {
       var c = tutte.find(function (x) { return x.key === sort.key; }); /* anche una colonna nascosta ordina col suo sortValue */
       var get = (c && c.sortValue) || function (r) { return r[sort.key]; };
-      sorted.sort(function (a, b) { var x = get(a), y = get(b); var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
+      function vuoto(v) { return v == null || v === '' || v !== v; } /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659) */
+      sorted.sort(function (a, b) { var x = get(a), y = get(b), vx = vuoto(x), vy = vuoto(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
     }
-    var pages = more ? 1 : Math.max(1, Math.ceil(sorted.length / size));
-    var shown = more ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
+    var pages = more || srv ? 1 : Math.max(1, Math.ceil(sorted.length / size));
+    if (page > pages && !srv) page = pages; /* meno righe di prima: l'ultima pagina che c'è */
+    var from = more ? 0 : (page - 1) * size;
+    var shown = more || srv ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
+    /* il cambio di pagina dal server (loading con le righe di prima): attenuate, senza gesti, aria-busy; lo scheletro solo oltre 1 s */
+    var busy = !!p.loading && rows.length > 0, sl = useState(false), slow = busy && sl[0];
+    React.useEffect(function () { var tb = body.current; if (tb) tb.toggleAttribute('inert', busy); if (!busy) { sl[1](false); return; } var t = setTimeout(function () { sl[1](true); }, 1000); return function () { clearTimeout(t); }; }, [busy]);
+    React.useEffect(function () {
+      if (!focusDopo.current || p.loading) return;
+      focusDopo.current = false;
+      var t = tbl.current, w = t && t.ownerDocument.defaultView; if (!t) return;
+      t.focus({ preventScroll: true });
+      if (t.scrollIntoView) t.scrollIntoView({ block: 'start', behavior: w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
     var rid = function (r, i) { return r.id != null ? r.id : i; };
-    var allOn = shown.length > 0 && shown.every(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; });
-    var someOn = !allOn && shown.some(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
-    function all() { var ids = shown.map(function (r, i) { return rid(r, from + i); }), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
+    function sceglibile(r) { return !p.isRowSelectable || !!p.isRowSelectable(r); } /* una riga che non si può scegliere non ha la casella, e «Seleziona tutti» la salta (richiesta 661) */
+    var pick = []; shown.forEach(function (r, i) { if (sceglibile(r)) pick.push(rid(r, from + i)); });
+    var allOn = pick.length > 0 && pick.every(function (x) { return sel.indexOf(x) >= 0; });
+    var someOn = !allOn && pick.some(function (x) { return sel.indexOf(x) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
+    function all() { var ids = pick, n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
     var off = !!p.selectionDisabled; /* durante un'operazione sulle righe scelte la selezione non cambia: caselle e «Deseleziona» spenti (richiesta 215) */
     /* una riga sola: «1 selezionato»; se la pagina ha dato solo il suo «selected», resta quello (richiesta 214) */
-    var selText = sel.length === 1 && !(p.labels && p.labels.selected && !p.labels.selectedOne) ? L.selectedOne : L.selected;
+    /* la selezione è per id e resta cambiando pagina: il numero dice anche quante scelte stanno in altre pagine (richiesta 655); il «selected» del modulo resta com'era */
+    var vis = shown.map(function (r, i) { return rid(r, from + i); }), altrove = sel.filter(function (x) { return vis.indexOf(x) < 0; }).length;
+    var selText = p.labels && p.labels.selected ? (sel.length === 1 && p.labels.selectedOne ? L.selectedOne : L.selected) : altrove === 1 ? L.selectedHiddenOne : altrove > 1 ? L.selectedHidden : sel.length === 1 ? L.selectedOne : L.selected;
+    var selPage = p.labels && p.labels.selectAll ? L.selectAll : L.selectPage; /* la casella in testa vale per la pagina */
     function rowLabel(r) { var n = p.rowName ? p.rowName(r) : null; return (n || n === 0) && !(p.labels && p.labels.selectRow && !p.labels.selectRowName) ? fill(L.selectRowName, '{name}', String(n)) : L.selectRow; } /* «Seleziona Mario Rossi»: il lettore di schermo distingue le righe (richiesta 213) */
     function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n, 'riga'); }
     function ordina(c) { return c.sortable === true || (c.sortable !== false && !!c.label); } /* una colonna senza titolo (le azioni di riga) si ordina solo con sortable: true (richiesta 588) */
@@ -166,41 +197,39 @@ import '../../css/zeiras/DataTable.css';
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
     var conLato = p.mobile === 'list' && cols.some(function (c, k) { return k && c.list === 'end'; }); /* il nome con una colonna a destra: una classe, non :has (richiesta 645) */
-    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza etichette sopra le celle (richiesta 434), con «Ordina per» (richiesta 627) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
+    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill', busy && 'is-busy', slow && 'is-slow') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza etichette sopra le celle (richiesta 434), con «Ordina per» (richiesta 627) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
-      p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
+      p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(fill(selText, '{n}', num(sel.length)), '{m}', num(altrove))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
       sortCols.length && rows.length > 1 ? h(Field, { className: 'zr-table-sortbar', label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
-        onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); setPage(0); } }) : null,
-      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: L.selectAll, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
+        onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); if (!srv) pg[1](1); } }) : null,
+      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
       h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },
-        h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first') }, /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
+        h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first'), ref: tbl, tabIndex: more ? undefined : -1, 'aria-label': p.label, 'aria-busy': p.loading ? 'true' : undefined }, /* tabindex -1: il fuoco dopo un cambio di pagina (richiesta 655) */ /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
           h('thead', null, h('tr', null,
-            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': L.selectAll, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null,
+            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null,
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
                 !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
           h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
-            var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
+            var id = rid(r, from + i), can = sceglibile(r), on = can && sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
             /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */
             return h('tr', { key: id, className: cx(on && 'is-selected', p.onRowClick && 'is-clickable'), tabIndex: p.onRowClick ? 0 : undefined, 'aria-describedby': p.onRowClick ? tid + '-o' : undefined,
               onMouseDown: p.onRowClick ? function (e) { pressoDaControllo.current = fuoriDallaRiga(e); } : undefined,
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
-              p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
+              p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, can ? h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } }) : null) : null, /* la cella resta vuota: le colonne restano allineate */
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', !k && conLato && 'has-side', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
-          }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
-      more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
+          }) : p.loading ? h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, h(Skeleton, { lines: 5 }))) : p.error ? null : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))), /* la prima lettura: lo scheletro; con l'errore mai lo stato vuoto */
+      p.error ? h(Alert, { tone: 'danger', className: 'zr-table-error', action: p.onRetry ? h(Button, { variant: 'secondary', size: 'sm', onClick: p.onRetry }, L.retry) : null }, rows.length ? L.error : L.errorList) : null, /* l'errore: restano righe e selezione, sopra il piè; senza righe niente piè */
+      more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-table-more', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
         rows.length < total ? h(Button, { variant: 'secondary', size: 'sm', busy: p.loadingMore, onClick: p.onMore }, L.more) : null) :
-      pages > 1 ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') },
-        showRange ? h('span', null, fill(fill(fill(L.range, '{from}', num(page * size + 1)), '{to}', num(Math.min(sorted.length, page * size + size))), '{total}', num(sorted.length))) : null,
-        h('div', null,
-          h(Button, { variant: 'secondary', size: 'sm', icon: 'chevronLeft', 'aria-label': L.prev, disabled: page === 0, onClick: function () { setPage(page - 1); } }),
-          h(Button, { variant: 'secondary', size: 'sm', icon: 'chevron', 'aria-label': L.next, disabled: page >= pages - 1, onClick: function () { setPage(page + 1); } }))) : null);
+      !more && rows.length ? h(Pager, { className: 'zr-table-pager', page: page, pageSize: size, pageSizes: sizes, total: srv ? p.total : sorted.length, totalAtLeast: srv ? p.totalAtLeast : undefined,
+        onPage: vaiA, onPageSize: dimensione, label: p.label, href: srv ? p.pageHref : undefined }) : null);
     /* cardsBelow: due elementi attorno, solo con la prop. Il primo è largo il riquadro, il secondo fa da misura al CSS (bundle.css, «cardsBelow») */
     return fit ? h('div', { className: cx('zr-table-fit', p.fillHeight && 'is-fill') }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
   }
