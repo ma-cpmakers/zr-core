@@ -11,6 +11,15 @@ import { useEffect } from './useEffect';
 
   /* ---------- Charts ---------- */
   function niceMax(v) { if (v <= 0) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i]) return st[i] * e; return 10 * e; }
+  /* le tacche a soli interi (richiesta 664): un conteggio non ha «1,5 prenotazioni». Il passo più piccolo fra 1, 2, 5, 10, 20, 50… che sta in m intervalli */
+  function intStep(v, m) { var st = 1; for (var k = 1; Math.ceil(v / st - 1e-9) > m; k++) st = [1, 2, 5][k % 3] * Math.pow(10, Math.floor(k / 3)); return st; }
+  function allInt(vals) { return vals.every(function (v) { return v === Math.floor(v); }); }
+  /* da 0 al massimo in quarti; con int, se un quarto non è intero, a passo intero fino al primo multiplo sopra il massimo (richiesta 664) */
+  function posScale(hi, m, int) {
+    var max = niceMax(hi), q = [0, .25, .5, .75, 1].map(function (t) { return max * t; });
+    if (int && !allInt(q)) { var st = intStep(hi, m || 4), n = Math.max(1, Math.ceil(hi / st - 1e-9)); q = []; for (var j = 0; j <= n; j++) q.push(j * st); max = n * st; }
+    return { lo: 0, hi: max, ticks: q };
+  }
   function useWidth(min) {
     var ref = useRef(null), st = useState(560);
     useEffect(function () {
@@ -64,7 +73,7 @@ import { useEffect } from './useEffect';
   }
   var ELL = '\u2026';
   function Axes(p) {
-    var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+    var T = p.t != null ? p.t : PAD.t, sc = p.scale, yAt = function (v) { return T + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     var L = p.l != null ? p.l : PAD.l; /* il margine sinistro: quello del LineChart, largo quanto la tacca più larga (richiesta 448) */
     var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = L + p.iw + PAD.r, max = Wt - 2;
     var gy = useRef(null), onY = p.onY, ykey = sc.ticks.map(function (v) { return p.fmt(v); }).join('\n');
@@ -120,9 +129,9 @@ import { useEffect } from './useEffect';
     /* le etichette accorciate che si vedono, intere, per il lettore di schermo: il LineChart le mette nella descrizione del grafico (R8 della richiesta 405) */
     var lunghe = on ? on.filter(function (i) { return cut[i] != null; }).map(function (i) { return String(p.labels[i]); }).join(', ') : '', onCut = p.onCut;
     useEffect(function () { if (onCut) onCut(lunghe); }, [lunghe]);
-    var y = PAD.t + p.ih + 18;
+    var y = T + p.ih + 18;
     return h('g', null,
-      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
+      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = T + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
       sc.lo < 0 ? h('line', { x1: L, x2: L + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
       p.fit ? h('g', { ref: gr, visibility: 'hidden', 'aria-hidden': 'true', 'data-misura': '' }, p.labels.map(function (l, i) { return h('text', { key: i, x: 0, y: y, className: 'zr-axis' }, l); }), h('text', { x: 0, y: y, className: 'zr-axis' }, ELL)) : null,
       h('g', null, p.labels.map(function (l, i) {
@@ -133,4 +142,4 @@ import { useEffect } from './useEffect';
       })));
   }
 
-export { Axes, ChartTooltip, Legend, PAD, niceMax, useWidth };
+export { Axes, ChartTooltip, Legend, PAD, allInt, posScale, useWidth };

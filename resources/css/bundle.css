@@ -1171,6 +1171,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-zero { stroke: var(--ink-muted); stroke-width: 1.5; } /* la linea dello zero quando l'asse scende sotto zero: più marcata della griglia (richiesta 335) */
 .zr-bar-group path { stroke: var(--surface-raised); stroke-width: 0; transition: opacity .15s; }
 .zr-bar-group.is-dim path, .zr-donut path.is-dim { opacity: .35; }
+.zr-chart-bar-value { pointer-events: none; fill: var(--ink); font-size: 0.6875rem; font-weight: 600; font-family: var(--font-sans); font-variant-numeric: tabular-nums; transition: opacity .15s; } /* il valore sopra la barra (richiesta 664) */
+.zr-chart-bar-value.is-dim { opacity: .35; }
 .zr-donut { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
 .zr-donut path { stroke: var(--surface-raised); stroke-width: 2; transition: opacity .15s; cursor: default; }
 .zr-donut-value { fill: var(--ink); font-size: 1.375rem; font-weight: 700; font-family: var(--font-display); }

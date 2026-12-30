@@ -1066,7 +1066,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // dialogo che va a capo dentro (richiesta 653, zr-home). La misura + 20, entro i 100 B.
         // Il lotto 0687 (voce #6103) ne aggiunge 309 (35.762 di tetto → 36.071 misurati): il suggerimento del Tooltip anche col fuoco
         // e col dito tenuto fermo, sotto o sopra il suo elemento, dentro la finestra (richiesta 663). La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_345 - 254);
+        // Il lotto 0690 ne aggiunge 82 (36.071 → 36.153): il valore sopra la barra del BarChart (.zr-chart-bar-value, richiesta 664).
+        // La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_427 - 254);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
