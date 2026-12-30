@@ -1072,7 +1072,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // La misura + 20, entro i 300 B.
         // Il lotto 0693 ne aggiunge 192 (36.153 → 36.345): il pulsante del menu di Tabs che va a capo e cresce, col mouse e al tocco
         // (richiesta 667). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_619 - 254);
+        // Il lotto 0695 ne aggiunge 154 (36.345 → 36.499): la lavagna che disegna solo le carte vicine allo schermo
+        // (content-visibility, richiesta 671, zr-crm). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_773 - 254);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
