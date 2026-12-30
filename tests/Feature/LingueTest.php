@@ -1756,20 +1756,20 @@ function tipiDelContrattoFuoriPosto(array $tipi, array $nonArrivano, array $ling
 
 // Sprint 79 · T2 (voce 2820, Decisioni 18907 e 18918 di zr-pm). Il titolo di ripiego non torna di nascosto: ogni tipo di evento del
 // contratto ha un titolo nelle tre lingue, o sta nell'elenco dei tipi che non arrivano alla campanella, e mai tutti e due.
-it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha i 229 tipi della versione 296ee1bc e l\'elenco 189, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura e i mercati del CRM, la cancellazione dei dati di Finanze e i 95 eventi di Project (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
+it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha i 231 tipi della versione 5eee4fa3 e l\'elenco 191, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura e i mercati del CRM, la cancellazione dei dati di Finanze e i 95 eventi di Project, i due cambi di un lavoro di AI Board (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
     $contratto = tipiDiEventoDelContratto();
     $lingue = array_intersect_key(lingueDellaCornice(), array_flip(['it', 'es', 'en']));
     $conIlTitolo = array_values(array_diff($contratto['tipi'], array_keys($contratto['non_arrivano'])));
     $inOrdine = $contratto['tipi'];
     sort($inOrdine, SORT_STRING);
 
-    expect($contratto['versione'])->toBe('296ee1bc')
-        ->and($contratto['tipi'])->toHaveCount(229)
-        // L'impronta dei tipi della copia (296ee1bc), quella che scripts/tipi-del-contratto.mjs dice per il contratto: un tipo scritto male
+    expect($contratto['versione'])->toBe('5eee4fa3')
+        ->and($contratto['tipi'])->toHaveCount(231)
+        // L'impronta dei tipi della copia (5eee4fa3), quella che scripts/tipi-del-contratto.mjs dice per il contratto: un tipo scritto male
         // nella copia e nell'elenco insieme non resta verde.
-        ->and(hash('sha256', implode("\n", $inOrdine)))->toBe('2cd832146934f074fdd5309c39ffd29967c6034c238d097c5a2d8d6e8119c233')
-        ->and(array_unique($contratto['tipi']))->toHaveCount(229)
-        ->and($contratto['non_arrivano'])->toHaveCount(189)
+        ->and(hash('sha256', implode("\n", $inOrdine)))->toBe('2342c4a66d5427cd1f5dc30c0980282fdfed2556dc0dfc887715a5e9a0fe4a5a')
+        ->and(array_unique($contratto['tipi']))->toHaveCount(231)
+        ->and($contratto['non_arrivano'])->toHaveCount(191)
         ->and(array_diff(array_keys($contratto['non_arrivano']), $contratto['tipi']))->toBe([])
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.campo.creato')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.workspace.eliminato')
@@ -1792,6 +1792,9 @@ it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'el
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.creata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.modificata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.eliminata')
+        // Un lavoro di AI Board che cambia fase o incaricato: Lavoro::notifica() è false (zr-backoffice 5eee4fa3, #6042 C1.6, 30/12).
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.aiboard.lavoro.fase_cambiata')
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.aiboard.lavoro.incaricato_cambiato')
         // Il rimborso del CRM: Rimborso::notifica() è false (zr-backoffice 296ee1bc, 23/12).
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.rimborso.creato')
         // I mercati del CRM: Mercato::notifica() è false (zr-backoffice-73 su 005e057c, 20/12).
