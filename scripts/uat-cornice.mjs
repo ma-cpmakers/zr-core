@@ -107,6 +107,7 @@ const colSchede = argomenti.includes('--schede') && argomenti.splice(argomenti.i
 // spagnolo e inglese (`&lingua=`).
 const colRipiego = argomenti.includes('--ripiego') && argomenti.splice(argomenti.indexOf('--ripiego'), 1).length > 0;
 // --nome-del-modulo (dalla v5.192.2, R19, da zr-bookings): righe NM su layout.html, la barra stretta col nome del modulo lungo.
+// Dalla voce #6103 (richiesta 663) NM.5-NM.8: il nome accorciato nel suggerimento del design system, col mouse, col fuoco e col dito.
 const colNomeDelModulo = argomenti.includes('--nome-del-modulo') && argomenti.splice(argomenti.indexOf('--nome-del-modulo'), 1).length > 0;
 // --pubblica (dalla v5.16.0, #4225): la pagina è quella dell'aspetto pubblico, senza la cornice: girano le righe PB (axe compreso),
 // la CSP ed E.1. Prima del tag zr-core la lancia su `pubblica.html` in chiaro e in scuro, coi colori del workspace nell'indirizzo.
@@ -2486,9 +2487,55 @@ async function nomeDelModulo(page, apri) {
         }, nome);
         scrivi(m.pagina <= 320 ? '✅' : '❌', 'NM.1', `a 320 px col testo al 200% «${nome}» non porta la barra oltre la finestra (R19)`, `${m.pagina} px`);
         scrivi(m.menu >= 44 && m.testo === nome && m.puntini === 'ellipsis' ? '✅' : '❌', 'NM.2', `«${nome}»: il pulsante resta da 44 px, si accorcia con «…» e il suo testo è il nome intero`, `${Math.round(m.menu)} px, ${m.puntini}, «${m.testo}»`);
-        scrivi(m.title === (m.tagliato ? nome : '') ? '✅' : '❌', 'NM.3', `«${nome}»: col mouse il \x60title\x60 dice il nome solo quando è accorciato`, `tagliato ${m.tagliato}, title «${m.title}»`);
+        scrivi(m.title === '' ? '✅' : '❌', 'NM.3', `«${nome}»: il pulsante non ha il \x60title\x60 (linea guida 10, lotto 0689; voce #6103)`, `tagliato ${m.tagliato}, title «${m.title}»`);
     }
     await page.screenshot({ path: join(cartella, 'nome-del-modulo-320-200.png') });
+    // NM.5-NM.8 (voce #6103, richiesta 663): il nome accorciato si legge intero nel suggerimento del design system, col mouse, col
+    // fuoco da tastiera e col dito tenuto fermo; un nome che ci sta non ne ha.
+    const suggerimenti = () => page.evaluate(() => [...document.querySelectorAll('.zr-tooltip')].filter((t) => t.getBoundingClientRect().width > 0 && getComputedStyle(t).visibility !== 'hidden' && getComputedStyle(t).opacity !== '0').map((t) => t.textContent.trim()));
+    const nomina = (n) => page.evaluate((n) => { document.querySelector('.zr-top-product').textContent = n; }, n);
+    const lungo = 'Amministrazione';
+    await nomina(lungo);
+    await page.mouse.move(5, 630);
+    await pausa(400);
+    await page.hover('.zr-top-menu');
+    await pausa(900);
+    let visti = await suggerimenti();
+    scrivi(visti.includes(lungo) ? '✅' : '❌', 'NM.5', `col mouse il nome accorciato «${lungo}» si legge intero nel suggerimento`, `«${visti.join(' | ')}»`);
+    await page.mouse.move(5, 630);
+    await pausa(600);
+    await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+    let arrivato = false;
+    for (let volta = 0; volta < 20 && !arrivato; volta++) {
+        await page.keyboard.press('Tab');
+        arrivato = await page.evaluate(() => !!document.activeElement?.matches('.zr-top-menu'));
+    }
+    await pausa(600);
+    visti = await suggerimenti();
+    scrivi(arrivato && visti.includes(lungo) ? '✅' : '❌', 'NM.6', `col fuoco da tastiera il nome accorciato «${lungo}» si legge intero nel suggerimento`, `fuoco ${arrivato}, «${visti.join(' | ')}»`);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await pausa(600);
+    visti = await page.evaluate(async () => {
+        const menu = document.querySelector('.zr-top-menu');
+        const { x, y, width, height } = menu.getBoundingClientRect();
+        const dove = { bubbles: true, cancelable: true, composed: true, pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: x + width / 2, clientY: y + height / 2 };
+        menu.dispatchEvent(new PointerEvent('pointerdown', dove));
+        await new Promise((fatto) => setTimeout(fatto, 800));
+        const letti = [...document.querySelectorAll('.zr-tooltip')].filter((t) => t.getBoundingClientRect().width > 0 && getComputedStyle(t).visibility !== 'hidden' && getComputedStyle(t).opacity !== '0').map((t) => t.textContent.trim());
+        menu.dispatchEvent(new PointerEvent('pointerup', dove));
+        return letti;
+    });
+    scrivi(visti.includes(lungo) ? '✅' : '❌', 'NM.7', `col dito tenuto fermo il nome accorciato «${lungo}» si legge intero nel suggerimento`, `«${visti.join(' | ')}»`);
+    await pausa(600);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await nomina('CRM');
+    await page.mouse.move(5, 630);
+    await pausa(600);
+    await page.hover('.zr-top-menu');
+    await pausa(900);
+    visti = await suggerimenti();
+    scrivi(visti.length === 0 ? '✅' : '❌', 'NM.8', 'col mouse un nome che ci sta («CRM», testo al 100%) non ha il suggerimento', `«${visti.join(' | ')}»`);
 }
 
 async function barraDiRipiego(page, apri) {

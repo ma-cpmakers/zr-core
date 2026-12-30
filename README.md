@@ -213,8 +213,13 @@ all'icona. Il gruppo Moduli resta com'è. Righe NA di
 **Dalla `v5.192.2` il nome del modulo nella barra stretta si accorcia con «…»** (R19, da zr-bookings, sì di zr-pm del 30/12).
 Sotto i 720 px, col testo al 200%, un nome lungo accanto ad «Apri il menu» («Bookings», «Reservas», «Amministrazione») portava
 la barra oltre i 320 px. Ora si accorcia con «…», come già col segno Plus, ma solo dopo che le azioni del modulo sono uscite nel cassetto (o se non ne ha): un nome che ci sta resta intero; il pulsante resta largo almeno 44 px; il nome intero
-resta il testo del pulsante per i lettori di schermo e, col mouse, il suo `title`. Al tocco il pulsante apre il menu, dove il nome
-c'è intero. Righe NM di `uat-cornice`. Il rimedio esce quando il design system porta la 663 (il suggerimento anche al tocco e col fuoco).
+resta il testo del pulsante per i lettori di schermo. Al tocco il pulsante apre il menu, dove il nome
+c'è intero. Righe NM di `uat-cornice`. Il rimedio esce quando l'`AppShell` del design system lo fa da sé.
+
+**Dalla #6103 il nome accorciato si legge intero nel suggerimento del design system** (richiesta 663, lotti 0687 e 0689: la linea
+guida 10 non vuole più il `title`). Col mouse, col fuoco da tastiera e col dito tenuto fermo; solo quando il nome è accorciato. Lo
+attacca un pezzo a richiesta suo, `resources/js/suggerimento.ts` (tetto 3.075 B con gzip, la misura più 20), che il pezzo dei rimedi
+chiede solo a finestra stretta: chi sta sopra i 720 px non lo scarica.
 
 **Le carte della DealPipeline col dito** (dalla `v4.35.2`, richiesta 293; sì di zr-pm-74 del 16/11): la `DealPipeline` del design
 system sposta una carta solo col drag HTML5, che col dito non parte. Finché il design system non lo fa da sé, lo fa il pacchetto:
@@ -487,9 +492,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 71,3 KB | 24,5 KB | 135,5 KB | 29,6 KB |
-| la cornice e due componenti per nome | 94,8 KB | 32,2 KB | 135,4 KB | 29,9 KB |
-| la stessa cornice, dall'ingresso di sempre | 491,2 KB | 158,8 KB | 123,5 KB | 25,4 KB |
+| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 143,6 KB | 33,0 KB |
+| la cornice e due componenti per nome | 95,3 KB | 32,3 KB | 143,1 KB | 32,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 499,7 KB | 161,6 KB | 124,4 KB | 25,9 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -522,7 +527,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.123 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.164 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -619,14 +624,14 @@ richiesta 390). Dalla `v5.98.0` a 1.627 e 1.828, la misura più 20: il nome del 
 `v5.148.0` a 1.614 e 1.811, la misura più 20: quel nome non c'è più (#5218, lotto 0633). Dalla #5973 a 1.700 e 1.895, la
 misura più 20: i testi della `DataTable` col `Pager` (richiesta 655).
 Hanno
-un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.269 i rimedi (2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
 del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11), e 1.500 nella stessa, col padding della lavagna a fine corsa (la misura più 20), e 1.541 nella stessa, coi rilievi R5 e R6 della revisione della `v4.35.2` (la misura più 20), e 1.583 dalla `v4.36.1`, con `dragenter` e `dragleave` (R2 della revisione della `v4.36.0`, la misura più 20), e 1.678 dalla `v5.0.1`, col segno della lavagna quando il puntatore ne esce (richiesta 299, regola di zr-pm-74 del 18/11; la misura più 20). Dalla `v5.16.0` il pezzo del tocco non c'è più: lo fa il
 design system (lotto 0536, voce #4164), e i rimedi, senza ciò che lo chiedeva e gli passava il dito, scendono, e con Spazio sulla riga della `DataTable` (richiesta 382) e il comando con
 `aria-live` inerte (363) sono a 2.234, la misura più 20; nella `v5.31.0` a 2.269, la misura più 20, con l'`Alert` che a dialogo aperto è
-inerte quando ha un comando, mentre i `Toast` restano vivi (#4515); nella `v5.99.0` a 2.213, la misura più 20: il punto 1 della 363 (la descrizione del `Dialog`) esce, lo fa il design system (richiesta 473), e resta vivo anche il `Toast` muto, senza `role` (richiesta 472, #5084); nella `v5.192.2` di nuovo a 2.269, la misura più 20, col `title` del nome del modulo accorciato nella barra stretta (R19). I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
+inerte quando ha un comando, mentre i `Toast` restano vivi (#4515); nella `v5.99.0` a 2.213, la misura più 20: il punto 1 della 363 (la descrizione del `Dialog`) esce, lo fa il design system (richiesta 473), e resta vivo anche il `Toast` muto, senza `role` (richiesta 472, #5084); nella `v5.192.2` di nuovo a 2.269, la misura più 20, col `title` del nome del modulo accorciato nella barra stretta (R19); dalla #6103 a 2.350, la misura più 20, con la richiesta del pezzo del suggerimento al posto del `title`. I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
 della `DealCard` senza importo (richiesta 259, rimedio provvisorio, sì di zr-pm-74 del 18/11), e a 2.337 nella `v5.6.0`, la misura
 più 20: il `Dialog` descritto dalla sua `description` e il resto della pagina inerte a dialogo aperto (richiesta 363, sì di
 zr-pm-a0 del 25/11). Quello dei rimedi era di
@@ -678,8 +683,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 258,3 KB | 41,5 KB | 16,4 KB | 4,8 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 126,9 KB | 22,2 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 259,8 KB | 41,9 KB | 16,4 KB | 5,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 128,4 KB | 22,4 KB | 16,4 KB | 5,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
