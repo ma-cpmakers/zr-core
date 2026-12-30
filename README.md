@@ -2848,6 +2848,10 @@ finché business.zeiras.com non è aperto a tutti: id, indirizzo e API restano `
 `tsc` è rosso. Dalla voce #6020 una voce può avere `ospiti: false`: il modulo non si mostra nel menu Moduli all'ospite del
 workspace, nemmeno se il backoffice glielo dà `attivo`, e resta solo quando è il modulo aperto. Si scrive solo dove è falso:
 senza il campo gli ospiti vedono il modulo come prima. Oggi lo ha Amministrazione (richiesta di zr-business).
+Con Supporto V2 il registro ha anche Supporto (id `support`, icona `message`, tono `sky`, `https://support.zeiras.com`,
+dopo Amministrazione, senza `plus`): il nome è «Supporto» in italiano, «Support» in inglese, «Soporte» in spagnolo, e la voce ha
+`in_arrivo: true` finché support.zeiras.com non è aperto a tutti. Anche `support` è un valore in più di `IdDiProdotto`: zr-home
+lo aggiunge a `frasiDeiProdotti`, o il suo `tsc` è rosso.
 
 Il colore di un workspace fuori dalla cornice — un elenco dei workspace in una pagina del frontend — lo dà
 `tonoDelWorkspace(id)`, dallo stesso ingresso (dalla `v1.7.0`): è la regola che usa il selettore della cornice, quindi per

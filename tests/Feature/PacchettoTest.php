@@ -2927,26 +2927,32 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
         ]);
 });
 
-// Lettura della PR #60, R4, riscritto con la voce #5365 e di nuovo con la voce #6014: dalla v5.153.0 alla v5.192.0 nessun prodotto
-// era in arrivo senza essere «Presto», dalla v5.192.1 lo è Amministrazione, e i documenti di oggi la nominano. Il giorno che esce
-// per tutti il controllo deve accettare i documenti senza nomi, con quel registro e non con quello di oggi.
-it('README e guida possono tornare a non nominare nessuno in arrivo senza essere «Presto»: con un registro in cui nessun prodotto lo è il controllo accetta i documenti con le tre frasi senza nomi, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voci #5365 e #6014)', function () {
+// Lettura della PR #60, R4, riscritto con la voce #5365, con la voce #6014 e con la voce di Supporto: dalla v5.153.0 alla v5.192.0
+// nessun prodotto era in arrivo senza essere «Presto», dalla v5.192.1 lo è Amministrazione, poi anche Supporto, e i documenti di
+// oggi li nominano. Il giorno che escono per tutti il controllo deve accettare i documenti senza nomi, con quel registro e non con
+// quello di oggi. I nomi si ricavano dal registro e dalle lingue: niente nomi fissati qui.
+it('README e guida possono tornare a non nominare nessuno in arrivo senza essere «Presto»: con un registro in cui nessun prodotto lo è il controllo accetta i documenti con le tre frasi senza nomi, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voci #5365 e #6014, voce di Supporto)', function () {
     $readme = (string) file_get_contents(__DIR__.'/../../README.md');
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
     $nomi = json_decode(File::get(__DIR__.'/../../resources/lingue/it.json'), true, flags: JSON_THROW_ON_ERROR);
-    $nome = preg_quote($nomi['business'], '/');
-    $senza = array_map(fn (array $voce): array => $voce['id'] === 'business' ? [...$voce, 'in_arrivo' => false] : $voce, registroDeiProdotti());
-    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, senza il nome.
+    $quali = array_column(array_filter(registroDeiProdotti(), fn (array $voce): bool => $voce['in_arrivo'] && ! $voce['presto']), 'id');
+    $citati = array_map(fn (string $id): string => preg_quote($nomi[$id], '/'), $quali);
+    // «A», «A e B», «A, B e C» nella prima frase; «A», «A, B» davanti a «e i tre «Presto»».
+    $elenco = count($citati) > 1 ? implode(',\\s+', array_slice($citati, 0, -1)).'\\s+e\\s+'.end($citati) : implode('', $citati);
+    $davanti = implode(',\\s+', $citati);
+    $senza = array_map(fn (array $voce): array => in_array($voce['id'], $quali, true) ? [...$voce, 'in_arrivo' => false] : $voce, registroDeiProdotti());
+    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, senza i nomi.
     $readmeDiQuelGiorno = (string) preg_replace(
-        ["/non\\s+`presto`:\\s+{$nome}\\s+è\\s+in\\s+arrivo\\s+e\\s+non\\s+è\\s+«Presto»/u", "/in\\s+arrivo\\s+restano\\s+{$nome}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u"],
+        ["/non\\s+`presto`:\\s+{$elenco}\\s+(?:è|sono)\\s+in\\s+arrivo\\s+e\\s+non\\s+(?:è|sono)\\s+«Presto»/u", "/in\\s+arrivo\\s+restano\\s+{$davanti}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u"],
         ['non `presto`: oggi nessun modulo è in arrivo senza essere «Presto»', 'in arrivo restano i $1 «Presto»'],
         $readme,
         -1,
         $nelReadme,
     );
-    $guidaDiQuelGiorno = (string) preg_replace("/e\\s+lo\\s+restano\\s+{$nome}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u", 'e lo restano i $1 «Presto»', $guida, -1, $nellaGuida);
+    $guidaDiQuelGiorno = (string) preg_replace("/e\\s+lo\\s+restano\\s+{$davanti}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u", 'e lo restano i $1 «Presto»', $guida, -1, $nellaGuida);
 
-    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi che nominano Amministrazione (due nel README, una nella guida): se è uscita per tutti, questo caso si riscrive partendo dai documenti senza nomi.')
+    expect($quali)->not->toBe([], 'Nel registro nessun prodotto è in arrivo senza essere «Presto»: questo caso si riscrive partendo dai documenti senza nomi.')
+        ->and([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi che nominano chi è in arrivo e non è «Presto» (due nel README, una nella guida), coi nomi nell\'ordine del registro.')
         ->and(difettiDiChiEInArrivo($senza, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
         ->and(count(difettiDiChiEInArrivo($senza, $readme, $guida)))->toBe(3)
         ->and(count(difettiDiChiEInArrivo(registroDeiProdotti(), $readmeDiQuelGiorno, $guidaDiQuelGiorno)))->toBe(3);
