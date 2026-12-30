@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --campo-chiave | --ripiego | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --campo-chiave | --ripiego | --nome-del-modulo | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -106,6 +106,8 @@ const colSchede = argomenti.includes('--schede') && argomenti.splice(argomenti.i
 // girano axe e le righe RP, la CSP ed E.1. Prima del tag zr-core la lancia su `layout.html?pagina=senza-dati`, in italiano,
 // spagnolo e inglese (`&lingua=`).
 const colRipiego = argomenti.includes('--ripiego') && argomenti.splice(argomenti.indexOf('--ripiego'), 1).length > 0;
+// --nome-del-modulo (dalla v5.192.2, R19, da zr-bookings): righe NM su layout.html, la barra stretta col nome del modulo lungo.
+const colNomeDelModulo = argomenti.includes('--nome-del-modulo') && argomenti.splice(argomenti.indexOf('--nome-del-modulo'), 1).length > 0;
 // --pubblica (dalla v5.16.0, #4225): la pagina è quella dell'aspetto pubblico, senza la cornice: girano le righe PB (axe compreso),
 // la CSP ed E.1. Prima del tag zr-core la lancia su `pubblica.html` in chiaro e in scuro, coi colori del workspace nell'indirizzo.
 const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomenti.indexOf('--pubblica'), 1).length > 0;
@@ -2462,6 +2464,33 @@ async function schede(page, apri) {
  * ogni elemento e le interlinee in px (i font del pacchetto sono in px: la radice a 32 px non cambierebbe niente), come
  * `testi390.cjs` di zr-crm, da cui viene la misura della voce.
  */
+async function nomeDelModulo(page, apri) {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await apri(indirizzo);
+    await page.waitForSelector('.zr-top-menu .zr-top-product', { timeout: 15000 });
+    await pausa(500);
+    // NM.4: al 100% un nome che ci sta non si accorcia: prima escono le azioni del modulo (zr-pm-ac 30/12, regressione della prima R19).
+    for (const nome of ['CRM', 'Board', 'Bookings']) {
+        const m = await page.evaluate(async (n) => { const prodotto = document.querySelector('.zr-top-product'); prodotto.textContent = n; await new Promise((fatto) => setTimeout(fatto, 300)); return { vista: prodotto.clientWidth, piena: prodotto.scrollWidth, pagina: document.documentElement.scrollWidth }; }, nome);
+        scrivi(m.piena <= m.vista && m.pagina <= 320 ? '✅' : '❌', 'NM.4', `a 320 px col testo al 100% «${nome}» resta intero e la barra sta nella finestra`, `${m.vista}/${m.piena} px, pagina ${m.pagina}`);
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await pausa(500);
+    for (const nome of ['Bookings', 'Reservas', 'Prenotazioni', 'Amministrazione', 'CRM']) {
+        const m = await page.evaluate((n) => {
+            const menu = document.querySelector('.zr-top-menu');
+            const prodotto = menu.querySelector('.zr-top-product');
+            prodotto.textContent = n;
+            menu.dispatchEvent(new Event('pointerover', { bubbles: true }));
+            return { pagina: document.documentElement.scrollWidth, menu: menu.getBoundingClientRect().width, tagliato: prodotto.scrollWidth > prodotto.clientWidth, puntini: getComputedStyle(prodotto).textOverflow, title: menu.title, testo: menu.textContent.trim() };
+        }, nome);
+        scrivi(m.pagina <= 320 ? '✅' : '❌', 'NM.1', `a 320 px col testo al 200% «${nome}» non porta la barra oltre la finestra (R19)`, `${m.pagina} px`);
+        scrivi(m.menu >= 44 && m.testo === nome && m.puntini === 'ellipsis' ? '✅' : '❌', 'NM.2', `«${nome}»: il pulsante resta da 44 px, si accorcia con «…» e il suo testo è il nome intero`, `${Math.round(m.menu)} px, ${m.puntini}, «${m.testo}»`);
+        scrivi(m.title === (m.tagliato ? nome : '') ? '✅' : '❌', 'NM.3', `«${nome}»: col mouse il \x60title\x60 dice il nome solo quando è accorciato`, `tagliato ${m.tagliato}, title «${m.title}»`);
+    }
+    await page.screenshot({ path: join(cartella, 'nome-del-modulo-320-200.png') });
+}
+
 async function barraDiRipiego(page, apri) {
     for (const [larghezza, doppio] of [[1280, false], [390, false], [320, true]]) {
         await page.setViewportSize({ width: larghezza, height: 800 });
@@ -2946,6 +2975,12 @@ async function uat(page, apri) {
                 new MutationObserver((_, osservatore) => document.documentElement && (metti(), osservatore.disconnect())).observe(document, { childList: true });
             }
         });
+    }
+    if (colNomeDelModulo) {
+        await nomeDelModulo(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
     }
     if (colRipiego) {
         await barraDiRipiego(page, apri);

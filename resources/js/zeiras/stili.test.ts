@@ -51,7 +51,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.stili.DateField).not.toContain('zr-timefield');
         expect(divisi.stili.RecurrenceField).not.toContain('zr-timefield');
         expect(divisi.zeiras).not.toMatch(/\.zr-recurrence/); // `.zr-rec` dell'AC è anche `.zr-record` del RecordHeader
-    });
+        }, 30_000); // divide il bundle: in CI, nel giro con zr-auth minima, 5.056 ms il 30/12 (PR #417)
 
     it('una regola d\'altri sotto un commento va nel CSS del componente di cui nomina un prefisso proprio, anche se nomina `.zr-input` come zeiras.css (voce 5206, revisione R1)', () => {
         // La coda del TimeField resta in zeiras.css perché i suoi prefissi o non sono del DateField (`zr-timefield`) o sono di tutti
@@ -437,7 +437,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit e (voce 4743, richiesta 399) la prima colonna della DataTable', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit e (voce 4743, richiesta 399) la prima colonna della DataTable; dalla v5.192.2 (R19, zr-bookings) il nome del modulo nella barra stretta', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
@@ -458,6 +458,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-2-5)); overflow-wrap: break-word; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }',
+            '@media (max-width: 720px) { .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu { min-width: 44px; flex-shrink: 1; } .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu > .zr-top-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }',
         ].join(' '));
     });
 
@@ -748,7 +749,8 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(shell).toContain("className: 'zr-side-actions'");
         expect(shell).toContain('new ResizeObserver(fit)');
         expect(shell).toContain('matchMedia(TOP_NARROW)');
-        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8')).not.toContain('zr-top-actions');
+        // Dalla v5.192.2 (R19) rimedi.css nomina le azioni solo per sapere se il modulo ne ha nella barra: non le stringe.
+        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8').replaceAll(':has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden))', '')).not.toContain('zr-top-actions');
     });
 
     // Voce #3891 (richiesta 291; zr-pm-74 15/11, Decisione 25442). Il Toast ha lo sfondo var(--ink) e l'anello del fuoco del design

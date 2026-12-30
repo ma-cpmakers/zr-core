@@ -97,3 +97,10 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
 .zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }
 .zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-2-5)); overflow-wrap: break-word; }
 .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }
+/* R19 (zr-bookings 30/12, sì di zr-pm-ac 30/12; richiesta 663 per il suggerimento al tocco e col fuoco): sotto i 720 px il nome del
+ * modulo accanto ad «Apri il menu» non si accorciava (`flex: none`, `nowrap`), e col testo al 200% un nome lungo («Bookings»,
+ * «Reservas», «Amministrazione») portava la barra oltre i 320 px. Si accorcia con «…» come già col segno Plus: il pulsante resta
+ * largo almeno 44 px, il nome intero resta il suo testo per i lettori di schermo e, col mouse, il suo `title` (pezzo dei rimedi).
+ * Prima escono le azioni (zr-pm-ac 30/12): l'AppShell le porta nel cassetto solo quando la barra trabocca, quindi il nome si accorcia
+ * solo quando le azioni del modulo sono già nel cassetto (.zr-side-actions) o il modulo non ne ha; un nome che ci sta resta intero. */
+@media (max-width: 720px) { .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu { min-width: 44px; flex-shrink: 1; } .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu > .zr-top-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
