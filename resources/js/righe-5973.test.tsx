@@ -1,13 +1,11 @@
-import { act, createElement, type ReactElement } from 'react';
+import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import Barra from './barra';
 import { CorniceDelCliente } from './cliente';
 import { Cornice } from './cornice';
-import { testi } from './lingue';
+import { LayoutDellaCornice } from './layout';
 import { togliLeRighe } from './righe';
 import { CorniceDelloStaff } from './staff';
-import { Button, Logo } from './zeiras/componenti';
 
 // Voce #5973, T2.5 (zr-pm-ac 29/12 22:54 UTC): la DataTable ricorda le righe per pagina di ogni lista nel cookie funzionale
 // `zr_rows` (solo il nome della lista e il numero), e il cookie si toglie all'uscita: «Esci» di ognuna delle cornici e della barra
@@ -88,9 +86,10 @@ it.each(cornici)('%s: «Esci» toglie zr_rows prima di onLogout (T2.5)', async (
     expect(righe()).toBe(false);
 });
 
-it('la barra di ripiego: «Esci» toglie zr_rows prima di onLogout (T2.5)', async () => {
+it('la barra di ripiego: «Esci» toglie zr_rows prima di onLogout (T2.5); lo fa il layout, perché il pezzo della barra non importi niente', async () => {
     const onLogout = vi.fn(() => expect(righe()).toBe(false));
-    const c = await mostra(<Barra h={createElement} Button={Button} Logo={Logo} t={testi('it')} nav={[]} active={undefined} onNavigate={() => {}} onLogout={onLogout} />);
+    const c = await mostra(<LayoutDellaCornice cornice={null} onLogout={onLogout}><p>La pagina</p></LayoutDellaCornice>);
+    await vi.waitFor(() => expect(c.querySelector('header button')).toBeTruthy());
     document.cookie = 'zr_rows=crm.contatti%3A50; path=/';
 
     await clic([...c.querySelectorAll('header button')].at(-1));

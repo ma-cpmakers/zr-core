@@ -2,7 +2,6 @@ import type { createElement } from 'react';
 import type { GruppoDiVoci } from './cornice';
 import type { TestiDellaCornice } from './lingue';
 import type { Button as Pulsante, Logo as Marchio } from './zeiras/componenti';
-import { esciSenzaRighe } from './righe';
 
 // La barra di chi arriva su una pagina senza i dati della cornice (dalla `v2.24.0`): una barra sola con il logo, le voci del
 // modulo ed «Esci», che non chiedono niente al backoffice, così la persona non resta senza strada. È un pezzo a richiesta: il
@@ -61,6 +60,6 @@ export default function Barra({ h, Button, Logo, t, nav, active, onNavigate, onL
                     h(Button, { key: voce.id, size: 'sm', variant: voce.id === active ? 'secondary' : 'ghost', icon: voce.icon, 'aria-current': voce.id === active ? 'page' : undefined, onClick: () => onNavigate?.(voce.id) }, voce.label),
                 ),
         ),
-        h(Button, { size: 'sm', variant: 'ghost', onClick: esciSenzaRighe(onLogout) }, t.logout),
+        h(Button, { size: 'sm', variant: 'ghost', onClick: onLogout }, t.logout),
     );
 }
