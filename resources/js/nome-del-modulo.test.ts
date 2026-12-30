@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // zr-bookings 30/12, sì di zr-pm-ac 30/12 (R19 di `rimedi.css`; richiesta 663 per il suggerimento al tocco e col fuoco). Sotto i
 // 720 px, col testo al 200%, il nome del modulo accanto ad «Apri il menu» portava la barra oltre i 320 px («Bookings» 326,
-// «Reservas» 322): si accorcia con «…», e dalla voce #6103 si legge intero nel suggerimento del design system (`suggerimento.ts`). La misura vera nel browser la fa la UAT.
+// «Reservas» 322): si accorcia con «…», e dalla voce 6103 si legge intero nel suggerimento del design system (`suggerimento.ts`). La misura vera nel browser la fa la UAT.
 
 const rimedi = readFileSync(resolve(__dirname, '..', 'css/rimedi.css'), 'utf8');
 
@@ -19,7 +19,7 @@ describe('il nome del modulo nella barra stretta (R19)', () => {
         expect(regola).toMatch(/\.zr-top-product \{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; \}/);
     });
 
-    it('il nome intero sta nel suggerimento del design system, solo quando è accorciato, senza `title`; un pulsante ridisegnato si attacca nello stesso giro e il testo segue la lingua (voce #6103)', async () => {
+    it('il nome intero sta nel suggerimento del design system, solo quando è accorciato, senza `title`; un pulsante ridisegnato si attacca nello stesso giro e il testo segue la lingua (voce 6103)', async () => {
         const update = vi.fn();
         const attachTooltip = vi.fn(() => ({ update, detach: vi.fn() }));
         vi.doMock('./zeiras/componenti', () => ({ attachTooltip }));
