@@ -141,6 +141,11 @@ import '../../css/zeiras/KanbanBoard.css';
       return { cur: deal.currency || '', open: g * a, weighted: g * a * (deal.probability || 0) / 100 };
     }
     function bump(d, k) { var o = adj.current[d.cur] || { open: 0, weighted: 0 }, n = {}; n[d.cur] = { open: o.open + k * d.open, weighted: o.weighted + k * d.weighted }; adj.current = Object.assign({}, adj.current, n); } /* per valuta: '' è la carta che non la dice */
+    function dealEl(rt, id) { /* la carta cercata per id nella sua fase, senza scorrere le carte di tutta la lavagna (richiesta 665) */
+      var w = dealStageOf(cur.current, id), q = function (v) { return '="' + String(v).replace(/["\\]/g, '\\$&') + '"]'; }, c = null;
+      try { var col = w && rt.querySelector('[data-stage' + q(w.stage)); return (col || rt).querySelector('[data-deal-id' + q(id)) || (col ? rt.querySelector('[data-deal-id' + q(id)) : null); }
+      catch (e) { Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === id) c = el; }); return c; } /* un id che non sta in un selettore (un a capo): la ricerca di prima */
+    }
     function keep() { var a = document.activeElement; if (!a || !root.current || !root.current.contains(a)) return null; var m = a.getAttribute('data-more'); return { el: a, id: a.getAttribute('data-deal-id'), more: m, n: m ? (cur.current.filter(function (s) { return s.id === m; })[0] || { deals: [] }).deals.length : 0 }; }
     /* stages controllata: il modulo la rinnova (anche ogni 20 s); gli spostamenti che aspettano il modulo restano dove sono, e il fuoco resta dov'era (richiesta 1) */
     React.useEffect(function () {
@@ -160,11 +165,10 @@ import '../../css/zeiras/KanbanBoard.css';
     React.useEffect(function () {
       var r = refocus.current; if (!r || !root.current || r.for && r.for !== stages) return; refocus.current = null; /* aspetta il disegno con le fasi per cui è stato chiesto */
       /* annullato «Sposta in…» dal «⋯»: il fuoco torna sul «⋯» della carta, dopo che il menu chiuso l'ha reso alla carta; non se nel frattempo è andato altrove (richiesta 490) */
-      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === r.id) c = el; }); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
+      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; c = dealEl(rt, r.id); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
       var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
       if (r.el && document.contains(r.el)) { r.el.focus(); return; }
-      var cards = Array.prototype.slice.call(root.current.querySelectorAll('[data-deal-id]'));
-      if (r.id) { cards.forEach(function (el) { if (el.getAttribute('data-deal-id') === r.id) el.focus(); }); return; }
+      if (r.id) { var e = dealEl(root.current, r.id); if (e) e.focus(); return; } /* la carta cercata per id, senza scorrere tutte le carte della lavagna (richiesta 665) */
       /* «Mostra altre» sparito con l'ultima pagina: il fuoco va alla prima scheda arrivata, o all'ultima della fase */
       if (r.more) { var col = root.current.querySelector('[data-stage="' + r.more.replace(/["\\]/g, '') + '"]'), cs = col ? col.querySelectorAll('[data-deal-id]') : []; var t = cs[r.n] || cs[cs.length - 1]; if (t) t.focus(); }
     });

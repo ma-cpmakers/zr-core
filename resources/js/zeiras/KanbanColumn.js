@@ -13,7 +13,7 @@ import { Button } from './Button';
 import { useId } from './AppShell';
 import { kanbanTexts } from './interni/kanbanTexts';
 import { textOf } from './interni/textOf';
-import { besideCard, colCards, roveCards } from './interni/colCards';
+import { besideCard, colCards, inCol, roveCards, roveTo } from './interni/inCol';
 import { useScrollRegion } from './interni/useScrollRegion';
 import { useEffect } from './interni/useEffect';
 import { InlineEdit } from './InlineEdit';
@@ -38,7 +38,8 @@ import '../../css/zeiras/KanbanBoard.css';
       fix(); var mo = new MutationObserver(fix); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden'] }); /* anche una scheda che il filtro del modulo nasconde o rimostra */
       return function () { mo.disconnect(); };
     }, []);
-    function onFocus(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (c && c !== cur.current && colCards(body.current).indexOf(c) >= 0) cur.current = roveCards(body.current, c, hint); }
+    function onFocus(e) { var c = e.target.closest && e.target.closest('.zr-card'), o = cur.current, b = body.current; if (!c || c === o || !inCol(b, c)) return;
+      if (o && inCol(b, o, true)) { roveTo(o, false); roveTo(c, true); cur.current = c; } else cur.current = roveCards(b, c, hint); } /* il fuoco su un'altra scheda della lista cambia solo le due schede: le altre, e il suggerimento dei tasti di una scheda appena arrivata, le mette a posto fix, che ogni cambio della lista richiama (richiesta 665) */
     function onKeyDown(e) { /* dopo l'onKeyDown della scheda: un tasto che il modulo ha già usato non si muove */
       var c = e.target, k = e.key; if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !c.classList || !c.classList.contains('zr-card')) return;
       var cs = colCards(body.current), i = cs.indexOf(c); if (i < 0) return;
