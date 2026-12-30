@@ -482,7 +482,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 70,8 KB | 24,2 KB | 135,5 KB | 29,6 KB |
+| solo la cornice, dall'ingresso per le app | 71,3 KB | 24,5 KB | 135,5 KB | 29,6 KB |
 | la cornice e due componenti per nome | 94,8 KB | 32,2 KB | 135,4 KB | 29,9 KB |
 | la stessa cornice, dall'ingresso di sempre | 491,2 KB | 158,8 KB | 123,5 KB | 25,4 KB |
 
@@ -517,7 +517,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.087 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.123 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -2829,6 +2829,12 @@ registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino all
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión
 de proyectos»): l'id e l'indirizzo non cambiano, cambia il nome che la cornice mostra.
+Dalla voce #6014 il registro ha anche Business (id `business`, icona `building`, tono `pine`, `https://business.zeiras.com`,
+`plus: true`, dopo AI Board); il nome è «Business» in tutte e tre le lingue. Un id nuovo vuol dire un valore in più di
+`IdDiProdotto`: un frontend che dà un testo per ogni prodotto (zr-home, `frasiDeiProdotti`) aggiunge `business`, o il suo
+`tsc` è rosso. Dalla voce #6020 una voce può avere `ospiti: false`: il modulo non si mostra nel menu Moduli all'ospite del
+workspace, nemmeno se il backoffice glielo dà `attivo`, e resta solo quando è il modulo aperto. Si scrive solo dove è falso:
+senza il campo gli ospiti vedono il modulo come prima. Oggi lo ha Business (richiesta di zr-business).
 
 Il colore di un workspace fuori dalla cornice — un elenco dei workspace in una pagina del frontend — lo dà
 `tonoDelWorkspace(id)`, dallo stesso ingresso (dalla `v1.7.0`): è la regola che usa il selettore della cornice, quindi per
