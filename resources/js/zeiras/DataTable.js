@@ -177,9 +177,11 @@ import '../../css/zeiras/DataTable.css';
       if (t.scrollIntoView) t.scrollIntoView({ block: 'start', behavior: w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     var rid = function (r, i) { return r.id != null ? r.id : i; };
-    var allOn = shown.length > 0 && shown.every(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; });
-    var someOn = !allOn && shown.some(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
-    function all() { var ids = shown.map(function (r, i) { return rid(r, from + i); }), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
+    function sceglibile(r) { return !p.isRowSelectable || !!p.isRowSelectable(r); } /* una riga che non si può scegliere non ha la casella, e «Seleziona tutti» la salta (richiesta 661) */
+    var pick = []; shown.forEach(function (r, i) { if (sceglibile(r)) pick.push(rid(r, from + i)); });
+    var allOn = pick.length > 0 && pick.every(function (x) { return sel.indexOf(x) >= 0; });
+    var someOn = !allOn && pick.some(function (x) { return sel.indexOf(x) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
+    function all() { var ids = pick, n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
     var off = !!p.selectionDisabled; /* durante un'operazione sulle righe scelte la selezione non cambia: caselle e «Deseleziona» spenti (richiesta 215) */
     /* una riga sola: «1 selezionato»; se la pagina ha dato solo il suo «selected», resta quello (richiesta 214) */
     /* la selezione è per id e resta cambiando pagina: il numero dice anche quante scelte stanno in altre pagine (richiesta 655); il «selected» del modulo resta com'era */
@@ -201,25 +203,25 @@ import '../../css/zeiras/DataTable.css';
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
       sortCols.length && rows.length > 1 ? h(Field, { className: 'zr-table-sortbar', label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
         onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); if (!srv) pg[1](1); } }) : null,
-      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
+      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
       h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },
         h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first'), ref: tbl, tabIndex: more ? undefined : -1, 'aria-label': p.label, 'aria-busy': p.loading ? 'true' : undefined }, /* tabindex -1: il fuoco dopo un cambio di pagina (richiesta 655) */ /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
           h('thead', null, h('tr', null,
-            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': selPage, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null,
+            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null,
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
               return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
                 !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
             }))),
           h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
-            var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
+            var id = rid(r, from + i), can = sceglibile(r), on = can && sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
             /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */
             return h('tr', { key: id, className: cx(on && 'is-selected', p.onRowClick && 'is-clickable'), tabIndex: p.onRowClick ? 0 : undefined, 'aria-describedby': p.onRowClick ? tid + '-o' : undefined,
               onMouseDown: p.onRowClick ? function (e) { pressoDaControllo.current = fuoriDallaRiga(e); } : undefined,
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
-              p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
+              p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, can ? h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } }) : null) : null, /* la cella resta vuota: le colonne restano allineate */
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', !k && conLato && 'has-side', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
           }) : p.loading ? h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, h(Skeleton, { lines: 5 }))) : p.error ? null : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))), /* la prima lettura: lo scheletro; con l'errore mai lo stato vuoto */
       p.error ? h(Alert, { tone: 'danger', className: 'zr-table-error', action: p.onRetry ? h(Button, { variant: 'secondary', size: 'sm', onClick: p.onRetry }, L.retry) : null }, rows.length ? L.error : L.errorList) : null, /* l'errore: restano righe e selezione, sopra il piè; senza righe niente piè */
