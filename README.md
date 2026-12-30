@@ -2829,7 +2829,6 @@ registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino all
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión
 de proyectos»): l'id e l'indirizzo non cambiano, cambia il nome che la cornice mostra.
-
 Dalla voce #6014 il registro ha anche Business (id `business`, icona `building`, tono `pine`, `https://business.zeiras.com`,
 `plus: true`, dopo AI Board); il nome è «Business» in tutte e tre le lingue. Un id nuovo vuol dire un valore in più di
 `IdDiProdotto`: un frontend che dà un testo per ogni prodotto (zr-home, `frasiDeiProdotti`) aggiunge `business`, o il suo
