@@ -321,7 +321,8 @@ it('il registro elenca nell\'ordine della linea guida 10 Dashboard e i sei prodo
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'plus', 'presto', 'tono'],
             // Voce 6014: Business (Amministrazione) è Plus (GO di zr-pm-ac 29/12); voce 6020: gli ospiti del workspace non lo vedono nel menu Moduli.
             ['icona', 'id', 'in_arrivo', 'indirizzo', 'ospiti', 'plus', 'presto', 'tono'],
-            ...array_fill(0, 3, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
+            // Supporto e i tre «Presto».
+            ...array_fill(0, 4, ['icona', 'id', 'in_arrivo', 'indirizzo', 'presto', 'tono']),
         ])
         ->and(array_column($voci, 'icona', 'id'))->toBe([
             'home' => 'home', 'pm' => 'board', 'crm' => 'users', 'bookings' => 'calendar', 'flow' => 'euro', 'project' => 'gantt', 'aiboard' => 'bot', 'business' => 'building', 'support' => 'message', 'reports' => 'chart',
@@ -447,7 +448,7 @@ it('il controllo trova un\'icona fuori dal set, un tono che non esiste, un indir
     $voci[2]['nome'] = 'CRM';
     $voci[3]['icona'] = 'calendar-days';
     $voci[3]['indirizzo'] = 'https://cal.zeiras.com';
-    unset($voci[8]['presto']);
+    unset($voci[9]['presto']);
     $voci[1]['risorse'][] = ['tipo' => 'board.board', 'icona' => 'card', 'percorso' => '/b', 'contenitore' => 'sì', 'nome' => 'Board'];
     $voci[1]['risorse'][] = ['tipo' => ' ', 'icona' => 'board', 'percorso' => '/b/{id}/c/{id}', 'contenitore' => false];
     // Un percorso senza `{id}`, o senza la barra davanti, non è il percorso vuoto: resta un problema.
