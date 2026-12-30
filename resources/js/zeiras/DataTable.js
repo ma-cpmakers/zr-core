@@ -159,7 +159,8 @@ import '../../css/zeiras/DataTable.css';
     if (sort && !sortOwn && !srv) {
       var c = tutte.find(function (x) { return x.key === sort.key; }); /* anche una colonna nascosta ordina col suo sortValue */
       var get = (c && c.sortValue) || function (r) { return r[sort.key]; };
-      sorted.sort(function (a, b) { var x = get(a), y = get(b); var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
+      function vuoto(v) { return v == null || v === '' || v !== v; } /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659) */
+      sorted.sort(function (a, b) { var x = get(a), y = get(b), vx = vuoto(x), vy = vuoto(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
     }
     var pages = more || srv ? 1 : Math.max(1, Math.ceil(sorted.length / size));
     if (page > pages && !srv) page = pages; /* meno righe di prima: l'ultima pagina che c'è */

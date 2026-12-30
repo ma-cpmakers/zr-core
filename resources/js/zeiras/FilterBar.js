@@ -12,10 +12,19 @@ import { Button } from './Button';
 import { Label } from './Label';
 import { useId } from './AppShell';
 import { useCompLabels } from './interni/useCompLabels';
-import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
+import { Dialog } from './Dialog';
+import { FILTER_TEXTS, filterCut } from './interni/FILTER_TEXTS';
 
   function FilterBar(p) {
     var id = useId('flt'), L = useCompLabels(FILTER_TEXTS, p.labels, 'FilterBar'), act = Array.isArray(p.activeFilters) ? p.activeFilters : null;
+    /* sotto i 720 px il pannello è un foglio che sale dal basso, il Dialog size="sm": titolo, ✕, i campi e «Mostra» largo in fondo (richiesta 660) */
+    var nq = useState(function () { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 720px)').matches; }), narrow = nq[0];
+    React.useEffect(function () {
+      if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+      var m = window.matchMedia('(max-width: 720px)'), f = function () { nq[1](m.matches); }; f();
+      if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+      return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); };
+    }, []);
     var os = useState(false), open = os[0], setOpen = os[1], chips = useRef(null), next = useRef(null), into = useRef(false), anc = useRef(null);
     function fk(f, i) { return f.id != null ? String(f.id) : '#' + i; }
     var sig = act ? act.map(fk).join('\u0001') : '';
@@ -81,6 +90,7 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
       side.current = s; var max = s === 'over' ? y1 - y0 - 2 * g : nat > room[s] ? room[s] - g : nat; max = Math.max(max, nat - Math.max(0, fh - 76)); fit = nat > max; /* almeno un campo: dove non basta nemmeno lì (il telefono in orizzontale con la tastiera) scorre il contenitore */
       st.top = s === 'over' ? Math.max(y0 + g, Math.min(b.bottom + g, y1 - g - Math.min(nat, max))) - b.top + 'px' : s === 'above' ? 'auto' : '';
       st.bottom = s === 'above' ? 'calc(100% + ' + g + 'px)' : ''; st.maxHeight = fit ? Math.floor(max) + 'px' : ''; pn.classList.toggle('is-fit', fit);
+      if (fit) { var cut = filterCut(f, f.clientHeight); if (cut) st.maxHeight = Math.floor(max - cut) + 'px'; } /* il bordo a metà di un campo (richiesta 660) */
       /* l'area è cambiata (la tastiera che si apre): il campo in cui si scrive resta in vista */
       var ae = document.activeElement, was = tall.current, fr = f.getBoundingClientRect(); tall.current = fit ? f.clientHeight : 0;
       if (fit && was !== f.clientHeight && ae !== f && f.contains(ae)) { var ar = ae.getBoundingClientRect(); if (ar.bottom > fr.bottom - 4) f.scrollTop += ar.bottom - fr.bottom + 4; else if (ar.top < fr.top + 4) f.scrollTop += ar.top - fr.top - 4; }
@@ -92,7 +102,20 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
       if (pop === seen) return;
       h0 = pop.parentElement.getBoundingClientRect().top; var down = pop.getBoundingClientRect().bottom + 4 - fr.bottom; if (down > 0) f.scrollTop += Math.min(down, Math.max(0, h0 - fr.top - 4));
     }
-    React.useLayoutEffect(function () { if (open) place(); else side.current = ''; });
+    React.useLayoutEffect(function () { if (open && !narrow) place(); else side.current = ''; });
+    /* nel foglio scorre il Dialog, sotto il piede che resta fermo: anche lì il bordo cade a metà di un campo (richiesta 660) */
+    React.useLayoutEffect(function () {
+      var f = open && narrow && document.getElementById(id + '-f'), box = f && f.closest('.zr-dialog'); if (!box) return undefined;
+      function fit() {
+        box.style.maxHeight = ''; if (box.scrollHeight <= box.clientHeight + 1) return;
+        var foot = box.querySelector(':scope > .zr-dialog-foot'), br = box.getBoundingClientRect(), k = box.offsetHeight ? br.height / box.offsetHeight : 1,
+          cut = filterCut(f, box.clientHeight - (foot ? foot.offsetHeight : 0) - ((f.getBoundingClientRect().top - br.top) / k - box.clientTop + box.scrollTop));
+        if (cut) box.style.maxHeight = Math.floor(box.clientHeight - cut) + 'px';
+      }
+      var ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { fit(); }); if (ro) ro.observe(f); /* i campi che cambiano altezza (il font che arriva, un errore sotto un campo) */
+      fit(); window.addEventListener('resize', fit);
+      return function () { if (ro) ro.disconnect(); window.removeEventListener('resize', fit); box.style.maxHeight = ''; };
+    }, [open, narrow]);
     React.useEffect(function () {
       var pn = open && document.getElementById(id + '-p'), f = pn && pn.firstElementChild; if (!f) return;
       var raf = 0, v = window.visualViewport, ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
@@ -106,8 +129,11 @@ import { FILTER_TEXTS } from './interni/FILTER_TEXTS';
     /* «Filtra» e sotto il suo pannello (richiesta 453, come «Filtra» aperto del design dei Contatti): i controlli del modulo (children), «Azzera» (con onClear) e «Mostra»
        (showLabel, per esempio «Mostra 12 contatti»), che chiude il pannello e rende il fuoco a «Filtra». Il pannello sta subito dopo il pulsante: il Tab ci entra da lì */
     var fb = act ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
-      h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 || p.listName ? L.filter + (p.listName ? ': ' + p.listName : '') + (n > 0 ? ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : '') : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
+      h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': narrow ? undefined : id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 || p.listName ? L.filter + (p.listName ? ': ' + p.listName : '') + (n > 0 ? ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : '') : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
         L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */ /* listName: con due liste nella pagina «Filtra» e il suo pannello dicono quale, «Filtra: Da incassare» (richiesta 658) */
+      narrow ? h(Dialog, { open: open, size: 'sm', title: L.filters + (p.listName ? ': ' + p.listName : ''), onClose: close,
+        footer: [p.onClear ? h(Button, { key: 'c', variant: 'ghost', onClick: p.onClear }, L.clear) : null, h(Button, { key: 's', onClick: close }, p.showLabel || L.show)] },
+        h('div', { id: id + '-f', className: 'zr-filter-fields' }, p.children)) : /* aperto, i campi del foglio si montano; il modulo tiene ciò che c'è scritto nel suo stato */
       h('div', { id: id + '-p', className: 'zr-filter-panel', role: open ? 'dialog' : undefined, 'aria-label': open ? L.filters + (p.listName ? ': ' + p.listName : '') : undefined, hidden: !open }, /* chiuso resta montato (i campi del modulo tengono ciò che c'è scritto) ma non è un dialogo: il primo [role=dialog] della pagina è quello aperto (richiesta 491) */
         h('div', { className: 'zr-filter-fields', onKeyUp: function (e) { if (e.key === 'Tab' && e.currentTarget.parentElement.classList.contains('is-fit')) e.target.scrollIntoView({ block: 'nearest' }); } }, p.children), /* Safari lascia tagliato un campo che col Tab si vedeva già in parte */
         h('div', { className: 'zr-filter-foot' },
