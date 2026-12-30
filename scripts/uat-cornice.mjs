@@ -2715,12 +2715,12 @@ async function accessibilitaDellaCornice(page, apri) {
 
 /**
  * TT (dalla v5.41.0, voce #4735 · T1.2, richiesta 398), su `layout.html?tocco=1&lingua=<l>` con `--testi-tabella`, a 1280 e a 390 px:
- * TT.1 la casella che sceglie tutte le righe della DataTable ha il nome della lingua della pagina («Seleziona tutti», «Select all»,
- * «Seleccionar todos»); TT.2 nei nomi e nei testi della tabella non c'è il testo di un'altra lingua né una chiave (`selectAll`).
+ * TT.1 la casella che sceglie tutte le righe della DataTable ha il nome della lingua della pagina («Seleziona questa pagina», «Select this page»,
+ * «Seleccionar esta página», dalla richiesta 655); TT.2 nei nomi e nei testi della tabella non c'è il testo di un'altra lingua né una chiave (`selectAll`).
  * La lingua è il parametro `lingua` dell'indirizzo (senza: l'italiano).
  */
 async function testiDellaTabella(page, apri) {
-    const tutte = { it: 'Seleziona tutti', en: 'Select all', es: 'Seleccionar todos' };
+    const tutte = { it: 'Seleziona questa pagina', en: 'Select this page', es: 'Seleccionar esta página' };
     await apri(indirizzo);
     const lingua = new URL(indirizzo).searchParams.get('lingua') ?? 'it';
     const atteso = tutte[lingua];
@@ -2735,7 +2735,7 @@ async function testiDellaTabella(page, apri) {
 
             return { nomi: visibili.map(nome), testo: [sezione.innerText, ...[...sezione.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label'))].join(' | ') };
         });
-        scrivi(nomi.includes(atteso) ? '✅' : '❌', 'TT.1', `a ${larghezza} px in «${lingua}» la casella che sceglie tutte le righe della DataTable si chiama «${atteso}» (richiesta 398)`, `nomi delle caselle: ${nomi.slice(0, 4).join(' · ')}`);
+        scrivi(nomi.includes(atteso) ? '✅' : '❌', 'TT.1', `a ${larghezza} px in «${lingua}» la casella che sceglie tutte le righe della DataTable si chiama «${atteso}» (richieste 398 e 655)`, `nomi delle caselle: ${nomi.slice(0, 4).join(' · ')}`);
         const estranei = [...altri.filter((t) => testo.includes(t)), ...(/\bselect(All|Row|RowName)\b/.test(testo) ? ['una chiave'] : [])];
         scrivi(estranei.length ? '❌' : '✅', 'TT.2', `a ${larghezza} px in «${lingua}» nella DataTable nessun testo di un'altra lingua né una chiave`, estranei.join(' · '));
     }
