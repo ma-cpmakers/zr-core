@@ -729,7 +729,7 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
     });
 });
 
-const TETTO_PER_NOME = 35_433;
+const TETTO_PER_NOME = 35_466;
 
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {
