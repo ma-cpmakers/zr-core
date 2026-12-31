@@ -1442,6 +1442,8 @@ function aRichiesta(file) {
         ...(usa(testoSpostato, 'React') ? ["import * as React from 'react';"] : []),
         ...imports.map((uno) => uno.nomi.filter((nome) => usa(testoSpostato, nome))).flatMap((nomi, quale) => (nomi.length ? [`import { ${nomi.join(', ')} } from '${imports[quale].da}';`] : [])),
         ...(locali.length ? [`import { ${[...locali].sort().join(', ')} } from './${base}';`] : []),
+        // gli stili dei componenti a parte che il modulo di partenza importa: le classi spostate (.zr-colfilter…) sono le loro
+        ...righe.filter((riga) => /^import '[^']+\.css';$/.test(riga)),
         '',
         ...spostate,
         '',

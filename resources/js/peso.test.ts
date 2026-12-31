@@ -729,6 +729,8 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
     });
 });
 
+const TETTO_PER_NOME = 36_341;
+
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {
         expect(perNome.js).toContain(DELLA_TABELLA);
@@ -743,6 +745,12 @@ describe('un\'app che usa anche due componenti per nome porta quelli e non gli a
     it('pesa più della sola cornice e, con gzip, al più il 70% della stessa app dall\'ingresso di sempre', () => {
         expect(gzip(perNome.js)).toBeGreaterThan(gzip(soloCornice.js));
         expect(gzip(perNome.js)).toBeLessThanOrEqual(0.7 * gzip(diSempre.js));
+    });
+
+    // Voce 0698 (richiesta 676, zr-pm-ac 31/12): col lotto 0698 la DataTable ha il filtro per colonna; il pannello, le etichette e il
+    // foglio stanno in un pezzo a richiesta, e l'ingresso di quest'app ha la misura più 20 come tetto.
+    it(`pesa all'ingresso, con gzip, al più ${TETTO_PER_NOME} byte (voce 0698)`, () => {
+        expect(gzip(perNome.js)).toBeLessThanOrEqual(TETTO_PER_NOME);
     });
 });
 
@@ -861,11 +869,21 @@ describe('con zeiras.css gli stili di MentionField e AddressField arrivano col l
 // Voce 3511 · AC 1. Fino alla `v4.29.0` componenti.js era un modulo solo: una pagina a richiesta che ne prendeva un componente lo
 // lasciava nel JS d'ingresso, dove la cornice importa lo stesso modulo. Dalla `v4.30.0` ogni componente ha un modulo suo, e la
 // build lo mette nel pezzo che lo usa. `zr-table` è la classe della DataTable, che la cornice non usa.
+// Una classe che sta solo nel pannello dell'imbuto, nel pezzo del filtro (voce 0698).
+const DEL_FILTRO = 'zr-colfilter-values';
+
 describe('un componente che usa solo una pagina a richiesta sta nel pezzo della pagina, anche preso da componenti.js (voce 3511 · AC 1)', () => {
     it('la DataTable non sta nel JS d\'ingresso, e sta nel pezzo a richiesta; l\'AppShell resta nell\'ingresso', () => {
         expect(conLaTabellaARichiesta.js).not.toContain('zr-table');
         expect(conLaTabellaARichiesta.js).toContain(DELLA_CORNICE);
-        expect(conLaTabellaARichiesta.aRichiesta.filter((pezzo) => pezzo.includes('zr-table'))).toHaveLength(1);
+        expect(conLaTabellaARichiesta.aRichiesta.filter((pezzo) => pezzo.includes('zr-table') && !pezzo.includes(DEL_FILTRO))).toHaveLength(1);
+    });
+
+    // Voce 0698 (richiesta 676, zr-pm-ac 31/12): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina»
+    // della DataTable stanno in un pezzo loro (interni/filtroARichiesta.js), che la tabella chiede con import() al primo montaggio.
+    it('il filtro della DataTable non sta nel pezzo della tabella: sta in un pezzo suo, chiesto da quello', () => {
+        expect(conLaTabellaARichiesta.js).not.toContain(DEL_FILTRO);
+        expect(conLaTabellaARichiesta.aRichiesta.filter((pezzo) => pezzo.includes(DEL_FILTRO)).map((pezzo) => pezzo.includes('zr-table-wrap'))).toStrictEqual([false]);
     });
 });
 
@@ -909,18 +927,19 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(costruita().fileDelleFrasi.map((nome) => nome.replace(/-[\w-]{8,}\.json$/, '-<impronta>.json'))).toStrictEqual(['assets/en-<impronta>.json', 'assets/es-<impronta>.json', 'assets/it-<impronta>.json']);
     });
 
-    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri nove sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0), il tema del workspace (dalla v5.35.0), il campo «Chiedi» (dalla v5.143.0), gli assistenti (dalla v5.57.0) e il suggerimento del nome del modulo (voce 6103); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
+    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri dieci sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0), il tema del workspace (dalla v5.35.0), il campo «Chiedi» (dalla v5.143.0), gli assistenti (dalla v5.57.0) il suggerimento del nome del modulo (voce 6103) e il filtro della DataTable (voce 0698); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
+        const conIlFiltro = costruita() !== soloCornice; // il filtro della DataTable, a richiesta (voce 0698): solo dove c'è la tabella
         const lingueDeiPezzi = costruita().aRichiesta.map((pezzo) => Object.entries(FRASI).flatMap(([lingua, frase]) => (pezzo.includes(frase) ? [lingua] : [])));
 
-        expect(lingueDeiPezzi.sort()).toStrictEqual([[], [], [], [], [], [], [], [], [], ['en'], ['es'], ['it']]);
-        expect(costruita().pezzi).toHaveLength(9);
+        expect(lingueDeiPezzi.sort()).toStrictEqual([...Array.from({ length: conIlFiltro ? 10 : 9 }, () => []), ['en'], ['es'], ['it']]);
+        expect(costruita().pezzi).toHaveLength(conIlFiltro ? 10 : 9);
     });
 
     // Sprint 33 · T1.2 (voce #1915). Che il pezzo si chieda all'apertura della campanella, e non al montaggio, lo provano i casi
     // della cornice (`cornice.test.tsx`).
     it.each(app)('«%s»: ciò che compone la riga di una notifica non sta nel JS d\'ingresso ma in un pezzo a richiesta solo, che non è quello dei rimedi (sprint 33 · T1.2)', (_nome, costruita) => {
         expect(volte(costruita().js, DELLA_CAMPANELLA)).toBe(0);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, true], [true, false]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([...Array.from({ length: costruita() === soloCornice ? 7 : 8 }, () => [false, false]), [false, true], [true, false]]);
     });
 
     // Sprint 42 · T2.1 (voce #2054). Che il pezzo si chieda al primo fuoco nel campo, o alla prima parola, e non al montaggio, lo
@@ -936,7 +955,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     it.each(app)('«%s»: nel JS d\'ingresso il nome del pezzo della campanella sta fra virgolette dentro `import(`, dove «Riprova» lo legge, e così quello della ricerca (sprint 39 · T4.2; sprint 42 · T2.1)', (_nome, costruita) => {
         const nomi = [...costruita().js.matchAll(/import\(([\x22\x27\x60])(.+?)\1/g)].map(([, , nome = '']) => nome.replace(/-[\w-]{8,}\.js$/, '-<impronta>.js'));
 
-        expect(nomi.sort()).toStrictEqual(['./assistenti-<impronta>.js', './avvisi-<impronta>.js', './campanella-<impronta>.js', './chiedi-<impronta>.js', './ricerca-<impronta>.js', './rimedi-<impronta>.js', './tema-<impronta>.js']);
+        expect(nomi.sort()).toStrictEqual(['./assistenti-<impronta>.js', './avvisi-<impronta>.js', './campanella-<impronta>.js', './chiedi-<impronta>.js', ...(costruita() === soloCornice ? [] : ['./filtroARichiesta-<impronta>.js']), './ricerca-<impronta>.js', './rimedi-<impronta>.js', './tema-<impronta>.js']);
     });
 
     // Il pezzo importa il JS d'ingresso col nome del file, senza code: se un frontend serve l'ingresso con una coda sua
@@ -956,7 +975,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     it.each(app)('«%s»: il taglio del nome di chi ha fatto non sta nel JS d\'ingresso ma nel pezzo della campanella; l\'ingresso ha solo il Segmenter della sigla (sprint 33 · T2.4; voce 5203)', (_nome, costruita) => {
         expect(volte(costruita().js, 'Segmenter')).toBe(1);
         expect(volte(costruita().js, 'new Intl.Segmenter().segment(')).toBe(1);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [true, true]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([...Array.from({ length: costruita() === soloCornice ? 8 : 9 }, () => [false, false]), [true, true]]);
     });
 
     // Sprint 74 · T1.6 (voce 2548): il giorno e l'ora di una notifica (`weekday` è un'opzione che solo quel formattatore usa) li
@@ -1483,8 +1502,9 @@ describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', ()
 // v5.57.0 (voce 4797): la sezione «Assistenti» della barra. La riga dell'assistente del modulo, coi suoi testi nelle tre lingue e
 // la chiamata a /cornice/assistenti, sta in un pezzo a richiesta, che la cornice chiede solo nella barra di un modulo che ha un
 // assistente (`assistenti-a-richiesta.test.tsx`). Il suo tetto, con gzip, è la misura più 20: 2.170 misurati. v5.118.0 (voce 5198,
-// lotto 0610): 2.217, il testo intero della riga nel suggerimento (`title`), 2.197 misurati.
-const TETTO_DEGLI_ASSISTENTI = 2_217;
+// lotto 0610): 2.217, il testo intero della riga nel suggerimento (`title`), 2.197 misurati. Voce 0698 (richiesta 676): 2.257, con
+// `h` e `cx` che la build mette in file loro, comuni a ingresso e pezzi, quando c'è anche il pezzo del filtro: il pezzo li importa, 2.237 misurati.
+const TETTO_DEGLI_ASSISTENTI = 2_257;
 const DEGLI_ASSISTENTI = '/cornice/assistenti';
 
 describe('la sezione degli assistenti sta in un pezzo a richiesta suo (voce 4797)', () => {

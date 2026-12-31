@@ -18,6 +18,7 @@ import { RadioGroup } from '../RadioGroup';
 import { Dialog } from '../Dialog';
 import { onTip } from './onTip';
 import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, valoreFiltro, vuotoDT } from './righeLette';
+import '../../../css/zeiras/DataTable.css';
 
   function FiltroCampi(p) {
     var c = p.c, f = p.f || {}, L = p.L, t = c.filter.type || 'values', nome = p.nome, qs = useState(''), q = qs[0], err = erroreFiltro(c, f, L);
