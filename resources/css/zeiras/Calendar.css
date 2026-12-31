@@ -14,7 +14,7 @@
 .zr-cal-grid th { padding: 0 0 var(--space-1-5); font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--ink-muted); text-align: center; text-transform: capitalize; }
 .zr-cal-cell { padding: 1px; vertical-align: top; text-align: center; }
 .zr-cal-day { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: inherit; font-size: 0.875rem; font-variant-numeric: tabular-nums; cursor: pointer; }
-.zr-cal-day:hover:not(.is-disabled):not(.is-selected) { background: var(--surface-sunken); }
+.zr-cal-day:hover:not(.is-disabled):not(.is-unavailable):not(.is-available):not(.is-selected) { background: var(--surface-sunken); }
 .zr-cal-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; z-index: 1; }
 .zr-cal-day.is-today { font-weight: 700; border-color: var(--line-strong); }
 .zr-cal-day.is-selected { background: var(--pine); border-color: var(--pine); color: var(--on-pine); font-weight: 600; }
@@ -22,6 +22,12 @@
 .zr-cal-cell.is-outside .zr-cal-day:not(.is-selected) { color: var(--ink-muted); }
 .zr-cal-dot { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: var(--radius-pill); background: var(--pine); }
 .zr-cal-day.is-selected .zr-cal-dot { background: var(--on-pine); }
+.zr-cal-day.is-unavailable:not(.is-selected) { color: var(--ink-muted); cursor: not-allowed; } /* availability: il giorno che non si prenota è solo grigio, senza barra (richiesta 654) */
+.zr-cal-day.is-available:not(.is-selected) { background: var(--pine-soft); } /* il giorno prenotabile: fondo pine-soft e punto */
+.zr-cal-day.is-available:hover:not(.is-selected) { background: var(--pine-soft); border-color: var(--pine); }
+.zr-cal.is-picker:has(.is-available, .is-unavailable) .zr-cal-day { height: max(40px, calc(1em + 22px)); } .zr-cal.is-picker:has(.is-available, .is-unavailable) .zr-cal-num { line-height: 1; } /* availability col testo grande: il giorno cresce e il punto resta sotto il numero (richiesta 654, T1.5) */
+@media (pointer: coarse) { .zr-cal.is-picker:has(.is-available, .is-unavailable) .zr-cal-day { height: max(44px, calc(1em + 22px)); } }
+@media (forced-colors: active) { .zr-cal-day.is-unavailable { color: GrayText; } .zr-cal-day.is-available .zr-cal-dot { forced-color-adjust: none; background: CanvasText; } }
 .zr-cal.is-month .zr-cal-grid { width: 100%; }
 .zr-cal.is-month .zr-cal-cell { height: 104px; padding: var(--space-1); border: 1px solid var(--line); text-align: left; }
 .zr-cal.is-month .zr-cal-cell.is-outside { background: var(--surface-sunken); }
