@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+use Zeiras\Auth\Ingresso;
+use Zeiras\Auth\Sessione;
 
 /**
  * Le intestazioni di sicurezza dei frontend di Zeiras, su ogni risposta che passa dai middleware di Laravel: solo HTTPS per un
@@ -29,6 +31,11 @@ use Throwable;
  *
  * Una CSP che la risposta porta già non si tocca: resta, e quella del modulo le esce accanto. Una sola è scartata, quella che
  * PHP all'invio non saprebbe scrivere: al suo posto esce la più stretta (PIU_STRETTA), e lo dice il log (handle).
+ *
+ * `frame-ancestors` è `'none'` per tutti. Un'eccezione sola, dalla v5.203.0: una pagina pubblica che un cliente incornicia nel suo
+ * sito (le prenotazioni di Bookings) dice a runtime da quali origini (incorniciabileDa), perché le origini sono dati del cliente e
+ * non configurazione. Solo `https://` scritte per intero, al più MAX_CORNICI, mai `'self'` né jolly; e solo su una risposta a una
+ * richiesta senza la sessione di una persona né un gettone: con quelli `frame-ancestors` resta `'none'` (Decisione di zr-pm-ac, 31/12).
  */
 final class IntestazioniSicurezza
 {
@@ -59,6 +66,12 @@ final class IntestazioniSicurezza
      * chiedesse il valore scartato non si sa, o non si può dire al browser: di sicuro questa non è più larga.
      */
     private const PIU_STRETTA = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox";
+
+    /** L'attributo della richiesta su cui una pagina pubblica scrive le origini che la possono incorniciare (incorniciabileDa). */
+    private const CORNICI = 'zr-core.csp-cornici';
+
+    /** Quante origini, al più, entrano in `frame-ancestors`: le altre sono scartate, e l'avviso dice quante. */
+    public const MAX_CORNICI = 20;
 
     /** Quanti scarti porta, al più, la riga d'avviso di una risposta: degli altri dice solo quanti sono. */
     private const SCARTI_NELL_AVVISO = 5;
@@ -196,6 +209,80 @@ final class IntestazioniSicurezza
     }
 
     /**
+     * La pagina pubblica che risponde a questa richiesta si lascia incorniciare dalle origini date, e da nessun'altra: `frame-ancestors`
+     * le porta al posto di `'none'`. Le origini sono dati (il sito del cliente), non configurazione: per questo si danno a runtime, e
+     * per questo l'avviso di uno scarto non ne dice il valore. Entra un'origine `https://` scritta per intero, come per le altre
+     * direttive, ma non `'self'`; al più MAX_CORNICI, nell'ordine dato e una volta sola. Nessuna valida, o nessuna data: `'none'`.
+     * Vale solo se la richiesta non ha la sessione di una persona né un gettone (conPersona): con quelli resta `'none'`, sempre. Vale
+     * per la risposta a questa richiesta sola, e chiamata due volte vale l'ultima. Sta sulla richiesta del container, come perLaPagina.
+     *
+     * @param  array<mixed>  $origini
+     */
+    public static function incorniciabileDa(array $origini): void
+    {
+        request()->attributes->set(self::CORNICI, $origini);
+    }
+
+    /**
+     * Le origini che possono incorniciare la risposta a questa richiesta, già scritte per `frame-ancestors`, o null per `'none'`; e gli
+     * scarti, senza i valori. Senza la chiamata di incorniciabileDa, o con una persona nella richiesta, null e nessuno scarto.
+     *
+     * @return array{0: ?string, 1: list<string>}
+     */
+    private static function cornici(): array
+    {
+        $richiesta = request();
+        if (! $richiesta->attributes->has(self::CORNICI) || self::conPersona($richiesta)) {
+            return [null, []];
+        }
+
+        $date = $richiesta->attributes->get(self::CORNICI);
+        if (! is_array($date)) {
+            return [null, ['cornici: le origini non sono una lista ('.get_debug_type($date).')']];
+        }
+
+        $origini = [];
+        $scartate = [];
+        foreach ($date as $origine) {
+            if (! is_string($origine)) {
+                $scartate[] = 'cornici: un\'origine non è un testo ('.get_debug_type($origine).')';
+            } elseif ($origine === "'self'" || ! self::ammessa($origine)) {
+                $scartate[] = 'cornici: un\'origine non ammessa';
+            } elseif (! in_array($origine, $origini, true)) {
+                $origini[] = $origine;
+            }
+        }
+        if (count($origini) > self::MAX_CORNICI) {
+            $scartate[] = 'cornici: '.(count($origini) - self::MAX_CORNICI).' origini oltre le '.self::MAX_CORNICI;
+            $origini = array_slice($origini, 0, self::MAX_CORNICI);
+        }
+
+        return [$origini === [] ? null : implode(' ', $origini), $scartate];
+    }
+
+    /**
+     * Se la richiesta porta la sessione di una persona o un gettone: un'intestazione `Authorization`, o nella sessione lo stato di
+     * zr-auth (una persona, un ospite, lo staff, un ingresso a metà). Nel dubbio sì: se la sessione non si legge, la pagina resta
+     * non incorniciabile.
+     */
+    private static function conPersona(Request $richiesta): bool
+    {
+        if ($richiesta->headers->has('Authorization')) {
+            return true;
+        }
+        try {
+            if (! $richiesta->hasSession()) {
+                return false;
+            }
+            $sessione = $richiesta->session();
+
+            return $sessione->has(Sessione::CHIAVE) || $sessione->has(Ingresso::CHIAVE);
+        } catch (Throwable) {
+            return true;
+        }
+    }
+
+    /**
      * La CSP di una risposta: quella di tutti, più ciò che il modulo aggiunge per sempre, più ciò che la pagina aggiunge per
      * sé. Le direttive escono nell'ordine di ORDINE, e una senza sorgenti non esce; dentro una direttiva prima le parole fra
      * apici e poi le origini, ognuna una volta sola e nell'ordine in cui sono dichiarate: tutti, modulo, pagina. Non lancia:
@@ -289,8 +376,12 @@ final class IntestazioniSicurezza
         }
 
         [$csp, $dallaComposizione] = self::componi(config('zr-core.csp', []), $dellaPagina);
+        [$cornici, $dalleCornici] = self::cornici();
+        if ($cornici !== null) {
+            $csp = str_replace("frame-ancestors 'none'", 'frame-ancestors '.$cornici, $csp);
+        }
 
-        return [$csp, [...$dallaComposizione, ...$scartate]];
+        return [$csp, [...$dallaComposizione, ...$scartate, ...$dalleCornici]];
     }
 
     /**

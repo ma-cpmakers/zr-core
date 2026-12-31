@@ -15,6 +15,7 @@ use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Zeiras\Auth\Ingresso;
+use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\IntestazioniSicurezza;
 
 // Sprint 16 · T1 (voce #1472). La CSP di un frontend di Zeiras composta da tre strati: quella di tutti, ciò che un modulo
@@ -1232,3 +1233,132 @@ it('in img-src di una pagina le forme vicine a blob: restano scartate e la CSP r
     'mediastream' => 'mediastream:',
     'filesystem' => 'filesystem:',
 ]);
+
+// Voce frame-ancestors (AI Board, 31/12): una pagina pubblica che un cliente incornicia nel suo sito dice a runtime da quali
+// origini; solo senza la sessione di una persona né un gettone (Decisione di zr-pm-ac, 31/12).
+
+const CORNICI_DI_PROVA = ['https://www.cliente.example', 'https://prenota.cliente.example:8443'];
+
+/** Una pagina pubblica nel gruppo web, con la sessione: si lascia incorniciare dalle origini date. */
+function paginaIncorniciabile(array $origini = CORNICI_DI_PROVA): void
+{
+    Route::middleware('web')->get('/prova/prenota', function () use ($origini) {
+        IntestazioniSicurezza::incorniciabileDa($origini);
+
+        return 'prenota';
+    });
+}
+
+it('una pagina pubblica incorniciabile da due origini ha frame-ancestors con quelle, nell\'ordine e senza \'none\'; il resto della CSP è quello di tutti, e nessun avviso (frame · 1)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    paginaIncorniciabile([...CORNICI_DI_PROVA, CORNICI_DI_PROVA[0]]);
+
+    expect($this->get('/prova/prenota')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://www.cliente.example https://prenota.cliente.example:8443', CSP_DI_TUTTI)])
+        ->and($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI])
+        ->and(avvisiNelLog())->toBe([]);
+});
+
+it('con la sessione di una persona, di un ingresso a metà o con un gettone nella richiesta la pagina resta frame-ancestors \'none\', anche se chiede le sue origini (frame · 2, Decisione di zr-pm-ac 31/12)', function (string $come) {
+    primoDeiGlobali();
+    rotteDiProva();
+    paginaIncorniciabile();
+
+    $risposta = match ($come) {
+        'persona' => $this->withSession([Sessione::CHIAVE => ['accesso' => 'acc_1', 'gettoni' => ['accesso' => 'g'], 'scade_il' => now()->addHour()->toIso8601String(), 'utente' => ['id' => 'u1'], 'workspace' => null, 'ruolo' => null]])->get('/prova/prenota'),
+        'gettone scaduto' => $this->withSession([Sessione::CHIAVE => ['accesso' => 'acc_1', 'gettoni' => ['accesso' => 'g'], 'scade_il' => now()->subHour()->toIso8601String(), 'utente' => ['id' => 'u1'], 'workspace' => null, 'ruolo' => null]])->get('/prova/prenota'),
+        'ingresso' => $this->withSession([Ingresso::CHIAVE => ['stato' => 'a metà']])->get('/prova/prenota'),
+        'authorization' => $this->get('/prova/prenota', ['Authorization' => 'Bearer qualcosa']),
+    };
+
+    expect($risposta->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI]);
+})->with(['persona', 'gettone scaduto', 'ingresso', 'authorization']);
+
+it('una sessione senza zr-auth, quella di un visitatore, non ferma le origini della pagina (frame · 2)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    paginaIncorniciabile(['https://www.cliente.example']);
+
+    expect($this->withSession(['carrello' => 'qualcosa'])->get('/prova/prenota')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://www.cliente.example', CSP_DI_TUTTI)]);
+});
+
+it('un\'origine non ammessa è scartata e l\'avviso non ne dice il valore; senza origini valide frame-ancestors resta \'none\' (frame · 3)', function (mixed $origine) {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    paginaIncorniciabile([$origine]);
+
+    expect($this->get('/prova/prenota')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI]);
+    $avvisi = avvisiNelLog();
+    expect($avvisi)->toHaveCount(1)->and($avvisi[0])->toContain('cornici: un\'origine');
+    if (is_string($origine) && $origine !== '') {
+        expect($avvisi[0])->not->toContain($origine);
+    }
+})->with([
+    'self' => ["'self'"], 'jolly' => ['*'], 'https:' => ['https:'], 'http' => ['http://www.cliente.example'],
+    'percorso' => ['https://www.cliente.example/pagina'], 'jolly nel nome' => ['https://*.cliente.example'],
+    'none' => ["'none'"], 'iniezione' => ["https://www.cliente.example; script-src *"], 'a capo' => ["https://www.cliente.example\r\nX-Altro: 1"],
+    'vuota' => [''], 'numero' => [7], 'null' => [null], 'lista' => [['https://www.cliente.example']],
+]);
+
+it('accanto a un\'origine non ammessa quelle valide entrano (frame · 3)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    paginaIncorniciabile(['*', 'https://www.cliente.example']);
+
+    expect($this->get('/prova/prenota')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://www.cliente.example', CSP_DI_TUTTI)])
+        ->and(avvisiNelLog())->toHaveCount(1);
+});
+
+it('entrano al più venti origini: le altre sono scartate, e l\'avviso dice quante (frame · 4)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    $origini = array_map(fn (int $n) => 'https://c'.$n.'.cliente.example', range(1, 23));
+    paginaIncorniciabile($origini);
+
+    expect($this->get('/prova/prenota')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors '.implode(' ', array_slice($origini, 0, 20)), CSP_DI_TUTTI)])
+        ->and(IntestazioniSicurezza::MAX_CORNICI)->toBe(20)
+        ->and(avvisiNelLog())->toHaveCount(1)
+        ->and(avvisiNelLog()[0])->toContain('3 origini oltre le 20');
+});
+
+it('una lista vuota lascia frame-ancestors \'none\' senza avvisi; le origini di una pagina non arrivano alla risposta dopo, e chiamata due volte vale l\'ultima (frame · 5)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    paginaIncorniciabile([]);
+    Route::middleware('web')->get('/prova/due-volte', function () {
+        IntestazioniSicurezza::incorniciabileDa(['https://prima.cliente.example']);
+        IntestazioniSicurezza::incorniciabileDa(['https://dopo.cliente.example']);
+
+        return 'due volte';
+    });
+
+    expect($this->get('/prova/prenota')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI])
+        ->and($this->get('/prova/due-volte')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://dopo.cliente.example', CSP_DI_TUTTI)])
+        ->and($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI])
+        ->and(avvisiNelLog())->toBe([]);
+});
+
+it('le origini della pagina stanno solo in frame-ancestors: non allargano nessun\'altra direttiva, e una pagina con nome tiene le sue sorgenti accanto (frame · 6)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    configurazioneDiHome();
+    Route::middleware('web')->get('/prova/prenota-turnstile', function () {
+        IntestazioniSicurezza::perLaPagina('turnstile');
+        IntestazioniSicurezza::incorniciabileDa(['https://www.cliente.example']);
+
+        return 'prenota';
+    });
+
+    expect($this->get('/prova/prenota-turnstile')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://www.cliente.example', CSP_DI_HOME_CON_TURNSTILE)]);
+});
