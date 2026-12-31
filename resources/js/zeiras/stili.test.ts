@@ -13,6 +13,10 @@ import { bundleIntero, classiInsieme, coiCssDelPacchetto, coiFontDelPacchetto, d
 const delRepo = (percorso: string) => fileURLToPath(new URL(`../../../${percorso}`, import.meta.url));
 const bundleCss = readFileSync(delRepo('resources/zeiras/bundle.css'), 'utf8');
 const bundleJs = readFileSync(delRepo('resources/zeiras/bundle.js'), 'utf8');
+// Il bundle diviso una volta sola, quando il file si carica, fuori dal tempo dei casi: una divisione costa 2,6 s in locale e
+// in CI fino a 5,5, e ogni caso che la rifaceva andava oltre i 5 s del runner (v5.204.0, v5.206.0, v5.209.0). Nessun caso
+// la cambia; i casi che dividono un bundle ritoccato la rifanno, col loro tetto.
+const DIVISO = dividiIlCss(bundleCss);
 // Dalla `v4.8.1` (#3055) l'Alert ha un modulo suo ma non un CSS suo: i suoi stili restano in zeiras.css, dove servono anche al Toast.
 const NOMI = STILI_A_PARTE;
 /**
@@ -30,7 +34,7 @@ const IMPORT_DEL_PACCHETTO = ["@import './font.css';", "@import './movimento.css
 
 describe('gli stili dei componenti a parte escono dal CSS del primo carico (sprint 75 · T1.1, T1.2)', () => {
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
 
         expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'StepNav', 'DataTable', 'Pager', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
@@ -43,7 +47,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('la coda del TimeField sotto il commento del RecurrenceField resta in zeiras.css, non va nel CSS del DateField (voce 5206)', () => {
         // Lotto 0631: il bundle mette il blocco del RecurrenceField prima dell'ultima regola del TimeField, che nomina `.zr-input` come
         // il DateField. È la coda delle regole del TimeField che stanno in zeiras.css: ci resta, e il TimeField senza DateField la porta.
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
         const errore = '.zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }';
 
         expect(bundleCss.indexOf('/* RecurrenceField')).toBeLessThan(bundleCss.indexOf(errore));
@@ -64,7 +68,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.zeiras).toContain(errore);
         expect(divisi.zeiras).not.toContain(mention);
         expect(divisi.stili.MentionField).toContain(mention);
-    });
+    }, 30_000); // divide un bundle ritoccato: 2,9 s in locale il 31/12
 
     it('un prefisso di tutti non sceglie il componente: la regola va in quello di cui nomina un prefisso proprio, prima del componente del commento e del primo dell\'elenco (voce 5218, residuo R1 della 5206)', () => {
         // `.zr-input` è anche nella prima regola del DateField: fino alla `v5.147.0` bastava a scegliere il DateField, sotto il suo
@@ -83,7 +87,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     }, 30_000); // divide il bundle due volte: in CI, coi file in parallelo, supera i 5 s
 
     it('ogni riga del bundle sta in uno solo dei tre CSS: in zeiras.css nessuna regola dei due componenti, nei loro CSS nessuna d\'altri', () => {
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
         const delCss = corpo(divisi.zeiras);
 
         // Voce #5064: una riga dentro un `@media` su più righe che va in un CSS a parte ci va col suo `@media`, che resta anche in
@@ -171,7 +175,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     });
 
     it('in zeiras.css la prima regola è l\'`@import` dei font del pacchetto, dove il bundle ha quello di Google, sotto la riga dell\'ordine degli strati (sprint 92 · T2.1; voce 3538)', () => {
-        const regole = dividiIlCss(bundleCss).zeiras.replace(/\/\*[\s\S]*?\*\//g, '').trimStart();
+        const regole = DIVISO.zeiras.replace(/\/\*[\s\S]*?\*\//g, '').trimStart();
 
         expect(regole.startsWith(`${ORDINE_DEGLI_STRATI}\n\n@import './font.css';\n`)).toBe(true);
         expect(bundleCss.trimStart().startsWith("@import url('https://fonts.googleapis.com/")).toBe(true);
@@ -186,8 +190,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0595 (voce #5087) un commento seguito solo da regole coi prefissi del componente (sotto DateField
         // `/* calendar="beside" …`) non chiude i suoi stili: restano nel suo CSS, col commento.
         const conCommento = dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'));
-        expect(conCommento.stili.AddressField).toBe(dividiIlCss(bundleCss).stili.AddressField.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'));
-        expect(conCommento.zeiras).toBe(dividiIlCss(bundleCss).zeiras);
+        expect(conCommento.stili.AddressField).toBe(DIVISO.stili.AddressField.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'));
+        expect(conCommento.zeiras).toBe(DIVISO.zeiras);
         // deve fallire se: sotto il commento c'è una regola d'altri, e il resto degli stili resterebbe in zeiras.css
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n.zr-nessuno { color: var(--ink); }\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
         // Revisione della PR #359: fuori dai componenti a parte, un `@media` misto è dell'AppShell solo se nomina la barra
@@ -200,13 +204,13 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // è della prima regola del DateField ma è comune: un blocco d'altri dopo il DateField coi soli `.zr-input…` non è suo.
         // deve fallire se: il blocco `/* Field: … */` finisce in DateField.css e sparisce da zeiras.css
         const conField = dividiIlCss(bundleCss.replace(/^(\/\* RichTextField)/m, '/* Field: un blocco d\'altri */\n.zr-input-affix { color: var(--ink); }\n\n$1'));
-        expect(conField.stili.DateField).toBe(dividiIlCss(bundleCss).stili.DateField);
+        expect(conField.stili.DateField).toBe(DIVISO.stili.DateField);
         expect(conField.zeiras).toContain('/* Field: un blocco d\'altri */\n.zr-input-affix { color: var(--ink); }');
     }, 60_000); // divide il bundle sette volte: in CI, coi file in parallelo, supera i 5 s
 
     it('un modulo importa il CSS di ogni componente di cui usa le classi: AddressField anche quello di MentionField', () => {
         const letto = leggi(bundleJs);
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
         const importati = (nome: string) => (moduli(letto, divisi)[`${nome}.js`] ?? '').split('\n').filter((riga) => riga.endsWith(".css';"));
 
         expect(importati('MentionField')).toStrictEqual(["import '../../css/zeiras/MentionField.css';"]);
@@ -374,7 +378,7 @@ describe('meno movimento dal CSS del pacchetto (voce 3534)', () => {
             expect(prime).toStrictEqual([...IMPORT_DEL_PACCHETTO]);
         }
         expect(bundleIntero(bundleCss).split('\n').filter((riga) => riga === "@import './movimento.css';")).toHaveLength(1);
-        expect(dividiIlCss(bundleCss).zeiras.split('\n').filter((riga) => riga === "@import './movimento.css';")).toHaveLength(1);
+        expect(DIVISO.zeiras.split('\n').filter((riga) => riga === "@import './movimento.css';")).toHaveLength(1);
         // La regola non sta nella parte copiata dal bundle: senza la riga dell'import, bundle.css è il bundle coi soli font cambiati.
         expect(bundleIntero(bundleCss)).not.toContain('prefers-reduced-motion: reduce) { *');
         // Un bundle senza Google prende in testa i font e, sotto, movimento.css.
@@ -402,7 +406,7 @@ describe('la barra d\'avanzamento di Inertia dal CSS del pacchetto (voce 3535)',
     const blocco = (selettore: string) => new RegExp(`(?:^|\\} )${selettore.replace(/[.*()]/g, '\\$&')} \\{([^}]*)\\}`).exec(regole)?.[1]?.trim() ?? '';
 
     it('bundle.css e zeiras.css importano avanzamento.css sotto movimento.css, una volta sola (AC 5)', () => {
-        for (const css of [bundleIntero(bundleCss), dividiIlCss(bundleCss).zeiras]) {
+        for (const css of [bundleIntero(bundleCss), DIVISO.zeiras]) {
             expect(css.split('\n').filter((riga) => riga === "@import './avanzamento.css';")).toHaveLength(1);
         }
         expect(bundleIntero(bundleCss)).not.toContain('#nprogress');
@@ -431,7 +435,7 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     const regole = rimedi.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
 
     it('bundle.css e zeiras.css importano rimedi.css sotto avanzamento.css, una volta sola, e la regola non sta nella parte copiata dal bundle (AC 2)', () => {
-        for (const css of [bundleIntero(bundleCss), dividiIlCss(bundleCss).zeiras]) {
+        for (const css of [bundleIntero(bundleCss), DIVISO.zeiras]) {
             const righe = css.split('\n');
             expect(righe.filter((riga) => riga === "@import './rimedi.css' layer(zeiras);")).toHaveLength(1);
             expect(righe.indexOf("@import './rimedi.css' layer(zeiras);")).toBe(righe.indexOf("@import './avanzamento.css';") + 1);
@@ -797,7 +801,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
     const blocco = (selettore: string) => new RegExp(`(?:^|\\} )${selettore.replace(/[.*()]/g, '\\$&')} \\{([^}]*)\\}`).exec(regole)?.[1]?.trim() ?? '';
 
     it('assistenza.css lo importa il pezzo degli avvisi, una volta sola, e non il CSS di ogni pagina: bundle.css e zeiras.css non lo nominano (AC 1, zr-pm-74 14/11)', () => {
-        for (const css of [bundleIntero(bundleCss), dividiIlCss(bundleCss).zeiras, readFileSync(delRepo('resources/css/bundle.css'), 'utf8'), readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')]) {
+        for (const css of [bundleIntero(bundleCss), DIVISO.zeiras, readFileSync(delRepo('resources/css/bundle.css'), 'utf8'), readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')]) {
             expect(css).not.toContain('assistenza.css');
             expect(css).not.toContain('.zr-assist');
         }
@@ -887,7 +891,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
 // di cui sono; e una regola che zeiras.css scavalca più avanti resta in zeiras.css, perché l'ordine del bundle non cambi.
 describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)', () => {
     const OTTO = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit'] as const;
-    const divisi = dividiIlCss(bundleCss);
+    const divisi = DIVISO;
     const zeiras = corpo(divisi.zeiras);
     const usa = (testo: string, classe: string) => new RegExp(`(?<![\\w-])${classe}(?![\\w-])`).test(testo);
 
@@ -952,7 +956,7 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
 describe('gli stili di quattordici gruppi escono da zeiras.css per le loro classi (voci 5064, 5230, 5234, 5201, 5202 e 5283)', () => {
-    const divisi = dividiIlCss(bundleCss);
+    const divisi = DIVISO;
     const zeiras = corpo(divisi.zeiras);
     const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder'] as const;
     const selettori = (prima: string) => {

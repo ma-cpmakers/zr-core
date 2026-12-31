@@ -67,7 +67,9 @@ afterAll(() => {
 
 // Ogni caso lancia il comando fino a tre volte, poco meno di un secondo l'una: col lotto 0514 (bundle più grande) un runner lento
 // ha passato i 5 secondi di vitest (PR 176, giro «ultima»: 37 s per il file, contro i 21 del giro «minima»). Il tetto è per caso.
-describe('il comando dei componenti fa sempre il suo lavoro, anche in una cartella col `#` nel percorso (sprint 25 · T6, R3)', { timeout: 20_000 }, () => {
+// Dal lotto 0654 il comando divide anche per classi: 11 s a caso in locale il 31/12, e in CI quattro casi oltre i 20 s (v5.204.0,
+// v5.206.0, v5.209.0). Il tetto è cinque volte la misura in locale.
+describe('il comando dei componenti fa sempre il suo lavoro, anche in una cartella col `#` nel percorso (sprint 25 · T6, R3)', { timeout: 60_000 }, () => {
     it('`--controlla` coi file che il bundle genera: esce 0, dice quanti nomi esporta e che i moduli sono tutti e soli quelli generati', () => {
         const esito = comando(['--controlla']);
 
