@@ -87,9 +87,11 @@ describe('lotto 0680 · il titolo della lista che la apre (richiesta 652)', () =
     it('T1.5 i 44 px da premere e l’anello del fuoco sono nel CSS del pacchetto, senza cambiare l’altezza della testa', () => {
         for (const f of ['zeiras/bundle.css', 'css/zeiras.css']) {
             const css = leggi(f);
-            expect(css).toContain('.zr-col-open::before { content: \'\'; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }');
-            expect(css).toMatch(/\.zr-col-open:focus-visible \{ outline: \d+px solid var\(--focus\); outline-offset: \d+px; \}/);
-            expect(css).toMatch(/\.zr-col-open \{[^}]*padding: 0;[^}]*border: 0;/);
+            // Dal lotto 0697 (richiesta 674) i 44 px sono nel padding, compensato dal margine negativo, e l'anello sta in ::after
+            // attorno al solo testo: la testa resta alta com'era.
+            expect(css).toMatch(/\.zr-col-open \{[^}]*margin: calc\(-1 \* var\(--space-3\)\) 0; padding: var\(--space-3\) 0; min-width: 44px; border: 0;/);
+            expect(css).toContain('.zr-col-open:focus-visible { outline: none; }');
+            expect(css).toMatch(/\.zr-col-open:focus-visible::after \{ content: ''; position: absolute; inset: var\(--space-3\) 0;[^}]*outline: 2px solid var\(--focus\);/);
         }
     });
 
