@@ -1390,3 +1390,85 @@ it('puoIncorniciare dice al modulo, quando il cliente salva i suoi siti, la stes
         ->and(IntestazioniSicurezza::puoIncorniciare('http://www.cliente.example'))->toBeFalse()
         ->and(IntestazioniSicurezza::puoIncorniciare('*'))->toBeFalse();
 });
+
+// Voce frame-ancestors https: (AI Board, 31/12): la pagina pubblica che il modulo sceglie, rotta per rotta, si lascia incorniciare da
+// ogni sito https; con la sessione di una persona o un gettone resta 'none' (Decisione di zr-pm-ac, 31/12).
+
+const CON_OGNI_SITO = 'frame-ancestors https:';
+
+/** Una pagina pubblica nel gruppo web, con la sessione: si lascia incorniciare da ogni sito https. */
+function paginaDiOgniSito(): void
+{
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/prenota-ovunque', function () {
+        IntestazioniSicurezza::incorniciabileDaOgniSito();
+
+        return 'prenota';
+    });
+}
+
+it('una pagina pubblica incorniciabile da ogni sito ha frame-ancestors https: e nient\'altro di diverso dalla CSP di tutti, senza avvisi; la pagina dopo resta \'none\' (frame · 8)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    logInMemoria();
+    paginaDiOgniSito();
+
+    expect($this->get('/prova/prenota-ovunque')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", CON_OGNI_SITO, CSP_DI_TUTTI)])
+        ->and($this->withSession(['carrello' => 'qualcosa'])->get('/prova/prenota-ovunque')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", CON_OGNI_SITO, CSP_DI_TUTTI)])
+        ->and($this->get('/prova/pagina')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI])
+        ->and(avvisiNelLog())->toBe([]);
+});
+
+it('con la sessione di una persona, di un ingresso a metà, con un gettone o con la sessione che la richiesta chiude, la pagina di ogni sito resta frame-ancestors \'none\' (frame · 9, Decisione di zr-pm-ac 31/12)', function (string $come) {
+    primoDeiGlobali();
+    rotteDiProva();
+    paginaDiOgniSito();
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/ovunque-chiusa', function () use ($come) {
+        request()->attributes->set($come, $come === Sessione::MIE ? ['id-di-prima'] : true);
+        IntestazioniSicurezza::incorniciabileDaOgniSito();
+
+        return 'prenota';
+    });
+
+    $risposta = match ($come) {
+        'persona' => $this->withSession([Sessione::CHIAVE => ['accesso' => 'acc_1', 'gettoni' => ['accesso' => 'g'], 'scade_il' => now()->addHour()->toIso8601String(), 'utente' => ['id' => 'u1'], 'workspace' => null, 'ruolo' => null]])->get('/prova/prenota-ovunque'),
+        'gettone scaduto' => $this->withSession([Sessione::CHIAVE => ['accesso' => 'acc_1', 'gettoni' => ['accesso' => 'g'], 'scade_il' => now()->subHour()->toIso8601String(), 'utente' => ['id' => 'u1'], 'workspace' => null, 'ruolo' => null]])->get('/prova/prenota-ovunque'),
+        'ingresso' => $this->withSession([Ingresso::CHIAVE => ['stato' => 'a metà']])->get('/prova/prenota-ovunque'),
+        'authorization' => $this->get('/prova/prenota-ovunque', ['Authorization' => 'Bearer qualcosa']),
+        default => $this->get('/prova/ovunque-chiusa'),
+    };
+
+    expect($risposta->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI]);
+})->with(['persona', 'gettone scaduto', 'ingresso', 'authorization', Sessione::MIE, Sessione::TARDIVA]);
+
+it('fra incorniciabileDa e incorniciabileDaOgniSito vale l\'ultima chiamata, e ogni sito tocca solo frame-ancestors anche in una pagina con nome (frame · 10)', function () {
+    primoDeiGlobali();
+    rotteDiProva();
+    configurazioneDiHome();
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/prima-elenco', function () {
+        IntestazioniSicurezza::incorniciabileDa(['https://www.cliente.example']);
+        IntestazioniSicurezza::incorniciabileDaOgniSito();
+
+        return 'prenota';
+    });
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/prima-ovunque', function () {
+        IntestazioniSicurezza::incorniciabileDaOgniSito();
+        IntestazioniSicurezza::incorniciabileDa(['https://www.cliente.example']);
+
+        return 'prenota';
+    });
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/ovunque-turnstile', function () {
+        IntestazioniSicurezza::perLaPagina('turnstile');
+        IntestazioniSicurezza::incorniciabileDaOgniSito();
+
+        return 'prenota';
+    });
+
+    expect($this->get('/prova/prima-elenco')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", CON_OGNI_SITO, CSP_DI_HOME)])
+        ->and($this->get('/prova/prima-ovunque')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://www.cliente.example', CSP_DI_HOME)])
+        ->and($this->get('/prova/ovunque-turnstile')->assertOk()->headers->all('Content-Security-Policy'))
+        ->toBe([str_replace("frame-ancestors 'none'", CON_OGNI_SITO, CSP_DI_HOME_CON_TURNSTILE)]);
+});

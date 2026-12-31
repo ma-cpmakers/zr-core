@@ -61,7 +61,7 @@ torna, la dici a zr-pm (vedi «A chi chiedi»). Il primo lavoro è nel prompt di
 - **Le intestazioni di sicurezza**: una classe sola per tutti i frontend, `Zeiras\Core\Http\IntestazioniSicurezza` — HSTS, la
   CSP di tutti, `Referrer-Policy`, `Permissions-Policy`, `nosniff`. zr-core non la registra da sé: la registra il frontend,
   prima dei middleware globali. Le sorgenti che un modulo aggiunge alla CSP stanno nel suo `config/zr-core.php`, e solo lì. Un'eccezione, dal 31/12 (Decisione di zr-pm-ac): le origini che
-  possono incorniciare una pagina pubblica le dà la pagina a runtime (`incorniciabileDa`), mai con una persona o un gettone nella richiesta.
+  possono incorniciare una pagina pubblica le dà la pagina a runtime (`incorniciabileDa`), o dalla `v5.208.0` ogni sito https (`incorniciabileDaOgniSito`), mai con una persona o un gettone nella richiesta.
   Ogni modifica della classe o di `config/zr-core.php` passa da una revisione di sicurezza prima del tag; un cambio alle
   intestazioni comuni non esce in una versione di correzione: minore con l'annuncio se allarga, maggiore se stringe.
 - **Gli host fidati**: `Zeiras\Core\Http\HostFidati` (dalla `v1.19.0`) — a una richiesta per un host che non è quello di

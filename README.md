@@ -4361,6 +4361,19 @@ IntestazioniSicurezza::incorniciabileDa($calendario->siti_che_incorniciano); // 
 - I cookie che la pagina usa dentro l'`<iframe>` di un altro sito (`SameSite=None; Secure; Partitioned`) sono del modulo,
   e sulle sue rotte incorniciabili il server web non manda `X-Frame-Options`.
 
+Dalla `v5.208.0` una pagina fatta per stare nel sito di chiunque (un calendario di Bookings che il cliente incornicia senza
+aver detto i suoi siti) può dire invece «da ogni sito https», scelta dal modulo rotta per rotta, nel controller:
+
+```php
+IntestazioniSicurezza::incorniciabileDaOgniSito(); // frame-ancestors https:
+```
+
+- `frame-ancestors https:`: ogni sito servito in https, nessuno in http né con un altro schema. Lo schema entra solo da
+  qui: in `incorniciabileDa` resta scartato, perché quelle origini sono dati del cliente.
+- La stessa condizione: con la sessione di una persona o un gettone nella richiesta resta `'none'`, anche se la pagina
+  chiede ogni sito. Cambia solo `frame-ancestors`, vale per la risposta a quella richiesta sola, e fra le due chiamate
+  vale l'ultima.
+
 ### Il test nel modulo
 
 Ogni modulo tiene nel suo repo un test che chiede una sua pagina e confronta le cinque intestazioni coi valori scritti per
