@@ -15,7 +15,7 @@
 .zr-bulk { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--pine-soft); color: var(--ink); font-size: 0.875rem; }
 .zr-bulk { flex-wrap: wrap; row-gap: var(--space-1); } @media (pointer: coarse) { .zr-bulk { row-gap: var(--space-3); } } /* stretta o col testo grande la barra della selezione va a capo invece di uscire dalla tabella (richiesta 352) */
 .zr-table-sortbar, .zr-table-selectall { display: none; }
-.zr-th-in { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; vertical-align: middle; }
+.zr-th-in { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); max-width: 100%; vertical-align: middle; } .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th.is-right .zr-th-in { justify-content: flex-end; } /* l'imbuto che non ci sta accanto al titolo va sotto, e il titolo resta nella sua cella anche col testo al 200 % in una colonna larga quanto il solo titolo (richiesta 679) */
 .zr-colfilter { position: relative; display: inline-flex; flex: none; }
 .zr-colfilter-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .zr-colfilter-btn .zr-icon { opacity: .6; } .zr-colfilter-btn:hover { background: var(--surface-sunken); color: var(--ink); } .zr-colfilter-btn:hover .zr-icon, .zr-colfilter-btn.is-open .zr-icon { opacity: 1; }

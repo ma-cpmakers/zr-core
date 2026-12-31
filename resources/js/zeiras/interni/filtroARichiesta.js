@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
-// Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/righeLette.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio
-// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro). righeLette.js le chiede con import() (voce 0698, richiesta 676).
+// Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/testiFiltro.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio
+// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro). testiFiltro.js le chiede con import() (voce 0698, richiesta 676).
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
@@ -17,11 +17,11 @@ import { Checkbox } from '../Checkbox';
 import { RadioGroup } from '../RadioGroup';
 import { Dialog } from '../Dialog';
 import { onTip } from './onTip';
-import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, valoreFiltro, vuotoDT } from './righeLette';
+import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, testiFiltro, valoreFiltro, vuotoDT } from './testiFiltro';
 import '../../../css/zeiras/DataTable.css';
 
   function FiltroCampi(p) {
-    var c = p.c, f = p.f || {}, L = p.L, t = c.filter.type || 'values', nome = p.nome, qs = useState(''), q = qs[0], err = erroreFiltro(c, f, L);
+    var c = p.c, f = p.f || {}, L = testiFiltro(p.L), t = c.filter.type || 'values', nome = p.nome, qs = useState(''), q = qs[0], err = erroreFiltro(c, f, L);
     function fill(s, k, v) { return s.replace(k, function () { return v; }); }
     function set(x) { p.set(Object.assign({}, f, x)); }
     var vuotoBox = c.filter.empty !== false ? h(Checkbox, { label: L.filterEmpty, checked: !!f.empty, onChange: function (e) { set({ empty: e.target.checked }); } }) : null;
@@ -48,12 +48,12 @@ import '../../../css/zeiras/DataTable.css';
       vuotoBox);
   }
   function FiltroImbuto(p) {
-    var id = useId('cf'), L = p.L, os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0], tk = useState(0)[1];
+    var id = useId('cf'), L = testiFiltro(p.L), os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0], tk = useState(0)[1];
     var wrap = useRef(null), pop = useRef(null), btn = useRef(null), on = filtroAttivo(p.f), err = open ? erroreFiltro(p.c, draft, L) : null;
     function fill(s, k, v) { return s.replace(k, function () { return v; }); }
     function chiudi(back) { setOpen(false); if (back && btn.current) btn.current.focus(); }
-    function applica(v) { if (formaFiltro(v) !== formaFiltro(p.f)) p.onApply(v && filtroAttivo(v) ? v : null); chiudi(true); } /* «Mostra» senza cambi non chiede di nuovo (R8) */
-    function mostra() { /* «Mostra» e Invio; con l'intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore (R7) */
+    function applica(v) { if (formaFiltro(v) !== formaFiltro(p.f)) p.onApply(v && filtroAttivo(v) ? v : null); chiudi(true); } /* «Applica» senza cambi non chiede di nuovo (R8) */
+    function mostra() { /* «Applica» e Invio; con l'intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore (R7) */
       if (!err) return applica(draft); var xs = pop.current ? pop.current.querySelectorAll('.zr-colfilter-range input') : []; if (xs.length) xs[xs.length - 1].focus();
     }
     useEffect(function () {
@@ -88,17 +88,17 @@ import '../../../css/zeiras/DataTable.css';
           h(Button, { size: 'sm', onClick: mostra }, L.filterShow))) : null);
   }
   function FiltriAttivi(p) {
-    var x = { L: p.L, loc: p.loc, num: p.num, opts: p.opts };
+    var L = testiFiltro(p.L), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
     return h('div', { className: 'zr-table-tags', ref: p.tagsRef }, p.cols.map(function (c, i) {
-      return h(Label, { key: c.key, removeLabel: p.L.filterClear, onRemove: function () { p.onRemove(c.key, i); } }, etichettaFiltro(c, p.filters[c.key], x));
-    }), h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, p.L.clear));
+      return h(Label, { key: c.key, removeLabel: L.filterClear, onRemove: function () { p.onRemove(c.key, i); } }, etichettaFiltro(c, p.filters[c.key], x));
+    }), h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, L.clear));
   }
   function FiltroFoglio(p) {
-    var L = p.L, ac = useState(null), aperta = ac[0], bz = useState({}), bozze = bz[0], tm = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
+    var L = testiFiltro(p.L), ac = useState(null), aperta = ac[0], bz = useState({}), bozze = bz[0], tm = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
     function scarica(y) { var t = tm.current; if (!t) return; clearTimeout(t.t); tm.current = null; if (y !== false) t.fa(); } /* il filtro scritto che aspetta: subito, o via (false) */
     useEffect(function () { return function () { scarica(false); }; }, []);
     function chiudi() { scarica(); p.onClose(); bz[1]({}); }
-    return h(Dialog, { open: p.open, size: 'sm', title: p.title, onClose: chiudi, closeLabel: L.panelClose,
+    return h(Dialog, { open: p.open, size: 'sm', title: p.listName ? L.panelTitleList.replace('{list}', function () { return p.listName; }) : L.sortFilter, onClose: chiudi, closeLabel: L.panelClose,
       footer: [p.count ? h(Button, { key: 'c', variant: 'ghost', onClick: function () { scarica(false); bz[1]({}); p.onClearAll(); } }, L.clear) : null, h(Button, { key: 's', onClick: chiudi }, L.filterShow)] },
       p.open ? h('div', { className: 'zr-table-sheet' },
         h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite', ref: p.annRef }), /* fuori dal foglio aria-modal la regione può tacere (R3) */
