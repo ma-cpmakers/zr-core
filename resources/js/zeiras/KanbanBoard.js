@@ -24,6 +24,7 @@ import { Tabs } from './Tabs';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
 import { Menu } from './Menu';
+import { onTip } from './interni/onTip';
 import '../../css/zeiras/KanbanBoard.css';
 
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
@@ -376,7 +377,7 @@ import '../../css/zeiras/KanbanBoard.css';
     });
     useEffect(function () { /* un clic altrove lascia la scheda dov'era */
       if (!cardLift) return;
-      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      function down(e) { if (onTip(e)) return; var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
       document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
     }, [!!cardLift]);
 
@@ -449,6 +450,7 @@ import '../../css/zeiras/KanbanBoard.css';
           return h(KanbanColumn, {
             key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
             readOnly: ro, nameMaxLength: p.listNameMaxLength,
+            onOpen: p.onOpenList ? function (e) { p.onOpenList(l.id, e); } : undefined, headingHref: src.headingHref, openLabel: src.openLabel || p.openLabel, /* il titolo della lista apre la lista, anche in sola lettura (richiesta 652) */
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,
             handle: handle, actions: acts,

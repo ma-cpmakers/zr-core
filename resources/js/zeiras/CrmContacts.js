@@ -34,7 +34,7 @@ import { StatusLabel } from './StatusLabel';
       h(PageHeader, { overline: 'CRM', title: 'Contatti', count: rows.length, actions: [h(Button, { key: 'i', variant: 'secondary', icon: 'upload' }, 'Importa CSV'), h(Button, { key: 'n', icon: 'plus' }, 'Nuovo contatto')] }),
       h(FilterBar, { query: query, onQuery: setQuery, searchPlaceholder: 'Cerca per nome, azienda, email…', actions: h(Button, { variant: 'ghost', size: 'sm', icon: 'download' }, 'Esporta') },
         h(Tabs, { size: 'sm', value: filter, onChange: setFilter, 'aria-label': 'Stato', items: [{ value: 'Tutti', label: 'Tutti', count: rows.length }, { value: 'Lead', label: 'Lead', count: count('Lead') }, { value: 'Qualificato', label: 'Qualificati', count: count('Qualificato') }, { value: 'Cliente', label: 'Clienti', count: count('Cliente') }] })),
-      h(DataTable, { selectable: true, rows: shown, onRowClick: p.onOpen, pageSize: p.pageSize || 8,
+      h(DataTable, { selectable: true, rows: shown, onRowClick: p.onOpen, pageSize: p.pageSize,
         bulkActions: [h(Button, { key: 'e', variant: 'secondary', size: 'sm', icon: 'mail' }, 'Invia email'), h(Button, { key: 't', variant: 'secondary', size: 'sm', icon: 'tag' }, 'Etichetta')],
         columns: [
           { key: 'name', label: 'Nome', render: function (r) { return h('span', { className: 'zr-cell-person' }, h(Avatar, { name: r.name, size: 'md' }), h('span', null, h('strong', null, r.name), h('small', null, r.email))); } },

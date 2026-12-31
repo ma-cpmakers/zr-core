@@ -27,6 +27,7 @@ use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Errori\GettoneRifiutato;
 use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Sessione;
+use Zeiras\Core\Cornice;
 use Zeiras\Core\Http\GuastoDelBackoffice;
 
 /**
@@ -61,6 +62,33 @@ final class PagineDErrore
     {
         app()->instance(self::DISEGNA, Closure::fromCallable($disegna));
         app()->instance(self::PRIMA, $prima);
+    }
+
+    /**
+     * L'avviso di un'azione rifiutata per il ruolo (pagine d'errore comuni, zr-pm 31/12, criterio 5): la persona resta sulla
+     * pagina, ciò che ha scritto resta nei campi, e il modulo mostra `AvvisoDiRifiuto` (`resources/js/errori`) vicino al pulsante
+     * premuto, con questi dati. I testi sono nella lingua della persona, come quelli delle pagine; `indirizzo` è Persone del
+     * workspace aperto, da aprire in un'altra scheda, e null senza sessione, senza workspace o per l'ospite, che Persone non la
+     * apre: allora l'avviso non ha il collegamento. Vale solo per un rifiuto che dipende dal ruolo: per un altro motivo il modulo
+     * dice quel motivo, e un avviso suo che dice già cosa non è stato salvato resta il solo. Non chiama il backoffice.
+     *
+     * @return array{titolo: string, testo: string, collegamento: string, nuovaScheda: string, indirizzo: string|null}
+     */
+    public static function rifiuto(Request $richiesta): array
+    {
+        try {
+            $indirizzo = Sessione::utente() !== null ? Cornice::aChiChiedere() : null;
+        } catch (Throwable) {
+            $indirizzo = null;
+        }
+
+        return [
+            'titolo' => PaginaMinima::testo($richiesta, 'refused.title'),
+            'testo' => PaginaMinima::testo($richiesta, 'refused.text'),
+            'collegamento' => PaginaMinima::testo($richiesta, 'whoToAsk'),
+            'nuovaScheda' => PaginaMinima::testo($richiesta, 'newTab'),
+            'indirizzo' => $indirizzo,
+        ];
     }
 
     /**
@@ -107,15 +135,15 @@ final class PagineDErrore
                 return $errore instanceof HttpExceptionInterface || ($stato === 500 && ! $errore instanceof ErroreApi) || $gestore === null ? null : $gestore->render($richiesta, $comeHttp);
             }
 
-            $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta);
+            $colLaCornice = $guasto ? null : self::colLaCornice($stato, $richiesta, $intestazioni);
             if ($colLaCornice === null && $richiesta->header('X-Inertia') !== null) {
                 // Una visita di Inertia mostrerebbe la pagina minima nel suo riquadro: una visita intera
                 // verso la stessa pagina per un GET, che riceve la pagina minima; per un invio verso l'indirizzo di «Riprova».
-                $verso = $richiesta->isMethod('GET') || $richiesta->isMethod('HEAD') ? PaginaMinima::stessaPagina($richiesta) : PaginaMinima::dati($stato, $richiesta)['indirizzo'];
+                $verso = $richiesta->isMethod('GET') || $richiesta->isMethod('HEAD') ? PaginaMinima::stessaPagina($richiesta) : PaginaMinima::dati($stato, $richiesta, $intestazioni)['indirizzo'];
 
                 return new Response('', 409, ['X-Inertia-Location' => $verso]);
             }
-            $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta);
+            $risposta = $colLaCornice ?? PaginaMinima::risposta($stato, $richiesta, $intestazioni);
             // Retry-After del 429 e del 503 della manutenzione, come li darebbe Laravel.
             $risposta->headers->add($intestazioni);
 
@@ -148,8 +176,13 @@ final class PagineDErrore
         return $errore instanceof LockTimeoutException && $richiesta->route() instanceof Route && (bool) $richiesta->route()->locksFor() && ! $richiesta->hasSession();
     }
 
-    /** La pagina disegnata dal modulo nella sua cornice, nello stato dell'errore; null senza closure, senza sessione o se non riesce. */
-    private static function colLaCornice(int $stato, Request $richiesta): ?Response
+    /**
+     * La pagina disegnata dal modulo nella sua cornice, nello stato dell'errore; null senza closure, senza sessione o se non riesce.
+     * Il 403 col workspace aperto porta a chi chiedere, Persone di zr-home, se la persona può aprirla (criterio 4); se no alla Dashboard.
+     *
+     * @param  array<string, mixed>  $intestazioni
+     */
+    private static function colLaCornice(int $stato, Request $richiesta, array $intestazioni): ?Response
     {
         $disegna = app()->bound(self::DISEGNA) ? app(self::DISEGNA) : null;
         if (! $disegna instanceof Closure) {
@@ -160,7 +193,12 @@ final class PagineDErrore
             if (Sessione::utente() === null || ! self::dellaPersona($richiesta)) {
                 return null;
             }
-            $dati = PaginaMinima::dati($stato, $richiesta);
+            $dati = PaginaMinima::dati($stato, $richiesta, $intestazioni);
+            $aChiChiedere = $stato === 403 ? Cornice::aChiChiedere() : null;
+            if ($aChiChiedere !== null) {
+                $dati['azione'] = PaginaMinima::testo($richiesta, 'whoToAsk');
+                $dati['indirizzo'] = $aChiChiedere;
+            }
             $props = ['stato' => $stato, 'testi' => ['titolo' => $dati['titolo'], 'testo' => $dati['testo'], 'azione' => $dati['azione']], 'indirizzo' => $dati['indirizzo']];
             $disegnaLaRisposta = function (Request $richiesta) use ($disegna, $props): Response {
                 $disegnata = $disegna($props, $richiesta);

@@ -5,6 +5,7 @@ import { ContestoDellaCornice, datoDallaPagina, niente } from './layout';
 import { DELL_INGRESSO, fileDelleLingue, linguaDeiTesti, linguaPronta, testi, testiDellaTabella, useLinguaPronta, type TestiDellaCornice } from './lingue';
 import { AppShell, LabelsProvider } from './zeiras/componenti';
 import inglese from '../lingue/staff/en.json';
+import { esciSenzaRighe } from './righe';
 
 // La cornice dello staff (dalla `v3.16.0`, voce #2944, Decisioni 19872 e 19904): l'`AppShell` del design system per chi lavora in
 // zr-superadmin, che non ha `Cornice::dati()` — il suo gettone apre solo i metodi `staff.*`. Ciò che la riempie lo dà il modulo:
@@ -169,7 +170,7 @@ function NellaSuaLingua({ lingua, persona, ruolo, sessioneFinoA, nav = [], activ
         const frase = giorni === 0 ? planUntil : giorni === 1 ? planUntilTomorrow : planUntilDay.replace('{giorno}', () => nel({ weekday: 'long' })).replace('{data}', () => nel({ day: 'numeric', month: 'long' }));
         dello.planText = frase.replace('{ora}', () => ora);
     }
-    const esci: MenuItem = { icon: 'arrow', label: logout, onClick: onLogout };
+    const esci: MenuItem = { icon: 'arrow', label: logout, onClick: esciSenzaRighe(onLogout) };
 
     const barra = pagina.crumbs?.length && 'statusBar' in dellaPagina ? dellaPagina.statusBar : statusBar;
 

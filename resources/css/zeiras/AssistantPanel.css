@@ -13,15 +13,15 @@
 .zr-amsg.is-me { justify-content: flex-end; }
 .zr-amsg-wrap { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; max-width: calc(100% - 40px); }
 .zr-amsg.is-me .zr-amsg-wrap { align-items: flex-end; }
-.zr-amsg-meta { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
-.zr-amsg-bubble { padding: 9px var(--space-3); border-radius: 14px 14px 14px 4px; background: var(--surface-sunken); color: var(--ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.zr-amsg-meta { font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
+.zr-amsg-bubble { padding: 9px var(--space-3); border-radius: 14px 14px 14px 4px; background: var(--surface-sunken); color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; }
 .zr-amsg.is-me .zr-amsg-bubble { background: var(--pine); color: var(--on-pine); border-radius: 14px 14px 4px 14px; max-width: 88%; }
 .zr-amsg-actions { display: flex; flex-wrap: wrap; gap: var(--space-1-5); }
 @media (pointer: coarse) { .zr-amsg-actions { row-gap: var(--space-3); } } /* al tocco 12 px fra le righe, come i gruppi in fondo al file: qui perché gli stili degli assistenti hanno un CSS loro (richiesta 273) */
-.zr-amsg.is-handoff { justify-content: center; align-items: center; gap: var(--space-1-5); flex-wrap: wrap; padding: 2px 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); text-align: center; }
+.zr-amsg.is-handoff { justify-content: center; align-items: center; gap: var(--space-1-5); flex-wrap: wrap; padding: 2px 0; font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); text-align: center; }
 .zr-amsg.is-handoff > .zr-bot { margin-top: 0; }
 .zr-acomp { display: flex; align-items: flex-end; gap: var(--space-2); }
-.zr-acomp-input { box-sizing: border-box; flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 15px; }
+.zr-acomp-input { box-sizing: border-box; flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 0.9375rem; }
 .zr-acomp-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .zr-acomp > .zr-btn.zr-acomp-send { flex: none; width: 40px; height: 40px; } /* alto come il campo: il selettore vince sui 32 px di .zr-btn-icon.zr-btn-sm in qualunque ordine arrivino i fogli (richiesta 564) */
 .zr-asugg { display: flex; flex-wrap: nowrap; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding: var(--space-1); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) -2px; scroll-padding: var(--space-1); } /* i suggerimenti su una riga che scorre di lato senza barra; il padding tiene intero l'anello del fuoco (522) */
@@ -39,25 +39,25 @@
 @media (pointer: coarse) { .zr-apanel-head > .zr-btn::after { width: max(100%, 40px); } } /* al tocco le aree dei comandi a icona, 8 px l'uno dall'altro, non si sovrappongono */
 .zr-apanel-head .zr-apanel-name { flex-wrap: nowrap; gap: var(--space-2); min-width: 0; }
 .zr-apanel-head .zr-apanel-name > * { flex: none; }
-.zr-apanel-head .zr-apanel-name > .zr-ai-label { display: block; flex: 0 1 auto; min-width: 40px; overflow: hidden; text-overflow: ellipsis; line-height: 20px; } /* a 320 px l'etichetta si accorcia insieme al nome, su una riga con «…», l'icona davanti; intera nel title (richiesta 523) */
+.zr-apanel-head .zr-apanel-name > .zr-ai-label { display: block; flex: 0 1 auto; min-width: 40px; overflow: hidden; text-overflow: ellipsis; line-height: 1.25rem; } /* a 320 px l'etichetta si accorcia insieme al nome, su una riga con «…», l'icona davanti; intera nel title (richiesta 523) */
 .zr-apanel-head .zr-apanel-name > .zr-ai-label .zr-icon { display: inline-block; vertical-align: -2px; margin-right: var(--space-1); }
 .zr-apanel-head .zr-apanel-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* lo stato su una riga con «…»: la testata non cambia altezza quando l'assistente scrive */
 .zr-apanel-head .zr-apanel-status > .zr-asst-dot { display: inline-block; margin-right: var(--space-1-5); vertical-align: middle; }
 .zr-apanel-head .zr-apanel-name b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zr-apanel-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); }
-.zr-apanel-name b { font-size: 16px; line-height: 22px; }
-.zr-apanel-name h1 { margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 24px; font-weight: 650; }
-.zr-apanel-status { display: flex; align-items: center; gap: var(--space-1-5); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-apanel-name b { font-size: 1rem; line-height: 1.375rem; }
+.zr-apanel-name h1 { margin: 0; font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.5rem; font-weight: 650; }
+.zr-apanel-status { display: flex; align-items: center; gap: var(--space-1-5); font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
 .zr-asst-dot.is-inline { position: static; width: 8px; height: 8px; box-shadow: none; flex: none; }
 .zr-apanel-full { flex: none; white-space: nowrap; text-decoration: none; }
-.zr-actx { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-bottom: 1px solid var(--line); background: var(--sky-soft); color: var(--ink); font-size: 12px; line-height: 16px; }
+.zr-actx { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-bottom: 1px solid var(--line); background: var(--sky-soft); color: var(--ink); font-size: 0.75rem; line-height: 1rem; }
 .zr-actx > .zr-icon { flex: none; color: var(--sky); }
 .zr-actx-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* una riga sola con «…» (521) */
 .zr-actx.is-off { padding-block: var(--space-1-5); justify-content: space-between; color: var(--ink-muted); background: var(--surface); }
 .zr-actx-x { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-muted); cursor: pointer; }
 .zr-actx-x:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-actx-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
-.zr-apanel-notice { padding: var(--space-1-5) var(--space-4); border-bottom: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.zr-apanel-notice { padding: var(--space-1-5) var(--space-4); border-bottom: 1px solid var(--line); background: var(--surface); font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
 .zr-apanel-foot { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2-5) var(--space-3) calc(var(--space-2-5) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .zr-apanel:not(.is-inline) { top: 0; width: 100%; border-left: 0; z-index: calc(var(--z-dialog) + 1); } }
 @media (pointer: coarse) { .zr-actx-x { position: relative; } .zr-actx-x::after { content: ""; position: absolute; inset: -8px; } .zr-acomp-input { height: 44px; } .zr-acomp > .zr-btn.zr-acomp-send { width: 44px; height: 44px; } }

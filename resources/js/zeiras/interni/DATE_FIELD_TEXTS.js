@@ -18,6 +18,7 @@ import { Calendar } from '../Calendar';
 import { DATE_FIELD_LABELS } from '../DATE_FIELD_LABELS';
 import { dfDay, dfNorm, dfTime } from './DF_DMY';
 import { dfShow } from './dfShow';
+import { onTip } from './onTip';
 import '../../../css/zeiras/DateField.css';
 import '../../../css/zeiras/Calendar.css';
 
@@ -40,7 +41,7 @@ import '../../../css/zeiras/Calendar.css';
     useEffect(function () {
       var root = ref.current, g = root && (root.querySelector('.zr-cal-day[tabindex="0"]') || root.querySelector('.zr-cal-day'));
       if (g) try { g.focus({ preventScroll: true }); } catch (e) { g.focus(); }
-      function out(e) { var q = last.current; if (ref.current && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
+      function out(e) { var q = last.current; if (ref.current && !onTip(e) && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
       var raf = 0;
       function move(e) { if (e && e.type === 'scroll' && ref.current && e.target instanceof Node && ref.current.contains(e.target)) return; if (!raf) raf = requestAnimationFrame(function () { raf = 0; follow(function (n) { return n + 1; }); }); }
       var t = setTimeout(function () { document.addEventListener('pointerdown', out); }, 0);

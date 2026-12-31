@@ -4,6 +4,7 @@
 // lingua: solo l'`EmptyState` del design system a tutta pagina (titolo di livello 1, richiesta 236) col pulsante che porta via.
 // È un ingresso a parte, `resources/js/errori`, come `resources/js/aspetto`: i due ingressi della cornice non lo portano.
 import type { ReactElement } from 'react';
+import { Alert } from './zeiras/Alert';
 import { EmptyState } from './zeiras/componenti';
 
 /** Gli stati che il pacchetto disegna (`PagineDErrore::STATI` in PHP). */
@@ -36,6 +37,41 @@ export function PaginaDErrore({ stato, testi, indirizzo }: PropsDellErrore): Rea
             text={testi.testo}
             action={<a className="zr-btn zr-btn-primary zr-btn-md" href={indirizzo}><span>{testi.azione}</span></a>}
         />
+    );
+}
+
+/** I dati dell'avviso di un'azione rifiutata, come li dà `PagineDErrore::rifiuto` in PHP, nella lingua della persona. */
+export interface DatiDelRifiuto {
+    titolo: string;
+    testo: string;
+    /** Il nome del collegamento a chi chiedere. */
+    collegamento: string;
+    /** Ciò che il lettore di schermo legge dopo il collegamento: si apre in un'altra scheda. */
+    nuovaScheda: string;
+    /** Persone del workspace aperto; null senza workspace o per l'ospite, e allora l'avviso non ha il collegamento. */
+    indirizzo: string | null;
+}
+
+/**
+ * L'avviso di un'azione rifiutata per il ruolo (pagine d'errore comuni, zr-pm 31/12, criterio 5): l'`Alert` del design system
+ * in `danger`, che il lettore di schermo annuncia (`role="alert"`), da mettere vicino al pulsante premuto, sopra di lui. La
+ * persona resta sulla pagina e ciò che ha scritto resta nei campi: l'avviso lo mostra il modulo, la pagina non cambia. «Vedi a
+ * chi chiedere» apre Persone in un'altra scheda, e lo dice al lettore di schermo.
+ */
+export function AvvisoDiRifiuto({ titolo, testo, collegamento, nuovaScheda, indirizzo }: DatiDelRifiuto): ReactElement {
+    return (
+        <Alert tone="danger" title={titolo}>
+            {testo}
+            {indirizzo === null ? null : (
+                <>
+                    {' '}
+                    <a href={indirizzo} target="_blank" rel="noopener" style={{ color: 'inherit', fontWeight: 600 }}>
+                        {collegamento}
+                        <span className="zr-visually-hidden">{' ' + nuovaScheda}</span>
+                    </a>
+                </>
+            )}
+        </Alert>
     );
 }
 

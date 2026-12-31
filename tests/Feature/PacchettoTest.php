@@ -2593,8 +2593,9 @@ it('nel README «Le intestazioni di sicurezza» sta fra «La favicon» e «La CS
     // Dallo sprint 28 dopo «La CSP» c'è «Il precarico dei file d'ingresso», in fondo, e dallo sprint 29 fra i due «Gli host
     // fidati», e dalla v5.109.0 (voce #5112) «Il 303 dopo una scrittura» dopo gli host, e dalla v5.179.0 (voce #5606) dopo il 303
     // «L'errore del server e la richiesta rimandata di `dopo`»: i primi tre restano uno dopo l'altro.
+    // Sotto «Le intestazioni di sicurezza», dal 31/12 (voce frame-ancestors), «Una pagina che si lascia incorniciare» dopo «Per una pagina sola».
     expect(array_slice($titoli[1], -7))->toBe(['La favicon', 'Le intestazioni di sicurezza', 'La CSP', 'Gli host fidati', 'Il 303 dopo una scrittura', 'L\'errore del server e la richiesta rimandata di `dopo`', 'Il precarico dei file d\'ingresso'])
-        ->and($sottotitoli[1])->toBe(['Le sorgenti di un modulo', 'Per una pagina sola', 'Il test nel modulo', 'La barra d\'avanzamento di Inertia', 'Che cosa resta al server web'])
+        ->and($sottotitoli[1])->toBe(['Le sorgenti di un modulo', 'Per una pagina sola', 'Una pagina che si lascia incorniciare', 'Il test nel modulo', 'La barra d\'avanzamento di Inertia', 'Che cosa resta al server web'])
         // La più stretta una volta, dove il README dice lo scarto; quella di tutti due: da sola, e nel test che un modulo ricopia.
         ->and($scritte[0])->toBe([CSP_PIU_STRETTA_NEL_README, CSP_DI_TUTTI_NEL_README, CSP_DI_TUTTI_NEL_README])
         ->and(IntestazioniSicurezza::CSP)->toBe(CSP_DI_TUTTI_NEL_README)
@@ -2760,7 +2761,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     '«Presto» è anche in arrivo' => ['Ogni prodotto «Presto» è anche in arrivo'],
     'quali, lo dice il registro' => ['quali prodotti lo sono lo dice il registro (`resources/registro/prodotti.json`)'],
     // Sprint 26 · T8.4 (voce #1792): dal 12/10/2026 il CRM è per tutti. Chi legge che cosa, e quali restano in arrivo.
-    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: oggi nessun modulo è in arrivo senza essere «Presto»'],
+    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Amministrazione è in arrivo e non è «Presto» (dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti)'],
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
@@ -2769,7 +2770,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     // Voce #5365 (zr-pm-ac, 19/12/2026): Bookings è aperta a tutti, e in arrivo restano i soli «Presto».
     'dalla v5.153.0 nemmeno Bookings' => ['Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti'],
     // Voce #5584 (zr-pm-ac, 23/12/2026): AI Board è entrata «Presto» nella v5.172.0 ed è aperta dalla v5.172.1: i «Presto» tornano tre.
-    'quali restano in arrivo' => ['in arrivo restano i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
+    'quali restano in arrivo' => ['in arrivo restano Amministrazione e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2801,7 +2802,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano i tre «Presto»', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano Amministrazione e i tre «Presto» (Amministrazione dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti)', PASSO_DEL_REGISTRO],
     ];
 }
 
@@ -2896,7 +2897,7 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
     $registro = registroDeiProdotti();
     // Il registro del pacchetto col primo prodotto che non è né in arrivo né «Presto», Dashboard a parte, rimesso in arrivo (dalla
-    // v5.153.0 nessuno è in arrivo senza essere «Presto», voce #5365)…
+    // v5.192.1 è in arrivo senza essere «Presto» la sola Amministrazione, voce #6014)…
     $rimesso = array_column(array_filter($registro, fn (array $voce): bool => $voce['id'] !== 'home' && ! $voce['in_arrivo'] && ! $voce['presto']), 'id')[0] ?? null;
     $conUnoInPiu = array_map(fn (array $voce): array => $voce['id'] === $rimesso ? [...$voce, 'in_arrivo' => true] : $voce, $registro);
     // … e senza il primo dei «Presto» (oggi Report): gli altri prodotti restano com'erano.
@@ -2927,27 +2928,28 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
         ]);
 });
 
-// Lettura della PR #60, R4, riscritto con la voce #5365: dalla v5.153.0 nessun prodotto è in arrivo senza essere «Presto», e i
-// documenti di oggi sono quelli senza nomi. Il giorno che un prodotto torna in arrivo il controllo deve accettare le tre frasi che
-// lo nominano, con quel registro e non con quello di oggi.
-it('README e guida possono tornare a nominare chi è in arrivo senza essere «Presto»: con un registro in cui un prodotto lo è il controllo accetta i documenti con le tre frasi che lo nominano, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voce #5365)', function () {
+// Lettura della PR #60, R4, riscritto con la voce #5365 e di nuovo con la voce #6014: dalla v5.153.0 alla v5.192.0 nessun prodotto
+// era in arrivo senza essere «Presto», dalla v5.192.1 lo è Amministrazione, e i documenti di oggi la nominano. Il giorno che esce
+// per tutti il controllo deve accettare i documenti senza nomi, con quel registro e non con quello di oggi.
+it('README e guida possono tornare a non nominare nessuno in arrivo senza essere «Presto»: con un registro in cui nessun prodotto lo è il controllo accetta i documenti con le tre frasi senza nomi, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voci #5365 e #6014)', function () {
     $readme = (string) file_get_contents(__DIR__.'/../../README.md');
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
     $nomi = json_decode(File::get(__DIR__.'/../../resources/lingue/it.json'), true, flags: JSON_THROW_ON_ERROR);
-    $conUno = array_map(fn (array $voce): array => $voce['id'] === 'bookings' ? [...$voce, 'in_arrivo' => true] : $voce, registroDeiProdotti());
-    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, col nome.
+    $nome = preg_quote($nomi['business'], '/');
+    $senza = array_map(fn (array $voce): array => $voce['id'] === 'business' ? [...$voce, 'in_arrivo' => false] : $voce, registroDeiProdotti());
+    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, senza il nome.
     $readmeDiQuelGiorno = (string) preg_replace(
-        ['/non\s+`presto`:\s+oggi\s+nessun\s+modulo\s+è\s+in\s+arrivo\s+senza\s+essere\s+«Presto»/u', '/in\s+arrivo\s+restano\s+i\s+(\pL+)\s+«Presto»/u'],
-        ["non `presto`: {$nomi['bookings']} è in arrivo e non è «Presto»", "in arrivo restano {$nomi['bookings']} e i \$1 «Presto»"],
+        ["/non\\s+`presto`:\\s+{$nome}\\s+è\\s+in\\s+arrivo\\s+e\\s+non\\s+è\\s+«Presto»/u", "/in\\s+arrivo\\s+restano\\s+{$nome}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u"],
+        ['non `presto`: oggi nessun modulo è in arrivo senza essere «Presto»', 'in arrivo restano i $1 «Presto»'],
         $readme,
         -1,
         $nelReadme,
     );
-    $guidaDiQuelGiorno = (string) preg_replace('/e\s+lo\s+restano\s+i\s+(\pL+)\s+«Presto»/u', "e lo restano {$nomi['bookings']} e i \$1 «Presto»", $guida, -1, $nellaGuida);
+    $guidaDiQuelGiorno = (string) preg_replace("/e\\s+lo\\s+restano\\s+{$nome}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u", 'e lo restano i $1 «Presto»', $guida, -1, $nellaGuida);
 
-    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi senza nomi (due nel README, una nella guida): se un prodotto è tornato in arrivo, questo caso si riscrive partendo dai documenti che lo nominano.')
-        ->and(difettiDiChiEInArrivo($conUno, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
-        ->and(count(difettiDiChiEInArrivo($conUno, $readme, $guida)))->toBe(3)
+    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi che nominano Amministrazione (due nel README, una nella guida): se è uscita per tutti, questo caso si riscrive partendo dai documenti senza nomi.')
+        ->and(difettiDiChiEInArrivo($senza, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
+        ->and(count(difettiDiChiEInArrivo($senza, $readme, $guida)))->toBe(3)
         ->and(count(difettiDiChiEInArrivo(registroDeiProdotti(), $readmeDiQuelGiorno, $guidaDiQuelGiorno)))->toBe(3);
 });
 
@@ -4569,7 +4571,7 @@ it('il README dice che dal 12/10/2026 il contratto ha 37 tipi di evento, che il 
         ->and(substr_count(suUnaRiga($readme), 'i titoli sono 42'))->toBe(0)
         ->and(preg_match('/43 titoli|titoli (?:sono|restano) 43|i 37 tipi di evento (?:del contratto )?hanno un titolo/', suUnaRiga($readme)))->toBe(0)
         ->and(array_keys($titoli))->toBe(['en', 'es', 'it'])
-        ->and(array_map('count', $titoli))->toBe(['en' => 75, 'es' => 75, 'it' => 75])
+        ->and(array_map('count', $titoli))->toBe(['en' => 77, 'es' => 77, 'it' => 77])
         ->and(array_filter($titoli, fn (array $chiavi): bool => in_array('notificationTitle.com.zeiras.crm.persona.anonimizzata', $chiavi, true)))->toBe([]);
 });
 
@@ -5713,7 +5715,7 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso scende a ciò che l'ingresso pesa a fine sprint.
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` 17.478, con le righe delle destinazioni nel pezzo della campanella (Decisione 16181).
     // Patch v3.2.3 (voce #2544): 17.495, il modulo spento che non si mostra a chi non può attivarlo (Decisioni 16812 e 16828).
-    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.850 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
+    'i pesi: il tetto' => ['pesi', 'Il JS d\'ingresso dell\'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.164 byte con gzip. Dalla `v2.11.5` è sceso di 440 byte'],
     // v4.26.0 (sì di zr-pm-07 del 07/11): +238 byte, i lotti 0522 e 0523 del design system, coi rimedi delle righe 4 e 136 tolti.
     'i pesi: i 238 byte della v4.26.0' => ['pesi', 'Dalla `v4.26.0` sono 238 byte in più, la misura più 20 (sì di zr-pm-07 del 07/11): il lotto 0522 del design system porta il `Dialog`'],
     // v4.25.0 (Decisione 22468 di zr-pm): +40 byte, «Il mio spazio» nella cornice dei membri, coi testi nel pezzo degli avvisi.
@@ -5744,7 +5746,8 @@ it('il README dice delle frasi delle notifiche dove stanno, quando la cornice le
     // v4.35.2 (richiesta 293, sì di zr-pm-74 16/11): i rimedi a 1.640 e il pezzo del tocco a 1.240, la misura più 20.
     // v5.6.0 (richiesta 363, sì di zr-pm-a0 25/11): i rimedi a 2.337, la misura più 20, col Dialog descritto e lo sfondo inerte.
     'i pesi: il pezzo del tocco' => ['pesi', 'e dalla `v4.35.2` 1.240 il pezzo del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11)'],
-    'i pesi: i tetti dei pezzi' => ['pesi', 'Hanno un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.459 byte la campanella (3.438 fino alla `v5.187.0`, 3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.213 i rimedi (2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l\'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l\'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera'],
+    // Voce 6103 (richiesta 663): i rimedi a 2.350, la misura più 20, con la richiesta del pezzo del suggerimento a finestra stretta.
+    'i pesi: i tetti dei pezzi' => ['pesi', 'Hanno un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.511 byte la campanella (3.482 fino alla voce #5818, 3.438 fino alla voce #5907, 3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l\'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l\'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera'],
     // Sprint 77 · v3.5.0: +3 byte alla campanella per le impronte delle frasi, codice invariato (zr-pm-07, 25/10).
     'i pesi: la campanella nella v3.5.0' => ['pesi', 'e di altri 3 nella `v3.5.0`: il codice del pezzo è quello di prima, ma coi titoli delle schede senza assegnatario i file delle frasi hanno impronte nuove nel nome'],
     // Sprint 87 · v3.14.0 (voce #2341, riga 111): +57 byte ai rimedi per il cassetto che dice di essere una finestra (Decisione 19069).
@@ -5860,7 +5863,8 @@ it('«Salta al contenuto» non ha un foglio di stile suo e non ritocca il design
     // Voce #5206: dalla `v5.144.0` quelli del RecurrenceField (richiesta 548), nuovo, per la stessa Decisione 30799.
     // Voce #5207: dalla `v5.145.0` quelli dell'AddField (lotto 0632, richiesta 549), nuovo, per la stessa Decisione 30799.
     // Voce #5745: dalla `v5.183.0` quelli dello StepNav (lotto 0668, richiesta 631), nuovo, per la stessa Decisione 30799.
-    expect($css)->toBe(['resources/css/assistenza.css', 'resources/css/avanzamento.css', 'resources/css/bundle.css', 'resources/css/cliente.css', 'resources/css/font.css', 'resources/css/movimento.css', 'resources/css/rimedi.css', 'resources/css/zeiras-tailwind.css', 'resources/css/zeiras-token.css', 'resources/css/zeiras.css', 'resources/css/zeiras/AddField.css', 'resources/css/zeiras/AddressField.css', 'resources/css/zeiras/AgendaGrid.css', 'resources/css/zeiras/AppointmentItem.css', 'resources/css/zeiras/AssistantAsk.css', 'resources/css/zeiras/AssistantAvatar.css', 'resources/css/zeiras/AssistantNav.css', 'resources/css/zeiras/AssistantPanel.css', 'resources/css/zeiras/AssistantSession.css', 'resources/css/zeiras/BotCheck.css', 'resources/css/zeiras/Calendar.css', 'resources/css/zeiras/ColorPicker.css', 'resources/css/zeiras/ColumnsMenu.css', 'resources/css/zeiras/Combobox.css', 'resources/css/zeiras/DataTable.css', 'resources/css/zeiras/DateField.css', 'resources/css/zeiras/Disclosure.css', 'resources/css/zeiras/EmptyState.css', 'resources/css/zeiras/Hero.css', 'resources/css/zeiras/InlineEdit.css', 'resources/css/zeiras/KanbanBoard.css', 'resources/css/zeiras/LineChart.css', 'resources/css/zeiras/MentionField.css', 'resources/css/zeiras/ProjectFolder.css', 'resources/css/zeiras/RadioGroup.css', 'resources/css/zeiras/RecurrenceField.css', 'resources/css/zeiras/ReorderList.css', 'resources/css/zeiras/RichTextField.css', 'resources/css/zeiras/SavedViewsMenu.css', 'resources/css/zeiras/SectionCard.css', 'resources/css/zeiras/SectionNav.css', 'resources/css/zeiras/SettingsLayout.css', 'resources/css/zeiras/SetupFlow.css', 'resources/css/zeiras/ShareDialog.css', 'resources/css/zeiras/SiteHeader.css', 'resources/css/zeiras/StatCard.css', 'resources/css/zeiras/StepList.css', 'resources/css/zeiras/StepNav.css', 'resources/css/zeiras/ToggleGroup.css', 'resources/css/zeiras/TreeTable.css', 'resources/css/zeiras/WorkflowBuilder.css', 'resources/errori/pagina.css', 'resources/zeiras/bundle.css'])
+    // Voce #5973: dalla `v5.191.0` quelli del Pager (lotto 0685, richiesta 655), nuovo, per la stessa Decisione 30799.
+    expect($css)->toBe(['resources/css/assistenza.css', 'resources/css/avanzamento.css', 'resources/css/bundle.css', 'resources/css/cliente.css', 'resources/css/font.css', 'resources/css/movimento.css', 'resources/css/rimedi.css', 'resources/css/zeiras-tailwind.css', 'resources/css/zeiras-token.css', 'resources/css/zeiras.css', 'resources/css/zeiras/AddField.css', 'resources/css/zeiras/AddressField.css', 'resources/css/zeiras/AgendaGrid.css', 'resources/css/zeiras/AppointmentItem.css', 'resources/css/zeiras/AssistantAsk.css', 'resources/css/zeiras/AssistantAvatar.css', 'resources/css/zeiras/AssistantNav.css', 'resources/css/zeiras/AssistantPanel.css', 'resources/css/zeiras/AssistantSession.css', 'resources/css/zeiras/BotCheck.css', 'resources/css/zeiras/Calendar.css', 'resources/css/zeiras/ColorPicker.css', 'resources/css/zeiras/ColumnsMenu.css', 'resources/css/zeiras/Combobox.css', 'resources/css/zeiras/DataTable.css', 'resources/css/zeiras/DateField.css', 'resources/css/zeiras/Disclosure.css', 'resources/css/zeiras/EmptyState.css', 'resources/css/zeiras/Hero.css', 'resources/css/zeiras/InlineEdit.css', 'resources/css/zeiras/KanbanBoard.css', 'resources/css/zeiras/LineChart.css', 'resources/css/zeiras/MentionField.css', 'resources/css/zeiras/Pager.css', 'resources/css/zeiras/ProjectFolder.css', 'resources/css/zeiras/RadioGroup.css', 'resources/css/zeiras/RecurrenceField.css', 'resources/css/zeiras/ReorderList.css', 'resources/css/zeiras/RichTextField.css', 'resources/css/zeiras/SavedViewsMenu.css', 'resources/css/zeiras/SectionCard.css', 'resources/css/zeiras/SectionNav.css', 'resources/css/zeiras/SettingsLayout.css', 'resources/css/zeiras/SetupFlow.css', 'resources/css/zeiras/ShareDialog.css', 'resources/css/zeiras/SiteHeader.css', 'resources/css/zeiras/StatCard.css', 'resources/css/zeiras/StepList.css', 'resources/css/zeiras/StepNav.css', 'resources/css/zeiras/ToggleGroup.css', 'resources/css/zeiras/TreeTable.css', 'resources/css/zeiras/WorkflowBuilder.css', 'resources/errori/pagina.css', 'resources/zeiras/bundle.css'])
         ->and(substr_count((string) file_get_contents(__DIR__.'/../../resources/zeiras/bundle.css'), '.zr-visually-hidden {'))->toBe(1)
         ->and(file_exists(__DIR__.'/../../resources/js/salto.tsx'))->toBe(false)
         ->and(str_contains($cornice, 'SaltaAlContenuto'))->toBe(false)

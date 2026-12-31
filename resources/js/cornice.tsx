@@ -7,6 +7,7 @@ import { AccettazioneRichiesta, aSchermo, caricaNotifiche, chiama, chiediLaRicer
 import { tonoDelWorkspace, type TonoDiUnWorkspace } from './tono';
 import type { CampoDellAssistente } from './chiedi';
 import { AppShell, Button, LabelsProvider } from './zeiras/componenti';
+import { esciSenzaRighe } from './righe';
 
 // Le frasi delle notifiche stanno nel pezzo della campanella (`./campanella`), che arriva a richiesta: qui c'è solo chi lo
 // chiede. `caricaFrasi` chiede prima il pezzo e poi, a lui, le frasi di una lingua; `frasiPronte` le dà se pezzo e frasi sono
@@ -644,8 +645,9 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
         // sia lo dice la pagina, e il suo nome, il percorso e il fuoco sul menu Moduli non cambiano quando arrivano (#5405).
         // All'ospite (dalla `v4.32.0`, #3686, decisione di zr-pm-97) i soli moduli che il backoffice gli dà, e il modulo aperto:
         // niente «Presto», niente moduli che esistono ma non sono suoi, e niente Dashboard, che Home non gli apre.
+        // Niente moduli che il registro chiude agli ospiti (`ospiti: false`, voce #6020), anche se il backoffice li dà attivi.
         items: registro.filter((voce) => (!ridotta || voce === dashboard || (!daAccettare && voce === aperto)) && (dati.ospite
-            ? voce === aperto || (voce !== dashboard && !voce.presto && dati.prodotti[voce.id as IdDiProdotto] === 'attivo')
+            ? voce === aperto || (voce !== dashboard && !voce.presto && voce.ospiti !== false && dati.prodotti[voce.id as IdDiProdotto] === 'attivo')
             : voce.presto || voce === aperto || dati.moduli || dati.prodotti[voce.id as IdDiProdotto] !== 'disponibile')).map((voce) => {
             // «Presto» è un prodotto futuro: per il registro, o perché il backoffice non lo dà `attivo` né `disponibile` (in
             // arrivo, non elencato, o in uno stato che zr-core non conosce). Uno `disponibile` porta a Impostazioni › Moduli
@@ -1026,7 +1028,7 @@ function DiUnaPersona({ dati, chi: { lingua, persona }, product, nav = [], activ
     const voci = [prodotti, ...nav];
 
     // Le voci del menu del profilo: «Esci» è del frontend, le altre sono pagine di app.zeiras.com.
-    const suAccount = (azione: AccountAction) => (azione === 'logout' ? onLogout() : naviga(dashboard.indirizzo + pagineDiApp[azione]));
+    const suAccount = (azione: AccountAction) => (azione === 'logout' ? esciSenzaRighe(onLogout)() : naviga(dashboard.indirizzo + pagineDiApp[azione]));
 
     // Una notifica apre la sua risorsa, dove dice il registro (`destinazioneDellaNotifica`): nel prodotto da cui viene, nel
     // workspace dell'elenco — quello che la parte server dice, mai quello dei dati della pagina: la sessione ha un workspace

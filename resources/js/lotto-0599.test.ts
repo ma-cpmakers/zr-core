@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 const bundle = readFileSync(resolve(__dirname, '../zeiras/bundle.css'), 'utf8');
 const deiModuli = readFileSync(resolve(__dirname, '../css/bundle.css'), 'utf8');
 const diviso = readFileSync(resolve(__dirname, '../css/zeiras.css'), 'utf8');
-const regola = '.zr-btn > span:has(> .zr-icon) { display: inline-flex; align-items: center; gap: var(--space-2); }';
+// Dal lotto 0676 (richiesta 645, voce #5875) senza :has: la classe zr-btn-iconspan la mette il Button sull'etichetta con un'icona figlia.
+const regola = '.zr-btn > span.zr-btn-iconspan { display: inline-flex; align-items: center; gap: var(--space-2); }';
 
 // Ogni riga che prende uno span figlio di .zr-btn, e ogni .zr-icon senza contenitore: in questo lotto una sola per gruppo.
 const delButton = (css: string) => css.split('\n').filter((riga) => /\.zr-btn\s*>?\s*span/.test(riga));
