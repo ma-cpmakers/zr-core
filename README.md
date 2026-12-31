@@ -4328,6 +4328,28 @@ e si lascia con un caricamento intero: ci si arriva con un link normale (`<a hre
 stesso modo o, dal server, con `Inertia::location()`. Aperta con una visita di Inertia, le sue sorgenti restano bloccate;
 lasciata con una visita di Inertia, la sua CSP più larga resta sulle pagine dopo.
 
+### Una pagina che si lascia incorniciare
+
+`frame-ancestors` è `'none'` per tutti, e né `config/zr-core.php` né un insieme di una pagina lo allargano. Dalla `v5.203.0` una
+pagina pubblica che un cliente mette nel suo sito, dentro un `<iframe>` (le prenotazioni di Bookings), dice da quali siti
+nel suo controller, a runtime, perché i siti sono dati del cliente e non configurazione del modulo:
+
+```php
+IntestazioniSicurezza::incorniciabileDa($calendario->siti_che_incorniciano); // ['https://www.cliente.example', …]
+```
+
+- Entrano solo origini `https://` scritte per intero, come nelle altre direttive; non `'self'`, non jolly, non schemi
+  interi; al più 20 (`IntestazioniSicurezza::MAX_CORNICI`), nell'ordine dato e una volta sola. Una che non entra è
+  scartata e lascia l'avviso nel log, senza il suo valore. Nessuna valida, o una lista vuota: resta `'none'`.
+- Vale solo per una richiesta **senza la sessione di una persona né un gettone**: se la sessione porta lo stato di
+  zr-auth (una persona, un ospite, lo staff, un ingresso a metà) o la richiesta ha un'intestazione `Authorization`,
+  `frame-ancestors` resta `'none'`, qualunque cosa la pagina chieda. Una pagina incorniciabile non deve mostrare niente
+  di una persona entrata.
+- Cambia solo `frame-ancestors`: il resto della CSP, quello del modulo e quello della pagina con nome, resta com'è. Vale
+  per la risposta a quella richiesta sola, e chiamata due volte vale l'ultima.
+- I cookie che la pagina usa dentro l'`<iframe>` di un altro sito (`SameSite=None; Secure; Partitioned`) sono del modulo,
+  e sulle sue rotte incorniciabili il server web non manda `X-Frame-Options`.
+
 ### Il test nel modulo
 
 Ogni modulo tiene nel suo repo un test che chiede una sua pagina e confronta le cinque intestazioni coi valori scritti per
@@ -4388,7 +4410,8 @@ resta al server web:
 - **la pagina di manutenzione pre-renderizzata** (`php artisan down --render=…`): esce prima che Laravel parta, senza
   passare dai middleware. Il 503 della manutenzione senza `--render` passa dalla classe;
 - **`X-Frame-Options`**: la classe non la manda. L'incorniciamento lo vieta già `frame-ancestors 'none'` della CSP; chi la
-  vuole anche come intestazione la mette nel server web.
+  vuole anche come intestazione la mette nel server web, ma non sulle rotte di una pagina incorniciabile («Una pagina che
+  si lascia incorniciare»).
 
 Se il server web aggiunge alle risposte di Laravel un'intestazione che scrive anche la classe, la risposta la porta due
 volte: nel server web si toglie, o si tiene con lo stesso valore. La CSP si toglie e basta: due CSP sono due politiche, e

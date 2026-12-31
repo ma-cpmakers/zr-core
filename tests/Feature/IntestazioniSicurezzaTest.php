@@ -1300,7 +1300,7 @@ it('un\'origine non ammessa è scartata e l\'avviso non ne dice il valore; senza
 })->with([
     'self' => ["'self'"], 'jolly' => ['*'], 'https:' => ['https:'], 'http' => ['http://www.cliente.example'],
     'percorso' => ['https://www.cliente.example/pagina'], 'jolly nel nome' => ['https://*.cliente.example'],
-    'none' => ["'none'"], 'iniezione' => ["https://www.cliente.example; script-src *"], 'a capo' => ["https://www.cliente.example\r\nX-Altro: 1"],
+    'none' => ["'none'"], 'iniezione' => ['https://www.cliente.example; script-src *'], 'a capo' => ["https://www.cliente.example\r\nX-Altro: 1"],
     'vuota' => [''], 'numero' => [7], 'null' => [null], 'lista' => [['https://www.cliente.example']],
 ]);
 
