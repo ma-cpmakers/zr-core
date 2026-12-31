@@ -13,6 +13,7 @@ export function genera(bundle: string): Record<string, string>;
  * conosce lancia un errore che dice che cosa non torna.
  */
 export function moduli(letto: { corpo: string[]; nomi: string[] }, divisi?: { proprie: Record<string, string[]> }): Record<string, string>;
+export const RIGHE_DEGLI_INVOLUCRI: readonly string[];
 
 /** I componenti coi loro stili in resources/css/zeiras/<Nome>.css (dalla `v3.3.0`). */
 export const STILI_A_PARTE: readonly string[];

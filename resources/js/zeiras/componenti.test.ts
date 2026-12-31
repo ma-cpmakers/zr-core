@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { dividiIlCss, genera, leggi, moduli } from '../../../scripts/componenti-genera.mjs';
+import { RIGHE_DEGLI_INVOLUCRI, dividiIlCss, genera, leggi, moduli } from '../../../scripts/componenti-genera.mjs';
 import bundle from '../../zeiras/bundle.js?raw';
 import dichiarazioni from '../../zeiras/index.d.ts?raw';
 import * as componenti from './componenti';
@@ -102,7 +102,14 @@ describe('i file generati sono quelli che il bundle genera (T1.1; voce 3511 · A
 
     it('ogni riga del corpo del bundle sta in un modulo solo: nessuna è copiata in due, nessuna manca, e i moduli non leggono la finestra (voce 3511 · AC 3)', () => {
         const delCorpo = righeDelBundle.slice(3, rigaDellaRegistrazione).map(nelModulo);
+        // voce 0698: gli involucri del filtro a richiesta li scrive lo script, non vengono dal bundle (le righe che sostituiscono stanno in filtroARichiesta.js)
+        // (tolte una volta ciascuna, come sono scritte: «  }» c'è anche nel bundle)
         const neiModuli = Object.entries(testi).filter(([percorso]) => percorso !== 'componenti.js').flatMap(([, testo]) => corpoDi(testo));
+        for (const riga of RIGHE_DEGLI_INVOLUCRI) {
+            const dove = neiModuli.indexOf(riga);
+            expect(dove, riga).toBeGreaterThanOrEqual(0);
+            neiModuli.splice(dove, 1);
+        }
 
         expect(rigaDellaRegistrazione).toBeGreaterThan(3);
         expect(ordinate(neiModuli)).toEqual(ordinate(delCorpo));
@@ -162,7 +169,8 @@ describe('ogni nome è lo stesso oggetto da componenti.js e dal suo modulo, e un
 describe('il modulo segna pure le tre righe dei dati di esempio e dei formattatori dei numeri, e nessun\'altra (sprint 50 · T1.3)', () => {
     it('dal corpo del bundle cambiano tre righe sole, quelle, e solo per il segno', () => {
         const delCorpo = new Set(righeDelBundle.slice(3, rigaDellaRegistrazione));
-        const diverse = Object.values(testi).flatMap((testo) => corpoDi(testo)).filter((riga) => !delCorpo.has(riga));
+        const involucri = new Set<string>(RIGHE_DEGLI_INVOLUCRI);
+        const diverse = Object.values(testi).flatMap((testo) => corpoDi(testo)).filter((riga) => !delCorpo.has(riga) && !involucri.has(riga));
 
         expect(diverse.sort()).toEqual([
             "  var EUR = /* @__PURE__ */ new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }); /* il punto delle migliaia anche a quattro cifre, «1.200 €» (richiesta 594) */",
