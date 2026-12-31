@@ -9,7 +9,9 @@ const leggi = (file: string): Record<string, unknown> => JSON.parse(readFileSync
 const codici = (cartella: string) => readdirSync(cartella).filter((nome) => nome.endsWith('.json')).map((nome) => nome.slice(0, -5)).sort();
 
 const STATI = ['404', '403', '419', '429', '500', '503'];
-const CHIAVI = [...STATI.flatMap((stato) => [`${stato}.title`, `${stato}.text`]), 'backToDashboard', 'retry'].sort();
+const CHIAVI = [...STATI.flatMap((stato) => [`${stato}.title`, `${stato}.text`]), 'backToDashboard', 'retry',
+    // Le pagine d'errore comuni (zr-pm, 31/12, E.2-E.10): il 403 con «Vedi a chi chiedere», il 429 coi minuti, il 500 e il 503 dopo un invio, l'azione rifiutata.
+    'whoToAsk', '429.textMinute', '429.textMinutes', 'afterSubmit', 'backToPrevious', 'refused.title', 'refused.text', 'newTab'].sort();
 
 describe('i testi delle pagine d\'errore (voce 4716)', () => {
     it('ci sono nelle stesse lingue della cornice, e almeno in italiano, inglese e spagnolo', () => {

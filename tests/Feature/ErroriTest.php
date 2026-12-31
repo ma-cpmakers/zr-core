@@ -60,6 +60,50 @@ it('ogni stato ha la sua pagina in ogni lingua: stato HTTP, titolo, frase, pulsa
     }
 })->with(['it', 'en', 'es']);
 
+it('i testi nuovi delle pagine d\'errore comuni (zr-pm, 31/12, E.1-E.10) sono quelli approvati, nelle tre lingue', function (string $lingua, array $attesi) {
+    $testi = testiDegliErrori($lingua);
+    foreach ($attesi as $chiave => $testo) {
+        expect($testi[$chiave] ?? null)->toBe($testo, $lingua.' '.$chiave);
+    }
+})->with([
+    'it' => ['it', [
+        '404.text' => 'L\'indirizzo è sbagliato, oppure ciò che cercavi è stato eliminato o non è disponibile per te.',
+        'whoToAsk' => 'Vedi a chi chiedere',
+        '429.text' => 'Sono arrivate troppe richieste in poco tempo. Aspetta qualche minuto e riprova.',
+        '429.textMinute' => 'Sono arrivate troppe richieste in poco tempo. Riprova fra 1 minuto.',
+        '429.textMinutes' => 'Sono arrivate troppe richieste in poco tempo. Riprova fra {n} minuti.',
+        'refused.title' => 'Il tuo ruolo non lo permette',
+        'refused.text' => 'Se ti serve, chiedilo a chi amministra il workspace.',
+        'newTab' => '(si apre in un\'altra scheda)',
+        'afterSubmit' => 'Non sappiamo se l\'operazione è riuscita. Controlla prima di ripeterla.',
+        'backToPrevious' => 'Torna alla pagina di prima',
+    ]],
+    'en' => ['en', [
+        '404.text' => 'The address is wrong, or what you were looking for has been deleted or isn\'t available to you.',
+        'whoToAsk' => 'See who to ask',
+        '429.text' => 'Too many requests arrived in a short time. Wait a few minutes and try again.',
+        '429.textMinute' => 'Too many requests arrived in a short time. Try again in 1 minute.',
+        '429.textMinutes' => 'Too many requests arrived in a short time. Try again in {n} minutes.',
+        'refused.title' => 'Your role doesn\'t allow it',
+        'refused.text' => 'If you need it, ask the workspace administrator.',
+        'newTab' => '(opens in another tab)',
+        'afterSubmit' => 'We don\'t know if the action went through. Check before repeating it.',
+        'backToPrevious' => 'Back to the previous page',
+    ]],
+    'es' => ['es', [
+        '404.text' => 'La dirección es incorrecta, o lo que buscabas se ha eliminado o no está disponible para ti.',
+        'whoToAsk' => 'Ver a quién pedirlo',
+        '429.text' => 'Han llegado demasiadas solicitudes en poco tiempo. Espera unos minutos y vuelve a intentarlo.',
+        '429.textMinute' => 'Han llegado demasiadas solicitudes en poco tiempo. Vuelve a intentarlo en 1 minuto.',
+        '429.textMinutes' => 'Han llegado demasiadas solicitudes en poco tiempo. Vuelve a intentarlo en {n} minutos.',
+        'refused.title' => 'Tu rol no lo permite',
+        'refused.text' => 'Si lo necesitas, pídeselo a quien administra el workspace.',
+        'newTab' => '(se abre en otra pestaña)',
+        'afterSubmit' => 'No sabemos si la operación se ha completado. Compruébalo antes de repetirla.',
+        'backToPrevious' => 'Volver a la página anterior',
+    ]],
+]);
+
 it('la lingua è quella della sessione, poi quella che il browser preferisce fra quelle di Zeiras, poi l\'italiano', function (?string $sessione, ?string $browser, string $attesa) {
     if ($sessione !== null) {
         sessioneAMano(null, $sessione);
