@@ -162,8 +162,8 @@ it('frame-src nasce con le sole sorgenti scritte: senza \'self\' non lo porta, e
         ->and($scartateCon)->toBe([]);
 })->with(['modulo', 'pagina']);
 
-it('le aggiunte non ammesse provate sono 55, ognuna col suo nome (sprint 16 · T1.2)', function () {
-    expect(aggiunteNonAmmesse())->toHaveCount(55);
+it('le aggiunte non ammesse provate sono 56, ognuna col suo nome (sprint 16 · T1.2; frame-ancestors https: dalla revisione di sicurezza della v5.208.0, R8)', function () {
+    expect(aggiunteNonAmmesse())->toHaveCount(56);
 });
 
 it('una sorgente non ammessa, data dal modulo o dalla pagina, non entra nella CSP e torna fra gli scarti (sprint 16 · T1.2)', function (mixed $direttiva, mixed $sorgente) {
