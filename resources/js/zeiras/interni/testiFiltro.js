@@ -9,7 +9,6 @@ import { useRef } from './useRef';
 import { cx } from './cx';
 import { Icon } from '../Icon';
 import { useEffect } from './useEffect';
-import { Dialog } from '../Dialog';
 import '../../../css/zeiras/DataTable.css';
 
   /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */

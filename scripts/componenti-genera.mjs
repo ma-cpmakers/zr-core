@@ -1444,7 +1444,8 @@ function aRichiesta(file) {
 
         return sue;
     });
-    const dopo = righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n');
+    // senza i commenti: un nome citato in un commento non tiene un import (lotto 0703: «il Dialog del design system» sopra ROW_CONTROLS teneva Dialog nell'ingresso)
+    const dopo = senzaCommenti(righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n'));
     const nomiAParte = A_RICHIESTA.aParte.nomi;
     righe = righe.flatMap((riga) => {
         const suo = imports.find((uno) => uno.riga === riga);

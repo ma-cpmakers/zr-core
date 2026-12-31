@@ -344,8 +344,10 @@ const TETTO_DELL_INGRESSO = 25_164;
  * dalla `v5.148.0` 1.614 e 1.811 (1.594 e 1.791 misurati), senza quel nome (voce 5218, lotto 0633);
  * dalla voce 5973 1.700 e 1.895 (1.680 e 1.875 misurati), coi testi della DataTable col Pager (richiesta 655);
  * dalla voce 0697 2.182 e 2.427 (2.162 e 2.407 misurati), coi testi del filtro per colonna della DataTable (richieste 672 e 675).
+ * Dal lotto 0703 (voce 6013) l'inglese a 2.203 (2.183 misurati, la misura più 20), coi testi del TreeTable che ordina e filtra (richiesta 651);
+ * lo spagnolo resta a 2.427 (2.422 misurati).
  */
-const TETTI_DELLE_LINGUE = { en: 2_182, es: 2_427 };
+const TETTI_DELLE_LINGUE = { en: 2_203, es: 2_427 };
 /**
  * Ciò che nel codice costruito c'è solo dove si compone la riga di una notifica: il posto della data e dell'ora in una frase.
  * Le frasi lo hanno anche loro, ma sono file `.json`, non pezzi di codice. Fino alla `v5.50.0` era `{what}`, il posto del nome
@@ -1022,13 +1024,13 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     });
 
     // Sprint 106 · T4.1 (voce 3015): i file delle lingue a richiesta hanno un tetto ciascuno, la misura più 20.
-    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 2.182 e 2.427 byte: la misura della voce 0697 più 20, coi testi del filtro per colonna della DataTable (richieste 672 e 675), e prima 1.700 e 1.895, la misura della voce 5973 più 20, coi testi della DataTable col Pager (richiesta 655), e prima 1.614 e 1.811, la misura della v5.148.0 più 20, e prima 1.627 e 1.828, la misura della v5.98.0 più 20, col nome del percorso «‹ genitore» della voce 5085, e prima 1.604 e 1.803, la misura della v5.56.0 più 20, coi testi del TreeTable della voce 4614, e prima 1.307 e 1.465, la misura della v5.54.0 più 20, col nome dell\'unica colonna visibile della voce 4816, e prima 1.278 e 1.436, la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
+    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 2.203 e 2.427 byte: l\'inglese la misura del lotto 0703 più 20, coi testi del TreeTable che ordina e filtra (richiesta 651), e prima 2.182 e 2.427, la misura della voce 0697 più 20, coi testi del filtro per colonna della DataTable (richieste 672 e 675), e prima 1.700 e 1.895, la misura della voce 5973 più 20, coi testi della DataTable col Pager (richiesta 655), e prima 1.614 e 1.811, la misura della v5.148.0 più 20, e prima 1.627 e 1.828, la misura della v5.98.0 più 20, col nome del percorso «‹ genitore» della voce 5085, e prima 1.604 e 1.803, la misura della v5.56.0 più 20, coi testi del TreeTable della voce 4614, e prima 1.307 e 1.465, la misura della v5.54.0 più 20, col nome dell\'unica colonna visibile della voce 4816, e prima 1.278 e 1.436, la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
         const pesi = Object.fromEntries(Object.entries(soloCornice.lingue).map(([nome, testo]) => [nome.replace(/^assets\/|-[\w-]{8,}\.json$/g, ''), gzip(testo)]));
 
         expect(Object.keys(pesi).sort()).toStrictEqual(['en', 'es']);
         expect(pesi.en).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.en);
         expect(pesi.es).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.es);
-        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 2_182, es: 2_427 });
+        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 2_203, es: 2_427 });
     });
 
     // Sprint 70 · T1.1 (voce #2429): le righe delle destinazioni stanno solo nel pezzo della campanella, che le legge quando un
