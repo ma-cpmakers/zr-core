@@ -135,7 +135,8 @@ import '../../../css/zeiras/DataTable.css';
     function fill(t, k, v) { return t.replace(k, function () { return v; }); }
     function conto(n) { return n === 0 ? L.countNone : n === 1 ? L.countOne : fill(L.countMany, '{n}', num(n)); }
     sheetNow.current = p.sheet;
-    nRef.current = p.srv ? (p.total != null ? conto(p.total) : p.atLeast ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : null) : conto(p.n);
+    nRef.current = p.srv ? (p.total != null ? conto(p.total) : p.atLeast ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : null)
+      : p.atLeast > p.n ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : conto(p.n); /* in memoria con totalAtLeast: «Oltre N» (richiesta 662) */
     function dici(t) {
       var s = an.current, fuori = annRef.current, dentro = sheetNow.current ? p.annIn.current : null, el = dentro || fuori;
       clearTimeout(s.v); clearTimeout(s.w);

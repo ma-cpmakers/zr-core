@@ -206,6 +206,7 @@ import '../../css/zeiras/DataTable.css';
     if (page > pages && !srv) page = pages; /* meno righe di prima: l'ultima pagina che c'è */
     var from = more ? 0 : (page - 1) * size;
     var shown = more || srv ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
+    var almeno = srv ? (p.total != null ? undefined : p.totalAtLeast) : more || (!filtersOwn && fAct.length) ? undefined : p.totalAtLeast; /* in memoria (richiesta 662) vale per le righe date; un filtro della tabella lo toglie, la ricerca e i filtri della pagina li segue la pagina; dal server col total come prima; non con onMore */
     /* il cambio di pagina dal server (loading con le righe di prima): attenuate, senza gesti, aria-busy; lo scheletro solo oltre 1 s */
     var busy = !!p.loading && rows.length > 0, sl = useState(false), slow = busy && sl[0];
     React.useEffect(function () { var tb = body.current; if (tb) tb.toggleAttribute('inert', busy); if (!busy) { sl[1](false); return; } var t = setTimeout(function () { sl[1](true); }, 1000); return function () { clearTimeout(t); }; }, [busy]);
@@ -264,7 +265,7 @@ import '../../css/zeiras/DataTable.css';
       fCols.length ? h(BarraFiltri, { L: L, num: num, n: nAtt, open: sheet, onOpen: function () { fs[1](true); } }) : /* il numero conta le colonne filtrate, non i valori */
       sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
       foglio,
-      h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: p.totalAtLeast, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
+      h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
       fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi) */
         onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
@@ -292,7 +293,7 @@ import '../../css/zeiras/DataTable.css';
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-table-more', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
         rows.length < total ? h(Button, { variant: 'secondary', size: 'sm', busy: p.loadingMore, onClick: p.onMore }, L.more) : null) :
-      !more && rows.length ? h(Pager, { className: 'zr-table-pager', page: page, pageSize: size, pageSizes: sizes, total: srv ? p.total : sorted.length, totalAtLeast: srv ? p.totalAtLeast : undefined,
+      !more && rows.length ? h(Pager, { className: 'zr-table-pager', page: page, pageSize: size, pageSizes: sizes, total: srv ? p.total : sorted.length, totalAtLeast: almeno,
         onPage: vaiA, onPageSize: dimensione, label: p.label, href: srv ? p.pageHref : undefined }) : null);
     /* cardsBelow: due elementi attorno, solo con la prop. Il primo è largo il riquadro, il secondo fa da misura al CSS (bundle.css, «cardsBelow») */
     return fit ? h('div', { className: cx('zr-table-fit', p.fillHeight && 'is-fill') }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
