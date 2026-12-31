@@ -56,8 +56,9 @@ import '../../../css/zeiras/DataTable.css';
   }
   /* le scelte di un filtro values: quelle date dal modulo, o i valori delle righe più quelli già scelti, in ordine alfabetico e coi numeri in ordine di numero (revisione del lotto 0696, R2 e R5);
      con filters o onPage le righe sono già filtrate o sono una pagina sola: lì le scelte intere le dà options */
-  /* zr-core (voce 0698, richiesta 676): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» stanno in ./filtroARichiesta.js,
-     chiesto al primo montaggio di uno dei tre; qui gli involucri coi nomi di prima, che finché non è arrivato non mostrano niente */
+  /* zr-core (voci 0698 e 0699, richieste 676 e 677): il pannello dell'imbuto, le etichette dei filtri attivi, il foglio e la barra «Filtra e ordina» e gli annunci
+     dei risultati stanno in ./filtroARichiesta.js, chiesto al primo montaggio di uno di loro; qui gli involucri coi nomi di prima, che finché non è arrivato
+     non mostrano niente (degli annunci la sola regione vuota) */
   var filtroDi = null, filtroIn = null;
   function caricaFiltro() { return filtroIn || (filtroIn = import('./filtroARichiesta').then(function (m) { filtroDi = m; return m; }, function (e) { filtroIn = null; throw e; })); }
   function useFiltroARichiesta() { var s = useState(!!filtroDi); useEffect(function () { if (!filtroDi) caricaFiltro().then(function () { s[1](true); }, function () {}); }, []); return filtroDi; }
@@ -69,7 +70,7 @@ import '../../../css/zeiras/DataTable.css';
     return m ? h(m.FiltroCampi, p) : null;
   }
   /* l'imbuto accanto al titolo della colonna: il pannello si apre sotto (o sopra, se sotto non ci sta), sempre nella finestra, anche fuori dal riquadro che scorre;
-     il fuoco va al primo campo; «Mostra» applica e chiude, «Togli il filtro» lo toglie; Esc, un clic fuori o di nuovo l'imbuto chiudono senza applicare */
+     il fuoco va al primo campo; «Applica» applica e chiude, «Togli il filtro» lo toglie; Esc, un clic fuori o di nuovo l'imbuto chiudono senza applicare */
   function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero */
     var m = useFiltroARichiesta(), fz = useRef(false), su = useRef(null), on = filtroAttivo(p.f);
     useEffect(function () { var b = m && fz.current && su.current ? su.current.querySelector('.zr-colfilter-btn') : null; fz.current = false; if (b) b.focus({ preventScroll: true }); }, [m]);
@@ -84,8 +85,15 @@ import '../../../css/zeiras/DataTable.css';
   /* le etichette dei filtri attivi sopra le righe, ognuna con la ✕, e «Cancella»: cols sono le colonne filtrate, onRemove(chiave, posto) ne toglie una, onClear tutte */
   function FiltriAttivi(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltriAttivi, p) : null; }
   /* il foglio «Filtra e ordina» sotto i 720 px e nelle schede: «Ordina per» (sort, il campo che dà la tabella), poi «Filtra per» con le colonne (ognuna apre i suoi campi),
-     poi i filtri del modulo (more). Le scelte valgono subito con onSet(chiave, filtro); ✕ è «Chiudi», «Mostra» chiude (zr-pm-ac 30/12: al telefono un solo pulsante).
+     poi i filtri del modulo (more). Le scelte valgono subito con onSet(chiave, filtro); ✕ è «Chiudi», «Applica» chiude (zr-pm-ac 30/12: al telefono un solo pulsante).
      La colonna aperta e ciò che si sta scrivendo li tiene il foglio; annRef è la regione che dice il numero dei risultati a foglio aperto */
   function FiltroFoglio(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltroFoglio, p) : null; }
+  /* la barra sopra la tabella col pulsante «Filtra e ordina», che apre il foglio, e il numero delle colonne filtrate, non dei valori (richiesta 672; dalla 677 fuori dalla DataTable, che gli dà tutto per prop) */
+  function BarraFiltri(p) { var m = useFiltroARichiesta(); return m ? h(m.BarraFiltri, p) : null; }
+  /* il numero dei risultati detto al lettore di schermo quando cambiano i filtri o la ricerca della pagina (sig); al primo disegno niente (richiesta 675, R9c). Dalla 677 fuori dalla DataTable, che gli dà tutto per prop.
+     Dal server (onPage) o dalla pagina (filters) il numero arriva dopo: si aspetta che cambino le righe o il totale, o che finisca il caricamento; con un errore niente (revisione del lotto 0697, R1).
+     Si dice 500 ms dopo l'ultimo cambio, una volta (R5), col numero di quel momento; dal server senza total, con totalAtLeast «Oltre N», senza nessuno dei due niente (R2).
+     A foglio aperto parla la regione dentro il dialogo (R3); lo stesso testo si riscrive dopo un attimo, perché si ripeta (R4); dopo 7 s si svuota (R6) */
+  function AnnunciDT(p) { var m = useFiltroARichiesta(); return m ? h(m.AnnunciDT, p) : h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }); }
 
-export { DT_PRESETS, FiltriAttivi, FiltroCampi, FiltroFoglio, FiltroImbuto, dimensioneLetta, dimensioneScritta, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, pieno, valoreFiltro, vuotoDT };
+export { AnnunciDT, BarraFiltri, DT_PRESETS, FiltriAttivi, FiltroCampi, FiltroFoglio, FiltroImbuto, dimensioneLetta, dimensioneScritta, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, pieno, valoreFiltro, vuotoDT };

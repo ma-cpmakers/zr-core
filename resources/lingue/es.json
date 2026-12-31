@@ -117,7 +117,7 @@
         "filterTitle": "Filtrar por",
         "filterBy": "Filtrar por {col}",
         "filterByOn": "Filtrar por {col}, filtro activo",
-        "filterShow": "Mostrar",
+        "filterShow": "Aplicar",
         "filterClear": "Quitar el filtro",
         "clear": "Quitar los filtros",
         "filterContains": "Contiene",

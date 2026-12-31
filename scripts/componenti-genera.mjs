@@ -1344,12 +1344,16 @@ export function moduli({ corpo, nomi }, divisi = undefined) {
 // che servono a loro soli, escono dal modulo che le ha in interni/filtroARichiesta.js, e lì restano tre involucri coi nomi di prima che lo
 // chiedono con `import()` al primo montaggio (il foglio è montato con la tabella, chiuso: il modulo arriva prima del primo clic). Finché non
 // è arrivato un involucro non mostra niente; il pannello arrivato tardi riprende il fuoco che l'imbuto gli avrebbe dato.
-export const A_RICHIESTA = { file: 'interni/filtroARichiesta.js', mostrati: ['FiltroCampi', 'FiltroImbuto', 'FiltriAttivi', 'FiltroFoglio'], soloLoro: ['etichettaFiltro', 'erroreFiltro', 'formaFiltro'], delegati: ['opzioniFiltro'] };
+// Voce 0699 (richiesta 677): anche la barra «Filtra e ordina» (BarraFiltri) e gli annunci del numero dei risultati (AnnunciDT), che il lotto 0699 porta
+// fuori dalla DataTable, coi testi del filtro (testiFiltro e DATATABLE_FILTER_LABELS), che li leggono solo le funzioni del pezzo. Finché il pezzo non è
+// arrivato la barra non c'è e degli annunci resta la regione vuota; prima che arrivi i filtri cambiano solo con la ricerca della pagina (query).
+export const A_RICHIESTA = { file: 'interni/filtroARichiesta.js', mostrati: ['FiltroCampi', 'FiltroImbuto', 'FiltriAttivi', 'FiltroFoglio', 'BarraFiltri', 'AnnunciDT'], soloLoro: ['etichettaFiltro', 'erroreFiltro', 'formaFiltro', 'testiFiltro'], delegati: ['opzioniFiltro'] };
 
 // Le righe che lo script scrive al posto di quelle tolte: le sole, nei moduli, che non vengono dal bundle oltre alle tre segnate pure.
 const INVOLUCRI = [
-    "  /* zr-core (voce 0698, richiesta 676): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» stanno in ./filtroARichiesta.js,",
-    "     chiesto al primo montaggio di uno dei tre; qui gli involucri coi nomi di prima, che finché non è arrivato non mostrano niente */",
+    "  /* zr-core (voci 0698 e 0699, richieste 676 e 677): il pannello dell'imbuto, le etichette dei filtri attivi, il foglio e la barra «Filtra e ordina» e gli annunci",
+    "     dei risultati stanno in ./filtroARichiesta.js, chiesto al primo montaggio di uno di loro; qui gli involucri coi nomi di prima, che finché non è arrivato",
+    "     non mostrano niente (degli annunci la sola regione vuota) */",
     '  var filtroDi = null, filtroIn = null;',
     "  function caricaFiltro() { return filtroIn || (filtroIn = import('./filtroARichiesta').then(function (m) { filtroDi = m; return m; }, function (e) { filtroIn = null; throw e; })); }",
     '  function useFiltroARichiesta() { var s = useState(!!filtroDi); useEffect(function () { if (!filtroDi) caricaFiltro().then(function () { s[1](true); }, function () {}); }, []); return filtroDi; }',
@@ -1375,6 +1379,9 @@ const CORPO_DEGLI_INVOLUCRI = {
     opzioniFiltro: ['  function opzioniFiltro(c, rows, scelti, loc) { return filtroDi ? filtroDi.opzioniFiltro(c, rows, scelti, loc) : []; }'],
     FiltriAttivi: ['  function FiltriAttivi(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltriAttivi, p) : null; }'],
     FiltroFoglio: ['  function FiltroFoglio(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltroFoglio, p) : null; }'],
+    BarraFiltri: ['  function BarraFiltri(p) { var m = useFiltroARichiesta(); return m ? h(m.BarraFiltri, p) : null; }'],
+    // la regione degli annunci c'è da subito, vuota, così quella vera arriva in una pagina che ne ha già una
+    AnnunciDT: ["  function AnnunciDT(p) { var m = useFiltroARichiesta(); return m ? h(m.AnnunciDT, p) : h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }); }"],
 };
 export const RIGHE_DEGLI_INVOLUCRI = [...INVOLUCRI, ...Object.values(CORPO_DEGLI_INVOLUCRI).flat()];
 
@@ -1442,7 +1449,7 @@ function aRichiesta(file) {
     file[A_RICHIESTA.file] = [
         ...COMMENTO_GENERATO(
             `Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da ${da}: ${mostrati.join(', ')}`,
-            `con ${delegati.join(', ')}, che chiamano solo loro, e ciò che serve a loro soli (${soloLoro.join(', ')}). ${base}.js le chiede con import() (voce 0698, richiesta 676).`,
+            `con ${delegati.join(', ')}, che chiamano solo loro, e ciò che serve a loro soli (${soloLoro.join(', ')}). ${base}.js le chiede con import() (voci 0698 e 0699, richieste 676 e 677).`,
         ),
         ...(usa(testoSpostato, 'React') ? ["import * as React from 'react';"] : []),
         ...imports.map((uno) => uno.nomi.filter((nome) => usa(testoSpostato, nome))).flatMap((nomi, quale) => (nomi.length ? [`import { ${nomi.join(', ')} } from '${imports[quale].da}';`] : [])),

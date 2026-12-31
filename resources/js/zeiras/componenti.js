@@ -91,6 +91,7 @@ export { Progress } from './Progress';
 export { Skeleton } from './Skeleton';
 export { PageHeader } from './PageHeader';
 export { DATATABLE_LABELS } from './DATATABLE_LABELS';
+export { DATATABLE_FILTER_LABELS } from './DATATABLE_FILTER_LABELS';
 export { DataTable } from './DataTable';
 export { ColumnsMenu } from './ColumnsMenu';
 export { SAVEDVIEWS_TEXTS } from './SAVEDVIEWS_TEXTS';

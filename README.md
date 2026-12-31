@@ -493,8 +493,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 143,6 KB | 33,0 KB |
-| la cornice e due componenti per nome | 103,4 KB | 35,5 KB | 161,8 KB | 39,2 KB |
-| la stessa cornice, dall'ingresso di sempre | 509,8 KB | 165,5 KB | 133,2 KB | 29,4 KB |
+| la cornice e due componenti per nome | 101,0 KB | 34,6 KB | 164,9 KB | 40,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 508,6 KB | 165,5 KB | 135,2 KB | 30,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -629,6 +629,13 @@ Dalla voce 0698 (richiesta 676) il pannello dell'imbuto, le etichette dei filtri
 montaggio: nell'ingresso di chi usa la `DataTable` resta il solo pulsante dell'imbuto. L'app «la cornice e due componenti per
 nome» ha un tetto suo, 36.341 byte con gzip, la misura più 20 (zr-pm-ac, 31/12); il pezzo degli assistenti sale a 2.257, la
 misura più 20, perché `h` e `cx` passano in file comuni all'ingresso e ai pezzi.
+Dalla `v5.200.0` (lotto 0699, richiesta 677) nello stesso pezzo stanno anche la barra «Filtra e ordina» sopra la tabella, gli
+annunci dei risultati per i lettori di schermo e i testi del filtro. Finché il pezzo non è arrivato la barra non c'è, e degli
+annunci c'è la sola regione vuota, così i cambi di dopo si leggono; il tetto dell'app per nome scende a 35.433 byte, la misura
+più 20, e quello del campo «Chiedi» sale a 3.901, la misura più 20, perché cambiano i moduli comuni con l'ingresso. Nella stessa
+versione il pulsante del foglio del filtro dice «Apply» in inglese e «Aplicar» in spagnolo (richiesta 678), e in una colonna
+larga quanto il suo titolo (col testo al 200 %, o in una tabella a colonne fisse) titolo e imbuto vanno a capo: l'imbuto sotto, a
+destra nelle colonne allineate a destra, e il titolo non esce più dalla sua cella (richiesta 679).
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più

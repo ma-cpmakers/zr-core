@@ -1147,7 +1147,7 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 @media (forced-colors: active) { .zr-filter-count { border: 1px solid CanvasText; } }
 .zr-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); box-sizing: border-box; margin-left: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-size: 0.75rem; line-height: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* il filtro per colonna (richiesta 672): l'imbuto accanto al titolo, il pannello che si apre sotto, le etichette dei filtri sopra le righe, «Filtra e ordina» e il suo foglio sotto i 720 px e nelle schede */
-.zr-th-in { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; vertical-align: middle; }
+.zr-th-in { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); max-width: 100%; vertical-align: middle; } .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th.is-right .zr-th-in { justify-content: flex-end; } /* l'imbuto che non ci sta accanto al titolo va sotto, e il titolo resta nella sua cella anche col testo al 200 % in una colonna larga quanto il solo titolo (richiesta 679) */
 .zr-colfilter { position: relative; display: inline-flex; flex: none; }
 .zr-colfilter-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .zr-colfilter-btn .zr-icon { opacity: .6; } .zr-colfilter-btn:hover { background: var(--surface-sunken); color: var(--ink); } .zr-colfilter-btn:hover .zr-icon, .zr-colfilter-btn.is-open .zr-icon { opacity: 1; }

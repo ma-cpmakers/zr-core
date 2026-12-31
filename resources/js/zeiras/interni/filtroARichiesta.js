@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
-// Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/righeLette.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio
-// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro). righeLette.js le chiede con import() (voce 0698, richiesta 676).
+// Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/testiFiltro.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, BarraFiltri, AnnunciDT
+// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro, testiFiltro). testiFiltro.js le chiede con import() (voci 0698 e 0699, richieste 676 e 677).
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
@@ -16,12 +16,13 @@ import { Field } from '../Field';
 import { Checkbox } from '../Checkbox';
 import { RadioGroup } from '../RadioGroup';
 import { Dialog } from '../Dialog';
+import { DATATABLE_FILTER_LABELS } from '../DATATABLE_FILTER_LABELS';
 import { onTip } from './onTip';
-import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, valoreFiltro, vuotoDT } from './righeLette';
+import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, valoreFiltro, vuotoDT } from './testiFiltro';
 import '../../../css/zeiras/DataTable.css';
 
   function FiltroCampi(p) {
-    var c = p.c, f = p.f || {}, L = p.L, t = c.filter.type || 'values', nome = p.nome, qs = useState(''), q = qs[0], err = erroreFiltro(c, f, L);
+    var c = p.c, f = p.f || {}, L = testiFiltro(p.L), t = c.filter.type || 'values', nome = p.nome, qs = useState(''), q = qs[0], err = erroreFiltro(c, f, L);
     function fill(s, k, v) { return s.replace(k, function () { return v; }); }
     function set(x) { p.set(Object.assign({}, f, x)); }
     var vuotoBox = c.filter.empty !== false ? h(Checkbox, { label: L.filterEmpty, checked: !!f.empty, onChange: function (e) { set({ empty: e.target.checked }); } }) : null;
@@ -48,12 +49,12 @@ import '../../../css/zeiras/DataTable.css';
       vuotoBox);
   }
   function FiltroImbuto(p) {
-    var id = useId('cf'), L = p.L, os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0], tk = useState(0)[1];
+    var id = useId('cf'), L = testiFiltro(p.L), os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0], tk = useState(0)[1];
     var wrap = useRef(null), pop = useRef(null), btn = useRef(null), on = filtroAttivo(p.f), err = open ? erroreFiltro(p.c, draft, L) : null;
     function fill(s, k, v) { return s.replace(k, function () { return v; }); }
     function chiudi(back) { setOpen(false); if (back && btn.current) btn.current.focus(); }
-    function applica(v) { if (formaFiltro(v) !== formaFiltro(p.f)) p.onApply(v && filtroAttivo(v) ? v : null); chiudi(true); } /* «Mostra» senza cambi non chiede di nuovo (R8) */
-    function mostra() { /* «Mostra» e Invio; con l'intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore (R7) */
+    function applica(v) { if (formaFiltro(v) !== formaFiltro(p.f)) p.onApply(v && filtroAttivo(v) ? v : null); chiudi(true); } /* «Applica» senza cambi non chiede di nuovo (R8) */
+    function mostra() { /* «Applica» e Invio; con l'intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore (R7) */
       if (!err) return applica(draft); var xs = pop.current ? pop.current.querySelectorAll('.zr-colfilter-range input') : []; if (xs.length) xs[xs.length - 1].focus();
     }
     useEffect(function () {
@@ -88,17 +89,17 @@ import '../../../css/zeiras/DataTable.css';
           h(Button, { size: 'sm', onClick: mostra }, L.filterShow))) : null);
   }
   function FiltriAttivi(p) {
-    var x = { L: p.L, loc: p.loc, num: p.num, opts: p.opts };
+    var L = testiFiltro(p.L), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
     return h('div', { className: 'zr-table-tags', ref: p.tagsRef }, p.cols.map(function (c, i) {
-      return h(Label, { key: c.key, removeLabel: p.L.filterClear, onRemove: function () { p.onRemove(c.key, i); } }, etichettaFiltro(c, p.filters[c.key], x));
-    }), h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, p.L.clear));
+      return h(Label, { key: c.key, removeLabel: L.filterClear, onRemove: function () { p.onRemove(c.key, i); } }, etichettaFiltro(c, p.filters[c.key], x));
+    }), h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, L.clear));
   }
   function FiltroFoglio(p) {
-    var L = p.L, ac = useState(null), aperta = ac[0], bz = useState({}), bozze = bz[0], tm = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
+    var L = testiFiltro(p.L), ac = useState(null), aperta = ac[0], bz = useState({}), bozze = bz[0], tm = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
     function scarica(y) { var t = tm.current; if (!t) return; clearTimeout(t.t); tm.current = null; if (y !== false) t.fa(); } /* il filtro scritto che aspetta: subito, o via (false) */
     useEffect(function () { return function () { scarica(false); }; }, []);
     function chiudi() { scarica(); p.onClose(); bz[1]({}); }
-    return h(Dialog, { open: p.open, size: 'sm', title: p.title, onClose: chiudi, closeLabel: L.panelClose,
+    return h(Dialog, { open: p.open, size: 'sm', title: p.listName ? L.panelTitleList.replace('{list}', function () { return p.listName; }) : L.sortFilter, onClose: chiudi, closeLabel: L.panelClose,
       footer: [p.count ? h(Button, { key: 'c', variant: 'ghost', onClick: function () { scarica(false); bz[1]({}); p.onClearAll(); } }, L.clear) : null, h(Button, { key: 's', onClick: chiudi }, L.filterShow)] },
       p.open ? h('div', { className: 'zr-table-sheet' },
         h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite', ref: p.annRef }), /* fuori dal foglio aria-modal la regione può tacere (R3) */
@@ -121,6 +122,42 @@ import '../../../css/zeiras/DataTable.css';
               } })) : null);
         })),
         p.more ? h('div', { className: 'zr-table-sheet-more' }, p.more) : null) : null);
+  }
+  function BarraFiltri(p) {
+    var L = testiFiltro(p.L), n = p.n, num = p.num;
+    function fill(t, k, v) { return t.replace(k, function () { return v; }); }
+    return h('div', { className: 'zr-table-sortbar zr-table-filterbar' }, /* con un filtro per colonna «Ordina per» sta nel foglio (richiesta 672) */
+      h(Button, { variant: 'secondary', icon: 'filter', 'aria-haspopup': 'dialog', 'aria-expanded': p.open, 'aria-label': n ? fill(fill(n === 1 ? L.filtersActiveOne : L.filtersActive, '{button}', L.sortFilter), '{n}', num(n)) : undefined, onClick: p.onOpen },
+        h(React.Fragment, null, L.sortFilter, n ? h('span', { className: 'zr-filter-count', 'aria-hidden': true }, num(n)) : null)));
+  }
+  function AnnunciDT(p) {
+    var L = testiFiltro(p.L), num = p.num, rows = p.rows, annRef = useRef(null), sheetNow = useRef(false), nRef = useRef(null), an = useRef(null);
+    function fill(t, k, v) { return t.replace(k, function () { return v; }); }
+    function conto(n) { return n === 0 ? L.countNone : n === 1 ? L.countOne : fill(L.countMany, '{n}', num(n)); }
+    sheetNow.current = p.sheet;
+    nRef.current = p.srv ? (p.total != null ? conto(p.total) : p.atLeast ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : null) : conto(p.n);
+    function dici(t) {
+      var s = an.current, fuori = annRef.current, dentro = sheetNow.current ? p.annIn.current : null, el = dentro || fuori;
+      clearTimeout(s.v); clearTimeout(s.w);
+      if (dentro && fuori) fuori.textContent = ''; else if (p.annIn.current) p.annIn.current.textContent = '';
+      if (!el) return;
+      function scrivi() { el.textContent = t; s.v = setTimeout(function () { el.textContent = ''; }, 7000); }
+      if (el.textContent === t) { el.textContent = ''; s.w = setTimeout(scrivi, 100); } else scrivi();
+    }
+    useEffect(function () {
+      var s = an.current;
+      if (!s) { an.current = { sig: p.sig, r: rows, tot: p.total, att: null }; return; } /* il primo disegno: solo la base */
+      if (s.sig !== p.sig) { s.sig = p.sig; clearTimeout(s.t); s.att = { r: s.r, tot: s.tot, car: false, armato: false }; }
+      var a = s.att; s.r = rows; s.tot = p.total;
+      if (!a) return;
+      if (p.error) { clearTimeout(s.t); s.att = null; return; }
+      if (p.loading) { a.car = true; a.armato = false; clearTimeout(s.t); return; }
+      if (a.armato || ((p.srv || p.own) && rows === a.r && p.total === a.tot && !a.car)) return;
+      a.armato = true;
+      s.t = setTimeout(function () { s.att = null; var x = nRef.current; if (x) dici(x); }, 500);
+    }, [p.sig, rows, p.total, p.atLeast, p.loading, p.error]);
+    useEffect(function () { return function () { var s = an.current; if (s) { clearTimeout(s.t); clearTimeout(s.v); clearTimeout(s.w); } }; }, []);
+    return h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite', ref: annRef });
   }
   function opzioniFiltro(c, rows, scelti, loc) {
     if (c.filter.options) return c.filter.options.map(function (o) { return o && typeof o === 'object' ? o : { value: o, label: String(o) }; });
@@ -154,5 +191,6 @@ import '../../../css/zeiras/DataTable.css';
     return null;
   }
   function formaFiltro(f) { return f && filtroAttivo(f) ? JSON.stringify([(f.values || []).map(String).sort(), !!f.empty, String(f.text || '').trim(), pieno(f.from) ? String(f.from) : '', pieno(f.to) ? String(f.to) : '', DT_PRESETS[f.preset] ? f.preset : '']) : ''; }
+  function testiFiltro(L) { return Object.assign({}, DATATABLE_FILTER_LABELS, L); }
 
-export { FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, opzioniFiltro };
+export { FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, BarraFiltri, AnnunciDT, opzioniFiltro };

@@ -729,7 +729,7 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
     });
 });
 
-const TETTO_PER_NOME = 36_341;
+const TETTO_PER_NOME = 35_433;
 
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {
@@ -749,6 +749,7 @@ describe('un\'app che usa anche due componenti per nome porta quelli e non gli a
 
     // Voce 0698 (richiesta 676, zr-pm-ac 31/12): col lotto 0698 la DataTable ha il filtro per colonna; il pannello, le etichette e il
     // foglio stanno in un pezzo a richiesta, e l'ingresso di quest'app ha la misura più 20 come tetto.
+    // Voce 0699 (richiesta 677): anche la barra «Filtra e ordina», gli annunci dei risultati e i testi del filtro; 35.413 misurati.
     it(`pesa all'ingresso, con gzip, al più ${TETTO_PER_NOME} byte (voce 0698)`, () => {
         expect(gzip(perNome.js)).toBeLessThanOrEqual(TETTO_PER_NOME);
     });
@@ -1526,8 +1527,9 @@ describe('la sezione degli assistenti sta in un pezzo a richiesta suo (voce 4797
 // v5.143.0 (voce 5205, lotto 0630, richiesta 547): il campo «Chiedi al <mestiere>» della barra in alto, l'`AssistantAsk` coi suoi
 // testi nelle tre lingue, sta in un pezzo a richiesta suo, che la cornice chiede solo quando la pagina dà `chiedi` e il modulo ha un
 // assistente (`chiedi-547.test.tsx`). Nel pezzo degli assistenti lo avrebbe portato da 2.197 a 5.653 byte anche a chi non lo usa.
-// Il suo tetto, con gzip, è la misura più 20: 3.860 misurati (643 dall'ingresso di sempre, che ha già il design system).
-const TETTO_DEL_CAMPO = 3_880;
+// Il suo tetto, con gzip, è la misura più 20: 3.860 misurati (643 dall'ingresso di sempre, che ha già il design system); 3.901 dalla
+// voce 0699, 3.881 misurati (i moduli comuni con l'ingresso cambiano quando il filtro esce dalla DataTable).
+const TETTO_DEL_CAMPO = 3_901;
 const DEL_CAMPO = 'Ask the front office';
 
 describe('il campo «Chiedi» sta in un pezzo a richiesta suo (voce 5205)', () => {

@@ -18,9 +18,9 @@ import { useCompLabels } from './interni/useCompLabels';
 import { Alert } from './Alert';
 import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
+import { AnnunciDT, BarraFiltri, FiltriAttivi, FiltroFoglio, FiltroImbuto, dimensioneLetta, dimensioneScritta, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, vuotoDT } from './interni/testiFiltro';
 import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
 import { fuoriDallaRiga } from './interni/ROW_CONTROLS';
-import { FiltriAttivi, FiltroFoglio, FiltroImbuto, dimensioneLetta, dimensioneScritta, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, vuotoDT } from './interni/righeLette';
 import { breakMoney } from './interni/breakMoney';
 import { Pager } from './Pager';
 import '../../css/zeiras/DataTable.css';
@@ -215,39 +215,12 @@ import '../../css/zeiras/DataTable.css';
       var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || tbl.current; if (t) t.focus();
     }, [fSig]);
     var fs = useState(false), sheet = fs[0], nAtt = fAct.length + (p.moreFiltersCount || 0);
-    /* il numero dei risultati detto al lettore di schermo quando cambiano i filtri o la ricerca della pagina (query); al primo disegno niente (richiesta 675, R9c).
-       Dal server (onPage) o dalla pagina (filters) il numero arriva dopo: si aspetta che cambino le righe o il totale, o che finisca il caricamento; con un errore niente (revisione del lotto 0697, R1).
-       Si dice 500 ms dopo l'ultimo cambio, una volta (R5), col numero di quel momento; dal server senza total, con totalAtLeast «Oltre N», senza nessuno dei due niente (R2).
-       A foglio aperto parla la regione dentro il dialogo (R3); lo stesso testo si riscrive dopo un attimo, perché si ripeta (R4); dopo 7 s si svuota (R6) */
-    var annRef = useRef(null), annIn = useRef(null), sheetNow = useRef(false), nRef = useRef(null), an = useRef(null), sigNum = JSON.stringify(filters) + '|' + (p.query == null ? '' : String(p.query));
-    function conto(n) { return n === 0 ? L.countNone : n === 1 ? L.countOne : fill(L.countMany, '{n}', num(n)); }
-    sheetNow.current = sheet;
-    nRef.current = srv ? (p.total != null ? conto(p.total) : p.totalAtLeast ? fill(L.countAtLeast, '{n}', num(p.totalAtLeast)) : null) : filtersOwn ? conto(total) : conto(sorted.length);
-    function dici(t) {
-      var s = an.current, fuori = annRef.current, dentro = sheetNow.current ? annIn.current : null, el = dentro || fuori;
-      clearTimeout(s.v); clearTimeout(s.w);
-      if (dentro && fuori) fuori.textContent = ''; else if (annIn.current) annIn.current.textContent = '';
-      if (!el) return;
-      function scrivi() { el.textContent = t; s.v = setTimeout(function () { el.textContent = ''; }, 7000); }
-      if (el.textContent === t) { el.textContent = ''; s.w = setTimeout(scrivi, 100); } else scrivi();
-    }
-    useEffect(function () {
-      var s = an.current;
-      if (!s) { an.current = { sig: sigNum, r: rows, tot: p.total, att: null }; return; } /* il primo disegno: solo la base */
-      if (s.sig !== sigNum) { s.sig = sigNum; clearTimeout(s.t); s.att = { r: s.r, tot: s.tot, car: false, armato: false }; }
-      var a = s.att; s.r = rows; s.tot = p.total;
-      if (!a) return;
-      if (p.error) { clearTimeout(s.t); s.att = null; return; }
-      if (p.loading) { a.car = true; a.armato = false; clearTimeout(s.t); return; }
-      if (a.armato || ((srv || filtersOwn) && rows === a.r && p.total === a.tot && !a.car)) return;
-      a.armato = true;
-      s.t = setTimeout(function () { s.att = null; var x = nRef.current; if (x) dici(x); }, 500);
-    }, [sigNum, rows, p.total, p.totalAtLeast, p.loading, p.error]);
-    useEffect(function () { return function () { var s = an.current; if (s) { clearTimeout(s.t); clearTimeout(s.v); clearTimeout(s.w); } }; }, []);
+    /* il numero dei risultati lo dice AnnunciDT quando cambiano i filtri o la ricerca della pagina (query) (richiesta 675; dalla 677 fuori dalla tabella); annIn è la sua regione dentro il foglio */
+    var annIn = useRef(null), sigNum = JSON.stringify(filters) + '|' + (p.query == null ? '' : String(p.query));
     function campoOrdine(cls) { return h(Field, { className: cls, label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
       onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); if (!srv) pg[1](1); } }); }
     /* il foglio «Filtra e ordina» (richiesta 672; dalla 676 in FiltroFoglio) */
-    var foglio = fCols.length ? h(FiltroFoglio, { open: sheet, title: p.listName ? fill(L.panelTitleList, '{list}', p.listName) : L.sortFilter, L: L, loc: loc, num: num, opts: opzioniDi, tid: tid,
+    var foglio = fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: L, loc: loc, num: num, opts: opzioniDi, tid: tid,
       cols: fCols.filter(function (c) { return cols.indexOf(c) >= 0 || filtroAttivo(filters[c.key]); }), filters: filters, sort: sheet && sortCols.length ? campoOrdine() : null, more: p.moreFilters, count: nAtt, annRef: annIn,
       onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); if (p.onClearMore) p.onClearMore(); } }) : null;
     var conLato = p.mobile === 'list' && cols.some(function (c, k) { return k && c.list === 'end'; }); /* il nome con una colonna a destra: una classe, non :has (richiesta 645) */
@@ -255,12 +228,10 @@ import '../../css/zeiras/DataTable.css';
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(fill(selText, '{n}', num(sel.length)), '{m}', num(altrove))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
-      fCols.length ? h('div', { className: 'zr-table-sortbar zr-table-filterbar' }, /* con un filtro per colonna «Ordina per» sta nel foglio (richiesta 672) */
-        h(Button, { variant: 'secondary', icon: 'filter', 'aria-haspopup': 'dialog', 'aria-expanded': sheet, 'aria-label': nAtt ? fill(fill(nAtt === 1 ? L.filtersActiveOne : L.filtersActive, '{button}', L.sortFilter), '{n}', num(nAtt)) : undefined, onClick: function () { fs[1](true); } },
-          h(React.Fragment, null, L.sortFilter, nAtt ? h('span', { className: 'zr-filter-count', 'aria-hidden': true }, num(nAtt)) : null))) : /* il numero conta le colonne filtrate, non i valori */
+      fCols.length ? h(BarraFiltri, { L: L, num: num, n: nAtt, open: sheet, onOpen: function () { fs[1](true); } }) : /* il numero conta le colonne filtrate, non i valori */
       sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
       foglio,
-      h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite', ref: annRef }),
+      h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: p.totalAtLeast, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
       fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi) */
         onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
