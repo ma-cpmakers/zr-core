@@ -169,12 +169,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-col-name .zr-count { flex: none; height: auto; min-height: 20px; margin-top: max(0px, (1.25lh - max(20px, 1lh)) / 2); white-space: nowrap; } /* richiesta 593 */
 .zr-col-head .zr-btn { margin-left: auto; }
 .zr-col-meta strong { color: var(--ink); font-weight: 600; }
-.zr-col-open { position: relative; display: inline-flex; align-items: flex-start; gap: var(--space-1); max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; overflow-wrap: inherit; cursor: pointer; }
-.zr-col-open::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); } /* 44 px da premere senza cambiare l'aspetto (richiesta 652) */
+.zr-col-open { position: relative; display: inline-flex; align-items: flex-start; gap: var(--space-1); max-width: 100%; margin: calc(-1 * var(--space-3)) 0; padding: var(--space-3) 0; min-width: 44px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; overflow-wrap: inherit; cursor: pointer; } /* il riquadro stesso è alto almeno 44 px (20 + space-3 + space-3) e largo 44 anche con un nome di una lettera, senza alzare la testa: chi misura l'elemento trova 44 (richiesta 674; prima un ::before, richiesta 652) */
 .zr-col-open-text { min-width: 0; }
 .zr-col-open > .zr-icon { flex: none; margin-top: max(0px, (1lh - 16px) / 2); color: var(--ink-muted); }
 .zr-col-open:hover > .zr-col-open-text { text-decoration: underline; text-underline-offset: 2px; }
-.zr-col-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zr-col-open:focus-visible { outline: none; } .zr-col-open:focus-visible::after { content: ''; position: absolute; inset: var(--space-3) 0; border-radius: var(--radius-sm); outline: 2px solid var(--focus); outline-offset: 2px; pointer-events: none; } /* l'anello attorno al nome, come prima, non attorno ai 44 px (richiesta 674) */
 .zr-col-meta-tot { flex-basis: 100%; } /* richiesta 492 */
 .zr-col-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8px; overflow-y: auto; }
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
@@ -550,7 +549,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-table-wrap.is-slow > .zr-table-scroll tbody td::after { content: ''; position: absolute; left: var(--space-3); right: var(--space-3); top: 50%; height: 12px; margin-top: -6px; border-radius: var(--radius-pill); background: var(--surface-sunken); animation: zr-pulse 1.2s ease-in-out infinite; } /* oltre 1 s lo scheletro sulle celle */
 @media (prefers-reduced-motion: reduce) { .zr-table-wrap.is-slow > .zr-table-scroll tbody td::after { animation: none; } }
 .zr-filter-toggle > span { display: inline-flex; align-items: center; gap: var(--space-1); } .zr-filter-toggle > span > .zr-filter-count { margin-left: 0; } /* «Filtra», il numero dei filtri e la freccia su una riga, a 4 px (richiesta 462) */
-.zr-table-sortbar, .zr-table-selectall { display: none; }
 .zr-cell-person { display: inline-flex; align-items: center; gap: var(--space-3); }
 .zr-cell-person > span:last-child { display: flex; flex-direction: column; }
 .zr-cell-person small { font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
@@ -566,6 +564,13 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-filter-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 @media (forced-colors: active) { .zr-filter-count { border: 1px solid CanvasText; } }
 .zr-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); box-sizing: border-box; margin-left: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-size: 0.75rem; line-height: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* il filtro per colonna (richiesta 672): l'imbuto accanto al titolo, il pannello che si apre sotto, le etichette dei filtri sopra le righe, «Filtra e ordina» e il suo foglio sotto i 720 px e nelle schede */
+.zr-table > :where(thead) > :where(tr) > th.is-filtering { z-index: var(--z-dropdown); } /* il pannello aperto sta sopra le righe, le celle ferme e i pannelli accanto; una classe, non :has (revisione del lotto 0696, R14) */
+.zr-colfilter-pop { position: fixed; z-index: var(--z-dropdown); width: 300px; min-width: 240px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-lift); color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; text-align: left; white-space: normal; letter-spacing: normal; text-transform: none; cursor: auto; } /* dentro l'intestazione: niente maiuscoletto, grassetto né colore attenuato del titolo della colonna */
+.zr-colfilter-fields, .zr-table-sheet-fields > .zr-colfilter-fields { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; } .zr-colfilter-fields > * { max-width: 100%; }
+.zr-colfilter-values { display: flex; flex-direction: column; gap: var(--space-2); max-height: 240px; margin: calc(-1 * var(--space-1)); padding: var(--space-1); overflow-y: auto; overscroll-behavior: contain; } /* tante scelte scorrono qui; il margine tiene intero l'anello del fuoco */
+.zr-table-tags > .zr-label { max-width: 100%; height: auto; min-height: 22px; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; } /* un'etichetta lunga va a capo, non esce */
+.zr-table-sheet-col:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } .zr-table-sheet-col > .zr-icon { flex: none; color: var(--ink-muted); }
 .zr-filter-anchor { position: relative; display: inline-flex; min-width: 0; }
 .zr-filter-panel { position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-dropdown); width: 340px; max-width: calc(100vw - 2 * var(--space-4)); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-lift); color: var(--ink); text-align: left; }
 .zr-filter-panel[hidden] { display: none; }
@@ -773,7 +778,6 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 @media (prefers-reduced-motion: reduce) { .zr-side { transition: none; } }
 @media (max-width: 720px) {
   .zr-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); visibility: hidden; }
-  .zr-table-sortbar, .zr-table-selectall { display: flex; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
   .zr-table, .zr-table > tbody, .zr-table > :where(thead,tbody,tfoot) > tr, .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { display: block; width: 100%; box-sizing: border-box; }
   .zr-table > :where(thead,tbody,tfoot) > tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: 2px 0; border: 0; text-align: left; min-width: 0; overflow-wrap: anywhere; }

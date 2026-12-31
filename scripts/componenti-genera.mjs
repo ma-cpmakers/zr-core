@@ -243,7 +243,11 @@ export function bundleIntero(css) {
 // Il CSS a parte lo importano i moduli che usano una di quelle classi.
 export const PER_CLASSI = {
     // `zr-table-fit` e `zr-table-fit-in` dalla voce #5471 (lotto 0654, richiesta 608): le schede secondo il riquadro, `cardsBelow`.
-    DataTable: ['zr-table-fit', 'zr-table-fit-in', 'zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-td-side', 'zr-td-nolist', 'zr-td-num', 'is-mobile-list'],
+    DataTable: ['zr-table-fit', 'zr-table-fit-in', 'zr-td-first', 'zr-bulk', 'zr-table-sortbar', 'zr-table-selectall', 'zr-td-check', 'zr-td-act', 'zr-th-sort', 'zr-td-end', 'zr-td-side', 'zr-td-nolist', 'zr-td-num', 'is-mobile-list',
+        // dalla voce 0697 (lotto 0696, richiesta 672): il filtro per colonna, il suo foglio sotto i 720 px e i filtri attivi
+        'zr-colfilter', 'zr-colfilter-btn', 'zr-colfilter-fields', 'zr-colfilter-foot', 'zr-colfilter-none', 'zr-colfilter-pop', 'zr-colfilter-range',
+        'zr-colfilter-title', 'zr-colfilter-values', 'zr-table-filterbar', 'zr-table-sheet', 'zr-table-sheet-col', 'zr-table-sheet-cols',
+        'zr-table-sheet-fields', 'zr-table-sheet-head', 'zr-table-sheet-more', 'zr-table-sheet-name', 'zr-table-sheet-now', 'zr-table-tags', 'zr-th-in'],
     // Dalla voce #5973 (lotto 0685, richiesta 655): il Pager, il piè unico sotto una lista, ha un CSS suo; `zr-pager` era della
     // DataTable, che lo usa ancora e ne importa gli stili.
     Pager: ['zr-pager', 'zr-pager-range', 'zr-pager-ctl', 'zr-pager-pages', 'zr-pager-prev', 'zr-pager-next', 'zr-pager-page', 'zr-pager-gap', 'zr-pager-of', 'zr-pager-size', 'zr-pager-cap', 'zr-pager-word'],
