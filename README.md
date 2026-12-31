@@ -492,9 +492,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 143,6 KB | 33,0 KB |
-| la cornice e due componenti per nome | 103,4 KB | 35,2 KB | 164,9 KB | 40,4 KB |
-| la stessa cornice, dall'ingresso di sempre | 511,0 KB | 165,5 KB | 135,2 KB | 30,1 KB |
+| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 144,2 KB | 33,0 KB |
+| la cornice e due componenti per nome | 103,4 KB | 35,2 KB | 165,5 KB | 40,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 511,0 KB | 165,5 KB | 135,8 KB | 30,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
