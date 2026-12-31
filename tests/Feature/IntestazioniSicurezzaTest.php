@@ -14,6 +14,8 @@ use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
+use Zeiras\Auth\Http\Middleware\ConGettone;
+use Zeiras\Auth\Http\Middleware\SoloDallaPersona;
 use Zeiras\Auth\Ingresso;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Http\IntestazioniSicurezza;
@@ -1239,10 +1241,13 @@ it('in img-src di una pagina le forme vicine a blob: restano scartate e la CSP r
 
 const CORNICI_DI_PROVA = ['https://www.cliente.example', 'https://prenota.cliente.example:8443'];
 
+/** Una pagina pubblica di un modulo sta nel gruppo web senza i middleware di zr-auth che chiedono l'accesso (ConGettone rimanda al login). */
+const SENZA_ACCESSO = [ConGettone::class, SoloDallaPersona::class];
+
 /** Una pagina pubblica nel gruppo web, con la sessione: si lascia incorniciare dalle origini date. */
 function paginaIncorniciabile(array $origini = CORNICI_DI_PROVA): void
 {
-    Route::middleware('web')->get('/prova/prenota', function () use ($origini) {
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/prenota', function () use ($origini) {
         IntestazioniSicurezza::incorniciabileDa($origini);
 
         return 'prenota';
@@ -1279,7 +1284,7 @@ it('con la sessione di una persona, di un ingresso a metà o con un gettone nell
 it('una sessione con persona che la richiesta stessa chiude o cambia, segnata da zr-auth sulla richiesta, lascia frame-ancestors \'none\' (frame · 2, revisione di sicurezza, R3)', function (string $attributo) {
     primoDeiGlobali();
     rotteDiProva();
-    Route::middleware('web')->get('/prova/prenota-chiusa', function () use ($attributo) {
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/prenota-chiusa', function () use ($attributo) {
         request()->attributes->set($attributo, $attributo === Sessione::MIE ? ['id-di-prima'] : true);
         IntestazioniSicurezza::incorniciabileDa(CORNICI_DI_PROVA);
 
@@ -1347,7 +1352,7 @@ it('una lista vuota lascia frame-ancestors \'none\' senza avvisi; le origini di 
     rotteDiProva();
     logInMemoria();
     paginaIncorniciabile([]);
-    Route::middleware('web')->get('/prova/due-volte', function () {
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/due-volte', function () {
         IntestazioniSicurezza::incorniciabileDa(['https://prima.cliente.example']);
         IntestazioniSicurezza::incorniciabileDa(['https://dopo.cliente.example']);
 
@@ -1365,7 +1370,7 @@ it('le origini della pagina stanno solo in frame-ancestors: non allargano nessun
     primoDeiGlobali();
     rotteDiProva();
     configurazioneDiHome();
-    Route::middleware('web')->get('/prova/prenota-turnstile', function () {
+    Route::middleware('web')->withoutMiddleware(SENZA_ACCESSO)->get('/prova/prenota-turnstile', function () {
         IntestazioniSicurezza::perLaPagina('turnstile');
         IntestazioniSicurezza::incorniciabileDa(['https://www.cliente.example']);
 
