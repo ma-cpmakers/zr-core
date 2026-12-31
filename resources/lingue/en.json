@@ -165,6 +165,7 @@
         "tooDeep": "You can't go deeper than level {max} here.",
         "inClosed": " It's in the collapsed branch {name}.",
         "moveCol": "Move",
+        "moveOff": "Remove the sort and filters to move the row.",
         "empty": "No rows.",
         "hint": "Up and down arrows move between rows, right and left expand and collapse branches, Enter edits the cell.",
         "hintMove": " Alt+Shift+arrows moves the row."

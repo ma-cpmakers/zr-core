@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 4 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 5 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
@@ -11,21 +11,15 @@ import { Icon } from '../Icon';
 import { useEffect } from './useEffect';
 import '../../../css/zeiras/DataTable.css';
 
-  /* richiesta 655: la dimensione della pagina scelta si ricorda per lista sul dispositivo, con la chiave data dal modulo (pageSizeKey), nel cookie funzionale zr_rows
-     che il server legge alla prima pagina («crm.contatti:50,project.progetti:25»: solo il nome della lista e il numero, al più 20 liste); senza chiave niente.
-     Niente archivi del browser: il cookie lo toglie la cornice all'uscita (zr-pm-ac 29/12) */
-  function righeLette() { try { var m = /(?:^|;\s*)zr_rows=([^;]*)/.exec(document.cookie); return m ? decodeURIComponent(m[1]).split(',').filter(Boolean) : []; } catch (e) { return []; } }
-  function chiaveDi(x) { return x.slice(0, x.lastIndexOf(':')); }
-  function dimensioneLetta(k) { if (!k) return null; var v = null; righeLette().forEach(function (x) { if (chiaveDi(x) === k) v = Number(x.slice(x.lastIndexOf(':') + 1)); }); return v > 0 && v === Math.floor(v) ? v : null; }
-  function dimensioneScritta(k, n) {
-    if (!k || /[,;:\s]/.test(k)) return;
-    var l = righeLette().filter(function (x) { return chiaveDi(x) !== k; }).concat([k + ':' + n]).slice(-20);
-    try { document.cookie = 'zr_rows=' + encodeURIComponent(l.join(',')) + '; path=/; max-age=31536000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } catch (e) {}
-  }
+  /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
+  var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
+  /* vero quando l'evento nasce da un controllo dentro la riga, o da fuori dalla riga nella pagina (un portale) */
+  function fuoriDallaRiga(e) { var t = e.target, tr = e.currentTarget, c = t && t.closest ? t.closest(ROW_CONTROLS) : null; return !t || !tr.contains(t) || !!(c && c !== tr && tr.contains(c)); }
   /* ---------- il filtro per colonna della DataTable (richiesta 672) ----------
      columns[].filter: { type: 'values' | 'text' | 'number' | 'date', options, empty, presets }. Il valore di un filtro: { values, empty } per values, { text, empty } per text,
      { from, to, empty } per number, { preset, from, to, empty } per date (giorni «aaaa-mm-gg»). Con testo, numeri e date «Campo vuoto» sta da solo; con i valori si somma */
   function vuotoDT(v) { return v == null || v === '' || v !== v; } /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659); mai lo zero */
+  function confrontaDT(get, dir, loc) { return function (a, b) { var x = get(a), y = get(b), vx = vuotoDT(x), vy = vuotoDT(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return dir === 'asc' ? r : -r; }; } /* l'ordine in memoria della DataTable e del TreeTable (richiesta 651) */
   function dueCifre(n) { return (n < 10 ? '0' : '') + n; }
   function giornoDT(v) { /* il giorno di una Date, di un numero (ms) o di una stringa ISO; null se non è una data */
     if (vuotoDT(v)) return null;
@@ -96,4 +90,4 @@ import '../../../css/zeiras/DataTable.css';
      A foglio aperto parla la regione dentro il dialogo (R3); lo stesso testo si riscrive dopo un attimo, perché si ripeta (R4); dopo 7 s si svuota (R6) */
   function AnnunciDT(p) { var m = useFiltroARichiesta(); return m ? h(m.AnnunciDT, p) : h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }); }
 
-export { AnnunciDT, BarraFiltri, DT_PRESETS, FiltriAttivi, FiltroCampi, FiltroFoglio, FiltroImbuto, dimensioneLetta, dimensioneScritta, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, pieno, valoreFiltro, vuotoDT };
+export { AnnunciDT, BarraFiltri, DT_PRESETS, FiltriAttivi, FiltroCampi, FiltroFoglio, FiltroImbuto, confrontaDT, filtroAttivo, fuoriDallaRiga, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, pieno, valoreFiltro, vuotoDT };

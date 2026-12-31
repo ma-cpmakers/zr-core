@@ -2733,7 +2733,7 @@ it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, c
 it('i testi del TreeTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di TreeTableLabels, nessuna vuota, e in ognuna (v5.56.0, richiesta 390, voce 4614)', function () {
     $lingue = lingueDellaCornice();
 
-    expect(chiaviDiTreeTableLabels())->toHaveCount(19)->toContain('expand', 'hint', 'hintMove')
+    expect(chiaviDiTreeTableLabels())->toHaveCount(20)->toContain('expand', 'hint', 'hintMove', 'moveOff')
         ->and(array_keys($lingue['en']['TreeTable']))->toEqualCanonicalizing(chiaviDiTreeTableLabels())
         ->and(array_keys($lingue['es']['TreeTable']))->toEqualCanonicalizing(chiaviDiTreeTableLabels())
         ->and($lingue['it'])->not->toHaveKey('TreeTable')

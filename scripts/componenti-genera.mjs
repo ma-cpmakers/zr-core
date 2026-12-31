@@ -1345,9 +1345,11 @@ export function moduli({ corpo, nomi }, divisi = undefined) {
 // chiedono con `import()` al primo montaggio (il foglio è montato con la tabella, chiuso: il modulo arriva prima del primo clic). Finché non
 // è arrivato un involucro non mostra niente; il pannello arrivato tardi riprende il fuoco che l'imbuto gli avrebbe dato.
 // Voce 0699 (richiesta 677): anche la barra «Filtra e ordina» (BarraFiltri) e gli annunci del numero dei risultati (AnnunciDT), che il lotto 0699 porta
-// fuori dalla DataTable, coi testi del filtro (testiFiltro e DATATABLE_FILTER_LABELS), che li leggono solo le funzioni del pezzo. Finché il pezzo non è
+// fuori dalla DataTable, coi testi del filtro (DATATABLE_FILTER_LABELS; testiFiltro resta fuori dal pezzo dal lotto 0703, lo legge anche il TreeTable). Finché il pezzo non è
 // arrivato la barra non c'è e degli annunci resta la regione vuota; prima che arrivi i filtri cambiano solo con la ricerca della pagina (query).
-export const A_RICHIESTA = { file: 'interni/filtroARichiesta.js', mostrati: ['FiltroCampi', 'FiltroImbuto', 'FiltriAttivi', 'FiltroFoglio', 'BarraFiltri', 'AnnunciDT'], soloLoro: ['etichettaFiltro', 'erroreFiltro', 'formaFiltro', 'testiFiltro'], delegati: ['opzioniFiltro'] };
+export const A_RICHIESTA = { file: 'interni/filtroARichiesta.js', mostrati: ['FiltroCampi', 'FiltroImbuto', 'FiltriAttivi', 'FiltroFoglio', 'BarraFiltri', 'AnnunciDT'], soloLoro: ['etichettaFiltro', 'erroreFiltro', 'formaFiltro'], delegati: ['opzioniFiltro'], aParte: { file: 'interni/testiDelFiltro.js', nomi: ['testiFiltro'] } };
+// Lotto 0703 (richiesta 651): testiFiltro lo legge anche il TreeTable, subito. Sta in un modulo suo (aParte), che il TreeTable e il pezzo
+// a richiesta importano: chi usa la sola DataTable non porta i testi del filtro (DATATABLE_FILTER_LABELS) nell'ingresso.
 
 // Le righe che lo script scrive al posto di quelle tolte: le sole, nei moduli, che non vengono dal bundle oltre alle tre segnate pure.
 const INVOLUCRI = [
@@ -1413,7 +1415,20 @@ function aRichiesta(file) {
     const testoSpostato = spostate.join('\n');
     const restante = righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n');
     for (const nome of soloLoro) vuole(!usa(restante, nome), `il filtro a richiesta: «${nome}» serve anche fuori dal filtro (${da})`);
-    const locali = [...restante.matchAll(/^ {2}(?:function|var) ([\w$]+)/gm)].map((trovato) => trovato[1]).filter((nome) => usa(testoSpostato, nome));
+    // e nemmeno un altro modulo (lotto 0703: il TreeTable legge testiFiltro, che resta qui)
+    for (const [altro, testo] of Object.entries(file)) {
+        if (altro === da) continue;
+        const corpo = testo.split('\n').filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n');
+        for (const nome of soloLoro) vuole(!usa(corpo, nome), `il filtro a richiesta: «${nome}» serve anche fuori dal filtro (${altro})`);
+    }
+    const aParte = [];
+    for (const nome of A_RICHIESTA.aParte.nomi) {
+        const [inizio, fine] = righeDellaFunzione(righe, nome);
+        aParte.push(...righe.slice(inizio, fine + 1));
+        righe = [...righe.slice(0, inizio), ...righe.slice(fine + 1)];
+    }
+    const testoAParte = aParte.join('\n');
+    const locali = [...restante.matchAll(/^ {2}(?:function|var) ([\w$]+)/gm)].map((trovato) => trovato[1]).filter((nome) => usa(testoSpostato, nome) && !A_RICHIESTA.aParte.nomi.includes(nome));
     const imports = righe.filter((riga) => riga.startsWith('import { ')).map((riga) => {
         const trovato = /^import \{ ([^}]+) \} from '([^']+)';$/.exec(riga);
         vuole(trovato !== null, `il filtro a richiesta: un import di ${da} ha un'altra forma (${riga})`);
@@ -1429,7 +1444,9 @@ function aRichiesta(file) {
 
         return sue;
     });
-    const dopo = righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n');
+    // senza i commenti: un nome citato in un commento non tiene un import (lotto 0703: «il Dialog del design system» sopra ROW_CONTROLS teneva Dialog nell'ingresso)
+    const dopo = senzaCommenti(righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n'));
+    const nomiAParte = A_RICHIESTA.aParte.nomi;
     righe = righe.flatMap((riga) => {
         const suo = imports.find((uno) => uno.riga === riga);
         if (!suo) return [riga];
@@ -1440,6 +1457,7 @@ function aRichiesta(file) {
         if (!riga.startsWith('export { ')) return riga;
         const esportati = new Set([...riga.slice(9, -3).split(', '), ...locali]);
         mostrati.forEach((nome) => esportati.add(nome));
+        nomiAParte.forEach((nome) => esportati.delete(nome));
 
         return `export { ${[...esportati].sort().join(', ')} };`;
     });
@@ -1454,6 +1472,7 @@ function aRichiesta(file) {
         ...(usa(testoSpostato, 'React') ? ["import * as React from 'react';"] : []),
         ...imports.map((uno) => uno.nomi.filter((nome) => usa(testoSpostato, nome))).flatMap((nomi, quale) => (nomi.length ? [`import { ${nomi.join(', ')} } from '${imports[quale].da}';`] : [])),
         ...(locali.length ? [`import { ${[...locali].sort().join(', ')} } from './${base}';`] : []),
+        ...(nomiAParte.some((nome) => usa(testoSpostato, nome)) ? [`import { ${nomiAParte.filter((nome) => usa(testoSpostato, nome)).join(', ')} } from './${A_RICHIESTA.aParte.file.slice('interni/'.length, -3)}';`] : []),
         // gli stili dei componenti a parte che il modulo di partenza importa: le classi spostate (.zr-colfilter…) sono le loro
         ...righe.filter((riga) => /^import '[^']+\.css';$/.test(riga)),
         '',
@@ -1462,6 +1481,35 @@ function aRichiesta(file) {
         `export { ${[...mostrati, ...delegati].join(', ')} };`,
         '',
     ].join('\n');
+    // il modulo a parte: le sue righe e ciò che importano dal modulo di partenza
+    const nuovo = A_RICHIESTA.aParte.file.slice('interni/'.length, -3);
+    file[A_RICHIESTA.aParte.file] = [
+        ...COMMENTO_GENERATO(
+            `Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da ${da}: ${nomiAParte.join(', ')}, che il TreeTable`,
+            `legge subito e il pezzo a richiesta del filtro della DataTable (lotto 0703, richiesta 651): chi usa la sola DataTable non le porta nell'ingresso.`,
+        ),
+        ...imports.map((uno) => uno.nomi.filter((nome) => usa(testoAParte, nome))).flatMap((nomi, quale) => (nomi.length ? [`import { ${nomi.join(', ')} } from '${imports[quale].da}';`] : [])),
+        '',
+        ...aParte,
+        '',
+        `export { ${nomiAParte.join(', ')} };`,
+        '',
+    ].join('\n');
+    // chi le importava dal modulo di partenza le importa da quello a parte
+    for (const [altro, testo] of Object.entries(file)) {
+        if (altro === da || altro === A_RICHIESTA.file || altro === A_RICHIESTA.aParte.file) continue;
+        const dove = altro.startsWith('interni/') ? './' : './interni/';
+        file[altro] = testo.split('\n').flatMap((riga) => {
+            const trovato = /^import \{ ([^}]+) \} from '([^']+)';$/.exec(riga);
+            if (!trovato || trovato[2] !== `${dove}${base}`) return [riga];
+            const nomi = trovato[1].split(', ');
+            const sue = nomi.filter((nome) => nomiAParte.includes(nome));
+            if (!sue.length) return [riga];
+            const restano = nomi.filter((nome) => !nomiAParte.includes(nome));
+
+            return [...(restano.length ? [`import { ${restano.join(', ')} } from '${trovato[2]}';`] : []), `import { ${sue.join(', ')} } from '${dove}${nuovo}';`];
+        }).join('\n');
+    }
 
     return file;
 }
