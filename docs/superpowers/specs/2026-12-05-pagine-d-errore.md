@@ -134,3 +134,26 @@ ripiego li tiene. L'annuncio ai moduli dice il passo del punto 6 e, a chi ha pag
 - Chromium (`uat-cornice --errori`, righe ER): `layout.html?pagina=errore` con la cornice e la pagina minima servita da `servi-demo` con
   la CSP di tutti più l'hash, in chiaro e in scuro, a 390 e 1280 px, nelle tre lingue: nessuna violazione CSP in console,
   axe senza violazioni, testi e pulsante a 4,5:1, il fuoco del pulsante visibile.
+
+## Dal 31/12: le pagine comuni (v5.201.0)
+
+La spec di zr-pm del 31/12 (`docs/team-ux/consegne/2026-12-31/pagine-errore-comuni.md` nel repo di zr-pm, testi della
+versione 3) cambia quattro cose del pacchetto, senza pagine nuove. **Minore**: aggiunge e non toglie.
+
+1. **I testi** E.1-E.10 nelle tre lingue (`resources/lingue/errori/`): la frase del 404, che non dice se la cosa esiste ma
+   è riservata; «Il tuo ruolo non lo permette» al posto di «Non puoi farlo», che non c'è più in nessuna lingua.
+2. **Il 403 di pagina**: con la cornice e un workspace aperto il pulsante è «Vedi a chi chiedere», verso Persone del
+   workspace in zr-home (`Cornice::aChiChiedere()`); per l'ospite, senza workspace e nella pagina minima resta «Torna alla
+   Dashboard».
+3. **Il 429** coi minuti del `Retry-After` (secondi o data HTTP), arrotondati per eccesso, al singolare e al plurale; senza,
+   «Aspetta qualche minuto». Niente conto alla rovescia, «Riprova» sempre attivo.
+4. **Il 500 e il 503 dopo un invio** (un verbo che non è GET o HEAD): «Non sappiamo se l'operazione è riuscita» e «Torna
+   alla pagina di prima», la pagina di partenza della stessa origine riletta dal server, se no la Dashboard. Nessuna pagina
+   rimanda i dati da sola.
+5. **Il 403 su un'azione** non cambia pagina: `PagineDErrore::rifiuto($richiesta)` dà i testi e l'indirizzo, e
+   `AvvisoDiRifiuto` (ingresso `resources/js/errori`, tetto 4.121 B con gzip) li mostra vicino al pulsante premuto, con
+   l'`Alert` del design system in `danger` e il collegamento che apre un'altra scheda.
+
+Il criterio 9 (il «Controlla» quando il ritorno non mostra com'è finita) e la prova per modulo (13) sono dei moduli. Da dire a
+zr-pm: la frase per il lettore di schermo del collegamento, «(si apre in un'altra scheda)», non è quella del `newTab` del
+design system, «(si apre in una nuova scheda)»; il design system non si cambia.
