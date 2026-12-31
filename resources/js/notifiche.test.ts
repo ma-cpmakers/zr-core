@@ -46,9 +46,9 @@ describe('la destinazione di una notifica', () => {
         // accettato.
         // Voce 3569: e Finanze, coi due avvisi che arrivano alla campanella.
         // Voce 4626: e Project, con la menzione in un commento di una voce del piano.
-        // Voce 5907: e AI Board, col solo lavoro che aspetta il sì (la proposta nuova non ha ancora una pagina).
+        // Voce 5907: e AI Board, col lavoro che aspetta il sì; dalla voce 5818 anche la proposta nuova, nella sua pagina.
         expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard']);
-        expect(righe.aiboard).toStrictEqual([{ tipo: 'aiboard.lavoro.aspetta_si', percorso: '/jobs?job={id}' }]);
+        expect(righe.aiboard).toStrictEqual([{ tipo: 'aiboard.lavoro.aspetta_si', percorso: '/jobs?job={id}' }, { tipo: 'aiboard.proposta.nuova', percorso: '/proposals/{id}' }]);
         expect(righe.project).toStrictEqual([
             { tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' },
             ...['richiesto', 'deciso'].map((fine) => ({ tipo: `project.gate.${fine}`, percorso: '/progetti/{progetto_id}/progetto/fasi?gate={riga_id}' })),
@@ -73,8 +73,8 @@ describe('la destinazione di una notifica', () => {
             // v4.12.0 (#2791): il Gate deciso apre il Gate, che è una scheda.
             { tipo: 'board.gate.deciso', percorso: '/c/{id}' },
             { tipo: 'board.todo.promemoria', percorso: '/todo?todo={id}' },
-            // v5.30.0 (#4331): le schede senza assegnatario aprono la Board del workspace, finché Board non ha la loro pagina (#4330).
-            { tipo: 'board.schede.senza_assegnatario', percorso: '' },
+            // #5818: le schede senza assegnatario aprono la To-do con la scelta «Senza assegnatario» (#4330 di zr-board).
+            { tipo: 'board.schede.senza_assegnatario', percorso: '/todo?vista=senza-assegnatario' },
         ]);
         expect(righe.crm).toStrictEqual([
             { tipo: 'com.zeiras.crm.persona.creata', percorso: '/contatti/{id}' },
@@ -207,8 +207,6 @@ describe('la destinazione di una notifica', () => {
         // Voce 4325 · T1.2, e voce 4326 · T1.2: i crediti degli assistenti finiti si aprono solo senza app (la Dashboard).
         ['dei crediti degli assistenti finiti, con l\'app della Dashboard', { app: 'home', tipo: 'assistenti.crediti.finiti', ids: {} }],
         ['dei crediti degli assistenti finiti, con l\'app di Finanze', { app: 'flow', tipo: 'assistenti.crediti.finiti', ids: { id: 'uat-workspace-1' } }],
-        // Voce 5907 · T1.2: la proposta nuova di AI Board, finché AI Board non ha la pagina delle proposte.
-        ['di una proposta nuova di AI Board', { app: 'aiboard', tipo: 'aiboard.proposta.nuova', ids: { id: 'uat-proposta-1', agente_id: 'uat-agente-1' } }],
     ])('una notifica %s non ha una destinazione nel registro: niente, e il pannello apre la pagina delle notifiche (sprint 21 · T3.2)', (_quale, notifica) => {
         expect(apre(notifica)).toBeUndefined();
     });
@@ -225,6 +223,20 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ app: 'aiboard', tipo, ids: { id: '../x' } }, conAiBoard)).toBeUndefined();
         expect(apre({ app: 'aiboard', tipo, ids: { id: 'uat-lavoro-1' } })).toBeUndefined();
         expect(apre({ app: 'pm', tipo, ids: { id: 'uat-lavoro-1' } }, conAiBoard)).toBeUndefined();
+    });
+
+    // Voce 5818, con la destinazione data da zr-aiboard il 31/12 (rotta proposals.show): la proposta nuova di un agente apre la
+    // sua pagina in AI Board, nel workspace della notifica; senza id, con un id fuori forma, AI Board spento o un'altra app no.
+    it('una notifica `aiboard.proposta.nuova` apre la proposta in AI Board col suo `id`; senza id, con un id fuori forma, AI Board spento o un\'altra app no (voce 5818, zr-aiboard 31/12)', () => {
+        const tipo = 'aiboard.proposta.nuova';
+        const conAiBoard = { ...prodotti, aiboard: 'attivo' } as DatiDellaCornice['prodotti'];
+
+        expect(apre({ app: 'aiboard', tipo, ids: { id: 'uat-proposta-1', agente_id: 'uat-agente-1' } }, conAiBoard)).toBe('https://agents.zeiras.com/w/acme-marketing/proposals/uat-proposta-1');
+        expect(destinazioneDellaNotifica({ app: 'aiboard', tipo, ids: { id: 'uat-proposta-1' } }, 'altro-ws', conAiBoard)).toBe('https://agents.zeiras.com/w/altro-ws/proposals/uat-proposta-1');
+        expect(apre({ app: 'aiboard', tipo, ids: { agente_id: 'uat-agente-1' } }, conAiBoard)).toBeUndefined();
+        expect(apre({ app: 'aiboard', tipo, ids: { id: '../x' } }, conAiBoard)).toBeUndefined();
+        expect(apre({ app: 'aiboard', tipo, ids: { id: 'uat-proposta-1' } })).toBeUndefined();
+        expect(apre({ app: 'pm', tipo, ids: { id: 'uat-proposta-1' } }, conAiBoard)).toBeUndefined();
     });
 
     // v2.25.3 (zr-crm, nota 16079 del #95). Il credito di un pacchetto sotto zero apre il contatto col `persona_id` dei `dati`:
@@ -455,13 +467,15 @@ describe('la destinazione di una notifica', () => {
         expect(apre({ ...gate, app: null })).toBeUndefined();
     });
 
-    // v5.30.0 (#4331, zr-home-9c 24/11): Board non ha ancora una pagina delle schede senza assegnatario (zr-board #4330), e il
-    // ripiego deciso è la Board del workspace: il percorso vuoto, l'indirizzo del workspace senza niente dopo.
-    it('una notifica delle schede senza assegnatario apre la Board del workspace, `https://board.zeiras.com/w/<slug>`; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (v5.30.0)', () => {
+    // #5818 (zr-board-2c, Decisione di zr-pm-ac 27/12): Board ha la pagina delle schede senza assegnatario (#4330), la To-do con
+    // la scelta «Senza assegnatario»; prima (v5.30.0, #4331) il clic apriva la Board del workspace.
+    it('una notifica delle schede senza assegnatario apre la To-do con la scelta «Senza assegnatario», `https://board.zeiras.com/w/<slug>/todo?vista=senza-assegnatario`, con o senza id; con lo slug fuori forma, con l\'app di un altro prodotto o con la Board non raggiungibile il pannello apre la pagina delle notifiche (voce 5818)', () => {
         const schede = { app: 'pm', tipo: 'board.schede.senza_assegnatario' };
-        expect(apre({ ...schede, ids: {} })).toBe(BOARD);
-        expect(apre({ ...schede })).toBe(BOARD);
-        expect(apre({ ...schede, ids: { id: 'uat-scheda-1' } })).toBe(BOARD);
+        const senzaAssegnatario = `${BOARD}/todo?vista=senza-assegnatario`;
+        expect(apre({ ...schede, ids: {} })).toBe(senzaAssegnatario);
+        expect(apre({ ...schede })).toBe(senzaAssegnatario);
+        expect(apre({ ...schede, ids: { id: 'uat-scheda-1' } })).toBe(senzaAssegnatario);
+        expect(apre({ ...schede })).not.toBe(BOARD);
         expect(destinazioneDellaNotifica({ ...schede, ids: {} }, '', prodotti)).toBeUndefined();
         expect(destinazioneDellaNotifica({ ...schede, ids: {} }, 'acme/marketing', prodotti)).toBeUndefined();
         expect(apre({ ...schede, app: 'crm' })).toBeUndefined();

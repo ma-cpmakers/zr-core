@@ -219,8 +219,9 @@ function problemiDelRegistro(array $voci): array
                 }
             }
             $percorso = $notifica['percorso'] ?? null;
-            // Dalla v3.6.1 anche un parametro, uno, in fondo, col suo segnaposto: `/todo?todo={id}`; dalla v5.114.0 (#4326) un'ancora, in fondo.
-            $formaDiUnPercorso = '~^/(?:[a-z0-9/_-]|\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})*(?:\?[a-z_]+=\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})?(?:#[a-z0-9-]+)?$~D';
+            // Dalla v3.6.1 anche un parametro, uno, in fondo, col suo segnaposto: `/todo?todo={id}`; dalla v5.114.0 (#4326) un'ancora, in fondo;
+            // dalla #5818 il parametro può avere un valore fisso, una minuscola e poi minuscole, cifre o trattini: `/todo?vista=senza-assegnatario`.
+            $formaDiUnPercorso = '~^/(?:[a-z0-9/_-]|\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\})*(?:\?[a-z_]+=(?:\{(?:'.CHIAVE_DI_UN_SEGNAPOSTO.')\}|[a-z][a-z0-9-]*))?(?:#[a-z0-9-]+)?$~D';
             $chiaviDi = function (string $unPercorso): array {
                 preg_match_all('~\{('.CHIAVE_DI_UN_SEGNAPOSTO.')\}~', $unPercorso, $segnaposto);
 
@@ -553,9 +554,9 @@ it('le voci del file del registro non hanno `notifiche`; le righe stanno in reso
     expect(array_filter($file, fn (array $voce): bool => array_key_exists('notifiche', $voce)))->toBe([])
         // v3.6.1: per prima la Dashboard, con l'invito accettato.
         // Voce #3569: e Finanze, coi due avvisi. Voce #4626: e Project, con la menzione in un commento del piano.
-        // Voce #5907: e AI Board, col lavoro che aspetta il sì.
+        // Voce #5907: e AI Board, col lavoro che aspetta il sì; voce #5818: e la proposta nuova (zr-aiboard 31/12).
         ->and(array_keys($righe))->toBe(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard'])
-        ->and($righe['aiboard'])->toBe([['tipo' => 'aiboard.lavoro.aspetta_si', 'percorso' => '/jobs?job={id}']])
+        ->and($righe['aiboard'])->toBe([['tipo' => 'aiboard.lavoro.aspetta_si', 'percorso' => '/jobs?job={id}'], ['tipo' => 'aiboard.proposta.nuova', 'percorso' => '/proposals/{id}']])
         ->and(array_map(fn (array $voce) => $voce['notifiche'] ?? null, Registro::voci()))->toBe(array_map(fn (array $voce) => $righe[$voce['id']] ?? null, $file))
         // Dalla v3.2.2 ventotto: in più la richiesta sul preventivo; dalla v3.6.1 trentuno: le due scadenze di una scheda e il
         // promemoria di una To-do; dalla v4.12.0 trentadue: il Gate deciso; dalla v5.30.0 trentatré: le schede senza assegnatario.
@@ -745,8 +746,8 @@ it('nel registro le notifiche di Project Management che aprono la loro risorsa s
             // v4.12.0 (#2791, zr-board-6b): il Gate deciso apre il Gate, che è una scheda.
             ['tipo' => 'board.gate.deciso', 'percorso' => '/c/{id}'],
             ['tipo' => 'board.todo.promemoria', 'percorso' => '/todo?todo={id}'],
-            // v5.30.0 (#4331, zr-home-9c): le schede senza assegnatario aprono la Board del workspace, col percorso vuoto.
-            ['tipo' => 'board.schede.senza_assegnatario', 'percorso' => ''],
+            // #5818 (zr-board-2c, Decisione di zr-pm-ac 27/12): le schede senza assegnatario aprono la To-do con la scelta «Senza assegnatario».
+            ['tipo' => 'board.schede.senza_assegnatario', 'percorso' => '/todo?vista=senza-assegnatario'],
         ])
         ->and($voci[0]['notifiche'][0] ?? null)->toBe(['tipo' => 'io.invito.accettato', 'percorso' => '/impostazioni/membri'])
         ->and($voci[1]['indirizzo'])->toBe('https://board.zeiras.com')
@@ -864,6 +865,12 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         ['tipo' => 'com.zeiras.board.uat.chiusa', 'percorso' => '/b/id}'],
         ['tipo' => 'com.zeiras.board.uat.graffe', 'percorso' => '/b/{}'],
         ['tipo' => 'com.zeiras.board.uat.domanda', 'percorso' => '/b/{id}?scheda=1'],
+        // Dalla #5818 un parametro con un valore fisso, che comincia con una minuscola: qui non dà problemi.
+        ['tipo' => 'com.zeiras.board.uat.vista', 'percorso' => '/todo?vista=senza-assegnatario'],
+        ['tipo' => 'com.zeiras.board.uat.vista-maiuscola', 'percorso' => '/todo?vista=Senza'],
+        ['tipo' => 'com.zeiras.board.uat.vista-due', 'percorso' => '/todo?vista=a&b=c'],
+        ['tipo' => 'com.zeiras.board.uat.vista-vuota', 'percorso' => '/todo?vista='],
+        ['tipo' => 'com.zeiras.board.uat.vista-trattino', 'percorso' => '/todo?vista=-a'],
         ['tipo' => 'com.zeiras.board.uat.spazio', 'percorso' => '/b/{id} '],
         ['tipo' => 'com.zeiras.board.uat.a-capo', 'percorso' => "/b/{id}\n"],
         // Una chiave in più: il titolo sta nelle lingue.
@@ -895,6 +902,10 @@ it('il controllo trova, fra le notifiche di un prodotto, un tipo vuoto, uno scri
         $sbagliato('chiusa', '/b/id}'),
         $sbagliato('graffe', '/b/{}'),
         $sbagliato('domanda', '/b/{id}?scheda=1'),
+        $sbagliato('vista-maiuscola', '/todo?vista=Senza'),
+        $sbagliato('vista-due', '/todo?vista=a&b=c'),
+        $sbagliato('vista-vuota', '/todo?vista='),
+        $sbagliato('vista-trattino', '/todo?vista=-a'),
         $sbagliato('spazio', '/b/{id} '),
         $sbagliato('a-capo', "/b/{id}\n"),
         'pm, notifica com.zeiras.board.uat.titolo: ha una chiave che non è tipo, percorso né altrimenti',

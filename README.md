@@ -648,7 +648,7 @@ Dalla `v5.205.0` (lotto 0702) il `Calendar` `picker` con `availability` prenota 
 spento, con fondo e punto; gli altri sono grigi, senza barra, si raggiungono e non si scelgono, e il nome di ogni giorno dice
 «disponibile» o «non disponibile» nelle tre lingue (richiesta 654, kit di Bookings). Senza la prop il calendario non cambia.
 Hanno
-un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.482 byte la campanella (3.438 fino alla voce #5907, 3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.511 byte la campanella (3.482 fino alla voce #5818, 3.438 fino alla voce #5907, 3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
@@ -693,7 +693,8 @@ misura più 20: l'ora corta delle notifiche, uscita dal JS d'ingresso (#4088, re
 misura più 20: i nomi di Project nel titolo, e sotto cosa fare. Con la `v5.114.0` (voce #4326) è salito a 3.376, la misura più
 20: la riga dei crediti degli assistenti finiti nel registro delle destinazioni. Con la `v5.120.0` (voce #5212) a 3.438,
 la misura più 20: il nome della funzione che chi legge ha perso, nell'avviso della nomina di Project. Con la voce #5907 a
-3.482, la misura più 20: la riga del lavoro di AI Board che aspetta il sì nel registro delle destinazioni, e i due titoli di AI Board. Dalla `v2.0.0` l'eccezione per i
+3.482, la misura più 20: la riga del lavoro di AI Board che aspetta il sì nel registro delle destinazioni, e i due titoli di AI Board. Con la voce #5818 a 3.511, la misura più 20: la To-do con la scelta «Senza
+assegnatario» e la proposta nuova di AI Board nel registro delle destinazioni. Dalla `v2.0.0` l'eccezione per i
 rimedi provvisori di tastiera è finita: ciò che compone le righe delle notifiche è uscito dal JS d'ingresso, e sta nel
 pezzo della campanella.
 
@@ -2805,8 +2806,8 @@ non è nel percorso. Dalla `v3.6.1` Project Management ha anche le scadenze di u
 un percorso può finire con un parametro, uno, col suo segnaposto. Dalla `v5.114.0` (#4326) un percorso può finire anche con
 un'ancora, una sola, `#` e minuscole, cifre o trattini, senza segnaposto: il clic apre la sezione della pagina. Dalla `v4.12.0` anche il Gate deciso
 (`board.gate.deciso`), con `/c/{id}`: il Gate è una scheda. Dalla `v5.30.0` (#4331) anche le schede senza assegnatario
-(`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`,
-finché Board non ha una pagina delle schede senza assegnatario. E la voce della Dashboard, `home`, la prima del file,
+(`board.schede.senza_assegnatario`), e dalla #5818 il clic apre la To-do con la scelta «Senza assegnatario», `/todo?vista=senza-assegnatario`
+(prima apriva la Board del workspace): un parametro può avere anche un valore fisso, una minuscola e poi minuscole, cifre o trattini, senza segnaposto. E la voce della Dashboard, `home`, la prima del file,
 ha l'invito accettato (`io.invito.accettato`), con `/impostazioni/membri`: una notifica senza app (`app: null`) si cerca
 lì, e l'app `home` non c'è. Dalla `v5.114.0` (#4326) ha anche i crediti degli assistenti finiti (`assistenti.crediti.finiti`),
 con `/azienda/agenti#crediti`: apre Azienda › Agenti alla sezione dei crediti, e l'id dell'azienda, se i `dati` lo portano,

@@ -2862,8 +2862,8 @@ describe('il pannello delle notifiche', () => {
         // avvisi di Finanze. v5.30.0 (#4331): le schede senza assegnatario, che aprono la Board del workspace. Voce 4626: la
         // menzione nel piano di Project. Voce 4630: i codici sbagliati per un invito, che si aprono come l'invito accettato. v5.32.1: le sette di Project (gate,
         // richieste di modifica, decisione a nome, nomina, promemoria). Voce 4326: i crediti degli assistenti finiti, con l'ancora.
-        // Voce 5907: il lavoro di AI Board che aspetta il sì, nel suo cassetto.
-        expect(righe).toHaveLength(54);
+        // Voce 5907: il lavoro di AI Board che aspetta il sì, nel suo cassetto. Voce 5818: la proposta nuova di AI Board, nella sua pagina.
+        expect(righe).toHaveLength(55);
         // Finanze, Project e AI Board si aprono dove il workspace li ha.
         expect(await apertiDalPannello({ ...dati, prodotti: { ...dati.prodotti, flow: 'attivo', project: 'attivo', aiboard: 'attivo' } }, 'crm', elenco)).toStrictEqual(righe.map(({ app, tipo, percorso }) => (tipo.startsWith('bookings.cliente.') ? paginaDelleNotifiche :
             `${registro.find(({ id }) => id === app)?.indirizzo ?? ''}/w/${dati.workspace.slug}${percorso.replace(/\{([a-z_]+)\}/g, (_tutto, chiave: string) => `uat-${chiave.replace('_', '-')}`)}`)));
