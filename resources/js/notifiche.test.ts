@@ -46,7 +46,9 @@ describe('la destinazione di una notifica', () => {
         // accettato.
         // Voce 3569: e Finanze, coi due avvisi che arrivano alla campanella.
         // Voce 4626: e Project, con la menzione in un commento di una voce del piano.
-        expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project']);
+        // Voce 5907: e AI Board, col solo lavoro che aspetta il sì (la proposta nuova non ha ancora una pagina).
+        expect(Object.keys(righe)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard']);
+        expect(righe.aiboard).toStrictEqual([{ tipo: 'aiboard.lavoro.aspetta_si', percorso: '/jobs?job={id}' }]);
         expect(righe.project).toStrictEqual([
             { tipo: 'project.commento.menzione', percorso: '/progetti/{progetto_id}/wbs?riga={id}' },
             ...['richiesto', 'deciso'].map((fine) => ({ tipo: `project.gate.${fine}`, percorso: '/progetti/{progetto_id}/progetto/fasi?gate={riga_id}' })),
@@ -205,8 +207,24 @@ describe('la destinazione di una notifica', () => {
         // Voce 4325 · T1.2, e voce 4326 · T1.2: i crediti degli assistenti finiti si aprono solo senza app (la Dashboard).
         ['dei crediti degli assistenti finiti, con l\'app della Dashboard', { app: 'home', tipo: 'assistenti.crediti.finiti', ids: {} }],
         ['dei crediti degli assistenti finiti, con l\'app di Finanze', { app: 'flow', tipo: 'assistenti.crediti.finiti', ids: { id: 'uat-workspace-1' } }],
+        // Voce 5907 · T1.2: la proposta nuova di AI Board, finché AI Board non ha la pagina delle proposte.
+        ['di una proposta nuova di AI Board', { app: 'aiboard', tipo: 'aiboard.proposta.nuova', ids: { id: 'uat-proposta-1', agente_id: 'uat-agente-1' } }],
     ])('una notifica %s non ha una destinazione nel registro: niente, e il pannello apre la pagina delle notifiche (sprint 21 · T3.2)', (_quale, notifica) => {
         expect(apre(notifica)).toBeUndefined();
+    });
+
+    // Voce 5907 · T1.1: il lavoro di AI Board che aspetta il sì apre il suo cassetto nella pagina dei lavori, nel workspace della
+    // notifica; senza id, con un id fuori forma, con AI Board spento o con l'app di un altro prodotto il pannello apre le notifiche.
+    it('una notifica `aiboard.lavoro.aspetta_si` apre il cassetto del lavoro in AI Board col suo `id`; senza id, con un id fuori forma, AI Board spento o un\'altra app no (voce 5907 · T1.1)', () => {
+        const tipo = 'aiboard.lavoro.aspetta_si';
+        const conAiBoard = { ...prodotti, aiboard: 'attivo' } as DatiDellaCornice['prodotti'];
+
+        expect(apre({ app: 'aiboard', tipo, ids: { id: 'uat-lavoro-1', progetto_id: 'uat-progetto-1', agente_id: 'uat-agente-1' } }, conAiBoard)).toBe('https://agents.zeiras.com/w/acme-marketing/jobs?job=uat-lavoro-1');
+        expect(destinazioneDellaNotifica({ app: 'aiboard', tipo, ids: { id: 'uat-lavoro-1' } }, 'altro-ws', conAiBoard)).toBe('https://agents.zeiras.com/w/altro-ws/jobs?job=uat-lavoro-1');
+        expect(apre({ app: 'aiboard', tipo, ids: { progetto_id: 'uat-progetto-1' } }, conAiBoard)).toBeUndefined();
+        expect(apre({ app: 'aiboard', tipo, ids: { id: '../x' } }, conAiBoard)).toBeUndefined();
+        expect(apre({ app: 'aiboard', tipo, ids: { id: 'uat-lavoro-1' } })).toBeUndefined();
+        expect(apre({ app: 'pm', tipo, ids: { id: 'uat-lavoro-1' } }, conAiBoard)).toBeUndefined();
     });
 
     // v2.25.3 (zr-crm, nota 16079 del #95). Il credito di un pacchetto sotto zero apre il contatto col `persona_id` dei `dati`:

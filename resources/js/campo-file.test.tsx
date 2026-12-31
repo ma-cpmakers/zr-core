@@ -84,7 +84,7 @@ describe('CampoFile (voce 3813)', () => {
         dallaFinestra(file);
         expect(onChange).toHaveBeenCalledWith(file);
         expect(zona().textContent).toContain('estratto.csv');
-        expect(zona().textContent).toMatch(/2\s?kB/i);
+        expect(zona().textContent).toMatch(/2,0\skB/i);
         dallaFinestra(unFile('vuoto.csv', 3));
         expect(zona().textContent).toContain(new Intl.NumberFormat('it', { style: 'unit', unit: 'byte' }).format(3));
     });
@@ -161,7 +161,7 @@ describe('CampoFile (voce 3813)', () => {
         disegna({ onChange, maxSize: 1_000_000 });
         dallaFinestra(unFile('grande.csv', 1_000_001));
         expect(onChange).not.toHaveBeenCalled();
-        expect(errore()?.textContent).toBe(italiano.tooBig.replace('{name}', 'grande.csv').replace('{size}', '1 MB'));
+        expect(errore()?.textContent).toBe(italiano.tooBig.replace('{name}', 'grande.csv').replace('{size}', '1,0 MB'));
         dallaFinestra(unFile('giusto.csv', 1_000_000));
         expect(onChange).toHaveBeenCalledOnce();
     });
@@ -216,9 +216,9 @@ describe('CampoFile (voce 3813)', () => {
     });
 
     it.each([
-        ['es', spagnolo, '1 MB'],
-        ['en', inglese, '1 MB'],
-        ['it_IT', italiano, '1 MB'],
+        ['es', spagnolo, '1,0 MB'],
+        ['en', inglese, '1.0 MB'],
+        ['it_IT', italiano, '1,0 MB'],
     ])('T5.3 con lang="%s" gli errori sono nella lingua della pagina, e un codice scritto male non rompe i numeri', (lingua, attesi, mega) => {
         document.documentElement.lang = lingua;
         disegna({ accept: ['.csv'], maxSize: 1_000_000 });

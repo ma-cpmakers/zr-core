@@ -1909,7 +1909,7 @@ async function campoFile(page, apri) {
     await controllaAxe(page, 'A.2', 'campo file con l\'errore');
     await dallaFinestra('uat-grande.csv', 1_000_001, 'text/csv');
     const grande = await stato();
-    const unMega = await page.evaluate((lingua) => new Intl.NumberFormat(lingua, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 }).format(1), lingua);
+    const unMega = await page.evaluate((lingua) => new Intl.NumberFormat(lingua, { style: 'unit', unit: 'megabyte', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(1), lingua);
     const erroreDiTipo = sostituisci(testi.wrongType, { name: 'uat-foto.png', types: 'CSV, PDF' });
     const erroreDiPeso = sostituisci(testi.tooBig, { name: 'uat-grande.csv', size: unMega });
     scrivi(

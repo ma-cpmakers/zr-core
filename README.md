@@ -492,9 +492,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 143,6 KB | 33,0 KB |
-| la cornice e due componenti per nome | 103,4 KB | 35,2 KB | 164,9 KB | 40,4 KB |
-| la stessa cornice, dall'ingresso di sempre | 511,0 KB | 165,5 KB | 135,2 KB | 30,1 KB |
+| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 144,2 KB | 33,0 KB |
+| la cornice e due componenti per nome | 103,4 KB | 35,2 KB | 165,5 KB | 40,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 511,0 KB | 165,5 KB | 135,8 KB | 30,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -648,7 +648,7 @@ Dalla `v5.205.0` (lotto 0702) il `Calendar` `picker` con `availability` prenota 
 spento, con fondo e punto; gli altri sono grigi, senza barra, si raggiungono e non si scelgono, e il nome di ogni giorno dice
 «disponibile» o «non disponibile» nelle tre lingue (richiesta 654, kit di Bookings). Senza la prop il calendario non cambia.
 Hanno
-un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.482 byte la campanella (3.438 fino alla voce #5907, 3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
@@ -692,7 +692,8 @@ misura più 20: l'ora corta delle notifiche, uscita dal JS d'ingresso (#4088, re
 20: il nome di chi è uscito dal workspace nel titolo della sua notifica. Con la `v5.111.0` (voce #5140) è salito a 3.351, la
 misura più 20: i nomi di Project nel titolo, e sotto cosa fare. Con la `v5.114.0` (voce #4326) è salito a 3.376, la misura più
 20: la riga dei crediti degli assistenti finiti nel registro delle destinazioni. Con la `v5.120.0` (voce #5212) a 3.438,
-la misura più 20: il nome della funzione che chi legge ha perso, nell'avviso della nomina di Project. Dalla `v2.0.0` l'eccezione per i
+la misura più 20: il nome della funzione che chi legge ha perso, nell'avviso della nomina di Project. Con la voce #5907 a
+3.482, la misura più 20: la riga del lavoro di AI Board che aspetta il sì nel registro delle destinazioni, e i due titoli di AI Board. Dalla `v2.0.0` l'eccezione per i
 rimedi provvisori di tastiera è finita: ciò che compone le righe delle notifiche è uscito dal JS d'ingresso, e sta nel
 pezzo della campanella.
 
@@ -3739,7 +3740,8 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
   `disabled`, `labels`. Il tipo è `CampoFileProps`.
 - **La zona**: «Scegli un file» apre la scelta del sistema; un file trascinato sopra la zona le accende l'anello di fuoco del
   design system, e al rilascio è scelto come col clic. Il file scelto si vede col nome, la dimensione e «Togli», che riporta il
-  fuoco su «Scegli un file». Un file alla volta.
+  fuoco su «Scegli un file». Un file alla volta. La dimensione, e quella massima nell'errore, ha una cifra dopo la virgola da
+  1 kB in su («3,0 kB», «25,0 MB»: unità decimali, il separatore della lingua) e i byte interi sotto (dalla voce #5876).
 - **Gli errori**: un file fuori da `accept`, oltre `maxSize` o insieme ad altri non arriva a `onChange` e non prende il posto di
   quello scelto prima; sotto la zona l'errore dice quali tipi sono ammessi o la dimensione massima. `error` è l'errore di chi lo
   usa (il server, per esempio) e si mostra al suo posto.
