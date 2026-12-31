@@ -32,10 +32,12 @@ use Zeiras\Auth\Sessione;
  * Una CSP che la risposta porta già non si tocca: resta, e quella del modulo le esce accanto. Una sola è scartata, quella che
  * PHP all'invio non saprebbe scrivere: al suo posto esce la più stretta (PIU_STRETTA), e lo dice il log (handle).
  *
- * `frame-ancestors` è `'none'` per tutti. Un'eccezione sola, dalla v5.203.0: una pagina pubblica che un cliente incornicia nel suo
+ * `frame-ancestors` è `'none'` per tutti. Un'eccezione, dalla v5.203.0: una pagina pubblica che un cliente incornicia nel suo
  * sito (le prenotazioni di Bookings) dice a runtime da quali origini (incorniciabileDa), perché le origini sono dati del cliente e
  * non configurazione. Solo `https://` scritte per intero, al più MAX_CORNICI, mai `'self'` né jolly; e solo su una risposta a una
  * richiesta senza la sessione di una persona né un gettone: con quelli `frame-ancestors` resta `'none'` (Decisione di zr-pm-ac, 31/12).
+ * Dalla v5.208.0 la stessa pagina può dire invece «da ogni sito https» (incorniciabileDaOgniSito: `frame-ancestors https:`), con la
+ * stessa condizione; lo schema non entra mai dalle origini date, che restano dati del cliente (Decisione di zr-pm-ac, 31/12).
  */
 final class IntestazioniSicurezza
 {
@@ -69,6 +71,9 @@ final class IntestazioniSicurezza
 
     /** L'attributo della richiesta su cui una pagina pubblica scrive le origini che la possono incorniciare (incorniciabileDa). */
     private const CORNICI = 'zr-core.csp-cornici';
+
+    /** Il valore dell'attributo CORNICI che dice «ogni sito https» (incorniciabileDaOgniSito): incorniciabileDa dà sempre una lista. */
+    private const OGNI_SITO = 'https:';
 
     /** Quante origini, al più, entrano in `frame-ancestors`: le altre sono scartate, e l'avviso dice quante. */
     public const MAX_CORNICI = 20;
@@ -224,6 +229,18 @@ final class IntestazioniSicurezza
     }
 
     /**
+     * La pagina pubblica che risponde a questa richiesta si lascia incorniciare da ogni sito `https://`: `frame-ancestors https:` al
+     * posto di `'none'`. Il modulo la sceglie rotta per rotta, per una pagina fatta per stare nel sito di chiunque (un calendario di
+     * Bookings incorniciato da un cliente che non ha detto i suoi siti); dai siti http e dagli schemi diversi resta chiusa. Come
+     * incorniciabileDa vale solo se la richiesta non ha la sessione di una persona né un gettone (conPersona): con quelli resta
+     * `'none'`, sempre. Vale per la risposta a questa richiesta sola, e fra le due chiamate vale l'ultima.
+     */
+    public static function incorniciabileDaOgniSito(): void
+    {
+        request()->attributes->set(self::CORNICI, self::OGNI_SITO);
+    }
+
+    /**
      * Se un'origine entra in `frame-ancestors` con incorniciabileDa: `https://` scritta per intero, come nelle altre direttive, e non
      * `'self'`. Il modulo la chiama quando il cliente salva i suoi siti, perché uno scritto male non resti un avviso a ogni visita.
      */
@@ -234,7 +251,7 @@ final class IntestazioniSicurezza
 
     /**
      * Le origini che possono incorniciare la risposta a questa richiesta, già scritte per `frame-ancestors`, o null per `'none'`; e gli
-     * scarti, senza i valori. Senza la chiamata di incorniciabileDa, o con una persona nella richiesta, null e nessuno scarto.
+     * scarti, senza i valori; `https:` con incorniciabileDaOgniSito. Senza nessuna delle due chiamate, o con una persona nella richiesta, null e nessuno scarto.
      *
      * @return array{0: ?string, 1: list<string>}
      */
@@ -246,6 +263,9 @@ final class IntestazioniSicurezza
         }
 
         $date = $richiesta->attributes->get(self::CORNICI);
+        if ($date === self::OGNI_SITO) {
+            return [self::OGNI_SITO, []];
+        }
         if (! is_array($date)) {
             return [null, ['cornici: le origini non sono una lista ('.get_debug_type($date).')']];
         }
