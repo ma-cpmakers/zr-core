@@ -1367,12 +1367,12 @@ const CORPO_DEGLI_INVOLUCRI = {
         '  }',
     ],
     FiltroImbuto: [
-        '  function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell\'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero */',
-        '    var m = useFiltroARichiesta(), fz = useRef(false), su = useRef(null), on = filtroAttivo(p.f);',
-        "    useEffect(function () { var b = m && fz.current && su.current ? su.current.querySelector('.zr-colfilter-btn') : null; fz.current = false; if (b) b.focus({ preventScroll: true }); }, [m]);",
+        '  function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell\'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero, e se è stato premuto lo preme (31/12) */',
+        '    var m = useFiltroARichiesta(), fz = useRef(false), cl = useRef(false), su = useRef(null), on = filtroAttivo(p.f);',
+        "    useEffect(function () { var b = m && (fz.current || cl.current) && su.current ? su.current.querySelector('.zr-colfilter-btn') : null, k = cl.current; fz.current = cl.current = false; if (b) { b.focus({ preventScroll: true }); if (k) b.click(); } }, [m]);",
         '    if (m) return h(m.FiltroImbuto, p);',
         "    return h('span', { className: 'zr-colfilter', ref: function (e) { if (e) su.current = e.parentNode; } }, h('button', { type: 'button', className: cx('zr-colfilter-btn', on && 'is-on'), 'aria-label': p.L[on ? 'filterByOn' : 'filterBy'].replace('{col}', function () { return p.nome; }),",
-        "      'aria-expanded': false, 'aria-haspopup': 'dialog', onFocus: function () { fz.current = true; }, onBlur: function () { fz.current = false; } }, h(Icon, { name: 'filter', size: 14 })));",
+        "      'aria-expanded': false, 'aria-haspopup': 'dialog', onClick: function () { cl.current = true; }, onFocus: function () { fz.current = true; }, onBlur: function () { fz.current = false; } }, h(Icon, { name: 'filter', size: 14 })));",
         '  }',
     ],
     // le scelte di una colonna le chiedono solo il pannello, il foglio e le etichette, che arrivano col modulo: prima non servono

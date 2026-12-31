@@ -729,7 +729,7 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
     });
 });
 
-const TETTO_PER_NOME = 35_433;
+const TETTO_PER_NOME = 35_466;
 
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {
@@ -1364,11 +1364,12 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
 // (voce 5206) il contesto delle etichette si divide in `labelsCtx` e `labelsLang`, la misura + 20 (revisione, R5); dalla voce
 // 5588 3.583 (3.563 misurati): l'icona `bot` del lotto 0660 nell'`Icon`, la misura + 20; dalla voce 5840 3.616 (3.596
 // misurati): il testo comune `content` in tre lingue e la regione che scorre del lotto 0675 (richiesta 642), la misura + 20; dalla
-// voce 5875 3.712 (3.692 misurati): il `Button` che sceglie la classe dell'etichetta con un'icona (lotto 0676, richiesta 645), la misura + 20.
-const PER_GLI_ERRORI = ['PaginaDErrore', 'default'];
+// voce 5875 3.712 (3.692 misurati): il `Button` che sceglie la classe dell'etichetta con un'icona (lotto 0676, richiesta 645), la misura + 20; dalle pagine d'errore comuni
+// (zr-pm 31/12) 4.121 (4.101 misurati): l'avviso di un'azione rifiutata, `AvvisoDiRifiuto`, con l'`Alert` del design system, la misura + 20.
+const PER_GLI_ERRORI = ['AvvisoDiRifiuto', 'PaginaDErrore', 'default'];
 /** Ciò che nel codice costruito c'è solo nel pezzo degli errori: l'icona dei due stati del guasto. */
 const DEGLI_ERRORI = '503: "alert"';
-const TETTO_DEGLI_ERRORI = 3_712;
+const TETTO_DEGLI_ERRORI = 4_121;
 
 describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js/errori` (voce 4716)', () => {
     it.each([
@@ -1382,7 +1383,7 @@ describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js
         expect(costruito().aRichiesta.filter((testo) => testo.includes(DEGLI_ERRORI))).toStrictEqual([]);
     });
 
-    it(`esporta la pagina e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DEGLI_ERRORI} byte`, () => {
+    it(`esporta la pagina e l'avviso, e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DEGLI_ERRORI} byte`, () => {
         expect([...ingressoDegliErrori.esporta].sort()).toStrictEqual(PER_GLI_ERRORI);
         expect(ingressoDegliErrori.pezzi).toStrictEqual([]);
         expect(ingressoDegliErrori.js).toContain(DEGLI_ERRORI);

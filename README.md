@@ -636,6 +636,8 @@ più 20, e quello del campo «Chiedi» sale a 3.901, la misura più 20, perché 
 versione il pulsante del foglio del filtro dice «Apply» in inglese e «Aplicar» in spagnolo (richiesta 678), e in una colonna
 larga quanto il suo titolo (col testo al 200 %, o in una tabella a colonne fisse) titolo e imbuto vanno a capo: l'imbuto sotto, a
 destra nelle colonne allineate a destra, e il titolo non esce più dalla sua cella (richiesta 679).
+Dalla `v5.201.0` un clic sull'imbuto dato prima che il pezzo arrivi non si perde: arrivato il pezzo, l'imbuto vero si apre
+(segnalato il 31/12), e il tetto dell'app per nome sale a 35.466 byte, la misura più 20.
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -3928,7 +3930,7 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   globale del modulo tocca anche il foglio: allora la pagina esce coi soli stili del browser, leggibile ma senza i colori.
 - **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
-  tetto, con gzip, è 3.712 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
+  tetto, con gzip, è 4.121 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
   del suo provider con la closure che rende la pagina. Le props le prepara il pacchetto (`stato`, `testi` con `titolo`, `testo`
   e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
@@ -3956,6 +3958,34 @@ resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
 ```blade
 {{-- resources/views/app.blade.php: la pagina ZrErrore non è nel manifest del modulo --}}
 @vite(['resources/js/app.tsx', ...($page['component'] === 'ZrErrore' ? [] : ["resources/js/pages/{$page['component']}.tsx"])])
+```
+
+- **Le pagine d'errore comuni.** Dalla `v5.201.0` (spec di zr-pm del 31/12) i sei stati hanno gli stessi testi in tutti i moduli,
+  e nessun modulo ne tiene copie sue. Il 404 non dice se la cosa esiste ma è riservata. Il 403 con la cornice e un workspace aperto
+  ha «Vedi a chi chiedere», che porta a Persone del workspace in zr-home (`/w/<slug>/impostazioni/membri`); per l'ospite, senza
+  workspace e nella pagina minima resta «Torna alla Dashboard». Il 429 dice i minuti che mancano quando il server li dà
+  (`Retry-After` in secondi o come data HTTP, arrotondati per eccesso, «1 minuto» o «{n} minuti»), se no «Aspetta qualche
+  minuto»; niente conto alla rovescia, e «Riprova» è sempre attivo. Il 500 e il 503 dopo un invio (un verbo che non è GET o
+  HEAD) dicono «Non sappiamo se l'operazione è riuscita» e portano con «Torna alla pagina di prima» alla pagina di partenza
+  della stessa origine, riletta dal server, se no alla Dashboard; nessuna pagina rimanda i dati da sola. Dopo l'apertura di una
+  pagina restano la frase e «Riprova». Un invio di Inertia che non riceve la cornice ha ancora la visita intera verso la pagina
+  di prima, e lì la frase dell'invio non arriva.
+- **L'avviso di un'azione rifiutata.** Un 403 su un'azione non cambia pagina: la persona resta dov'è e ciò che ha scritto resta
+  nei campi. Il modulo prende i dati da `PagineDErrore::rifiuto($richiesta)` (`titolo`, `testo`, `collegamento`, `nuovaScheda`
+  nella lingua della persona, e `indirizzo`, Persone del workspace aperto, o `null` per l'ospite e senza workspace) e mostra
+  `AvvisoDiRifiuto` dall'ingresso `resources/js/errori`, vicino al pulsante premuto, sopra di lui: l'`Alert` del design system
+  in `danger`, che il lettore di schermo annuncia, col collegamento «Vedi a chi chiedere» che apre un'altra scheda e lo dice al
+  lettore di schermo. Vale solo per un rifiuto che dipende dal ruolo: per un altro motivo il modulo dice quel motivo, e un
+  avviso suo che dice già cosa non è stato salvato resta il solo. «Non puoi farlo» non si usa più.
+
+```php
+// nel controller del modulo, dove il ruolo non permette l'azione
+return back()->with('rifiuto', PagineDErrore::rifiuto($request));
+```
+
+```tsx
+// nella pagina, sopra il pulsante premuto
+{rifiuto ? <AvvisoDiRifiuto {...rifiuto} /> : null}
 ```
 
 - **La rotta di ripiego.** Un indirizzo che non corrisponde a nessuna rotta fallisce prima della sessione, e la pagina non
