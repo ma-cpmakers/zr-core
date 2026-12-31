@@ -1346,6 +1346,38 @@ export function moduli({ corpo, nomi }, divisi = undefined) {
 // è arrivato un involucro non mostra niente; il pannello arrivato tardi riprende il fuoco che l'imbuto gli avrebbe dato.
 export const A_RICHIESTA = { file: 'interni/filtroARichiesta.js', mostrati: ['FiltroCampi', 'FiltroImbuto', 'FiltriAttivi', 'FiltroFoglio'], soloLoro: ['etichettaFiltro', 'erroreFiltro', 'formaFiltro'], delegati: ['opzioniFiltro'] };
 
+// Le righe che lo script scrive al posto di quelle tolte: le sole, nei moduli, che non vengono dal bundle oltre alle tre segnate pure.
+const INVOLUCRI = [
+    "  /* zr-core (voce 0698, richiesta 676): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» stanno in ./filtroARichiesta.js,",
+    "     chiesto al primo montaggio di uno dei tre; qui gli involucri coi nomi di prima, che finché non è arrivato non mostrano niente */",
+    '  var filtroDi = null, filtroIn = null;',
+    "  function caricaFiltro() { return filtroIn || (filtroIn = import('./filtroARichiesta').then(function (m) { filtroDi = m; return m; }, function (e) { filtroIn = null; throw e; })); }",
+    '  function useFiltroARichiesta() { var s = useState(!!filtroDi); useEffect(function () { if (!filtroDi) caricaFiltro().then(function () { s[1](true); }, function () {}); }, []); return filtroDi; }',
+];
+const CORPO_DEGLI_INVOLUCRI = {
+    FiltroCampi: [
+        '  function FiltroCampi(p) { /* arrivato dopo l\'apertura: il fuoco, che l\'imbuto ha dato al primo pulsante, va al primo campo */',
+        '    var m = useFiltroARichiesta(), tardi = useRef(!m);',
+        "    useEffect(function () { if (!m || !tardi.current) return; tardi.current = false; var a = document.activeElement, d = a && a.closest ? a.closest('.zr-colfilter-pop') : null, t = d && d.querySelector('input:not([disabled]), select:not([disabled]), button:not([disabled])'); if (t) t.focus({ preventScroll: true }); }, [m]);",
+        '    return m ? h(m.FiltroCampi, p) : null;',
+        '  }',
+    ],
+    FiltroImbuto: [
+        '  function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell\'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero */',
+        '    var m = useFiltroARichiesta(), fz = useRef(false), su = useRef(null), on = filtroAttivo(p.f);',
+        "    useEffect(function () { var b = m && fz.current && su.current ? su.current.querySelector('.zr-colfilter-btn') : null; fz.current = false; if (b) b.focus({ preventScroll: true }); }, [m]);",
+        '    if (m) return h(m.FiltroImbuto, p);',
+        "    return h('span', { className: 'zr-colfilter', ref: function (e) { if (e) su.current = e.parentNode; } }, h('button', { type: 'button', className: cx('zr-colfilter-btn', on && 'is-on'), 'aria-label': p.L[on ? 'filterByOn' : 'filterBy'].replace('{col}', function () { return p.nome; }),",
+        "      'aria-expanded': false, 'aria-haspopup': 'dialog', onFocus: function () { fz.current = true; }, onBlur: function () { fz.current = false; } }, h(Icon, { name: 'filter', size: 14 })));",
+        '  }',
+    ],
+    // le scelte di una colonna le chiedono solo il pannello, il foglio e le etichette, che arrivano col modulo: prima non servono
+    opzioniFiltro: ['  function opzioniFiltro(c, rows, scelti, loc) { return filtroDi ? filtroDi.opzioniFiltro(c, rows, scelti, loc) : []; }'],
+    FiltriAttivi: ['  function FiltriAttivi(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltriAttivi, p) : null; }'],
+    FiltroFoglio: ['  function FiltroFoglio(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltroFoglio, p) : null; }'],
+};
+export const RIGHE_DEGLI_INVOLUCRI = [...INVOLUCRI, ...Object.values(CORPO_DEGLI_INVOLUCRI).flat()];
+
 /** Le righe di primo livello (due spazi) di una funzione, dalla dichiarazione alla graffa che la chiude. */
 function righeDellaFunzione(righe, nome) {
     const inizio = righe.findIndex((riga) => riga.startsWith(`  function ${nome}(`));
@@ -1359,6 +1391,8 @@ function righeDellaFunzione(righe, nome) {
 function aRichiesta(file) {
     const { mostrati, soloLoro, delegati } = A_RICHIESTA;
     const chi = Object.keys(file).filter((nome) => file[nome].includes(`\n  function ${mostrati[0]}(`));
+    // un corpo senza il filtro della DataTable (i corpi finti dei casi) non ha niente da dividere; il bundle vero lo ha (lo provano i casi del peso)
+    if (chi.length === 0 && !Object.values(file).some((testo) => mostrati.some((nome) => testo.includes(`\n  function ${nome}(`)))) return file;
     vuole(chi.length === 1 && chi[0].startsWith('interni/'), `il filtro a richiesta: ${mostrati[0]} sta in ${chi.length} moduli (${chi.join(', ')}), non in uno di interni/`);
     const da = chi[0];
     let righe = file[da].split('\n');
@@ -1379,40 +1413,11 @@ function aRichiesta(file) {
 
         return { riga, nomi: trovato[1].split(', '), da: trovato[2] };
     });
-    const involucri = [
-        "  /* zr-core (voce 0698, richiesta 676): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» stanno in ./filtroARichiesta.js,",
-        "     chiesto al primo montaggio di uno dei tre; qui gli involucri coi nomi di prima, che finché non è arrivato non mostrano niente */",
-        '  var filtroDi = null, filtroIn = null;',
-        "  function caricaFiltro() { return filtroIn || (filtroIn = import('./filtroARichiesta').then(function (m) { filtroDi = m; return m; }, function (e) { filtroIn = null; throw e; })); }",
-        '  function useFiltroARichiesta() { var s = useState(!!filtroDi); useEffect(function () { if (!filtroDi) caricaFiltro().then(function () { s[1](true); }, function () {}); }, []); return filtroDi; }',
-    ];
-    const corpoDi = {
-        FiltroCampi: [
-            '  function FiltroCampi(p) { /* arrivato dopo l\'apertura: il fuoco, che l\'imbuto ha dato al primo pulsante, va al primo campo */',
-            '    var m = useFiltroARichiesta(), tardi = useRef(!m);',
-            "    useEffect(function () { if (!m || !tardi.current) return; tardi.current = false; var a = document.activeElement, d = a && a.closest ? a.closest('.zr-colfilter-pop') : null, t = d && d.querySelector('input:not([disabled]), select:not([disabled]), button:not([disabled])'); if (t) t.focus({ preventScroll: true }); }, [m]);",
-            '    return m ? h(m.FiltroCampi, p) : null;',
-            '  }',
-        ],
-        FiltroImbuto: [
-            '  function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell\'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero */',
-            '    var m = useFiltroARichiesta(), fz = useRef(false), su = useRef(null), on = filtroAttivo(p.f);',
-            "    useEffect(function () { var b = m && fz.current && su.current ? su.current.querySelector('.zr-colfilter-btn') : null; fz.current = false; if (b) b.focus({ preventScroll: true }); }, [m]);",
-            '    if (m) return h(m.FiltroImbuto, p);',
-            "    return h('span', { className: 'zr-colfilter', ref: function (e) { if (e) su.current = e.parentNode; } }, h('button', { type: 'button', className: cx('zr-colfilter-btn', on && 'is-on'), 'aria-label': p.L[on ? 'filterByOn' : 'filterBy'].replace('{col}', function () { return p.nome; }),",
-            "      'aria-expanded': false, 'aria-haspopup': 'dialog', onFocus: function () { fz.current = true; }, onBlur: function () { fz.current = false; } }, h(Icon, { name: 'filter', size: 14 })));",
-            '  }',
-        ],
-        // le scelte di una colonna le chiedono solo il pannello, il foglio e le etichette, che arrivano col modulo: prima non servono
-        opzioniFiltro: ['  function opzioniFiltro(c, rows, scelti, loc) { return filtroDi ? filtroDi.opzioniFiltro(c, rows, scelti, loc) : []; }'],
-        FiltriAttivi: ['  function FiltriAttivi(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltriAttivi, p) : null; }'],
-        FiltroFoglio: ['  function FiltroFoglio(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltroFoglio, p) : null; }'],
-    };
     let primo = true;
     righe = righe.flatMap((riga) => {
         const trovato = /^@@(\w+)@@$/.exec(riga);
         if (!trovato) return [riga];
-        const sue = [...(primo ? involucri : []), ...corpoDi[trovato[1]]];
+        const sue = [...(primo ? INVOLUCRI : []), ...CORPO_DEGLI_INVOLUCRI[trovato[1]]];
         primo = false;
 
         return sue;
