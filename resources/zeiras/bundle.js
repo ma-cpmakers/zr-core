@@ -2869,11 +2869,11 @@
   /* lo spostamento di un evento del mese su un altro giorno, col puntatore e con la tastiera (richiesta 524), nella lingua dell'app; labels vince */
   var CALENDAR_MOVE_TEXTS = {
     it: { moveHint: 'Spazio per spostare l’evento: le frecce scelgono il giorno, Invio o Spazio lo lasciano, Esc annulla.', picked: '{event} preso. Le frecce scelgono il giorno, Invio o Spazio lo lasciano, Esc annulla.',
-      moved: '{event} spostato a {day}.', refused: '{day} non è disponibile: {event} non si può lasciare qui.', cancelled: 'Spostamento di {event} annullato.', overdue: 'in ritardo' },
+      moved: '{event} spostato a {day}.', refused: '{day} non è disponibile: {event} non si può lasciare qui.', cancelled: 'Spostamento di {event} annullato.', overdue: 'in ritardo', available: 'disponibile', unavailable: 'non disponibile' },
     en: { moveHint: 'Press Space to move the event: the arrow keys choose the day, Enter or Space drops it, Escape cancels.', picked: '{event} picked up. The arrow keys choose the day, Enter or Space drops it, Escape cancels.',
-      moved: '{event} moved to {day}.', refused: '{day} is not available: {event} can’t be dropped here.', cancelled: 'Move of {event} cancelled.', overdue: 'overdue' },
+      moved: '{event} moved to {day}.', refused: '{day} is not available: {event} can’t be dropped here.', cancelled: 'Move of {event} cancelled.', overdue: 'overdue', available: 'available', unavailable: 'not available' },
     es: { moveHint: 'Pulsa Espacio para mover el evento: las flechas eligen el día, Intro o Espacio lo sueltan, Esc cancela.', picked: '{event} tomado. Las flechas eligen el día, Intro o Espacio lo sueltan, Esc cancela.',
-      moved: '{event} movido a {day}.', refused: '{day} no está disponible: {event} no se puede soltar aquí.', cancelled: 'Movimiento de {event} cancelado.', overdue: 'atrasado' }
+      moved: '{event} movido a {day}.', refused: '{day} no está disponible: {event} no se puede soltar aquí.', cancelled: 'Movimiento de {event} cancelado.', overdue: 'atrasado', available: 'disponible', unavailable: 'no disponible' }
   };
   var DAY_MS = 86400000;
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -2945,9 +2945,10 @@
     var fLong = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), fWdS = fmt({ weekday: 'short' }), fWdL = fmt({ weekday: 'long' });
     var titleText = fmt({ month: 'long', year: 'numeric' }).format(ct);
     titleText = titleText.charAt(0).toLocaleUpperCase(loc) + titleText.slice(1);
-    var marked = p.marked || [];
+    var marked = p.marked || [], avail = variant === 'picker' && !!p.availability; /* availability: si sceglie solo un giorno di marked; gli altri grigi senza barra, detti «non disponibile» (richiesta 654) */
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
-    function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
+    function shut(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
+    function off(iso) { return shut(iso) || (avail && marked.indexOf(iso) < 0); }
     function setCursor(iso, again) { /* anche verso il mese mostrato, se ne era stato chiesto un altro */
       var m = iso.slice(0, 7), q = asked.current, last = mctrl && q.length ? q[q.length - 1] : month;
       cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== last || (mctrl && m !== p.month && again !== false))) { if (mctrl) q.push(m); p.onMonthChange(m); } /* un mese chiesto e mai arrivato si chiede di nuovo, non a ogni ripetizione del tasto tenuto premuto */
@@ -3072,9 +3073,9 @@
       }
     }
     function dayButton(iso, t, extra) {
-      var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0;
-      var name = fLong.format(t) + (isMarked ? ', ' + L.marked : '') + (list.length ? ', ' + L.events(list.length) : '');
-      return h('button', { type: 'button', 'data-iso': iso, tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-day', iso === sel && 'is-selected', iso === today && 'is-today', dis && 'is-disabled', isMarked && 'is-marked'),
+      var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0 && !(avail && dis);
+      var name = fLong.format(t) + (avail ? ', ' + (dis ? T.unavailable : T.available) : isMarked ? ', ' + L.marked : '') + (list.length ? ', ' + L.events(list.length) : '');
+      return h('button', { type: 'button', 'data-iso': iso, tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-day', iso === sel && 'is-selected', iso === today && 'is-today', dis && (avail ? 'is-unavailable' : 'is-disabled'), isMarked && 'is-marked', avail && !dis && 'is-available'),
         'aria-label': name, 'aria-current': iso === today ? 'date' : undefined, 'aria-disabled': dis ? 'true' : undefined, 'aria-pressed': variant === 'week' ? iso === sel : undefined,
         onFocus: function () { if (iso !== cursor && (variant === 'week' || iso.slice(0, 7) === month)) setCursor(iso); }, /* le frecce ripartono dal giorno col fuoco; un giorno di un altro mese cambia mese solo al clic */ onClick: function () { choose(iso); } }, extra, h('span', { className: 'zr-cal-num' }, new Date(t).getUTCDate()), isMarked ? h('span', { className: 'zr-cal-dot', 'aria-hidden': true }) : null);
     }
