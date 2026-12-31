@@ -731,7 +731,8 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
 
 // Il lotto 0700 (voce 0700) porta 35.808: la DataTable con emptyFiltered (680) e le fermate del Tab che seguono l'elenco
 // di mobile="list" (681, coi rilievi della revisione: il fuoco che torna alla riga, l'elenco tenuto in un ref). La misura + 20.
-const TETTO_PER_NOME = 35_828;
+// Il lotto 0701 (voce 0701) porta 36.034: la DataTable e il Pager con totalAtLeast in memoria, «1–25 di 500+» (662). La misura + 20.
+const TETTO_PER_NOME = 36_054;
 
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {
@@ -752,7 +753,7 @@ describe('un\'app che usa anche due componenti per nome porta quelli e non gli a
     // Voce 0698 (richiesta 676, zr-pm-ac 31/12): col lotto 0698 la DataTable ha il filtro per colonna; il pannello, le etichette e il
     // foglio stanno in un pezzo a richiesta, e l'ingresso di quest'app ha la misura più 20 come tetto.
     // Voce 0699 (richiesta 677): anche la barra «Filtra e ordina», gli annunci dei risultati e i testi del filtro; 35.413 misurati.
-    it(`pesa all'ingresso, con gzip, al più ${TETTO_PER_NOME} byte (voce 0698)`, () => {
+    it(`pesa all'ingresso, con gzip, al più ${TETTO_PER_NOME} byte (voce 0701)`, () => {
         expect(gzip(perNome.js)).toBeLessThanOrEqual(TETTO_PER_NOME);
     });
 });

@@ -4403,7 +4403,8 @@
     function fill(t, k, v) { return t.replace(k, function () { return v; }); }
     function conto(n) { return n === 0 ? L.countNone : n === 1 ? L.countOne : fill(L.countMany, '{n}', num(n)); }
     sheetNow.current = p.sheet;
-    nRef.current = p.srv ? (p.total != null ? conto(p.total) : p.atLeast ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : null) : conto(p.n);
+    nRef.current = p.srv ? (p.total != null ? conto(p.total) : p.atLeast ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : null)
+      : p.atLeast > p.n ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : conto(p.n); /* in memoria con totalAtLeast: «Oltre N» (richiesta 662) */
     function dici(t) {
       var s = an.current, fuori = annRef.current, dentro = sheetNow.current ? p.annIn.current : null, el = dentro || fuori;
       clearTimeout(s.v); clearTimeout(s.w);
@@ -4607,6 +4608,7 @@
     if (page > pages && !srv) page = pages; /* meno righe di prima: l'ultima pagina che c'è */
     var from = more ? 0 : (page - 1) * size;
     var shown = more || srv ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
+    var almeno = srv ? (p.total != null ? undefined : p.totalAtLeast) : more || (!filtersOwn && fAct.length) ? undefined : p.totalAtLeast; /* in memoria (richiesta 662) vale per le righe date; un filtro della tabella lo toglie, la ricerca e i filtri della pagina li segue la pagina; dal server col total come prima; non con onMore */
     /* il cambio di pagina dal server (loading con le righe di prima): attenuate, senza gesti, aria-busy; lo scheletro solo oltre 1 s */
     var busy = !!p.loading && rows.length > 0, sl = useState(false), slow = busy && sl[0];
     React.useEffect(function () { var tb = body.current; if (tb) tb.toggleAttribute('inert', busy); if (!busy) { sl[1](false); return; } var t = setTimeout(function () { sl[1](true); }, 1000); return function () { clearTimeout(t); }; }, [busy]);
@@ -4665,7 +4667,7 @@
       fCols.length ? h(BarraFiltri, { L: L, num: num, n: nAtt, open: sheet, onOpen: function () { fs[1](true); } }) : /* il numero conta le colonne filtrate, non i valori */
       sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
       foglio,
-      h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: p.totalAtLeast, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
+      h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
       fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi) */
         onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
@@ -4693,7 +4695,7 @@
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-table-more', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
         rows.length < total ? h(Button, { variant: 'secondary', size: 'sm', busy: p.loadingMore, onClick: p.onMore }, L.more) : null) :
-      !more && rows.length ? h(Pager, { className: 'zr-table-pager', page: page, pageSize: size, pageSizes: sizes, total: srv ? p.total : sorted.length, totalAtLeast: srv ? p.totalAtLeast : undefined,
+      !more && rows.length ? h(Pager, { className: 'zr-table-pager', page: page, pageSize: size, pageSizes: sizes, total: srv ? p.total : sorted.length, totalAtLeast: almeno,
         onPage: vaiA, onPageSize: dimensione, label: p.label, href: srv ? p.pageHref : undefined }) : null);
     /* cardsBelow: due elementi attorno, solo con la prop. Il primo è largo il riquadro, il secondo fa da misura al CSS (bundle.css, «cardsBelow») */
     return fit ? h('div', { className: cx('zr-table-fit', p.fillHeight && 'is-fill') }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
@@ -7847,7 +7849,7 @@
   }
 
   /* richiesta 655 (voce #5973 di zr-core, paginazione unica di Luciano del 29/12): il Pager, il piè unico sotto una lista. Pagine dal server (total)
-     o oltre il tetto (totalAtLeast): si sfogliano le prime 10.000. Totale fino a 25: niente piè; fino alla dimensione scelta: intervallo e selettore;
+     o oltre il tetto (totalAtLeast): si sfogliano le prime 10.000. Totale fino a 25: niente piè, se non c'è un totalAtLeast più grande (richiesta 662); fino alla dimensione scelta: intervallo e selettore;
      oltre: «‹ Precedente 1 … 5 [6] 7 … 12 Successiva ›», al più 7 posizioni, «…» è testo. Sotto i 720 px «Pagina n di N» al posto dei numeri, sotto
      i 360 le sole frecce. Spenti con aria-disabled, mai disabled: il fuoco non si perde. La regione viva c'è da prima e parla solo dopo un cambio */
   var PAGER_CAP = 10000;
@@ -7855,18 +7857,24 @@
     nav: 'Pagine: {list}', prev: 'Precedente', next: 'Successiva', prevLabel: 'Pagina precedente', nextLabel: 'Pagina successiva', pageLabel: 'Pagina {n}', pageOnly: 'Pagina {n}', pageOf: 'Pagina {n} di {tot}',
     pageSize: 'Righe per pagina', pageSizeCards: 'Elementi per pagina', pageSizeColumn: 'Schede per colonna',
     announce: 'Pagina {n} di {tot}: da {from} a {to}, {total} in tutto', announceCap: 'Pagina {n}: da {from} a {to}, oltre 10.000 in tutto',
-    cap: 'Puoi sfogliare i primi 10.000 elementi. Per trovare gli altri, usa la ricerca o i filtri.' };
+    cap: 'Puoi sfogliare i primi 10.000 elementi. Per trovare gli altri, usa la ricerca o i filtri.',
+    rangeAtLeast: '{from}–{to} di {total}+', rangeAtLeastSpoken: 'Da {from} a {to}, almeno {total} in tutto', announceAtLeast: 'Pagina {n}: da {from} a {to}, almeno {total} in tutto',
+    capAtLeast: 'Puoi sfogliare i primi {max} elementi. Per trovare gli altri, usa la ricerca o i filtri.' };
   var PAGER_TEXTS = { it: PAGER_LABELS,
     en: { range: '{from}–{to} of {total}', rangeCap: '{from}–{to} of 10,000+', rangeSpoken: '{from} to {to} of {total}', rangeCapSpoken: '{from} to {to} of more than 10,000',
       nav: 'Pages: {list}', prev: 'Previous', next: 'Next', prevLabel: 'Previous page', nextLabel: 'Next page', pageLabel: 'Page {n}', pageOnly: 'Page {n}', pageOf: 'Page {n} of {tot}',
       pageSize: 'Rows per page', pageSizeCards: 'Items per page', pageSizeColumn: 'Cards per column',
       announce: 'Page {n} of {tot}: {from} to {to} of {total}', announceCap: 'Page {n}: {from} to {to} of more than 10,000',
-      cap: 'You can browse the first 10,000 items. To find the others, use search or filters.' },
+      cap: 'You can browse the first 10,000 items. To find the others, use search or filters.',
+      rangeAtLeast: '{from}–{to} of {total}+', rangeAtLeastSpoken: '{from} to {to} of at least {total}', announceAtLeast: 'Page {n}: {from} to {to} of at least {total}',
+      capAtLeast: 'You can browse the first {max} items. To find the others, use search or filters.' },
     es: { range: '{from}–{to} de {total}', rangeCap: '{from}–{to} de 10.000+', rangeSpoken: 'De {from} a {to}, {total} en total', rangeCapSpoken: 'De {from} a {to}, más de 10.000 en total',
       nav: 'Páginas: {list}', prev: 'Anterior', next: 'Siguiente', prevLabel: 'Página anterior', nextLabel: 'Página siguiente', pageLabel: 'Página {n}', pageOnly: 'Página {n}', pageOf: 'Página {n} de {tot}',
       pageSize: 'Filas por página', pageSizeCards: 'Elementos por página', pageSizeColumn: 'Tarjetas por columna',
       announce: 'Página {n} de {tot}: de {from} a {to}, {total} en total', announceCap: 'Página {n}: de {from} a {to}, más de 10.000 en total',
-      cap: 'Puedes recorrer los primeros 10.000 elementos. Para encontrar los demás, usa la búsqueda o los filtros.' } };
+      cap: 'Puedes recorrer los primeros 10.000 elementos. Para encontrar los demás, usa la búsqueda o los filtros.',
+      rangeAtLeast: '{from}–{to} de {total}+', rangeAtLeastSpoken: 'De {from} a {to}, al menos {total} en total', announceAtLeast: 'Página {n}: de {from} a {to}, al menos {total} en total',
+      capAtLeast: 'Puedes recorrer los primeros {max} elementos. Para encontrar los demás, usa la búsqueda o los filtros.' } };
   /* le posizioni: prima, ultima (non oltre il tetto), la corrente e le vicine; un buco di una pagina mostra la pagina, di più «…» */
   function pagerItems(page, pages, capped) {
     var set = [1, page - 1, page, page + 1].concat(capped ? [] : [pages]).filter(function (n, i, a) { return n >= 1 && n <= pages && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; }), out = [];
@@ -7878,13 +7886,16 @@
     var C = useLabels(), L = useCompLabels(PAGER_TEXTS, p.labels, 'Pager'), id = useId('pgs');
     var sizes = p.pageSizes || [25, 50, 100], size = p.pageSize || sizes[0];
     var n = p.total != null ? p.total : p.totalAtLeast || 0, capped = n > PAGER_CAP;
+    /* richiesta 662: total e totalAtLeast insieme (una lista letta in parte, paginata in memoria): si sfogliano i total, ce ne sono almeno totalAtLeast.
+       Come oltre il tetto: nessun numero dell'ultima pagina, «1–25 di 500+», all'ultima la riga della ricerca e dei filtri */
+    var atl = !capped && p.total > 0 && p.totalAtLeast > p.total ? p.totalAtLeast : 0, open = capped || !!atl;
     var pages = Math.max(1, capped ? Math.floor(PAGER_CAP / size) : Math.ceil(n / size)), page = Math.min(Math.max(1, p.page || 1), pages);
     var nf = new Intl.NumberFormat(C.lang || 'it', { useGrouping: 'always' }), f = function (x) { return nf.format(x); };
-    var from = (page - 1) * size + 1, to = capped ? page * size : Math.min(page * size, n), v = { from: f(from), to: f(to), total: f(n), n: f(page), tot: f(pages) };
-    var said = capped ? tpl(L.announceCap, v) : tpl(L.announce, v);
+    var from = (page - 1) * size + 1, to = capped ? page * size : Math.min(page * size, n), v = { from: f(from), to: f(to), total: f(atl || n), n: f(page), tot: f(pages), max: f(n) };
+    var said = capped ? tpl(L.announceCap, v) : atl ? tpl(L.announceAtLeast, v) : tpl(L.announce, v);
     var ps = useState(page + '/' + size), ms = useState('');
     if (ps[0] !== page + '/' + size) { ps[1](page + '/' + size); ms[1](said); } /* l'annuncio solo dopo un cambio: al primo disegno la regione è vuota */
-    if (n <= sizes[0]) return null;
+    if (n <= sizes[0] && !atl) return null;
     var full = n > size;
     var go = function (k) { return function (e) { if (k < 1 || k > pages || k === page) { if (e && k !== page) e.preventDefault(); return; }
       if (p.onPage) { if (p.href && e && (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return; if (e) e.preventDefault(); p.onPage(k); } }; };
@@ -7892,19 +7903,19 @@
       return p.href && !off ? h('a', Object.assign({ href: p.href(k) }, a), kids) : h('button', Object.assign({ type: 'button', 'aria-disabled': off ? true : undefined }, a), kids); };
     var lastOff = page >= pages;
     return h('nav', { className: cx('zr-pager', p.className), 'aria-label': tpl(L.nav, { list: p.label || '' }) },
-      h('p', { className: 'zr-pager-range' }, h('span', { 'aria-hidden': true }, tpl(capped ? L.rangeCap : L.range, v)), h('span', { className: 'zr-visually-hidden' }, tpl(capped ? L.rangeCapSpoken : L.rangeSpoken, v))),
+      h('p', { className: 'zr-pager-range' }, h('span', { 'aria-hidden': true }, tpl(capped ? L.rangeCap : atl ? L.rangeAtLeast : L.range, v)), h('span', { className: 'zr-visually-hidden' }, tpl(capped ? L.rangeCapSpoken : atl ? L.rangeAtLeastSpoken : L.rangeSpoken, v))),
       full ? h('div', { className: 'zr-pager-ctl' },
         cmd(page > 1 ? page - 1 : 0, 'zr-pager-prev', { 'aria-label': L.prevLabel }, [h(Icon, { key: 'i', name: 'chevronLeft', size: 16 }), h('span', { key: 'w', className: 'zr-pager-word' }, L.prev)]),
-        h('ol', { className: 'zr-pager-pages' }, pagerItems(page, pages, capped).map(function (k, i) {
+        h('ol', { className: 'zr-pager-pages' }, pagerItems(page, pages, open).map(function (k, i) {
           return h('li', { key: k === '…' ? 'e' + i : k }, k === '…' ? h('span', { className: 'zr-pager-gap', 'aria-hidden': true }, '…')
             : cmd(k, cx('zr-pager-page', k === page && 'is-current'), { 'aria-current': k === page ? 'page' : undefined, 'aria-label': tpl(L.pageLabel, { n: f(k) }) }, f(k)));
         })),
-        h('span', { className: 'zr-pager-of' }, capped ? tpl(L.pageOnly, v) : tpl(L.pageOf, v)),
+        h('span', { className: 'zr-pager-of' }, open ? tpl(L.pageOnly, v) : tpl(L.pageOf, v)),
         cmd(lastOff ? 0 : page + 1, 'zr-pager-next', { 'aria-label': L.nextLabel }, [h('span', { key: 'w', className: 'zr-pager-word' }, L.next), h(Icon, { key: 'i', name: 'chevron', size: 16 })])) : null,
       h('div', { className: 'zr-pager-size' }, h('label', { htmlFor: id }, p.column ? L.pageSizeColumn : p.cards ? L.pageSizeCards : L.pageSize),
         h('div', { className: 'zr-select' }, h('select', { id: id, value: size, onChange: function (e) { if (p.onPageSize) p.onPageSize(Number(e.target.value)); } },
           sizes.map(function (s) { return h('option', { key: s, value: s }, f(s)); })), h(Icon, { name: 'chevronDown', size: 16 }))),
-      capped && lastOff ? h('p', { className: 'zr-pager-cap' }, L.cap) : null,
+      open && lastOff ? h('p', { className: 'zr-pager-cap' }, capped ? L.cap : tpl(L.capAtLeast, v)) : null,
       h('div', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, ms[0]));
   }
 
