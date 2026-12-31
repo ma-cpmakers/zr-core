@@ -48,7 +48,8 @@ describe('richiesta 627: DataTable mobile="list", «Ordina per» sopra l\'elenco
         });
     }
 
-    for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
+    // dalla voce 0697 (lotto 0696) la regola sta nel CSS della DataTable, prima delle due che sotto i 720 px lo mostrano
+    for (const file of ['../css/zeiras/DataTable.css', '../css/bundle.css']) {
         it(`T1.3 in ${file.slice(7)} sopra i 720 px «Ordina per» resta nascosto`, () => {
             expect(readFileSync(resolve(__dirname, file), 'utf8')).toContain('.zr-table-sortbar, .zr-table-selectall { display: none; }');
         });

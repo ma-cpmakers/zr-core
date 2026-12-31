@@ -493,8 +493,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 143,6 KB | 33,0 KB |
-| la cornice e due componenti per nome | 95,3 KB | 32,3 KB | 143,1 KB | 32,8 KB |
-| la stessa cornice, dall'ingresso di sempre | 501,3 KB | 162,1 KB | 124,4 KB | 25,9 KB |
+| la cornice e due componenti per nome | 119,5 KB | 39,6 KB | 143,1 KB | 32,8 KB |
+| la stessa cornice, dall'ingresso di sempre | 516,0 KB | 166,7 KB | 124,4 KB | 25,9 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -622,7 +622,8 @@ la misura più 20. Dalla `v5.49.0` salgono a 1.278 e 1.436 byte, la misura più 
 colonna visibile (#4816, richiesta 423). Dalla `v5.56.0` a 1.604 e 1.803, la misura più 20: i testi del `TreeTable` (#4614,
 richiesta 390). Dalla `v5.98.0` a 1.627 e 1.828, la misura più 20: il nome del percorso «‹ genitore» (#5085, lotto 0594). Dalla
 `v5.148.0` a 1.614 e 1.811, la misura più 20: quel nome non c'è più (#5218, lotto 0633). Dalla #5973 a 1.700 e 1.895, la
-misura più 20: i testi della `DataTable` col `Pager` (richiesta 655).
+misura più 20: i testi della `DataTable` col `Pager` (richiesta 655). Dalla `v5.198.0` a 2.182 e 2.427, la misura più 20: i
+testi del filtro per colonna della `DataTable` (richieste 672 e 675).
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
@@ -683,8 +684,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 260,6 KB | 41,9 KB | 16,4 KB | 5,0 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 129,1 KB | 22,4 KB | 16,4 KB | 5,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 264,6 KB | 42,5 KB | 16,4 KB | 5,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 130,2 KB | 22,7 KB | 16,4 KB | 5,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia

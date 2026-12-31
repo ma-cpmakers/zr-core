@@ -275,7 +275,8 @@ import '../../css/zeiras/SetupFlow.css';
     var wide = useSetupWide(root), narrow = useSetupNarrow(), pv = useState(false), nb = useState(false), tk = useState(0), wantBad = useRef(false), wantGo = useRef(false), wantAside = useRef(false), live = useRef(true), cur = useRef(i);
     cur.current = i;
     useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
-    useEffect(function () { if (first.current) { first.current = false; return; } wantBad.current = false; if (title.current) title.current.focus(); }, [i]);
+    /* richiesta 673: con autoFocus il fuoco va al titolo del passo anche al montaggio (la procedura che prende il posto della SetupCard dopo un clic) */
+    useEffect(function () { if (first.current) { first.current = false; if (!p.autoFocus) return; } wantBad.current = false; if (title.current) title.current.focus(); }, [i]);
     /* richiesta 411: un passo che esegue un'operazione (operation.state) e il Rapporto finale (report) */
     var op = st && st.operation ? st.operation : null, ost = op ? op.state || 'idle' : null, running = ost === 'running', report = !!(st && st.report);
     var seq = !!p.sequential, hasAside = p.aside != null && p.aside !== false;

@@ -129,7 +129,8 @@ import { onTip } from './interni/onTip';
     var n = act ? (p.filterCount != null ? p.filterCount : act.length) : 0;
     /* «Filtra» e sotto il suo pannello (richiesta 453, come «Filtra» aperto del design dei Contatti): i controlli del modulo (children), «Azzera» (con onClear) e «Mostra»
        (showLabel, per esempio «Mostra 12 contatti»), che chiude il pannello e rende il fuoco a «Filtra». Il pannello sta subito dopo il pulsante: il Tab ci entra da lì */
-    var fb = act ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
+    /* filtersInTable: sotto i 720 px «Filtra» non c'è, i campi (children) li mostra il foglio «Filtra e ordina» della DataTable, che li riceve in moreFilters (richiesta 672, zr-pm-ac 30/12); la ricerca resta fuori */
+    var fb = act && !(narrow && p.filtersInTable) ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
       h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': narrow ? undefined : id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 || p.listName ? L.filter + (p.listName ? ': ' + p.listName : '') + (n > 0 ? ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : '') : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
         L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */ /* listName: con due liste nella pagina «Filtra» e il suo pannello dicono quale, «Filtra: Da incassare» (richiesta 658) */
       narrow ? h(Dialog, { open: open, size: 'sm', title: L.filters + (p.listName ? ': ' + p.listName : ''), onClose: close,

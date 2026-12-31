@@ -229,7 +229,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0635 (voce #5321) anche ciò che Combobox e AddField fanno del loro elenco, con `zr-combo-list`: l'AddField ne ha
         // bisogno, perché la regola dell'elenco nel flusso sta in Combobox.css. Dal lotto 0636 (voce #5332) sta in
         // `interni/usePopInView.js`: il clic sotto l'elenco (`useCloseAfterPress`) serve anche a MentionField e AddressField, senza CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'Pager.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/inCol.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
+        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'Pager.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/inCol.js', 'interni/righeLette.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -922,7 +922,11 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 
     it('le regole d\'altri sotto i commenti degli otto restano in zeiras.css, o vanno nel CSS del loro componente', () => {
         // Sotto ReorderList: la DataTable e la FilterBar. Sotto AgendaGrid: il RadioGroup per chi chiede meno movimento.
-        for (const regola of ['.zr-table-sortbar, .zr-table-selectall { display: none; }', '.zr-cell-person {', '.zr-filterbar {', '.zr-filter-items {', '@media (prefers-reduced-motion: reduce) { .zr-radio-dot::after']) {
+        // «Ordina per» nascosto sopra i 720 px va, dalla voce 0697 (lotto 0696), nel CSS della DataTable, prima delle due regole che lo mostrano.
+        const tabella = corpo(divisi.stili.DataTable!);
+        expect(tabella.indexOf('.zr-table-sortbar, .zr-table-selectall { display: none; }')).toBeGreaterThan(-1);
+        expect(tabella.indexOf('.zr-table-sortbar, .zr-table-selectall { display: flex;')).toBeGreaterThan(tabella.indexOf('.zr-table-sortbar, .zr-table-selectall { display: none; }'));
+        for (const regola of ['.zr-cell-person {', '.zr-filterbar {', '.zr-filter-items {', '@media (prefers-reduced-motion: reduce) { .zr-radio-dot::after']) {
             expect(zeiras, regola).toContain(regola);
         }
         // Sotto RichTextField: il Calendar a 720 px, che va nel CSS del Calendar, dopo le sue regole.
@@ -1074,7 +1078,10 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // (richiesta 667). La misura + 20, entro i 300 B.
         // Il lotto 0695 ne aggiunge 154 (36.345 → 36.499): la lavagna che disegna solo le carte vicine allo schermo
         // (content-visibility, richiesta 671, zr-crm). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_773 - 254);
+        // I lotti 0696 e 0697 (voce 0697) ne aggiungono 390 (36.499 → 36.889): le regole del filtro per colonna della DataTable che
+        // la divisione trattiene, perché nel CSS a parte potrebbero vincere su una regola che nel bundle le segue (richiesta 672, 283),
+        // e il titolo della colonna Kanban coi 44 px nel padding e l'anello in ::after (674). La misura + 20, entro i 300 B per lotto.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_909);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
