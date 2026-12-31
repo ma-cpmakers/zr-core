@@ -4358,6 +4358,10 @@ IntestazioniSicurezza::incorniciabileDa($calendario->siti_che_incorniciano); // 
   di una persona entrata.
 - Cambia solo `frame-ancestors`: il resto della CSP, quello del modulo e quello della pagina con nome, resta com'è. Vale
   per la risposta a quella richiesta sola, e chiamata due volte vale l'ultima.
+- Per «gettone» la classe conosce l'intestazione `Authorization` e lo stato di zr-auth nella sessione: un modulo che
+  riconosce una persona in un altro modo (un cookie suo, un parametro) non chiama `incorniciabileDa` su quella rotta.
+- La chiamata si fa quando la risposta è decisa: se dopo il controller lancia un errore, la pagina d'errore esce con le
+  stesse origini. E una risposta che cambia con la sessione non va in una cache condivisa (`Cache-Control: private`).
 - I cookie che la pagina usa dentro l'`<iframe>` di un altro sito (`SameSite=None; Secure; Partitioned`) sono del modulo,
   e sulle sue rotte incorniciabili il server web non manda `X-Frame-Options`.
 
@@ -4373,6 +4377,8 @@ IntestazioniSicurezza::incorniciabileDaOgniSito(); // frame-ancestors https:
 - La stessa condizione: con la sessione di una persona o un gettone nella richiesta resta `'none'`, anche se la pagina
   chiede ogni sito. Cambia solo `frame-ancestors`, vale per la risposta a quella richiesta sola, e fra le due chiamate
   vale l'ultima.
+- Ogni sito vuol dire anche uno ostile: la pagina non mostra niente di una persona e non offre un'azione che un clic
+  ingannato renda dannosa (una prenotazione si conferma con un passo che il sito attorno non vede, per esempio la mail).
 
 ### Il test nel modulo
 

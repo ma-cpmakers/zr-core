@@ -32,7 +32,7 @@ use Zeiras\Auth\Sessione;
  * Una CSP che la risposta porta già non si tocca: resta, e quella del modulo le esce accanto. Una sola è scartata, quella che
  * PHP all'invio non saprebbe scrivere: al suo posto esce la più stretta (PIU_STRETTA), e lo dice il log (handle).
  *
- * `frame-ancestors` è `'none'` per tutti. Un'eccezione sola, dalla v5.203.0: una pagina pubblica che un cliente incornicia nel suo
+ * `frame-ancestors` è `'none'` per tutti. Un'eccezione, dalla v5.203.0: una pagina pubblica che un cliente incornicia nel suo
  * sito (le prenotazioni di Bookings) dice a runtime da quali origini (incorniciabileDa), perché le origini sono dati del cliente e
  * non configurazione. Solo `https://` scritte per intero, al più MAX_CORNICI, mai `'self'` né jolly; e solo su una risposta a una
  * richiesta senza la sessione di una persona né un gettone: con quelli `frame-ancestors` resta `'none'` (Decisione di zr-pm-ac, 31/12).
