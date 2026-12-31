@@ -1336,6 +1336,119 @@ export function moduli({ corpo, nomi }, divisi = undefined) {
         ].join('\n');
     }
 
+    return aRichiesta(file);
+}
+
+// Voce 0698 (richiesta 676, zr-pm-ac 31/12): il pannello dell'imbuto (FiltroCampi), le etichette dei filtri attivi (FiltriAttivi) e il
+// foglio «Filtra e ordina» (FiltroFoglio) della DataTable non stanno nel JS d'ingresso di chi usa la tabella: le loro funzioni, con quelle
+// che servono a loro soli, escono dal modulo che le ha in interni/filtroARichiesta.js, e lì restano tre involucri coi nomi di prima che lo
+// chiedono con `import()` al primo montaggio (il foglio è montato con la tabella, chiuso: il modulo arriva prima del primo clic). Finché non
+// è arrivato un involucro non mostra niente; il pannello arrivato tardi riprende il fuoco che l'imbuto gli avrebbe dato.
+export const A_RICHIESTA = { file: 'interni/filtroARichiesta.js', mostrati: ['FiltroCampi', 'FiltroImbuto', 'FiltriAttivi', 'FiltroFoglio'], soloLoro: ['etichettaFiltro', 'erroreFiltro', 'formaFiltro'], delegati: ['opzioniFiltro'] };
+
+/** Le righe di primo livello (due spazi) di una funzione, dalla dichiarazione alla graffa che la chiude. */
+function righeDellaFunzione(righe, nome) {
+    const inizio = righe.findIndex((riga) => riga.startsWith(`  function ${nome}(`));
+    vuole(inizio >= 0, `il filtro a richiesta: nessun modulo dichiara «${nome}» (il bundle ha un'altra forma: si riallinea A_RICHIESTA)`);
+    const fine = righe[inizio].endsWith('}') ? inizio : righe.findIndex((riga, quale) => quale > inizio && riga === '  }');
+    vuole(fine >= inizio, `il filtro a richiesta: «${nome}» non si chiude con «  }» al primo livello`);
+
+    return [inizio, fine];
+}
+
+function aRichiesta(file) {
+    const { mostrati, soloLoro, delegati } = A_RICHIESTA;
+    const chi = Object.keys(file).filter((nome) => file[nome].includes(`\n  function ${mostrati[0]}(`));
+    vuole(chi.length === 1 && chi[0].startsWith('interni/'), `il filtro a richiesta: ${mostrati[0]} sta in ${chi.length} moduli (${chi.join(', ')}), non in uno di interni/`);
+    const da = chi[0];
+    let righe = file[da].split('\n');
+    const spostate = [];
+    for (const nome of [...mostrati, ...delegati, ...soloLoro]) {
+        const [inizio, fine] = righeDellaFunzione(righe, nome);
+        spostate.push(...righe.slice(inizio, fine + 1));
+        righe = [...righe.slice(0, inizio), ...(soloLoro.includes(nome) ? [] : [`@@${nome}@@`]), ...righe.slice(fine + 1)];
+    }
+    const usa = (testo, nome) => new RegExp(`(?<![\\w$.])${nome.replace('$', '\\$')}(?![\\w$])`).test(testo);
+    const testoSpostato = spostate.join('\n');
+    const restante = righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n');
+    for (const nome of soloLoro) vuole(!usa(restante, nome), `il filtro a richiesta: «${nome}» serve anche fuori dal filtro (${da})`);
+    const locali = [...restante.matchAll(/^ {2}(?:function|var) ([\w$]+)/gm)].map((trovato) => trovato[1]).filter((nome) => usa(testoSpostato, nome));
+    const imports = righe.filter((riga) => riga.startsWith('import { ')).map((riga) => {
+        const trovato = /^import \{ ([^}]+) \} from '([^']+)';$/.exec(riga);
+        vuole(trovato !== null, `il filtro a richiesta: un import di ${da} ha un'altra forma (${riga})`);
+
+        return { riga, nomi: trovato[1].split(', '), da: trovato[2] };
+    });
+    const involucri = [
+        "  /* zr-core (voce 0698, richiesta 676): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» stanno in ./filtroARichiesta.js,",
+        "     chiesto al primo montaggio di uno dei tre; qui gli involucri coi nomi di prima, che finché non è arrivato non mostrano niente */",
+        '  var filtroDi = null, filtroIn = null;',
+        "  function caricaFiltro() { return filtroIn || (filtroIn = import('./filtroARichiesta').then(function (m) { filtroDi = m; return m; }, function (e) { filtroIn = null; throw e; })); }",
+        '  function useFiltroARichiesta() { var s = useState(!!filtroDi); useEffect(function () { if (!filtroDi) caricaFiltro().then(function () { s[1](true); }, function () {}); }, []); return filtroDi; }',
+    ];
+    const corpoDi = {
+        FiltroCampi: [
+            '  function FiltroCampi(p) { /* arrivato dopo l\'apertura: il fuoco, che l\'imbuto ha dato al primo pulsante, va al primo campo */',
+            '    var m = useFiltroARichiesta(), tardi = useRef(!m);',
+            "    useEffect(function () { if (!m || !tardi.current) return; tardi.current = false; var a = document.activeElement, d = a && a.closest ? a.closest('.zr-colfilter-pop') : null, t = d && d.querySelector('input:not([disabled]), select:not([disabled]), button:not([disabled])'); if (t) t.focus({ preventScroll: true }); }, [m]);",
+            '    return m ? h(m.FiltroCampi, p) : null;',
+            '  }',
+        ],
+        FiltroImbuto: [
+            '  function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell\'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero */',
+            '    var m = useFiltroARichiesta(), fz = useRef(false), su = useRef(null), on = filtroAttivo(p.f);',
+            "    useEffect(function () { var b = m && fz.current && su.current ? su.current.querySelector('.zr-colfilter-btn') : null; fz.current = false; if (b) b.focus({ preventScroll: true }); }, [m]);",
+            '    if (m) return h(m.FiltroImbuto, p);',
+            "    return h('span', { className: 'zr-colfilter', ref: function (e) { if (e) su.current = e.parentNode; } }, h('button', { type: 'button', className: cx('zr-colfilter-btn', on && 'is-on'), 'aria-label': p.L[on ? 'filterByOn' : 'filterBy'].replace('{col}', function () { return p.nome; }),",
+            "      'aria-expanded': false, 'aria-haspopup': 'dialog', onFocus: function () { fz.current = true; }, onBlur: function () { fz.current = false; } }, h(Icon, { name: 'filter', size: 14 })));",
+            '  }',
+        ],
+        // le scelte di una colonna le chiedono solo il pannello, il foglio e le etichette, che arrivano col modulo: prima non servono
+        opzioniFiltro: ['  function opzioniFiltro(c, rows, scelti, loc) { return filtroDi ? filtroDi.opzioniFiltro(c, rows, scelti, loc) : []; }'],
+        FiltriAttivi: ['  function FiltriAttivi(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltriAttivi, p) : null; }'],
+        FiltroFoglio: ['  function FiltroFoglio(p) { var m = useFiltroARichiesta(); return m ? h(m.FiltroFoglio, p) : null; }'],
+    };
+    let primo = true;
+    righe = righe.flatMap((riga) => {
+        const trovato = /^@@(\w+)@@$/.exec(riga);
+        if (!trovato) return [riga];
+        const sue = [...(primo ? involucri : []), ...corpoDi[trovato[1]]];
+        primo = false;
+
+        return sue;
+    });
+    const dopo = righe.filter((riga) => !riga.startsWith('import ') && !riga.startsWith('export ')).join('\n');
+    righe = righe.flatMap((riga) => {
+        const suo = imports.find((uno) => uno.riga === riga);
+        if (!suo) return [riga];
+        const restano = suo.nomi.filter((nome) => usa(dopo, nome));
+
+        return restano.length ? [`import { ${restano.join(', ')} } from '${suo.da}';`] : [];
+    }).map((riga) => {
+        if (!riga.startsWith('export { ')) return riga;
+        const esportati = new Set([...riga.slice(9, -3).split(', '), ...locali]);
+        mostrati.forEach((nome) => esportati.add(nome));
+
+        return `export { ${[...esportati].sort().join(', ')} };`;
+    });
+    vuole(righe.some((riga) => riga.startsWith('export { ')), `il filtro a richiesta: ${da} non ha la riga degli export`);
+    file[da] = righe.join('\n');
+    const base = da.slice('interni/'.length, -3);
+    file[A_RICHIESTA.file] = [
+        ...COMMENTO_GENERATO(
+            `Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da ${da}: ${mostrati.join(', ')}`,
+            `con ${delegati.join(', ')}, che chiamano solo loro, e ciò che serve a loro soli (${soloLoro.join(', ')}). ${base}.js le chiede con import() (voce 0698, richiesta 676).`,
+        ),
+        ...(usa(testoSpostato, 'React') ? ["import * as React from 'react';"] : []),
+        ...imports.map((uno) => uno.nomi.filter((nome) => usa(testoSpostato, nome))).flatMap((nomi, quale) => (nomi.length ? [`import { ${nomi.join(', ')} } from '${imports[quale].da}';`] : [])),
+        ...(locali.length ? [`import { ${[...locali].sort().join(', ')} } from './${base}';`] : []),
+        '',
+        ...spostate,
+        '',
+        `export { ${[...mostrati, ...delegati].join(', ')} };`,
+        '',
+    ].join('\n');
+
     return file;
 }
 
