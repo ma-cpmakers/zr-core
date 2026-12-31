@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import en from '../lingue/errori/en.json';
 import es from '../lingue/errori/es.json';
 import it_ from '../lingue/errori/it.json';
-import PaginaDiDefault, { PaginaDErrore } from './errori';
+import PaginaDiDefault, { AvvisoDiRifiuto, PaginaDErrore } from './errori';
 
 const LINGUE = { it: it_, en, es } as Record<string, Record<string, string>>;
 const STATI = [404, 403, 419, 429, 500, 503];
@@ -76,5 +76,49 @@ describe('PaginaDErrore: l\'EmptyState a tutta pagina coi testi del server (voce
 
     it('è anche l\'esportazione di default, per il `resolve` di Inertia', () => {
         expect(PaginaDiDefault).toBe(PaginaDErrore);
+    });
+});
+
+// Pagine d'errore comuni (zr-pm 31/12, criterio 5): l'avviso di un'azione rifiutata per il ruolo, coi testi E.6, E.7, E.2 ed E.8
+// come li dà `PagineDErrore::rifiuto` in PHP.
+describe('AvvisoDiRifiuto: l\'Alert del design system che il lettore di schermo annuncia, col collegamento in un\'altra scheda', () => {
+    function avviso(testi: Record<string, string>, indirizzo: string | null) {
+        const dati = {
+            titolo: testi['refused.title'] ?? '',
+            testo: testi['refused.text'] ?? '',
+            collegamento: testi['whoToAsk'] ?? '',
+            nuovaScheda: testi['newTab'] ?? '',
+            indirizzo,
+        };
+        contenitore = document.createElement('div');
+        document.body.append(contenitore);
+        radice = createRoot(contenitore);
+        act(() => radice?.render(<AvvisoDiRifiuto {...dati} />));
+
+        return { dati, avviso: contenitore };
+    }
+
+    it.each(Object.keys(LINGUE))('in %s: role="alert", il titolo, la frase e «Vedi a chi chiedere» verso Persone, che si apre in un\'altra scheda', (lingua) => {
+        const { dati, avviso: radiceDellAvviso } = avviso(LINGUE[lingua] ?? {}, 'https://app.zeiras.com/w/marketing/impostazioni/membri');
+        const alert = radiceDellAvviso.querySelector('[role="alert"]');
+
+        expect(dati.titolo).not.toBe('');
+        expect(alert?.className).toBe('zr-alert zr-alert-danger');
+        expect(alert?.querySelector('strong')?.textContent).toBe(dati.titolo);
+        const collegamenti = [...(alert?.querySelectorAll('a') ?? [])];
+        expect(collegamenti).toHaveLength(1);
+        const [a] = collegamenti;
+        expect([a?.getAttribute('href'), a?.getAttribute('target'), a?.getAttribute('rel')]).toStrictEqual([dati.indirizzo, '_blank', 'noopener']);
+        expect(a?.textContent).toBe(`${dati.collegamento} ${dati.nuovaScheda}`);
+        expect(a?.querySelector('.zr-visually-hidden')?.textContent).toBe(` ${dati.nuovaScheda}`);
+        expect(alert?.querySelector('.zr-alert-body > div')?.textContent).toBe(`${dati.testo} ${dati.collegamento} ${dati.nuovaScheda}`);
+        expect(radiceDellAvviso.querySelector('button')).toBeNull();
+    });
+
+    it('senza indirizzo (ospite, nessun workspace) l\'avviso ha titolo e frase, senza collegamento', () => {
+        const { dati, avviso: radiceDellAvviso } = avviso(LINGUE['it'] ?? {}, null);
+
+        expect(radiceDellAvviso.querySelector('[role="alert"] .zr-alert-body > div')?.textContent).toBe(dati.testo);
+        expect(radiceDellAvviso.querySelector('a')).toBeNull();
     });
 });

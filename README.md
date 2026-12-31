@@ -3928,7 +3928,7 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   globale del modulo tocca anche il foglio: allora la pagina esce coi soli stili del browser, leggibile ma senza i colori.
 - **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
-  tetto, con gzip, è 3.712 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
+  tetto, con gzip, è 4.121 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
   del suo provider con la closure che rende la pagina. Le props le prepara il pacchetto (`stato`, `testi` con `titolo`, `testo`
   e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
@@ -3956,6 +3956,34 @@ resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
 ```blade
 {{-- resources/views/app.blade.php: la pagina ZrErrore non è nel manifest del modulo --}}
 @vite(['resources/js/app.tsx', ...($page['component'] === 'ZrErrore' ? [] : ["resources/js/pages/{$page['component']}.tsx"])])
+```
+
+- **Le pagine d'errore comuni.** Dalla `v5.201.0` (spec di zr-pm del 31/12) i sei stati hanno gli stessi testi in tutti i moduli,
+  e nessun modulo ne tiene copie sue. Il 404 non dice se la cosa esiste ma è riservata. Il 403 con la cornice e un workspace aperto
+  ha «Vedi a chi chiedere», che porta a Persone del workspace in zr-home (`/w/<slug>/impostazioni/membri`); per l'ospite, senza
+  workspace e nella pagina minima resta «Torna alla Dashboard». Il 429 dice i minuti che mancano quando il server li dà
+  (`Retry-After` in secondi o come data HTTP, arrotondati per eccesso, «1 minuto» o «{n} minuti»), se no «Aspetta qualche
+  minuto»; niente conto alla rovescia, e «Riprova» è sempre attivo. Il 500 e il 503 dopo un invio (un verbo che non è GET o
+  HEAD) dicono «Non sappiamo se l'operazione è riuscita» e portano con «Torna alla pagina di prima» alla pagina di partenza
+  della stessa origine, riletta dal server, se no alla Dashboard; nessuna pagina rimanda i dati da sola. Dopo l'apertura di una
+  pagina restano la frase e «Riprova». Un invio di Inertia che non riceve la cornice ha ancora la visita intera verso la pagina
+  di prima, e lì la frase dell'invio non arriva.
+- **L'avviso di un'azione rifiutata.** Un 403 su un'azione non cambia pagina: la persona resta dov'è e ciò che ha scritto resta
+  nei campi. Il modulo prende i dati da `PagineDErrore::rifiuto($richiesta)` (`titolo`, `testo`, `collegamento`, `nuovaScheda`
+  nella lingua della persona, e `indirizzo`, Persone del workspace aperto, o `null` per l'ospite e senza workspace) e mostra
+  `AvvisoDiRifiuto` dall'ingresso `resources/js/errori`, vicino al pulsante premuto, sopra di lui: l'`Alert` del design system
+  in `danger`, che il lettore di schermo annuncia, col collegamento «Vedi a chi chiedere» che apre un'altra scheda e lo dice al
+  lettore di schermo. Vale solo per un rifiuto che dipende dal ruolo: per un altro motivo il modulo dice quel motivo, e un
+  avviso suo che dice già cosa non è stato salvato resta il solo. «Non puoi farlo» non si usa più.
+
+```php
+// nel controller del modulo, dove il ruolo non permette l'azione
+return back()->with('rifiuto', PagineDErrore::rifiuto($request));
+```
+
+```tsx
+// nella pagina, sopra il pulsante premuto
+{rifiuto ? <AvvisoDiRifiuto {...rifiuto} /> : null}
 ```
 
 - **La rotta di ripiego.** Un indirizzo che non corrisponde a nessuna rotta fallisce prima della sessione, e la pagina non

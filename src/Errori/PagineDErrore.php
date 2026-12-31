@@ -65,6 +65,33 @@ final class PagineDErrore
     }
 
     /**
+     * L'avviso di un'azione rifiutata per il ruolo (pagine d'errore comuni, zr-pm 31/12, criterio 5): la persona resta sulla
+     * pagina, ciò che ha scritto resta nei campi, e il modulo mostra `AvvisoDiRifiuto` (`resources/js/errori`) vicino al pulsante
+     * premuto, con questi dati. I testi sono nella lingua della persona, come quelli delle pagine; `indirizzo` è Persone del
+     * workspace aperto, da aprire in un'altra scheda, e null senza sessione, senza workspace o per l'ospite, che Persone non la
+     * apre: allora l'avviso non ha il collegamento. Vale solo per un rifiuto che dipende dal ruolo: per un altro motivo il modulo
+     * dice quel motivo, e un avviso suo che dice già cosa non è stato salvato resta il solo. Non chiama il backoffice.
+     *
+     * @return array{titolo: string, testo: string, collegamento: string, nuovaScheda: string, indirizzo: string|null}
+     */
+    public static function rifiuto(Request $richiesta): array
+    {
+        try {
+            $indirizzo = Sessione::utente() !== null ? Cornice::aChiChiedere() : null;
+        } catch (Throwable) {
+            $indirizzo = null;
+        }
+
+        return [
+            'titolo' => PaginaMinima::testo($richiesta, 'refused.title'),
+            'testo' => PaginaMinima::testo($richiesta, 'refused.text'),
+            'collegamento' => PaginaMinima::testo($richiesta, 'whoToAsk'),
+            'nuovaScheda' => PaginaMinima::testo($richiesta, 'newTab'),
+            'indirizzo' => $indirizzo,
+        ];
+    }
+
+    /**
      * La risposta della pagina d'errore, o null quando la risposta resta a Laravel o al modulo. Non lancia. `$gestore` è il gestore
      * delle eccezioni: con lui vale anche lo `shouldRenderJsonWhen` del modulo.
      */

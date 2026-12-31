@@ -452,6 +452,37 @@ it('con la cornice il 403 dell\'ospite porta alla Dashboard: Persone non la apre
         ->and([$ricevute[0]['testi']['azione'], $ricevute[0]['indirizzo']])->toBe([testiDegliErrori('it')['backToDashboard'], 'https://app.zeiras.com/w/marketing']);
 });
 
+it('l\'avviso di un\'azione rifiutata per il ruolo: titolo, frase, «Vedi a chi chiedere» e il testo della scheda nuova nella lingua della persona, con Persone del workspace (criterio 5)', function () {
+    Route::post('/azione', fn (Request $richiesta) => response()->json(PagineDErrore::rifiuto($richiesta)));
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'es');
+    $testi = testiDegliErrori('es');
+
+    $this->postJson('/azione', [], ['Accept-Language' => 'en'])->assertOk()->assertExactJson([
+        'titolo' => $testi['refused.title'],
+        'testo' => $testi['refused.text'],
+        'collegamento' => $testi['whoToAsk'],
+        'nuovaScheda' => $testi['newTab'],
+        'indirizzo' => 'https://app.zeiras.com/w/marketing/impostazioni/membri',
+    ]);
+});
+
+it('l\'avviso di un\'azione rifiutata non ha l\'indirizzo per l\'ospite, senza workspace o senza sessione, e i testi restano (criterio 5)', function (string $caso) {
+    Route::post('/azione', fn (Request $richiesta) => response()->json(PagineDErrore::rifiuto($richiesta)));
+    match ($caso) {
+        'ospite' => (function () {
+            sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'it');
+            Sessione::entra(['gettone' => 'zr_'.Str::random(48), 'scade_il' => now()->addHour()->toIso8601String(), 'utente' => Sessione::utente(), 'workspace' => ['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'ruolo' => 'ospite']);
+        })(),
+        'senza workspace' => sessioneAMano(null, 'it'),
+        default => null,
+    };
+    $testi = testiDegliErrori($caso === 'senza sessione' ? 'es' : 'it');
+
+    $dati = $this->postJson('/azione', [], ['Accept-Language' => 'es'])->assertOk()->json();
+
+    expect($dati)->toBe(['titolo' => $testi['refused.title'], 'testo' => $testi['refused.text'], 'collegamento' => $testi['whoToAsk'], 'nuovaScheda' => $testi['newTab'], 'indirizzo' => null]);
+})->with(['ospite', 'senza workspace', 'senza sessione']);
+
 it('conLaCornice senza sessione, o con un disegno che lancia o non rende una risposta, lascia la pagina minima', function (?string $caso) {
     Http::fake();
     rotteDegliErrori();
