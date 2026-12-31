@@ -13,6 +13,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Zeiras\Auth\Errori\BackofficeNonRisponde;
 use Zeiras\Auth\Errori\ErroreApi;
 use Zeiras\Auth\Http\Middleware\ConGettone;
+use Zeiras\Auth\Sessione;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Errori\PagineDErrore;
 use Zeiras\Core\Http\IntestazioniSicurezza;
@@ -145,6 +147,59 @@ it('«Riprova» porta alla stessa pagina per un GET, alla pagina di prima della 
         ->and($altra['indirizzo'])->toBe('https://app.zeiras.com')
         ->and($sottodominio['indirizzo'])->toBe('https://app.zeiras.com')
         ->and($senza['indirizzo'])->toBe('https://app.zeiras.com');
+});
+
+it('il 429 dice i minuti del Retry-After, per eccesso, al singolare e al plurale; senza o illeggibile «qualche minuto» (criterio 10)', function (array $intestazioni, string $chiave, ?int $minuti) {
+    Carbon::setTestNow('2026-12-31 10:00:00');
+    $testi = testiDegliErrori('it');
+
+    $dati = PaginaMinima::dati(429, Request::create('http://localhost/progetti', server: ['HTTP_ACCEPT_LANGUAGE' => 'it']), $intestazioni);
+
+    expect($dati['testo'])->toBe(str_replace('{n}', (string) $minuti, $testi[$chiave]))
+        ->and($dati['azione'])->toBe($testi['retry'])
+        ->and($dati['indirizzo'])->toBe('/progetti');
+})->with([
+    'nessuno' => [[], '429.text', null],
+    'illeggibile' => [['Retry-After' => 'presto'], '429.text', null],
+    '42 s' => [['Retry-After' => '42'], '429.textMinute', 1],
+    '0 s' => [['retry-after' => '0'], '429.textMinute', 1],
+    '60 s' => [['Retry-After' => '60'], '429.textMinute', 1],
+    '61 s' => [['Retry-After' => '61'], '429.textMinutes', 2],
+    'in un array' => [['Retry-After' => ['300']], '429.textMinutes', 5],
+    'data HTTP' => [['Retry-After' => 'Thu, 31 Dec 2026 10:04:30 GMT'], '429.textMinutes', 5],
+]);
+
+it('il 500 e il 503 dopo un invio: «Non sappiamo se l\'operazione è riuscita» e la pagina di prima, se no la Dashboard; dopo un GET «Riprova» (criteri 7 e 8)', function () {
+    $testi = testiDegliErrori('it');
+    $intesta = ['HTTP_ACCEPT_LANGUAGE' => 'it'];
+    $conPrima = PaginaMinima::dati(500, Request::create('http://localhost/progetti/7', 'DELETE', server: $intesta + ['HTTP_REFERER' => 'http://localhost/progetti/7']));
+    $senzaPrima = PaginaMinima::dati(503, Request::create('http://localhost/progetti', 'POST', server: $intesta + ['HTTP_REFERER' => 'https://altro.example/x']));
+    $get = PaginaMinima::dati(500, Request::create('http://localhost/progetti', server: $intesta));
+    $scaduta = PaginaMinima::dati(419, Request::create('http://localhost/progetti', 'POST', server: $intesta + ['HTTP_REFERER' => 'http://localhost/progetti/nuovo']));
+
+    expect([$conPrima['testo'], $conPrima['azione'], $conPrima['indirizzo']])->toBe([$testi['afterSubmit'], $testi['backToPrevious'], 'http://localhost/progetti/7'])
+        ->and([$senzaPrima['testo'], $senzaPrima['azione'], $senzaPrima['indirizzo']])->toBe([$testi['afterSubmit'], $testi['backToDashboard'], 'https://app.zeiras.com'])
+        ->and([$conPrima['titolo'], $senzaPrima['titolo']])->toBe([$testi['500.title'], $testi['503.title']])
+        ->and([$get['testo'], $get['azione']])->toBe([$testi['500.text'], $testi['retry']])
+        ->and([$scaduta['testo'], $scaduta['azione']])->toBe([$testi['419.text'], $testi['retry']]);
+});
+
+it('il 429 della pagina minima dice i minuti del Retry-After che la risposta tiene', function () {
+    rotteDegliErrori();
+    Route::get('/troppe', fn () => throw new ThrottleRequestsException('troppe', null, ['Retry-After' => '150']));
+
+    $risposta = $this->get('/troppe', ['Accept-Language' => 'it']);
+
+    $risposta->assertStatus(429)->assertHeader('Retry-After', '150');
+    expect($risposta->getContent())->toContain(e(str_replace('{n}', '3', testiDegliErrori('it')['429.textMinutes'])));
+});
+
+it('la pagina minima del 403 porta sempre alla Dashboard, anche col workspace (criterio 4)', function () {
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'it');
+
+    $dati = PaginaMinima::dati(403, Request::create('/x'));
+
+    expect([$dati['azione'], $dati['indirizzo']])->toBe([testiDegliErrori('it')['backToDashboard'], 'https://app.zeiras.com/w/marketing']);
 });
 
 it('la pagina non chiama il backoffice, non ha script né attributi style, e chiede un file solo, il suo foglio', function () {
@@ -371,9 +426,31 @@ it('con la sessione e conLaCornice la pagina la disegna il modulo: props nella l
         ->and($ricevute)->toHaveCount(1)
         ->and($ricevute[0]['stato'])->toBe($stato)
         ->and($ricevute[0]['testi'])->toBe(['titolo' => $testi[$stato.'.title'], 'testo' => $testi[$stato.'.text'], 'azione' => $testi[$azione]])
-        ->and($ricevute[0]['indirizzo'])->toBe($azione === 'backToDashboard' ? 'https://app.zeiras.com/w/marketing' : '/'.($stato === 500 ? 'guasto' : 'errore/'.$stato))
+        ->and($ricevute[0]['indirizzo'])->toBe(match ($azione) {
+            'backToDashboard' => 'https://app.zeiras.com/w/marketing',
+            'whoToAsk' => 'https://app.zeiras.com/w/marketing/impostazioni/membri',
+            default => '/'.($stato === 500 ? 'guasto' : 'errore/'.$stato),
+        })
         ->and(cspDi($risposta))->not->toContain('sha256-');
-})->with([[403, 'backToDashboard'], [404, 'backToDashboard'], [419, 'retry'], [429, 'retry'], [500, 'retry'], [503, 'retry']]);
+})->with([[403, 'whoToAsk'], [404, 'backToDashboard'], [419, 'retry'], [429, 'retry'], [500, 'retry'], [503, 'retry']]);
+
+it('con la cornice il 403 dell\'ospite porta alla Dashboard: Persone non la apre (criterio 4)', function () {
+    rotteDegliErrori();
+    senzaVisteDelModulo();
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'it');
+    Sessione::entra(['gettone' => 'zr_'.Str::random(48), 'scade_il' => now()->addHour()->toIso8601String(), 'utente' => Sessione::utente(), 'workspace' => ['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'ruolo' => 'ospite']);
+    $ricevute = [];
+    PagineDErrore::conLaCornice(function (array $props) use (&$ricevute) {
+        $ricevute[] = $props;
+
+        return response('<!DOCTYPE html><p>cornice</p>');
+    });
+
+    $this->get('/errore/403')->assertForbidden();
+
+    expect($ricevute)->toHaveCount(1)
+        ->and([$ricevute[0]['testi']['azione'], $ricevute[0]['indirizzo']])->toBe([testiDegliErrori('it')['backToDashboard'], 'https://app.zeiras.com/w/marketing']);
+});
 
 it('conLaCornice senza sessione, o con un disegno che lancia o non rende una risposta, lascia la pagina minima', function (?string $caso) {
     Http::fake();

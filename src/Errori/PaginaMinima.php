@@ -2,8 +2,11 @@
 
 namespace Zeiras\Core\Errori;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Throwable;
 use Zeiras\Auth\Sessione;
 use Zeiras\Core\Registro;
@@ -15,7 +18,9 @@ use Zeiras\Core\Registro;
  * quella che il browser preferisce fra quelle di Zeiras, se no in italiano. Il pulsante: «Torna alla Dashboard» per 404 e 403,
  * alla Dashboard di zr-home del registro (`/w/<slug>` del workspace della sessione, la radice senza); «Riprova» per gli altri
  * stati, alla stessa pagina se la richiesta era un GET, se no alla pagina di prima se è della stessa origine, se no alla
- * Dashboard.
+ * Dashboard. Dalla voce delle pagine d'errore comuni (zr-pm, 31/12): il 429 dice i minuti del Retry-After, arrotondati per
+ * eccesso, se il server li dà; il 500 e il 503 dopo un invio dicono che non si sa se l'operazione è riuscita, e il pulsante
+ * torna alla pagina di prima della stessa origine, riletta dal server, se no alla Dashboard.
  *
  * @internal La usa il pacchetto quando risponde a un errore: non è per chi installa il pacchetto.
  */
@@ -26,6 +31,9 @@ final class PaginaMinima
 
     /** Gli stati il cui pulsante porta alla Dashboard: riprovare non serve. */
     private const VERSO_LA_DASHBOARD = [403, 404];
+
+    /** Gli stati che dopo un invio non dicono se l'operazione è riuscita: si torna a guardare, non si riprova (E.9, E.10). */
+    private const DOPO_UN_INVIO = [500, 503];
 
     /** L'indirizzo del foglio di stile della pagina (voce #5071, dalla v5.88.0): lo serve FoglioDellaPaginaMinima. */
     public const FOGLIO = '/zr-core/errore-stile';
@@ -41,30 +49,45 @@ final class PaginaMinima
     private static ?string $css = null;
 
     /** La risposta della pagina minima per quello stato, nella lingua della richiesta. */
-    public static function risposta(int $stato, Request $richiesta): Response
+    /** @param  array<string, mixed>  $intestazioni  quelle della risposta d'errore: del 429 conta il Retry-After */
+    public static function risposta(int $stato, Request $richiesta, array $intestazioni = []): Response
     {
-        return new Response(view()->file(self::CARTELLA.'/views/errori/pagina.blade.php', self::dati($stato, $richiesta))->render(), $stato, ['Content-Type' => 'text/html; charset=UTF-8']);
+        return new Response(view()->file(self::CARTELLA.'/views/errori/pagina.blade.php', self::dati($stato, $richiesta, $intestazioni))->render(), $stato, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
     /**
      * I dati della vista: lingua, titolo, frase, testo e indirizzo del pulsante, l'indirizzo del foglio di stile e i due segni.
      *
+     * @param  array<string, mixed>  $intestazioni  quelle della risposta d'errore: del 429 conta il Retry-After
      * @return array{lingua: string, titolo: string, testo: string, azione: string, indirizzo: string, foglio: string, segnoChiaro: string, segnoScuro: string}
      */
-    public static function dati(int $stato, Request $richiesta): array
+    public static function dati(int $stato, Request $richiesta, array $intestazioni = []): array
     {
         $stato = in_array($stato, self::STATI, true) ? $stato : 500;
         $lingua = self::lingua($richiesta);
         $testi = self::testi($lingua);
         $dashboard = self::dashboard();
         $versoLaDashboard = in_array($stato, self::VERSO_LA_DASHBOARD, true);
+        $dopoUnInvio = in_array($stato, self::DOPO_UN_INVIO, true) && ! $richiesta->isMethod('GET') && ! $richiesta->isMethod('HEAD');
+        $minuti = $stato === 429 ? self::minutiDiAttesa($intestazioni) : null;
+        $prima = $dopoUnInvio ? self::primaDellaStessaOrigine($richiesta) : null;
+        [$azione, $indirizzo] = match (true) {
+            $versoLaDashboard, $dopoUnInvio && $prima === null => ['backToDashboard', $dashboard],
+            $dopoUnInvio => ['backToPrevious', $prima],
+            default => ['retry', self::riprova($richiesta, $dashboard)],
+        };
 
         return [
             'lingua' => $lingua,
             'titolo' => $testi[$stato.'.title'],
-            'testo' => $testi[$stato.'.text'],
-            'azione' => $testi[$versoLaDashboard ? 'backToDashboard' : 'retry'],
-            'indirizzo' => $versoLaDashboard ? $dashboard : self::riprova($richiesta, $dashboard),
+            'testo' => match (true) {
+                $dopoUnInvio => $testi['afterSubmit'],
+                $minuti === 1 => $testi['429.textMinute'],
+                $minuti !== null => str_replace('{n}', (string) $minuti, $testi['429.textMinutes']),
+                default => $testi[$stato.'.text'],
+            },
+            'azione' => $testi[$azione],
+            'indirizzo' => $indirizzo,
             'foglio' => self::indirizzoDelFoglio(),
             'segnoChiaro' => self::segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
             'segnoScuro' => self::segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
@@ -125,6 +148,12 @@ final class PaginaMinima
         return is_string($preferita) && in_array($preferita, $lingue, true) ? $preferita : self::LINGUA_DI_RIPIEGO;
     }
 
+    /** Un testo delle pagine d'errore nella lingua della richiesta. */
+    public static function testo(Request $richiesta, string $chiave): string
+    {
+        return self::testi(self::lingua($richiesta))[$chiave];
+    }
+
     /**
      * I testi delle pagine d'errore in quella lingua.
      *
@@ -175,12 +204,46 @@ final class PaginaMinima
             return self::stessaPagina($richiesta);
         }
 
+        return self::primaDellaStessaOrigine($richiesta) ?? $dashboard;
+    }
+
+    /** La pagina di prima (il referer) se è della stessa origine della richiesta, se no null. */
+    private static function primaDellaStessaOrigine(Request $richiesta): ?string
+    {
         $prima = $richiesta->headers->get('referer');
-        if (is_string($prima) && self::origine($prima) === $richiesta->getSchemeAndHttpHost()) {
-            return $prima;
+
+        return is_string($prima) && self::origine($prima) === $richiesta->getSchemeAndHttpHost() ? $prima : null;
+    }
+
+    /**
+     * I minuti da aspettare secondo il Retry-After (secondi, o una data HTTP), arrotondati per eccesso e almeno 1; null se la
+     * risposta non lo dà o non si legge. I minuti vengono solo dal server: niente stime (criterio 10).
+     *
+     * @param  array<string, mixed>  $intestazioni
+     */
+    public static function minutiDiAttesa(array $intestazioni): ?int
+    {
+        $valore = null;
+        foreach ($intestazioni as $nome => $v) {
+            if (strcasecmp((string) $nome, 'Retry-After') === 0) {
+                $valore = is_array($v) ? ($v[0] ?? null) : $v;
+            }
+        }
+        if (! is_string($valore) && ! is_int($valore)) {
+            return null;
+        }
+        $valore = trim((string) $valore);
+        if ($valore !== '' && ctype_digit($valore)) {
+            $secondi = (int) $valore;
+        } else {
+            $quando = DateTimeImmutable::createFromFormat(DATE_RFC7231, $valore, new DateTimeZone('GMT'));
+            if ($quando === false) {
+                return null;
+            }
+            $secondi = $quando->getTimestamp() - Carbon::now()->getTimestamp();
         }
 
-        return $dashboard;
+        return max(1, (int) ceil($secondi / 60));
     }
 
     /** L'origine di un indirizzo assoluto (`https://host[:porta]`), null se non ne ha una. */
