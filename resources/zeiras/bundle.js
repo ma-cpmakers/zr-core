@@ -4211,6 +4211,7 @@
      columns[].filter: { type: 'values' | 'text' | 'number' | 'date', options, empty, presets }. Il valore di un filtro: { values, empty } per values, { text, empty } per text,
      { from, to, empty } per number, { preset, from, to, empty } per date (giorni «aaaa-mm-gg»). Con testo, numeri e date «Campo vuoto» sta da solo; con i valori si somma */
   function vuotoDT(v) { return v == null || v === '' || v !== v; } /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659); mai lo zero */
+  function confrontaDT(get, dir, loc) { return function (a, b) { var x = get(a), y = get(b), vx = vuotoDT(x), vy = vuotoDT(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return dir === 'asc' ? r : -r; }; } /* l'ordine in memoria della DataTable e del TreeTable (richiesta 651) */
   function dueCifre(n) { return (n < 10 ? '0' : '') + n; }
   function giornoDT(v) { /* il giorno di una Date, di un numero (ms) o di una stringa ISO; null se non è una data */
     if (vuotoDT(v)) return null;
@@ -4602,8 +4603,7 @@
     if (sort && !sortOwn && !srv) {
       var c = tutte.find(function (x) { return x.key === sort.key; }); /* anche una colonna nascosta ordina col suo sortValue */
       var get = (c && c.sortValue) || function (r) { return r[sort.key]; };
-      var vuoto = vuotoDT; /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659) */
-      sorted.sort(function (a, b) { var x = get(a), y = get(b), vx = vuoto(x), vy = vuoto(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
+      sorted.sort(confrontaDT(get, sort.dir, loc)); /* «non sappiamo» (null, undefined, '' o NaN) in fondo nei due versi (richiesta 659) */
     }
     var pages = more || srv ? 1 : Math.max(1, Math.ceil(sorted.length / size));
     if (page > pages && !srv) page = pages; /* meno righe di prima: l'ultima pagina che c'è */
@@ -5295,7 +5295,7 @@
      role="treegrid": una fermata sola del Tab (la riga, o la cella, dove il fuoco è stato per ultimo), frecce per muoversi, aprire e chiudere; Invio o F2 scrive la cella; Alt+Maiusc+frecce o il pulsante «Sposta» spostano la riga */
   var TREETABLE_LABELS = { expand: 'Apri il ramo {name}', collapse: 'Chiudi il ramo {name}', handle: 'Sposta {name}', up: 'Sposta su', down: 'Sposta giù', indent: 'Rientra', outdent: 'Porta fuori',
     moved: '{name}: livello {level}, posizione {n} di {total}', cantMove: 'Non si può spostare qui.', isFirst: 'È già la prima.', isLast: 'È già l\'ultima.', noPrev: 'Non c\'è una riga sopra a cui rientrare.', isTop: 'È già al primo livello.', tooDeep: 'Qui non si va oltre il livello {max}.', inClosed: ' Sta nel ramo chiuso {name}.',
-    moveCol: 'Sposta', empty: 'Nessuna riga.', hint: 'Frecce su e giù per muoversi fra le righe, destra e sinistra per aprire e chiudere i rami, Invio per scrivere nella cella.', hintMove: ' Alt+Maiusc+frecce sposta la riga.' };
+    moveCol: 'Sposta', moveOff: 'Togli l\'ordine e i filtri per spostare la riga.', empty: 'Nessuna riga.', hint: 'Frecce su e giù per muoversi fra le righe, destra e sinistra per aprire e chiudere i rami, Invio per scrivere nella cella.', hintMove: ' Alt+Maiusc+frecce sposta la riga.' };
   var TREETABLE_TEXTS = { it: TREETABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.TreeTable o labels, come la DataTable (richiesta 398); senza, l'italiano */
   var TT_FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
   function ttFill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
@@ -5314,13 +5314,13 @@
     return { roots: roots, all: all, by: seen };
   }
   /* le righe che si vedono, in ordine di lettura: i rami chiusi non danno le loro figlie; con `maxLevel` le righe più in basso non ci sono e l'ultimo livello non è un ramo */
-  function ttFlat(roots, isOpen, maxLevel) {
+  function ttFlat(roots, isOpen, maxLevel, kidsOf) { /* kidsOf: i figli della vista, ordinati o filtrati (richiesta 651); senza, quelli dei dati */
     var out = [];
     (function walk(list) {
       list.forEach(function (n, i) {
-        var br = n.kids.length > 0 && (!maxLevel || n.level < maxLevel), op = br && isOpen(n.id);
+        var ks = kidsOf ? kidsOf[n.id] || [] : n.kids, br = ks.length > 0 && (!maxLevel || n.level < maxLevel), op = br && isOpen(n.id);
         out.push({ n: n, pos: i + 1, size: list.length, branch: br, open: op });
-        if (op) walk(n.kids);
+        if (op) walk(ks);
       });
     })(roots);
     return out;
@@ -5344,7 +5344,37 @@
       if (!ctrl) ex[1](nx);
       if (p.onExpandedChange) p.onExpandedChange(tree.all.filter(function (n) { return n.kids.length && openIn(nx, n.id); }).map(function (n) { return n.row.id; }));
     }
-    var vis = ttFlat(tree.roots, isOpen, p.maxLevel), pos = {}; vis.forEach(function (v, i) { pos[v.n.id] = i; });
+    /* ordine e filtri per colonna come la DataTable (richiesta 651): una colonna si ordina con sortable: true e si filtra con filter; senza, il TreeTable è come prima.
+       Con sort/onSort o filters/onFilter li tiene la pagina e le righe arrivano già ordinate o filtrate; senza, l'ordine sta dentro ogni ramo e un ramo resta se lui o un discendente passa */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, tbl = useRef(null);
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), fx = useState(null), fOpen = fx[0], tagsRef = useRef(null), dopoTag = useRef(-1); fRef.current = filters;
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilter) p.onFilter(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    function ordina(c) { return c.sortable === true; }
+    var sortCols = cols.filter(ordina), fCols = cols.filter(function (c) { return c.filter; }), fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), oggi = giornoDT(new Date());
+    var inOrdine = !!sort && !sortOwn, filtrata = !filtersOwn && fAct.length > 0, fermo = !!sort || fAct.length > 0, sigF = JSON.stringify(filters); /* fermo: l'ordine dei dati non è quello che si vede, e la riga non si sposta (S3) */
+    var kidsV = null, rootsV = tree.roots, nPassa = rows.length;
+    if (inOrdine || filtrata) {
+      var sc = inOrdine ? cols.find(function (x) { return x.key === sort.key; }) : null, cmp = inOrdine ? confrontaDT((sc && sc.sortValue) || function (r) { return r[sort.key]; }, sort.dir, loc) : null;
+      var passa = function (n) { return fAct.every(function (c) { return passaFiltro(c, filters[c.key], n.row, oggi, loc); }); };
+      kidsV = {}; nPassa = 0;
+      var vista = function (list) {
+        var out = list.filter(function (n) { var k = vista(n.kids), ok = !filtrata || passa(n); kidsV[n.id] = k; if (ok) nPassa++; return ok || k.length > 0; });
+        return cmp ? out.sort(function (a, b) { return cmp(a.row, b.row); }) : out;
+      };
+      rootsV = vista(tree.roots);
+    }
+    /* con un filtro i rami che portano a una riga trovata si vedono aperti; chiuderne uno vale finché il filtro resta quello, e expanded non cambia */
+    var sigA = JSON.stringify(fAct.map(function (c) { return [c.key, filters[c.key]]; })), fz = useState({ sig: '', off: {} }), chiusiF = filtrata && fz[0].sig === sigA ? fz[0].off : {};
+    useEffect(function () { if (!filtrata && fz[0].sig) fz[1]({ sig: '', off: {} }); }, [filtrata]); /* tolto il filtro le chiusure si dimenticano */
+    function apertoV(id) { return filtrata ? !chiusiF[id] : isOpen(id); }
+    function apri(id, v) { if (!filtrata) { setOpen(id, v); return; } var o = Object.assign({}, chiusiF); if (v) delete o[id]; else o[id] = true; fz[1]({ sig: sigA, off: o }); }
+    var vis = ttFlat(rootsV, apertoV, p.maxLevel, kidsV), pos = {}; vis.forEach(function (v, i) { pos[v.n.id] = i; });
     /* la fermata del Tab: una sola, la riga o la cella dove il fuoco è stato per ultimo (la riga che non c'è più lascia la prima) */
     var ts = useState(null), stop = ts[0], stopId = stop && pos[stop.id] != null ? stop.id : vis.length ? vis[0].n.id : null, stopCol = stop && stop.id === stopId && stop.col != null && stop.col < ncell ? stop.col : null;
     function tabIx(id, ci) { return id === stopId && stopCol === ci ? 0 : -1; }
@@ -5410,10 +5440,10 @@
       return true;
     }
     function key(kind) { return { ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'in', ArrowLeft: 'out' }[kind]; }
-    function stepBy(id, kind, ci) { var m = moveTo(id, kind); if (m.err) say(m.err); else doMove(id, m.to, ci); }
+    function stepBy(id, kind, ci) { if (fermo) { say(L.moveOff); return; } var m = moveTo(id, kind); if (m.err) say(m.err); else doMove(id, m.to, ci); }
     function openMenu(id, anchor) {
       var items = [['up', L.up, 'chevronUp'], ['down', L.down, 'chevronDown'], ['in', L.indent, 'chevron'], ['out', L.outdent, 'chevronLeft']].map(function (k) {
-        var m = moveTo(id, k[0]), why = m.err || (m.to && veto(id, m.to)) || null;
+        var m = moveTo(id, k[0]), why = fermo ? L.moveOff : m.err || (m.to && veto(id, m.to)) || null;
         return { label: k[1], icon: k[2], disabled: !!why, reason: why || undefined, onClick: function () { doMove(id, m.to, 0); } };
       });
       mn[1]({ id: id, anchor: anchor, items: items });
@@ -5434,8 +5464,8 @@
         else if (k === 'ArrowUp') go(i - 1, null);
         else if (k === 'Home') go(0, null);
         else if (k === 'End') go(vis.length - 1, null);
-        else if (k === 'ArrowRight') { if (v.branch && !v.open) setOpen(id, true); else if (v.branch) go(i + 1, null); else if (ncell) focusAt(id, 0); }
-        else if (k === 'ArrowLeft') { if (v.branch && v.open) setOpen(id, false); else if (v.n.parent) focusAt(v.n.parent.id, null); }
+        else if (k === 'ArrowRight') { if (v.branch && !v.open) apri(id, true); else if (v.branch) go(i + 1, null); else if (ncell) focusAt(id, 0); }
+        else if (k === 'ArrowLeft') { if (v.branch && v.open) apri(id, false); else if (v.n.parent) focusAt(v.n.parent.id, null); }
         else if (k === 'Enter' || k === 'F2') editFromRow(id);
         else if (k === ' ' && p.onSelect) p.onSelect(v.n.row.id);
         else done = false;
@@ -5495,7 +5525,7 @@
       return null;
     }
     function grab(e, id) {
-      if (e.button > 0 || !canMv) return;
+      if (e.button > 0 || !canMv || fermo) return; /* con ordine o filtri il clic apre il menu, che dice perché no */
       e.preventDefault(); e.currentTarget.focus({ preventScroll: true });
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { /* senza cattura si segue lo stesso */ }
       dragRef.current = { id: id, x0: e.clientX, y0: e.clientY, pid: e.pointerId, started: false, over: null, key: '' };
@@ -5533,17 +5563,43 @@
       }
       return c.render ? c.render(row) : raw == null || raw === '' ? null : breakMoney(String(raw));
     }
-    var hint = L.hint + (canMv ? L.hintMove : '');
+    var hint = L.hint + (canMv && !fermo ? L.hintMove : '');
+    /* tolta un'etichetta il fuoco va alla seguente (o alla precedente), e senza etichette alla riga dove il Tab torna: mai al body (come la DataTable) */
+    useEffect(function () {
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = tbl.current ? tbl.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || (stopId && cellEl(stopId, null)); if (t) t.focus();
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, rows, filters[c.key] && filters[c.key].values, loc) : null; }
+    var fs = useState(false), sheet = fs[0], annIn = useRef(null);
+    var sortOpts = [{ value: '', label: LD.sortNone }].concat([].concat.apply([], sortCols.map(function (c) { var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: ttFill(LD.ascending, { col: n }) }, { value: c.key + ':desc', label: ttFill(LD.descending, { col: n }) }]; })));
+    function campoOrdine(cls) { return h(Field, { className: cls, label: LD.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } }); }
+    function testa(c) {
+      var active = !!sort && sort.key === c.key, tit = c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null);
+      if (!ordina(c)) return tit;
+      return h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { if (active && sort.dir === 'asc') { setSort(null); say(LD.sortNone); return; } var d = active ? 'asc' : 'desc'; setSort({ key: c.key, dir: d }); say(ttFill(d === 'asc' ? LD.ascending : LD.descending, { col: nomeColonna(c) })); } }, /* desc, asc, poi nessun ordine: con un ordine le righe non si spostano, e si deve poter tornare */
+        tit, h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 }));
+    }
+    var vuotoF = fAct.length > 0 && !vis.length;
     return h('div', { className: cx('zr-table-wrap zr-tt', p.flush && 'is-flush', drag && 'is-dragging', p.className) },
       h('span', { id: tid + '-h', hidden: true }, hint),
       h('div', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }, msg),
+      fCols.length ? h(BarraFiltri, { L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null, /* sotto i 720 px, dove l'intestazione non si vede */
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: tid, cols: fCols, filters: filters, sort: sheet && sortCols.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF + '|' + (p.query == null ? '' : String(p.query)), rows: rows, srv: false, own: filtersOwn, n: filtersOwn ? rows.length : nPassa, sheet: sheet, annIn: annIn }) : null,
+      fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+        onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       h('div', { className: 'zr-table-scroll' },
-        h('table', { className: 'zr-table zr-tt-table', role: 'treegrid', 'aria-label': p.label, 'aria-labelledby': p['aria-labelledby'], 'aria-describedby': tid + '-h', onKeyDown: onKey, onFocus: onFocusIn },
+        h('table', { ref: tbl, className: 'zr-table zr-tt-table', role: 'treegrid', 'aria-label': p.label, 'aria-labelledby': p['aria-labelledby'], 'aria-describedby': tid + '-h', onKeyDown: onKey, onFocus: onFocusIn },
           h('thead', null, h('tr', { role: 'row' },
             off ? h('th', { role: 'columnheader', scope: 'col', className: 'zr-tt-hd' }, h('span', { className: 'zr-visually-hidden' }, L.moveCol)) : null,
             cols.map(function (c) {
-              return h('th', { key: c.key, role: 'columnheader', scope: 'col', className: cx(c.align === 'right' && 'is-right'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined },
-                c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null));
+              var active = !!sort && sort.key === c.key;
+              return h('th', { key: c.key, role: 'columnheader', scope: 'col', className: cx(c.align === 'right' && 'is-right', c.filter && fOpen === c.key && 'is-filtering'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined,
+                'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined, 'aria-label': c.filter ? nomeColonna(c) : undefined },
+                c.filter ? h('span', { className: 'zr-th-in' }, testa(c), h(FiltroImbuto, { c: c, f: filters[c.key], L: LD, nome: nomeColonna(c), opts: function () { return opzioniDi(c); }, onOpen: function (o) { fx[1](function (k) { return o ? c.key : k === c.key ? null : k; }); }, onApply: function (v) { unFiltro(c.key, v); } })) : testa(c));
             }))),
           h('tbody', { ref: body }, vis.length ? vis.map(function (v) {
             var n = v.n, id = n.id, row = n.row, name = nameOf(row), ov = drag && drag.over && drag.over.id === id ? drag.over : null, sel = p.selected != null && String(p.selected) === id;
@@ -5558,11 +5614,11 @@
                 var ci = k + off, inner = cell(v, row, c, ci);
                 return h('td', { key: c.key, role: 'gridcell', tabIndex: tabIx(id, ci), 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, className: cx(c.align === 'right' && 'is-right', k === treeIx && 'zr-tt-first') },
                   k !== treeIx ? inner : h('div', { className: 'zr-tt-tree', style: { '--tt-level': n.level - 1 } },
-                    v.branch ? h('button', { type: 'button', className: 'zr-tt-toggle', tabIndex: -1, 'aria-label': ttFill(v.open ? L.collapse : L.expand, { name: name }), onClick: function () { focusAt(id, null); setOpen(id, !v.open); } }, h(Icon, { name: v.open ? 'chevronDown' : 'chevron', size: 16 }))
+                    v.branch ? h('button', { type: 'button', className: 'zr-tt-toggle', tabIndex: -1, 'aria-label': ttFill(v.open ? L.collapse : L.expand, { name: name }), onClick: function () { focusAt(id, null); apri(id, !v.open); } }, h(Icon, { name: v.open ? 'chevronDown' : 'chevron', size: 16 }))
                       : h('span', { className: 'zr-tt-spacer', 'aria-hidden': true }),
                     h('div', { className: 'zr-tt-main' }, inner)));
               }));
-          }) : h('tr', { role: 'row' }, h('td', { role: 'gridcell', colSpan: ncell || 1 }, p.empty || h('span', { className: 'zr-tt-empty' }, L.empty)))))),
+          }) : h('tr', { role: 'row' }, h('td', { role: 'gridcell', colSpan: ncell || 1 }, vuotoF ? p.emptyFiltered || h(EmptyState, { compact: true, icon: 'search', title: LD.emptyTitle, text: LD.emptyText }) : p.empty || h('span', { className: 'zr-tt-empty' }, L.empty)))))),
       p.footer ? h('div', { className: 'zr-tt-foot' }, p.footer) : null,
       menu ? h(Menu, { anchor: menu.anchor, label: ttFill(L.handle, { name: by[menu.id] ? nameOf(by[menu.id].row) : '' }), items: menu.items, onClose: function () { mn[1](null); } }) : null);
   }

@@ -13,7 +13,8 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { Checkbox } from './Checkbox';
 import { useCompLabels } from './interni/useCompLabels';
-import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
+import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
+import { colonneMostrate } from './interni/colonneMostrate';
 import { onTip } from './interni/onTip';
 import '../../css/zeiras/ColumnsMenu.css';
 

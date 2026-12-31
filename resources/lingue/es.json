@@ -165,6 +165,7 @@
         "tooDeep": "Aquí no se pasa del nivel {max}.",
         "inClosed": " Está en la rama cerrada {name}.",
         "moveCol": "Mover",
+        "moveOff": "Quita el orden y los filtros para mover la fila.",
         "empty": "No hay filas.",
         "hint": "Flechas arriba y abajo para moverse entre las filas, derecha e izquierda para abrir y cerrar las ramas, Intro para escribir en la celda.",
         "hintMove": " Alt+Mayús+flechas mueve la fila."

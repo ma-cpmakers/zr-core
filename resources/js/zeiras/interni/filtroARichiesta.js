@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/testiFiltro.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, BarraFiltri, AnnunciDT
-// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro, testiFiltro). testiFiltro.js le chiede con import() (voci 0698 e 0699, richieste 676 e 677).
+// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro). testiFiltro.js le chiede con import() (voci 0698 e 0699, richieste 676 e 677).
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
@@ -16,9 +16,9 @@ import { Field } from '../Field';
 import { Checkbox } from '../Checkbox';
 import { RadioGroup } from '../RadioGroup';
 import { Dialog } from '../Dialog';
-import { DATATABLE_FILTER_LABELS } from '../DATATABLE_FILTER_LABELS';
 import { onTip } from './onTip';
 import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, valoreFiltro, vuotoDT } from './testiFiltro';
+import { testiFiltro } from './testiDelFiltro';
 import '../../../css/zeiras/DataTable.css';
 
   function FiltroCampi(p) {
@@ -192,6 +192,5 @@ import '../../../css/zeiras/DataTable.css';
     return null;
   }
   function formaFiltro(f) { return f && filtroAttivo(f) ? JSON.stringify([(f.values || []).map(String).sort(), !!f.empty, String(f.text || '').trim(), pieno(f.from) ? String(f.from) : '', pieno(f.to) ? String(f.to) : '', DT_PRESETS[f.preset] ? f.preset : '']) : ''; }
-  function testiFiltro(L) { return Object.assign({}, DATATABLE_FILTER_LABELS, L); }
 
 export { FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, BarraFiltri, AnnunciDT, opzioniFiltro };
