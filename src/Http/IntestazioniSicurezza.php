@@ -224,6 +224,15 @@ final class IntestazioniSicurezza
     }
 
     /**
+     * Se un'origine entra in `frame-ancestors` con incorniciabileDa: `https://` scritta per intero, come nelle altre direttive, e non
+     * `'self'`. Il modulo la chiama quando il cliente salva i suoi siti, perché uno scritto male non resti un avviso a ogni visita.
+     */
+    public static function puoIncorniciare(string $origine): bool
+    {
+        return $origine !== "'self'" && self::ammessa($origine);
+    }
+
+    /**
      * Le origini che possono incorniciare la risposta a questa richiesta, già scritte per `frame-ancestors`, o null per `'none'`; e gli
      * scarti, senza i valori. Senza la chiamata di incorniciabileDa, o con una persona nella richiesta, null e nessuno scarto.
      *
@@ -248,7 +257,7 @@ final class IntestazioniSicurezza
         foreach ($date as $origine) {
             if (! is_string($origine)) {
                 $scartate[] = 'cornici: un\'origine non è un testo ('.get_debug_type($origine).')';
-            } elseif ($origine === "'self'" || ! self::ammessa($origine)) {
+            } elseif (! self::puoIncorniciare($origine)) {
                 $scartate[] = 'cornici: un\'origine non ammessa';
             } elseif (isset($origini[$origine])) {
                 continue;

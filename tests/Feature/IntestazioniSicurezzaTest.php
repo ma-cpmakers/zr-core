@@ -1375,3 +1375,13 @@ it('le origini della pagina stanno solo in frame-ancestors: non allargano nessun
     expect($this->get('/prova/prenota-turnstile')->assertOk()->headers->all('Content-Security-Policy'))
         ->toBe([str_replace("frame-ancestors 'none'", 'frame-ancestors https://www.cliente.example', CSP_DI_HOME_CON_TURNSTILE)]);
 });
+
+it('puoIncorniciare dice al modulo, quando il cliente salva i suoi siti, la stessa regola della pagina (frame · 7, revisione di sicurezza, R1)', function () {
+    expect(IntestazioniSicurezza::puoIncorniciare('https://www.cliente.example'))->toBeTrue()
+        ->and(IntestazioniSicurezza::puoIncorniciare('https://prenota.cliente.example:8443'))->toBeTrue()
+        ->and(IntestazioniSicurezza::puoIncorniciare("'self'"))->toBeFalse()
+        ->and(IntestazioniSicurezza::puoIncorniciare('https://www.cliente.example/'))->toBeFalse()
+        ->and(IntestazioniSicurezza::puoIncorniciare('HTTPS://WWW.CLIENTE.EXAMPLE'))->toBeFalse()
+        ->and(IntestazioniSicurezza::puoIncorniciare('http://www.cliente.example'))->toBeFalse()
+        ->and(IntestazioniSicurezza::puoIncorniciare('*'))->toBeFalse();
+});

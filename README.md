@@ -4341,6 +4341,8 @@ IntestazioniSicurezza::incorniciabileDa($calendario->siti_che_incorniciano); // 
 - Entrano solo origini `https://` scritte per intero, come nelle altre direttive; non `'self'`, non jolly, non schemi
   interi; al più 20 (`IntestazioniSicurezza::MAX_CORNICI`), nell'ordine dato e una volta sola. Una che non entra è
   scartata e lascia l'avviso nel log, senza il suo valore. Nessuna valida, o una lista vuota: resta `'none'`.
+  `IntestazioniSicurezza::puoIncorniciare($origine)` dice la stessa regola: il modulo la usa quando il cliente salva i
+  suoi siti, perché uno scritto male (una barra in fondo, una maiuscola) non diventi un avviso a ogni visita.
 - Vale solo per una richiesta **senza la sessione di una persona né un gettone**: se la sessione porta lo stato di
   zr-auth (una persona, un ospite, lo staff, un ingresso a metà) o la richiesta ha un'intestazione `Authorization`,
   `frame-ancestors` resta `'none'`, qualunque cosa la pagina chieda. Una pagina incorniciabile non deve mostrare niente
