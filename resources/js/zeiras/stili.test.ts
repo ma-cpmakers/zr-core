@@ -1082,7 +1082,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // I lotti 0696 e 0697 (voce 0697) ne aggiungono 390 (36.499 → 36.889): le regole del filtro per colonna della DataTable che
         // la divisione trattiene, perché nel CSS a parte potrebbero vincere su una regola che nel bundle le segue (richiesta 672, 283),
         // e il titolo della colonna Kanban coi 44 px nel padding e l'anello in ::after (674). La misura + 20, entro i 300 B per lotto.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_909);
+        // Il lotto 0700 ne aggiunge 61 (36.889 → 36.950): l'area di «Seleziona tutti» dell'elenco al tocco che non sporge sulla
+        // casella della prima riga, nelle due copie della regola (richiesta 649, zr-bookings). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_970);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

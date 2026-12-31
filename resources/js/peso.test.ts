@@ -729,7 +729,9 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
     });
 });
 
-const TETTO_PER_NOME = 35_466;
+// Il lotto 0700 (voce 0700) porta 35.808: la DataTable con emptyFiltered (680) e le fermate del Tab che seguono l'elenco
+// di mobile="list" (681, coi rilievi della revisione: il fuoco che torna alla riga, l'elenco tenuto in un ref). La misura + 20.
+const TETTO_PER_NOME = 35_828;
 
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {

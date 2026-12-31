@@ -41,13 +41,25 @@ describe('richiesta 626: DataTable, il link in una cella qualunque è la sola fe
         });
     });
 
-    // Limite dichiarato (revisione della PR #410, R2): la colonna list: 'none' si nasconde solo sotto i 720 px; sopra si vede, e un
-    // link solo lì fa due fermate (riga e link). La correzione va nel design system, al prossimo lotto: qui si prova il sotto 720.
-    it('T1.1: anche con mobile="list"; un link solo in una colonna fuori dall\'elenco (list: none) lascia la fermata alla riga (sotto i 720 px)', async () => {
+    // Richiesta 681 (lotto 0700, voce 5974): la colonna list: 'none' si nasconde solo sotto i 720 px. Sotto, un link solo lì lascia la
+    // fermata alla riga; sopra si vede, e il link è la fermata. La finestra la dice matchMedia, qui finto.
+    const finestra = (stretta: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({
+        matches: stretta && q.includes('max-width: 720px'), media: q, onchange: null,
+        addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+    }) as MediaQueryList);
+
+    it('T1.1: anche con mobile="list"; un link solo in una colonna fuori dall\'elenco (list: none) lascia la fermata alla riga sotto i 720 px', async () => {
+        finestra(true);
         await act(async () => radice.render(<DataTable columns={linkNellaSeconda()} rows={righe} mobile="list" onRowClick={() => {}} />));
         righeDelCorpo().forEach((tr) => expect(tr.hasAttribute('tabindex')).toBe(false));
         await act(async () => radice.render(<DataTable columns={linkNellaSeconda('none')} rows={righe} mobile="list" onRowClick={() => {}} />));
         righeDelCorpo().forEach((tr) => expect(tr.getAttribute('tabindex')).toBe('0'));
+    });
+
+    it('681: sopra i 720 px la colonna list: none si vede, e il suo link è la sola fermata della riga', async () => {
+        finestra(false);
+        await act(async () => radice.render(<DataTable columns={linkNellaSeconda('none')} rows={righe} mobile="list" onRowClick={() => {}} />));
+        righeDelCorpo().forEach((tr) => expect(tr.hasAttribute('tabindex')).toBe(false));
     });
 
     it('T1.1: il link che compare in un\'altra cella mentre la riga ha il fuoco prende il fuoco', async () => {

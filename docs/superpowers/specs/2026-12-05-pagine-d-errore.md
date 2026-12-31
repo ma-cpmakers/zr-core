@@ -154,6 +154,6 @@ versione 3) cambia quattro cose del pacchetto, senza pagine nuove. **Minore**: a
    `AvvisoDiRifiuto` (ingresso `resources/js/errori`, tetto 4.121 B con gzip) li mostra vicino al pulsante premuto, con
    l'`Alert` del design system in `danger` e il collegamento che apre un'altra scheda.
 
-Il criterio 9 (il «Controlla» quando il ritorno non mostra com'è finita) e la prova per modulo (13) sono dei moduli. Da dire a
-zr-pm: la frase per il lettore di schermo del collegamento, «(si apre in un'altra scheda)», non è quella del `newTab` del
-design system, «(si apre in una nuova scheda)»; il design system non si cambia.
+Il criterio 9 (il «Controlla» quando il ritorno non mostra com'è finita) e la prova per modulo (13) sono dei moduli. La frase per il
+lettore di schermo del collegamento, dalla voce del lotto 0700 (E.8, Decisione di zr-pm-ac del 31/12), è quella del `newTab` del
+design system: «(si apre in una nuova scheda)», «(opens in a new tab)», «(se abre en una pestaña nueva)».

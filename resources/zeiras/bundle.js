@@ -4446,15 +4446,34 @@
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
        Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
        della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2).
-       Il link vale in qualunque cella, non solo nella prima (richiesta 626); non in una colonna fuori dall'elenco di mobile="list" (list: 'none'), che lì non si vede */
+       Il link vale in qualunque cella, non solo nella prima (richiesta 626); non in una colonna fuori dall'elenco di mobile="list" (list: 'none') quando l'elenco
+       c'è (sotto i 720 px, o col riquadro sotto cardsBelow), perché lì non si vede; sopra, la colonna si vede e il suo link è la fermata (richiesta 681) */
+    /* «l'elenco c'è» si tiene in un ref: con cardsBelow leggerlo è un getComputedStyle, e a ogni disegno o mutazione sarebbe un layout forzato in più;
+       lo rileggono solo il change del media e il ResizeObserver, e senza ResizeObserver lo si legge ogni volta (revisione del lotto 0700, R3) */
+    var elenco = useRef(null), ultimoFuoco = useRef(null);
+    function leggiElenco() { var tb = body.current, w = tb && tb.ownerDocument.defaultView; return fit ? aSchede() : !(w && w.matchMedia) || w.matchMedia('(max-width: 720px)').matches; }
+    function elencoAttivo() {
+      if (p.mobile !== 'list') return false;
+      if (fit && typeof ResizeObserver === 'undefined') return leggiElenco();
+      var k = String(fit), e = elenco.current;
+      if (!e || e.k !== k) elenco.current = e = { k: k, v: leggiElenco() };
+      return e.v;
+    }
     var syncRowStops = function () {
       if (!body.current || !p.onRowClick) return;
+      var cerca = elencoAttivo() ? ':scope > td:not(.zr-td-nolist) a[href]:not([tabindex="-1"])' : ':scope > td a[href]:not([tabindex="-1"])';
       Array.prototype.forEach.call(body.current.rows, function (tr) {
         if (!tr.classList.contains('is-clickable')) return;
-        var link = tr.querySelector(':scope > td:not(.zr-td-nolist) a[href]:not([tabindex="-1"])');
+        var link = tr.querySelector(cerca);
         /* la riga che ha il fuoco e smette di essere una fermata lo passa al suo link: mai al body, che rimanderebbe in cima alla pagina (richiesta 408) */
         if (link) { var conFuoco = tr === tr.ownerDocument.activeElement; tr.removeAttribute('tabindex'); if (conFuoco) link.focus(); }
-        else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+        else {
+          if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+          /* il verso opposto: il link che aveva il fuoco esce dal giro (la colonna list: 'none' si nasconde sotto i 720 px) e il fuoco va alla riga, non al body.
+             Se il browser l'ha già portato sul body, l'ultimo elemento col fuoco nella riga dice dov'era, se intanto non si vede più (revisione del lotto 0700, R1) */
+          var d = tr.ownerDocument, ae = d.activeElement, u = ultimoFuoco.current;
+          if (ae !== tr && (tr.contains(ae) || ((!ae || ae === d.body) && u && u !== tr && tr.contains(u) && !u.getClientRects().length))) { ultimoFuoco.current = null; tr.focus(); }
+        }
       });
     };
     React.useLayoutEffect(syncRowStops);
@@ -4463,7 +4482,21 @@
       var mo = new MutationObserver(syncRowStops);
       mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
       return function () { mo.disconnect(); };
-    }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
+    }, [!!p.onRowClick, p.mobile, fit]); /* syncRowStops legge mobile e cardsBelow: l'osservatore non tiene la chiusura di prima (revisione del lotto 0700, R2) */
+    /* l'elenco di mobile="list" che va e viene (la finestra passa i 720 px, il riquadro cardsBelow): le fermate si rifanno, perché la colonna list: 'none' si mostra o si nasconde (richiesta 681) */
+    React.useEffect(function () {
+      var tb = body.current, w = tb && tb.ownerDocument.defaultView;
+      if (!tb || !w || !p.onRowClick || p.mobile !== 'list') return;
+      elenco.current = null; /* senza osservatore (mobile non list) il valore tenuto può essere vecchio */
+      /* le fermate si rifanno solo quando l'elenco cambia davvero, non a ogni variazione d'altezza del tbody (R3) */
+      function cambio() { var v = leggiElenco(), e = elenco.current, k = String(fit); if (e && e.k === k && e.v === v) return; elenco.current = { k: k, v: v }; syncRowStops(); }
+      function fuoco(ev) { ultimoFuoco.current = ev.target; }
+      var m = !fit && w.matchMedia ? w.matchMedia('(max-width: 720px)') : null, ro = fit && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(cambio) : null;
+      if (m) { if (m.addEventListener) m.addEventListener('change', cambio); else m.addListener(cambio); }
+      if (ro) ro.observe(tb);
+      tb.addEventListener('focusin', fuoco);
+      return function () { if (m) { if (m.removeEventListener) m.removeEventListener('change', cambio); else m.removeListener(cambio); } if (ro) ro.disconnect(); tb.removeEventListener('focusin', fuoco); };
+    }, [!!p.onRowClick, p.mobile, fit]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     /* elenco compatto: il «·» fra due celle sta in fondo alla prima; quando la seconda va a capo, quello della prima non si vede (richiesta 515).
        visibility e non display: la cella tiene la sua larghezza e la riga non va e viene fra due disposizioni */
     /* una cella senza niente dentro, o con un elemento vuoto o soli spazi, è segnata data-empty in ogni modo, e non più quando si riempie:
@@ -4655,7 +4688,7 @@
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
               p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, can ? h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } }) : null) : null, /* la cella resta vuota: le colonne restano allineate */
               cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', !k && conLato && 'has-side', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
-          }) : p.loading ? h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, h(Skeleton, { lines: 5 }))) : p.error ? null : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, (fAct.length ? null : p.empty) || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))), /* la prima lettura: lo scheletro; con l'errore mai lo stato vuoto */
+          }) : p.loading ? h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, h(Skeleton, { lines: 5 }))) : p.error ? null : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, (fAct.length ? p.emptyFiltered : p.empty) || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))), /* la prima lettura: lo scheletro; con l'errore mai lo stato vuoto; con un filtro per colonna attivo il vuoto del modulo per i filtri, se lo scrive, altrimenti il generico (richiesta 680) */
       p.error ? h(Alert, { tone: 'danger', className: 'zr-table-error', action: p.onRetry ? h(Button, { variant: 'secondary', size: 'sm', onClick: p.onRetry }, L.retry) : null }, rows.length ? L.error : L.errorList) : null, /* l'errore: restano righe e selezione, sopra il piè; senza righe niente piè */
       more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-table-more', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
