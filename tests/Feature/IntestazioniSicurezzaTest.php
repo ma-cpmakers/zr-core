@@ -1276,6 +1276,19 @@ it('con la sessione di una persona, di un ingresso a metà o con un gettone nell
     expect($risposta->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI]);
 })->with(['persona', 'gettone scaduto', 'ingresso', 'authorization']);
 
+it('una sessione con persona che la richiesta stessa chiude o cambia, segnata da zr-auth sulla richiesta, lascia frame-ancestors \'none\' (frame · 2, revisione di sicurezza, R3)', function (string $attributo) {
+    primoDeiGlobali();
+    rotteDiProva();
+    Route::middleware('web')->get('/prova/prenota-chiusa', function () use ($attributo) {
+        request()->attributes->set($attributo, $attributo === Sessione::MIE ? ['id-di-prima'] : true);
+        IntestazioniSicurezza::incorniciabileDa(CORNICI_DI_PROVA);
+
+        return 'prenota';
+    });
+
+    expect($this->get('/prova/prenota-chiusa')->assertOk()->headers->all('Content-Security-Policy'))->toBe([CSP_DI_TUTTI]);
+})->with([Sessione::MIE, Sessione::TARDIVA]);
+
 it('una sessione senza zr-auth, quella di un visitatore, non ferma le origini della pagina (frame · 2)', function () {
     primoDeiGlobali();
     rotteDiProva();

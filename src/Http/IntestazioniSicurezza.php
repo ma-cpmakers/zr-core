@@ -241,33 +241,41 @@ final class IntestazioniSicurezza
             return [null, ['cornici: le origini non sono una lista ('.get_debug_type($date).')']];
         }
 
+        // Le origini come chiavi: una volta sola senza cercarle in una lista. Oltre MAX_CORNICI si contano e basta.
         $origini = [];
+        $oltre = 0;
         $scartate = [];
         foreach ($date as $origine) {
             if (! is_string($origine)) {
                 $scartate[] = 'cornici: un\'origine non è un testo ('.get_debug_type($origine).')';
             } elseif ($origine === "'self'" || ! self::ammessa($origine)) {
                 $scartate[] = 'cornici: un\'origine non ammessa';
-            } elseif (! in_array($origine, $origini, true)) {
-                $origini[] = $origine;
+            } elseif (isset($origini[$origine])) {
+                continue;
+            } elseif (count($origini) < self::MAX_CORNICI) {
+                $origini[$origine] = true;
+            } else {
+                $oltre++;
             }
         }
-        if (count($origini) > self::MAX_CORNICI) {
-            $scartate[] = 'cornici: '.(count($origini) - self::MAX_CORNICI).' origini oltre le '.self::MAX_CORNICI;
-            $origini = array_slice($origini, 0, self::MAX_CORNICI);
+        if ($oltre > 0) {
+            $scartate[] = 'cornici: '.$oltre.' origini oltre le '.self::MAX_CORNICI;
         }
 
-        return [$origini === [] ? null : implode(' ', $origini), $scartate];
+        return [$origini === [] ? null : implode(' ', array_keys($origini)), $scartate];
     }
 
     /**
      * Se la richiesta porta la sessione di una persona o un gettone: un'intestazione `Authorization`, o nella sessione lo stato di
-     * zr-auth (una persona, un ospite, lo staff, un ingresso a metà). Nel dubbio sì: se la sessione non si legge, la pagina resta
-     * non incorniciabile.
+     * zr-auth (una persona, un ospite, lo staff, un ingresso a metà). La sessione si legge a fine richiesta: una che la richiesta ha
+     * chiuso o cambiato lì non c'è più, ma zr-auth lo segna sulla richiesta (Sessione::MIE, Sessione::TARDIVA), e vale come persona.
+     * Nel dubbio sì: se la sessione non si legge, la pagina resta non incorniciabile.
      */
     private static function conPersona(Request $richiesta): bool
     {
-        if ($richiesta->headers->has('Authorization')) {
+        if ($richiesta->headers->has('Authorization')
+            || $richiesta->attributes->has(Sessione::MIE)
+            || $richiesta->attributes->has(Sessione::TARDIVA)) {
             return true;
         }
         try {
