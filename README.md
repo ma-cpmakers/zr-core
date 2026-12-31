@@ -493,8 +493,8 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 143,6 KB | 33,0 KB |
-| la cornice e due componenti per nome | 101,0 KB | 34,6 KB | 164,9 KB | 40,4 KB |
-| la stessa cornice, dall'ingresso di sempre | 508,6 KB | 165,5 KB | 135,2 KB | 30,1 KB |
+| la cornice e due componenti per nome | 102,3 KB | 34,6 KB | 164,9 KB | 40,4 KB |
+| la stessa cornice, dall'ingresso di sempre | 510,0 KB | 165,5 KB | 135,2 KB | 30,1 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -638,6 +638,9 @@ larga quanto il suo titolo (col testo al 200 %, o in una tabella a colonne fisse
 destra nelle colonne allineate a destra, e il titolo non esce più dalla sua cella (richiesta 679).
 Dalla `v5.201.0` un clic sull'imbuto dato prima che il pezzo arrivi non si perde: arrivato il pezzo, l'imbuto vero si apre
 (segnalato il 31/12), e il tetto dell'app per nome sale a 35.466 byte, la misura più 20.
+Dalla `v5.202.0` (lotto 0700) la `DataTable` filtrata per colonna e senza righe mostra `emptyFiltered`, il vuoto della lista
+filtrata che scrive il modulo (richiesta 680), e il link di una colonna `list: 'none'` è la fermata della riga solo dove la colonna
+si vede (richiesta 681): il tetto dell'app per nome sale a 35.828 byte, la misura più 20.
 Hanno
 un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più

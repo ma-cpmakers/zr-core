@@ -20,5 +20,5 @@
     "afterSubmit": "Non sappiamo se l'operazione è riuscita. Controlla prima di ripeterla.",
     "refused.title": "Il tuo ruolo non lo permette",
     "refused.text": "Se ti serve, chiedilo a chi amministra il workspace.",
-    "newTab": "(si apre in un'altra scheda)"
+    "newTab": "(si apre in una nuova scheda)"
 }

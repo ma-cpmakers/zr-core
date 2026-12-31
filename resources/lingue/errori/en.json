@@ -20,5 +20,5 @@
     "afterSubmit": "We don't know if the action went through. Check before repeating it.",
     "refused.title": "Your role doesn't allow it",
     "refused.text": "If you need it, ask the workspace administrator.",
-    "newTab": "(opens in another tab)"
+    "newTab": "(opens in a new tab)"
 }
