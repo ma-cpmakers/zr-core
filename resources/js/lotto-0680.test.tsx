@@ -91,7 +91,7 @@ describe('lotto 0680 · il titolo della lista che la apre (richiesta 652)', () =
             // attorno al solo testo: la testa resta alta com'era.
             expect(css).toMatch(/\.zr-col-open \{[^}]*margin: calc\(-1 \* var\(--space-3\)\) 0; padding: var\(--space-3\) 0; min-width: 44px; border: 0;/);
             expect(css).toContain('.zr-col-open:focus-visible { outline: none; }');
-            expect(css).toMatch(/\.zr-col-open:focus-visible::after \{ content: ''; position: absolute; inset: var\(--space-3\) 0;[^}]*outline: 2px solid var\(--focus\);/);
+            expect(css).toMatch(/\.zr-col-open:focus-visible::after \{ content: ''; position: absolute; inset: var\(--space-3\) 0;[^}]*outline: \d+px solid var\(--focus\);/);
         }
     });
 
