@@ -4,7 +4,7 @@
  * campanella e i menu della barra sopra il pannello di dettaglio, dalla v3.15 i font dal pacchetto e dalla v4.0 la CSP che non ferma niente (R.C), su una
  * pagina vera del modulo. Non sta nello zip del pacchetto: si prende dal repo al tag.
  *
- *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --campo-chiave | --ripiego | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
+ *   node uat-cornice.mjs <indirizzo> [--parola <testo>] [--cartella <dir>] [--staff | --cliente | --campo-file | --campo-chiave | --ripiego | --nome-del-modulo | --pubblica | --errori | --schede] [--spazio] [--chiedi] [--barra] [--tocco] [--scuro] [--accessibilita] [--al-tocco] [--fermate]
  *
  * <indirizzo> è una pagina del modulo con la cornice, meglio se ha il percorso e il «+». --parola è una parola che nel
  * workspace trova qualcosa (di norma «pro»), e per V.1-V.2 abbastanza risultati da far scorrere il pannello (altrimenti ➖).
@@ -106,6 +106,9 @@ const colSchede = argomenti.includes('--schede') && argomenti.splice(argomenti.i
 // girano axe e le righe RP, la CSP ed E.1. Prima del tag zr-core la lancia su `layout.html?pagina=senza-dati`, in italiano,
 // spagnolo e inglese (`&lingua=`).
 const colRipiego = argomenti.includes('--ripiego') && argomenti.splice(argomenti.indexOf('--ripiego'), 1).length > 0;
+// --nome-del-modulo (dalla v5.192.2, R19, da zr-bookings): righe NM su layout.html, la barra stretta col nome del modulo lungo.
+// Dalla voce #6103 (richiesta 663) NM.5-NM.8: il nome accorciato nel suggerimento del design system, col mouse, col fuoco e col dito.
+const colNomeDelModulo = argomenti.includes('--nome-del-modulo') && argomenti.splice(argomenti.indexOf('--nome-del-modulo'), 1).length > 0;
 // --pubblica (dalla v5.16.0, #4225): la pagina è quella dell'aspetto pubblico, senza la cornice: girano le righe PB (axe compreso),
 // la CSP ed E.1. Prima del tag zr-core la lancia su `pubblica.html` in chiaro e in scuro, coi colori del workspace nell'indirizzo.
 const colPubblica = argomenti.includes('--pubblica') && argomenti.splice(argomenti.indexOf('--pubblica'), 1).length > 0;
@@ -1651,7 +1654,8 @@ async function toastColDialogo(page, apri) {
         const corpo = campo && r(document.activeElement.closest('.zr-dialog-body'));
         return {
             piede: piede.map((b) => `${Math.round(r(b).left)},${Math.round(r(b).top)}`).join(' '),
-            piedeLibero: piede.every((b) => b.contains(sotto(b)) && r(b).bottom <= innerHeight && r(b).top >= 0),
+            // Col testo grande il piede scorre in fondo al dialogo (`is-flow`, richiesta 623): ci si arriva scorrendo, e lì è libero.
+            piedeLibero: ((su) => { const tieni = dialogo?.scrollTop; if (su) dialogo.scrollTo({ top: dialogo.scrollHeight, behavior: 'instant' }); const l = piede.every((b) => b.contains(sotto(b)) && r(b).bottom <= innerHeight && r(b).top >= 0); if (su) dialogo.scrollTo({ top: tieni, behavior: 'instant' }); return l; })(dialogo?.querySelector('.zr-dialog-foot.is-flow')),
             chiudi: !dialogo || [dialogo.querySelector('.zr-dialog-head .zr-btn-icon')].every((x) => x === null || !sotto(x)?.closest('.zr-toast')),
             coperti: !dialogo ? 0 : [...dialogo.querySelectorAll('h2, input')].filter((e) => inVista(e) && toast.some((x) => { const q = r(x); const c = sotto(e); return tocca(q, r(e)) && c && x.contains(c); })).length,
             fraLoro: toast.some((x, n) => toast.slice(n + 1).some((y) => tocca(r(x), r(y)))),
@@ -1699,7 +1703,11 @@ async function toastColDialogo(page, apri) {
         for (const nome of ["Tieni l'invito", 'Revoca', 'toast Annulla']) if (!raggiunti.has(nome)) no(`il Tab non arriva a «${nome}»`);
         // Se ne va e ritorna a dialogo aperto, mentre si scrive.
         if (forma === 'modulo') await page.locator('.zr-dialog-body input').nth(doppio ? 1 : 2).focus();
-        else await page.locator('.zr-dialog-foot button').first().focus();
+        else {
+            // Il piede che scorre (623) si porta in vista prima di toccarlo: da lì i pulsanti non si muovono.
+            await page.evaluate(() => { const d = [...document.querySelectorAll('.zr-scrim > .zr-dialog')].at(-1); if (d.querySelector('.zr-dialog-foot.is-flow')) d.scrollTo({ top: d.scrollHeight, behavior: 'instant' }); });
+            await page.locator('.zr-dialog-foot button').first().focus();
+        }
         await pausa(100);
         const col = await guarda();
         await uat({ toast: 0 });
@@ -1908,7 +1916,7 @@ async function campoFile(page, apri) {
     await controllaAxe(page, 'A.2', 'campo file con l\'errore');
     await dallaFinestra('uat-grande.csv', 1_000_001, 'text/csv');
     const grande = await stato();
-    const unMega = await page.evaluate((lingua) => new Intl.NumberFormat(lingua, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 }).format(1), lingua);
+    const unMega = await page.evaluate((lingua) => new Intl.NumberFormat(lingua, { style: 'unit', unit: 'megabyte', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(1), lingua);
     const erroreDiTipo = sostituisci(testi.wrongType, { name: 'uat-foto.png', types: 'CSV, PDF' });
     const erroreDiPeso = sostituisci(testi.tooBig, { name: 'uat-grande.csv', size: unMega });
     scrivi(
@@ -2209,9 +2217,11 @@ async function pagineDErrore(page) {
                 for (const [larghezza, altezza] of [[390, 844], [1280, 800]]) {
                     await page.setViewportSize({ width: larghezza, height: altezza });
                     for (const stato of STATI_D_ERRORE) {
+                        // #5632: il 404 nel CRM porta alla home del CRM e lo dice; il 403 senza modulo, a zr-home.
+                        const modulo = stato === 404 ? '&modulo=crm' : '';
                         const dove = tipo === 'minima'
-                            ? `${origine}/errore/${stato}?lingua=${lingua}`
-                            : `${origine}/layout.html?pagina=errore&stato=${stato}&lingua=${lingua}${tema === 'dark' ? '&theme=dark' : ''}`;
+                            ? `${origine}/errore/${stato}?lingua=${lingua}${modulo}`
+                            : `${origine}/layout.html?pagina=errore&stato=${stato}&lingua=${lingua}${modulo}${tema === 'dark' ? '&theme=dark' : ''}`;
                         const caso = `${stato} ${tema} ${larghezza}`;
                         const risposta = await vai(page, dove, { waitUntil: 'networkidle' });
                         const titolo = tipo === 'minima' ? '.zr-errore-titolo' : 'main h1';
@@ -2220,7 +2230,7 @@ async function pagineDErrore(page) {
                         await pausa(200);
                         const testi = lingue[lingua];
                         const visti = await page.evaluate(([t, p]) => ({ titolo: document.querySelector(t)?.textContent?.trim(), azione: document.querySelector(p)?.textContent?.trim(), lang: document.documentElement.lang }), [titolo, pulsante]);
-                        const attesa = testi[[403, 404].includes(stato) ? 'backToDashboard' : 'retry'];
+                        const attesa = testi[{ 403: 'backTo.home', 404: 'backTo.crm' }[stato] ?? 'retry'];
                         const codice = risposta?.status();
                         annota(tipo, lingua, 'ER.1', visti.titolo === testi[`${stato}.title`] && visti.azione === attesa && (tipo !== 'minima' || (codice === stato && visti.lang === lingua)), caso, `${codice} «${visti.titolo}» «${visti.azione}» lang=${visti.lang}`);
                         // Il fuoco sul pulsante col Tab, perché l'anello è quello di :focus-visible.
@@ -2464,6 +2474,79 @@ async function schede(page, apri) {
  * ogni elemento e le interlinee in px (i font del pacchetto sono in px: la radice a 32 px non cambierebbe niente), come
  * `testi390.cjs` di zr-crm, da cui viene la misura della voce.
  */
+async function nomeDelModulo(page, apri) {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await apri(indirizzo);
+    await page.waitForSelector('.zr-top-menu .zr-top-product', { timeout: 15000 });
+    await pausa(500);
+    // NM.4: al 100% un nome che ci sta non si accorcia: prima escono le azioni del modulo (zr-pm-ac 30/12, regressione della prima R19).
+    for (const nome of ['CRM', 'Board', 'Bookings']) {
+        const m = await page.evaluate(async (n) => { const prodotto = document.querySelector('.zr-top-product'); prodotto.textContent = n; await new Promise((fatto) => setTimeout(fatto, 300)); return { vista: prodotto.clientWidth, piena: prodotto.scrollWidth, pagina: document.documentElement.scrollWidth }; }, nome);
+        scrivi(m.piena <= m.vista && m.pagina <= 320 ? '✅' : '❌', 'NM.4', `a 320 px col testo al 100% «${nome}» resta intero e la barra sta nella finestra`, `${m.vista}/${m.piena} px, pagina ${m.pagina}`);
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await pausa(500);
+    for (const nome of ['Bookings', 'Reservas', 'Prenotazioni', 'Amministrazione', 'CRM']) {
+        const m = await page.evaluate((n) => {
+            const menu = document.querySelector('.zr-top-menu');
+            const prodotto = menu.querySelector('.zr-top-product');
+            prodotto.textContent = n;
+            menu.dispatchEvent(new Event('pointerover', { bubbles: true }));
+            return { pagina: document.documentElement.scrollWidth, menu: menu.getBoundingClientRect().width, tagliato: prodotto.scrollWidth > prodotto.clientWidth, puntini: getComputedStyle(prodotto).textOverflow, title: menu.title, testo: menu.textContent.trim() };
+        }, nome);
+        scrivi(m.pagina <= 320 ? '✅' : '❌', 'NM.1', `a 320 px col testo al 200% «${nome}» non porta la barra oltre la finestra (R19)`, `${m.pagina} px`);
+        scrivi(m.menu >= 44 && m.testo === nome && m.puntini === 'ellipsis' ? '✅' : '❌', 'NM.2', `«${nome}»: il pulsante resta da 44 px, si accorcia con «…» e il suo testo è il nome intero`, `${Math.round(m.menu)} px, ${m.puntini}, «${m.testo}»`);
+        scrivi(m.title === '' ? '✅' : '❌', 'NM.3', `«${nome}»: il pulsante non ha il \x60title\x60 (linea guida 10, lotto 0689; voce #6103)`, `tagliato ${m.tagliato}, title «${m.title}»`);
+    }
+    await page.screenshot({ path: join(cartella, 'nome-del-modulo-320-200.png') });
+    // NM.5-NM.8 (voce #6103, richiesta 663): il nome accorciato si legge intero nel suggerimento del design system, col mouse, col
+    // fuoco da tastiera e col dito tenuto fermo; un nome che ci sta non ne ha.
+    const suggerimenti = () => page.evaluate(() => [...document.querySelectorAll('.zr-tooltip')].filter((t) => t.getBoundingClientRect().width > 0 && getComputedStyle(t).visibility !== 'hidden' && getComputedStyle(t).opacity !== '0').map((t) => t.textContent.trim()));
+    const nomina = (n) => page.evaluate((n) => { document.querySelector('.zr-top-product').textContent = n; }, n);
+    const lungo = 'Amministrazione';
+    await nomina(lungo);
+    await page.mouse.move(5, 630);
+    await pausa(400);
+    await page.hover('.zr-top-menu');
+    await pausa(900);
+    let visti = await suggerimenti();
+    scrivi(visti.includes(lungo) ? '✅' : '❌', 'NM.5', `col mouse il nome accorciato «${lungo}» si legge intero nel suggerimento`, `«${visti.join(' | ')}»`);
+    await page.mouse.move(5, 630);
+    await pausa(600);
+    await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+    let arrivato = false;
+    for (let volta = 0; volta < 20 && !arrivato; volta++) {
+        await page.keyboard.press('Tab');
+        arrivato = await page.evaluate(() => !!document.activeElement?.matches('.zr-top-menu'));
+    }
+    await pausa(600);
+    visti = await suggerimenti();
+    scrivi(arrivato && visti.includes(lungo) ? '✅' : '❌', 'NM.6', `col fuoco da tastiera il nome accorciato «${lungo}» si legge intero nel suggerimento`, `fuoco ${arrivato}, «${visti.join(' | ')}»`);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await pausa(600);
+    visti = await page.evaluate(async () => {
+        const menu = document.querySelector('.zr-top-menu');
+        const { x, y, width, height } = menu.getBoundingClientRect();
+        const dove = { bubbles: true, cancelable: true, composed: true, pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: x + width / 2, clientY: y + height / 2 };
+        menu.dispatchEvent(new PointerEvent('pointerdown', dove));
+        await new Promise((fatto) => setTimeout(fatto, 800));
+        const letti = [...document.querySelectorAll('.zr-tooltip')].filter((t) => t.getBoundingClientRect().width > 0 && getComputedStyle(t).visibility !== 'hidden' && getComputedStyle(t).opacity !== '0').map((t) => t.textContent.trim());
+        menu.dispatchEvent(new PointerEvent('pointerup', dove));
+        return letti;
+    });
+    scrivi(visti.includes(lungo) ? '✅' : '❌', 'NM.7', `col dito tenuto fermo il nome accorciato «${lungo}» si legge intero nel suggerimento`, `«${visti.join(' | ')}»`);
+    await pausa(600);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await nomina('CRM');
+    await page.mouse.move(5, 630);
+    await pausa(600);
+    await page.hover('.zr-top-menu');
+    await pausa(900);
+    visti = await suggerimenti();
+    scrivi(visti.length === 0 ? '✅' : '❌', 'NM.8', 'col mouse un nome che ci sta («CRM», testo al 100%) non ha il suggerimento', `«${visti.join(' | ')}»`);
+}
+
 async function barraDiRipiego(page, apri) {
     for (const [larghezza, doppio] of [[1280, false], [390, false], [320, true]]) {
         await page.setViewportSize({ width: larghezza, height: 800 });
@@ -2717,12 +2800,12 @@ async function accessibilitaDellaCornice(page, apri) {
 
 /**
  * TT (dalla v5.41.0, voce #4735 · T1.2, richiesta 398), su `layout.html?tocco=1&lingua=<l>` con `--testi-tabella`, a 1280 e a 390 px:
- * TT.1 la casella che sceglie tutte le righe della DataTable ha il nome della lingua della pagina («Seleziona tutti», «Select all»,
- * «Seleccionar todos»); TT.2 nei nomi e nei testi della tabella non c'è il testo di un'altra lingua né una chiave (`selectAll`).
+ * TT.1 la casella che sceglie tutte le righe della DataTable ha il nome della lingua della pagina («Seleziona questa pagina», «Select this page»,
+ * «Seleccionar esta página», dalla richiesta 655); TT.2 nei nomi e nei testi della tabella non c'è il testo di un'altra lingua né una chiave (`selectAll`).
  * La lingua è il parametro `lingua` dell'indirizzo (senza: l'italiano).
  */
 async function testiDellaTabella(page, apri) {
-    const tutte = { it: 'Seleziona tutti', en: 'Select all', es: 'Seleccionar todos' };
+    const tutte = { it: 'Seleziona questa pagina', en: 'Select this page', es: 'Seleccionar esta página' };
     await apri(indirizzo);
     const lingua = new URL(indirizzo).searchParams.get('lingua') ?? 'it';
     const atteso = tutte[lingua];
@@ -2737,7 +2820,7 @@ async function testiDellaTabella(page, apri) {
 
             return { nomi: visibili.map(nome), testo: [sezione.innerText, ...[...sezione.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label'))].join(' | ') };
         });
-        scrivi(nomi.includes(atteso) ? '✅' : '❌', 'TT.1', `a ${larghezza} px in «${lingua}» la casella che sceglie tutte le righe della DataTable si chiama «${atteso}» (richiesta 398)`, `nomi delle caselle: ${nomi.slice(0, 4).join(' · ')}`);
+        scrivi(nomi.includes(atteso) ? '✅' : '❌', 'TT.1', `a ${larghezza} px in «${lingua}» la casella che sceglie tutte le righe della DataTable si chiama «${atteso}» (richieste 398 e 655)`, `nomi delle caselle: ${nomi.slice(0, 4).join(' · ')}`);
         const estranei = [...altri.filter((t) => testo.includes(t)), ...(/\bselect(All|Row|RowName)\b/.test(testo) ? ['una chiave'] : [])];
         scrivi(estranei.length ? '❌' : '✅', 'TT.2', `a ${larghezza} px in «${lingua}» nella DataTable nessun testo di un'altra lingua né una chiave`, estranei.join(' · '));
     }
@@ -2807,8 +2890,11 @@ async function azioniDellaTabella(page, apri) {
 /**
  * FD (dalla v5.40.0, voci #4722 e #4723, lotto 0551), su `layout.html?fermate=1` con `--fermate`, a 390 e a 1280 px. FD.1 nella
  * DataTable con `onRowClick` e il link nella prima cella il Tab si ferma una volta per riga, sul link, con l'anello, e Invio segue il
- * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.3 il
+ * link senza aprire anche la riga (richiesta 406); FD.2 senza link la riga è la fermata, con l'anello, e Invio la apre; FD.4 (richiesta 626) con mobile="list" e il link nella
+ * seconda cella una fermata per riga, sul link, e il clic fuori dal link apre la riga; FD.3 il
  * Dialog `destructive` è un `alertdialog` e all'apertura il fuoco è su «UAT Annulla», non sulla ✕ né su «UAT Elimina» (richiesta 407).
+ * OL (voce 5681, richiesta 627) nella DataTable mobile="list" con due colonne ordinabili: OL.1 a 390 px «Ordina per» sopra l'elenco, col
+ * suo nome e le quattro scelte; OL.2 la scelta riordina; OL.3 a 1280 px non si vede.
  * Il Tab parte da un pulsante messo dalla prova subito prima della tabella, e tolto dopo, e passa i comandi dell'ordinamento della
  * testata (a 390 px il select, a 1280 i pulsanti delle colonne): le fermate contate sono quelle nel corpo della tabella.
  */
@@ -2856,6 +2942,42 @@ async function fermateDelTab(page, apri) {
         const dopoInvio = (await aperta()).trim();
         scrivi(sulLink && dopoInvio === 'link UAT Anna' ? '✅' : '❌', 'FD.1', `a ${larghezza} px nella DataTable col link il Tab si ferma una volta per riga, sul link con l'anello, e Invio segue il link (richiesta 406)`,
             `${viste.map((v) => `${v.tag} «${v.testo}» anello ${v.anello}`).join(' · ')}; dopo Invio «${dopoInvio}»`);
+
+        await daPrima('[data-uat="link-dopo"]');
+        const dopo = [await descrivi()];
+        for (let volta = 0; volta < 2; volta += 1) {
+            await page.keyboard.press('Tab');
+            dopo.push(await descrivi());
+        }
+        const sulLinkDopo = dopo.every((v, riga) => v.tag === 'A' && v.tabella === 'link-dopo' && v.testo === `UAT ${['Anna', 'Bruno', 'Carla'][riga]}` && v.anello);
+        await page.evaluate(() => document.querySelector('[data-uat="uat-partenza"]')?.remove());
+        await page.locator('[data-uat="link-dopo"] tbody tr').nth(1).locator('td').first().click();
+        const dopoClic = (await aperta()).trim();
+        scrivi(sulLinkDopo && dopoClic === 'riga UAT Bruno' ? '✅' : '❌', 'FD.4', `a ${larghezza} px nella DataTable mobile="list" col link nella seconda cella il Tab si ferma una volta per riga, sul link con l'anello, e il clic fuori dal link apre la riga (richiesta 626)`,
+            `${dopo.map((v) => `${v.tag} «${v.testo}» anello ${v.anello}`).join(' · ')}; dopo il clic «${dopoClic}»`);
+
+        // OL (voce 5681, richiesta 627): con mobile="list" a 390 px «Ordina per» sopra l'elenco, con un nome, alto almeno 44 px al
+        // tocco o 40 col puntatore, e la scelta riordina; a 1280 px non si vede (si ordina dall'intestazione).
+        const ordina = await page.evaluate(() => {
+            const s = document.querySelector('[data-uat="ordina-elenco"] .zr-table-sortbar select');
+            if (!s) return null;
+            const r = s.getBoundingClientRect();
+            const etichetta = s.labels?.[0]?.textContent ?? '';
+            return { visibile: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden', altezza: Math.round(r.height), etichetta, lingua: document.documentElement.lang.slice(0, 2), scelte: [...s.options].map((o) => o.value).filter(Boolean) };
+        });
+        if (larghezza === 390) {
+            let ordine = [];
+            if (ordina?.visibile) {
+                await page.locator('[data-uat="ordina-elenco"] .zr-table-sortbar select').selectOption('nome:desc');
+                ordine = await page.$$eval('[data-uat="ordina-elenco"] tbody tr', (righe) => righe.map((tr) => tr.querySelector('td')?.textContent?.trim()));
+            }
+            scrivi(ordina?.visibile && ({ it: 'Ordina per', es: 'Ordenar por', en: 'Sort by' })[ordina.lingua] === ordina.etichetta && ordina.altezza >= 40 && ordina.scelte.join(',') === 'nome:asc,nome:desc,id:asc,id:desc' ? '✅' : '❌', 'OL.1',
+                'a 390 px nella DataTable mobile="list" «Ordina per» sta sopra l\'elenco, col suo nome, ogni colonna ordinabile crescente e decrescente (richiesta 627)',
+                ordina ? `visibile ${ordina.visibile}, alto ${ordina.altezza} px, nome «${ordina.etichetta}», scelte ${ordina.scelte.join(',')}` : 'nessun select');
+            scrivi(ordine.join(',') === 'UAT Carla,UAT Bruno,UAT Anna' ? '✅' : '❌', 'OL.2', 'a 390 px la scelta «UAT Nome, decrescente» riordina l\'elenco (richiesta 627)', `ordine ${ordine.join(', ')}`);
+        } else {
+            scrivi(ordina && !ordina.visibile ? '✅' : '❌', 'OL.3', 'a 1280 px «Ordina per» non si vede: si ordina dall\'intestazione (richiesta 627)', ordina ? `visibile ${ordina.visibile}` : 'nessun select');
+        }
 
         await daPrima('[data-uat="senza-link"]');
         const riga = await descrivi();
@@ -2909,6 +3031,12 @@ async function uat(page, apri) {
                 new MutationObserver((_, osservatore) => document.documentElement && (metti(), osservatore.disconnect())).observe(document, { childList: true });
             }
         });
+    }
+    if (colNomeDelModulo) {
+        await nomeDelModulo(page, apri);
+        cspSenzaBlocchi(csp.politica, csp.blocchi);
+        scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
+        return;
     }
     if (colRipiego) {
         await barraDiRipiego(page, apri);

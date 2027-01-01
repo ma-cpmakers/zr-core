@@ -13,7 +13,7 @@
 .zr-bot-se { stroke: var(--bot); } .zr-bot-sa { stroke: var(--bot-acc); } .zr-bot-ss { stroke: var(--bot-soft); } .zr-bot-si { stroke: var(--ink); }
 .zr-bot.is-muted .zr-bot-fe, .zr-bot.is-muted .zr-bot-se { fill: var(--ink-muted); stroke: var(--ink-muted); } .zr-bot.is-muted .zr-bot-se { fill: none; }
 @media (forced-colors: active) { .zr-bot { forced-color-adjust: none; border: 1px solid CanvasText; } }
-.zr-ai-label { display: inline-flex; align-items: center; gap: var(--space-1); height: 20px; padding: 0 7px; border-radius: var(--radius-pill); background: var(--plum-soft); color: var(--plum); font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; flex: none; }
+.zr-ai-label { display: inline-flex; align-items: center; gap: var(--space-1); height: 20px; padding: 0 7px; border-radius: var(--radius-pill); background: var(--plum-soft); color: var(--plum); font-size: 0.6875rem; line-height: 1rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; flex: none; }
 .zr-ai-label .zr-icon { width: 12px; height: 12px; flex: none; }
 @media (forced-colors: active) { .zr-ai-label { border: 1px solid CanvasText; } }
 }

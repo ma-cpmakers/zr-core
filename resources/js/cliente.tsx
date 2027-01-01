@@ -7,6 +7,7 @@ import { nelWorkspace, prodottoDelRegistro, registro } from './registro';
 import type { NotificaDellaCornice } from './servizi';
 import { AppShell, LabelsProvider } from './zeiras/componenti';
 import inglese from '../lingue/cliente/en.json';
+import { esciSenzaRighe } from './righe';
 
 // La cornice del cliente (dalla `v4.13.0`, voce #3319, Decisione 21687 di zr-pm-07, da zr-home #3317): l'`AppShell` del design
 // system per chi entra in Zeiras come cliente di un'azienda, senza un workspace suo — le pagine «Il mio spazio» di zr-home
@@ -262,7 +263,7 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
         // L'informativa privacy, come nel menu della `Cornice` (dalla `v4.35.0`, #3753).
         vocePrivacy(t),
         { sep: true },
-        { icon: 'arrow', label: t.logout, onClick: onLogout },
+        { icon: 'arrow', label: t.logout, onClick: esciSenzaRighe(onLogout) },
     ];
 
     const cornice = (

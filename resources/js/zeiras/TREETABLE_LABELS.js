@@ -9,6 +9,6 @@
      role="treegrid": una fermata sola del Tab (la riga, o la cella, dove il fuoco è stato per ultimo), frecce per muoversi, aprire e chiudere; Invio o F2 scrive la cella; Alt+Maiusc+frecce o il pulsante «Sposta» spostano la riga */
   var TREETABLE_LABELS = { expand: 'Apri il ramo {name}', collapse: 'Chiudi il ramo {name}', handle: 'Sposta {name}', up: 'Sposta su', down: 'Sposta giù', indent: 'Rientra', outdent: 'Porta fuori',
     moved: '{name}: livello {level}, posizione {n} di {total}', cantMove: 'Non si può spostare qui.', isFirst: 'È già la prima.', isLast: 'È già l\'ultima.', noPrev: 'Non c\'è una riga sopra a cui rientrare.', isTop: 'È già al primo livello.', tooDeep: 'Qui non si va oltre il livello {max}.', inClosed: ' Sta nel ramo chiuso {name}.',
-    moveCol: 'Sposta', empty: 'Nessuna riga.', hint: 'Frecce su e giù per muoversi fra le righe, destra e sinistra per aprire e chiudere i rami, Invio per scrivere nella cella.', hintMove: ' Alt+Maiusc+frecce sposta la riga.' };
+    moveCol: 'Sposta', moveOff: 'Togli l\'ordine e i filtri per spostare la riga.', empty: 'Nessuna riga.', hint: 'Frecce su e giù per muoversi fra le righe, destra e sinistra per aprire e chiudere i rami, Invio per scrivere nella cella.', hintMove: ' Alt+Maiusc+frecce sposta la riga.' };
 
 export { TREETABLE_LABELS };

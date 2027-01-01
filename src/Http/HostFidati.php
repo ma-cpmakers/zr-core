@@ -60,8 +60,8 @@ final class HostFidati
         return new RispostaDiLaravel(self::RIFIUTO, 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
-    /** L'host di `app.url`, in minuscolo; `null` se non c'è o non si legge. */
-    private static function atteso(): ?string
+    /** L'host di `app.url`, in minuscolo; `null` se non c'è o non si legge. Lo legge anche la pagina d'errore, per il suo modulo (#5632). */
+    public static function atteso(): ?string
     {
         $indirizzo = config('app.url');
         if (! is_string($indirizzo)) {

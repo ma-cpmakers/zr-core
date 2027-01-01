@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { dividiIlCss, genera, leggi, moduli } from '../../../scripts/componenti-genera.mjs';
+import { describe, expect, it, vi } from 'vitest';
+import { RIGHE_DEGLI_INVOLUCRI, dividiIlCss, genera, leggi, moduli } from '../../../scripts/componenti-genera.mjs';
 import bundle from '../../zeiras/bundle.js?raw';
 import dichiarazioni from '../../zeiras/index.d.ts?raw';
 import * as componenti from './componenti';
@@ -102,7 +103,14 @@ describe('i file generati sono quelli che il bundle genera (T1.1; voce 3511 · A
 
     it('ogni riga del corpo del bundle sta in un modulo solo: nessuna è copiata in due, nessuna manca, e i moduli non leggono la finestra (voce 3511 · AC 3)', () => {
         const delCorpo = righeDelBundle.slice(3, rigaDellaRegistrazione).map(nelModulo);
+        // voce 0698: gli involucri del filtro a richiesta li scrive lo script, non vengono dal bundle (le righe che sostituiscono stanno in filtroARichiesta.js)
+        // (tolte una volta ciascuna, come sono scritte: «  }» c'è anche nel bundle)
         const neiModuli = Object.entries(testi).filter(([percorso]) => percorso !== 'componenti.js').flatMap(([, testo]) => corpoDi(testo));
+        for (const riga of RIGHE_DEGLI_INVOLUCRI) {
+            const dove = neiModuli.indexOf(riga);
+            expect(dove, riga).toBeGreaterThanOrEqual(0);
+            neiModuli.splice(dove, 1);
+        }
 
         expect(rigaDellaRegistrazione).toBeGreaterThan(3);
         expect(ordinate(neiModuli)).toEqual(ordinate(delCorpo));
@@ -162,7 +170,8 @@ describe('ogni nome è lo stesso oggetto da componenti.js e dal suo modulo, e un
 describe('il modulo segna pure le tre righe dei dati di esempio e dei formattatori dei numeri, e nessun\'altra (sprint 50 · T1.3)', () => {
     it('dal corpo del bundle cambiano tre righe sole, quelle, e solo per il segno', () => {
         const delCorpo = new Set(righeDelBundle.slice(3, rigaDellaRegistrazione));
-        const diverse = Object.values(testi).flatMap((testo) => corpoDi(testo)).filter((riga) => !delCorpo.has(riga));
+        const involucri = new Set<string>(RIGHE_DEGLI_INVOLUCRI);
+        const diverse = Object.values(testi).flatMap((testo) => corpoDi(testo)).filter((riga) => !delCorpo.has(riga) && !involucri.has(riga));
 
         expect(diverse.sort()).toEqual([
             "  var EUR = /* @__PURE__ */ new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }); /* il punto delle migliaia anche a quattro cifre, «1.200 €» (richiesta 594) */",
@@ -292,5 +301,36 @@ describe('chi installa come oggi non si accorge di niente (T1.4)', () => {
     it('window.React è scritto, ed è il React dell\'app', () => {
         expect(window.React.createElement).toBe(React.createElement);
         expect(window.React.useState).toBe(React.useState);
+    });
+});
+
+// Voce 0699 (richiesta 677): la barra «Filtra e ordina» e gli annunci del numero dei risultati stanno nel pezzo del filtro
+// (interni/filtroARichiesta.js). Finché non è arrivato la barra non c'è, e degli annunci resta la regione vuota: quella vera
+// arriva in una pagina che ne ha già una. Il disegno sul server non esegue gli effetti, e quindi non chiede il pezzo.
+describe('la barra «Filtra e ordina» e gli annunci dei risultati arrivano col pezzo del filtro (voce 0699, richiesta 677)', () => {
+    const colonne = [{ key: 'nome', label: 'Nome', filter: { type: 'text' as const } }];
+    const righe = [{ id: 1, nome: 'Anna' }, { id: 2, nome: 'Paolo' }];
+    const REGIONE_VUOTA = '<span class="zr-visually-hidden" role="status" aria-live="polite"></span>';
+
+    it('prima che arrivi: niente barra, e degli annunci la sola regione vuota', () => {
+        const html = renderToStaticMarkup(React.createElement(componenti.DataTable, { columns: colonne, rows: righe }));
+
+        expect([html.includes('zr-table-filterbar'), html.includes(REGIONE_VUOTA)]).toStrictEqual([false, true]);
+    });
+
+    it('la tabella montata chiede il pezzo, e arrivato la barra c\'è', async () => {
+        (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+        const dove = document.body.appendChild(document.createElement('div'));
+        const radice = createRoot(dove);
+
+        await React.act(async () => {
+            radice.render(React.createElement(componenti.DataTable, { columns: colonne, rows: righe }));
+        });
+        await vi.waitFor(() => expect(dove.querySelector('.zr-table-filterbar')).not.toBeNull());
+
+        await React.act(async () => {
+            radice.unmount();
+        });
+        dove.remove();
     });
 });

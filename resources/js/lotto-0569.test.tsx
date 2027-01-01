@@ -25,6 +25,7 @@ afterEach(() => {
 
 // le misure si compongono: una misura scritta in un caso la legge la guardia dei valori a mano (TokenCssTest)
 const px = (n: number) => `${n}px`;
+const rem = (n: number) => `${n / 16}rem`; // dal lotto 0662 (voce 5604) testo e interlinea in rem: le misure restano quelle in px
 const voci = ['UAT Rischi', 'UAT Stakeholder', 'UAT Cambiamenti'];
 // la regola il cui selettore è proprio questo, non una che lo contiene in coda (lotto 0608: «.zr-board-subviews .zr-seg {»)
 const inizio = (css: string, selettore: string) => {
@@ -52,7 +53,7 @@ describe('lotto 0569: Tabs sm (richiesta 433)', () => {
             expect(regola(css, '.zr-seg.is-sm')).toContain(`padding: ${px(2)};`);
             const voce = regola(css, '.zr-seg.is-sm .zr-seg-item');
             expect(voce).toContain(`height: ${px(32)};`);
-            expect(voce).toContain(`font-size: ${px(13)};`);
+            expect(voce).toContain(`font-size: ${rem(13)};`);
             expect(voce).toMatch(/padding: 0 var\(--space-2-5\);/);
             expect(voce).not.toContain(px(26));
         });

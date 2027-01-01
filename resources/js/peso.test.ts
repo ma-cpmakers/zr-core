@@ -284,11 +284,26 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  * Voce 5584: 24.795, 25 in più (la misura + 20), entro i 300 B: AI Board Plus nel registro dei moduli (decisione di zr-pm-ac
  * 23/12), il segno Plus nel menu Moduli come Project. 24.775 misurati.
  *
- * Voce 5646: 24.891, 41 in più (la misura + 20), entro i 100 B della voce (T1.6): la registrazione del service worker comune,
- * `/sw.js`, nella cornice. 24.871 misurati.
- *
  * Voce 5588: 24.850, 55 in più (la misura + 20), entro i 300 B: il lotto 0660 (richiesta 616), l'icona `bot` di AI Board nel
  * menu Moduli. 24.830 misurati.
+ *
+ * Voce 5840: 24.940, 90 in più (la misura + 20), entro i 300 B: il lotto 0675 (richiesta 642), il corpo del DetailPanel e della
+ * KanbanColumn che scorre senza comandi nel giro del Tab, col testo comune `content` in tre lingue. 24.920 misurati.
+ *
+ * Voce 5875: 25.009, 69 in più (la misura + 20), entro i 300 B: il lotto 0676 (richiesta 645), il Button che mette la classe
+ * `zr-btn-iconspan` sull'etichetta con un'icona, al posto del selettore `:has` che a ogni cambio della pagina si ricalcolava. 24.989 misurati.
+ *
+ * Voce 6103: 25.164, 41 in più (la misura + 20), entro i 300 B: il lotto 0687 (richiesta 663), il Tooltip del design system, e la riga
+ * che chiede il pezzo del suggerimento del nome del modulo a finestra stretta. 25.144 misurati.
+ *
+ * Voce 5646: 25.204, 40 in più (la misura + 20), entro i 100 B della voce (T1.6): la cornice registra il service worker
+ * comune, `/sw.js`. 25.184 misurati.
+ *
+ * Voce 6014: 25.123, 36 in più (la misura + 20), entro i 300 B: Business nel registro dei moduli, Plus, col nome nelle tre
+ * lingue, e `ospiti` della voce 6020, che all'ospite del workspace non mostra un modulo chiuso agli ospiti. 25.103 misurati.
+ *
+ * Voce 5973: 25.087, 78 in più (la misura + 20), entro i 300 B: il lotto 0685 (richieste 655 e 658), la DataTable col Pager
+ * e la FilterBar col nome della lista, e la cornice che all'uscita toglie il cookie `zr_rows`. 25.067 misurati.
  *
  * v5.150.0: 24.770, 294 in più (la misura + 20), entro i 300 B: il lotto 0635 (voce 5323, richiesta 559), l'AppShell che guarda se il
  * titolo della pagina dice lo stesso nome della pagina aperta nel percorso. 24.750 misurati.
@@ -318,7 +333,7 @@ const FRASI = { it: 'ha creato l\'area', en: 'created the area', es: 'ha creado 
  * la prop `vetrina` della cornice che toglie ricerca e campanella e la prop `bell` dell'`AppShell` del lotto 0575.
  * 22.584 misurati.
  */
-const TETTO_DELL_INGRESSO = 24_891;
+const TETTO_DELL_INGRESSO = 25_204;
 /**
  * I tetti dei file delle lingue a richiesta, con gzip, la misura + 20: dalla `v4.4.0` 948 e 1.071 byte (928 e 1.051 misurati);
  * dalla `v4.31.0` 938 e 1.059 (918 e 1.039 misurati), con «Non attivo» del lotto 0527 e ogni testo dell'italiano (voce 3530),
@@ -329,9 +344,13 @@ const TETTO_DELL_INGRESSO = 24_891;
  * dalla `v5.54.0` 1.307 e 1.465 (1.287 e 1.445 misurati), col nome della casella dell'unica colonna visibile (voce 4816, richiesta 423);
  * dalla `v5.56.0` 1.604 e 1.803 (1.584 e 1.783 misurati), coi testi del TreeTable (voce 4614, richiesta 390);
  * dalla `v5.98.0` 1.627 e 1.828 (1.607 e 1.808 misurati), col nome del percorso «‹ genitore» (voce 5085, lotto 0594);
- * dalla `v5.148.0` 1.614 e 1.811 (1.594 e 1.791 misurati), senza quel nome (voce 5218, lotto 0633).
+ * dalla `v5.148.0` 1.614 e 1.811 (1.594 e 1.791 misurati), senza quel nome (voce 5218, lotto 0633);
+ * dalla voce 5973 1.700 e 1.895 (1.680 e 1.875 misurati), coi testi della DataTable col Pager (richiesta 655);
+ * dalla voce 0697 2.182 e 2.427 (2.162 e 2.407 misurati), coi testi del filtro per colonna della DataTable (richieste 672 e 675).
+ * Dal lotto 0703 (voce 6013) l'inglese a 2.203 (2.183 misurati, la misura più 20), coi testi del TreeTable che ordina e filtra (richiesta 651);
+ * lo spagnolo resta a 2.427 (2.422 misurati).
  */
-const TETTI_DELLE_LINGUE = { en: 1_614, es: 1_811 };
+const TETTI_DELLE_LINGUE = { en: 2_203, es: 2_427 };
 /**
  * Ciò che nel codice costruito c'è solo dove si compone la riga di una notifica: il posto della data e dell'ora in una frase.
  * Le frasi lo hanno anche loro, ma sono file `.json`, non pezzi di codice. Fino alla `v5.50.0` era `{what}`, il posto del nome
@@ -715,6 +734,12 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
     });
 });
 
+// Il lotto 0700 (voce 0700) porta 35.808: la DataTable con emptyFiltered (680) e le fermate del Tab che seguono l'elenco
+// di mobile="list" (681, coi rilievi della revisione: il fuoco che torna alla riga, l'elenco tenuto in un ref). La misura + 20.
+// Il lotto 0701 (voce 0701) porta 36.034: la DataTable e il Pager con totalAtLeast in memoria, «1–25 di 500+» (662). La misura + 20.
+// La voce 5646 porta 36.091: la cornice registra il service worker comune, /sw.js. La misura + 20.
+const TETTO_PER_NOME = 36_111;
+
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {
         expect(perNome.js).toContain(DELLA_TABELLA);
@@ -729,6 +754,13 @@ describe('un\'app che usa anche due componenti per nome porta quelli e non gli a
     it('pesa più della sola cornice e, con gzip, al più il 70% della stessa app dall\'ingresso di sempre', () => {
         expect(gzip(perNome.js)).toBeGreaterThan(gzip(soloCornice.js));
         expect(gzip(perNome.js)).toBeLessThanOrEqual(0.7 * gzip(diSempre.js));
+    });
+
+    // Voce 0698 (richiesta 676, zr-pm-ac 31/12): col lotto 0698 la DataTable ha il filtro per colonna; il pannello, le etichette e il
+    // foglio stanno in un pezzo a richiesta, e l'ingresso di quest'app ha la misura più 20 come tetto.
+    // Voce 0699 (richiesta 677): anche la barra «Filtra e ordina», gli annunci dei risultati e i testi del filtro; 35.413 misurati.
+    it(`pesa all'ingresso, con gzip, al più ${TETTO_PER_NOME} byte (voce 0701)`, () => {
+        expect(gzip(perNome.js)).toBeLessThanOrEqual(TETTO_PER_NOME);
     });
 });
 
@@ -847,11 +879,21 @@ describe('con zeiras.css gli stili di MentionField e AddressField arrivano col l
 // Voce 3511 · AC 1. Fino alla `v4.29.0` componenti.js era un modulo solo: una pagina a richiesta che ne prendeva un componente lo
 // lasciava nel JS d'ingresso, dove la cornice importa lo stesso modulo. Dalla `v4.30.0` ogni componente ha un modulo suo, e la
 // build lo mette nel pezzo che lo usa. `zr-table` è la classe della DataTable, che la cornice non usa.
+// Una classe che sta solo nel pannello dell'imbuto, nel pezzo del filtro (voce 0698).
+const DEL_FILTRO = 'zr-colfilter-values';
+
 describe('un componente che usa solo una pagina a richiesta sta nel pezzo della pagina, anche preso da componenti.js (voce 3511 · AC 1)', () => {
     it('la DataTable non sta nel JS d\'ingresso, e sta nel pezzo a richiesta; l\'AppShell resta nell\'ingresso', () => {
         expect(conLaTabellaARichiesta.js).not.toContain('zr-table');
         expect(conLaTabellaARichiesta.js).toContain(DELLA_CORNICE);
-        expect(conLaTabellaARichiesta.aRichiesta.filter((pezzo) => pezzo.includes('zr-table'))).toHaveLength(1);
+        expect(conLaTabellaARichiesta.aRichiesta.filter((pezzo) => pezzo.includes('zr-table') && !pezzo.includes(DEL_FILTRO))).toHaveLength(1);
+    });
+
+    // Voce 0698 (richiesta 676, zr-pm-ac 31/12): il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina»
+    // della DataTable stanno in un pezzo loro (interni/filtroARichiesta.js), che la tabella chiede con import() al primo montaggio.
+    it('il filtro della DataTable non sta nel pezzo della tabella: sta in un pezzo suo, chiesto da quello', () => {
+        expect(conLaTabellaARichiesta.js).not.toContain(DEL_FILTRO);
+        expect(conLaTabellaARichiesta.aRichiesta.filter((pezzo) => pezzo.includes(DEL_FILTRO)).map((pezzo) => pezzo.includes('zr-table-wrap'))).toStrictEqual([false]);
     });
 });
 
@@ -895,18 +937,19 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(costruita().fileDelleFrasi.map((nome) => nome.replace(/-[\w-]{8,}\.json$/, '-<impronta>.json'))).toStrictEqual(['assets/en-<impronta>.json', 'assets/es-<impronta>.json', 'assets/it-<impronta>.json']);
     });
 
-    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri otto sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0), il tema del workspace (dalla v5.35.0), il campo «Chiedi» (dalla v5.143.0) e gli assistenti (dalla v5.57.0); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
+    it.each(app)('«%s»: tre file a richiesta con le frasi, ognuno di una lingua sola; gli altri dieci sono pezzi di codice, senza frasi: la campanella, la ricerca, i rimedi di tastiera, gli avvisi della cornice ridotta (dalla v3.7.0), i rimedi della sola tastiera (dalla v3.8.0), il tema del workspace (dalla v5.35.0), il campo «Chiedi» (dalla v5.143.0), gli assistenti (dalla v5.57.0) il suggerimento del nome del modulo (voce 6103) e il filtro della DataTable (voce 0698); il trascinamento col dito (dalla v4.35.2) è uscito nella v5.14.0, lo fa il design system', (_nome, costruita) => {
+        const conIlFiltro = costruita() !== soloCornice; // il filtro della DataTable, a richiesta (voce 0698): solo dove c'è la tabella
         const lingueDeiPezzi = costruita().aRichiesta.map((pezzo) => Object.entries(FRASI).flatMap(([lingua, frase]) => (pezzo.includes(frase) ? [lingua] : [])));
 
-        expect(lingueDeiPezzi.sort()).toStrictEqual([[], [], [], [], [], [], [], [], ['en'], ['es'], ['it']]);
-        expect(costruita().pezzi).toHaveLength(8);
+        expect(lingueDeiPezzi.sort()).toStrictEqual([...Array.from({ length: conIlFiltro ? 10 : 9 }, () => []), ['en'], ['es'], ['it']]);
+        expect(costruita().pezzi).toHaveLength(conIlFiltro ? 10 : 9);
     });
 
     // Sprint 33 · T1.2 (voce #1915). Che il pezzo si chieda all'apertura della campanella, e non al montaggio, lo provano i casi
     // della cornice (`cornice.test.tsx`).
     it.each(app)('«%s»: ciò che compone la riga di una notifica non sta nel JS d\'ingresso ma in un pezzo a richiesta solo, che non è quello dei rimedi (sprint 33 · T1.2)', (_nome, costruita) => {
         expect(volte(costruita().js, DELLA_CAMPANELLA)).toBe(0);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, true], [true, false]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes(DEI_RIMEDI)]).sort()).toStrictEqual([...Array.from({ length: costruita() === soloCornice ? 7 : 8 }, () => [false, false]), [false, true], [true, false]]);
     });
 
     // Sprint 42 · T2.1 (voce #2054). Che il pezzo si chieda al primo fuoco nel campo, o alla prima parola, e non al montaggio, lo
@@ -922,7 +965,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     it.each(app)('«%s»: nel JS d\'ingresso il nome del pezzo della campanella sta fra virgolette dentro `import(`, dove «Riprova» lo legge, e così quello della ricerca (sprint 39 · T4.2; sprint 42 · T2.1)', (_nome, costruita) => {
         const nomi = [...costruita().js.matchAll(/import\(([\x22\x27\x60])(.+?)\1/g)].map(([, , nome = '']) => nome.replace(/-[\w-]{8,}\.js$/, '-<impronta>.js'));
 
-        expect(nomi.sort()).toStrictEqual(['./assistenti-<impronta>.js', './avvisi-<impronta>.js', './campanella-<impronta>.js', './chiedi-<impronta>.js', './ricerca-<impronta>.js', './rimedi-<impronta>.js', './tema-<impronta>.js']);
+        expect(nomi.sort()).toStrictEqual(['./assistenti-<impronta>.js', './avvisi-<impronta>.js', './campanella-<impronta>.js', './chiedi-<impronta>.js', ...(costruita() === soloCornice ? [] : ['./filtroARichiesta-<impronta>.js']), './ricerca-<impronta>.js', './rimedi-<impronta>.js', './tema-<impronta>.js']);
     });
 
     // Il pezzo importa il JS d'ingresso col nome del file, senza code: se un frontend serve l'ingresso con una coda sua
@@ -942,7 +985,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     it.each(app)('«%s»: il taglio del nome di chi ha fatto non sta nel JS d\'ingresso ma nel pezzo della campanella; l\'ingresso ha solo il Segmenter della sigla (sprint 33 · T2.4; voce 5203)', (_nome, costruita) => {
         expect(volte(costruita().js, 'Segmenter')).toBe(1);
         expect(volte(costruita().js, 'new Intl.Segmenter().segment(')).toBe(1);
-        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([[false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [false, false], [true, true]]);
+        expect(costruita().pezzi.map((pezzo) => [pezzo.includes(DELLA_CAMPANELLA), pezzo.includes('Segmenter')]).sort()).toStrictEqual([...Array.from({ length: costruita() === soloCornice ? 8 : 9 }, () => [false, false]), [true, true]]);
     });
 
     // Sprint 74 · T1.6 (voce 2548): il giorno e l'ora di una notifica (`weekday` è un'opzione che solo quel formattatore usa) li
@@ -979,19 +1022,19 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
     // T5.4 (voce #2056): coi dati di esempio e i formattatori fuori dall'ingresso è ciò che l'ingresso pesa a fine sprint.
     // Sprint 74 · T2.7 (voce 2549): +80 per le fonti di Bookings nell'invito (i due nomi da elenco nelle tre lingue e `fonti`
     // della voce), con le loro risorse e i loro testi nel pezzo della ricerca: l'eccezione di zr-pm, la misura vera.
-    it('l\'app che prende solo la cornice pesa all\'ingresso, con gzip, al più 24.891 byte: il tetto della voce 5646 (+41, la misura più 20: la registrazione del service worker), e prima quello della voce 5588 (+55, la misura più 20: l\'icona di AI Board), e prima quello della voce 5584 (+25, la misura più 20: AI Board Plus nel registro), e prima quello della v5.150.0 (+294, la misura più 20: il lotto 0635, voce 5323), e prima quello della v5.149.0 (+113, la misura più 20: il lotto 0634, voci 5306, 5313 e 5315), e prima quello della v5.148.0 (-143, la misura più 20: il lotto 0633, voce 5218), e prima quello della v5.147.0 (+62, la misura più 20: «Impostazioni del workspace» nel selettore, voce 5285), e prima quello della v5.143.0 (+172, la misura più 20: il lotto 0630 e il campo «Chiedi», voce 5205), e prima quello della v5.141.0 (+483, la misura più 20: il lotto 0629, voce 5203, Decisione 43203), e prima quello della v5.140.0 (+271, la misura più 20: il lotto 0628, voce 5202, richieste 540-543), e prima quello della v5.138.0 (+256, la misura più 20: il lotto 0626, voce 5201, richieste 533-537), e prima quello della v5.127.0 (+216, la misura più 20: il lotto 0616, voci 5247 e 5232, richieste 510-515), e prima quello della v5.124.0 (+84, la misura più 20: la riga d\'aiuto del Menu e i controlli del mockup unico del lotto 0614, voce 5199), e prima quello della v5.98.0 (+288, la misura più 20: il percorso «‹ genitore» sotto i 720 px del lotto 0594, voce 5085), e prima quello della v5.86.0 (+27, la misura più 20: la cornice ridotta che si completa con un dopo dato dalla cache, voce 5038), e prima quello della v5.75.0 (+43, la misura più 20: il percorso su una riga, voce 4963, richiesta 449), e prima quello della v5.68.0 (+70, la misura più 20: la vetrina di un modulo spento, voce 4865, richiesta 437), e prima quello della v5.57.0 (+264, la misura più 20: la sezione «Assistenti» della barra, voce 4797), e prima quello della v5.53.0 (+26, la misura più 20: la barra del modulo Home, voce 4832), e prima quello della v5.50.0 (+258, la misura più 20: il lotto 0560 del design system, il Menu con gruppi, intestazioni, note e meta, voce 4799, richiesta 420), e prima quello della v5.48.0 (+78, la misura più 20: il lotto 0558 del design system, il selettore del workspace in fondo alla barra laterale, voce 4796, richiesta 422), e prima quello della v5.47.0 (+61, la misura più 20: il lotto 0557 del design system, il menu Moduli su una riga a 208 px, voci 4612 e 4790, richieste 418 e 419), e prima quello della v5.46.0 (+238, la misura più 20: il lotto 0556 del design system, l\'aderenza di Project, voce 4782, richieste 414-417, sì di zr-pm-70 del 06/12), e prima quello della v5.41.0 (+351, la misura più 20: la DataTable nella lingua della pagina, LabelsProvider del design system, voce 4735, Decisione 33885 di zr-pm-70 del 05/12), e prima quello della v5.35.0 (+72, la misura più 20: la riga che chiede il pezzo del tema del workspace, voce 4701), e prima quello della v5.32.0 (+84, la misura più 20: Project nel registro dei moduli, voce 4579, Decisione 31004, e i lotti 0546 e 0547 del design system, voci 4563 e 4560), e prima quello della v5.31.0 (+196, la misura più 20: il lotto 0545 del design system, la richiesta 287 +169 e la 257 +31, voce 4384, sì di zr-pm-a0 del 25/11), e prima quello della v5.30.0 (+32, la misura più 20: la sessione scaduta che ricarica la pagina, voce 4475, sì di zr-pm-a0 del 27/11), e prima quello della v5.12.0 (+158, la misura più 20: il lotto 0534 del design system e le fonti della ricerca nel pannello senza risultati, voce 4112, richiesta 295), e prima quello della v5.8.0 (+900, la misura più 20: le azioni del modulo nel cassetto a 320 px del lotto 0530, voce 4095, sì di zr-pm-a0 del 21/11), e prima quello della v5.6.0 (−116, la misura più 20: la sezione degli assistenti della voce 4088 entra e l\'ora delle notifiche va nel pezzo della campanella, zr-pm-a0 del 21/11), e prima quello della v4.35.0 (+109, la misura più 20, il link alla privacy per la verifica Google della voce 3753: Decisione di zr-pm-cc del 13/11), e prima quello della v4.34.0 (+121, la misura più 20, il codice che carica il CSS del pezzo degli avvisi, con gli stili della fascia di assistenza della voce 3723 fuori dal CSS di ogni pagina: sì di zr-pm-74 del 14/11), e prima quello della v4.32.0 (+28, la misura più 20, il menu dell\'ospite della voce 3686: sì di zr-pm-97 del 13/11), e prima quello della v4.31.0 (+92, la misura più 20, il solo file della lingua della voce 3530 e il lotto 0527 del design system: sì di zr-pm-07 del 10/11), e prima quello della v4.30.0 (−73, la misura più 20, un modulo per componente della voce 3511), e prima quello della v4.26.0 (+238, la misura più 20, i lotti 0522 e 0523 del design system coi rimedi delle righe 4 e 136 tolti dal pezzo dei rimedi: sì di zr-pm-07 del 07/11), e prima quello della v4.25.0 (+40, la misura più 20, «Il mio spazio» della voce 3417: Decisione 22468), e prima quello della v4.22.0 (+112, la misura più 20, l\'assistenza della voce 2909: Decisione 22312), e prima quello della v4.20.0 (+146, i lotti 0520 e 0521 del design system con le due chiamate che segnano lette nel pezzo della campanella: Decisione 22247), e prima quello della v4.18.0 (+547, la misura più 20, il lotto 0518 del design system coi rimedi delle righe 5, 46 e 56 tolti: Decisione 22074), e prima quello della v4.17.0 (+420, la misura più 20, il lotto 0517 del design system coi rimedi delle righe 6, 13, 14, 27, 29, 30 e 98 tolti: sì di zr-pm del 06/11, Decisione 22019), e prima quello della v4.11.0 (+247, la misura più 20, il design system 1793914149-8632 con «Il mio spazio» nell\'AppShell: sì di zr-pm del 05/11), e prima quello della v4.10.0 (+411, la misura più 20, i lotti 0515 e 0516 del design system: sì di zr-pm del 05/11), e prima quello della v4.9.0 (+55, la misura più 20, il lotto 0514 del design system: sì di zr-pm del 05/11), e prima quello della v4.8.1 (−110, la misura più 20, l\'Alert nel pezzo degli avvisi: voce 3055, Decisione 21220), e prima quello della v4.8.0 (+378, la misura più 20, il lotto 0513 del design system: sì di zr-pm del 05/11), e prima quello della v4.7.0 (+308, la misura più 20, il lotto 0512 del design system: Decisione 21046), e prima quello della v4.4.0 (−693, la misura più 20, inglese e spagnolo fuori dall\'ingresso: Decisione 20618), e prima quello della v4.2.0 (+360, la misura più 20, il design system nuovo e la foto nella cornice: Decisione 20570), e prima quello della v3.9.0 (−123, la misura più 20, i testi dei codici della ricerca nel pezzo della ricerca: Decisione 18762), e prima quello della v3.8.1 (+40, la misura più 20, il pezzo degli avvisi che si richiede: R5 della revisione 381), e prima quello della v3.7.0 (−404, la misura più 20, coi testi dei due avvisi della cornice ridotta in un pezzo a richiesta: zr-pm, 26/10), e prima quello della v3.6.0 (+80, le fonti di Bookings nell\'invito della ricerca: voce 2549 T2.7; +75, il caricamento della ricerca dal tasto, l\'ora corta e il nome del «+»: voci 2062, 2718 e 2719, Decisione 18231; +25, il colore scelto del workspace: voce 2730; +25, la parola incollata uguale: voce 2062, N1, l\'ultimo rialzo senza contropartita), e prima quella della v3.2.3 (+17 sul tetto della v3.0.0, il modulo spento che non si mostra a chi non può attivarlo: Decisioni 16812 e 16828), e prima quella della v3.0.0, con le righe delle destinazioni delle notifiche nel pezzo della campanella (Decisione 16181), dopo la misura a fine sprint 50 più le eccezioni di zr-pm del 21/10 (+49), del 22/10 (+25), del 23/10 (+18, il nome del contenuto e il suo cambio di lingua: voce 2394) e del 24/10 (+16, la destinazione del credito sotto zero: Decisione 16110), con i dati di esempio e i formattatori dei numeri fuori dall\'ingresso e le correzioni dello sprint dentro, più l\'impronta di zr-auth, quella della cornice che chiede (sprint 42 · T2.5; sprint 50 · T5.4; sprint 60 · T1.3; sprint 61 · T1; sprint 70 · T1.1; voce 2544 T1.4)', () => {
+    it('l\'app che prende solo la cornice pesa all\'ingresso, con gzip, al più 25.204 byte: il tetto della voce 5646 (+40, la misura più 20: la registrazione del service worker comune), e prima quello della voce 6103 (+41, la misura più 20: il lotto 0687, il suggerimento del nome del modulo), e prima quello della voce 6014 (+36, la misura più 20: Business nel registro, Plus, e `ospiti` della voce 6020), e prima quello della voce 5973 (+78, la misura più 20: il lotto 0685, richieste 655 e 658, e `zr_rows` tolto all\'uscita), e prima quello della voce 5875 (+69, la misura più 20: il lotto 0676, richiesta 645), e prima quello della voce 5840 (+90, la misura più 20: il lotto 0675, richiesta 642), e prima quello della voce 5588 (+55, la misura più 20: l\'icona di AI Board), e prima quello della voce 5584 (+25, la misura più 20: AI Board Plus nel registro), e prima quello della v5.150.0 (+294, la misura più 20: il lotto 0635, voce 5323), e prima quello della v5.149.0 (+113, la misura più 20: il lotto 0634, voci 5306, 5313 e 5315), e prima quello della v5.148.0 (-143, la misura più 20: il lotto 0633, voce 5218), e prima quello della v5.147.0 (+62, la misura più 20: «Impostazioni del workspace» nel selettore, voce 5285), e prima quello della v5.143.0 (+172, la misura più 20: il lotto 0630 e il campo «Chiedi», voce 5205), e prima quello della v5.141.0 (+483, la misura più 20: il lotto 0629, voce 5203, Decisione 43203), e prima quello della v5.140.0 (+271, la misura più 20: il lotto 0628, voce 5202, richieste 540-543), e prima quello della v5.138.0 (+256, la misura più 20: il lotto 0626, voce 5201, richieste 533-537), e prima quello della v5.127.0 (+216, la misura più 20: il lotto 0616, voci 5247 e 5232, richieste 510-515), e prima quello della v5.124.0 (+84, la misura più 20: la riga d\'aiuto del Menu e i controlli del mockup unico del lotto 0614, voce 5199), e prima quello della v5.98.0 (+288, la misura più 20: il percorso «‹ genitore» sotto i 720 px del lotto 0594, voce 5085), e prima quello della v5.86.0 (+27, la misura più 20: la cornice ridotta che si completa con un dopo dato dalla cache, voce 5038), e prima quello della v5.75.0 (+43, la misura più 20: il percorso su una riga, voce 4963, richiesta 449), e prima quello della v5.68.0 (+70, la misura più 20: la vetrina di un modulo spento, voce 4865, richiesta 437), e prima quello della v5.57.0 (+264, la misura più 20: la sezione «Assistenti» della barra, voce 4797), e prima quello della v5.53.0 (+26, la misura più 20: la barra del modulo Home, voce 4832), e prima quello della v5.50.0 (+258, la misura più 20: il lotto 0560 del design system, il Menu con gruppi, intestazioni, note e meta, voce 4799, richiesta 420), e prima quello della v5.48.0 (+78, la misura più 20: il lotto 0558 del design system, il selettore del workspace in fondo alla barra laterale, voce 4796, richiesta 422), e prima quello della v5.47.0 (+61, la misura più 20: il lotto 0557 del design system, il menu Moduli su una riga a 208 px, voci 4612 e 4790, richieste 418 e 419), e prima quello della v5.46.0 (+238, la misura più 20: il lotto 0556 del design system, l\'aderenza di Project, voce 4782, richieste 414-417, sì di zr-pm-70 del 06/12), e prima quello della v5.41.0 (+351, la misura più 20: la DataTable nella lingua della pagina, LabelsProvider del design system, voce 4735, Decisione 33885 di zr-pm-70 del 05/12), e prima quello della v5.35.0 (+72, la misura più 20: la riga che chiede il pezzo del tema del workspace, voce 4701), e prima quello della v5.32.0 (+84, la misura più 20: Project nel registro dei moduli, voce 4579, Decisione 31004, e i lotti 0546 e 0547 del design system, voci 4563 e 4560), e prima quello della v5.31.0 (+196, la misura più 20: il lotto 0545 del design system, la richiesta 287 +169 e la 257 +31, voce 4384, sì di zr-pm-a0 del 25/11), e prima quello della v5.30.0 (+32, la misura più 20: la sessione scaduta che ricarica la pagina, voce 4475, sì di zr-pm-a0 del 27/11), e prima quello della v5.12.0 (+158, la misura più 20: il lotto 0534 del design system e le fonti della ricerca nel pannello senza risultati, voce 4112, richiesta 295), e prima quello della v5.8.0 (+900, la misura più 20: le azioni del modulo nel cassetto a 320 px del lotto 0530, voce 4095, sì di zr-pm-a0 del 21/11), e prima quello della v5.6.0 (−116, la misura più 20: la sezione degli assistenti della voce 4088 entra e l\'ora delle notifiche va nel pezzo della campanella, zr-pm-a0 del 21/11), e prima quello della v4.35.0 (+109, la misura più 20, il link alla privacy per la verifica Google della voce 3753: Decisione di zr-pm-cc del 13/11), e prima quello della v4.34.0 (+121, la misura più 20, il codice che carica il CSS del pezzo degli avvisi, con gli stili della fascia di assistenza della voce 3723 fuori dal CSS di ogni pagina: sì di zr-pm-74 del 14/11), e prima quello della v4.32.0 (+28, la misura più 20, il menu dell\'ospite della voce 3686: sì di zr-pm-97 del 13/11), e prima quello della v4.31.0 (+92, la misura più 20, il solo file della lingua della voce 3530 e il lotto 0527 del design system: sì di zr-pm-07 del 10/11), e prima quello della v4.30.0 (−73, la misura più 20, un modulo per componente della voce 3511), e prima quello della v4.26.0 (+238, la misura più 20, i lotti 0522 e 0523 del design system coi rimedi delle righe 4 e 136 tolti dal pezzo dei rimedi: sì di zr-pm-07 del 07/11), e prima quello della v4.25.0 (+40, la misura più 20, «Il mio spazio» della voce 3417: Decisione 22468), e prima quello della v4.22.0 (+112, la misura più 20, l\'assistenza della voce 2909: Decisione 22312), e prima quello della v4.20.0 (+146, i lotti 0520 e 0521 del design system con le due chiamate che segnano lette nel pezzo della campanella: Decisione 22247), e prima quello della v4.18.0 (+547, la misura più 20, il lotto 0518 del design system coi rimedi delle righe 5, 46 e 56 tolti: Decisione 22074), e prima quello della v4.17.0 (+420, la misura più 20, il lotto 0517 del design system coi rimedi delle righe 6, 13, 14, 27, 29, 30 e 98 tolti: sì di zr-pm del 06/11, Decisione 22019), e prima quello della v4.11.0 (+247, la misura più 20, il design system 1793914149-8632 con «Il mio spazio» nell\'AppShell: sì di zr-pm del 05/11), e prima quello della v4.10.0 (+411, la misura più 20, i lotti 0515 e 0516 del design system: sì di zr-pm del 05/11), e prima quello della v4.9.0 (+55, la misura più 20, il lotto 0514 del design system: sì di zr-pm del 05/11), e prima quello della v4.8.1 (−110, la misura più 20, l\'Alert nel pezzo degli avvisi: voce 3055, Decisione 21220), e prima quello della v4.8.0 (+378, la misura più 20, il lotto 0513 del design system: sì di zr-pm del 05/11), e prima quello della v4.7.0 (+308, la misura più 20, il lotto 0512 del design system: Decisione 21046), e prima quello della v4.4.0 (−693, la misura più 20, inglese e spagnolo fuori dall\'ingresso: Decisione 20618), e prima quello della v4.2.0 (+360, la misura più 20, il design system nuovo e la foto nella cornice: Decisione 20570), e prima quello della v3.9.0 (−123, la misura più 20, i testi dei codici della ricerca nel pezzo della ricerca: Decisione 18762), e prima quello della v3.8.1 (+40, la misura più 20, il pezzo degli avvisi che si richiede: R5 della revisione 381), e prima quello della v3.7.0 (−404, la misura più 20, coi testi dei due avvisi della cornice ridotta in un pezzo a richiesta: zr-pm, 26/10), e prima quello della v3.6.0 (+80, le fonti di Bookings nell\'invito della ricerca: voce 2549 T2.7; +75, il caricamento della ricerca dal tasto, l\'ora corta e il nome del «+»: voci 2062, 2718 e 2719, Decisione 18231; +25, il colore scelto del workspace: voce 2730; +25, la parola incollata uguale: voce 2062, N1, l\'ultimo rialzo senza contropartita), e prima quella della v3.2.3 (+17 sul tetto della v3.0.0, il modulo spento che non si mostra a chi non può attivarlo: Decisioni 16812 e 16828), e prima quella della v3.0.0, con le righe delle destinazioni delle notifiche nel pezzo della campanella (Decisione 16181), dopo la misura a fine sprint 50 più le eccezioni di zr-pm del 21/10 (+49), del 22/10 (+25), del 23/10 (+18, il nome del contenuto e il suo cambio di lingua: voce 2394) e del 24/10 (+16, la destinazione del credito sotto zero: Decisione 16110), con i dati di esempio e i formattatori dei numeri fuori dall\'ingresso e le correzioni dello sprint dentro, più l\'impronta di zr-auth, quella della cornice che chiede (sprint 42 · T2.5; sprint 50 · T5.4; sprint 60 · T1.3; sprint 61 · T1; sprint 70 · T1.1; voce 2544 T1.4)', () => {
         expect(gzip(soloCornice.js)).toBeLessThanOrEqual(TETTO_DELL_INGRESSO);
-        expect(TETTO_DELL_INGRESSO).toBe(24_891);
+        expect(TETTO_DELL_INGRESSO).toBe(25_204);
     });
 
     // Sprint 106 · T4.1 (voce 3015): i file delle lingue a richiesta hanno un tetto ciascuno, la misura più 20.
-    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 1.614 e 1.811 byte: la misura della v5.148.0 più 20, e prima 1.627 e 1.828, la misura della v5.98.0 più 20, col nome del percorso «‹ genitore» della voce 5085, e prima 1.604 e 1.803, la misura della v5.56.0 più 20, coi testi del TreeTable della voce 4614, e prima 1.307 e 1.465, la misura della v5.54.0 più 20, col nome dell\'unica colonna visibile della voce 4816, e prima 1.278 e 1.436, la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
+    it('inglese e spagnolo, i file delle lingue a richiesta, pesano con gzip al più 2.203 e 2.427 byte: l\'inglese la misura del lotto 0703 più 20, coi testi del TreeTable che ordina e filtra (richiesta 651), e prima 2.182 e 2.427, la misura della voce 0697 più 20, coi testi del filtro per colonna della DataTable (richieste 672 e 675), e prima 1.700 e 1.895, la misura della voce 5973 più 20, coi testi della DataTable col Pager (richiesta 655), e prima 1.614 e 1.811, la misura della v5.148.0 più 20, e prima 1.627 e 1.828, la misura della v5.98.0 più 20, col nome del percorso «‹ genitore» della voce 5085, e prima 1.604 e 1.803, la misura della v5.56.0 più 20, coi testi del TreeTable della voce 4614, e prima 1.307 e 1.465, la misura della v5.54.0 più 20, col nome dell\'unica colonna visibile della voce 4816, e prima 1.278 e 1.436, la misura della v5.49.0 più 20, coi testi del selettore «Colonne» della voce 4800, e prima 1.213 e 1.364, la misura della v5.41.0 più 20, coi testi della DataTable della voce 4735, e prima 998 e 1.127, la misura della v5.32.0 più 20, col nome di Project della voce 4579, e prima 977 e 1.103, la misura della v4.35.0 più 20, con l\'informativa privacy della voce 3753, e prima 938 e 1.059, la misura della v4.31.0 più 20, e prima 948 e 1.071, la misura della v4.4.0 più 20 (sprint 106 · T4.1; lotto 0527)', () => {
         const pesi = Object.fromEntries(Object.entries(soloCornice.lingue).map(([nome, testo]) => [nome.replace(/^assets\/|-[\w-]{8,}\.json$/g, ''), gzip(testo)]));
 
         expect(Object.keys(pesi).sort()).toStrictEqual(['en', 'es']);
         expect(pesi.en).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.en);
         expect(pesi.es).toBeLessThanOrEqual(TETTI_DELLE_LINGUE.es);
-        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 1_614, es: 1_811 });
+        expect(TETTI_DELLE_LINGUE).toStrictEqual({ en: 2_203, es: 2_427 });
     });
 
     // Sprint 70 · T1.1 (voce #2429): le righe delle destinazioni stanno solo nel pezzo della campanella, che le legge quando un
@@ -1018,12 +1061,12 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         expect(gzip(senzaSegniSenzaSideEffects.js) - gzip(coiSegniSenzaSideEffects.js)).toBeGreaterThanOrEqual(500);
     });
 
-    it.each(['README.md', 'CLAUDE.md'])('%s dice il tetto di 24.891 byte, e il 17.478 della v3.0.0 solo dove il README dice come passare alla v3; non più quelli di 24.850 byte, di 24.795 byte, di 24.770 byte, di 24.476 byte, di 24.363 byte, di 24.506 byte, di 24.444 byte, di 24.272 byte, di 23.789 byte, di 23.518 byte, di 23.262 byte, di 23.046 byte, di 22.962 byte, di 22.674 byte, di 22.647 byte, di 22.604 byte, di 22.534 byte, di 22.270 byte, di 22.244 byte, di 21.986 byte, di 21.908 byte, di 21.847 byte, di 21.609 byte, di 21.258 byte, di 21.186 byte, di 21.102 byte, di 20.906 byte, di 20.874 byte, di 20.716 byte, di 19.816 byte, di 19.932 byte, di 19.840 byte, di 19.828 byte, di 19.719 byte, di 19.691 byte, di 19.591 byte, di 19.599 byte, di 19.672 byte, di 19.434 byte, di 19.394 byte, di 19.282 byte, di 19.136 byte, di 18.589 byte, di 18.169 byte, di 17.922 byte, di 17.511 byte, di 17.456 byte, di 17.566 byte, di 17.188 byte, di 16.880 byte, di 17.573 byte, di 17.213 byte, di 17.336 byte, di 17.675, di 17.650, di 17.575, di 17.495, di 17.934, di 17.918, di 17.911, di 17.900, di 17.875, di 17.826, di 17.819, di 17.789, di 18.229, di 18.554, di 18.486, di 18.449 e di 18.432 e nemmeno quello coi 32 byte in più (sprint 33 · T1.3; sprint 36 · T2.6, T3.5; sprint 37 · T4.5; sprint 42 · T2.5; sprint 50 · T5.4; sprint 61 · T1; v2.25.3; sprint 70 · T1.1; voce 2544 T1.4; voce 2549 T2.7; voce 2062 T4.4; voce 2730; sprint 106 · T4.1; voce 3055)', (file) => {
+    it.each(['README.md', 'CLAUDE.md'])('%s dice il tetto di 25.204 byte, e il 17.478 della v3.0.0 solo dove il README dice come passare alla v3; non più quelli di 25.164 byte, di 25.123 byte, di 25.087 byte, di 25.009 byte, di 24.940 byte, di 24.850 byte, di 24.795 byte, di 24.770 byte, di 24.476 byte, di 24.363 byte, di 24.506 byte, di 24.444 byte, di 24.272 byte, di 23.789 byte, di 23.518 byte, di 23.262 byte, di 23.046 byte, di 22.962 byte, di 22.674 byte, di 22.647 byte, di 22.604 byte, di 22.534 byte, di 22.270 byte, di 22.244 byte, di 21.986 byte, di 21.908 byte, di 21.847 byte, di 21.609 byte, di 21.258 byte, di 21.186 byte, di 21.102 byte, di 20.906 byte, di 20.874 byte, di 20.716 byte, di 19.816 byte, di 19.932 byte, di 19.840 byte, di 19.828 byte, di 19.719 byte, di 19.691 byte, di 19.591 byte, di 19.599 byte, di 19.672 byte, di 19.434 byte, di 19.394 byte, di 19.282 byte, di 19.136 byte, di 18.589 byte, di 18.169 byte, di 17.922 byte, di 17.511 byte, di 17.456 byte, di 17.566 byte, di 17.188 byte, di 16.880 byte, di 17.573 byte, di 17.213 byte, di 17.336 byte, di 17.675, di 17.650, di 17.575, di 17.495, di 17.934, di 17.918, di 17.911, di 17.900, di 17.875, di 17.826, di 17.819, di 17.789, di 18.229, di 18.554, di 18.486, di 18.449 e di 18.432 e nemmeno quello coi 32 byte in più (sprint 33 · T1.3; sprint 36 · T2.6, T3.5; sprint 37 · T4.5; sprint 42 · T2.5; sprint 50 · T5.4; sprint 61 · T1; v2.25.3; sprint 70 · T1.1; voce 2544 T1.4; voce 2549 T2.7; voce 2062 T4.4; voce 2730; sprint 106 · T4.1; voce 3055)', (file) => {
         const testo = readFileSync(delRepo(file), 'utf8');
 
         // «32 byte» da soli, non dentro un altro numero.
         expect(volte(testo, '17.478')).toBe(file === 'README.md' ? 1 : 0);
-        expect([volte(testo, '24.891 byte') > 0, volte(testo, '24.850 byte'), volte(testo, '24.795 byte'), volte(testo, '24.770 byte'), volte(testo, '24.476 byte'), volte(testo, '24.363 byte'), volte(testo, '24.506 byte'), volte(testo, '24.444 byte'), volte(testo, '24.272 byte'), volte(testo, '23.789 byte'), volte(testo, '23.518 byte'), volte(testo, '23.262 byte'), volte(testo, '23.046 byte'), volte(testo, '22.962 byte'), volte(testo, '22.674 byte'), volte(testo, '22.647 byte'), volte(testo, '22.604 byte'), volte(testo, '22.534 byte'), volte(testo, '22.270 byte'), volte(testo, '22.244 byte'), volte(testo, '21.986 byte'), volte(testo, '21.908 byte'), volte(testo, '21.847 byte'), volte(testo, '21.609 byte'), volte(testo, '21.258 byte'), volte(testo, '21.186 byte'), volte(testo, '21.102 byte'), volte(testo, '20.906 byte'), volte(testo, '20.874 byte'), volte(testo, '20.716 byte'), volte(testo, '19.816 byte'), volte(testo, '19.932 byte'), volte(testo, '19.840 byte'), volte(testo, '19.828 byte'), volte(testo, '19.719 byte'), volte(testo, '19.691 byte'), volte(testo, '19.591 byte'), volte(testo, '19.599 byte'), volte(testo, '19.672 byte'), volte(testo, '19.434 byte'), volte(testo, '19.394 byte'), volte(testo, '19.282 byte'), volte(testo, '19.136 byte'), volte(testo, '18.589 byte'), volte(testo, '18.169 byte'), volte(testo, '17.922 byte'), volte(testo, '17.511 byte'), volte(testo, '17.456 byte'), volte(testo, '17.566 byte'), volte(testo, '17.188 byte'), volte(testo, '16.880 byte'), volte(testo, '17.573 byte'), volte(testo, '17.213 byte'), volte(testo, '17.336 byte'), volte(testo, '17.675'), volte(testo, '17.650'), volte(testo, '17.575'), volte(testo, '17.495'), volte(testo, '17.490'), volte(testo, '17.934'), volte(testo, '17.918'), volte(testo, '17.911'), volte(testo, '17.900'), volte(testo, '17.875'), volte(testo, '17.826'), volte(testo, '17.819'), volte(testo, '17.789'), volte(testo, '18.229'), volte(testo, '18.554'), volte(testo, '18.486'), volte(testo, '18.449'), volte(testo, '18.432'), volte(testo, '18.464'), [...testo.matchAll(/(?<![\d.])32 byte/g)].length]).toStrictEqual([true, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        expect([volte(testo, '25.204 byte') > 0, volte(testo, '25.164 byte'), volte(testo, '25.123 byte'), volte(testo, '25.087 byte'), volte(testo, '25.009 byte'), volte(testo, '24.940 byte'), volte(testo, '24.850 byte'), volte(testo, '24.795 byte'), volte(testo, '24.770 byte'), volte(testo, '24.476 byte'), volte(testo, '24.363 byte'), volte(testo, '24.506 byte'), volte(testo, '24.444 byte'), volte(testo, '24.272 byte'), volte(testo, '23.789 byte'), volte(testo, '23.518 byte'), volte(testo, '23.262 byte'), volte(testo, '23.046 byte'), volte(testo, '22.962 byte'), volte(testo, '22.674 byte'), volte(testo, '22.647 byte'), volte(testo, '22.604 byte'), volte(testo, '22.534 byte'), volte(testo, '22.270 byte'), volte(testo, '22.244 byte'), volte(testo, '21.986 byte'), volte(testo, '21.908 byte'), volte(testo, '21.847 byte'), volte(testo, '21.609 byte'), volte(testo, '21.258 byte'), volte(testo, '21.186 byte'), volte(testo, '21.102 byte'), volte(testo, '20.906 byte'), volte(testo, '20.874 byte'), volte(testo, '20.716 byte'), volte(testo, '19.816 byte'), volte(testo, '19.932 byte'), volte(testo, '19.840 byte'), volte(testo, '19.828 byte'), volte(testo, '19.719 byte'), volte(testo, '19.691 byte'), volte(testo, '19.591 byte'), volte(testo, '19.599 byte'), volte(testo, '19.672 byte'), volte(testo, '19.434 byte'), volte(testo, '19.394 byte'), volte(testo, '19.282 byte'), volte(testo, '19.136 byte'), volte(testo, '18.589 byte'), volte(testo, '18.169 byte'), volte(testo, '17.922 byte'), volte(testo, '17.511 byte'), volte(testo, '17.456 byte'), volte(testo, '17.566 byte'), volte(testo, '17.188 byte'), volte(testo, '16.880 byte'), volte(testo, '17.573 byte'), volte(testo, '17.213 byte'), volte(testo, '17.336 byte'), volte(testo, '17.675'), volte(testo, '17.650'), volte(testo, '17.575'), volte(testo, '17.495'), volte(testo, '17.490'), volte(testo, '17.934'), volte(testo, '17.918'), volte(testo, '17.911'), volte(testo, '17.900'), volte(testo, '17.875'), volte(testo, '17.826'), volte(testo, '17.819'), volte(testo, '17.789'), volte(testo, '18.229'), volte(testo, '18.554'), volte(testo, '18.486'), volte(testo, '18.449'), volte(testo, '18.432'), volte(testo, '18.464'), [...testo.matchAll(/(?<![\d.])32 byte/g)].length]).toStrictEqual([true, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     });
 
     // Sprint 74 · T2.7 (voce 2549): +532 per le risorse di Bookings, i loro testi nelle tre lingue e la data della prenotazione,
@@ -1129,7 +1172,7 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         ]).toStrictEqual([1, 1, 1, 0, 0]);
     });
 
-    it('il pezzo della campanella pesa, con gzip, al più 3.438 byte (voce 5212: il nome della funzione della nomina persa nel titolo, la misura 3.418 + 20, regola di zr-pm-74 sotto 1 kB; voce 4326: la riga dei crediti degli assistenti finiti, la misura 3.356 + 20, regola di zr-pm-74 sotto 1 kB; voce 5140: i nomi di Project nel titolo e sotto cosa fare, la misura 3.331 + 20, regola di zr-pm-74 sotto 1 kB; voce 4333: il nome di chi è uscito dal workspace nel titolo, la misura 3.128 + 20, regola di zr-pm-74 sotto 1 kB; v5.32.1: i titoli e le righe delle sette notifiche di Project, la misura 3.088 + 20, regola di zr-pm-74 sotto 1 kB; v5.32.0: la riga della menzione nel piano di Project, voce 4626, la misura 2.971 + 20, regola di zr-pm-74 sotto 1 kB; v5.6.0: l\'ora corta delle notifiche, `quando`, uscita dal JS d\'ingresso, voce 4088, la misura 2.929 + 20, regola di zr-pm-74 sotto 1 kB; v5.4.0: i due avvisi di Finanze, voce 3569, la misura 2.721 + 20, 53 byte più di prima (2.668); v4.30.0: le frasi della sola lingua della pagina, senza l\'inglese, voce 3511, la misura 2.665 + 20, 33 byte in meno di prima (2.698); v4.23.0: le quattro righe delle notifiche da cliente, la misura 2.625 + 20, sì di zr-pm-07; e la campanella della cornice del cliente, che dal pezzo prende la destinazione in «Il mio spazio» e le due chiamate con le rotte del cliente, la misura 2.709 + 20, sì di zr-pm-07; v4.20.0: le due chiamate che segnano lette le notifiche, uscite dal JS d\'ingresso, la misura 2.572 + 20, Decisione 22247; v4.16.0: il titolo del Gate per esito, la misura 2.310 + 20, zr-pm-07 06/11; v3.6.1: le destinazioni delle scadenze di una scheda, del promemoria di una To-do e dell\'invito accettato, la misura 2.270 + 20, zr-pm 26/10): la misura della v3.0.0, con le righe delle destinazioni delle notifiche e le due delle Scadenze (sprint 70 · T1.5, T2.1), più la riga della richiesta sul preventivo (v3.2.2), col taglio del nome di chi ha fatto, con le frasi guardate all\'arrivo e con la riga del conto e della board (sprint 33 · T1.7, T2.4, T3.6; sprint 34 · T2.7; sprint 36 · T5.4)', () => {
+    it('il pezzo della campanella pesa, con gzip, al più 3.511 byte (voce 5818: la To-do con la scelta «Senza assegnatario» e la proposta nuova di AI Board nel registro delle destinazioni, la misura 3.491 + 20, regola di zr-pm-74 sotto 1 kB; voce 5907: la riga del lavoro di AI Board che aspetta il sì e i due titoli di AI Board, la misura 3.462 + 20, regola di zr-pm-74 sotto 1 kB; voce 5212: il nome della funzione della nomina persa nel titolo, la misura 3.418 + 20, regola di zr-pm-74 sotto 1 kB; voce 4326: la riga dei crediti degli assistenti finiti, la misura 3.356 + 20, regola di zr-pm-74 sotto 1 kB; voce 5140: i nomi di Project nel titolo e sotto cosa fare, la misura 3.331 + 20, regola di zr-pm-74 sotto 1 kB; voce 4333: il nome di chi è uscito dal workspace nel titolo, la misura 3.128 + 20, regola di zr-pm-74 sotto 1 kB; v5.32.1: i titoli e le righe delle sette notifiche di Project, la misura 3.088 + 20, regola di zr-pm-74 sotto 1 kB; v5.32.0: la riga della menzione nel piano di Project, voce 4626, la misura 2.971 + 20, regola di zr-pm-74 sotto 1 kB; v5.6.0: l\'ora corta delle notifiche, `quando`, uscita dal JS d\'ingresso, voce 4088, la misura 2.929 + 20, regola di zr-pm-74 sotto 1 kB; v5.4.0: i due avvisi di Finanze, voce 3569, la misura 2.721 + 20, 53 byte più di prima (2.668); v4.30.0: le frasi della sola lingua della pagina, senza l\'inglese, voce 3511, la misura 2.665 + 20, 33 byte in meno di prima (2.698); v4.23.0: le quattro righe delle notifiche da cliente, la misura 2.625 + 20, sì di zr-pm-07; e la campanella della cornice del cliente, che dal pezzo prende la destinazione in «Il mio spazio» e le due chiamate con le rotte del cliente, la misura 2.709 + 20, sì di zr-pm-07; v4.20.0: le due chiamate che segnano lette le notifiche, uscite dal JS d\'ingresso, la misura 2.572 + 20, Decisione 22247; v4.16.0: il titolo del Gate per esito, la misura 2.310 + 20, zr-pm-07 06/11; v3.6.1: le destinazioni delle scadenze di una scheda, del promemoria di una To-do e dell\'invito accettato, la misura 2.270 + 20, zr-pm 26/10): la misura della v3.0.0, con le righe delle destinazioni delle notifiche e le due delle Scadenze (sprint 70 · T1.5, T2.1), più la riga della richiesta sul preventivo (v3.2.2), col taglio del nome di chi ha fatto, con le frasi guardate all\'arrivo e con la riga del conto e della board (sprint 33 · T1.7, T2.4, T3.6; sprint 34 · T2.7; sprint 36 · T5.4)', () => {
         const [campanella = ''] = soloCornice.pezzi.filter((pezzo) => pezzo.includes(DELLA_CAMPANELLA));
 
         expect(campanella).not.toBe('');
@@ -1151,10 +1194,10 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // id in una funzione che usa anche la cornice del cliente (+16): 2.625, la misura + 20, sì di zr-pm-07. Sprint 116 · T3:
         // la cornice del cliente prende dal pezzo la destinazione in «Il mio spazio» (+73) e le due chiamate con le rotte del
         // cliente (+11): 2.709, la misura + 20, sì di zr-pm-07 06/11 (meglio nel pezzo che nell'ingresso di zr-home).
-        expect(gzip(campanella)).toBeLessThanOrEqual(3_438);
+        expect(gzip(campanella)).toBeLessThanOrEqual(3_511);
     });
 
-    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.213 byte, il tetto della v5.99.0, col punto 1 della 363 tolto (il Dialog si descrive da sé, richiesta 473) e il Toast muto vivo a dialogo aperto (voce 5084; 2.269 dalla v5.31.0, con l\'Alert inerte a dialogo aperto; 2.234 dalla v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable; 2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382; voce 4515)', () => {
+    it('il pezzo dei rimedi provvisori di tastiera pesa, con gzip, al più 2.350 byte, il tetto della voce 6103 (il pezzo del suggerimento del nome del modulo chiesto a finestra stretta, al posto del `title`; 2.269 dalla v5.192.2, R19, il `title` del nome del modulo accorciato; 2.213 dalla v5.99.0, col punto 1 della 363 tolto (il Dialog si descrive da sé, richiesta 473) e il Toast muto vivo a dialogo aperto (voce 5084; 2.269 dalla v5.31.0, con l\'Alert inerte a dialogo aperto; 2.234 dalla v5.16.0, senza il pezzo del tocco e con Spazio sulla riga della DataTable; 2.085 dalla v5.12.0, col rimedio della 259 tolto e il comando con aria-live inerte; 2.337 dalla v5.6.0; 1.951 dalla v5.1.0; sprint 31 · T3.7; sprint 65 · T2; sprint 69 · T3-T4; patch v2.25.2; sprint 76; sprint 74; sprint 87; richiesta 293; richiesta 259; richiesta 363; richiesta 382; voce 4515))', () => {
         const [rimedi = ''] = soloCornice.aRichiesta.filter((pezzo) => pezzo.includes(DEI_RIMEDI));
 
         expect(rimedi).not.toBe('');
@@ -1199,8 +1242,9 @@ describe('le frasi delle notifiche non stanno nel JS d\'ingresso: sono file a ri
         // 382, Decisione 30366): 2.214 misurati, tetto alla misura più 20. v5.31.0 (voce 4515, da zr-superadmin #4376): a dialogo
         // aperto una zona che annuncia con un comando dentro (un Alert col suo pulsante) è inerte, tranne i Toast: 2.249 misurati,
         // tetto alla misura più 20. v5.99.0 (voce 5084): esce il punto 1 della 363, il `Dialog` si descrive da sé (richiesta 473),
-        // e resta vivo anche il Toast muto (richiesta 472): 2.193 misurati, tetto alla misura più 20.
-        expect(gzip(rimedi)).toBeLessThanOrEqual(2_213);
+        // e resta vivo anche il Toast muto (richiesta 472): 2.193 misurati, tetto alla misura più 20. v5.192.2 (R19, zr-bookings, sì
+        // di zr-pm-ac 30/12): col mouse il `title` del nome del modulo accorciato nella barra stretta: 2.249 misurati, più 20.
+        expect(gzip(rimedi)).toBeLessThanOrEqual(2_350);
     });
 
     it('il pezzo dei rimedi della sola tastiera pesa, con gzip, al più 1.576 byte, la misura della v4.18.0 più 20; prima 2.000 byte: la misura della v3.10.0 più 20, con Esc nella ricerca e nel cassetto, il cassetto che trattiene il fuoco, i menu della barra che si chiudono quando il fuoco esce Home e Fine nei menu della barra le linguette del pannello delle notifiche con le frecce e l\'opzione attiva della ricerca in vista, e i rilievi della revisione (1.967 prima, 1.201 nella v3.8.0, 1.321 con la sola riga 6, 1.438 nella v3.8.1; 2.000 dalla v3.14.1 con Ctrl+K fermo sotto un dialogo o un pannello a tutta pagina)', () => {
@@ -1327,11 +1371,14 @@ describe('l\'aspetto delle pagine pubbliche sta nel suo ingresso, `resources/js/
 // porta; dalla v5.138.0 3.501 (3.481 misurati), coi primi passi dell'`EmptyState` che portano il `Button`, `useLabels` e i testi
 // comuni (lotto 0626, voce 5201, sì di zr-pm-ac del 18/12); dalla v5.144.0 3.530 (3.510 misurati): nel lotto 0631
 // (voce 5206) il contesto delle etichette si divide in `labelsCtx` e `labelsLang`, la misura + 20 (revisione, R5); dalla voce
-// 5588 3.583 (3.563 misurati): l'icona `bot` del lotto 0660 nell'`Icon`, la misura + 20.
-const PER_GLI_ERRORI = ['PaginaDErrore', 'default'];
+// 5588 3.583 (3.563 misurati): l'icona `bot` del lotto 0660 nell'`Icon`, la misura + 20; dalla voce 5840 3.616 (3.596
+// misurati): il testo comune `content` in tre lingue e la regione che scorre del lotto 0675 (richiesta 642), la misura + 20; dalla
+// voce 5875 3.712 (3.692 misurati): il `Button` che sceglie la classe dell'etichetta con un'icona (lotto 0676, richiesta 645), la misura + 20; dalle pagine d'errore comuni
+// (zr-pm 31/12) 4.121 (4.101 misurati): l'avviso di un'azione rifiutata, `AvvisoDiRifiuto`, con l'`Alert` del design system, la misura + 20.
+const PER_GLI_ERRORI = ['AvvisoDiRifiuto', 'PaginaDErrore', 'default'];
 /** Ciò che nel codice costruito c'è solo nel pezzo degli errori: l'icona dei due stati del guasto. */
 const DEGLI_ERRORI = '503: "alert"';
-const TETTO_DEGLI_ERRORI = 3_583;
+const TETTO_DEGLI_ERRORI = 4_121;
 
 describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js/errori` (voce 4716)', () => {
     it.each([
@@ -1345,7 +1392,7 @@ describe('la pagina d\'errore con la cornice sta nel suo ingresso, `resources/js
         expect(costruito().aRichiesta.filter((testo) => testo.includes(DEGLI_ERRORI))).toStrictEqual([]);
     });
 
-    it(`esporta la pagina e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DEGLI_ERRORI} byte`, () => {
+    it(`esporta la pagina e l'avviso, e nient'altro, senza pezzi a richiesta, e pesa con gzip al più ${TETTO_DEGLI_ERRORI} byte`, () => {
         expect([...ingressoDegliErrori.esporta].sort()).toStrictEqual(PER_GLI_ERRORI);
         expect(ingressoDegliErrori.pezzi).toStrictEqual([]);
         expect(ingressoDegliErrori.js).toContain(DEGLI_ERRORI);
@@ -1466,8 +1513,9 @@ describe('il tema del workspace sta in un pezzo a richiesta suo (voce 4701)', ()
 // v5.57.0 (voce 4797): la sezione «Assistenti» della barra. La riga dell'assistente del modulo, coi suoi testi nelle tre lingue e
 // la chiamata a /cornice/assistenti, sta in un pezzo a richiesta, che la cornice chiede solo nella barra di un modulo che ha un
 // assistente (`assistenti-a-richiesta.test.tsx`). Il suo tetto, con gzip, è la misura più 20: 2.170 misurati. v5.118.0 (voce 5198,
-// lotto 0610): 2.217, il testo intero della riga nel suggerimento (`title`), 2.197 misurati.
-const TETTO_DEGLI_ASSISTENTI = 2_217;
+// lotto 0610): 2.217, il testo intero della riga nel suggerimento (`title`), 2.197 misurati. Voce 0698 (richiesta 676): 2.257, con
+// `h` e `cx` che la build mette in file loro, comuni a ingresso e pezzi, quando c'è anche il pezzo del filtro: il pezzo li importa, 2.237 misurati.
+const TETTO_DEGLI_ASSISTENTI = 2_257;
 const DEGLI_ASSISTENTI = '/cornice/assistenti';
 
 describe('la sezione degli assistenti sta in un pezzo a richiesta suo (voce 4797)', () => {
@@ -1489,8 +1537,9 @@ describe('la sezione degli assistenti sta in un pezzo a richiesta suo (voce 4797
 // v5.143.0 (voce 5205, lotto 0630, richiesta 547): il campo «Chiedi al <mestiere>» della barra in alto, l'`AssistantAsk` coi suoi
 // testi nelle tre lingue, sta in un pezzo a richiesta suo, che la cornice chiede solo quando la pagina dà `chiedi` e il modulo ha un
 // assistente (`chiedi-547.test.tsx`). Nel pezzo degli assistenti lo avrebbe portato da 2.197 a 5.653 byte anche a chi non lo usa.
-// Il suo tetto, con gzip, è la misura più 20: 3.860 misurati (643 dall'ingresso di sempre, che ha già il design system).
-const TETTO_DEL_CAMPO = 3_880;
+// Il suo tetto, con gzip, è la misura più 20: 3.860 misurati (643 dall'ingresso di sempre, che ha già il design system); 3.901 dalla
+// voce 0699, 3.881 misurati (i moduli comuni con l'ingresso cambiano quando il filtro esce dalla DataTable).
+const TETTO_DEL_CAMPO = 3_901;
 const DEL_CAMPO = 'Ask the front office';
 
 describe('il campo «Chiedi» sta in un pezzo a richiesta suo (voce 5205)', () => {
@@ -1506,6 +1555,29 @@ describe('il campo «Chiedi» sta in un pezzo a richiesta suo (voce 5205)', () =
         expect(costruita().js).not.toContain(DEL_CAMPO);
         expect(pezzi.map((pezzo) => [DEGLI_ASSISTENTI, DELLA_CAMPANELLA, DELLA_RICERCA, DEI_RIMEDI, DEGLI_AVVISI, DELLA_TASTIERA, DEL_TEMA].some((di) => pezzo.includes(di)))).toStrictEqual([false]);
         expect(gzip(pezzi[0] ?? '')).toBeLessThanOrEqual(TETTO_DEL_CAMPO);
+    });
+});
+
+// Voce 6103 (richiesta 663, lotti 0687 e 0689): il nome del modulo accorciato sotto i 720 px si legge intero nel suggerimento del
+// design system, attaccato da un pezzo a richiesta suo (`suggerimento.ts`) che chiede quello dei rimedi solo a finestra stretta
+// (`nome-del-modulo.test.ts`). Nell'app che prende solo la cornice porta con sé l'`attachTooltip`; nell'ingresso di sempre, che ha
+// già il design system, è il solo codice che attacca. Il suo tetto, con gzip, è la misura più 20: 3.055 misurati (349 dall'ingresso di sempre).
+const TETTO_DEL_SUGGERIMENTO = 3_075;
+const DEL_SUGGERIMENTO = ':scope > .zr-top-product';
+
+describe('il suggerimento del nome del modulo sta in un pezzo a richiesta suo (voce 6103)', () => {
+    const app = [
+        ['solo la cornice, dall\'ingresso per le app', () => soloCornice],
+        ['la cornice e due componenti per nome', () => perNome],
+        ['la stessa cornice, dall\'ingresso di sempre', () => diSempre],
+    ] as const;
+
+    it.each(app)(`«%s»: non nel JS d'ingresso né in un altro pezzo, in un pezzo solo, al più ${TETTO_DEL_SUGGERIMENTO} byte con gzip`, (_nome, costruita) => {
+        const pezzi = costruita().pezzi.filter((pezzo) => pezzo.includes(DEL_SUGGERIMENTO));
+
+        expect(costruita().js).not.toContain(DEL_SUGGERIMENTO);
+        expect(pezzi.map((pezzo) => [DEGLI_ASSISTENTI, DELLA_CAMPANELLA, DELLA_RICERCA, DEI_RIMEDI, DEGLI_AVVISI, DELLA_TASTIERA, DEL_TEMA, DEL_CAMPO].some((di) => pezzo.includes(di)))).toStrictEqual([false]);
+        expect(gzip(pezzi[0] ?? '')).toBeLessThanOrEqual(TETTO_DEL_SUGGERIMENTO);
     });
 });
 

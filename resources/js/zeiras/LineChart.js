@@ -9,7 +9,7 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
-import { Axes, ChartTooltip, Legend, PAD, useWidth } from './interni/niceMax';
+import { Axes, ChartTooltip, Legend, PAD, allInt, useWidth } from './interni/niceMax';
 import { PADM, yScale } from './interni/niceStep';
 import { compact } from './interni/compact';
 import '../../css/zeiras/LineChart.css';
@@ -25,7 +25,7 @@ import '../../css/zeiras/LineChart.css';
     var vals = series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []);
     /* mini: da zero (o dal minimo, se sotto zero) al massimo vero, senza tacche da arrotondare: il riquadro è tutto per la linea (richiesta 430) */
     var sc = mini ? (function () { var lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0])); /* lo zero sempre dentro: l'area si chiude lì (revisione del lotto 0566, R1) */ return { lo: lo, hi: hi > lo ? hi : lo + 1 }; })()
-      : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28)))); /* al più 6 intervalli, e almeno 28 px fra due tacche */
+      : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28))), p.integer != null ? !!p.integer : allInt(vals)); /* al più 6 intervalli, e almeno 28 px fra due tacche; a soli interi se tutti i valori lo sono (richiesta 664) */
     /* il margine sinistro è largo quanto la tacca più larga dell'asse Y più gli 8 px fra la tacca e il grafico (e 1 px d'aria), mai meno di 44:
        «2.000,00 €» si legge intera (richiesta 448). Prima della misura, che Axes fa sul testo vero, vale la stima di 7 px a carattere */
     var yk = mini ? '' : sc.ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);

@@ -248,7 +248,7 @@ describe('la cornice non si disegna in un\'altra lingua (sprint 106 · T2)', () 
         await arrivano('es', 'en');
         await act(() => vi.dynamicImportSettled());
 
-        expect([visibile().includes('Seleccionar todos'), visibile().includes('Seleziona tutti'), visibile().includes('Select all'), montata]).toStrictEqual([true, false, false, 1]);
+        expect([visibile().includes('Seleccionar esta página'), visibile().includes('Seleziona questa pagina'), visibile().includes('Select this page'), montata]).toStrictEqual([true, false, false, 1]);
     });
 
     it('con `<html lang="es">` lo spagnolo, e lui solo, si chiede quando il JS d\'ingresso è eseguito, prima di ogni render (T2.5; voce 3530 · 1)', async () => {

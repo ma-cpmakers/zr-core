@@ -210,6 +210,16 @@ zr-pm del 12/12, per Finanze). Nella barra laterale da 208 px «Business» con �
 c'è posto, nome e scritta restano su una riga, e la voce è alta come le altre. Un nome lungo va a capo accanto
 all'icona. Il gruppo Moduli resta com'è. Righe NA di
 `uat-cornice`. Il rimedio esce quando il design system porta la 459.
+**Dalla `v5.192.2` il nome del modulo nella barra stretta si accorcia con «…»** (R19, da zr-bookings, sì di zr-pm del 30/12).
+Sotto i 720 px, col testo al 200%, un nome lungo accanto ad «Apri il menu» («Bookings», «Reservas», «Amministrazione») portava
+la barra oltre i 320 px. Ora si accorcia con «…», come già col segno Plus, ma solo dopo che le azioni del modulo sono uscite nel cassetto (o se non ne ha): un nome che ci sta resta intero; il pulsante resta largo almeno 44 px; il nome intero
+resta il testo del pulsante per i lettori di schermo. Al tocco il pulsante apre il menu, dove il nome
+c'è intero. Righe NM di `uat-cornice`. Il rimedio esce quando l'`AppShell` del design system lo fa da sé.
+
+**Dalla #6103 il nome accorciato si legge intero nel suggerimento del design system** (richiesta 663, lotti 0687 e 0689: la linea
+guida 10 non vuole più il `title`). Col mouse, col fuoco da tastiera e col dito tenuto fermo; solo quando il nome è accorciato. Lo
+attacca un pezzo a richiesta suo, `resources/js/suggerimento.ts` (tetto 3.075 B con gzip, la misura più 20), che il pezzo dei rimedi
+chiede solo a finestra stretta: chi sta sopra i 720 px non lo scarica.
 
 **Le carte della DealPipeline col dito** (dalla `v4.35.2`, richiesta 293; sì di zr-pm-74 del 16/11): la `DealPipeline` del design
 system sposta una carta solo col drag HTML5, che col dito non parte. Finché il design system non lo fa da sé, lo fa il pacchetto:
@@ -482,9 +492,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 70,3 KB | 24,2 KB | 135,5 KB | 29,6 KB |
-| la cornice e due componenti per nome | 85,6 KB | 29,2 KB | 135,4 KB | 29,7 KB |
-| la stessa cornice, dall'ingresso di sempre | 475,7 KB | 153,4 KB | 123,5 KB | 25,3 KB |
+| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 144,2 KB | 33,0 KB |
+| la cornice e due componenti per nome | 103,4 KB | 35,2 KB | 169,3 KB | 41,2 KB |
+| la stessa cornice, dall'ingresso di sempre | 532,0 KB | 173,5 KB | 139,5 KB | 31,0 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -517,7 +527,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 24.891 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.204 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -611,16 +621,45 @@ la misura più 20. Dalla `v5.49.0` salgono a 1.278 e 1.436 byte, la misura più 
 `DataTable` (#4800, richiesta 421). Dalla `v5.54.0` a 1.307 e 1.465, la misura più 20: il nome della casella dell'unica
 colonna visibile (#4816, richiesta 423). Dalla `v5.56.0` a 1.604 e 1.803, la misura più 20: i testi del `TreeTable` (#4614,
 richiesta 390). Dalla `v5.98.0` a 1.627 e 1.828, la misura più 20: il nome del percorso «‹ genitore» (#5085, lotto 0594). Dalla
-`v5.148.0` a 1.614 e 1.811, la misura più 20: quel nome non c'è più (#5218, lotto 0633).
+`v5.148.0` a 1.614 e 1.811, la misura più 20: quel nome non c'è più (#5218, lotto 0633). Dalla #5973 a 1.700 e 1.895, la
+misura più 20: i testi della `DataTable` col `Pager` (richiesta 655). Dalla `v5.198.0` a 2.182 e 2.427, la misura più 20: i
+testi del filtro per colonna della `DataTable` (richieste 672 e 675). Dal lotto 0703 l'inglese a 2.203, la misura più 20: i testi
+del `TreeTable` che ordina e filtra (richiesta 651); lo spagnolo resta a 2.427.
+Dalla voce 0698 (richiesta 676) il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» della
+`DataTable` stanno in un pezzo a richiesta, `interni/filtroARichiesta.js`, che la tabella chiede con `import()` al primo
+montaggio: nell'ingresso di chi usa la `DataTable` resta il solo pulsante dell'imbuto. L'app «la cornice e due componenti per
+nome» ha un tetto suo, 36.341 byte con gzip, la misura più 20 (zr-pm-ac, 31/12); il pezzo degli assistenti sale a 2.257, la
+misura più 20, perché `h` e `cx` passano in file comuni all'ingresso e ai pezzi.
+Dalla `v5.200.0` (lotto 0699, richiesta 677) nello stesso pezzo stanno anche la barra «Filtra e ordina» sopra la tabella, gli
+annunci dei risultati per i lettori di schermo e i testi del filtro. Finché il pezzo non è arrivato la barra non c'è, e degli
+annunci c'è la sola regione vuota, così i cambi di dopo si leggono; il tetto dell'app per nome scende a 35.433 byte, la misura
+più 20, e quello del campo «Chiedi» sale a 3.901, la misura più 20, perché cambiano i moduli comuni con l'ingresso. Nella stessa
+versione il pulsante del foglio del filtro dice «Apply» in inglese e «Aplicar» in spagnolo (richiesta 678), e in una colonna
+larga quanto il suo titolo (col testo al 200 %, o in una tabella a colonne fisse) titolo e imbuto vanno a capo: l'imbuto sotto, a
+destra nelle colonne allineate a destra, e il titolo non esce più dalla sua cella (richiesta 679).
+Dalla `v5.201.0` un clic sull'imbuto dato prima che il pezzo arrivi non si perde: arrivato il pezzo, l'imbuto vero si apre
+(segnalato il 31/12), e il tetto dell'app per nome sale a 35.466 byte, la misura più 20.
+Dalla `v5.202.0` (lotto 0700) la `DataTable` filtrata per colonna e senza righe mostra `emptyFiltered`, il vuoto della lista
+filtrata che scrive il modulo (richiesta 680), e il link di una colonna `list: 'none'` è la fermata della riga solo dove la colonna
+si vede (richiesta 681): il tetto dell'app per nome sale a 35.828 byte, la misura più 20.
+Dalla `v5.204.0` (lotto 0701) una lista letta in parte e paginata in memoria dà alla `DataTable` il `totalAtLeast` senza
+`onPage`: si sfogliano le righe che ci sono e il piè dice «1–25 di 500+», senza il numero dell'ultima pagina; un filtro della
+tabella lo toglie, dal server resta com'era (richiesta 662): il tetto dell'app per nome sale a 36.054 byte, la misura più 20.
+Dalla `v5.205.0` (lotto 0702) il `Calendar` `picker` con `availability` prenota solo un giorno di `marked` che non è
+spento, con fondo e punto; gli altri sono grigi, senza barra, si raggiungono e non si scelgono, e il nome di ogni giorno dice
+«disponibile» o «non disponibile» nelle tre lingue (richiesta 654, kit di Bookings). Senza la prop il calendario non cambia.
+Dalla `v5.210.0` (lotto 0704) la `KanbanBoard` e la `DealPipeline` si ordinano e si filtrano (`sorts`, `filterFields`,
+richiesta 651): «Ordina» col suo menu e «Filtra» col pannello dei campi, che arriva a richiesta come l'imbuto della
+`DataTable` (prima c'è il pulsante, e un clic dato prima del pezzo lo apre quando arriva). Senza le prop nuove non cambiano.
 Hanno
-un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.438 byte la campanella (3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.213 i rimedi (2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
+un tetto anche i cinque pezzi di JS a richiesta (sei dalla `v4.35.2` alla `v5.12.0`, col pezzo del tocco), ognuno alla sua misura: 3.511 byte la campanella (3.482 fino alla voce #5818, 3.438 fino alla voce #5907, 3.376 fino alla `v5.119.0`, 3.351 fino alla `v5.113.1`, 3.148 fino alla `v5.110.0`, 3.108 fino alla voce #4333, 2.991 fino alla `v5.32.0`, 2.949 fino alla `v5.31.0`, 2.741 fino alla `v5.5.0`, 2.685 fino alla `v5.3.0`), 2.350 i rimedi (2.269 fino alla voce #6103, 2.213 fino alla `v5.192.1`, 2.269 fino alla `v5.98.0`, 2.234 fino alla `v5.30.0`, 2.085 fino alla `v5.12.0`, 2.337 fino alla `v5.7.0`, 1.951 fino alla `v5.5.0`, 1.640 fino alla `v5.0.1`, 1.472 fino alla `v4.35.1`), 1.797 la
 ricerca, dalla `v3.7.0` 778 gli avvisi e dalla `v4.8.1` 1.108, con l'Alert, e dalla `v4.22.0` 1.554, con la fascia di assistenza (la misura più 20), e dalla `v4.25.0` 1.776, con «Il mio spazio», e dalla `v4.30.0` 1.730, coi moduli per componente, e dalla `v4.34.1` 1.859, col foglio di stile non arrivato richiesto una volta, e dalla `v5.171.1` 2.008, con l'altezza della barra di assistenza per i browser di prima (#5481), e dalla `v3.8.0` 1.201 la tastiera, 1.438 dalla `v3.8.1`, 1.993 dalla `v3.10.0`, 2.000 dalla `v3.14.1` e 1.576 dalla `v4.18.0` (la misura più 20, di riga in riga per i rimedi di tastiera e al più
 2.000 byte: Decisione 18611; i byte che
 lascia liberi nel pezzo dei rimedi restano nel suo tetto, per i prossimi rimedi: zr-pm, 26/10/2026), e dalla `v4.35.2` 1.240 il pezzo
 del tocco, 1.359 dalla `v4.35.3`, 1.390 dalla `v4.35.4` (la misura più 20; i rimedi salgono a 1.640, la misura più 20, per ciò che lo chiede e gli passa il dito: sì di zr-pm-74 del 16/11), 1.443 dalla `v4.36.0`, con le schede della `KanbanBoard` (richiesta 294, la misura più 20, sì di zr-pm-74 del 16/11), e 1.500 nella stessa, col padding della lavagna a fine corsa (la misura più 20), e 1.541 nella stessa, coi rilievi R5 e R6 della revisione della `v4.35.2` (la misura più 20), e 1.583 dalla `v4.36.1`, con `dragenter` e `dragleave` (R2 della revisione della `v4.36.0`, la misura più 20), e 1.678 dalla `v5.0.1`, col segno della lavagna quando il puntatore ne esce (richiesta 299, regola di zr-pm-74 del 18/11; la misura più 20). Dalla `v5.16.0` il pezzo del tocco non c'è più: lo fa il
 design system (lotto 0536, voce #4164), e i rimedi, senza ciò che lo chiedeva e gli passava il dito, scendono, e con Spazio sulla riga della `DataTable` (richiesta 382) e il comando con
 `aria-live` inerte (363) sono a 2.234, la misura più 20; nella `v5.31.0` a 2.269, la misura più 20, con l'`Alert` che a dialogo aperto è
-inerte quando ha un comando, mentre i `Toast` restano vivi (#4515); nella `v5.99.0` a 2.213, la misura più 20: il punto 1 della 363 (la descrizione del `Dialog`) esce, lo fa il design system (richiesta 473), e resta vivo anche il `Toast` muto, senza `role` (richiesta 472, #5084). I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
+inerte quando ha un comando, mentre i `Toast` restano vivi (#4515); nella `v5.99.0` a 2.213, la misura più 20: il punto 1 della 363 (la descrizione del `Dialog`) esce, lo fa il design system (richiesta 473), e resta vivo anche il `Toast` muto, senza `role` (richiesta 472, #5084); nella `v5.192.2` di nuovo a 2.269, la misura più 20, col `title` del nome del modulo accorciato nella barra stretta (R19); dalla #6103 a 2.350, la misura più 20, con la richiesta del pezzo del suggerimento al posto del `title`. I rimedi salgono a 1.951 nella `v5.1.0`, la misura più 20: la carta
 della `DealCard` senza importo (richiesta 259, rimedio provvisorio, sì di zr-pm-74 del 18/11), e a 2.337 nella `v5.6.0`, la misura
 più 20: il `Dialog` descritto dalla sua `description` e il resto della pagina inerte a dialogo aperto (richiesta 363, sì di
 zr-pm-a0 del 25/11). Quello dei rimedi era di
@@ -657,7 +696,9 @@ misura più 20: l'ora corta delle notifiche, uscita dal JS d'ingresso (#4088, re
 20: il nome di chi è uscito dal workspace nel titolo della sua notifica. Con la `v5.111.0` (voce #5140) è salito a 3.351, la
 misura più 20: i nomi di Project nel titolo, e sotto cosa fare. Con la `v5.114.0` (voce #4326) è salito a 3.376, la misura più
 20: la riga dei crediti degli assistenti finiti nel registro delle destinazioni. Con la `v5.120.0` (voce #5212) a 3.438,
-la misura più 20: il nome della funzione che chi legge ha perso, nell'avviso della nomina di Project. Dalla `v2.0.0` l'eccezione per i
+la misura più 20: il nome della funzione che chi legge ha perso, nell'avviso della nomina di Project. Con la voce #5907 a
+3.482, la misura più 20: la riga del lavoro di AI Board che aspetta il sì nel registro delle destinazioni, e i due titoli di AI Board. Con la voce #5818 a 3.511, la misura più 20: la To-do con la scelta «Senza
+assegnatario» e la proposta nuova di AI Board nel registro delle destinazioni. Dalla `v2.0.0` l'eccezione per i
 rimedi provvisori di tastiera è finita: ciò che compone le righe delle notifiche è uscito dal JS d'ingresso, e sta nel
 pezzo della campanella.
 
@@ -672,8 +713,8 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 253,1 KB | 40,4 KB | 16,4 KB | 4,8 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 126,9 KB | 21,7 KB | 16,4 KB | 4,8 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 268,0 KB | 43,1 KB | 16,4 KB | 5,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 130,7 KB | 22,8 KB | 16,4 KB | 5,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
@@ -1052,6 +1093,7 @@ zeiras/zr-core`, poi la build), e un modulo indietro di più versioni le fa tutt
 | `v5.185.0` | dal design system `ds-1798278753-0a8e` (lotto 0671; voce #5752; richiesta 635, da zr-aiboard). `KanbanCard` con `href`: la carta intera è un link, un elemento `a` con lo stesso aspetto; un clic apre l'indirizzo, Ctrl/Cmd+clic lo apre in una scheda nuova, Invio sul link lo apre, e nel Tab è una fermata sola con l'anello del fuoco. Nel link non sta un pulsante: con `href` il «⋯» (`actions`) non c'è e il voto si mostra come numero. `title` resta testo. Senza `href` la carta è come prima. Dentro la `KanbanBoard` un `onOpenCard` scatta anche sulla carta col link, insieme al link: un modulo che dà `href` alle carte non dà `onOpenCard`. Per il resto niente da fare nei moduli oltre all'aggiornamento. |
 | `v5.186.0` | dal design system `ds-1798302712-d84b` (lotto 0672; voce #5771; richieste 636 e 637, da zr-aiboard). `KanbanCard` con `detailsBelow`: etichette e contenuto del modulo (`meta`) sotto il titolo invece che sopra; con `href` la carta resta un solo link. `KanbanBoard` con `lists[].meta`: una riga sotto il nome della lista, nella testa della colonna, e il numero delle schede resta accanto al nome (`countBeside` di `KanbanColumn`). La `DealPipeline` con `sums="head"` non cambia. Senza le due prop nuove niente cambia. |
 | `v5.187.0` | dal design system `ds-1798321351-1dcb` (lotto 0673; voce #5774; richieste 638-640, da zr-aiboard). Nella `KanbanColumn` le carte di una colonna piena tengono la loro altezza e la colonna scorre. `DataTable` con `fillHeight`: in un contenitore con un'altezza la tabella lo riempie, l'intestazione resta ferma e scorre solo il corpo, in verticale e in larghezza nello stesso riquadro. `KanbanCard` compatta (`compact`, `status`, `owner`, `stale`, `waiting`): il titolo, sotto lo stato e il responsabile su una riga, «fermo da N g» solo se il modulo lo dà, l'attesa col motivo in una chip; con `href` resta un solo link. Senza le prop nuove niente cambia. |
+| `v5.188.0` | dal design system `ds-1798336073-0d14` (lotto 0674; voci #5604, #5647, #5680 e #5681; richieste 620, 623, 626 e 627). Testo e interlinea del design system in `rem`: col testo grande del browser crescono con lui (WCAG 1.4.4). Con il testo grande il piede fisso del `SetupFlow` e degli altri non copre il contenuto: scorre in fondo al passo, con la frase d'aiuto sopra i pulsanti (WCAG 1.4.10). Nella `DataTable` con righe che si aprono, se una cella ha un link il fuoco va solo a lui: un punto di Tab per riga, anello sul link. Con `mobile="list"` sotto i 720 px «Ordina per» sta sopra l'elenco, con le colonne ordinabili. Senza prop nuove. |
 
 Lo script UAT della cornice sta nel repo, non nello zip: si prende dal tag e si lancia su una pagina vera del modulo
 (`node uat-cornice.mjs <indirizzo> --parola <testo>`, il resto nel suo commento in testa; dalla `v5.22.0` il giro
@@ -2552,7 +2594,7 @@ cornice === null ? pagina : (
   la prop `piano` (`<Cornice piano … />`, o sul layout della cornice) quando la pagina del piano esiste su app.zeiras.com
   (`/azienda/impostazioni/piano`): allora il menu è quello del design system, con «Piano» fra Impostazioni e Azienda.
   Dalla `v4.35.0` (#3753) prima della linea c'è sempre anche «Informativa privacy», con o senza `piano`: apre in una scheda
-  nuova l'informativa di Zeiras nella lingua della pagina (`https://zeiras.com/privacy/`, `/en/privacy/`, `/es/privacidad/`;
+  nuova l'informativa di Zeiras nella lingua della pagina (`https://zeiras.com/privacy/`, `/en/privacy/`, `/es/privacy/`;
   una lingua nuova dà la sua pagina, o quella inglese, nel suo file in `resources/lingue/`, chiave `privacyUrl`). Serve alla
   verifica di Google, che vuole il link all'informativa ben visibile nell'app (Decisione di zr-pm-cc del 13/11). Il design
   system non ha la voce: la aggiunge la cornice, coi suoi pezzi (icona `lock`), e il menu lo dà sempre la cornice
@@ -2768,8 +2810,8 @@ non è nel percorso. Dalla `v3.6.1` Project Management ha anche le scadenze di u
 un percorso può finire con un parametro, uno, col suo segnaposto. Dalla `v5.114.0` (#4326) un percorso può finire anche con
 un'ancora, una sola, `#` e minuscole, cifre o trattini, senza segnaposto: il clic apre la sezione della pagina. Dalla `v4.12.0` anche il Gate deciso
 (`board.gate.deciso`), con `/c/{id}`: il Gate è una scheda. Dalla `v5.30.0` (#4331) anche le schede senza assegnatario
-(`board.schede.senza_assegnatario`), col percorso vuoto: il clic apre la Board del workspace, `https://board.zeiras.com/w/<slug>`,
-finché Board non ha una pagina delle schede senza assegnatario. E la voce della Dashboard, `home`, la prima del file,
+(`board.schede.senza_assegnatario`), e dalla #5818 il clic apre la To-do con la scelta «Senza assegnatario», `/todo?vista=senza-assegnatario`
+(prima apriva la Board del workspace): un parametro può avere anche un valore fisso, una minuscola e poi minuscole, cifre o trattini, senza segnaposto. E la voce della Dashboard, `home`, la prima del file,
 ha l'invito accettato (`io.invito.accettato`), con `/impostazioni/membri`: una notifica senza app (`app: null`) si cerca
 lì, e l'app `home` non c'è. Dalla `v5.114.0` (#4326) ha anche i crediti degli assistenti finiti (`assistenti.crediti.finiti`),
 con `/azienda/agenti#crediti`: apre Azienda › Agenti alla sezione dei crediti, e l'id dell'azienda, se i `dati` lo portano,
@@ -2818,15 +2860,23 @@ di un prodotto: lì un prodotto in arrivo si mostra «In arrivo», non «Disponi
 nessuno, salvo i workspace che il backoffice ammette in anteprima. Dentro la sessione lo stato di un prodotto lo dà il
 backoffice, workspace per workspace, e la cornice `in_arrivo` non lo legge: nel workspace di un'anteprima il prodotto si
 apre, se il registro non lo dà «Presto». Ogni prodotto «Presto» è anche in arrivo; quali prodotti lo sono lo dice il
-registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`: oggi
-nessun modulo è in arrivo senza essere «Presto». Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
+registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`:
+Amministrazione è in arrivo e non è «Presto» (dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti). Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
 dà `disponibile` a ogni workspace. Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà
 `disponibile` a ogni workspace e la accende in quelli nuovi. Dalla `v5.32.3` nemmeno Project è in arrivo (`in_arrivo: false`): project.zeiras.com è aperto a tutti dal 4/12/2026.
-Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`). Fino alla `v1.15.0` il
+Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano Amministrazione e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`). Fino alla `v1.15.0` il
 registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino alla `v5.32.2` anche Project, fino alla `v5.152.0` anche Bookings. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión
 de proyectos»): l'id e l'indirizzo non cambiano, cambia il nome che la cornice mostra.
+Dalla voce #6014 il registro ha anche il modulo d'amministrazione (id `business`, icona `building`, tono `pine`,
+`https://business.zeiras.com`, `plus: true`, dopo AI Board); dalla `v5.192.1` il nome è «Amministrazione» in italiano,
+«Administration» in inglese, «Administración» in spagnolo (nella `v5.192.0` era «Business»), e la voce ha `in_arrivo: true`
+finché business.zeiras.com non è aperto a tutti: id, indirizzo e API restano `business` (zr-pm-ac, 29/12). Un id nuovo vuol dire un valore in più di
+`IdDiProdotto`: un frontend che dà un testo per ogni prodotto (zr-home, `frasiDeiProdotti`) aggiunge `business`, o il suo
+`tsc` è rosso. Dalla voce #6020 una voce può avere `ospiti: false`: il modulo non si mostra nel menu Moduli all'ospite del
+workspace, nemmeno se il backoffice glielo dà `attivo`, e resta solo quando è il modulo aperto. Si scrive solo dove è falso:
+senza il campo gli ospiti vedono il modulo come prima. Oggi lo ha Amministrazione (richiesta di zr-business).
 
 Il colore di un workspace fuori dalla cornice — un elenco dei workspace in una pagina del frontend — lo dà
 `tonoDelWorkspace(id)`, dallo stesso ingresso (dalla `v1.7.0`): è la regola che usa il selettore della cornice, quindi per
@@ -3163,7 +3213,8 @@ l'errore di sempre, il pannello con «Riprova» e la ricerca col suo avviso, dal
 niente è tenuto, come quando la pagina si ricarica (l'orologio dei 30 secondi, sotto, tiene solo chi ha risposto). Da 30 secondi in poi la pagina si ricarica come prima: al più una
 ricarica ogni 30 secondi. Per ricordarselo il pacchetto non scrive niente nel browser — né `sessionStorage`, né
 `localStorage`, né il nome della finestra, né un cookie —: guarda l'orologio della pagina (`performance.now()`), e
-all'uscita non c'è niente da togliere. Dalla `v2.10.0` la cornice di chi c'era prima non resta a schermo oltre i 30
+all'uscita non c'è niente da togliere (l'unico cookie che il pacchetto scrive, dalla voce #5973 e con la decisione di zr-pm-ac del 29/12,
+è `zr_rows`, le righe per pagina che la `DataTable` ricorda per lista: solo il nome della lista e il numero, e «Esci» lo toglie). Dalla `v2.10.0` la cornice di chi c'era prima non resta a schermo oltre i 30
 secondi: una pagina che ha ricevuto la risposta di un'altra persona nei suoi primi 30 secondi si ricarica da sola quando li
 compie, senza un clic e senza un'altra richiesta. Salvo due eccezioni: la ricarica allo scadere si chiede una volta sola, e
 se la pagina la annulla (`beforeunload`) la cornice di prima resta finché da lì non parte un'altra richiesta; in una
@@ -3694,7 +3745,8 @@ import { CampoFile } from '../../vendor/zeiras/zr-core/resources/js/app';
   `disabled`, `labels`. Il tipo è `CampoFileProps`.
 - **La zona**: «Scegli un file» apre la scelta del sistema; un file trascinato sopra la zona le accende l'anello di fuoco del
   design system, e al rilascio è scelto come col clic. Il file scelto si vede col nome, la dimensione e «Togli», che riporta il
-  fuoco su «Scegli un file». Un file alla volta.
+  fuoco su «Scegli un file». Un file alla volta. La dimensione, e quella massima nell'errore, ha una cifra dopo la virgola da
+  1 kB in su («3,0 kB», «25,0 MB»: unità decimali, il separatore della lingua) e i byte interi sotto (dalla voce #5876).
 - **Gli errori**: un file fuori da `accept`, oltre `maxSize` o insieme ad altri non arriva a `onChange` e non prende il posto di
   quello scelto prima; sotto la zona l'errore dice quali tipi sono ammessi o la dimensione massima. `error` è l'errore di chi lo
   usa (il server, per esempio) e si mostra al suo posto.
@@ -3878,7 +3930,11 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   del suo stato. Gli altri restano un 500. Il timeout del blocco della sessione resta il 503 di zr-auth.
 - **Il pulsante.** 404 e 403 portano alla Dashboard («Torna alla Dashboard»); gli altri a «Riprova»: la stessa pagina per un
   GET (l'indirizzo relativo), la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
-  e ogni lingua li ha tutti.
+  e ogni lingua li ha tutti. Dalla `v5.211.0` (#5632) «la Dashboard» è la home del modulo: la voce del registro, non «Presto»,
+  col cui host coincide quello di `APP_URL` (`HostFidati::atteso()`), col suo indirizzo come nel menu Moduli — nel workspace
+  della sessione, `/w/<slug>`, se no la radice — e il suo nome, chiave `backTo.<id>` («Torna al CRM», «Torna alle board», «Torna
+  ai progetti» in AI Board…); un host che il registro non ha porta a zr-home. Un modulo nuovo nel registro porta le sue
+  `backTo.<id>` in ogni lingua, e la CI lo controlla; `backToDashboard` resta, con le parole di `backTo.home`.
 - **La pagina minima** è la vista `zr-core::errori.pagina`: lo stile da un file solo, generato dai token in
   `resources/errori/pagina.css` (`npm run errori`, nella CI con `--controlla`; 2.038 byte, 860 con gzip), chiaro e scuro da
   `prefers-color-scheme`, i caratteri di sistema dopo il nome del font dei token, il segno di Zeiras in linea, niente script,
@@ -3894,7 +3950,7 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   globale del modulo tocca anche il foglio: allora la pagina esce coi soli stili del browser, leggibile ma senza i colori.
 - **Con la cornice.** La pagina d'errore con la cornice la disegna il modulo, perché Inertia è suo. Il pacchetto gli dà
   `PaginaDErrore` dall'ingresso `resources/js/errori`, fuori dai due ingressi della cornice (zero byte nel JS d'ingresso; il suo
-  tetto, con gzip, è 3.583 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
+  tetto, con gzip, è 4.121 byte, la misura più 20), e `PagineDErrore::conLaCornice`, che il modulo chiama una volta nel `boot()`
   del suo provider con la closure che rende la pagina. Le props le prepara il pacchetto (`stato`, `testi` con `titolo`, `testo`
   e `azione`, `indirizzo` del pulsante) e la closure riceve anche la richiesta; lo stato dell'errore lo rimette lui sulla
   risposta. Il secondo argomento è il middleware di Inertia del modulo: il disegno passa da lui, perché un 419 o un 403
@@ -3922,6 +3978,34 @@ resolve: (nome) => (nome === 'ZrErrore' ? PaginaDErrore : pagine[nome]),
 ```blade
 {{-- resources/views/app.blade.php: la pagina ZrErrore non è nel manifest del modulo --}}
 @vite(['resources/js/app.tsx', ...($page['component'] === 'ZrErrore' ? [] : ["resources/js/pages/{$page['component']}.tsx"])])
+```
+
+- **Le pagine d'errore comuni.** Dalla `v5.201.0` (spec di zr-pm del 31/12) i sei stati hanno gli stessi testi in tutti i moduli,
+  e nessun modulo ne tiene copie sue. Il 404 non dice se la cosa esiste ma è riservata. Il 403 con la cornice e un workspace aperto
+  ha «Vedi a chi chiedere», che porta a Persone del workspace in zr-home (`/w/<slug>/impostazioni/membri`); per l'ospite, senza
+  workspace e nella pagina minima resta «Torna alla Dashboard». Il 429 dice i minuti che mancano quando il server li dà
+  (`Retry-After` in secondi o come data HTTP, arrotondati per eccesso, «1 minuto» o «{n} minuti»), se no «Aspetta qualche
+  minuto»; niente conto alla rovescia, e «Riprova» è sempre attivo. Il 500 e il 503 dopo un invio (un verbo che non è GET o
+  HEAD) dicono «Non sappiamo se l'operazione è riuscita» e portano con «Torna alla pagina di prima» alla pagina di partenza
+  della stessa origine, riletta dal server, se no alla Dashboard; nessuna pagina rimanda i dati da sola. Dopo l'apertura di una
+  pagina restano la frase e «Riprova». Un invio di Inertia che non riceve la cornice ha ancora la visita intera verso la pagina
+  di prima, e lì la frase dell'invio non arriva.
+- **L'avviso di un'azione rifiutata.** Un 403 su un'azione non cambia pagina: la persona resta dov'è e ciò che ha scritto resta
+  nei campi. Il modulo prende i dati da `PagineDErrore::rifiuto($richiesta)` (`titolo`, `testo`, `collegamento`, `nuovaScheda`
+  nella lingua della persona, e `indirizzo`, Persone del workspace aperto, o `null` per l'ospite e senza workspace) e mostra
+  `AvvisoDiRifiuto` dall'ingresso `resources/js/errori`, vicino al pulsante premuto, sopra di lui: l'`Alert` del design system
+  in `danger`, che il lettore di schermo annuncia, col collegamento «Vedi a chi chiedere» che apre un'altra scheda e lo dice al
+  lettore di schermo. Vale solo per un rifiuto che dipende dal ruolo: per un altro motivo il modulo dice quel motivo, e un
+  avviso suo che dice già cosa non è stato salvato resta il solo. «Non puoi farlo» non si usa più.
+
+```php
+// nel controller del modulo, dove il ruolo non permette l'azione
+return back()->with('rifiuto', PagineDErrore::rifiuto($request));
+```
+
+```tsx
+// nella pagina, sopra il pulsante premuto
+{rifiuto ? <AvvisoDiRifiuto {...rifiuto} /> : null}
 ```
 
 - **La rotta di ripiego.** Un indirizzo che non corrisponde a nessuna rotta fallisce prima della sessione, e la pagina non
@@ -4287,6 +4371,49 @@ e si lascia con un caricamento intero: ci si arriva con un link normale (`<a hre
 stesso modo o, dal server, con `Inertia::location()`. Aperta con una visita di Inertia, le sue sorgenti restano bloccate;
 lasciata con una visita di Inertia, la sua CSP più larga resta sulle pagine dopo.
 
+### Una pagina che si lascia incorniciare
+
+`frame-ancestors` è `'none'` per tutti, e né `config/zr-core.php` né un insieme di una pagina lo allargano. Dalla `v5.203.0` una
+pagina pubblica che un cliente mette nel suo sito, dentro un `<iframe>` (le prenotazioni di Bookings), dice da quali siti
+nel suo controller, a runtime, perché i siti sono dati del cliente e non configurazione del modulo:
+
+```php
+IntestazioniSicurezza::incorniciabileDa($calendario->siti_che_incorniciano); // ['https://www.cliente.example', …]
+```
+
+- Entrano solo origini `https://` scritte per intero, come nelle altre direttive; non `'self'`, non jolly, non schemi
+  interi; al più 20 (`IntestazioniSicurezza::MAX_CORNICI`), nell'ordine dato e una volta sola. Una che non entra è
+  scartata e lascia l'avviso nel log, senza il suo valore. Nessuna valida, o una lista vuota: resta `'none'`.
+  `IntestazioniSicurezza::puoIncorniciare($origine)` dice la stessa regola: il modulo la usa quando il cliente salva i
+  suoi siti, perché uno scritto male (una barra in fondo, una maiuscola) non diventi un avviso a ogni visita.
+- Vale solo per una richiesta **senza la sessione di una persona né un gettone**: se la sessione porta lo stato di
+  zr-auth (una persona, un ospite, lo staff, un ingresso a metà) o la richiesta ha un'intestazione `Authorization`,
+  `frame-ancestors` resta `'none'`, qualunque cosa la pagina chieda. Una pagina incorniciabile non deve mostrare niente
+  di una persona entrata.
+- Cambia solo `frame-ancestors`: il resto della CSP, quello del modulo e quello della pagina con nome, resta com'è. Vale
+  per la risposta a quella richiesta sola, e chiamata due volte vale l'ultima.
+- Per «gettone» la classe conosce l'intestazione `Authorization` e lo stato di zr-auth nella sessione: un modulo che
+  riconosce una persona in un altro modo (un cookie suo, un parametro) non chiama `incorniciabileDa` su quella rotta.
+- La chiamata si fa quando la risposta è decisa: se dopo il controller lancia un errore, la pagina d'errore esce con le
+  stesse origini. E una risposta che cambia con la sessione non va in una cache condivisa (`Cache-Control: private`).
+- I cookie che la pagina usa dentro l'`<iframe>` di un altro sito (`SameSite=None; Secure; Partitioned`) sono del modulo,
+  e sulle sue rotte incorniciabili il server web non manda `X-Frame-Options`.
+
+Dalla `v5.208.0` una pagina fatta per stare nel sito di chiunque (un calendario di Bookings che il cliente incornicia senza
+aver detto i suoi siti) può dire invece «da ogni sito https», scelta dal modulo rotta per rotta, nel controller:
+
+```php
+IntestazioniSicurezza::incorniciabileDaOgniSito(); // frame-ancestors https:
+```
+
+- `frame-ancestors https:`: ogni sito servito in https, nessuno in http né con un altro schema. Lo schema entra solo da
+  qui: in `incorniciabileDa` resta scartato, perché quelle origini sono dati del cliente.
+- La stessa condizione: con la sessione di una persona o un gettone nella richiesta resta `'none'`, anche se la pagina
+  chiede ogni sito. Cambia solo `frame-ancestors`, vale per la risposta a quella richiesta sola, e fra le due chiamate
+  vale l'ultima.
+- Ogni sito vuol dire anche uno ostile: la pagina non mostra niente di una persona e non offre un'azione che un clic
+  ingannato renda dannosa (una prenotazione si conferma con un passo che il sito attorno non vede, per esempio la mail).
+
 ### Il test nel modulo
 
 Ogni modulo tiene nel suo repo un test che chiede una sua pagina e confronta le cinque intestazioni coi valori scritti per
@@ -4347,7 +4474,8 @@ resta al server web:
 - **la pagina di manutenzione pre-renderizzata** (`php artisan down --render=…`): esce prima che Laravel parta, senza
   passare dai middleware. Il 503 della manutenzione senza `--render` passa dalla classe;
 - **`X-Frame-Options`**: la classe non la manda. L'incorniciamento lo vieta già `frame-ancestors 'none'` della CSP; chi la
-  vuole anche come intestazione la mette nel server web.
+  vuole anche come intestazione la mette nel server web, ma non sulle rotte di una pagina incorniciabile («Una pagina che
+  si lascia incorniciare»).
 
 Se il server web aggiunge alle risposte di Laravel un'intestazione che scrive anche la classe, la risposta la porta due
 volte: nel server web si toglie, o si tiene con lo stesso valore. La CSP si toglie e basta: due CSP sono due politiche, e

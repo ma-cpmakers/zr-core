@@ -9,12 +9,13 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
+import { onTip } from './interni/onTip';
 
   /* ---------- Menu (P-15: menu contestuali e «+») ---------- */
   function Menu(p) {
     var ref = useRef(null), mid = useId('mnu'), last = useRef(p); last.current = p; /* Esc legge le props di adesso (returnFocus arrivato dopo l'apertura) */
     React.useEffect(function () {
-      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
+      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !onTip(e) && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
       function key(e) { if (e.key === 'Escape') { e.stopPropagation(); last.current.onClose(); back(); } }
       var t = setTimeout(function () { document.addEventListener('mousedown', close); }, 0);
       document.addEventListener('keydown', key, true);

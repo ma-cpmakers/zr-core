@@ -17,7 +17,7 @@
         { "tipo": "board.scheda.scade_oggi", "percorso": "/c/{id}" },
         { "tipo": "board.gate.deciso", "percorso": "/c/{id}" },
         { "tipo": "board.todo.promemoria", "percorso": "/todo?todo={id}" },
-        { "tipo": "board.schede.senza_assegnatario", "percorso": "" }
+        { "tipo": "board.schede.senza_assegnatario", "percorso": "/todo?vista=senza-assegnatario" }
     ],
     "crm": [
         { "tipo": "com.zeiras.crm.persona.creata", "percorso": "/contatti/{id}" },
@@ -63,5 +63,9 @@
         { "tipo": "project.decisione.registrata_a_nome", "percorso": "/progetti/{progetto_id}/registri/decisioni" },
         { "tipo": "project.nomina.sostituita", "percorso": "/progetti/{progetto_id}" },
         { "tipo": "project.promemoria", "percorso": "/progetti/{progetto_id}/wbs?riga={riga_id}" }
+    ],
+    "aiboard": [
+        { "tipo": "aiboard.lavoro.aspetta_si", "percorso": "/jobs?job={id}" },
+        { "tipo": "aiboard.proposta.nuova", "percorso": "/proposals/{id}" }
     ]
 }

@@ -5,16 +5,16 @@
 .zr-cal { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; color: var(--ink); }
 .zr-cal.is-picker { width: max-content; max-width: 100%; }
 .zr-cal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.zr-cal-title { font-size: 15px; line-height: 22px; font-weight: 600; }
+.zr-cal-title { font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; }
 .zr-cal-nav { display: flex; gap: var(--space-2); }
 @media (pointer: coarse) { .zr-cal-nav { gap: var(--space-3); } } /* al tocco 12 px fra «Mese precedente» e «Mese successivo», sm a sola icona: le aree da 44 si toccano senza coprirsi (richiesta 233) */
 .zr-cal-nav .zr-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; } /* il mese (o la settimana) prima o dopo è tutto fuori da min/max: la freccia resta col fuoco e non cambia mese (richiesta 487) */
 @media (max-width: 719.98px) { .zr-cal-nav .zr-btn-icon { width: 44px; height: 44px; } } /* sotto i 720 px le frecce del mese (o della settimana) sono da 44px anche col mouse (richiesta 487) */
 .zr-cal-grid { border-collapse: collapse; table-layout: fixed; }
-.zr-cal-grid th { padding: 0 0 var(--space-1-5); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); text-align: center; text-transform: capitalize; }
+.zr-cal-grid th { padding: 0 0 var(--space-1-5); font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--ink-muted); text-align: center; text-transform: capitalize; }
 .zr-cal-cell { padding: 1px; vertical-align: top; text-align: center; }
-.zr-cal-day { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
-.zr-cal-day:hover:not(.is-disabled):not(.is-selected) { background: var(--surface-sunken); }
+.zr-cal-day { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: inherit; font-size: 0.875rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.zr-cal-day:hover:not(.is-disabled):not(.is-unavailable):not(.is-available):not(.is-selected) { background: var(--surface-sunken); }
 .zr-cal-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; z-index: 1; }
 .zr-cal-day.is-today { font-weight: 700; border-color: var(--line-strong); }
 .zr-cal-day.is-selected { background: var(--pine); border-color: var(--pine); color: var(--on-pine); font-weight: 600; }
@@ -22,12 +22,18 @@
 .zr-cal-cell.is-outside .zr-cal-day:not(.is-selected) { color: var(--ink-muted); }
 .zr-cal-dot { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: var(--radius-pill); background: var(--pine); }
 .zr-cal-day.is-selected .zr-cal-dot { background: var(--on-pine); }
+.zr-cal-day.is-unavailable:not(.is-selected) { color: var(--ink-muted); cursor: not-allowed; } /* availability: il giorno che non si prenota è solo grigio, senza barra (richiesta 654) */
+.zr-cal-day.is-available:not(.is-selected) { background: var(--pine-soft); } /* il giorno prenotabile: fondo pine-soft e punto */
+.zr-cal-day.is-available:hover:not(.is-selected) { background: var(--pine-soft); border-color: var(--pine); }
+.zr-cal.is-picker:has(.is-available, .is-unavailable) .zr-cal-day { height: max(40px, calc(1em + 22px)); } .zr-cal.is-picker:has(.is-available, .is-unavailable) .zr-cal-num { line-height: 1; } /* availability col testo grande: il giorno cresce e il punto resta sotto il numero (richiesta 654, T1.5) */
+@media (pointer: coarse) { .zr-cal.is-picker:has(.is-available, .is-unavailable) .zr-cal-day { height: max(44px, calc(1em + 22px)); } }
+@media (forced-colors: active) { .zr-cal-day.is-unavailable { color: GrayText; } .zr-cal-day.is-available .zr-cal-dot { forced-color-adjust: none; background: CanvasText; } }
 .zr-cal.is-month .zr-cal-grid { width: 100%; }
 .zr-cal.is-month .zr-cal-cell { height: 104px; padding: var(--space-1); border: 1px solid var(--line); text-align: left; }
 .zr-cal.is-month .zr-cal-cell.is-outside { background: var(--surface-sunken); }
-.zr-cal.is-month .zr-cal-day { width: 28px; height: 28px; font-size: 13px; }
+.zr-cal.is-month .zr-cal-day { width: 28px; height: 28px; font-size: 0.8125rem; }
 .zr-cal-evs { display: flex; flex-direction: column; gap: 2px; margin: var(--space-1) 0 0; padding: 0; list-style: none; min-width: 0; }
-.zr-cal-ev, .zr-cal-more { display: block; width: 100%; box-sizing: border-box; padding: 1px var(--space-1-5); border: 0; border-left: 3px solid var(--pine); border-radius: var(--radius-xs); background: var(--pine-soft); color: var(--ink); font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zr-cal-ev, .zr-cal-more { display: block; width: 100%; box-sizing: border-box; padding: 1px var(--space-1-5); border: 0; border-left: 3px solid var(--pine); border-radius: var(--radius-xs); background: var(--pine-soft); color: var(--ink); font: inherit; font-size: 0.75rem; line-height: 1rem; font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 button.zr-cal-ev, .zr-cal-more { cursor: pointer; }
 button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .zr-cal-ev.is-overdue { border-left-color: var(--coral); background: var(--coral-soft); color: var(--coral); font-weight: 600; } /* in ritardo: fondo e testo corallo con l'orologio (richiesta 524) */
@@ -51,7 +57,7 @@ button.zr-cal-ev:focus-visible, .zr-cal-more:focus-visible { outline: 2px solid 
 .zr-cal-more:hover { color: var(--ink); }
 .zr-cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
 .zr-cal-week .zr-cal-day { width: 100%; height: 60px; gap: 2px; }
-.zr-cal-wd { font-size: 12px; line-height: 16px; font-weight: 500; text-transform: capitalize; color: var(--ink-muted); }
+.zr-cal-wd { font-size: 0.75rem; line-height: 1rem; font-weight: 500; text-transform: capitalize; color: var(--ink-muted); }
 .zr-cal-day.is-selected .zr-cal-wd { color: var(--on-pine); }
 .zr-cal-week .zr-cal-dot { bottom: 4px; }
 @media (pointer: coarse) { .zr-cal.is-picker .zr-cal-day { width: 44px; height: 44px; } }

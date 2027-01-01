@@ -9,12 +9,15 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { drawerBack } from './interni/drawerBack';
 import { Button } from './Button';
+import { textOf } from './interni/textOf';
+import { useScrollRegion } from './interni/useScrollRegion';
 import { useLabels } from './useLabels';
 import { PANEL_FULL } from './interni/PANEL_FULL';
 import { FOCUSABLE } from './interni/FOCUSABLE';
 
   function DetailPanel(p) {
-    var ref = useRef(null), last = useRef(p), C = useLabels(); last.current = p;
+    var ref = useRef(null), last = useRef(p), C = useLabels(), bodyRef = useRef(null); last.current = p;
+    useScrollRegion(bodyRef, textOf(C.content || '', '{name}', String(p.label == null ? '' : p.label))); /* 642 */
     var mqRef = useRef(undefined); if (mqRef.current === undefined) mqRef.current = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(PANEL_FULL) : null;
     var mq = mqRef.current;
     var fullSt = useState(mq ? mq.matches : false), full = fullSt[0], setFull = fullSt[1];
@@ -62,7 +65,7 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
         h('div', { className: 'zr-detail-ctx' }, p.head),
         hasActs ? h('div', { className: 'zr-detail-actions' }, p.actions) : null, /* le azioni del pannello a destra, con la chiusura (richiesta 191): la ✕ resta al suo posto, non si rimonta */
         closeBtn),
-      h('div', { className: 'zr-detail-body' }, p.children),
+      h('div', { ref: bodyRef, className: 'zr-detail-body' }, p.children),
       p.foot ? h('footer', { className: 'zr-detail-foot' }, p.foot) : null);
   }
 

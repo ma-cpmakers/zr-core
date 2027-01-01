@@ -12,7 +12,7 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { useLabels } from './useLabels';
 import { ToastRegion } from './ToastRegion';
-import { radioChosen } from './interni/radioChosen';
+import { piedeInFlusso, radioChosen } from './interni/radioChosen';
 import { FOCUSABLE } from './interni/FOCUSABLE';
 
   function Dialog(p) {
@@ -98,6 +98,16 @@ import { FOCUSABLE } from './interni/FOCUSABLE';
       mo.observe(region, { childList: true, subtree: true });
       return function () { mo.disconnect(); };
     }, [p.open, inline]);
+    /* il piede che resta in vista (sticky) scorre col contenuto quando i pulsanti vanno su più righe o la finestra è bassa (richiesta 623) */
+    React.useLayoutEffect(function () {
+      var box = ref.current, win = box && box.ownerDocument.defaultView; if (!p.open || !box || !win || !win.ResizeObserver) return undefined;
+      var raf = 0;
+      function misura() { var foot = box.querySelector(':scope > .zr-dialog-foot'); if (foot) piedeInFlusso(foot, win.innerHeight); }
+      function poi() { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); }
+      misura();
+      var ro = new win.ResizeObserver(poi), piede = box.querySelector(':scope > .zr-dialog-foot'); ro.observe(box); if (piede) ro.observe(piede); win.addEventListener('resize', poi); /* anche il piede: un'etichetta che va a capo senza cambiare il dialogo rimisura (revisione del lotto 0664, R4) */
+      return function () { ro.disconnect(); win.removeEventListener('resize', poi); win.cancelAnimationFrame(raf); };
+    }, [p.open]);
     /* il Tab resta dentro: dall'ultimo elemento torna al primo, e da Maiusc+Tab sul primo all'ultimo (richiesta 4) */
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;

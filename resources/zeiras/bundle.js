@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"BotCheck"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RecurrenceField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"StatGrid"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantAsk"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"AddField"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"SettingsLayout"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Zeiras","components":[{"name":"Logo"},{"name":"Button"},{"name":"Disclosure"},{"name":"Label"},{"name":"Avatar"},{"name":"AppShell"},{"name":"DashboardHome"},{"name":"ProductTile"},{"name":"ProjectFolder"},{"name":"KanbanCard"},{"name":"KanbanColumn"},{"name":"KanbanBoard"},{"name":"LandingPage"},{"name":"SiteHeader"},{"name":"Hero"},{"name":"PricingCard"},{"name":"FAQ"},{"name":"CtaBand"},{"name":"SiteFooter"},{"name":"Icon"},{"name":"BrandIcon"},{"name":"Field"},{"name":"BotCheck"},{"name":"MentionField"},{"name":"Combobox"},{"name":"AddressField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ToggleGroup"},{"name":"InlineEdit"},{"name":"Calendar"},{"name":"DateField"},{"name":"RecurrenceField"},{"name":"RichTextField"},{"name":"Switch"},{"name":"Tabs"},{"name":"Alert"},{"name":"Toast"},{"name":"Dialog"},{"name":"EmptyState"},{"name":"Progress"},{"name":"PageHeader"},{"name":"DataTable"},{"name":"ColumnsMenu"},{"name":"SavedViewsMenu"},{"name":"ShareDialog"},{"name":"TreeTable"},{"name":"StatCard"},{"name":"StatGrid"},{"name":"LineChart"},{"name":"BarChart"},{"name":"DonutChart"},{"name":"CrmContacts"},{"name":"DealPipeline"},{"name":"DescriptionList"},{"name":"ContactDetail"},{"name":"ReportDashboard"},{"name":"AutomationList"},{"name":"WorkflowBuilder"},{"name":"ContentStudio"},{"name":"DetailPanel"},{"name":"AssistantAvatar"},{"name":"AiLabel"},{"name":"AssistantNav"},{"name":"AssistantBubble"},{"name":"AssistantAsk"},{"name":"AssistantPanel"},{"name":"AssistantSession"},{"name":"Composer"},{"name":"AddField"},{"name":"Menu"},{"name":"SectionHeading"},{"name":"StepList"},{"name":"AudienceGrid"},{"name":"Skeleton"},{"name":"FilterBar"},{"name":"ChartCard"},{"name":"SectionCard"},{"name":"Sparkline"},{"name":"StatusLabel"},{"name":"RecordHeader"},{"name":"ActivityTimeline"},{"name":"DealCard"},{"name":"AutomationStep"},{"name":"LanguageSwitch"},{"name":"SectorGrid"},{"name":"Breadcrumb"},{"name":"SectionNav"},{"name":"SettingsLayout"},{"name":"AppointmentItem"},{"name":"AddList"},{"name":"AgendaGrid"},{"name":"ColorPicker"},{"name":"LabelsProvider"},{"name":"NotificationItem"},{"name":"ReorderList"},{"name":"CardColorPicker"},{"name":"Pager"},{"name":"Tooltip"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -124,8 +124,10 @@
     if (p.busy) rest = Object.assign(rest, { 'aria-busy': true, 'aria-disabled': true, onClick: function (e) { e.preventDefault(); } });
     return h('button', Object.assign({ type: 'button' }, rest, {
       className: cx('zr-btn', 'zr-btn-' + v, 'zr-btn-' + s, !p.children && 'zr-btn-icon', p.busy && 'is-busy', p.className)
-    }), p.busy ? h('span', { className: 'zr-btn-spin', 'aria-hidden': true }) : p.icon ? h(Icon, { name: p.icon, size: s === 'sm' ? 16 : 18 }) : null, p.children ? h('span', null, p.children) : null);
+    }), p.busy ? h('span', { className: 'zr-btn-spin', 'aria-hidden': true }) : p.icon ? h(Icon, { name: p.icon, size: s === 'sm' ? 16 : 18 }) : null, p.children ? h('span', { className: hasIcon(p.children) ? 'zr-btn-iconspan' : undefined }, p.children) : null);
   }
+  /* un'icona fra i figli dell'etichetta: una classe al posto di :has, che a ogni cambio della pagina si ricalcola su ogni pulsante (richiesta 645) */
+  function hasIcon(ch) { return React.Children.toArray(ch).some(function (c) { return c && (c.type === Icon || /(^|\s)zr-icon(\s|$)/.test((c.props && c.props.className) || '')); }); }
 
   /* ---------- Disclosure: un <details> aperto da un pulsante con l'aspetto del Button (richiesta 451) ---------- */
   /* il summary porta le classi e gli stati del Button (variant, size, icon) e la freccia che gira; Invio e Spazio aprono e chiudono (lo fa il summary da sé), Esc dentro il details lo chiude e rende il fuoco al pulsante */
@@ -436,7 +438,7 @@
   function useOutside(open, refs, onClose) {
     useEffect(function () {
       if (!open) return;
-      function down(e) { for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
+      function down(e) { if (onTip(e)) return; for (var i = 0; i < refs.length; i++) { if (refs[i].current && refs[i].current.contains(e.target)) return; } onClose(); }
       var t = setTimeout(function () { document.addEventListener('mousedown', down); document.addEventListener('touchstart', down); }, 0);
       return function () { clearTimeout(t); document.removeEventListener('mousedown', down); document.removeEventListener('touchstart', down); };
     }, [open]);
@@ -491,13 +493,13 @@
 
   var SHELL_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
   /* ciò che scorre entra nel giro del Tab finché dentro niente prende il fuoco; un tabindex che ha già resta (richieste 30 e 129) */
-  function scrollStop(el, ifScrolls) { /* ifScrolls: la fermata solo finché il contenuto non ci sta (richiesta 129) */
-    var mine = false;
-    function fix() { var want = !el.querySelector(SHELL_FOCUSABLE) && (!ifScrolls || el.scrollHeight > el.clientHeight); if (!want && mine && el.ownerDocument.activeElement !== el) { el.removeAttribute('tabindex'); mine = false; } else if (want && !mine && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); mine = true; } }
+  function scrollStop(el, ifScrolls, name) { /* ifScrolls: la fermata solo finché il contenuto non ci sta (richiesta 129); name: la fermata è una regione con quel nome, e i 13 px dei margini dell'anello non contano come contenuto (642) */
+    var mine = false, min = name ? 13 : 0;
+    function fix() { var want = !el.querySelector(SHELL_FOCUSABLE) && (!ifScrolls || el.scrollHeight - el.clientHeight > min); if (!want && mine && el.ownerDocument.activeElement !== el) { el.removeAttribute('tabindex'); if (name) { el.removeAttribute('role'); el.removeAttribute('aria-label'); } mine = false; } else if (want && !mine && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); if (name) { el.setAttribute('role', 'region'); el.setAttribute('aria-label', name() || ''); } mine = true; } }
     fix(); var mo = new MutationObserver(fix); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'disabled', 'tabindex', 'contenteditable'] });
     el.addEventListener('blur', fix); /* la fermata non cade sotto il fuoco: si toglie quando il fuoco se ne va */
     var ro = ifScrolls && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fix) : null; if (ro) ro.observe(el);
-    return function () { mo.disconnect(); el.removeEventListener('blur', fix); if (ro) ro.disconnect(); if (mine) el.removeAttribute('tabindex'); };
+    return function () { mo.disconnect(); el.removeEventListener('blur', fix); if (ro) ro.disconnect(); if (mine) { el.removeAttribute('tabindex'); if (name) { el.removeAttribute('role'); el.removeAttribute('aria-label'); } } };
   }
   /* il testo che si vede di un elemento, senza i numeri e i testi per il solo lettore di schermo (il conteggio accanto al titolo di PageHeader) */
   function plainText(el) {
@@ -964,7 +966,7 @@
 
   /* ---------- KanbanCard ---------- */
   /* i testi della board nella lingua del modulo; il default è l'italiano (richiesta 149) */
-  var KANBAN_TEXTS = { overdue: 'Scaduta · {date}', checklist: 'Checklist', comments: 'Commenti', wipLimit: 'Limite WIP {n}', overLimit: 'Oltre il limite', listActions: 'Azioni lista {title}', addCard: 'Aggiungi scheda', addList: 'Aggiungi lista', newList: 'Nuova lista', cardTitle: 'Titolo della scheda…', cardTitleLabel: 'Titolo della nuova scheda', add: 'Aggiungi', cancel: 'Annulla', cardActions: 'Azioni rapide', cardKeys: 'Frecce su e giù fra le schede, a sinistra e a destra fra le liste', vote: 'Vota', unvote: 'Togli il voto', votes: '{n} voti', oneVote: '1 voto', voted: 'hai votato', crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi',
+  var KANBAN_TEXTS = { overdue: 'Scaduta · {date}', checklist: 'Checklist', comments: 'Commenti', wipLimit: 'Limite WIP {n}', overLimit: 'Oltre il limite', listActions: 'Azioni lista {title}', addCard: 'Aggiungi scheda', addList: 'Aggiungi lista', newList: 'Nuova lista', cardTitle: 'Titolo della scheda…', cardTitleLabel: 'Titolo della nuova scheda', add: 'Aggiungi', cancel: 'Annulla', cardActions: 'Azioni rapide', countFiltered: '{n} di {total}', noResults: 'Nessun risultato', cardKeys: 'Frecce su e giù fra le schede, a sinistra e a destra fra le liste', vote: 'Vota', unvote: 'Togli il voto', votes: '{n} voti', oneVote: '1 voto', voted: 'hai votato', crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi',
     /* richieste 224-231: il riordino delle liste, i rifiuti, il limite che blocca, la soglia, il menu della lista */
     refused: 'Non consentito qui', refusedSay: 'Non consentito qui: {reason}', onlyTo: 'Da “{from}” la scheda può andare solo in {lists}', nowhere: 'nessuna lista',
     atLimit: '“{list}” è al limite di {n} schede · Sposta o completa una scheda prima', atLimitOne: '“{list}” è al limite di 1 scheda · Sposta o completa una scheda prima',
@@ -980,10 +982,17 @@
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
     cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
-  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista', lanes: 'Liste della board' };
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista', lanes: 'Liste della board',
+    /* ordinare e filtrare le schede (richiesta 651): le date «dalla più vecchia» e «dalla più nuova» come nell'Elenco (regola 7) */
+    sort: 'Ordina', sortHand: 'A mano', sortHandX: 'Ordina a mano', sortOld: '{col}, dalla data più vecchia', sortNew: '{col}, dalla data più nuova', sortLow: '{col}, dal valore più basso', sortHigh: '{col}, dal valore più alto',
+    sortAZ: '{col}, dalla A alla Z', sortZA: '{col}, dalla Z alla A', sortKept: 'La posizione dipende dall’ordine scelto.', sortNow: 'Ordine: {sort}', tryFilters: 'Prova a cambiare i filtri.', shownOf: '{n} di {total} {list}', noResults: 'Nessun risultato', countFiltered: '{n} di {total}' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists' },
-    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero' } };
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists',
+      sort: 'Sort', sortHand: 'Manual', sortHandX: 'Sort manually', sortOld: '{col}, oldest first', sortNew: '{col}, newest first', sortLow: '{col}, lowest first', sortHigh: '{col}, highest first',
+      sortAZ: '{col}, A to Z', sortZA: '{col}, Z to A', sortKept: 'The position depends on the chosen sort order.', sortNow: 'Sort: {sort}', tryFilters: 'Try changing the filters.', shownOf: '{n} of {total} {list}', noResults: 'No results', countFiltered: '{n} of {total}' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero',
+      sort: 'Ordenar', sortHand: 'A mano', sortHandX: 'Ordenar a mano', sortOld: '{col}, de la fecha más antigua', sortNew: '{col}, de la fecha más reciente', sortLow: '{col}, del valor más bajo', sortHigh: '{col}, del valor más alto',
+      sortAZ: '{col}, de la A a la Z', sortZA: '{col}, de la Z a la A', sortKept: 'La posición depende del orden elegido.', sortNow: 'Orden: {sort}', tryFilters: 'Prueba a cambiar los filtros.', shownOf: '{n} de {total} {list}', noResults: 'Sin resultados', countFiltered: '{n} de {total}' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
   function boardNames(HL) { return [HL.board].concat(Object.keys(KANBAN_HEAD_TEXTS).map(function (l) { return KANBAN_HEAD_TEXTS[l].board; })); } /* senza `product` la prima voce è la Board: è il modulo in alto solo se lì è scritto uno dei suoi nomi, non in un altro modulo */
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
@@ -1000,7 +1009,8 @@
     var pt = useState(null), point = pt[0], at = useRef(null), keyAt = useRef(0); /* il punto del clic destro, dentro la scheda (richiesta 471) */
     var link = typeof p.href === 'string' && p.href !== ''; /* con href la carta intera è un link: nel link non sta un pulsante, quindi niente «⋯» e il voto solo come numero (richiesta 635) */
     var acts = !link && p.actions && p.actions.length ? p.actions : null;
-    var rest = omit(p, ['href', 'detailsBelow', 'compact', 'status', 'owner', 'stale', 'waiting', 'title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
+    var rest = omit(p, ['href', 'detailsBelow', 'compact', 'status', 'owner', 'stale', 'waiting', 'title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames', 'sortNote']);
+    var sn = p.sortNote != null && p.sortNote !== false && p.sortNote !== '' ? (typeof p.sortNote === 'object' && !React.isValidElement(p.sortNote) ? p.sortNote : { text: p.sortNote }) : null; /* il dato per cui la lavagna è ordinata, «Creata: 5 gen», «Senza data» (richiesta 651, regola 6) */
     var top = [p.labels && p.labels.length ? h('div', { key: 'l', className: 'zr-card-labels' }, p.labels.map(function (l, i) { return h(Label, { key: i, tone: l.tone }, l.text); })) : null,
       p.meta != null && p.meta !== false ? h('div', { key: 'm', className: 'zr-card-extra' }, p.meta) : null]; /* il contenuto del modulo, coi componenti del design system: sopra il titolo (richiesta 301), sotto con detailsBelow (636) */
     var ds = p.dueStatus && DUE_ICONS[p.dueStatus] ? p.dueStatus : null;
@@ -1042,7 +1052,8 @@
       p.waiting != null && p.waiting !== false ? h('div', { className: 'zr-card-wait' }, p.waiting) : null, /* l'attesa col motivo, in una chip (640) */
       p.detailsBelow ? top : null, /* con detailsBelow etichette e contenuto del modulo sotto il titolo: titolo, stato, chi (richiesta 636) */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
-      (p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
+      (sn || p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
+        sn ? h('span', { className: 'zr-meta zr-card-sort' }, h(Icon, { name: sn.icon || 'sort', size: 14 }), sn.text) : null,
         p.due ? ds ? h('span', { className: cx('zr-meta', 'zr-due', 'is-' + ds) }, h(Icon, { name: DUE_ICONS[ds], size: 14 }), p.due) /* con dueStatus il testo è quello del modulo, la fascia la dice lui (richiesta 469) */
           : h('span', { className: cx('zr-meta', p.overdue && 'is-overdue') }, h(Icon, { name: p.overdue ? 'clock' : 'calendar', size: 14 }), p.overdue ? textOf(T.overdue, '{date}', p.due) : p.due) : null,
         cl ? h('span', { className: cx('zr-meta', done && 'is-done'), title: T.checklist }, h(Icon, { name: 'checklist', size: 14 }), cl.done + '/' + cl.total) : null,
@@ -1054,14 +1065,15 @@
 
   /* ---------- KanbanColumn ---------- */
   /* la tastiera fra le schede (richiesta 84): un Tab per lista, sulla scheda dove si era rimasti (la prima la prima volta); ↑ ↓ Home Fine nella lista, ← → la lista accanto */
+  function inCol(body, c, all) { var x; return c.closest('.zr-col-body') === body && (all || !(x = c.closest('[hidden], [aria-hidden="true"]')) || !body.contains(x)); } /* conta solo ciò che si nasconde dentro la lista: un dialogo che nasconde il resto della pagina non le toglie */
   function colCards(body, all) { /* le schede della lista; senza all, non quelle nascoste (hidden, aria-hidden) */
-    return body ? Array.prototype.filter.call(body.querySelectorAll('.zr-card'), function (c) { var x; return c.closest('.zr-col-body') === body && (all || !(x = c.closest('[hidden], [aria-hidden="true"]')) || !body.contains(x)); }) : []; /* conta solo ciò che si nasconde dentro la lista: un dialogo che nasconde il resto della pagina non le toglie */
+    return body ? Array.prototype.filter.call(body.querySelectorAll('.zr-card'), function (c) { return inCol(body, c, all); }) : [];
   }
+  function roveTo(c, on) { setAttr(c, 'tabindex', on ? '0' : '-1'); Array.prototype.forEach.call(c.querySelectorAll('.zr-card-vote'), function (v) { setAttr(v, 'tabindex', on ? null : '-1'); }); }
   function setAttr(el, k, v) { if (v == null) { if (el.hasAttribute(k)) el.removeAttribute(k); } else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
   function roveCards(body, cur, hint) { /* nel giro del Tab una sola scheda della lista, cur o la prima; il voto delle altre fuori; a tutte il suggerimento dei tasti, se il modulo non ne dà uno suo */
     var cs = colCards(body); if (cs.indexOf(cur) < 0) cur = cs[0] || null;
-    colCards(body, true).forEach(function (c) { var on = c === cur; /* una nascosta resta fuori dal Tab */ setAttr(c, 'tabindex', on ? '0' : '-1'); var d = c.getAttribute('aria-describedby'); if (hint && (!d || d === c.getAttribute('data-zr-keys'))) { setAttr(c, 'aria-describedby', hint); setAttr(c, 'data-zr-keys', hint); }
-      Array.prototype.forEach.call(c.querySelectorAll('.zr-card-vote'), function (v) { setAttr(v, 'tabindex', on ? null : '-1'); }); });
+    colCards(body, true).forEach(function (c) { /* una nascosta resta fuori dal Tab */ roveTo(c, c === cur); var d = c.getAttribute('aria-describedby'); if (hint && (!d || d === c.getAttribute('data-zr-keys'))) { setAttr(c, 'aria-describedby', hint); setAttr(c, 'data-zr-keys', hint); } });
     return cur;
   }
   function besideCard(body, i, dir) { /* la scheda nella stessa posizione della lista accanto, o la sua ultima; le liste vuote si saltano */
@@ -1196,15 +1208,24 @@
       };
     }, []);
   }
+  /* il corpo del DetailPanel e la lista di una colonna vuota in una board bassa: se scorrono e dentro niente prende il fuoco entrano nel giro del Tab, col loro nome (richiesta 642, WCAG 2.1.1) */
+  function useScrollRegion(ref, label) {
+    var lab = useRef(label); lab.current = label;
+    React.useEffect(function () { var el = ref.current; return el && typeof MutationObserver !== 'undefined' ? scrollStop(el, true, function () { return lab.current; }) : undefined; }, []);
+    React.useEffect(function () { var el = ref.current; if (el && el.getAttribute('role') === 'region') el.setAttribute('aria-label', label || ''); }, [label]);
+  }
   function KanbanColumn(p) {
     var count = p.count != null ? p.count : React.Children.toArray(p.children).length;
-    var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
-    var T = kanbanTexts(p.texts);
-    var rest = omit(p, ['title', 'count', 'countBeside', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed']);
+    var nVis = typeof count === 'number' ? count : parseInt(count, 10) || 0; /* il numero che si vede, mai «1+»: total si confronta con un numero (revisione del lotto 0704, R12) */
+    var all = p.total != null ? p.total : count, filt = p.total != null && p.total !== nVis; /* con un filtro della lavagna: count le schede che si vedono, total tutte (richiesta 651, regole 10 e 11) */
+    var lim = p.limit, over = lim && all > lim, full = !over && lim && p.blocks && all == lim, stop = lim && p.blocks && all >= lim; /* il limite conta sempre tutte le schede */ /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
+    var T = kanbanTexts(p.texts), CL = useLabels();
+    var rest = omit(p, ['title', 'count', 'countBeside', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed', 'onOpen', 'headingHref', 'openLabel', 'total']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
+    useScrollRegion(body, textOf(T.content || CL.content || '', '{name}', String(p.title == null ? '' : p.title))); /* 642 */
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
-    var watch = p.kind === 'ready' && p.threshold > 0, below = watch && typeof count === 'number' && count < p.threshold; /* «Pronte» sotto la soglia (richiesta 228) */
+    var watch = p.kind === 'ready' && p.threshold > 0, below = watch && typeof all === 'number' && all < p.threshold; /* «Pronte» sotto la soglia (richiesta 228); la soglia conta tutte le schede, non solo quelle che il filtro lascia vedere (regola 11, revisione del lotto 0704, R6) */
     function menuRef(el) { mb.current = el; if (typeof p.menuRef === 'function') p.menuRef(el); }
     useEffect(function () { /* le schede che arrivano, se ne vanno o cambiano posto restano fuori dal Tab, tranne quella corrente */
       var el = body.current; if (!el) return;
@@ -1212,7 +1233,8 @@
       fix(); var mo = new MutationObserver(fix); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden'] }); /* anche una scheda che il filtro del modulo nasconde o rimostra */
       return function () { mo.disconnect(); };
     }, []);
-    function onFocus(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (c && c !== cur.current && colCards(body.current).indexOf(c) >= 0) cur.current = roveCards(body.current, c, hint); }
+    function onFocus(e) { var c = e.target.closest && e.target.closest('.zr-card'), o = cur.current, b = body.current; if (!c || c === o || !inCol(b, c)) return;
+      if (o && inCol(b, o, true)) { roveTo(o, false); roveTo(c, true); cur.current = c; } else cur.current = roveCards(b, c, hint); } /* il fuoco su un'altra scheda della lista cambia solo le due schede: le altre, e il suggerimento dei tasti di una scheda appena arrivata, le mette a posto fix, che ogni cambio della lista richiama (richiesta 665) */
     function onKeyDown(e) { /* dopo l'onKeyDown della scheda: un tasto che il modulo ha già usato non si muove */
       var c = e.target, k = e.key; if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !c.classList || !c.classList.contains('zr-card')) return;
       var cs = colCards(body.current), i = cs.indexOf(c); if (i < 0) return;
@@ -1222,23 +1244,35 @@
       if (to) to.focus();
     }
     var name = textOf(T.listActions, '{title}', p.title);
+    /* il titolo che apre la lista: un link con headingHref, un pulsante con onOpen; il nome da openLabel col titolo dentro, e si prova su tutta la testa (richiesta 652) */
+    var opens = !!(p.headingHref || p.onOpen), opener = useRef(null);
+    function open(e) { if (p.headingHref && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button)) return; /* il link in un'altra scheda non apre anche qui */ if (opener.current && e.currentTarget === opener.current) opener.current.focus({ preventScroll: true }); if (p.onOpen) p.onOpen(e); } /* il fuoco sul titolo anche dove il clic non lo dà: il pannello che si chiude ce lo riporta */
+    function headClick(e) { /* un comando dentro la testa fa il suo; il testo selezionato col trascinamento non apre; coi modificatori su un link non si apre qui */
+      var t = e.target, m = t.closest && t.closest('a,button,input,textarea,select,label,summary,[tabindex],[contenteditable]:not([contenteditable=false]),[role=button],[role=link],[role=menuitem],[role=checkbox],[role=switch],[role=tab]'), s = window.getSelection && window.getSelection();
+      if (!opener.current || opener.current.contains(t) || (m && e.currentTarget.contains(m)) || (s && !s.isCollapsed) || (p.headingHref && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return; opener.current.click(); }
+    var title = opens ? h(p.headingHref ? 'a' : 'button', { ref: opener, className: 'zr-col-open', href: p.headingHref || undefined, type: p.headingHref ? undefined : 'button', 'aria-label': p.openLabel ? textOf(p.openLabel, '{title}', String(p.title)) : undefined, onClick: open,
+      onKeyDown: p.headingHref ? function (e) { if (e.key === ' ' && !e.repeat) { e.preventDefault(); e.currentTarget.click(); } } : undefined }, h('span', { className: 'zr-col-open-text' }, p.title), h(Icon, { name: 'chevron', size: 16 })) : p.title; /* Spazio anche sul link */
     /* il contatore con un limite: «3/5» si vede, il lettore di schermo sente «3 schede su un limite di 5» (richiesta 227) */
-    var counter = lim ? [h('span', { key: 'c', className: cx('zr-count', (over || full) && 'is-over'), 'aria-hidden': true, title: textOf(p.blocks ? T.wipBlocks : T.wipLimit, '{n}', lim) }, count + '/' + lim),
+    var fText = filt ? textOf(textOf(T.countFiltered, '{n}', String(nVis)), '{total}', String(all)) : ''; /* «1 di 5» (651) */
+    var counter = filt ? lim ? [h('span', { key: 'c', className: cx('zr-count', 'is-filtered', (over || full) && 'is-over'), 'aria-hidden': true, title: textOf(p.blocks ? T.wipBlocks : T.wipLimit, '{n}', lim) }, fText),
+      h('span', { key: 's', className: 'zr-visually-hidden' }, fText + ', ' + textOf(textOf(all == 1 ? T.countOfOne : T.countOf, '{n}', String(all)), '{limit}', String(lim)))] /* col limite il lettore di schermo sente anche lui, su tutte le schede (revisione del lotto 0704, R11) */
+      : h('span', { className: cx('zr-count', 'is-filtered', (over || full) && 'is-over') }, fText)
+      : lim ? [h('span', { key: 'c', className: cx('zr-count', (over || full) && 'is-over'), 'aria-hidden': true, title: textOf(p.blocks ? T.wipBlocks : T.wipLimit, '{n}', lim) }, count + '/' + lim),
       h('span', { key: 's', className: 'zr-visually-hidden' }, textOf(textOf(count == 1 ? T.countOfOne : T.countOf, '{n}', String(count)), '{limit}', String(lim)))]
       : p.meta && !p.countBeside ? null : h('span', { className: 'zr-count' }, count); /* con meta e senza limite il numero lo porta la riga sotto il titolo (richiesta 436), con countBeside resta accanto al nome (637) */
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
-      h('header', { className: 'zr-col-head' },
+      h('header', { className: cx('zr-col-head', opens && 'is-open'), onClick: opens ? headClick : undefined },
         p.readOnly ? null : p.handle || null,
-        h('div', { className: cx('zr-col-name', (over || full) && 'is-limit') }, p.editing && p.onRename && !p.readOnly ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, cancelOnEmpty: true, maxLength: p.nameMaxLength > 0 ? p.nameMaxLength : 60, autoFocus: true }) /* la lunghezza dal modulo; il campo svuotato annulla e torna il nome di prima (richiesta 468) */ : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, p.title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
+        h('div', { className: cx('zr-col-name', (over || full) && 'is-limit') }, p.editing && p.onRename && !p.readOnly ? h(InlineEdit, { label: T.listName, value: p.title, editing: true, onEditingChange: p.onEditingChange, onSave: p.onRename, cancelOnEmpty: true, maxLength: p.nameMaxLength > 0 ? p.nameMaxLength : 60, autoFocus: true }) /* la lunghezza dal modulo; il campo svuotato annulla e torna il nome di prima (richiesta 468) */ : h(p.headingLevel === 2 ? 'h2' : p.headingLevel === 4 ? 'h4' : 'h3', { className: 'zr-col-title' }, title), /* il livello del titolo lo dice la pagina: h3 se non lo dice, l'aspetto sta sulla classe (richiesta 348) */
         over || full ? h('div', { className: 'zr-col-limit' }, counter, h('span', { className: 'zr-col-warn' }, over ? T.overLimit : T.full)) : counter), /* oltre il limite numero e avviso stanno sotto il nome (richiesta 596) */
         p.readOnly ? null : acts ? h('button', { ref: menuRef, type: 'button', className: 'zr-btn zr-btn-ghost zr-btn-sm zr-btn-icon zr-col-menu', 'aria-label': name, 'aria-haspopup': 'menu', 'aria-expanded': menu, onClick: function () { ms[1](!menu); } }, h(Icon, { name: 'more', size: 16 }))
           : h(Button, { variant: 'ghost', size: 'sm', icon: 'more', 'aria-label': name })),
-      p.meta ? h('div', { className: 'zr-col-meta' }, p.meta) : null, /* una riga sotto il titolo, nella testa della colonna: le somme della DealPipeline con sums="head" (richiesta 436) */
+      p.meta ? h('div', { className: cx('zr-col-meta', opens && 'is-open'), onClick: opens ? headClick : undefined }, p.meta) : null, /* una riga sotto il titolo, nella testa della colonna: le somme della DealPipeline con sums="head" (richiesta 436) */
       p.rules && p.rules.length ? h('ul', { className: 'zr-col-rules', 'aria-label': T.rules }, p.rules.map(function (r, i) { return h('li', { key: i }, r.icon ? h(Icon, { name: r.icon, size: 14 }) : null, h('span', null, r.label)); })) : null, /* le regole accese della lista, sotto l'intestazione (richiesta 226) */
-      watch ? h('p', { className: below ? 'zr-col-threshold' : 'zr-visually-hidden', role: 'status' }, below ? textOf(textOf(T.belowThreshold, '{n}', String(count)), '{threshold}', String(p.threshold)) : '') : null, /* la zona viva resta montata: cambia solo il testo */
+      watch ? h('p', { className: below ? 'zr-col-threshold' : 'zr-visually-hidden', role: 'status' }, below ? textOf(textOf(T.belowThreshold, '{n}', String(all)), '{threshold}', String(p.threshold)) : '') : null, /* la zona viva resta montata: cambia solo il testo */
       p.action ? h(Button, { variant: 'secondary', size: 'sm', icon: p.action.icon, className: 'zr-col-action', onClick: p.action.onClick }, p.action.label) : null,
       p.refused ? h('div', { className: 'zr-col-refused' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, T.refused)) : null, /* durante il trascinamento: qui la scheda non entra (richieste 225-227) */
-      h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children, p.empty && !React.Children.toArray(p.children).length ? h('p', { className: 'zr-list-empty' }, p.empty) : null), /* la lista senza schede dice cosa ci andrà, solo se il modulo lo scrive (richiesta 616) */
+      h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children, (filt || p.empty) && !React.Children.toArray(p.children).length ? h('p', { className: 'zr-list-empty' }, filt ? T.noResults : p.empty) : null), /* la lista senza schede dice cosa ci andrà, solo se il modulo lo scrive (richiesta 616) */
       h('span', { id: hint, hidden: true }, T.cardKeys), /* letto solo come descrizione delle schede */
       p.readOnly ? null : p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
       stop && !p.readOnly ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
@@ -1303,11 +1337,30 @@
   var EDGE_STEP = 0.25;
 
   function KanbanBoard(p) {
-    var C = useLabels(), T = kanbanTexts(p.texts), HL = useCompLabels(KANBAN_HEAD_TEXTS);
+    var C = useLabels(), HL = useCompLabels(KANBAN_HEAD_TEXTS), T = kanbanTexts(Object.assign({ noResults: HL.noResults, countFiltered: HL.countFiltered }, p.texts)); /* «Nessun risultato» e «1 di 5» nella lingua dell'app (richiesta 651) */
     Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
     var votes = {}, metas = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; metas[c.id] = c.meta; }); }); /* i voti e il contenuto del modulo seguono le liste che il modulo ripassa (richieste 170 e 301) */
+    /* ordinare e filtrare le schede (richiesta 651): stato proprio o del modulo, come il TreeTable; l'ordine vale per tutte le liste insieme (regola 1), i vuoti in fondo nei due versi (regola 3).
+       La board ordina e filtra sempre le schede che ha, anche con sort e filters del modulo: rifarlo su schede già ordinate e filtrate non cambia niente */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, fid = useId('kbf');
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), tagsRef = useRef(null), dopoTag = useRef(-1), fs = useState(false), sheet = fs[0], annIn = useRef(null); fRef.current = filters;
+    var sm = useState(false), sortOpen = sm[0], sortBtn = useRef(null), kp = useState(null), kept = kp[0];
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilterChange) p.onFilterChange(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    var sorts = p.sorts || [], srt = sort ? sorts.filter(function (x) { return x.key === sort.key; })[0] || null : null, sortRef = useRef(srt); sortRef.current = srt;
+    var fCols = p.filterFields || [], fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), sigF = JSON.stringify(filters), sigS = srt ? srt.key + ':' + sort.dir : '';
+    useEffect(function () { kp[1](null); }, [sigS]); /* l'avviso è di quel rilascio con quell'ordine: cambiato o tolto l'ordine non resta (revisione del lotto 0704, R4) */
+    function frase(x, d) { /* «Scadenza, dalla data più vecchia»: il verso detto col tipo del dato */
+      var a = d !== 'desc', k = x.kind === 'date' ? (a ? 'sortOld' : 'sortNew') : x.kind === 'number' ? (a ? 'sortLow' : 'sortHigh') : (a ? 'sortAZ' : 'sortZA');
+      return textOf(HL[k], '{col}', x.label || String(x.key));
+    }
     var ro = !!p.readOnly; /* la board in sola lettura: niente maniglie, «⋯» delle liste, «Aggiungi», trascinamento (richiesta 467) */
     var st = useState(function () { return kanbanCopy(p.lists || SAMPLE_LISTS); });
     var lists = st[0], cur = useRef(lists); cur.current = lists;
@@ -1359,7 +1412,7 @@
       var j = JSON.stringify(p.lists, function (k, v) { return v && typeof v === 'object' && v.$$typeof ? null : v; }); /* il contenuto del modulo (meta) è React: non entra nel confronto, si legge sempre dalle liste di adesso */
       if (lastJ.current === null) { lastJ.current = j; return; }
       if (j === lastJ.current) return;
-      lastJ.current = j;
+      lastJ.current = j; kp[1](null); /* liste nuove dal modulo: l'avviso del rilascio di prima non vale più (R4) */
       set(synced(p.lists));
       if (lost.current) { lost.current = false; dragRef.current = null; held.current = false; moved.current = false; refusedRef.current = null; setRefused(null); setDragId(null); setOverId(null); edgeStop(); } /* la scheda si rismonta: dragend non arriverebbe */
     }, [p.lists, controlled]);
@@ -1379,6 +1432,11 @@
     function move(cardId, toList, at) {
       var ls = cur.current, w = kanbanWhere(ls, cardId), to = ls.filter(function (l) { return l.id === toList; })[0];
       if (!w || !to || pend.current[cardId] || at === cardId) return;
+      kp[1](null); /* un altro spostamento: l'avviso di prima non vale più */
+      if (sortRef.current) { /* con un ordine: in un'altra lista la scheda va al posto che le dà l'ordine; nella stessa torna dov'era, e l'avviso offre «Ordina a mano» (regola 5); lo dice anche la zona viva */
+        if (to.id === w.list.id) { kp[1]({ card: cardId, list: toList, at: at, sort: sortRef.current, dir: sort && sort.dir }); say(HL.sortKept); return; }
+        at = null;
+      }
       var why = kanbanRefusal(T, ls, w.card, w.list, to, p.canEnter); if (why) return;
       var n = kanbanPut(ls, cardId, toList, at), now = kanbanWhere(n, cardId);
       if (now.list.id === w.list.id && now.index === w.index) return; /* lasciata dov'era */
@@ -1549,11 +1607,17 @@
     }
 
     /* spostare una scheda dalla tastiera (richiesta 466): Spazio la prende, ↑ ↓ Home Fine nella lista, ← → fra le liste che la prendono (transitions, blocks, canEnter), Spazio o Invio la lasciano con move (onMove e onChange come col puntatore), Esc la rimette dov'era */
-    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? l.cards.filter(function (c) { return c.id !== without; }) : []; }
+    /* le schede di una lista come si vedono, senza quella presa: col filtro solo quelle che passano, nell'ordine scelto; i posti dalla tastiera contano queste (revisione del lotto 0704, R2) */
+    function vedi(cs) { var v = fAct.length ? cs.filter(passa) : cs.slice(); if (cmp) v.sort(cmp); return v; }
+    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? vedi(l.cards.filter(function (c) { return c.id !== without; })) : []; }
     function cardSay(k, d) {
-      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0];
-      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(d.at + 1)), '{total}', String(liveCards(d.to, d.id).length + 1));
+      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0], rest = liveCards(d.to, d.id), n = Math.min(d.at, rest.length);
+      if (cmp && w) { /* con un ordine il posto è quello che l'ordine le dà: dov'è, o dove arriva in un'altra lista */
+        var at = (d.to === d.from ? vedi(w.list.cards) : vedi(rest.concat([w.card]))).map(function (c) { return c.id; }).indexOf(d.id); if (at >= 0) n = at;
+      }
+      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(n + 1)), '{total}', String(rest.length + 1));
     }
+    function liftArg(d) { if (cmp) return null; if (!fAct.length) return d.at; var rest = liveCards(d.to, d.id); return rest[d.at] ? rest[d.at].id : null; } /* dove mettere la scheda presa per mostrarla: in fondo (l'ordine la mette a posto), al posto d.at, o prima della scheda visibile che c'è lì */
     function setCardLift(d) { cardLiftRef.current = d; kl[1](d); if (d) cardFocus.current = d.id; }
     function cancelCard(said) { var d = cardLiftRef.current; if (!d) return; setCardLift(null); cardFocus.current = d.id; if (said) { var w = kanbanWhere(cur.current, d.id); say(textOf(T.cardCancelled, '{title}', w ? w.card.title : '')); } }
     function cardKey(e, id) {
@@ -1564,7 +1628,8 @@
           e.preventDefault(); var w = kanbanWhere(cur.current, id); if (!w) return;
           if (pend.current[id]) { say(textOf(T.cardWait, '{title}', w.card.title)); return; }
           if (liftRef.current) return; /* una lista presa */
-          var nd = { id: id, from: w.list.id, index: w.index, to: w.list.id, at: w.index }; setCardLift(nd); say(cardSay('cardTaken', nd));
+          var vi = vedi(w.list.cards).map(function (c) { return c.id; }).indexOf(id); if (vi < 0) vi = w.index; /* il posto fra le schede che si vedono */
+          var nd = { id: id, from: w.list.id, index: vi, to: w.list.id, at: vi }; setCardLift(nd); say(cardSay('cardTaken', nd));
         }
         return;
       }
@@ -1573,6 +1638,7 @@
       e.preventDefault();
       var n = liveCards(d.to, d.id).length;
       if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Home' || k === 'End') {
+        if (cmp) { say(d.to === d.from ? HL.sortKept : HL.sortKept + ' ' + cardSay('cardAt', d)); return; } /* con un ordine la scheda non si sposta dentro la lista: il posto lo dà l'ordine, e la zona viva lo dice (R2, regola 5) */
         var at = k === 'Home' ? 0 : k === 'End' ? n : Math.max(0, Math.min(n, d.at + (k === 'ArrowDown' ? 1 : -1)));
         var nd2 = Object.assign({}, d, { at: at }); if (at !== d.at) setCardLift(nd2); say(cardSay('cardAt', nd2));
       } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
@@ -1598,7 +1664,7 @@
     });
     useEffect(function () { /* un clic altrove lascia la scheda dov'era */
       if (!cardLift) return;
-      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      function down(e) { if (onTip(e)) return; var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
       document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
     }, [!!cardLift]);
 
@@ -1609,9 +1675,34 @@
     }
 
     var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
-    var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
+    /* il filtro e l'ordine prima di `shown`: la scheda presa dalla tastiera li usa per il suo posto */
+    var oggi = giornoDT(new Date()), tutte = [].concat.apply([], lists.map(function (l) { return l.cards; }));
+    var cmp = srt ? confrontaDT(conData(srt.value || srt.sortValue || function (c) { return c[srt.key]; }), sort.dir, loc) : null;
+    var passa = function (c) { return fAct.every(function (f) { return passaFiltro(f, filters[f.key], c, oggi, loc); }); };
+    var shown = cardLift ? cmp && cardLift.to === cardLift.from ? lists : kanbanPut(lists, cardLift.id, cardLift.to, liftArg(cardLift)) : lists; /* la scheda presa dalla tastiera si vede dove andrà; con un ordine, nella stessa lista resta dov'è */
+    /* la vista: ogni lista con le sue schede che passano i filtri, nell'ordine scelto; all = tutte le schede della lista, per «1 di 5» e per il limite (regole 10 e 11) */
+    var vista = React.useMemo(function () { /* ordinare e filtrare solo quando cambiano le liste, l'ordine o i filtri, non a ogni dragover (revisione del lotto 0704, R7) */
+      return cmp || fAct.length ? shown.map(function (l) { return Object.assign({}, l, { cards: vedi(l.cards), all: l.cards.length }); }) : shown;
+    }, [shown, sigS, sigF, oggi, loc]);
+    var nVis = 0, nAll = 0; vista.forEach(function (l) { nVis += l.cards.length; nAll += l.total != null ? l.total : l.all != null ? l.all : l.cards.length; }); /* il totale della lista, se il modulo lo dà, è quello di «n di total» anche in testa (R12) */
+    var vuotaF = fAct.length > 0 && nVis === 0; /* tutte le liste vuote per il filtro: «Nessun risultato» al posto delle liste (regola 12) */
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, tutte, filters[c.key] && filters[c.key].values, loc) : null; }
+    var sortItems = [{ label: HL.sortHand, checked: !srt, onClick: function () { setSort(null); } }].concat([].concat.apply([], sorts.map(function (x) {
+      return ['asc', 'desc'].map(function (d) { return { label: frase(x, d), checked: srt === x && sort.dir === d, onClick: function () { setSort({ key: x.key, dir: d }); } }; });
+    })));
+    function campoOrdine() { /* nel foglio «Filtra e ordina» sotto i 720 px */
+      return h(Field, { label: LD.sortBy, options: [{ value: '', label: HL.sortHand }].concat([].concat.apply([], sorts.map(function (x) { return [{ value: x.key + ':asc', label: frase(x, 'asc') }, { value: x.key + ':desc', label: frase(x, 'desc') }]; }))),
+        value: srt ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } });
+    }
+    /* tolta un'etichetta il fuoco va alla seguente (o alla precedente), e senza etichette alla fila delle liste: mai al body (come la DataTable) */
+    useEffect(function () {
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = lanes.current ? lanes.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || lanes.current; if (t) t.focus();
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
     var inApp = React.useContext(moduleContext()), inModule = !!inApp && (p.product ? String(p.product).trim() === inApp : boardNames(HL).indexOf(inApp) >= 0);
-    var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
+    var colTexts = ro ? Object.assign({ noResults: T.noResults, countFiltered: T.countFiltered }, p.texts) : Object.assign({ noResults: T.noResults, countFiltered: T.countFiltered }, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
@@ -1636,18 +1727,37 @@
       p.header !== false && p.views && p.views.length > 1 ? h('div', { className: 'zr-board-subviews' },
         h(Tabs, { size: 'sm', 'aria-label': HL.views, value: p.view, onChange: p.onViewChange, items: p.views.map(function (v) { return { value: v.id, label: v.label, count: v.count, countLabel: v.countLabel }; }) })) : null,
       /* a destra «Filtra» col numero dei filtri attivi, come «Filtra» della FilterBar (richiesta 401), poi `aside` del modulo (richiesta 495) */
-      p.header !== false && (p.onFilter || p.commands || p.aside) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
-        p.onFilter || p.aside ? h('div', { className: 'zr-board-cmdbar-r' },
-          p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
+      p.header !== false && (p.onFilter || p.commands || p.aside || p.search || sorts.length || fCols.length) ? h('div', { className: cx('zr-board-cmdbar', p.search && 'has-search') }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter || p.aside || p.search || sorts.length || fCols.length ? h('div', { className: 'zr-board-cmdbar-r' },
+          p.search ? h('div', { className: 'zr-board-search' }, p.search) : null, /* la ricerca del modulo prima di «Ordina»: è la prima a stringersi (revisione del lotto 0704, R15) */
+          /* «Ordina» col suo menu e «Filtra» col pannello dei campi (richiesta 651); sotto i 720 px, con i campi del filtro, un pulsante solo «Filtra e ordina» */
+          sorts.length ? h('button', { ref: sortBtn, type: 'button', className: cx('zr-btn zr-btn-secondary zr-btn-sm zr-board-sort', fCols.length && 'zr-board-wide', srt && 'is-on'), 'aria-haspopup': 'menu', 'aria-expanded': sortOpen,
+            title: srt ? frase(srt, sort.dir) : undefined, onClick: function () { sm[1](!sortOpen); } },
+            h(Icon, { name: 'sort', size: 16 }), h('span', { className: 'zr-board-sort-text' }, srt ? textOf(HL.sortNow, '{sort}', frase(srt, sort.dir)) : HL.sort)) : null, /* attivo: «Ordine: Scadenza, dalla data più vecchia», il testo è il nome (R8) */
+          fCols.length ? h(FiltroPannello, { className: 'zr-board-wide', L: LD, loc: loc, num: num, opts: opzioniDi, cols: fCols, filters: filters, count: fAct.length, label: HL.filter, onApply: setFilters,
+            ariaLabel: fAct.length ? HL.filter + ', ' + (fAct.length === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', num(fAct.length))) : undefined }) : null,
+          fCols.length ? h(BarraFiltri, { L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : null,
+          !fCols.length && p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
             HL.filter, fc > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, fc) : null) : null,
           p.aside || null) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
       jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
+      sortOpen ? h(Menu, { anchor: sortBtn.current, align: 'end', label: HL.sort, onClose: function () { sm[1](false); }, items: sortItems }) : null,
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: fid, cols: fCols, filters: filters, sort: sheet && sorts.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF, rows: tutte, srv: false, own: false, n: nVis, sheet: sheet, annIn: annIn }) : null,
+      /* con un filtro: quante schede si vedono e le etichette da togliere (regola 10); con un ordine, al telefono, la sua etichetta con la ✕ «Ordina a mano» */
+      fAct.length || srt ? h('div', { className: cx('zr-board-filtered', !fAct.length && 'is-sort-only') },
+        fAct.length ? h('span', { className: 'zr-board-shown' }, textOf(textOf(textOf(HL.shownOf, '{n}', num(nVis)), '{total}', num(nAll)), '{list}', (nAll === 1 && p.itemName ? p.itemName : p.listName) || '').trim()) : null,
+        srt ? h(Label, { className: 'zr-board-sorttag', removeLabel: HL.sortHandX, onRemove: function () { setSort(null); } }, frase(srt, sort.dir)) : null,
+        fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+          onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
-      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
-        shown.map(function (l, i) {
+      vuotaF ? h('div', { className: 'zr-board-empty' }, h(EmptyState, { compact: true, icon: 'filter', title: T.noResults, text: HL.tryFilters, action: h(Button, { variant: 'secondary', onClick: function () { setFilters({}); dopoTag.current = 0; } }, LD.clear) })) : null,
+      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), hidden: vuotaF || undefined, tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
+        vista.map(function (l, i) {
           var err = addErr && addErr.list === l.id ? addErr.text : null;
           var composer = addingIn === l.id ? h('div', { className: 'zr-composer' },
             h('textarea', {
@@ -1669,8 +1779,9 @@
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, total: fAct.length ? (l.total != null ? l.total : l.all) : l.total, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
             readOnly: ro, nameMaxLength: p.listNameMaxLength,
+            onOpen: p.onOpenList ? function (e) { p.onOpenList(l.id, e); } : undefined, headingHref: src.headingHref, openLabel: src.openLabel || p.openLabel, /* il titolo della lista apre la lista, anche in sola lettura (richiesta 652) */
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,
             handle: handle, actions: acts,
@@ -1698,7 +1809,7 @@
             var wait = !!busy[c.id];
             var up = cardLift && cardLift.id === c.id;
             return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts, headingLevel: p.cardHeadingLevel }, c, {
-              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, sortNote: c.sortNote != null ? c.sortNote : srt && srt.note ? srt.note(c) : undefined, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
               className: up ? cx(c.className, 'is-lifted') : c.className, onKeyDown: function (e) { if (cardLiftRef.current) { cardKey(e, c.id); return; } if (c.onKeyDown) c.onKeyDown(e); if (!e.defaultPrevented) cardKey(e, c.id); }, /* con la scheda presa i tasti sono dello spostamento, non del modulo */
               onDragStart: function (e) { setDragId(c.id); dragRef.current = c.id; held.current = false; moved.current = false; told.current = { text: '', at: 0 }; edgeStart(e.clientX); try { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} },
               onDragEnd: function (e) { endDrag(e, c); },
@@ -1707,7 +1818,10 @@
             }));
           }));
         }),
-        ro ? null : h(AddList, { label: T.addList, onClick: addList })));
+        ro ? null : h(AddList, { label: T.addList, onClick: addList })),
+      /* l'avviso della regola 5 sta in basso al centro, sopra la lavagna e fuori dal flusso: le liste non si spostano; lo dice già la zona viva (say), per questo il Toast non si annuncia da sé (revisione del lotto 0704, R3 e R5) */
+      kept && srt ? h('div', { className: 'zr-board-notice' }, h(Toast, { tone: 'info', announce: false, actionLabel: HL.sortHandX, onClose: function () { kp[1](null); },
+        onAction: function () { var k = kept; kp[1](null); sortRef.current = null; setSort(null); move(k.card, k.list, k.at); } }, HL.sortKept)) : null);
   }
 
   /* ---------- DashboardHome ---------- */
@@ -2849,11 +2963,11 @@
   /* lo spostamento di un evento del mese su un altro giorno, col puntatore e con la tastiera (richiesta 524), nella lingua dell'app; labels vince */
   var CALENDAR_MOVE_TEXTS = {
     it: { moveHint: 'Spazio per spostare l’evento: le frecce scelgono il giorno, Invio o Spazio lo lasciano, Esc annulla.', picked: '{event} preso. Le frecce scelgono il giorno, Invio o Spazio lo lasciano, Esc annulla.',
-      moved: '{event} spostato a {day}.', refused: '{day} non è disponibile: {event} non si può lasciare qui.', cancelled: 'Spostamento di {event} annullato.', overdue: 'in ritardo' },
+      moved: '{event} spostato a {day}.', refused: '{day} non è disponibile: {event} non si può lasciare qui.', cancelled: 'Spostamento di {event} annullato.', overdue: 'in ritardo', available: 'disponibile', unavailable: 'non disponibile' },
     en: { moveHint: 'Press Space to move the event: the arrow keys choose the day, Enter or Space drops it, Escape cancels.', picked: '{event} picked up. The arrow keys choose the day, Enter or Space drops it, Escape cancels.',
-      moved: '{event} moved to {day}.', refused: '{day} is not available: {event} can’t be dropped here.', cancelled: 'Move of {event} cancelled.', overdue: 'overdue' },
+      moved: '{event} moved to {day}.', refused: '{day} is not available: {event} can’t be dropped here.', cancelled: 'Move of {event} cancelled.', overdue: 'overdue', available: 'available', unavailable: 'not available' },
     es: { moveHint: 'Pulsa Espacio para mover el evento: las flechas eligen el día, Intro o Espacio lo sueltan, Esc cancela.', picked: '{event} tomado. Las flechas eligen el día, Intro o Espacio lo sueltan, Esc cancela.',
-      moved: '{event} movido a {day}.', refused: '{day} no está disponible: {event} no se puede soltar aquí.', cancelled: 'Movimiento de {event} cancelado.', overdue: 'atrasado' }
+      moved: '{event} movido a {day}.', refused: '{day} no está disponible: {event} no se puede soltar aquí.', cancelled: 'Movimiento de {event} cancelado.', overdue: 'atrasado', available: 'disponible', unavailable: 'no disponible' }
   };
   var DAY_MS = 86400000;
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -2925,9 +3039,10 @@
     var fLong = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), fWdS = fmt({ weekday: 'short' }), fWdL = fmt({ weekday: 'long' });
     var titleText = fmt({ month: 'long', year: 'numeric' }).format(ct);
     titleText = titleText.charAt(0).toLocaleUpperCase(loc) + titleText.slice(1);
-    var marked = p.marked || [];
+    var marked = p.marked || [], avail = variant === 'picker' && !!p.availability; /* availability: si sceglie solo un giorno di marked; gli altri grigi senza barra, detti «non disponibile» (richiesta 654) */
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
-    function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
+    function shut(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
+    function off(iso) { return shut(iso) || (avail && marked.indexOf(iso) < 0); }
     function setCursor(iso, again) { /* anche verso il mese mostrato, se ne era stato chiesto un altro */
       var m = iso.slice(0, 7), q = asked.current, last = mctrl && q.length ? q[q.length - 1] : month;
       cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== last || (mctrl && m !== p.month && again !== false))) { if (mctrl) q.push(m); p.onMonthChange(m); } /* un mese chiesto e mai arrivato si chiede di nuovo, non a ogni ripetizione del tasto tenuto premuto */
@@ -3052,9 +3167,9 @@
       }
     }
     function dayButton(iso, t, extra) {
-      var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0;
-      var name = fLong.format(t) + (isMarked ? ', ' + L.marked : '') + (list.length ? ', ' + L.events(list.length) : '');
-      return h('button', { type: 'button', 'data-iso': iso, tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-day', iso === sel && 'is-selected', iso === today && 'is-today', dis && 'is-disabled', isMarked && 'is-marked'),
+      var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0 && !(avail && dis);
+      var name = fLong.format(t) + (avail ? ', ' + (dis ? T.unavailable : T.available) : isMarked ? ', ' + L.marked : '') + (list.length ? ', ' + L.events(list.length) : '');
+      return h('button', { type: 'button', 'data-iso': iso, tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-day', iso === sel && 'is-selected', iso === today && 'is-today', dis && (avail ? 'is-unavailable' : 'is-disabled'), isMarked && 'is-marked', avail && !dis && 'is-available'),
         'aria-label': name, 'aria-current': iso === today ? 'date' : undefined, 'aria-disabled': dis ? 'true' : undefined, 'aria-pressed': variant === 'week' ? iso === sel : undefined,
         onFocus: function () { if (iso !== cursor && (variant === 'week' || iso.slice(0, 7) === month)) setCursor(iso); }, /* le frecce ripartono dal giorno col fuoco; un giorno di un altro mese cambia mese solo al clic */ onClick: function () { choose(iso); } }, extra, h('span', { className: 'zr-cal-num' }, new Date(t).getUTCDate()), isMarked ? h('span', { className: 'zr-cal-dot', 'aria-hidden': true }) : null);
     }
@@ -3155,7 +3270,7 @@
     useEffect(function () {
       var root = ref.current, g = root && (root.querySelector('.zr-cal-day[tabindex="0"]') || root.querySelector('.zr-cal-day'));
       if (g) try { g.focus({ preventScroll: true }); } catch (e) { g.focus(); }
-      function out(e) { var q = last.current; if (ref.current && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
+      function out(e) { var q = last.current; if (ref.current && !onTip(e) && !ref.current.contains(e.target) && !(q.anchor && q.anchor.contains(e.target))) q.onClose(false); }
       var raf = 0;
       function move(e) { if (e && e.type === 'scroll' && ref.current && e.target instanceof Node && ref.current.contains(e.target)) return; if (!raf) raf = requestAnimationFrame(function () { raf = 0; follow(function (n) { return n + 1; }); }); }
       var t = setTimeout(function () { document.addEventListener('pointerdown', out); }, 0);
@@ -3886,9 +4001,9 @@
      LabelsProvider, altrimenti <html lang> (letto a ogni disegno); una lingua che non c'è prende quella di sopra, poi <html lang>, poi l'inglese (senza nessuna lingua, l'italiano). La prop del
      componente (closeLabel, backLabel, submitLabel…) vince sempre */
   var COMMON_LABELS = {
-    it: { lang: 'it', close: 'Chiudi', cancel: 'Annulla', back: 'Indietro', add: 'Aggiungi', remove: 'Togli', unread: 'non letta', newTab: '(si apre in una nuova scheda)', open: 'Apri', start: 'Per cominciare' },
-    en: { lang: 'en', close: 'Close', cancel: 'Cancel', back: 'Back', add: 'Add', remove: 'Remove', unread: 'unread', newTab: '(opens in a new tab)', open: 'Open', start: 'Get started' },
-    es: { lang: 'es', close: 'Cerrar', cancel: 'Cancelar', back: 'Atrás', add: 'Añadir', remove: 'Quitar', unread: 'no leída', newTab: '(se abre en una pestaña nueva)', open: 'Abrir', start: 'Primeros pasos' }
+    it: { lang: 'it', close: 'Chiudi', cancel: 'Annulla', back: 'Indietro', add: 'Aggiungi', remove: 'Togli', unread: 'non letta', newTab: '(si apre in una nuova scheda)', open: 'Apri', start: 'Per cominciare', content: 'Contenuto di {name}' },
+    en: { lang: 'en', close: 'Close', cancel: 'Cancel', back: 'Back', add: 'Add', remove: 'Remove', unread: 'unread', newTab: '(opens in a new tab)', open: 'Open', start: 'Get started', content: 'Content of {name}' },
+    es: { lang: 'es', close: 'Cerrar', cancel: 'Cancelar', back: 'Atrás', add: 'Añadir', remove: 'Quitar', unread: 'no leída', newTab: '(se abre en una pestaña nueva)', open: 'Abrir', start: 'Primeros pasos', content: 'Contenido de {name}' }
   };
   var labelsCtx = null; /* creato al primo uso: nessuna chiamata a React mentre il bundle si carica */
   function labelsContext() { return labelsCtx || (labelsCtx = React.createContext(null)); }
@@ -3952,6 +4067,14 @@
     return g ? Array.prototype.find.call(g.nodeType ? [g] : g, function (o) { return o.type === 'radio' && o.checked; }) || null : null;
   }
 
+  /* un piede fisso (sticky) non copre il contenuto col testo grande: se i suoi pulsanti vanno su più righe, o l'altezza disponibile è sotto i 500 px,
+     il piede prende la classe is-flow e scorre in fondo al contenuto (richiesta 623, WCAG 1.4.10) */
+  function piedeInFlusso(foot, alto) {
+    var su = Infinity, giu = -Infinity;
+    Array.prototype.forEach.call(foot.querySelectorAll('.zr-btn'), function (b) { var r = b.getBoundingClientRect(); if (r.height > 0) { su = Math.min(su, r.bottom); giu = Math.max(giu, r.top); } });
+    var flow = giu >= su - 1 || alto < 500;
+    foot.classList.toggle('is-flow', flow); return flow;
+  }
   function Dialog(p) {
     var id = useId('dlg'), C = useLabels(), ref = useRef(null), last = useRef(p); last.current = p;
     useEffect(function () {
@@ -4035,6 +4158,16 @@
       mo.observe(region, { childList: true, subtree: true });
       return function () { mo.disconnect(); };
     }, [p.open, inline]);
+    /* il piede che resta in vista (sticky) scorre col contenuto quando i pulsanti vanno su più righe o la finestra è bassa (richiesta 623) */
+    React.useLayoutEffect(function () {
+      var box = ref.current, win = box && box.ownerDocument.defaultView; if (!p.open || !box || !win || !win.ResizeObserver) return undefined;
+      var raf = 0;
+      function misura() { var foot = box.querySelector(':scope > .zr-dialog-foot'); if (foot) piedeInFlusso(foot, win.innerHeight); }
+      function poi() { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); }
+      misura();
+      var ro = new win.ResizeObserver(poi), piede = box.querySelector(':scope > .zr-dialog-foot'); ro.observe(box); if (piede) ro.observe(piede); win.addEventListener('resize', poi); /* anche il piede: un'etichetta che va a capo senza cambiare il dialogo rimisura (revisione del lotto 0664, R4) */
+      return function () { ro.disconnect(); win.removeEventListener('resize', poi); win.cancelAnimationFrame(raf); };
+    }, [p.open]);
     /* il Tab resta dentro: dall'ultimo elemento torna al primo, e da Maiusc+Tab sul primo all'ultimo (richiesta 4) */
     function trap(e) {
       if (e.key !== 'Tab' || inline || e.defaultPrevented || !ref.current || !ref.current.contains(e.target)) return;
@@ -4125,8 +4258,21 @@
   }
 
   /* ---------- Data ---------- */
-  var DATATABLE_LABELS = { selected: '{n} selezionati', selectedOne: '{n} selezionato', deselect: 'Deseleziona', selectAll: 'Seleziona tutti', selectRow: 'Seleziona riga', selectRowName: 'Seleziona {name}', range: '{from}–{to} di {total}', prev: 'Pagina precedente', next: 'Pagina successiva', emptyTitle: 'Nessun risultato', emptyText: 'Prova a cambiare i filtri.', sortBy: 'Ordina per', sortNone: 'Ordine iniziale', ascending: '{col}, crescente', descending: '{col}, decrescente', more: 'Mostra altri', openRow: 'Invio per aprire',
-    columns: 'Colonne', colRequired: 'obbligatoria', colRequiredName: '{col}, obbligatoria', colOnlyName: '{col}, l\'unica visibile', colUp: 'Sposta su: {col}', colDown: 'Sposta giù: {col}', colMoved: '{col}: posizione {n} di {total}' }; /* le ultime sette: «Colonne», ColumnsMenu (richiesta 421; colOnlyName, il nome dell'unica colonna visibile, richiesta 423) */
+  var DATATABLE_LABELS = { selected: 'Selezione: {n}', selectedOne: 'Selezione: {n}', selectedHiddenOne: 'Selezione: {n}, di cui 1 non visibile qui', selectedHidden: 'Selezione: {n}, di cui {m} non visibili qui', deselect: 'Togli la selezione', selectPage: 'Seleziona questa pagina', error: 'Non riusciamo a caricare la pagina richiesta.', errorList: 'Non riusciamo a caricare questo elenco.', retry: 'Riprova', selectAll: 'Seleziona tutti', selectRow: 'Seleziona riga', selectRowName: 'Seleziona {name}', range: '{from}–{to} di {total}', prev: 'Pagina precedente', next: 'Pagina successiva', emptyTitle: 'Nessun risultato', emptyText: 'Prova a cambiare i filtri.', sortBy: 'Ordina per', sortNone: 'Ordine iniziale', ascending: '{col}, crescente', descending: '{col}, decrescente', more: 'Mostra altri', openRow: 'Invio per aprire',
+    columns: 'Colonne', colRequired: 'obbligatoria', colRequiredName: '{col}, obbligatoria', colOnlyName: '{col}, l\'unica visibile', colUp: 'Sposta su: {col}', colDown: 'Sposta giù: {col}', colMoved: '{col}: posizione {n} di {total}', /* le ultime sette: «Colonne», ColumnsMenu (richiesta 421; colOnlyName, il nome dell'unica colonna visibile, richiesta 423) */
+    /* il filtro per colonna (richiesta 672, testi della versione 6 di team-ux, 30/12): qui i due del pulsante dell'imbuto; gli altri in DATATABLE_FILTER_LABELS (richiesta 677) */
+    filterBy: 'Filtra per {col}', filterByOn: 'Filtra per {col}, filtro attivo' };
+  /* i testi del pannello dell'imbuto, delle etichette, della barra e del foglio «Filtra e ordina» e del numero dei risultati: li leggono solo le funzioni del filtro, attraverso testiFiltro,
+     sotto quelli che la tabella ha già (della lingua dell'app o di labels), così chi distribuisce il design system li carica col filtro (richiesta 677). «Applica» a tutte le larghezze (richiesta 678) */
+  var DATATABLE_FILTER_LABELS = {
+    sortFilter: 'Filtra e ordina', panelTitleList: 'Filtra e ordina: {list}', filtersActiveOne: '{button}, 1 filtro attivo', filtersActive: '{button}, {n} filtri attivi', panelClose: 'Chiudi',
+    filterTitle: 'Filtra per', filterShow: 'Applica', filterClear: 'Togli il filtro', clear: 'Togli i filtri',
+    filterContains: 'Contiene', containsHelp: 'Basta un pezzo, anche in mezzo o alla fine.', numFrom: 'Da', numTo: 'a', dateFrom: 'Dal', dateTo: 'al', filterEmpty: 'Campo vuoto',
+    presetToday: 'Oggi', presetLast7: 'Ultimi 7 giorni', presetLast30: 'Ultimi 30 giorni', presetMonth: 'Questo mese', presetNext7: 'Prossimi 7 giorni', presetBefore: 'Prima di oggi',
+    tagValue: '{col}: {value}', tagValueMany: '{col}: {n} valori', tagContains: '{col}: contiene «{text}»', tagRange: '{col}: da {from} a {to}', tagFrom: '{col}: da {from} in poi', tagTo: '{col}: fino a {to}',
+    errRange: 'Il primo numero è più grande del secondo: cambiane uno.', errRangeDate: 'La prima data viene dopo la seconda: cambiane una.', searchIn: 'Cerca in {col}', noResultsFor: 'Nessun risultato per «{q}»',
+    countMany: '{n} risultati', countOne: '1 risultato', countNone: 'Nessun risultato', countAtLeast: 'Oltre {n} risultati' /* il numero delle righe detto al lettore di schermo quando cambiano i filtri o la ricerca (richiesta 675) */ };
+  function testiFiltro(L) { return Object.assign({}, DATATABLE_FILTER_LABELS, L); }
   var DATATABLE_TEXTS = { it: DATATABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.DataTable o labels (richiesta 398); senza, l'italiano */
   /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
   var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
@@ -4143,6 +4289,298 @@
       var j = out.findIndex(function (x) { return cols.indexOf(x) > i; }); out.splice(j < 0 ? out.length : j, 0, c);
     });
     return out;
+  }
+  /* richiesta 655: la dimensione della pagina scelta si ricorda per lista sul dispositivo, con la chiave data dal modulo (pageSizeKey), nel cookie funzionale zr_rows
+     che il server legge alla prima pagina («crm.contatti:50,project.progetti:25»: solo il nome della lista e il numero, al più 20 liste); senza chiave niente.
+     Niente archivi del browser: il cookie lo toglie la cornice all'uscita (zr-pm-ac 29/12) */
+  function righeLette() { try { var m = /(?:^|;\s*)zr_rows=([^;]*)/.exec(document.cookie); return m ? decodeURIComponent(m[1]).split(',').filter(Boolean) : []; } catch (e) { return []; } }
+  function chiaveDi(x) { return x.slice(0, x.lastIndexOf(':')); }
+  function dimensioneLetta(k) { if (!k) return null; var v = null; righeLette().forEach(function (x) { if (chiaveDi(x) === k) v = Number(x.slice(x.lastIndexOf(':') + 1)); }); return v > 0 && v === Math.floor(v) ? v : null; }
+  function dimensioneScritta(k, n) {
+    if (!k || /[,;:\s]/.test(k)) return;
+    var l = righeLette().filter(function (x) { return chiaveDi(x) !== k; }).concat([k + ':' + n]).slice(-20);
+    try { document.cookie = 'zr_rows=' + encodeURIComponent(l.join(',')) + '; path=/; max-age=31536000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } catch (e) {}
+  }
+  /* ---------- il filtro per colonna della DataTable (richiesta 672) ----------
+     columns[].filter: { type: 'values' | 'text' | 'number' | 'date', options, empty, presets }. Il valore di un filtro: { values, empty } per values, { text, empty } per text,
+     { from, to, empty } per number, { preset, from, to, empty } per date (giorni «aaaa-mm-gg»). Con testo, numeri e date «Campo vuoto» sta da solo; con i valori si somma */
+  function vuotoDT(v) { return v == null || v === '' || v !== v; } /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659); mai lo zero */
+  function confrontaDT(get, dir, loc) { return function (a, b) { var x = get(a), y = get(b), vx = vuotoDT(x), vy = vuotoDT(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return dir === 'asc' ? r : -r; }; } /* l'ordine in memoria della DataTable e del TreeTable (richiesta 651) */
+  function conData(get) { return function (c) { var v = get(c); return v instanceof Date ? v.getTime() : v; }; } /* una Date nei valori d'ordine vale i suoi millisecondi: confrontaDT ordina numeri e testi, non oggetti (revisione del lotto 0704, R13) */
+  function dueCifre(n) { return (n < 10 ? '0' : '') + n; }
+  function giornoDT(v) { /* il giorno di una Date, di un numero (ms) o di una stringa ISO; null se non è una data */
+    if (vuotoDT(v)) return null;
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    var d = v instanceof Date ? v : new Date(v); if (isNaN(d.getTime())) return null;
+    return d.getFullYear() + '-' + dueCifre(d.getMonth() + 1) + '-' + dueCifre(d.getDate());
+  }
+  function spostaGiorno(g, n) { var x = g.split('-'); return giornoDT(new Date(+x[0], +x[1] - 1, +x[2] + n)); }
+  var DT_PRESETS = { today: 'presetToday', last7: 'presetLast7', last30: 'presetLast30', month: 'presetMonth', next7: 'presetNext7', before: 'presetBefore' };
+  /* estremi compresi; ultimi e prossimi 7 giorni comprendono oggi, «Prima di oggi» no */
+  function intervalloDT(k, oggi) {
+    if (k === 'today') return [oggi, oggi]; if (k === 'last7') return [spostaGiorno(oggi, -6), oggi]; if (k === 'last30') return [spostaGiorno(oggi, -29), oggi];
+    if (k === 'next7') return [oggi, spostaGiorno(oggi, 6)]; if (k === 'before') return [null, spostaGiorno(oggi, -1)];
+    if (k === 'month') { var x = oggi.split('-'); return [x[0] + '-' + x[1] + '-01', giornoDT(new Date(+x[0], +x[1], 0))]; }
+    return [null, null];
+  }
+  function pieno(x) { return x != null && x !== ''; }
+  function formaFiltro(f) { return f && filtroAttivo(f) ? JSON.stringify([(f.values || []).map(String).sort(), !!f.empty, String(f.text || '').trim(), pieno(f.from) ? String(f.from) : '', pieno(f.to) ? String(f.to) : '', DT_PRESETS[f.preset] ? f.preset : '']) : ''; }
+  function filtroAttivo(f) { return !!f && (!!f.empty || (Array.isArray(f.values) && f.values.length > 0) || (typeof f.text === 'string' && f.text.trim() !== '') || pieno(f.from) || pieno(f.to) || !!DT_PRESETS[f.preset]); } /* una scelta pronta sconosciuta non è un filtro (revisione del lotto 0696, R12) */
+  function valoreFiltro(c, r) { return c.filterValue ? c.filterValue(r) : c.sortValue ? c.sortValue(r) : r[c.key]; }
+  function passaFiltro(c, f, r, oggi, loc) {
+    var v = valoreFiltro(c, r), vu = vuotoDT(v), t = c.filter.type || 'values';
+    if (t === 'values') return (!vu && (f.values || []).some(function (x) { return String(x) === String(v); })) || (!!f.empty && vu);
+    if (f.empty) return vu; if (vu) return false;
+    if (t === 'text') return String(v).toLocaleLowerCase(loc || 'it').indexOf(String(f.text || '').trim().toLocaleLowerCase(loc || 'it')) >= 0;
+    if (t === 'number') { var n = Number(v); return (!pieno(f.from) || n >= Number(f.from)) && (!pieno(f.to) || n <= Number(f.to)); }
+    var g = giornoDT(v), ab = f.preset ? intervalloDT(f.preset, oggi) : [pieno(f.from) ? f.from : null, pieno(f.to) ? f.to : null];
+    return !!g && (!ab[0] || g >= ab[0]) && (!ab[1] || g <= ab[1]);
+  }
+  function erroreFiltro(c, f, L) {
+    var t = c.filter.type; if (!f || f.empty) return null;
+    if (t === 'number' && pieno(f.from) && pieno(f.to) && Number(f.from) > Number(f.to)) return L.errRange;
+    if (t === 'date' && !f.preset && pieno(f.from) && pieno(f.to) && f.from > f.to) return L.errRangeDate;
+    return null;
+  }
+  /* le scelte di un filtro values: quelle date dal modulo, o i valori delle righe più quelli già scelti, in ordine alfabetico e coi numeri in ordine di numero (revisione del lotto 0696, R2 e R5);
+     con filters o onPage le righe sono già filtrate o sono una pagina sola: lì le scelte intere le dà options */
+  function opzioniFiltro(c, rows, scelti, loc) {
+    if (c.filter.options) return c.filter.options.map(function (o) { return o && typeof o === 'object' ? o : { value: o, label: String(o) }; });
+    var seen = Object.create(null), out = [];
+    function add(v) { if (!vuotoDT(v) && !seen[v]) { seen[v] = 1; out.push({ value: v, label: String(v) }); } }
+    rows.forEach(function (r) { add(valoreFiltro(c, r)); }); (scelti || []).forEach(add);
+    return out.sort(function (a, b) { return a.label.localeCompare(b.label, loc || 'it', { numeric: true }); });
+  }
+  /* i campi di un filtro, uguali nel pannello dell'imbuto e nel foglio del telefono: f è ciò che si sta scegliendo, set(f) lo cambia */
+  function FiltroCampi(p) {
+    var c = p.c, f = p.f || {}, L = testiFiltro(p.L), t = c.filter.type || 'values', nome = p.nome, qs = useState(''), q = qs[0], err = erroreFiltro(c, f, L);
+    function fill(s, k, v) { return s.replace(k, function () { return v; }); }
+    function set(x) { p.set(Object.assign({}, f, x)); }
+    var vuotoBox = c.filter.empty !== false ? h(Checkbox, { label: L.filterEmpty, checked: !!f.empty, onChange: function (e) { set({ empty: e.target.checked }); } }) : null;
+    if (t === 'values') {
+      var opts = p.opts || [], ql = q.trim().toLocaleLowerCase(), vis = ql ? opts.filter(function (o) { return String(o.label).toLocaleLowerCase().indexOf(ql) >= 0; }) : opts, vs = f.values || [];
+      return h('div', { className: 'zr-colfilter-fields' },
+        opts.length > 8 ? h(Field, { label: fill(L.searchIn, '{col}', nome), type: 'search', icon: 'search', value: q, onChange: function (e) { qs[1](e.target.value); } }) : null, /* tante scelte: si cercano */
+        h('div', { className: 'zr-colfilter-values', role: 'group', 'aria-label': nome }, vis.length ? vis.map(function (o) {
+          var on = vs.some(function (x) { return String(x) === String(o.value); });
+          return h(Checkbox, { key: String(o.value), label: o.label, checked: on, onChange: function () { set({ values: on ? vs.filter(function (x) { return String(x) !== String(o.value); }) : vs.concat([o.value]) }); } });
+        }) : h('p', { className: 'zr-colfilter-none' }, (q.trim() ? fill(L.noResultsFor, '{q}', q.trim()) : L.emptyTitle))),
+        vuotoBox);
+    }
+    if (t === 'text') return h('div', { className: 'zr-colfilter-fields' },
+      h(Field, { label: L.filterContains, hint: L.containsHelp, value: f.text || '', disabled: !!f.empty, onChange: function (e) { set({ text: e.target.value }); } }), vuotoBox);
+    var num = t === 'number', ps = num ? [] : (c.filter.presets || ['today', 'last7', 'last30', 'month']).filter(function (k) { return DT_PRESETS[k]; });
+    function estremo(k, lab, last) {
+      return h(Field, Object.assign({ label: lab, type: num ? 'number' : 'date', inputMode: num ? 'decimal' : undefined, value: pieno(f[k]) ? f[k] : '', disabled: !!f.empty,
+        onChange: function (e) { var x = { preset: null }; x[k] = e.target.value; set(x); } }, last && err ? { error: err } : {})); /* l'errore sotto il secondo campo, che è quello da cambiare */
+    }
+    return h('div', { className: 'zr-colfilter-fields' },
+      ps.length ? h(RadioGroup, { 'aria-label': nome, value: f.preset || null, disabled: !!f.empty, options: ps.map(function (k) { return { value: k, label: L[DT_PRESETS[k]] }; }), onChange: function (v) { set({ preset: v, from: '', to: '' }); } }) : null,
+      h('div', { className: 'zr-colfilter-range', role: 'group', 'aria-label': nome }, estremo('from', num ? L.numFrom : L.dateFrom), estremo('to', num ? L.numTo : L.dateTo, true)),
+      vuotoBox);
+  }
+  /* l'imbuto accanto al titolo della colonna: il pannello si apre sotto (o sopra, se sotto non ci sta), sempre nella finestra, anche fuori dal riquadro che scorre;
+     il fuoco va al primo campo; «Applica» applica e chiude, «Togli il filtro» lo toglie; Esc, un clic fuori o di nuovo l'imbuto chiudono senza applicare */
+  function FiltroImbuto(p) {
+    var id = useId('cf'), L = testiFiltro(p.L), os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0], tk = useState(0)[1];
+    var wrap = useRef(null), pop = useRef(null), btn = useRef(null), on = filtroAttivo(p.f), err = open ? erroreFiltro(p.c, draft, L) : null;
+    function fill(s, k, v) { return s.replace(k, function () { return v; }); }
+    function chiudi(back) { setOpen(false); if (back && btn.current) btn.current.focus(); }
+    function applica(v) { if (formaFiltro(v) !== formaFiltro(p.f)) p.onApply(v && filtroAttivo(v) ? v : null); chiudi(true); } /* «Applica» senza cambi non chiede di nuovo (R8) */
+    function mostra() { /* «Applica» e Invio; con l'intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore (R7) */
+      if (!err) return applica(draft); var xs = pop.current ? pop.current.querySelectorAll('.zr-colfilter-range input') : []; if (xs.length) xs[xs.length - 1].focus();
+    }
+    useEffect(function () {
+      if (!open) return;
+      var u = pop.current, t = u && u.querySelector('input:not([disabled]), select:not([disabled]), button:not([disabled])'); if (t) t.focus({ preventScroll: true });
+      function down(e) { if (wrap.current && !onTip(e) && !wrap.current.contains(e.target)) setOpen(false); }
+      function size(e) { if (e && e.type === 'scroll' && pop.current && pop.current.contains(e.target)) return; tk(function (n) { return n + 1; }); } /* lo scorrere dentro il pannello non lo rimisura (revisione del lotto 0696, R1) */
+      document.addEventListener('mousedown', down); window.addEventListener('resize', size); document.addEventListener('scroll', size, true);
+      return function () { document.removeEventListener('mousedown', down); window.removeEventListener('resize', size); document.removeEventListener('scroll', size, true); };
+    }, [open]);
+    React.useLayoutEffect(function () {
+      var m = pop.current, b = btn.current; if (!open || !m || !b) return;
+      var g = parseFloat(getComputedStyle(m).getPropertyValue('--space-2')) || 8, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, st = m.style;
+      var sc = m.scrollTop; st.maxHeight = ''; st.maxWidth = (vw - 2 * g) + 'px';
+      var a = b.getBoundingClientRect(), r = m.getBoundingClientRect(), below = vh - g - a.bottom - 4, above = a.top - g - 4;
+      st.left = Math.max(g, Math.min(a.left, vw - g - r.width)) + 'px';
+      if (r.height <= below || below >= above) { st.top = a.bottom + 4 + 'px'; if (r.height > below) st.maxHeight = Math.max(below, 0) + 'px'; }
+      else { st.top = a.top - 4 - Math.min(r.height, above) + 'px'; if (r.height > above) st.maxHeight = Math.max(above, 0) + 'px'; }
+      m.scrollTop = sc; /* rimisurato, il pannello resta dove lo si era fatto scorrere (R1) */
+    });
+    useEffect(function () { if (p.onOpen) p.onOpen(open); }, [open]); /* la tabella alza la colonna dell'imbuto aperto, senza :has (R14) */
+    return h('span', { ref: wrap, className: 'zr-colfilter', onKeyDown: function (e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); chiudi(true); }
+        else if (e.key === 'Enter' && open && e.target.tagName === 'INPUT' && !/^(checkbox|radio|search)$/.test(e.target.type)) { e.preventDefault(); mostra(); } } },
+      h('button', { ref: btn, type: 'button', className: cx('zr-colfilter-btn', on && 'is-on', open && 'is-open'), 'aria-label': fill(on ? L.filterByOn : L.filterBy, '{col}', p.nome),
+        'aria-expanded': open, 'aria-haspopup': 'dialog', 'aria-controls': open ? id : undefined, onClick: function () { if (open) chiudi(false); else { ds[1](Object.assign({}, p.f || {})); setOpen(true); } } },
+        h(Icon, { name: 'filter', size: 14 })),
+      open ? h('div', { ref: pop, id: id, className: 'zr-colfilter-pop', role: 'dialog', 'aria-labelledby': id + '-t' },
+        h('strong', { id: id + '-t', className: 'zr-colfilter-title' }, p.nome),
+        h(FiltroCampi, { c: p.c, f: draft, set: ds[1], L: L, nome: p.nome, opts: p.opts() }),
+        h('div', { className: 'zr-colfilter-foot' },
+          h(Button, { variant: 'secondary', size: 'sm', onClick: function () { applica(null); } }, L.filterClear),
+          h(Button, { size: 'sm', onClick: mostra }, L.filterShow))) : null);
+  }
+  /* «Filtra» sopra i 720 px nelle lavagne (richiesta 651, revisione del lotto 0704, R1): un pannello non modale sotto il pulsante, titolo «Filtra per», i campi a fisarmonica come nel foglio del telefono (il primo aperto),
+     «Applica» in fondo e, se ci sono filtri, «Togli i filtri»; niente «Ordina per», che ha il suo pulsante. Si lavora su una bozza: «Applica» applica tutto e chiude; Esc, un clic fuori o di nuovo il pulsante chiudono senza applicare,
+     e il fuoco torna al pulsante. Posto, chiusura e fuoco come FiltroImbuto; riceve tutto per prop: cols sono i campi, filters i filtri di adesso, onApply(filters) li cambia tutti insieme */
+  function FiltroPannello(p) {
+    var id = useId('fp'), L = testiFiltro(p.L), os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0] || {}, ac = useState(null), aperta = ac[0], tk = useState(0)[1];
+    var wrap = useRef(null), pop = useRef(null), btn = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
+    function chiudi(back) { setOpen(false); if (back && btn.current) btn.current.focus(); }
+    function applica(v) {
+      var n = Object.assign({}, p.filters); p.cols.forEach(function (c) { if (filtroAttivo(v[c.key])) n[c.key] = v[c.key]; else delete n[c.key]; });
+      if (p.cols.some(function (c) { return formaFiltro(n[c.key]) !== formaFiltro(p.filters[c.key]); })) p.onApply(n); /* «Applica» senza cambi non chiede di nuovo */
+      chiudi(true);
+    }
+    function mostra() { /* «Applica» e Invio; con un intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore */
+      var bad = p.cols.filter(function (c) { return erroreFiltro(c, draft[c.key], L); })[0]; if (!bad) return applica(draft);
+      ac[1](bad.key); setTimeout(function () { var xs = pop.current ? pop.current.querySelectorAll('.zr-colfilter-range input') : []; if (xs.length) xs[xs.length - 1].focus(); }, 0);
+    }
+    useEffect(function () {
+      if (!open) return;
+      var u = pop.current, t = u && (u.querySelector('.zr-table-sheet-fields input:not([disabled]), .zr-table-sheet-fields select:not([disabled])') || u.querySelector('button:not([disabled])')); if (t) t.focus({ preventScroll: true });
+      function down(e) { if (wrap.current && !onTip(e) && !wrap.current.contains(e.target)) setOpen(false); }
+      function size(e) {
+        if (e && e.type === 'scroll' && pop.current && pop.current.contains(e.target)) return; /* lo scorrere dentro il pannello non lo rimisura */
+        if (btn.current && !btn.current.offsetParent) { setOpen(false); return; } /* il pulsante è sparito (sotto i 720 px c'è «Filtra e ordina»): il pannello non resta aperto senza di lui */
+        tk(function (n) { return n + 1; });
+      }
+      document.addEventListener('mousedown', down); window.addEventListener('resize', size); document.addEventListener('scroll', size, true);
+      return function () { document.removeEventListener('mousedown', down); window.removeEventListener('resize', size); document.removeEventListener('scroll', size, true); };
+    }, [open]);
+    React.useLayoutEffect(function () {
+      var m = pop.current, b = btn.current; if (!open || !m || !b) return;
+      var g = parseFloat(getComputedStyle(m).getPropertyValue('--space-2')) || 8, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, st = m.style;
+      var sc = m.scrollTop; st.maxHeight = ''; st.maxWidth = (vw - 2 * g) + 'px';
+      var a = b.getBoundingClientRect(), r = m.getBoundingClientRect(), below = vh - g - a.bottom - 4, above = a.top - g - 4;
+      st.left = Math.max(g, Math.min(a.right - r.width, vw - g - r.width)) + 'px'; /* il bordo destro sotto quello del pulsante, che sta a destra della barra */
+      if (r.height <= below || below >= above) { st.top = a.bottom + 4 + 'px'; if (r.height > below) st.maxHeight = Math.max(below, 0) + 'px'; }
+      else { st.top = a.top - 4 - Math.min(r.height, above) + 'px'; if (r.height > above) st.maxHeight = Math.max(above, 0) + 'px'; }
+      m.scrollTop = sc;
+    });
+    return h('span', { ref: wrap, className: cx('zr-filtro-wrap', p.className), onKeyDown: function (e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); chiudi(true); }
+        else if (e.key === 'Enter' && open && e.target.tagName === 'INPUT' && !/^(checkbox|radio|search)$/.test(e.target.type)) { e.preventDefault(); mostra(); } } },
+      h('button', { ref: btn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-board-filter', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? id : undefined, 'aria-label': p.ariaLabel,
+        onClick: function () { if (open) chiudi(false); else { ds[1](Object.assign({}, p.filters)); ac[1](p.cols.length ? p.cols[0].key : null); setOpen(true); } } },
+        h(Icon, { name: 'filter', size: 16 }), h('span', null, p.label, p.count ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, p.num(p.count)) : null)),
+      open ? h('div', { ref: pop, id: id, className: 'zr-colfilter-pop zr-filtro-pannello', role: 'dialog', 'aria-labelledby': id + '-t' },
+        h('strong', { id: id + '-t', className: 'zr-colfilter-title' }, L.filterTitle),
+        h('ul', { className: 'zr-table-sheet-cols' }, p.cols.map(function (c, i) {
+          var nm = nomeColonna(c), su = aperta === c.key, f = draft[c.key], pid = id + '-f-' + i;
+          return h('li', { key: c.key },
+            h('button', { type: 'button', className: 'zr-table-sheet-col', 'aria-expanded': su, 'aria-controls': su ? pid : undefined, onClick: function () { ac[1](su ? null : c.key); } },
+              h('span', { className: 'zr-table-sheet-name' }, nm, filtroAttivo(f) ? h('span', { className: 'zr-table-sheet-now' }, etichettaFiltro(c, f, x)) : null),
+              h(Icon, { name: su ? 'chevronDown' : 'chevron', size: 16 })),
+            su ? h('div', { id: pid, className: 'zr-table-sheet-fields' }, h(FiltroCampi, { c: c, f: f, L: L, nome: nm, opts: p.opts(c), set: function (v) { var n = Object.assign({}, draft); n[c.key] = v; ds[1](n); } })) : null);
+        })),
+        h('div', { className: 'zr-colfilter-foot' },
+          p.count ? h(Button, { variant: 'secondary', size: 'sm', onClick: function () { applica({}); } }, L.clear) : null,
+          h(Button, { size: 'sm', onClick: mostra }, L.filterShow))) : null);
+  }
+  /* richiesta 676: il resto del filtro per colonna (il nome della colonna, l'etichetta di un filtro attivo, la fila delle etichette, il foglio «Filtra e ordina»)
+     sta in funzioni di primo livello che ricevono tutto per prop, come FiltroImbuto e FiltroCampi: chi distribuisce la tabella le può caricare a parte, quando servono.
+     La tabella tiene i filtri, filtra le righe e dice il numero dei risultati; x = { L, loc, num, opts } sono i testi, la lingua, i numeri e le scelte di una colonna */
+  function nomeColonna(c) { return typeof c.label === 'string' && c.label ? c.label : c.srLabel || String(c.key); }
+  function etichettaFiltro(c, f, x) { /* «Stato: aperta, chiusa», «Telefono: campo vuoto», «Quando: ultimi 7 giorni» */
+    var L = x.L, num = x.num, n = nomeColonna(c), t = c.filter.type || 'values';
+    function fill(s, k, v) { return s.replace(k, function () { return v; }); }
+    function minuscola(s) { return s ? s.charAt(0).toLocaleLowerCase(x.loc || 'it') + s.slice(1) : s; }
+    var vu = minuscola(L.filterEmpty);
+    function tv(v) { return fill(fill(L.tagValue, '{col}', n), '{value}', v); }
+    if (t === 'values') {
+      var os = x.opts(c) || [], vs = (f.values || []).map(function (v) { var o = os.find(function (y) { return String(y.value) === String(v); }); return o ? String(o.label) : String(v); });
+      if (f.empty) vs.push(vu); /* «Campo vuoto» si somma ai valori */
+      return vs.length > 2 ? fill(fill(L.tagValueMany, '{col}', n), '{n}', num(vs.length)) : tv(vs.join(', '));
+    }
+    if (f.empty) return tv(vu);
+    if (t === 'text') return fill(fill(L.tagContains, '{col}', n), '{text}', f.text.trim());
+    if (t === 'date' && f.preset) return tv(minuscola(L[DT_PRESETS[f.preset]]));
+    var fm = t === 'date' ? function (g) { var z = g.split('-'); return z[2] + '/' + z[1] + '/' + z[0]; } : function (v) { return num(Number(v)); };
+    var a = pieno(f.from) ? fm(String(f.from)) : null, b = pieno(f.to) ? fm(String(f.to)) : null; /* estremi compresi, date gg/mm/aaaa */
+    return a && b ? fill(fill(fill(L.tagRange, '{col}', n), '{from}', a), '{to}', b) : a ? fill(fill(L.tagFrom, '{col}', n), '{from}', a) : fill(fill(L.tagTo, '{col}', n), '{to}', b);
+  }
+  /* le etichette dei filtri attivi sopra le righe, ognuna con la ✕, e «Cancella»: cols sono le colonne filtrate, onRemove(chiave, posto) ne toglie una, onClear tutte */
+  function FiltriAttivi(p) {
+    var L = testiFiltro(p.L), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
+    return h('div', { className: 'zr-table-tags', ref: p.tagsRef }, p.cols.map(function (c, i) {
+      return h(Label, { key: c.key, removeLabel: L.filterClear, onRemove: function () { p.onRemove(c.key, i); } }, etichettaFiltro(c, p.filters[c.key], x));
+    }), h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, L.clear));
+  }
+  /* il foglio «Filtra e ordina» sotto i 720 px e nelle schede: «Ordina per» (sort, il campo che dà la tabella), poi «Filtra per» con le colonne (ognuna apre i suoi campi),
+     poi i filtri del modulo (more). Le scelte valgono subito con onSet(chiave, filtro); ✕ è «Chiudi», «Applica» chiude (zr-pm-ac 30/12: al telefono un solo pulsante).
+     La colonna aperta e ciò che si sta scrivendo li tiene il foglio; annRef è la regione che dice il numero dei risultati a foglio aperto */
+  function FiltroFoglio(p) {
+    var L = testiFiltro(p.L), ac = useState(null), aperta = ac[0], bz = useState({}), bozze = bz[0], tm = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
+    function scarica(y) { var t = tm.current; if (!t) return; clearTimeout(t.t); tm.current = null; if (y !== false) t.fa(); } /* il filtro scritto che aspetta: subito, o via (false) */
+    useEffect(function () { return function () { scarica(false); }; }, []);
+    function chiudi() { scarica(); p.onClose(); bz[1]({}); }
+    return h(Dialog, { open: p.open, size: 'sm', title: p.listName ? L.panelTitleList.replace('{list}', function () { return p.listName; }) : L.sortFilter, onClose: chiudi, closeLabel: L.panelClose,
+      footer: [p.count ? h(Button, { key: 'c', variant: 'ghost', onClick: function () { scarica(false); bz[1]({}); p.onClearAll(); } }, L.clear) : null, h(Button, { key: 's', onClick: chiudi }, L.filterShow)] },
+      p.open ? h('div', { className: 'zr-table-sheet' },
+        h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite', ref: p.annRef }), /* fuori dal foglio aria-modal la regione può tacere (R3) */
+        p.sort || null,
+        h('h3', { className: 'zr-table-sheet-head' }, L.filterTitle),
+        h('ul', { className: 'zr-table-sheet-cols' }, p.cols.map(function (c, i) {
+          var nm = nomeColonna(c), su = aperta === c.key, f = p.filters[c.key], pid = p.tid + '-sf-' + i; /* l'id dal posto, non dalla chiave, che può avere spazi (R17) */
+          return h('li', { key: c.key },
+            h('button', { type: 'button', className: 'zr-table-sheet-col', 'aria-expanded': su, 'aria-controls': su ? pid : undefined, onClick: function () { ac[1](su ? null : c.key); } },
+              h('span', { className: 'zr-table-sheet-name' }, nm, filtroAttivo(f) ? h('span', { className: 'zr-table-sheet-now' }, etichettaFiltro(c, f, x)) : null),
+              h(Icon, { name: su ? 'chevronDown' : 'chevron', size: 16 })),
+            su ? h('div', { id: pid, className: 'zr-table-sheet-fields' }, h(FiltroCampi, { c: c, f: bozze[c.key] || f, L: L, nome: nm, opts: p.opts(c),
+              set: function (v) {
+                var n = Object.assign({}, bozze), pr = bozze[c.key] || f || {}; n[c.key] = v; bz[1](n);
+                if (tm.current && tm.current.k !== c.key) scarica(); else scarica(false);
+                if (erroreFiltro(c, v, L)) return; /* un intervallo a rovescio resta scritto col suo errore, e non filtra */
+                var fa = function () { p.onSet(c.key, filtroAttivo(v) ? v : null); };
+                /* le caselle, le scelte pronte e «Campo vuoto» valgono subito; ciò che si scrive dopo una pausa, non a ogni carattere (revisione del lotto 0696, R4) */
+                if ((c.filter.type || 'values') === 'values' || !!v.empty !== !!pr.empty || (v.preset || null) !== (pr.preset || null)) fa(); else tm.current = { k: c.key, fa: fa, t: setTimeout(function () { scarica(); }, 400) };
+              } })) : null);
+        })),
+        p.more ? h('div', { className: 'zr-table-sheet-more' }, p.more) : null) : null);
+  }
+  var DATATABLE_ONMORE_DETTO = false; /* l'avviso di onMore deprecato esce una volta sola, non a ogni tabella */
+  /* la barra sopra la tabella col pulsante «Filtra e ordina», che apre il foglio, e il numero delle colonne filtrate, non dei valori (richiesta 672; dalla 677 fuori dalla DataTable, che gli dà tutto per prop) */
+  function BarraFiltri(p) {
+    var L = testiFiltro(p.L), n = p.n, num = p.num;
+    function fill(t, k, v) { return t.replace(k, function () { return v; }); }
+    return h('div', { className: 'zr-table-sortbar zr-table-filterbar' }, /* con un filtro per colonna «Ordina per» sta nel foglio (richiesta 672) */
+      h(Button, { variant: 'secondary', icon: 'filter', 'aria-haspopup': 'dialog', 'aria-expanded': p.open, 'aria-label': n ? fill(fill(n === 1 ? L.filtersActiveOne : L.filtersActive, '{button}', L.sortFilter), '{n}', num(n)) : undefined, onClick: p.onOpen },
+        h(React.Fragment, null, L.sortFilter, n ? h('span', { className: 'zr-filter-count', 'aria-hidden': true }, num(n)) : null)));
+  }
+  /* il numero dei risultati detto al lettore di schermo quando cambiano i filtri o la ricerca della pagina (sig); al primo disegno niente (richiesta 675, R9c). Dalla 677 fuori dalla DataTable, che gli dà tutto per prop.
+     Dal server (onPage) o dalla pagina (filters) il numero arriva dopo: si aspetta che cambino le righe o il totale, o che finisca il caricamento; con un errore niente (revisione del lotto 0697, R1).
+     Si dice 500 ms dopo l'ultimo cambio, una volta (R5), col numero di quel momento; dal server senza total, con totalAtLeast «Oltre N», senza nessuno dei due niente (R2).
+     A foglio aperto parla la regione dentro il dialogo (R3); lo stesso testo si riscrive dopo un attimo, perché si ripeta (R4); dopo 7 s si svuota (R6) */
+  function AnnunciDT(p) {
+    var L = testiFiltro(p.L), num = p.num, rows = p.rows, annRef = useRef(null), sheetNow = useRef(false), nRef = useRef(null), an = useRef(null);
+    function fill(t, k, v) { return t.replace(k, function () { return v; }); }
+    function conto(n) { return n === 0 ? L.countNone : n === 1 ? L.countOne : fill(L.countMany, '{n}', num(n)); }
+    sheetNow.current = p.sheet;
+    nRef.current = p.srv ? (p.total != null ? conto(p.total) : p.atLeast ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : null)
+      : p.atLeast > p.n ? fill(L.countAtLeast, '{n}', num(p.atLeast)) : conto(p.n); /* in memoria con totalAtLeast: «Oltre N» (richiesta 662) */
+    function dici(t) {
+      var s = an.current, fuori = annRef.current, dentro = sheetNow.current ? p.annIn.current : null, el = dentro || fuori;
+      clearTimeout(s.v); clearTimeout(s.w);
+      if (dentro && fuori) fuori.textContent = ''; else if (p.annIn.current) p.annIn.current.textContent = '';
+      if (!el) return;
+      function scrivi() { el.textContent = t; s.v = setTimeout(function () { el.textContent = ''; }, 7000); }
+      if (el.textContent === t) { el.textContent = ''; s.w = setTimeout(scrivi, 100); } else scrivi();
+    }
+    useEffect(function () {
+      var s = an.current;
+      if (!s) { an.current = { sig: p.sig, r: rows, tot: p.total, att: null }; return; } /* il primo disegno: solo la base */
+      if (s.sig !== p.sig) { s.sig = p.sig; clearTimeout(s.t); s.att = { r: s.r, tot: s.tot, car: false, armato: false }; }
+      var a = s.att; s.r = rows; s.tot = p.total;
+      if (!a) return;
+      if (p.error) { clearTimeout(s.t); s.att = null; return; }
+      if (p.loading) { a.car = true; a.armato = false; clearTimeout(s.t); return; }
+      if (a.armato || ((p.srv || p.own) && rows === a.r && p.total === a.tot && !a.car)) return;
+      a.armato = true;
+      s.t = setTimeout(function () { s.att = null; var x = nRef.current; if (x) dici(x); }, 500);
+    }, [p.sig, rows, p.total, p.atLeast, p.loading, p.error]);
+    useEffect(function () { return function () { var s = an.current; if (s) { clearTimeout(s.t); clearTimeout(s.v); clearTimeout(s.w); } }; }, []);
+    return h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite', ref: annRef });
   }
   function DataTable(p) {
     var tutte = p.columns || [], cols = colonneMostrate(tutte, p.visibleColumns), rows = p.rows || [], tid = useId('tbl');
@@ -4162,15 +4600,35 @@
     /* una riga che si apre col clic e ha un link nella prima cella (il nome che apre il record) è una fermata sola: il link, col suo anello,
        che Invio segue da sé; la riga esce dal giro del Tab. Senza link la riga resta la fermata, con Invio che la apre (richiesta 406).
        Si guarda dopo ogni disegno, perché il link lo mette il render della colonna, e quando cambia il contenuto delle celle senza un disegno
-       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2) */
+       della tabella (un link che compare dopo uno stato della cella: revisione del lotto 0551, R1). Un link con tabindex -1 non è una fermata (R2).
+       Il link vale in qualunque cella, non solo nella prima (richiesta 626); non in una colonna fuori dall'elenco di mobile="list" (list: 'none') quando l'elenco
+       c'è (sotto i 720 px, o col riquadro sotto cardsBelow), perché lì non si vede; sopra, la colonna si vede e il suo link è la fermata (richiesta 681) */
+    /* «l'elenco c'è» si tiene in un ref: con cardsBelow leggerlo è un getComputedStyle, e a ogni disegno o mutazione sarebbe un layout forzato in più;
+       lo rileggono solo il change del media e il ResizeObserver, e senza ResizeObserver lo si legge ogni volta (revisione del lotto 0700, R3) */
+    var elenco = useRef(null), ultimoFuoco = useRef(null);
+    function leggiElenco() { var tb = body.current, w = tb && tb.ownerDocument.defaultView; return fit ? aSchede() : !(w && w.matchMedia) || w.matchMedia('(max-width: 720px)').matches; }
+    function elencoAttivo() {
+      if (p.mobile !== 'list') return false;
+      if (fit && typeof ResizeObserver === 'undefined') return leggiElenco();
+      var k = String(fit), e = elenco.current;
+      if (!e || e.k !== k) elenco.current = e = { k: k, v: leggiElenco() };
+      return e.v;
+    }
     var syncRowStops = function () {
       if (!body.current || !p.onRowClick) return;
+      var cerca = elencoAttivo() ? ':scope > td:not(.zr-td-nolist) a[href]:not([tabindex="-1"])' : ':scope > td a[href]:not([tabindex="-1"])';
       Array.prototype.forEach.call(body.current.rows, function (tr) {
         if (!tr.classList.contains('is-clickable')) return;
-        var link = tr.querySelector(':scope > td.zr-td-first a[href]:not([tabindex="-1"])');
+        var link = tr.querySelector(cerca);
         /* la riga che ha il fuoco e smette di essere una fermata lo passa al suo link: mai al body, che rimanderebbe in cima alla pagina (richiesta 408) */
         if (link) { var conFuoco = tr === tr.ownerDocument.activeElement; tr.removeAttribute('tabindex'); if (conFuoco) link.focus(); }
-        else if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+        else {
+          if (!tr.hasAttribute('tabindex')) tr.setAttribute('tabindex', '0');
+          /* il verso opposto: il link che aveva il fuoco esce dal giro (la colonna list: 'none' si nasconde sotto i 720 px) e il fuoco va alla riga, non al body.
+             Se il browser l'ha già portato sul body, l'ultimo elemento col fuoco nella riga dice dov'era, se intanto non si vede più (revisione del lotto 0700, R1) */
+          var d = tr.ownerDocument, ae = d.activeElement, u = ultimoFuoco.current;
+          if (ae !== tr && (tr.contains(ae) || ((!ae || ae === d.body) && u && u !== tr && tr.contains(u) && !u.getClientRects().length))) { ultimoFuoco.current = null; tr.focus(); }
+        }
       });
     };
     React.useLayoutEffect(syncRowStops);
@@ -4179,7 +4637,21 @@
       var mo = new MutationObserver(syncRowStops);
       mo.observe(body.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'tabindex'] });
       return function () { mo.disconnect(); };
-    }, [!!p.onRowClick]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
+    }, [!!p.onRowClick, p.mobile, fit]); /* syncRowStops legge mobile e cardsBelow: l'osservatore non tiene la chiusura di prima (revisione del lotto 0700, R2) */
+    /* l'elenco di mobile="list" che va e viene (la finestra passa i 720 px, il riquadro cardsBelow): le fermate si rifanno, perché la colonna list: 'none' si mostra o si nasconde (richiesta 681) */
+    React.useEffect(function () {
+      var tb = body.current, w = tb && tb.ownerDocument.defaultView;
+      if (!tb || !w || !p.onRowClick || p.mobile !== 'list') return;
+      elenco.current = null; /* senza osservatore (mobile non list) il valore tenuto può essere vecchio */
+      /* le fermate si rifanno solo quando l'elenco cambia davvero, non a ogni variazione d'altezza del tbody (R3) */
+      function cambio() { var v = leggiElenco(), e = elenco.current, k = String(fit); if (e && e.k === k && e.v === v) return; elenco.current = { k: k, v: v }; syncRowStops(); }
+      function fuoco(ev) { ultimoFuoco.current = ev.target; }
+      var m = !fit && w.matchMedia ? w.matchMedia('(max-width: 720px)') : null, ro = fit && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(cambio) : null;
+      if (m) { if (m.addEventListener) m.addEventListener('change', cambio); else m.addListener(cambio); }
+      if (ro) ro.observe(tb);
+      tb.addEventListener('focusin', fuoco);
+      return function () { if (m) { if (m.removeEventListener) m.removeEventListener('change', cambio); else m.removeListener(cambio); } if (ro) ro.disconnect(); tb.removeEventListener('focusin', fuoco); };
+    }, [!!p.onRowClick, p.mobile, fit]); /* il clic che il browser manda alla riga quando ciò che ha preso il mousedown (lo sfondo di un Dialog che si chiude al mousedown) è uscito dalla pagina: lo si riconosce dal mousedown (revisione del lotto 0537, R5) */
     /* elenco compatto: il «·» fra due celle sta in fondo alla prima; quando la seconda va a capo, quello della prima non si vede (richiesta 515).
        visibility e non display: la cella tiene la sua larghezza e la riga non va e viene fra due disposizioni */
     /* una cella senza niente dentro, o con un elemento vuoto o soli spazi, è segnata data-empty in ogni modo, e non più quando si riempie:
@@ -4187,12 +4659,24 @@
     var segnaVuote = function () {
       var tb = body.current;
       if (!tb) return;
+      var lista = tb.closest('.is-mobile-list');
       Array.prototype.forEach.call(tb.rows, function (tr) {
         Array.prototype.forEach.call(tr.cells, function (td) {
           var vuota = !td.hasAttribute('colspan') && !td.classList.contains('zr-td-check') && !td.textContent.trim() && !td.querySelector('svg, img, picture, video, canvas, input, button, select, textarea, progress, meter, iframe, object, [role], a[href], [aria-label], [title]');
           if (td.hasAttribute('data-empty') !== vuota) td.toggleAttribute('data-empty', vuota);
         });
+        if (lista) segnaElenco(tr);
       });
+    };
+    /* elenco compatto: al posto di :has, che a ogni cambio della pagina si ricalcolava su ogni cella (richiesta 645), due attributi scritti qui:
+       data-block, la cella fatta di un solo blocco (div o p) che tiene il «·» accanto (591); data-dot, la cella sotto il nome seguita da un'altra non vuota, che prende il «·» (434) */
+    var segnaElenco = function (tr) {
+      var sotto = Array.prototype.filter.call(tr.cells, function (td) {
+        var el = td.firstElementChild, blocco = td.childElementCount === 1 && (el.tagName === 'DIV' || el.tagName === 'P');
+        if (td.hasAttribute('data-block') !== blocco) td.toggleAttribute('data-block', blocco);
+        return td.matches(':not(.zr-td-check):not(.zr-td-first):not(.zr-td-end):not(.zr-td-nolist):not([data-empty]):not(:empty)');
+      });
+      Array.prototype.forEach.call(tr.cells, function (td) { var punto = sotto.indexOf(td) > -1 && sotto.indexOf(td) < sotto.length - 1; if (td.hasAttribute('data-dot') !== punto) td.toggleAttribute('data-dot', punto); });
     };
     var vuoteSu = useRef(null);
     React.useLayoutEffect(function () {
@@ -4247,27 +4731,59 @@
     /* ordine e selezione li può tenere la pagina (sort/onSort, selected/onSelect): allora la tabella mostra le righe come arrivano, già ordinate dal server, e chiede (richiesta 203) */
     var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
     function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    /* i filtri per colonna (richiesta 672): con filters/onFilter li tiene la pagina, e le righe arrivano già filtrate; senza, la tabella filtra in memoria. Un filtro cambiato riporta alla prima pagina */
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), fx = useState(null), fOpen = fx[0]; fRef.current = filters; /* fRef: due cambi nello stesso giro non si perdono l'uno con l'altro (R4) */
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; /* un filtro cambiato da altrove disarma il fuoco in attesa di un'etichetta (richiesta 675, R11) */ if (!filtersOwn) fo[1](v); if (p.onFilter) p.onFilter(v); if (!p.onPage) pg[1](1); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
     var se = useState([]), selOwn = p.selected !== undefined, sel = selOwn ? p.selected || [] : se[0];
     function setSel(n, via) { if (!selOwn) se[1](n); if (p.onSelect) p.onSelect(n, { via: via }); } /* il secondo argomento dice da dove viene il cambio: «tutte» da «Seleziona tutti» e «Deseleziona», «riga» dalla casella di una riga (richiesta 483) */
-    var pg = useState(0), page = pg[0], setPage = pg[1];
-    var more = !!p.onMore; /* con onMore le righe arrivano a blocchi: si mostrano tutte, niente pagine */
-    var showRange = p.showRange !== false; /* «1–N di T» nel piè: false quando lo mostra la StatusBar (richiesta 403) */
-    var size = p.pageSize || 8, from = more ? 0 : page * size;
-    var sorted = rows.slice();
-    if (sort && !sortOwn) {
+    /* le pagine (richiesta 655): con onPage le dà il server (page da 1, pageSize, total o totalAtLeast) e la tabella mostra le righe come arrivano;
+       senza, le fa la tabella in memoria, 25 righe per pagina. Il piè è il Pager, uno solo. onMore (le righe a blocchi) resta com'era, deprecato */
+    var srv = !!p.onPage, more = !!p.onMore && !srv;
+    if (more && !DATATABLE_ONMORE_DETTO) { DATATABLE_ONMORE_DETTO = true; try { if (process.env.NODE_ENV !== 'production') console.warn('DataTable: onMore è deprecato, usa page, pageSize, total e onPage (richiesta 655)'); } catch (e) {} }
+    var showRange = p.showRange !== false; /* «1–N di T» nel piè di onMore: false quando lo mostra la StatusBar (richiesta 403) */
+    var sizes = p.pageSizes || [25, 50, 100], sz = useState(function () { return dimensioneLetta(p.pageSizeKey) || p.pageSize || sizes[0]; });
+    var size = srv && p.pageSize ? p.pageSize : sz[0];
+    if (sizes.indexOf(size) < 0) sizes = sizes.concat([size]).sort(function (a, b) { return a - b; }); /* una dimensione del modulo fuori dall'elenco ci entra */
+    var pg = useState(1), page = srv ? Math.max(1, p.page || 1) : pg[0], focusDopo = useRef(false), tbl = useRef(null);
+    function vaiA(k) { focusDopo.current = true; if (srv) p.onPage(k); else pg[1](k); } /* dopo il cambio il fuoco va alla tabella */
+    function dimensione(v) { dimensioneScritta(p.pageSizeKey, v); sz[1](v); if (!srv) pg[1](1); if (p.onPageSize) p.onPageSize(v); } /* il fuoco resta sul selettore */
+    React.useEffect(function () { var v = dimensioneLetta(p.pageSizeKey); if (srv && v && v !== p.pageSize && p.onPageSize) p.onPageSize(v); }, []); /* dal server: la dimensione ricordata si chiede al modulo all'avvio */
+    var fCols = tutte.filter(function (c) { return c.filter; }), fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), oggi = giornoDT(new Date());
+    var sorted = filtersOwn || srv || !fAct.length ? rows.slice() : rows.filter(function (r) { return fAct.every(function (c) { return passaFiltro(c, filters[c.key], r, oggi, loc); }); });
+    if (sort && !sortOwn && !srv) {
       var c = tutte.find(function (x) { return x.key === sort.key; }); /* anche una colonna nascosta ordina col suo sortValue */
       var get = (c && c.sortValue) || function (r) { return r[sort.key]; };
-      sorted.sort(function (a, b) { var x = get(a), y = get(b); var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return sort.dir === 'asc' ? r : -r; });
+      sorted.sort(confrontaDT(get, sort.dir, loc)); /* «non sappiamo» (null, undefined, '' o NaN) in fondo nei due versi (richiesta 659) */
     }
-    var pages = more ? 1 : Math.max(1, Math.ceil(sorted.length / size));
-    var shown = more ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
+    var pages = more || srv ? 1 : Math.max(1, Math.ceil(sorted.length / size));
+    if (page > pages && !srv) page = pages; /* meno righe di prima: l'ultima pagina che c'è */
+    var from = more ? 0 : (page - 1) * size;
+    var shown = more || srv ? sorted : sorted.slice(from, from + size), total = p.total != null ? p.total : rows.length;
+    var almeno = srv ? (p.total != null ? undefined : p.totalAtLeast) : more || (!filtersOwn && fAct.length) ? undefined : p.totalAtLeast; /* in memoria (richiesta 662) vale per le righe date; un filtro della tabella lo toglie, la ricerca e i filtri della pagina li segue la pagina; dal server col total come prima; non con onMore */
+    /* il cambio di pagina dal server (loading con le righe di prima): attenuate, senza gesti, aria-busy; lo scheletro solo oltre 1 s */
+    var busy = !!p.loading && rows.length > 0, sl = useState(false), slow = busy && sl[0];
+    React.useEffect(function () { var tb = body.current; if (tb) tb.toggleAttribute('inert', busy); if (!busy) { sl[1](false); return; } var t = setTimeout(function () { sl[1](true); }, 1000); return function () { clearTimeout(t); }; }, [busy]);
+    React.useEffect(function () {
+      if (!focusDopo.current || p.loading) return;
+      focusDopo.current = false;
+      var t = tbl.current, w = t && t.ownerDocument.defaultView; if (!t) return;
+      t.focus({ preventScroll: true });
+      if (t.scrollIntoView) t.scrollIntoView({ block: 'start', behavior: w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
     var rid = function (r, i) { return r.id != null ? r.id : i; };
-    var allOn = shown.length > 0 && shown.every(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; });
-    var someOn = !allOn && shown.some(function (r, i) { return sel.indexOf(rid(r, from + i)) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
-    function all() { var ids = shown.map(function (r, i) { return rid(r, from + i); }), n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
+    function sceglibile(r) { return !p.isRowSelectable || !!p.isRowSelectable(r); } /* una riga che non si può scegliere non ha la casella, e «Seleziona tutti» la salta (richiesta 661) */
+    var pick = []; shown.forEach(function (r, i) { if (sceglibile(r)) pick.push(rid(r, from + i)); });
+    var allOn = pick.length > 0 && pick.every(function (x) { return sel.indexOf(x) >= 0; });
+    var someOn = !allOn && pick.some(function (x) { return sel.indexOf(x) >= 0; }); /* solo alcune: «Seleziona tutti» mostra il trattino (richiesta 571) */
+    function all() { var ids = pick, n = allOn ? sel.filter(function (x) { return ids.indexOf(x) < 0; }) : Array.from(new Set(sel.concat(ids))); setSel(n, 'tutte'); } /* anche «Seleziona tutti» lo dice al modulo, come la casella di una riga */
     var off = !!p.selectionDisabled; /* durante un'operazione sulle righe scelte la selezione non cambia: caselle e «Deseleziona» spenti (richiesta 215) */
     /* una riga sola: «1 selezionato»; se la pagina ha dato solo il suo «selected», resta quello (richiesta 214) */
-    var selText = sel.length === 1 && !(p.labels && p.labels.selected && !p.labels.selectedOne) ? L.selectedOne : L.selected;
+    /* la selezione è per id e resta cambiando pagina: il numero dice anche quante scelte stanno in altre pagine (richiesta 655); il «selected» del modulo resta com'era */
+    var vis = shown.map(function (r, i) { return rid(r, from + i); }), altrove = sel.filter(function (x) { return vis.indexOf(x) < 0; }).length;
+    var selText = p.labels && p.labels.selected ? (sel.length === 1 && p.labels.selectedOne ? L.selectedOne : L.selected) : altrove === 1 ? L.selectedHiddenOne : altrove > 1 ? L.selectedHidden : sel.length === 1 ? L.selectedOne : L.selected;
+    var selPage = p.labels && p.labels.selectAll ? L.selectAll : L.selectPage; /* la casella in testa vale per la pagina */
     function rowLabel(r) { var n = p.rowName ? p.rowName(r) : null; return (n || n === 0) && !(p.labels && p.labels.selectRow && !p.labels.selectRowName) ? fill(L.selectRowName, '{name}', String(n)) : L.selectRow; } /* «Seleziona Mario Rossi»: il lettore di schermo distingue le righe (richiesta 213) */
     function toggle(id) { var n = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id]); setSel(n, 'riga'); }
     function ordina(c) { return c.sortable === true || (c.sortable !== false && !!c.label); } /* una colonna senza titolo (le azioni di riga) si ordina solo con sortable: true (richiesta 588) */
@@ -4276,41 +4792,64 @@
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
       return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
     })));
-    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza «Ordina per» né etichette sopra le celle (richiesta 434) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
+    function testa(c, active) { return !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })); } /* il titolo della colonna, col pulsante che ordina */
+    /* il filtro per colonna (richiesta 672): le etichette sopra le righe, il pulsante «Filtra e ordina» e il suo foglio sotto i 720 px e nelle schede */
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, rows, filters[c.key] && filters[c.key].values, loc) : null; }
+    /* tolta un'etichetta il fuoco va alla seguente (o alla precedente, se era l'ultima), e senza etichette alla tabella: mai al body */
+    var tagsRef = useRef(null), dopoTag = useRef(-1), fSig = fAct.map(function (c) { return c.key; }).join('\u0001');
+    useEffect(function () {
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = tbl.current ? tbl.current.ownerDocument : document, a = d.activeElement; /* il fuoco si sposta solo se è ancora sulle etichette o è caduto sul body (richiesta 675, R11) */
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || tbl.current; if (t) t.focus();
+    }, [fSig]);
+    var fs = useState(false), sheet = fs[0], nAtt = fAct.length + (p.moreFiltersCount || 0);
+    /* il numero dei risultati lo dice AnnunciDT quando cambiano i filtri o la ricerca della pagina (query) (richiesta 675; dalla 677 fuori dalla tabella); annIn è la sua regione dentro il foglio */
+    var annIn = useRef(null), sigNum = JSON.stringify(filters) + '|' + (p.query == null ? '' : String(p.query));
+    function campoOrdine(cls) { return h(Field, { className: cls, label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
+      onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); if (!srv) pg[1](1); } }); }
+    /* il foglio «Filtra e ordina» (richiesta 672; dalla 676 in FiltroFoglio) */
+    var foglio = fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: L, loc: loc, num: num, opts: opzioniDi, tid: tid,
+      cols: fCols.filter(function (c) { return cols.indexOf(c) >= 0 || filtroAttivo(filters[c.key]); }), filters: filters, sort: sheet && sortCols.length ? campoOrdine() : null, more: p.moreFilters, count: nAtt, annRef: annIn,
+      onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); if (p.onClearMore) p.onClearMore(); } }) : null;
+    var conLato = p.mobile === 'list' && cols.some(function (c, k) { return k && c.list === 'end'; }); /* il nome con una colonna a destra: una classe, non :has (richiesta 645) */
+    var tabella = h('div', { className: cx('zr-table-wrap', p.flush && 'is-flush', p.mobile === 'list' && 'is-mobile-list', p.fillHeight && 'is-fill', busy && 'is-busy', slow && 'is-slow') }, /* mobile="list": sotto i 720 px l'elenco compatto, senza etichette sopra le celle (richiesta 434), con «Ordina per» (richiesta 627) */ /* flush: a tutta larghezza senza scheda, l'intestazione grigia a filo, righe da 33 px (44 al tocco), la freccia solo sulla colonna ordinata (richiesta 416) */
       p.onRowClick && shown.length ? h('span', { id: tid + '-o', hidden: true }, L.openRow) : null, /* nascosto: si legge solo dalla riga col fuoco, non come una riga a sé, e senza righe non c'è (revisione del lotto 0534, N3) */
-      p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(selText, '{n}', num(sel.length))), p.bulkActions || null,
+      p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(fill(selText, '{n}', num(sel.length)), '{m}', num(altrove))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
-      sortCols.length && rows.length > 1 ? h(Field, { className: 'zr-table-sortbar', label: L.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '',
-        onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); setPage(0); } }) : null,
-      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: L.selectAll, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
+      fCols.length ? h(BarraFiltri, { L: L, num: num, n: nAtt, open: sheet, onOpen: function () { fs[1](true); } }) : /* il numero conta le colonne filtrate, non i valori */
+      sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
+      foglio,
+      h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
+      fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi) */
+        onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
+      p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
       h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },
-        h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first') }, /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
+        h('table', { className: cx('zr-table', p.stickyFirst && 'is-sticky-first'), ref: tbl, tabIndex: more ? undefined : -1, 'aria-label': p.label, 'aria-busy': p.loading ? 'true' : undefined }, /* tabindex -1: il fuoco dopo un cambio di pagina (richiesta 655) */ /* stickyFirst: la prima colonna (con la casella) resta ferma quando la tabella scorre di lato */
           h('thead', null, h('tr', null,
-            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': L.selectAll, checked: allOn, indeterminate: someOn, disabled: off, onChange: all })) : null,
+            p.selectable ? h('th', { className: 'zr-td-check' }, h(Checkbox, { 'aria-label': selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null,
             cols.map(function (c, k) {
               var active = sort && sort.key === c.key;
-              return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined },
-                !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })));
+              return h('th', { key: c.key, className: cx(c.align === 'right' && 'is-right', !k && 'zr-td-first', k === actK && 'zr-td-act', c.filter && fOpen === c.key && 'is-filtering'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined, 'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined, 'aria-label': c.filter ? nomeColonna(c) : undefined /* il nome dell'intestazione è la colonna, non «Filtra per» né il pannello aperto (richiesta 675, R9a) */ },
+                c.filter ? h('span', { className: 'zr-th-in' }, testa(c, active), h(FiltroImbuto, { c: c, f: filters[c.key], L: L, nome: nomeColonna(c), opts: function () { return opzioniDi(c); }, onOpen: function (o) { fx[1](function (k) { return o ? c.key : k === c.key ? null : k; }); }, onApply: function (v) { unFiltro(c.key, v); } })) : testa(c, active));
             }))),
           h('tbody', { ref: body }, shown.length ? shown.map(function (r, i) {
-            var id = rid(r, from + i), on = sel.indexOf(id) >= 0;
+            var id = rid(r, from + i), can = sceglibile(r), on = can && sel.indexOf(id) >= 0;
             /* la riga che si apre col clic si apre anche da tastiera: una fermata del Tab per riga, Invio la apre; il Tab non entra nelle righe senza onRowClick (richiesta 258) */
             /* Invio apre la riga solo dalla riga, non da ciò che sta dentro; il clic apre la riga solo quando non nasce da un controllo dentro di lei (un pulsante, un link, un campo, una voce di menu: richiesta 341, che supera N1 della revisione del lotto 0534) né da un menu o un dialogo che una cella apre, dentro la cella o in un portale (React fa salire alla riga anche i clic di un portale); la riga col fuoco dice che Invio la apre (R3) */
             return h('tr', { key: id, className: cx(on && 'is-selected', p.onRowClick && 'is-clickable'), tabIndex: p.onRowClick ? 0 : undefined, 'aria-describedby': p.onRowClick ? tid + '-o' : undefined,
               onMouseDown: p.onRowClick ? function (e) { pressoDaControllo.current = fuoriDallaRiga(e); } : undefined,
               onClick: p.onRowClick ? function (e) { var presa = pressoDaControllo.current; pressoDaControllo.current = false; if (fuoriDallaRiga(e) || (presa && e.detail > 0)) return; p.onRowClick(r); } : undefined,
               onKeyDown: p.onRowClick ? function (e) { if (e.key === 'Enter' && e.target === e.currentTarget && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) { e.preventDefault(); p.onRowClick(r); } } : undefined },
-              p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } })) : null,
-              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
-          }) : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, p.empty || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))),
-      more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
+              p.selectable ? h('td', { className: 'zr-td-check', onClick: function (e) { e.stopPropagation(); } }, can ? h(Checkbox, { 'aria-label': rowLabel(r), checked: on, disabled: off, onChange: function () { toggle(id); } }) : null) : null, /* la cella resta vuota: le colonne restano allineate */
+              cols.map(function (c, k) { return h('td', { key: c.key, 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, /* la colonna senza titolo visibile (il ⋯) ha comunque un nome (richiesta 15) */ className: cx(c.align === 'right' && 'is-right', c.align === 'right' && k !== actK && 'zr-td-num', !k && 'zr-td-first', !k && conLato && 'has-side', p.mobile === 'list' && k && (c.list === 'end' ? 'zr-td-end zr-td-side' : c.list === 'none' ? 'zr-td-nolist' : k === cols.length - 1 && !c.label && 'zr-td-end'), /* list: 'end' sta a destra sulla riga del nome, 'none' esce dall'elenco compatto e resta nella tabella (richiesta 591) */ k === actK && 'zr-td-act') }, c.render ? c.render(r) : breakMoney(r[c.key])); }));
+          }) : p.loading ? h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, h(Skeleton, { lines: 5 }))) : p.error ? null : h('tr', null, h('td', { colSpan: cols.length + (p.selectable ? 1 : 0) }, (fAct.length ? p.emptyFiltered : p.empty) || h(EmptyState, { compact: true, icon: 'search', title: L.emptyTitle, text: L.emptyText })))))), /* la prima lettura: lo scheletro; con l'errore mai lo stato vuoto; con un filtro per colonna attivo il vuoto del modulo per i filtri, se lo scrive, altrimenti il generico (richiesta 680) */
+      p.error ? h(Alert, { tone: 'danger', className: 'zr-table-error', action: p.onRetry ? h(Button, { variant: 'secondary', size: 'sm', onClick: p.onRetry }, L.retry) : null }, rows.length ? L.error : L.errorList) : null, /* l'errore: restano righe e selezione, sopra il piè; senza righe niente piè */
+      more && rows.length && (showRange || rows.length < total) ? h('div', { className: cx('zr-table-more', !showRange && 'is-norange') }, /* le righe a blocchi: quante sono arrivate sul totale vero, detto quando cambia, e «Mostra altri» finché ne mancano */
         showRange ? h('span', { 'aria-live': 'polite' }, fill(fill(fill(L.range, '{from}', num(1)), '{to}', num(rows.length)), '{total}', num(Math.max(total, rows.length)))) : null, /* showRange={false}: il conto e il suo annuncio li dà la StatusBar della pagina (count), il piè ha solo «Mostra altri», e senza quello non c'è (richiesta 403) */
         rows.length < total ? h(Button, { variant: 'secondary', size: 'sm', busy: p.loadingMore, onClick: p.onMore }, L.more) : null) :
-      pages > 1 ? h('div', { className: cx('zr-pager', !showRange && 'is-norange') },
-        showRange ? h('span', null, fill(fill(fill(L.range, '{from}', num(page * size + 1)), '{to}', num(Math.min(sorted.length, page * size + size))), '{total}', num(sorted.length))) : null,
-        h('div', null,
-          h(Button, { variant: 'secondary', size: 'sm', icon: 'chevronLeft', 'aria-label': L.prev, disabled: page === 0, onClick: function () { setPage(page - 1); } }),
-          h(Button, { variant: 'secondary', size: 'sm', icon: 'chevron', 'aria-label': L.next, disabled: page >= pages - 1, onClick: function () { setPage(page + 1); } }))) : null);
+      !more && rows.length ? h(Pager, { className: 'zr-table-pager', page: page, pageSize: size, pageSizes: sizes, total: srv ? p.total : sorted.length, totalAtLeast: almeno,
+        onPage: vaiA, onPageSize: dimensione, label: p.label, href: srv ? p.pageHref : undefined }) : null);
     /* cardsBelow: due elementi attorno, solo con la prop. Il primo è largo il riquadro, il secondo fa da misura al CSS (bundle.css, «cardsBelow») */
     return fit ? h('div', { className: cx('zr-table-fit', p.fillHeight && 'is-fill') }, h('div', { className: 'zr-table-fit-in', style: { '--zr-fit': Math.min(Math.max(p.cardsBelow, 240), 2400) / 240 } }, tabella)) : tabella;
   }
@@ -4345,7 +4884,7 @@
     /* fuori dal pannello: il clic chiude; il fuoco che va altrove chiude (una riga che cambia gruppo perde il fuoco per un attimo: quello non chiude) */
     useEffect(function () {
       if (!open) return;
-      function down(e) { if (wrap.current && !wrap.current.contains(e.target)) setOpen(false); }
+      function down(e) { if (wrap.current && !onTip(e) && !wrap.current.contains(e.target)) setOpen(false); }
       function size() { tk(function (n) { return n + 1; }); }
       document.addEventListener('mousedown', down); window.addEventListener('resize', size);
       return function () { document.removeEventListener('mousedown', down); window.removeEventListener('resize', size); };
@@ -4470,8 +5009,24 @@
   var FILTER_TEXTS = { it: { filter: 'Filtra', active: '{n} attivi', one: '1 attivo', filters: 'Filtri', current: 'Filtri attivi', show: 'Mostra', clear: 'Azzera' },
     en: { filter: 'Filter', active: '{n} active', one: '1 active', filters: 'Filters', current: 'Active filters', show: 'Show', clear: 'Reset' },
     es: { filter: 'Filtrar', active: '{n} activos', one: '1 activo', filters: 'Filtros', current: 'Filtros activos', show: 'Mostrar', clear: 'Restablecer' } };
+  /* richiesta 660: i campi che scorrono finiscono a metà di un campo, mai fra due, così si vede che sotto ce ne sono altri. H è l'altezza in vista dell'area el (dall'alto, senza scorrere);
+     torna di quanto accorciarla perché il bordo cada a metà dell'ultimo campo che ci arriva, sempre con almeno un campo intero sopra. Un solo figlio che ne contiene altri: contano quelli */
+  function filterCut(el, H) {
+    var xs = el.children, d = 0; while (xs.length === 1 && xs[0].children.length > 1) xs = xs[0].children;
+    var er = el.getBoundingClientRect(), k = el.offsetHeight ? er.height / el.offsetHeight : 1, top = er.top + el.clientTop * k - el.scrollTop * k; /* k: il foglio che entra è ancora rimpicciolito dall'animazione */
+    for (var i = 1; i < xs.length; i++) { var r = xs[i].getBoundingClientRect(); if (!r.height) continue; var mid = (r.top - top + r.height / 2) / k; if (mid > H) break; d = H - mid; }
+    return d > 1 ? d : 0;
+  }
   function FilterBar(p) {
     var id = useId('flt'), L = useCompLabels(FILTER_TEXTS, p.labels, 'FilterBar'), act = Array.isArray(p.activeFilters) ? p.activeFilters : null;
+    /* sotto i 720 px il pannello è un foglio che sale dal basso, il Dialog size="sm": titolo, ✕, i campi e «Mostra» largo in fondo (richiesta 660) */
+    var nq = useState(function () { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 720px)').matches; }), narrow = nq[0];
+    React.useEffect(function () {
+      if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+      var m = window.matchMedia('(max-width: 720px)'), f = function () { nq[1](m.matches); }; f();
+      if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+      return function () { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); };
+    }, []);
     var os = useState(false), open = os[0], setOpen = os[1], chips = useRef(null), next = useRef(null), into = useRef(false), anc = useRef(null);
     function fk(f, i) { return f.id != null ? String(f.id) : '#' + i; }
     var sig = act ? act.map(fk).join('\u0001') : '';
@@ -4497,7 +5052,7 @@
     React.useEffect(function () {
       if (!open) return;
       function out(e) {
-        var a = anc.current; if (!a || a.contains(e.target)) return;
+        var a = anc.current; if (!a || onTip(e) || a.contains(e.target)) return;
         setOpen(false); var ae = document.activeElement;
         if (!ae || ae === document.body || a.contains(ae)) { var b = fbtn(); if (b) b.focus(); }
       }
@@ -4537,6 +5092,7 @@
       side.current = s; var max = s === 'over' ? y1 - y0 - 2 * g : nat > room[s] ? room[s] - g : nat; max = Math.max(max, nat - Math.max(0, fh - 76)); fit = nat > max; /* almeno un campo: dove non basta nemmeno lì (il telefono in orizzontale con la tastiera) scorre il contenitore */
       st.top = s === 'over' ? Math.max(y0 + g, Math.min(b.bottom + g, y1 - g - Math.min(nat, max))) - b.top + 'px' : s === 'above' ? 'auto' : '';
       st.bottom = s === 'above' ? 'calc(100% + ' + g + 'px)' : ''; st.maxHeight = fit ? Math.floor(max) + 'px' : ''; pn.classList.toggle('is-fit', fit);
+      if (fit) { var cut = filterCut(f, f.clientHeight); if (cut) st.maxHeight = Math.floor(max - cut) + 'px'; } /* il bordo a metà di un campo (richiesta 660) */
       /* l'area è cambiata (la tastiera che si apre): il campo in cui si scrive resta in vista */
       var ae = document.activeElement, was = tall.current, fr = f.getBoundingClientRect(); tall.current = fit ? f.clientHeight : 0;
       if (fit && was !== f.clientHeight && ae !== f && f.contains(ae)) { var ar = ae.getBoundingClientRect(); if (ar.bottom > fr.bottom - 4) f.scrollTop += ar.bottom - fr.bottom + 4; else if (ar.top < fr.top + 4) f.scrollTop += ar.top - fr.top - 4; }
@@ -4548,7 +5104,20 @@
       if (pop === seen) return;
       h0 = pop.parentElement.getBoundingClientRect().top; var down = pop.getBoundingClientRect().bottom + 4 - fr.bottom; if (down > 0) f.scrollTop += Math.min(down, Math.max(0, h0 - fr.top - 4));
     }
-    React.useLayoutEffect(function () { if (open) place(); else side.current = ''; });
+    React.useLayoutEffect(function () { if (open && !narrow) place(); else side.current = ''; });
+    /* nel foglio scorre il Dialog, sotto il piede che resta fermo: anche lì il bordo cade a metà di un campo (richiesta 660) */
+    React.useLayoutEffect(function () {
+      var f = open && narrow && document.getElementById(id + '-f'), box = f && f.closest('.zr-dialog'); if (!box) return undefined;
+      function fit() {
+        box.style.maxHeight = ''; if (box.scrollHeight <= box.clientHeight + 1) return;
+        var foot = box.querySelector(':scope > .zr-dialog-foot'), br = box.getBoundingClientRect(), k = box.offsetHeight ? br.height / box.offsetHeight : 1,
+          cut = filterCut(f, box.clientHeight - (foot ? foot.offsetHeight : 0) - ((f.getBoundingClientRect().top - br.top) / k - box.clientTop + box.scrollTop));
+        if (cut) box.style.maxHeight = Math.floor(box.clientHeight - cut) + 'px';
+      }
+      var ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { fit(); }); if (ro) ro.observe(f); /* i campi che cambiano altezza (il font che arriva, un errore sotto un campo) */
+      fit(); window.addEventListener('resize', fit);
+      return function () { if (ro) ro.disconnect(); window.removeEventListener('resize', fit); box.style.maxHeight = ''; };
+    }, [open, narrow]);
     React.useEffect(function () {
       var pn = open && document.getElementById(id + '-p'), f = pn && pn.firstElementChild; if (!f) return;
       var raf = 0, v = window.visualViewport, ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
@@ -4561,10 +5130,14 @@
     var n = act ? (p.filterCount != null ? p.filterCount : act.length) : 0;
     /* «Filtra» e sotto il suo pannello (richiesta 453, come «Filtra» aperto del design dei Contatti): i controlli del modulo (children), «Azzera» (con onClear) e «Mostra»
        (showLabel, per esempio «Mostra 12 contatti»), che chiude il pannello e rende il fuoco a «Filtra». Il pannello sta subito dopo il pulsante: il Tab ci entra da lì */
-    var fb = act ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
-      h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 ? L.filter + ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
-        L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */
-      h('div', { id: id + '-p', className: 'zr-filter-panel', role: open ? 'dialog' : undefined, 'aria-label': open ? L.filters : undefined, hidden: !open }, /* chiuso resta montato (i campi del modulo tengono ciò che c'è scritto) ma non è un dialogo: il primo [role=dialog] della pagina è quello aperto (richiesta 491) */
+    /* filtersInTable: sotto i 720 px «Filtra» non c'è, i campi (children) li mostra il foglio «Filtra e ordina» della DataTable, che li riceve in moreFilters (richiesta 672, zr-pm-ac 30/12); la ricerca resta fuori */
+    var fb = act && !(narrow && p.filtersInTable) ? h('span', { ref: anc, className: 'zr-filter-anchor', onKeyDown: shut },
+      h(Button, { id: id + '-b', variant: 'secondary', icon: 'filter', 'aria-expanded': open, 'aria-controls': narrow ? undefined : id + '-p', 'aria-haspopup': 'dialog', 'aria-label': n > 0 || p.listName ? L.filter + (p.listName ? ': ' + p.listName : '') + (n > 0 ? ', ' + (n === 1 ? L.one : L.active.replace('{n}', n)) : '') : undefined, onClick: function (e) { into.current = !open && e.detail === 0; setOpen(!open); }, className: 'zr-filter-toggle' },
+        L.filter, n > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, n) : null, h(Icon, { key: 'c', name: open ? 'chevronUp' : 'chevronDown', size: 14 })), /* la freccia dice se il pannello è aperto: giù chiuso, su aperto (richiesta 462) */ /* listName: con due liste nella pagina «Filtra» e il suo pannello dicono quale, «Filtra: Da incassare» (richiesta 658) */
+      narrow ? h(Dialog, { open: open, size: 'sm', title: L.filters + (p.listName ? ': ' + p.listName : ''), onClose: close,
+        footer: [p.onClear ? h(Button, { key: 'c', variant: 'ghost', onClick: p.onClear }, L.clear) : null, h(Button, { key: 's', onClick: close }, p.showLabel || L.show)] },
+        h('div', { id: id + '-f', className: 'zr-filter-fields' }, p.children)) : /* aperto, i campi del foglio si montano; il modulo tiene ciò che c'è scritto nel suo stato */
+      h('div', { id: id + '-p', className: 'zr-filter-panel', role: open ? 'dialog' : undefined, 'aria-label': open ? L.filters + (p.listName ? ': ' + p.listName : '') : undefined, hidden: !open }, /* chiuso resta montato (i campi del modulo tengono ciò che c'è scritto) ma non è un dialogo: il primo [role=dialog] della pagina è quello aperto (richiesta 491) */
         h('div', { className: 'zr-filter-fields', onKeyUp: function (e) { if (e.key === 'Tab' && e.currentTarget.parentElement.classList.contains('is-fit')) e.target.scrollIntoView({ block: 'nearest' }); } }, p.children), /* Safari lascia tagliato un campo che col Tab si vedeva già in parte */
         h('div', { className: 'zr-filter-foot' },
           p.onClear ? h(Button, { variant: 'ghost', size: 'sm', onClick: p.onClear }, L.clear) : h('span'),
@@ -4874,7 +5447,7 @@
      role="treegrid": una fermata sola del Tab (la riga, o la cella, dove il fuoco è stato per ultimo), frecce per muoversi, aprire e chiudere; Invio o F2 scrive la cella; Alt+Maiusc+frecce o il pulsante «Sposta» spostano la riga */
   var TREETABLE_LABELS = { expand: 'Apri il ramo {name}', collapse: 'Chiudi il ramo {name}', handle: 'Sposta {name}', up: 'Sposta su', down: 'Sposta giù', indent: 'Rientra', outdent: 'Porta fuori',
     moved: '{name}: livello {level}, posizione {n} di {total}', cantMove: 'Non si può spostare qui.', isFirst: 'È già la prima.', isLast: 'È già l\'ultima.', noPrev: 'Non c\'è una riga sopra a cui rientrare.', isTop: 'È già al primo livello.', tooDeep: 'Qui non si va oltre il livello {max}.', inClosed: ' Sta nel ramo chiuso {name}.',
-    moveCol: 'Sposta', empty: 'Nessuna riga.', hint: 'Frecce su e giù per muoversi fra le righe, destra e sinistra per aprire e chiudere i rami, Invio per scrivere nella cella.', hintMove: ' Alt+Maiusc+frecce sposta la riga.' };
+    moveCol: 'Sposta', moveOff: 'Togli l\'ordine e i filtri per spostare la riga.', empty: 'Nessuna riga.', hint: 'Frecce su e giù per muoversi fra le righe, destra e sinistra per aprire e chiudere i rami, Invio per scrivere nella cella.', hintMove: ' Alt+Maiusc+frecce sposta la riga.' };
   var TREETABLE_TEXTS = { it: TREETABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.TreeTable o labels, come la DataTable (richiesta 398); senza, l'italiano */
   var TT_FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
   function ttFill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
@@ -4893,13 +5466,13 @@
     return { roots: roots, all: all, by: seen };
   }
   /* le righe che si vedono, in ordine di lettura: i rami chiusi non danno le loro figlie; con `maxLevel` le righe più in basso non ci sono e l'ultimo livello non è un ramo */
-  function ttFlat(roots, isOpen, maxLevel) {
+  function ttFlat(roots, isOpen, maxLevel, kidsOf) { /* kidsOf: i figli della vista, ordinati o filtrati (richiesta 651); senza, quelli dei dati */
     var out = [];
     (function walk(list) {
       list.forEach(function (n, i) {
-        var br = n.kids.length > 0 && (!maxLevel || n.level < maxLevel), op = br && isOpen(n.id);
+        var ks = kidsOf ? kidsOf[n.id] || [] : n.kids, br = ks.length > 0 && (!maxLevel || n.level < maxLevel), op = br && isOpen(n.id);
         out.push({ n: n, pos: i + 1, size: list.length, branch: br, open: op });
-        if (op) walk(n.kids);
+        if (op) walk(ks);
       });
     })(roots);
     return out;
@@ -4923,7 +5496,37 @@
       if (!ctrl) ex[1](nx);
       if (p.onExpandedChange) p.onExpandedChange(tree.all.filter(function (n) { return n.kids.length && openIn(nx, n.id); }).map(function (n) { return n.row.id; }));
     }
-    var vis = ttFlat(tree.roots, isOpen, p.maxLevel), pos = {}; vis.forEach(function (v, i) { pos[v.n.id] = i; });
+    /* ordine e filtri per colonna come la DataTable (richiesta 651): una colonna si ordina con sortable: true e si filtra con filter; senza, il TreeTable è come prima.
+       Con sort/onSort o filters/onFilter li tiene la pagina e le righe arrivano già ordinate o filtrate; senza, l'ordine sta dentro ogni ramo e un ramo resta se lui o un discendente passa */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, tbl = useRef(null);
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), fx = useState(null), fOpen = fx[0], tagsRef = useRef(null), dopoTag = useRef(-1); fRef.current = filters;
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilter) p.onFilter(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    function ordina(c) { return c.sortable === true; }
+    var sortCols = cols.filter(ordina), fCols = cols.filter(function (c) { return c.filter; }), fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), oggi = giornoDT(new Date());
+    var inOrdine = !!sort && !sortOwn, filtrata = !filtersOwn && fAct.length > 0, fermo = !!sort || fAct.length > 0, sigF = JSON.stringify(filters); /* fermo: l'ordine dei dati non è quello che si vede, e la riga non si sposta (S3) */
+    var kidsV = null, rootsV = tree.roots, nPassa = rows.length;
+    if (inOrdine || filtrata) {
+      var sc = inOrdine ? cols.find(function (x) { return x.key === sort.key; }) : null, cmp = inOrdine ? confrontaDT((sc && sc.sortValue) || function (r) { return r[sort.key]; }, sort.dir, loc) : null;
+      var passa = function (n) { return fAct.every(function (c) { return passaFiltro(c, filters[c.key], n.row, oggi, loc); }); };
+      kidsV = {}; nPassa = 0;
+      var vista = function (list) {
+        var out = list.filter(function (n) { var k = vista(n.kids), ok = !filtrata || passa(n); kidsV[n.id] = k; if (ok) nPassa++; return ok || k.length > 0; });
+        return cmp ? out.sort(function (a, b) { return cmp(a.row, b.row); }) : out;
+      };
+      rootsV = vista(tree.roots);
+    }
+    /* con un filtro i rami che portano a una riga trovata si vedono aperti; chiuderne uno vale finché il filtro resta quello, e expanded non cambia */
+    var sigA = JSON.stringify(fAct.map(function (c) { return [c.key, filters[c.key]]; })), fz = useState({ sig: '', off: {} }), chiusiF = filtrata && fz[0].sig === sigA ? fz[0].off : {};
+    useEffect(function () { if (!filtrata && fz[0].sig) fz[1]({ sig: '', off: {} }); }, [filtrata]); /* tolto il filtro le chiusure si dimenticano */
+    function apertoV(id) { return filtrata ? !chiusiF[id] : isOpen(id); }
+    function apri(id, v) { if (!filtrata) { setOpen(id, v); return; } var o = Object.assign({}, chiusiF); if (v) delete o[id]; else o[id] = true; fz[1]({ sig: sigA, off: o }); }
+    var vis = ttFlat(rootsV, apertoV, p.maxLevel, kidsV), pos = {}; vis.forEach(function (v, i) { pos[v.n.id] = i; });
     /* la fermata del Tab: una sola, la riga o la cella dove il fuoco è stato per ultimo (la riga che non c'è più lascia la prima) */
     var ts = useState(null), stop = ts[0], stopId = stop && pos[stop.id] != null ? stop.id : vis.length ? vis[0].n.id : null, stopCol = stop && stop.id === stopId && stop.col != null && stop.col < ncell ? stop.col : null;
     function tabIx(id, ci) { return id === stopId && stopCol === ci ? 0 : -1; }
@@ -4989,10 +5592,10 @@
       return true;
     }
     function key(kind) { return { ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'in', ArrowLeft: 'out' }[kind]; }
-    function stepBy(id, kind, ci) { var m = moveTo(id, kind); if (m.err) say(m.err); else doMove(id, m.to, ci); }
+    function stepBy(id, kind, ci) { if (fermo) { say(L.moveOff); return; } var m = moveTo(id, kind); if (m.err) say(m.err); else doMove(id, m.to, ci); }
     function openMenu(id, anchor) {
       var items = [['up', L.up, 'chevronUp'], ['down', L.down, 'chevronDown'], ['in', L.indent, 'chevron'], ['out', L.outdent, 'chevronLeft']].map(function (k) {
-        var m = moveTo(id, k[0]), why = m.err || (m.to && veto(id, m.to)) || null;
+        var m = moveTo(id, k[0]), why = fermo ? L.moveOff : m.err || (m.to && veto(id, m.to)) || null;
         return { label: k[1], icon: k[2], disabled: !!why, reason: why || undefined, onClick: function () { doMove(id, m.to, 0); } };
       });
       mn[1]({ id: id, anchor: anchor, items: items });
@@ -5013,8 +5616,8 @@
         else if (k === 'ArrowUp') go(i - 1, null);
         else if (k === 'Home') go(0, null);
         else if (k === 'End') go(vis.length - 1, null);
-        else if (k === 'ArrowRight') { if (v.branch && !v.open) setOpen(id, true); else if (v.branch) go(i + 1, null); else if (ncell) focusAt(id, 0); }
-        else if (k === 'ArrowLeft') { if (v.branch && v.open) setOpen(id, false); else if (v.n.parent) focusAt(v.n.parent.id, null); }
+        else if (k === 'ArrowRight') { if (v.branch && !v.open) apri(id, true); else if (v.branch) go(i + 1, null); else if (ncell) focusAt(id, 0); }
+        else if (k === 'ArrowLeft') { if (v.branch && v.open) apri(id, false); else if (v.n.parent) focusAt(v.n.parent.id, null); }
         else if (k === 'Enter' || k === 'F2') editFromRow(id);
         else if (k === ' ' && p.onSelect) p.onSelect(v.n.row.id);
         else done = false;
@@ -5074,7 +5677,7 @@
       return null;
     }
     function grab(e, id) {
-      if (e.button > 0 || !canMv) return;
+      if (e.button > 0 || !canMv || fermo) return; /* con ordine o filtri il clic apre il menu, che dice perché no */
       e.preventDefault(); e.currentTarget.focus({ preventScroll: true });
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { /* senza cattura si segue lo stesso */ }
       dragRef.current = { id: id, x0: e.clientX, y0: e.clientY, pid: e.pointerId, started: false, over: null, key: '' };
@@ -5112,17 +5715,43 @@
       }
       return c.render ? c.render(row) : raw == null || raw === '' ? null : breakMoney(String(raw));
     }
-    var hint = L.hint + (canMv ? L.hintMove : '');
+    var hint = L.hint + (canMv && !fermo ? L.hintMove : '');
+    /* tolta un'etichetta il fuoco va alla seguente (o alla precedente), e senza etichette alla riga dove il Tab torna: mai al body (come la DataTable) */
+    useEffect(function () {
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = tbl.current ? tbl.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || (stopId && cellEl(stopId, null)); if (t) t.focus();
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, rows, filters[c.key] && filters[c.key].values, loc) : null; }
+    var fs = useState(false), sheet = fs[0], annIn = useRef(null);
+    var sortOpts = [{ value: '', label: LD.sortNone }].concat([].concat.apply([], sortCols.map(function (c) { var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: ttFill(LD.ascending, { col: n }) }, { value: c.key + ':desc', label: ttFill(LD.descending, { col: n }) }]; })));
+    function campoOrdine(cls) { return h(Field, { className: cls, label: LD.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } }); }
+    function testa(c) {
+      var active = !!sort && sort.key === c.key, tit = c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null);
+      if (!ordina(c)) return tit;
+      return h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { if (active && sort.dir === 'asc') { setSort(null); say(LD.sortNone); return; } var d = active ? 'asc' : 'desc'; setSort({ key: c.key, dir: d }); say(ttFill(d === 'asc' ? LD.ascending : LD.descending, { col: nomeColonna(c) })); } }, /* desc, asc, poi nessun ordine: con un ordine le righe non si spostano, e si deve poter tornare */
+        tit, h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 }));
+    }
+    var vuotoF = fAct.length > 0 && !vis.length;
     return h('div', { className: cx('zr-table-wrap zr-tt', p.flush && 'is-flush', drag && 'is-dragging', p.className) },
       h('span', { id: tid + '-h', hidden: true }, hint),
       h('div', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }, msg),
+      fCols.length ? h(BarraFiltri, { L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null, /* sotto i 720 px, dove l'intestazione non si vede */
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: tid, cols: fCols, filters: filters, sort: sheet && sortCols.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF + '|' + (p.query == null ? '' : String(p.query)), rows: rows, srv: false, own: filtersOwn, n: filtersOwn ? rows.length : nPassa, sheet: sheet, annIn: annIn }) : null,
+      fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+        onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       h('div', { className: 'zr-table-scroll' },
-        h('table', { className: 'zr-table zr-tt-table', role: 'treegrid', 'aria-label': p.label, 'aria-labelledby': p['aria-labelledby'], 'aria-describedby': tid + '-h', onKeyDown: onKey, onFocus: onFocusIn },
+        h('table', { ref: tbl, className: 'zr-table zr-tt-table', role: 'treegrid', 'aria-label': p.label, 'aria-labelledby': p['aria-labelledby'], 'aria-describedby': tid + '-h', onKeyDown: onKey, onFocus: onFocusIn },
           h('thead', null, h('tr', { role: 'row' },
             off ? h('th', { role: 'columnheader', scope: 'col', className: 'zr-tt-hd' }, h('span', { className: 'zr-visually-hidden' }, L.moveCol)) : null,
             cols.map(function (c) {
-              return h('th', { key: c.key, role: 'columnheader', scope: 'col', className: cx(c.align === 'right' && 'is-right'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined },
-                c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null));
+              var active = !!sort && sort.key === c.key;
+              return h('th', { key: c.key, role: 'columnheader', scope: 'col', className: cx(c.align === 'right' && 'is-right', c.filter && fOpen === c.key && 'is-filtering'), style: c.width || c.minWidth ? { width: c.width, minWidth: c.minWidth } : undefined,
+                'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined, 'aria-label': c.filter ? nomeColonna(c) : undefined },
+                c.filter ? h('span', { className: 'zr-th-in' }, testa(c), h(FiltroImbuto, { c: c, f: filters[c.key], L: LD, nome: nomeColonna(c), opts: function () { return opzioniDi(c); }, onOpen: function (o) { fx[1](function (k) { return o ? c.key : k === c.key ? null : k; }); }, onApply: function (v) { unFiltro(c.key, v); } })) : testa(c));
             }))),
           h('tbody', { ref: body }, vis.length ? vis.map(function (v) {
             var n = v.n, id = n.id, row = n.row, name = nameOf(row), ov = drag && drag.over && drag.over.id === id ? drag.over : null, sel = p.selected != null && String(p.selected) === id;
@@ -5137,11 +5766,11 @@
                 var ci = k + off, inner = cell(v, row, c, ci);
                 return h('td', { key: c.key, role: 'gridcell', tabIndex: tabIx(id, ci), 'data-label': typeof c.label === 'string' && c.label ? c.label : c.srLabel, className: cx(c.align === 'right' && 'is-right', k === treeIx && 'zr-tt-first') },
                   k !== treeIx ? inner : h('div', { className: 'zr-tt-tree', style: { '--tt-level': n.level - 1 } },
-                    v.branch ? h('button', { type: 'button', className: 'zr-tt-toggle', tabIndex: -1, 'aria-label': ttFill(v.open ? L.collapse : L.expand, { name: name }), onClick: function () { focusAt(id, null); setOpen(id, !v.open); } }, h(Icon, { name: v.open ? 'chevronDown' : 'chevron', size: 16 }))
+                    v.branch ? h('button', { type: 'button', className: 'zr-tt-toggle', tabIndex: -1, 'aria-label': ttFill(v.open ? L.collapse : L.expand, { name: name }), onClick: function () { focusAt(id, null); apri(id, !v.open); } }, h(Icon, { name: v.open ? 'chevronDown' : 'chevron', size: 16 }))
                       : h('span', { className: 'zr-tt-spacer', 'aria-hidden': true }),
                     h('div', { className: 'zr-tt-main' }, inner)));
               }));
-          }) : h('tr', { role: 'row' }, h('td', { role: 'gridcell', colSpan: ncell || 1 }, p.empty || h('span', { className: 'zr-tt-empty' }, L.empty)))))),
+          }) : h('tr', { role: 'row' }, h('td', { role: 'gridcell', colSpan: ncell || 1 }, vuotoF ? p.emptyFiltered || h(EmptyState, { compact: true, icon: 'search', title: LD.emptyTitle, text: LD.emptyText }) : p.empty || h('span', { className: 'zr-tt-empty' }, L.empty)))))),
       p.footer ? h('div', { className: 'zr-tt-foot' }, p.footer) : null,
       menu ? h(Menu, { anchor: menu.anchor, label: ttFill(L.handle, { name: by[menu.id] ? nameOf(by[menu.id].row) : '' }), items: menu.items, onClose: function () { mn[1](null); } }) : null);
   }
@@ -5219,14 +5848,23 @@
   function niceMax(v) { if (v <= 0) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i]) return st[i] * e; return 10 * e; }
   /* il passo delle tacche quando l'asse scende sotto zero (richiesta 335): 1, 2, 2,5, 5 per una potenza di 10 */
   function niceStep(v) { if (!(v > 0)) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; var st = [1, 2, 2.5, 5, 10]; for (var i = 0; i < st.length; i++) if (n <= st[i] + 1e-9) return st[i] * e; return 10 * e; }
+  /* le tacche a soli interi (richiesta 664): un conteggio non ha «1,5 prenotazioni». Il passo più piccolo fra 1, 2, 5, 10, 20, 50… che sta in m intervalli */
+  function intStep(v, m) { var st = 1; for (var k = 1; Math.ceil(v / st - 1e-9) > m; k++) st = [1, 2, 5][k % 3] * Math.pow(10, Math.floor(k / 3)); return st; }
+  function allInt(vals) { return vals.every(function (v) { return v === Math.floor(v); }); }
+  /* da 0 al massimo in quarti; con int, se un quarto non è intero, a passo intero fino al primo multiplo sopra il massimo (richiesta 664) */
+  function posScale(hi, m, int) {
+    var max = niceMax(hi), q = [0, .25, .5, .75, 1].map(function (t) { return max * t; });
+    if (int && !allInt(q)) { var st = intStep(hi, m || 4), n = Math.max(1, Math.ceil(hi / st - 1e-9)); q = []; for (var j = 0; j <= n; j++) q.push(j * st); max = n * st; }
+    return { lo: 0, hi: max, ticks: q };
+  }
   /* le tacche dell'asse Y: da 0 al massimo in quarti, come sempre; con un valore sotto zero (richiesta 335) da un valore tondo
      sotto il minimo a uno sopra il massimo, a passo tondo, con lo 0 fra le tacche */
-  function yScale(vals, m) {
+  function yScale(vals, m, int) {
     var hi = Math.max.apply(null, vals.concat([1])), lo = Math.min.apply(null, vals.concat([0]));
-    if (lo >= 0) { var max = niceMax(hi); return { lo: 0, hi: max, ticks: [0, .25, .5, .75, 1].map(function (t) { return max * t; }) }; }
+    if (lo >= 0) return posScale(hi, m, int);
     var top = Math.max.apply(null, vals.concat([0])), span = top - lo;
     var giri = function (st) { return Math.ceil(top / st - 1e-9) - Math.floor(lo / st + 1e-9); };
-    m = m || 6; var step = niceStep(span / m); while (giri(step) > m) step = niceStep(step * 1.01); /* il passo tondo più fitto che sta in m intervalli: un millesimo sotto zero non prende un terzo del grafico */
+    m = m || 6; var step = niceStep(span / m); while (giri(step) > m) step = niceStep(step * 1.01); if (int) while (step !== Math.floor(step)) step = niceStep(step * 1.01); /* a soli interi niente passo 0,5 né 2,5 (richiesta 664) */ /* il passo tondo più fitto che sta in m intervalli: un millesimo sotto zero non prende un terzo del grafico */
     var a = Math.floor(lo / step + 1e-9), b = Math.max(Math.ceil(top / step - 1e-9), a + 1), ticks = [];
     for (var i = a; i <= b; i++) ticks.push(+(i * step).toPrecision(12) || 0);
     return { lo: ticks[0], hi: ticks[ticks.length - 1], ticks: ticks };
@@ -5286,7 +5924,7 @@
   }
   var ELL = '\u2026';
   function Axes(p) {
-    var sc = p.scale, yAt = function (v) { return PAD.t + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+    var T = p.t != null ? p.t : PAD.t, sc = p.scale, yAt = function (v) { return T + p.ih * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
     var L = p.l != null ? p.l : PAD.l; /* il margine sinistro: quello del LineChart, largo quanto la tacca più larga (richiesta 448) */
     var gr = useRef(null), ws = useState(null), wd = ws[0], setWd = ws[1], key = p.labels.join('\n'), Wt = L + p.iw + PAD.r, max = Wt - 2;
     var gy = useRef(null), onY = p.onY, ykey = sc.ticks.map(function (v) { return p.fmt(v); }).join('\n');
@@ -5342,9 +5980,9 @@
     /* le etichette accorciate che si vedono, intere, per il lettore di schermo: il LineChart le mette nella descrizione del grafico (R8 della richiesta 405) */
     var lunghe = on ? on.filter(function (i) { return cut[i] != null; }).map(function (i) { return String(p.labels[i]); }).join(', ') : '', onCut = p.onCut;
     useEffect(function () { if (onCut) onCut(lunghe); }, [lunghe]);
-    var y = PAD.t + p.ih + 18;
+    var y = T + p.ih + 18;
     return h('g', null,
-      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = PAD.t + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
+      h('g', { ref: gy }, sc.ticks.map(function (v, k, all) { var y = T + p.ih * (1 - k / (all.length - 1)); return h('g', { key: k }, h('line', { x1: L, x2: L + p.iw, y1: y, y2: y, className: 'zr-grid' }), h('text', { x: L - 8, y: y + 4, textAnchor: 'end', className: 'zr-axis' }, p.fmt(v))); })),
       sc.lo < 0 ? h('line', { x1: L, x2: L + p.iw, y1: yAt(0), y2: yAt(0), className: 'zr-zero' }) : null, /* la linea dello zero, sopra la griglia (richiesta 335) */
       p.fit ? h('g', { ref: gr, visibility: 'hidden', 'aria-hidden': 'true', 'data-misura': '' }, p.labels.map(function (l, i) { return h('text', { key: i, x: 0, y: y, className: 'zr-axis' }, l); }), h('text', { x: 0, y: y, className: 'zr-axis' }, ELL)) : null,
       h('g', null, p.labels.map(function (l, i) {
@@ -5367,7 +6005,7 @@
     var vals = series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []);
     /* mini: da zero (o dal minimo, se sotto zero) al massimo vero, senza tacche da arrotondare: il riquadro è tutto per la linea (richiesta 430) */
     var sc = mini ? (function () { var lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0])); /* lo zero sempre dentro: l'area si chiude lì (revisione del lotto 0566, R1) */ return { lo: lo, hi: hi > lo ? hi : lo + 1 }; })()
-      : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28)))); /* al più 6 intervalli, e almeno 28 px fra due tacche */
+      : yScale(vals, Math.max(2, Math.min(6, Math.floor(ih / 28))), p.integer != null ? !!p.integer : allInt(vals)); /* al più 6 intervalli, e almeno 28 px fra due tacche; a soli interi se tutti i valori lo sono (richiesta 664) */
     /* il margine sinistro è largo quanto la tacca più larga dell'asse Y più gli 8 px fra la tacca e il grafico (e 1 px d'aria), mai meno di 44:
        «2.000,00 €» si legge intera (richiesta 448). Prima della misura, che Axes fa sul testo vero, vale la stima di 7 px a carattere */
     var yk = mini ? '' : sc.ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
@@ -5441,26 +6079,40 @@
     var tt = useState(null), tip = tt[0], setTip = tt[1];
     var series = p.series || [], labels = p.labels || [];
     var fmt = p.format || compact;
-    var max = niceMax(Math.max.apply(null, series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, [1])));
-    var ticks = [0, .25, .5, .75, 1].map(function (t) { return max * t; }), yk = ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
+    var vals = series.reduce(function (a, s) { return a.concat(s.data.filter(function (v) { return v != null; })); }, []);
+    var sv = !!p.showValues, T = PAD.t + (sv ? 14 : 0), ih = H - T - PAD.b; /* con i valori sopra le barre, 14 px in alto per la barra più alta (richiesta 664) */
+    var sc = posScale(Math.max.apply(null, vals.concat([1])), Math.max(2, Math.min(6, Math.floor(ih / 28))), p.integer != null ? !!p.integer : allInt(vals)), max = sc.hi; /* a soli interi se tutti i valori lo sono (richiesta 664) */
+    var ticks = sc.ticks, yk = ticks.map(function (v) { return fmt(v); }).join('\n'), yws = useState(null);
     var yw = yws[0] && yws[0].key === yk ? yws[0].w : Math.max.apply(null, ticks.map(function (v) { return String(fmt(v)).length * 7; })), L = Math.max(PAD.l, Math.ceil(yw) + 8); /* il margine sinistro largo quanto la tacca più larga, come nel LineChart: un importo si legge intero (richiesta 590) */
-    var iw = Math.max(24, W - L - PAD.r), ih = H - PAD.t - PAD.b;
+    var iw = Math.max(24, W - L - PAD.r);
     var band = iw / labels.length, gw = Math.min(band * 0.7, series.length * 28), bw = (gw - (series.length - 1) * 2) / series.length;
     var xAt = function (i) { return L + band * i + band / 2; };
     var every = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 56)));
+    /* showValues: il valore sopra ogni barra, col format del grafico (richiesta 664). Si vedono se il più largo sta nello spazio della sua barra
+       (il passo fra due barre vicine meno 4 px di respiro; con una serie sola la fascia della categoria meno 4 px): se no nessuno, e i valori vanno in una tabella accanto */
+    var vr = useRef(null), vws = useState(null), vkey = sv ? labels.length + '|' + series.map(function (s) { return s.data.map(function (v) { return v == null ? '' : fmt(v); }).join(','); }).join(';') : '';
+    var vw = !sv ? 0 : vws[0] && vws[0].k === vkey ? vws[0].w : Math.max.apply(null, [0].concat(vals.map(function (v) { return String(fmt(v)).length * 6.5; })));
+    var vroom = (series.length > 1 ? bw + 2 : band) - 4, vfit = vw <= vroom;
+    React.useLayoutEffect(function () { var g = vr.current; if (!g) return; var w = 0; try { [].forEach.call(g.querySelectorAll('text'), function (t) { w = Math.max(w, t.getBBox().width); }); } catch (e) { return; /* jsdom non ha getBBox: resta la stima */ } if (w && (!vws[0] || vws[0].k !== vkey || Math.abs(vws[0].w - w) > .5)) vws[1]({ k: vkey, w: w }); });
+    var vfr = useState(0); /* i font arrivati dopo la prima misura, anche dopo che fonts.ready è risolto: si rimisura (revisione del lotto 0690, R2) */
+    useEffect(function () { var on = true, ff = document.fonts; if (!sv || !ff) return undefined; var su = function () { if (on) vfr[1](function (n) { return n + 1; }); }; if (ff.ready) ff.ready.then(su); if (ff.addEventListener) ff.addEventListener('loadingdone', su); return function () { on = false; if (ff.removeEventListener) ff.removeEventListener('loadingdone', su); }; }, [sv]);
     return h('div', { className: 'zr-chart', ref: ref },
       series.length > 1 ? h(Legend, { items: series }) : null,
       h('div', { className: 'zr-chart-plot' },
         h('svg', { width: W, height: H, role: 'img', 'aria-label': p.ariaLabel || 'Grafico a barre', onMouseLeave: function () { setTip(null); } },
           series.some(function (s, k) { return (s.color || k + 1) === 1; }) ? h('defs', null, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'zr-grad-bar-top' }), h('stop', { offset: 1, className: 'zr-grad-bar-bottom' }))) : null, /* le barre della serie 1 sfumano da chart-1 a chart-bar-bottom (richiesta 543) */
-          h(Axes, { iw: iw, ih: ih, scale: { lo: 0, hi: max, ticks: ticks }, fmt: fmt, labels: labels, xAt: xAt, every: every, l: L, onY: yws[1] }),
+          h(Axes, { iw: iw, ih: ih, scale: sc, fmt: fmt, labels: labels, xAt: xAt, every: every, l: L, t: T, onY: yws[1] }),
           labels.map(function (l, i) {
             var x0 = xAt(i) - gw / 2;
             return h('g', { key: i, className: cx('zr-bar-group', tip && tip.i !== i && 'is-dim'),
               onMouseEnter: function () { setTip({ i: i, x: Math.min(xAt(i) + gw / 2 + 8, W - 170), y: 8, title: l, rows: series.map(function (s, k) { return { name: s.name, color: s.color || k + 1, value: s.data[i] == null ? '—' : fmt(s.data[i]) }; }) }); } },
-              h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih, fill: 'transparent' }),
-              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), PAD.t + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1), style: (s.color || k + 1) === 1 ? { fill: 'url(#' + gid + ')' } : undefined }); }));
-          })),
+              h('rect', { x: xAt(i) - band / 2, y: PAD.t, width: band, height: ih + T - PAD.t, fill: 'transparent' }), /* anche sopra la barra più alta, dove sta il suo valore (revisione del lotto 0690, R4) */
+              series.map(function (s, k) { var v = s.data[i], bh = Math.max(1, ih * v / max); return v == null ? null : h('path', { key: k, d: barPath(x0 + k * (bw + 2), T + ih - bh, bw, bh), className: 'zr-fill-chart-' + (s.color || k + 1), style: (s.color || k + 1) === 1 ? { fill: 'url(#' + gid + ')' } : undefined }); }));
+          }),
+          sv ? h('g', { ref: vr, className: 'zr-bar-values', visibility: vfit ? undefined : 'hidden', 'aria-hidden': 'true' }, labels.map(function (l, i) { /* i valori: il nome del grafico non li dice, li dà il tooltip o una tabella */
+            var x0 = xAt(i) - gw / 2;
+            return series.map(function (s, k) { var v = s.data[i]; return v == null ? null : h('text', { key: i + '-' + k, x: (x0 + k * (bw + 2) + bw / 2).toFixed(1), y: (T + ih - Math.max(1, ih * v / max) - 4).toFixed(1), textAnchor: 'middle', className: cx('zr-chart-bar-value', tip && tip.i !== i && 'is-dim') }, fmt(v)); });
+          })) : null),
         h(ChartTooltip, { data: tip })));
   }
 
@@ -5696,9 +6348,9 @@
     while ((m = re.exec(t))) { out.push(t.slice(at, re.lastIndex), h('wbr', { key: re.lastIndex })); at = re.lastIndex; }
     return at ? out.concat(t.slice(at)) : t;
   }
-  var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato', stale: 'Ferma' }, en: { noAmount: 'value not specified', stale: 'Stalled' }, es: { noAmount: 'valor no indicado', stale: 'Estancada' } };
+  var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato', stale: 'Ferma', noDate: 'Senza data' }, en: { noAmount: 'value not specified', stale: 'Stalled', noDate: 'No date' }, es: { noAmount: 'valor no indicado', stale: 'Estancada', noDate: 'Sin fecha' } };
   function DealCard(p) {
-    var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames', 'headingLevel', 'stale', 'staleLabel']);
+    var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames', 'headingLevel', 'stale', 'staleLabel', 'date', 'dateLabel', 'noDateLabel', 'sortNote']);
     var cIcon = p.companyIcon === undefined ? 'building' : p.companyIcon;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
     var acts = p.actions && p.actions.length && !p.busy ? p.actions : null, name = p.actionsLabel || KANBAN_TEXTS.cardActions;
@@ -5708,6 +6360,9 @@
     var amt = p.amountText != null ? p.amountText : p.amount == null || !isFinite(p.amount) ? '—' : dealMoney(p); /* anche NaN (un parseFloat di niente): non «NaN €» (revisione del lotto 0534, N6) */
     if (/^\s*[—–-]?\s*$/.test(amt)) amt = '—'; /* anche «», « — », «–» e «-»: un importo vuoto o un trattino non restano muti (revisione del lotto 0534, R6) */
     var dct = useCompLabels(DEAL_CARD_TEXTS, Object.assign({}, p.amountMissingLabel ? { noAmount: p.amountMissingLabel } : null, p.staleLabel ? { stale: p.staleLabel } : null)), noAmt = dct.noAmount;
+    /* la data della trattativa, «Chiusura: 20 gen» o «Senza data», e il dato per cui la lavagna è ordinata (richiesta 651, regola 6): il testo lo scrive il modulo */
+    var dt = p.date != null && p.date !== '' ? p.date : p.dateLabel ? p.noDateLabel || dct.noDate : null, dtx = dt != null ? (p.dateLabel && (p.date != null && p.date !== '') ? p.dateLabel + ': ' + dt : dt) : null;
+    var sn = p.sortNote != null && p.sortNote !== false && p.sortNote !== '' ? (typeof p.sortNote === 'object' && !React.isValidElement(p.sortNote) ? p.sortNote : { text: p.sortNote }) : null;
     /* il «⋯» delle azioni, come in KanbanCard (richiesta 157): fuori dal Tab, dalla scheda con «.», Maiusc+F10 o il tasto Menu; al tocco su 44 px (richiesta 1) */
     if (acts) rest.onKeyDown = function (e) {
       if (e.target === e.currentTarget && (e.key === '.' || e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); kb.current = true; ms[1](true); return; }
@@ -5723,6 +6378,8 @@
       h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.title), /* richiesta 470 */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
       p.stale ? h(Label, { tone: 'coral', className: 'zr-deal-stale' }, dct.stale) : null, /* la trattativa ferma: un'etichetta che si vede sotto il titolo, non il solo filo --coral della DealPipeline, e il lettore di schermo la sente una volta (richieste 511 e 517) */
+      sn || dtx != null ? h('div', { className: 'zr-card-meta zr-deal-when' }, sn ? h('span', { className: 'zr-meta zr-card-sort' }, h(Icon, { name: sn.icon || 'sort', size: 14 }), sn.text) : null,
+        dtx != null ? h('span', { className: cx('zr-meta zr-deal-date', dt === (p.noDateLabel || dct.noDate) && p.date == null && 'is-empty') }, h(Icon, { name: 'calendar', size: 14 }), dtx) : null) : null,
       h('div', { className: 'zr-deal-foot' },
         h('strong', { className: 'zr-deal-amount' }, amt === '—' ? [h('span', { key: 'v', 'aria-hidden': true }, '—'), h('span', { key: 'n', className: 'zr-visually-hidden' }, noAmt)] : breakMoney(amt)), /* l'importo già scritto dal modulo, nella sua valuta e lingua (richiesta 68) */
         h('span', { className: 'zr-card-meta' }, p.probability != null ? h('span', { className: 'zr-meta' }, h(Icon, { name: 'target', size: 14 }), p.probability + '%') : null,
@@ -5773,8 +6430,70 @@
     });
   }
   function dealStageOf(list, id) { var r = null; list.forEach(function (s) { s.deals.forEach(function (d, i) { if (d.id === id) r = { stage: s.id, index: i, deal: d }; }); }); return r; }
-  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
+  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno',
+    /* ordinare e filtrare le trattative (richiesta 651): «Ordine iniziale» al posto di «A mano», perché trascinare cambia la fase e non il posto */
+    sort: 'Ordina', sortHand: 'Ordine iniziale', sortHandX: 'Torna all\'ordine iniziale', sortOld: '{col}, dalla data più vecchia', sortNew: '{col}, dalla data più nuova', sortLow: '{col}, dal valore più basso', sortHigh: '{col}, dal valore più alto',
+    sortAZ: '{col}, dalla A alla Z', sortZA: '{col}, dalla Z alla A', shownOf: '{n} di {total} {list}', noResults: 'Nessun risultato', countFiltered: '{n} di {total}', filterOne: '1 attivo', filterActive: '{n} attivi', sortNow: 'Ordine: {sort}', tryFilters: 'Prova a cambiare i filtri.' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less',
+    sort: 'Sort', sortHand: 'Original order', sortHandX: 'Back to original order', sortOld: '{col}, oldest first', sortNew: '{col}, newest first', sortLow: '{col}, lowest first', sortHigh: '{col}, highest first',
+    sortAZ: '{col}, A to Z', sortZA: '{col}, Z to A', shownOf: '{n} of {total} {list}', noResults: 'No results', countFiltered: '{n} of {total}', filterOne: '1 active', filterActive: '{n} active', sortNow: 'Sort: {sort}', tryFilters: 'Try changing the filters.' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos',
+    sort: 'Ordenar', sortHand: 'Orden inicial', sortHandX: 'Volver al orden inicial', sortOld: '{col}, de la fecha más antigua', sortNew: '{col}, de la fecha más reciente', sortLow: '{col}, del valor más bajo', sortHigh: '{col}, del valor más alto',
+    sortAZ: '{col}, de la A a la Z', sortZA: '{col}, de la Z a la A', shownOf: '{n} de {total} {list}', noResults: 'Sin resultados', countFiltered: '{n} de {total}', filterOne: '1 activo', filterActive: '{n} activos', sortNow: 'Orden: {sort}', tryFilters: 'Prueba a cambiar los filtros.' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
   var DEAL_EMPTY_TEXTS = { it: 'Nessuna trattativa', en: 'No deals', es: 'Ninguna oportunidad' }; /* il testo della colonna senza carte nella lingua dell'app; labels.empty vince, anche con {stage} (richiesta 358) */
+  /* richiesta 644: la lavagna con mille carte. A ogni spostamento si ridisegnano solo le colonne toccate e, dentro, solo le carte cambiate: colonne e carte sono memoizzate.
+     Le funzioni del modulo (onOpen, onMove, onMore, onSeeAll, formatAmount, dealActions) si chiamano all'ultima versione; testi e opzioni della lavagna, se cambiano, ridisegnano tutto, e così formatAmount e dealActions quando ne cambia il testo (una funzione scritta in linea con lo stesso testo non ridisegna) */
+  function dealReuse(old, n) { /* stages nuova dal modulo: le fasi e le carte uguali a quelle che c'erano restano gli stessi oggetti, così la memo le riconosce */
+    var by = {}; (old || []).forEach(function (s) { by[s.id] = s; });
+    return n.map(function (s) {
+      var o = by[s.id]; if (!o) return s; if (JSON.stringify(o) === JSON.stringify(s)) return o;
+      var od = {}; (o.deals || []).forEach(function (d) { od[d.id] = d; });
+      return Object.assign({}, s, { deals: (s.deals || []).map(function (d) { var x = od[d.id]; return x && JSON.stringify(x) === JSON.stringify(d) ? x : d; }) });
+    });
+  }
+  var DealSlot = null, DealLane = null; /* React.memo al primo disegno: il bundle non chiama React quando si carica */
+  function DealSlotBody(q) {
+    var X = q.x.current, p = X.p, L = X.L, cy = X.cy, d = q.d, k = q.kind;
+            var acts = (p.onOpen ? [{ label: L.openDeal, onClick: function () { q.x.current.p.onOpen(d); } }, { sep: true }] : []).concat(q.targets.filter(function (x) { return x.id !== q.sid; }).map(function (x) { return { label: textOf(L.moveTo, '{stage}', x.title), onClick: function () { q.x.current.move(d.id, x.id, true); } }; }));
+            var extra = p.dealActions ? p.dealActions(d) || [] : [];
+            extra = extra.map(function (a, i) { return a && a.onClick ? Object.assign({}, a, { onClick: function () { var P = q.x.current.p, z = P.dealActions ? (P.dealActions(d) || [])[i] : null; return (z && z.onClick ? z : a).onClick.apply(this, arguments); } }) : a; }); /* al clic la voce dell'ultima dealActions (rilievo 2) */
+            if (extra.length) acts = acts.concat([{ sep: true }], extra);
+            /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
+            return h(DealCard, Object.assign({ headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return q.x.current.money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale, noDateLabel: p.labels && p.labels.noDate }, d, { sortNote: d.sortNote != null ? d.sortNote : X.srt && X.srt.note ? X.srt.note(d) : undefined, 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: q.busy, actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
+              draggable: true, dragging: q.dragging, onDragStart: function (e) { q.x.current.setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { var Y = q.x.current; Y.setDrag(null); Y.setOver(null); },
+              onClick: p.onOpen ? function () { q.x.current.p.onOpen(d); } : undefined,
+              onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.x.current.p.onOpen(d); } } : undefined }));
+  }
+  function dealSlotEq(a, b) { return a.d === b.d && a.kind === b.kind && a.sid === b.sid && a.busy === b.busy && a.dragging === b.dragging && a.targets === b.targets && a.cview === b.cview; }
+  function DealLaneBody(q) {
+    var X = q.x.current, p = X.p, L = X.L, HT = X.HT, s = q.s, money = X.money, curBtn = X.curBtn;
+        var k = q.kind, sum = X.sumOf(s), wsum = X.weightOf(s);
+        var top = p.sums === 'head', cnt = s.filt ? s.deals.length : s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length; /* con un filtro il numero delle carte che si vedono, mai «1+»: il filtro agisce sulle caricate (R12) */
+        /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
+        var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
+        var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
+        var meta = top ? [h('span', { key: 'v', className: 'zr-col-meta-n', 'aria-hidden': true }, [ns + (plus ? '+' : ''), pct].filter(Boolean).join(' · ')),
+          sum ? X.shown(sum, s.id + ':t').map(function (x, i) { return h('span', { key: 't' + i, className: cx('zr-col-meta-tot', k !== 'open' && 'is-end', sum.length > 1 && !i && 'is-main'), 'aria-hidden': true }, i ? null : HT.total + ' ', breakMoney(money(x.amount, false, x.currency))); }) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
+          h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum ? HT.total + ' ' + X.inline(sum) : null].filter(Boolean).join(', ')), sum ? curBtn(sum, s.id + ':t', HT.total + ', ' + s.title) : null] : undefined;
+        /* stageWeighted={false}: niente ponderato in fondo alle fasi aperte, il ponderato sta solo nelle metriche in alto; predefinita true, come prima (richiesta 492) */
+        var foot = [!top && sum ? X.footSum(sum, 't', L.total, null, false, s) : null,
+          k === 'open' && wsum && p.stageWeighted !== false ? X.footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
+          k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll) : null];
+        /* «Vedi tutte» anche nelle fasi aperte con altre trattative (seeAllOpen): il modulo apre l'Elenco coi filtri e l'ordine della lavagna (richiesta 651) */
+        if (k === 'open' && s.hasMore && p.seeAllOpen && p.onSeeAll) foot[2] = h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll);
+        var more = s.hasMore && p.onMore && !(k === 'open' && p.seeAllOpen && p.onSeeAll) ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { q.x.current.p.onMore(s.id); } }, L.more) : null;
+        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, total: s.filt ? s.all : undefined, texts: s.filt ? { noResults: HT.noResults, countFiltered: HT.countFiltered } : undefined, isOver: q.isOver, className: k === 'won' ? 'is-won' : undefined,
+          onDragOver: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.over !== s.id) Y.setOver(s.id); },
+          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) q.x.current.setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
+          onDrop: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.drag) Y.move(Y.drag, s.id); Y.setDrag(null); Y.setOver(null); },
+          composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
+          s.deals.map(function (d) { return h(DealSlot, { key: d.id, x: q.x, d: d, kind: k, sid: s.id, targets: q.targets, cview: q.cview, busy: !!q.busy[d.id], dragging: q.drag === d.id }); }).concat(more ? [more] : [],
+            !s.deals.length && !s.hasMore && !(s.count > 0) && !s.filt && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+  }
+  function vistaDealEq(a, b) { /* la fase vista è quella di prima se ha le stesse trattative, una per una, e gli stessi altri campi (revisione del lotto 0704, R7) */
+    var ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length || a.deals.length !== b.deals.length) return false;
+    for (var i = 0; i < a.deals.length; i++) if (a.deals[i] !== b.deals[i]) return false;
+    return ka.every(function (k) { return k === 'deals' || a[k] === b[k]; });
+  }
+  function dealLaneEq(a, b) { return a.s === b.s && a.kind === b.kind && a.isOver === b.isOver && a.drag === b.drag && a.busyKey === b.busyKey && a.targets === b.targets && a.view === b.view; }
   function DealPipeline(p) {
     var st = useState(function () { return JSON.parse(JSON.stringify(p.stages || SAMPLE_STAGES)); }), stages = st[0], setStages = st[1];
     var cur = useRef(stages); cur.current = stages;
@@ -5788,6 +6507,21 @@
     var cy = p.currency || 'EUR', cw = useState({}), curOpen = cw[0], setCurOpen = cw[1]; /* curOpen: le somme con tutte le valute aperte, per fase */
     var adj = useRef({}), lastTotals = useRef(undefined);
     var HT = useCompLabels(DEAL_SUMS_TEXTS, p.labels);
+    /* ordinare e filtrare le trattative (richiesta 651), come la KanbanBoard: stato proprio o del modulo, ordine per tutte le fasi insieme, vuoti in fondo nei due versi.
+       Niente «A mano»: trascinare cambia la fase, e con un ordine la trattativa va al posto che l'ordine le dà, senza avviso */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, fid = useId('dpf');
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), tagsRef = useRef(null), dopoTag = useRef(-1), fs = useState(false), sheet = fs[0], annIn = useRef(null); fRef.current = filters;
+    var sm = useState(false), sortOpen = sm[0], sortBtn = useRef(null);
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilterChange) p.onFilterChange(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    var sorts = p.sorts || [], srt = sort ? sorts.filter(function (x) { return x.key === sort.key; })[0] || null : null;
+    var fCols = p.filterFields || [], fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), sigF = JSON.stringify(filters), sigS = srt ? srt.key + ':' + sort.dir : '';
+    function frase(x, d) { var a = d !== 'desc', k = x.kind === 'date' ? (a ? 'sortOld' : 'sortNew') : x.kind === 'number' ? (a ? 'sortLow' : 'sortHigh') : (a ? 'sortAZ' : 'sortZA'); return textOf(HT[k], '{col}', x.label || String(x.key)); }
     var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline', empty: DEAL_EMPTY_TEXTS[useLabels().lang] || DEAL_EMPTY_TEXTS.it }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
     function kindOf(s) { return s.kind || (s.id === 'won' ? 'won' : s.id === 'lost' ? 'lost' : 'open'); }
@@ -5801,6 +6535,11 @@
       return { cur: deal.currency || '', open: g * a, weighted: g * a * (deal.probability || 0) / 100 };
     }
     function bump(d, k) { var o = adj.current[d.cur] || { open: 0, weighted: 0 }, n = {}; n[d.cur] = { open: o.open + k * d.open, weighted: o.weighted + k * d.weighted }; adj.current = Object.assign({}, adj.current, n); } /* per valuta: '' è la carta che non la dice */
+    function dealEl(rt, id) { /* la carta cercata per id nella sua fase, senza scorrere le carte di tutta la lavagna (richiesta 665) */
+      var w = dealStageOf(cur.current, id), q = function (v) { return '="' + String(v).replace(/["\\]/g, '\\$&') + '"]'; }, c = null;
+      try { var col = w && rt.querySelector('[data-stage' + q(w.stage)); return (col || rt).querySelector('[data-deal-id' + q(id)) || (col ? rt.querySelector('[data-deal-id' + q(id)) : null); }
+      catch (e) { Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === id) c = el; }); return c; } /* un id che non sta in un selettore (un a capo): la ricerca di prima */
+    }
     function keep() { var a = document.activeElement; if (!a || !root.current || !root.current.contains(a)) return null; var m = a.getAttribute('data-more'); return { el: a, id: a.getAttribute('data-deal-id'), more: m, n: m ? (cur.current.filter(function (s) { return s.id === m; })[0] || { deals: [] }).deals.length : 0 }; }
     /* stages controllata: il modulo la rinnova (anche ogni 20 s); gli spostamenti che aspettano il modulo restano dove sono, e il fuoco resta dov'era (richiesta 1) */
     React.useEffect(function () {
@@ -5809,7 +6548,7 @@
       if (lastStages.current === null) { lastStages.current = j; return; }
       if (j === lastStages.current) return;
       lastStages.current = j;
-      var n = JSON.parse(j);
+      var n = dealReuse(cur.current, JSON.parse(j)); /* le fasi che non cambiano restano gli stessi oggetti: non si ridisegnano (richiesta 644) */
       Object.keys(pend.current).forEach(function (id) { var w = dealStageOf(n, id), to = pend.current[id].to; if (w && w.stage !== to) n = dealMove(n, id, to, -1, Object.assign({}, w.deal, { age: 0 }), cy); });
       /* il fuoco chiesto da uno spostamento (il modulo che rimanda onChange come stages) vale per le fasi nuove; altrimenti si tiene dov'è */
       var k = keep(), q = refocus.current; if (k) refocus.current = q && q.acts ? { id: q.id, acts: true } : k; if (refocus.current) refocus.current.for = n; set(n); /* il ritorno al «⋯» chiesto da «Sposta in…» annullato resta (richiesta 490, R1) */
@@ -5820,11 +6559,10 @@
     React.useEffect(function () {
       var r = refocus.current; if (!r || !root.current || r.for && r.for !== stages) return; refocus.current = null; /* aspetta il disegno con le fasi per cui è stato chiesto */
       /* annullato «Sposta in…» dal «⋯»: il fuoco torna sul «⋯» della carta, dopo che il menu chiuso l'ha reso alla carta; non se nel frattempo è andato altrove (richiesta 490) */
-      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; Array.prototype.forEach.call(rt.querySelectorAll('[data-deal-id]'), function (el) { if (el.getAttribute('data-deal-id') === r.id) c = el; }); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
+      if (r.acts) { var rt = root.current; setTimeout(function () { var c = null, x = document.activeElement; c = dealEl(rt, r.id); var b = c && c.querySelector('.zr-card-actions'); if (b && document.contains(b) && (!x || x === document.body || c.contains(x))) b.focus(); }, 0); return; }
       var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
       if (r.el && document.contains(r.el)) { r.el.focus(); return; }
-      var cards = Array.prototype.slice.call(root.current.querySelectorAll('[data-deal-id]'));
-      if (r.id) { cards.forEach(function (el) { if (el.getAttribute('data-deal-id') === r.id) el.focus(); }); return; }
+      if (r.id) { var e = dealEl(root.current, r.id); if (e) e.focus(); return; } /* la carta cercata per id, senza scorrere tutte le carte della lavagna (richiesta 665) */
       /* «Mostra altre» sparito con l'ultima pagina: il fuoco va alla prima scheda arrivata, o all'ultima della fase */
       if (r.more) { var col = root.current.querySelector('[data-stage="' + r.more.replace(/["\\]/g, '') + '"]'), cs = col ? col.querySelectorAll('[data-deal-id]') : []; var t = cs[r.n] || cs[cs.length - 1]; if (t) t.focus(); }
     });
@@ -5839,7 +6577,7 @@
       if (r === false) { if (keys) { refocus.current = { id: id, acts: true }; say(told('back', w.deal, w.stage)); } return; }
       var d = delta(cur.current, w.deal, w.stage, to);
       var n = dealMove(cur.current, id, to, -1, Object.assign({}, w.deal, { age: 0 }), cy);
-      if (keys) refocus.current = { id: id, for: n };
+      if (keys) { refocus.current = { id: id, for: n }; var fa = document.activeElement; if (fa && fa !== document.body && root.current && root.current.contains(fa)) fa.blur(); } /* il fuoco lascia la carta prima che si sposti: gli stili si ricalcolano una volta, quando arriva sulla carta nella fase nuova, non anche alla carta tolta (richiesta 644) */
       bump(d, 1); set(n); if (p.onChange) p.onChange(n);
       if (keys) say(told('moved', w.deal, to));
       if (!r || typeof r.then !== 'function') return;
@@ -5868,7 +6606,38 @@
     }
     function sumOf(s) { return sums(s, 'total', function (d) { return d.amount || 0; }); }
     function weightOf(s) { return sums(s, 'weighted', function (d) { return (d.amount || 0) * (d.probability || 0) / 100; }); }
-    var openStages = stages.filter(function (s) { return kindOf(s) === 'open'; });
+    /* la vista: ogni fase con le trattative che passano i filtri, nell'ordine scelto; stessi oggetti finché non cambiano fasi, ordine o filtri (memo, richiesta 644).
+       Con un filtro numero, totale e ponderato della fase, e Aperte e Ponderate in testa, contano solo le trattative che si vedono (regola 10) */
+    var oggi = giornoDT(new Date());
+    var vprev = useRef({}); /* le fasi viste di prima: una che non cambia resta lo stesso oggetto, e la colonna non si ridisegna (R7) */
+    var vista = React.useMemo(function () {
+      if (!srt && !fAct.length) { vprev.current = {}; return stages; }
+      var cmp = srt ? confrontaDT(conData(srt.value || srt.sortValue || function (d) { return d[srt.key]; }), sort.dir, loc) : null, prev = vprev.current, next = {};
+      var out = stages.map(function (s) {
+        var ds = fAct.length ? s.deals.filter(function (d) { return fAct.every(function (f) { return passaFiltro(f, filters[f.key], d, oggi, loc); }); }) : s.deals.slice(); if (cmp) ds.sort(cmp);
+        var v = fAct.length ? Object.assign({}, s, { deals: ds, all: s.count != null ? s.count : s.deals.length, filt: true, count: undefined, total: undefined, weighted: undefined }) : Object.assign({}, s, { deals: ds });
+        if (prev[s.id] && vistaDealEq(prev[s.id], v)) v = prev[s.id]; next[s.id] = v; return v;
+      });
+      vprev.current = next; return out;
+    }, [stages, sigS, sigF, oggi, loc]);
+    var tutte = [].concat.apply([], stages.map(function (s) { return s.deals; })), nVis = 0, nAll = 0;
+    vista.forEach(function (s) { nVis += s.deals.length; nAll += s.all != null ? s.all : s.deals.length; });
+    var vuotaF = fAct.length > 0 && nVis === 0;
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, tutte, filters[c.key] && filters[c.key].values, loc) : null; }
+    var sortItems = [{ label: HT.sortHand, checked: !srt, onClick: function () { setSort(null); } }].concat([].concat.apply([], sorts.map(function (x) {
+      return ['asc', 'desc'].map(function (d) { return { label: frase(x, d), checked: srt === x && sort.dir === d, onClick: function () { setSort({ key: x.key, dir: d }); } }; });
+    })));
+    function campoOrdine() {
+      return h(Field, { label: LD.sortBy, options: [{ value: '', label: HT.sortHand }].concat([].concat.apply([], sorts.map(function (x) { return [{ value: x.key + ':asc', label: frase(x, 'asc') }, { value: x.key + ':desc', label: frase(x, 'desc') }]; }))),
+        value: srt ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } });
+    }
+    useEffect(function () { /* tolta un'etichetta il fuoco va alla seguente, e senza etichette alla fila delle fasi (come la KanbanBoard) */
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = lanes.current ? lanes.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || root.current.querySelector('.zr-board-filter'); if (t) t.focus(); /* senza etichette a «Filtra»: mai al body, anche quando il filtro lo toglie «Togli i filtri» del vuoto */
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
+    var openStages = vista.filter(function (s) { return kindOf(s) === 'open'; });
     var T = p.totals || {};
     /* la testa: i totali del modulo con le correzioni degli spostamenti, ognuna sulla sua valuta; senza, le somme delle fasi aperte, valuta per valuta */
     function headSum(v, key, of) {
@@ -5883,7 +6652,7 @@
       return l;
     }
     function inline(l, round) { return l.map(function (x) { return money(x.amount, round, x.currency); }).join(', '); }
-    var total = headSum(T.open, 'open', sumOf), weighted = headSum(T.weighted, 'weighted', weightOf);
+    var total = headSum(fAct.length ? undefined : T.open, 'open', sumOf), weighted = headSum(fAct.length ? undefined : T.weighted, 'weighted', weightOf);
     var sub = [total ? L.open + ' ' + inline(total) : null, weighted ? L.weighted + ' ' + inline(weighted, true) : null].filter(Boolean).join(' · ');
     /* più pipeline (piano Team): il menu accanto alle azioni, solo se ce n'è più d'una */
     /* più valute: una riga per valuta; oltre tre se ne vedono due e «+ altre N», che apre e richiude le altre (richiesta 592) */
@@ -5900,46 +6669,45 @@
     var pls = p.pipelines || [], pl = pls.filter(function (x) { return x.id === p.pipelineId; })[0] || pls[0];
     var plPick = pls.length > 1 ? h('button', { key: 'p', ref: plBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-deal-pipeline', 'aria-haspopup': 'menu', 'aria-expanded': plMenu, 'aria-label': L.pipeline + ': ' + pl.name, onClick: function () { pm[1](!plMenu); } },
       h('span', null, pl.name), h(Icon, { name: 'chevronDown', size: 16 })) : null;
-    var acts = [h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter), h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)];
+    var cmds = [p.search ? h('div', { key: 'q', className: 'zr-board-search' }, p.search) : null, /* la ricerca del modulo prima di «Ordina»: la prima a stringersi (R15) */
+      sorts.length ? h('button', { key: 'o', ref: sortBtn, type: 'button', className: cx('zr-btn zr-btn-secondary zr-btn-sm zr-board-sort', fCols.length && 'zr-board-wide', srt && 'is-on'), 'aria-haspopup': 'menu', 'aria-expanded': sortOpen,
+        title: srt ? frase(srt, sort.dir) : undefined, onClick: function () { sm[1](!sortOpen); } },
+        h(Icon, { name: 'sort', size: 16 }), h('span', { className: 'zr-board-sort-text' }, srt ? textOf(HT.sortNow, '{sort}', frase(srt, sort.dir)) : HT.sort)) : null, /* attivo: «Ordine: Chiusura prevista, dalla data più vecchia», il testo è il nome (R8) */
+      fCols.length ? h(FiltroPannello, { key: 'f', className: 'zr-board-wide', L: LD, loc: loc, num: num, opts: opzioniDi, cols: fCols, filters: filters, count: fAct.length, label: L.filter, onApply: setFilters,
+        ariaLabel: fAct.length ? L.filter + ', ' + (fAct.length === 1 ? HT.filterOne : textOf(HT.filterActive, '{n}', num(fAct.length))) : undefined }) : null,
+      fCols.length ? h(BarraFiltri, { key: 'b', L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : null].filter(Boolean);
+    var acts = cmds.concat(fCols.length ? [] : [h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter)], [h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)]);
     /* compact: «Filtra» e «Nuova» in un contenitore loro, così vanno a capo insieme e restano a destra (richiesta 431) */
     var actions = p.compact ? [plPick, h('span', { key: 'a', className: 'zr-board-head-acts' }, acts)] : [plPick].concat(acts);
     /* header={false}: la testata (h1, somme, menu delle pipeline, «Filtra», «Nuova») la mette il modulo sopra la lavagna; l'annuncio e il resto restano (richiesta 410) */
+    /* richiesta 644: i valori dell'ultimo disegno per colonne e carte memoizzate; le fasi per «Sposta in…» restano lo stesso elenco finché non cambiano nomi o ordine */
+    if (!DealLane) { DealLane = React.memo(DealLaneBody, dealLaneEq); DealSlot = React.memo(DealSlotBody, dealSlotEq); }
+    var fx = useRef(null); fx.current = { p: p, L: L, HT: HT, cy: cy, srt: srt, money: money, move: move, setDrag: setDrag, setOver: setOver, drag: drag, over: over, sumOf: sumOf, weightOf: weightOf, shown: shown, curBtn: curBtn, footSum: footSum, inline: inline };
+    var tk = JSON.stringify(stages.map(function (s) { return [s.id, s.title]; }));
+    var targets = React.useMemo(function () { return stages.map(function (s) { return { id: s.id, title: s.title }; }); }, [tk]);
+    var cview = JSON.stringify([L, HT, cy, p.colorNames, p.companyIcon === undefined ? 0 : [p.companyIcon], p.cardHeadingLevel, p.columnHeadingLevel, p.sums, p.stageWeighted, !!p.onOpen, !!p.onSeeAll, !!p.onMore, p.formatAmount ? String(p.formatAmount) : 0, p.dealActions ? String(p.dealActions) : 0, sigS, srt && srt.note ? String(srt.note) : 0]), view = cview + JSON.stringify(curOpen); /* companyIcon: assente e null sono diversi (rilievo 1); curOpen solo per le colonne (rilievo 4) */
+    var dragIn = drag ? (dealStageOf(stages, drag) || {}).stage : null, busyIn = {}, vById = {}; vista.forEach(function (s) { vById[s.id] = s; });
+    Object.keys(busy).forEach(function (id) { var w = dealStageOf(stages, id); if (w) busyIn[w.stage] = (busyIn[w.stage] || '') + JSON.stringify(id); });
     var head = p.header !== false; /* compact: da 1280 px la testata su una riga, ~46 px (richiesta 431); sotto, e senza la prop, come prima */
     return h('div', { ref: root, className: 'zr-board' },
       head ? h('div', { className: cx('zr-board-head zr-board-head-plain', p.compact && 'is-compact') },
         h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })) : null,
       head && plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
+      !head && cmds.length ? h('div', { className: cx('zr-board-cmdbar', p.search && 'has-search') }, h('div', { className: 'zr-board-cmds' }), h('div', { className: 'zr-board-cmdbar-r' }, cmds)) : null, /* header={false}: «Ordina» e «Filtra» restano della lavagna */
+      sortOpen ? h(Menu, { anchor: sortBtn.current, align: 'end', label: HT.sort, onClose: function () { sm[1](false); }, items: sortItems }) : null,
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: fid, cols: fCols, filters: filters, sort: sheet && sorts.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF, rows: tutte, srv: false, own: false, n: nVis, sheet: sheet, annIn: annIn }) : null,
+      fAct.length || srt ? h('div', { className: cx('zr-board-filtered', !fAct.length && 'is-sort-only') },
+        fAct.length ? h('span', { className: 'zr-board-shown' }, textOf(textOf(textOf(HT.shownOf, '{n}', num(nVis)), '{total}', num(nAll)), '{list}', (nAll === 1 && p.itemName ? p.itemName : p.listName) || '').trim()) : null,
+        srt ? h(Label, { className: 'zr-board-sorttag', removeLabel: HT.sortHandX, onRemove: function () { setSort(null); } }, frase(srt, sort.dir)) : null,
+        fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+          onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
-      h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
-        var k = kindOf(s), sum = sumOf(s), wsum = weightOf(s);
-        var top = p.sums === 'head', cnt = s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length;
-        /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
-        var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
-        var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
-        var meta = top ? [h('span', { key: 'v', className: 'zr-col-meta-n', 'aria-hidden': true }, [ns + (plus ? '+' : ''), pct].filter(Boolean).join(' · ')),
-          sum ? shown(sum, s.id + ':t').map(function (x, i) { return h('span', { key: 't' + i, className: cx('zr-col-meta-tot', k !== 'open' && 'is-end', sum.length > 1 && !i && 'is-main'), 'aria-hidden': true }, i ? null : HT.total + ' ', breakMoney(money(x.amount, false, x.currency))); }) : null, /* «Totale 28.000 €» scritto, grigio sulle aperte e inchiostro su vinta e persa (richiesta 492) */
-          h('span', { key: 's', className: 'zr-visually-hidden' }, [plus ? textOf(HT.dealsMore, '{n}', ns) : nn === 1 ? HT.dealsOne : textOf(HT.deals, '{n}', ns), pct ? textOf(HT.probability, '{p}', pct) : null, sum ? HT.total + ' ' + inline(sum) : null].filter(Boolean).join(', ')), sum ? curBtn(sum, s.id + ':t', HT.total + ', ' + s.title) : null] : undefined;
-        /* stageWeighted={false}: niente ponderato in fondo alle fasi aperte, il ponderato sta solo nelle metriche in alto; predefinita true, come prima (richiesta 492) */
-        var foot = [!top && sum ? footSum(sum, 't', L.total, null, false, s) : null,
-          k === 'open' && wsum && p.stageWeighted !== false ? footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
-          k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { p.onSeeAll(s.id); } }, L.seeAll) : null];
-        var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { p.onMore(s.id); } }, L.more) : null;
-        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: over === s.id && drag, className: k === 'won' ? 'is-won' : undefined,
-          onDragOver: function (e) { e.preventDefault(); if (over !== s.id) setOver(s.id); },
-          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
-          onDrop: function (e) { e.preventDefault(); if (drag) move(drag, s.id); setDrag(null); setOver(null); },
-          composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
-          s.deals.map(function (d) {
-            var acts = (p.onOpen ? [{ label: L.openDeal, onClick: function () { p.onOpen(d); } }, { sep: true }] : []).concat(stages.filter(function (x) { return x.id !== s.id; }).map(function (x) { return { label: textOf(L.moveTo, '{stage}', x.title), onClick: function () { move(d.id, x.id, true); } }; }));
-            var extra = p.dealActions ? p.dealActions(d) || [] : [];
-            if (extra.length) acts = acts.concat([{ sep: true }], extra);
-            /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
-            return h(DealCard, Object.assign({ key: d.id, headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: !!busy[d.id], actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
-              draggable: true, dragging: drag === d.id, onDragStart: function (e) { setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { setDrag(null); setOver(null); },
-              onClick: p.onOpen ? function () { p.onOpen(d); } : undefined,
-              onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.onOpen(d); } } : undefined })); }).concat(more ? [more] : [],
-            !s.deals.length && !s.hasMore && !(s.count > 0) && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+      vuotaF ? h('div', { className: 'zr-board-empty' }, h(EmptyState, { compact: true, icon: 'filter', title: HT.noResults, text: HT.tryFilters, action: h(Button, { variant: 'secondary', onClick: function () { setFilters({}); dopoTag.current = 0; } }, LD.clear) })) : null,
+      h('div', { ref: lanes, className: 'zr-lanes', hidden: vuotaF || undefined }, stages.map(function (s) {
+        return h(DealLane, { key: s.id, x: fx, s: vById[s.id] || s, kind: kindOf(s), isOver: !!(over === s.id && drag), drag: drag && dragIn === s.id ? drag : null, busy: busy, busyKey: busyIn[s.id] || '', targets: targets, view: view, cview: cview });
       })));
   }
 
@@ -5965,7 +6733,7 @@
       h(PageHeader, { overline: 'CRM', title: 'Contatti', count: rows.length, actions: [h(Button, { key: 'i', variant: 'secondary', icon: 'upload' }, 'Importa CSV'), h(Button, { key: 'n', icon: 'plus' }, 'Nuovo contatto')] }),
       h(FilterBar, { query: query, onQuery: setQuery, searchPlaceholder: 'Cerca per nome, azienda, email…', actions: h(Button, { variant: 'ghost', size: 'sm', icon: 'download' }, 'Esporta') },
         h(Tabs, { size: 'sm', value: filter, onChange: setFilter, 'aria-label': 'Stato', items: [{ value: 'Tutti', label: 'Tutti', count: rows.length }, { value: 'Lead', label: 'Lead', count: count('Lead') }, { value: 'Qualificato', label: 'Qualificati', count: count('Qualificato') }, { value: 'Cliente', label: 'Clienti', count: count('Cliente') }] })),
-      h(DataTable, { selectable: true, rows: shown, onRowClick: p.onOpen, pageSize: p.pageSize || 8,
+      h(DataTable, { selectable: true, rows: shown, onRowClick: p.onOpen, pageSize: p.pageSize,
         bulkActions: [h(Button, { key: 'e', variant: 'secondary', size: 'sm', icon: 'mail' }, 'Invia email'), h(Button, { key: 't', variant: 'secondary', size: 'sm', icon: 'tag' }, 'Etichetta')],
         columns: [
           { key: 'name', label: 'Nome', render: function (r) { return h('span', { className: 'zr-cell-person' }, h(Avatar, { name: r.name, size: 'md' }), h('span', null, h('strong', null, r.name), h('small', null, r.email))); } },
@@ -6166,7 +6934,7 @@
   function Menu(p) {
     var ref = useRef(null), mid = useId('mnu'), last = useRef(p); last.current = p; /* Esc legge le props di adesso (returnFocus arrivato dopo l'apertura) */
     React.useEffect(function () {
-      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
+      function close(e) { var q = last.current, an = q.anchor; if (ref.current && !onTip(e) && !ref.current.contains(e.target) && e.target !== an && !(an && an.contains && an.contains(e.target))) q.onClose(); } /* le props di adesso: un menu multiple resta aperto per molti disegni (revisione del lotto 0590, R3) */
       function key(e) { if (e.key === 'Escape') { e.stopPropagation(); last.current.onClose(); back(); } }
       var t = setTimeout(function () { document.addEventListener('mousedown', close); }, 0);
       document.addEventListener('keydown', key, true);
@@ -6514,7 +7282,8 @@
       h('div', { className: 'zr-ases-body' }, narrow ? null : list, chat, work));
   }
   function DetailPanel(p) {
-    var ref = useRef(null), last = useRef(p), C = useLabels(); last.current = p;
+    var ref = useRef(null), last = useRef(p), C = useLabels(), bodyRef = useRef(null); last.current = p;
+    useScrollRegion(bodyRef, textOf(C.content || '', '{name}', String(p.label == null ? '' : p.label))); /* 642 */
     var mqRef = useRef(undefined); if (mqRef.current === undefined) mqRef.current = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(PANEL_FULL) : null;
     var mq = mqRef.current;
     var fullSt = useState(mq ? mq.matches : false), full = fullSt[0], setFull = fullSt[1];
@@ -6562,7 +7331,7 @@
         h('div', { className: 'zr-detail-ctx' }, p.head),
         hasActs ? h('div', { className: 'zr-detail-actions' }, p.actions) : null, /* le azioni del pannello a destra, con la chiusura (richiesta 191): la ✕ resta al suo posto, non si rimonta */
         closeBtn),
-      h('div', { className: 'zr-detail-body' }, p.children),
+      h('div', { ref: bodyRef, className: 'zr-detail-body' }, p.children),
       p.foot ? h('footer', { className: 'zr-detail-foot' }, p.foot) : null);
   }
 
@@ -6605,7 +7374,7 @@
     function key(e) { if (e.key === 'Escape' && more.current && more.current.open) { e.preventDefault(); e.stopPropagation(); more.current.open = false; var s = more.current.querySelector('summary'); if (s) s.focus(); } }
     useEffect(function () {
       if (!fold) return;
-      function out(e) { var d = more.current; if (d && d.open && !d.contains(e.target)) d.open = false; }
+      function out(e) { var d = more.current; if (d && d.open && !onTip(e) && !d.contains(e.target)) d.open = false; }
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);
@@ -7140,7 +7909,8 @@
     var wide = useSetupWide(root), narrow = useSetupNarrow(), pv = useState(false), nb = useState(false), tk = useState(0), wantBad = useRef(false), wantGo = useRef(false), wantAside = useRef(false), live = useRef(true), cur = useRef(i);
     cur.current = i;
     useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
-    useEffect(function () { if (first.current) { first.current = false; return; } wantBad.current = false; if (title.current) title.current.focus(); }, [i]);
+    /* richiesta 673: con autoFocus il fuoco va al titolo del passo anche al montaggio (la procedura che prende il posto della SetupCard dopo un clic) */
+    useEffect(function () { if (first.current) { first.current = false; if (!p.autoFocus) return; } wantBad.current = false; if (title.current) title.current.focus(); }, [i]);
     /* richiesta 411: un passo che esegue un'operazione (operation.state) e il Rapporto finale (report) */
     var op = st && st.operation ? st.operation : null, ost = op ? op.state || 'idle' : null, running = ost === 'running', report = !!(st && st.report);
     var seq = !!p.sequential, hasAside = p.aside != null && p.aside !== false;
@@ -7219,6 +7989,7 @@
       function via() { fm.style.removeProperty('min-height'); fm.style.removeProperty('margin-bottom'); var f = fm.querySelector('.zr-setup-foot'); if (f) f.style.removeProperty('bottom'); }
       function misura() {
         var foot = fm.querySelector('.zr-setup-foot'); if (!foot) return;
+        piedeInFlusso(foot, page ? win.innerHeight : sc.clientHeight); /* pulsanti su più righe o meno di 500 px: il piede scorre col passo (richiesta 623) */
         if (win.getComputedStyle(foot).position !== 'sticky') { via(); return; }
         var alto = fm.getBoundingClientRect().top + (page ? win.scrollY : sc.scrollTop - sc.getBoundingClientRect().top - sc.clientTop), sotto = 0;
         for (var e = fm; e && e !== sc && e !== doc.documentElement; e = e.parentElement) {
@@ -7235,9 +8006,11 @@
         fm.style.marginBottom = sotto ? -sotto + 'px' : '';
       }
       misura();
-      var ro = new win.ResizeObserver(function () { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); });
+      function poi() { win.cancelAnimationFrame(raf); raf = win.requestAnimationFrame(misura); }
+      var ro = new win.ResizeObserver(poi); win.addEventListener('resize', poi);
       ro.observe(box); if (box.firstElementChild) ro.observe(box.firstElementChild); if (!page) ro.observe(sc); if (page) ro.observe(doc.documentElement);
-      return function () { ro.disconnect(); win.cancelAnimationFrame(raf); via(); };
+      var piede = fm.querySelector('.zr-setup-foot'); if (piede) ro.observe(piede); /* un'etichetta del piede che va a capo rimisura anche se il passo non cambia (revisione del lotto 0664, R4) */
+      return function () { ro.disconnect(); win.removeEventListener('resize', poi); win.cancelAnimationFrame(raf); via(); };
     }, [bar, i]);
     /* Firefox non conta scroll-margin per un campo che si vede già in parte: se il campo col fuoco resta sotto la barra fissa, scorre sopra (richiesta 586) */
     function scopri(el) {
@@ -7321,12 +8094,15 @@
       hasAside && !wide ? h(Dialog, { open: pv[0], title: asideName, size: 'lg', onClose: function () { pv[1](false); } }, p.aside) : null);
   }
   function SetupCard(p) {
-    var L = useCompLabels(SETUP_TEXTS, p.labels), id = useId('stcard'), steps = p.steps || [], miss = [];
+    var L = useCompLabels(SETUP_TEXTS, p.labels), id = useId('stcard'), steps = p.steps || [], miss = [], box = useRef(null);
+    /* richiesta 673: con autoFocus al montaggio il fuoco va al pulsante (la carta che torna al posto della SetupFlow chiusa o saltata).
+       Il pulsante si cerca nella sezione: con React 18 il Button non riceve il ref */
+    useEffect(function () { var b = p.autoFocus && box.current && box.current.querySelector(':scope > .zr-btn'); if (b) b.focus(); }, []);
     steps.forEach(function (s, k) { if (!s.done) miss.push(k); });
     if (!miss.length) return null; /* tutto compilato: la carta sparisce */
     var done = steps.length - miss.length, s0 = steps[miss[0]], more = miss.length - 1, lvl = p.headingLevel >= 2 && p.headingLevel <= 4 ? p.headingLevel : 3;
     var next = L.cardNext.split('{step}');
-    return h('section', { className: cx('zr-setupcard', p.className), 'aria-labelledby': id },
+    return h('section', { ref: box, className: cx('zr-setupcard', p.className), 'aria-labelledby': id },
       h('span', { className: 'zr-setupcard-icon', 'aria-hidden': true }, h(Icon, { name: 'target', size: 20 })),
       h('div', { className: 'zr-setupcard-text' },
         h('h' + lvl, { id: id }, p.title || L.cardTitle, ' · ', h('span', { className: 'zr-setupcard-n' }, tpl(L.cardCount, { done: done, total: steps.length }))),
@@ -7364,6 +8140,245 @@
       })));
   }
 
+  /* richiesta 655 (voce #5973 di zr-core, paginazione unica di Luciano del 29/12): il Pager, il piè unico sotto una lista. Pagine dal server (total)
+     o oltre il tetto (totalAtLeast): si sfogliano le prime 10.000. Totale fino a 25: niente piè, se non c'è un totalAtLeast più grande (richiesta 662); fino alla dimensione scelta: intervallo e selettore;
+     oltre: «‹ Precedente 1 … 5 [6] 7 … 12 Successiva ›», al più 7 posizioni, «…» è testo. Sotto i 720 px «Pagina n di N» al posto dei numeri, sotto
+     i 360 le sole frecce. Spenti con aria-disabled, mai disabled: il fuoco non si perde. La regione viva c'è da prima e parla solo dopo un cambio */
+  var PAGER_CAP = 10000;
+  var PAGER_LABELS = { range: '{from}–{to} di {total}', rangeCap: '{from}–{to} di 10.000+', rangeSpoken: 'Da {from} a {to}, {total} in tutto', rangeCapSpoken: 'Da {from} a {to}, oltre 10.000 in tutto',
+    nav: 'Pagine: {list}', prev: 'Precedente', next: 'Successiva', prevLabel: 'Pagina precedente', nextLabel: 'Pagina successiva', pageLabel: 'Pagina {n}', pageOnly: 'Pagina {n}', pageOf: 'Pagina {n} di {tot}',
+    pageSize: 'Righe per pagina', pageSizeCards: 'Elementi per pagina', pageSizeColumn: 'Schede per colonna',
+    announce: 'Pagina {n} di {tot}: da {from} a {to}, {total} in tutto', announceCap: 'Pagina {n}: da {from} a {to}, oltre 10.000 in tutto',
+    cap: 'Puoi sfogliare i primi 10.000 elementi. Per trovare gli altri, usa la ricerca o i filtri.',
+    rangeAtLeast: '{from}–{to} di {total}+', rangeAtLeastSpoken: 'Da {from} a {to}, almeno {total} in tutto', announceAtLeast: 'Pagina {n}: da {from} a {to}, almeno {total} in tutto',
+    capAtLeast: 'Puoi sfogliare i primi {max} elementi. Per trovare gli altri, usa la ricerca o i filtri.' };
+  var PAGER_TEXTS = { it: PAGER_LABELS,
+    en: { range: '{from}–{to} of {total}', rangeCap: '{from}–{to} of 10,000+', rangeSpoken: '{from} to {to} of {total}', rangeCapSpoken: '{from} to {to} of more than 10,000',
+      nav: 'Pages: {list}', prev: 'Previous', next: 'Next', prevLabel: 'Previous page', nextLabel: 'Next page', pageLabel: 'Page {n}', pageOnly: 'Page {n}', pageOf: 'Page {n} of {tot}',
+      pageSize: 'Rows per page', pageSizeCards: 'Items per page', pageSizeColumn: 'Cards per column',
+      announce: 'Page {n} of {tot}: {from} to {to} of {total}', announceCap: 'Page {n}: {from} to {to} of more than 10,000',
+      cap: 'You can browse the first 10,000 items. To find the others, use search or filters.',
+      rangeAtLeast: '{from}–{to} of {total}+', rangeAtLeastSpoken: '{from} to {to} of at least {total}', announceAtLeast: 'Page {n}: {from} to {to} of at least {total}',
+      capAtLeast: 'You can browse the first {max} items. To find the others, use search or filters.' },
+    es: { range: '{from}–{to} de {total}', rangeCap: '{from}–{to} de 10.000+', rangeSpoken: 'De {from} a {to}, {total} en total', rangeCapSpoken: 'De {from} a {to}, más de 10.000 en total',
+      nav: 'Páginas: {list}', prev: 'Anterior', next: 'Siguiente', prevLabel: 'Página anterior', nextLabel: 'Página siguiente', pageLabel: 'Página {n}', pageOnly: 'Página {n}', pageOf: 'Página {n} de {tot}',
+      pageSize: 'Filas por página', pageSizeCards: 'Elementos por página', pageSizeColumn: 'Tarjetas por columna',
+      announce: 'Página {n} de {tot}: de {from} a {to}, {total} en total', announceCap: 'Página {n}: de {from} a {to}, más de 10.000 en total',
+      cap: 'Puedes recorrer los primeros 10.000 elementos. Para encontrar los demás, usa la búsqueda o los filtros.',
+      rangeAtLeast: '{from}–{to} de {total}+', rangeAtLeastSpoken: 'De {from} a {to}, al menos {total} en total', announceAtLeast: 'Página {n}: de {from} a {to}, al menos {total} en total',
+      capAtLeast: 'Puedes recorrer los primeros {max} elementos. Para encontrar los demás, usa la búsqueda o los filtros.' } };
+  /* le posizioni: prima, ultima (non oltre il tetto), la corrente e le vicine; un buco di una pagina mostra la pagina, di più «…» */
+  function pagerItems(page, pages, capped) {
+    var set = [1, page - 1, page, page + 1].concat(capped ? [] : [pages]).filter(function (n, i, a) { return n >= 1 && n <= pages && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; }), out = [];
+    set.forEach(function (n, i) { var prev = set[i - 1]; if (prev != null && n - prev === 2) out.push(prev + 1); else if (prev != null && n - prev > 2) out.push('…'); out.push(n); });
+    if (capped && set[set.length - 1] < pages) out.push('…');
+    return out;
+  }
+  function Pager(p) {
+    var C = useLabels(), L = useCompLabels(PAGER_TEXTS, p.labels, 'Pager'), id = useId('pgs');
+    var sizes = p.pageSizes || [25, 50, 100], size = p.pageSize || sizes[0];
+    var n = p.total != null ? p.total : p.totalAtLeast || 0, capped = n > PAGER_CAP;
+    /* richiesta 662: total e totalAtLeast insieme (una lista letta in parte, paginata in memoria): si sfogliano i total, ce ne sono almeno totalAtLeast.
+       Come oltre il tetto: nessun numero dell'ultima pagina, «1–25 di 500+», all'ultima la riga della ricerca e dei filtri */
+    var atl = !capped && p.total > 0 && p.totalAtLeast > p.total ? p.totalAtLeast : 0, open = capped || !!atl;
+    var pages = Math.max(1, capped ? Math.floor(PAGER_CAP / size) : Math.ceil(n / size)), page = Math.min(Math.max(1, p.page || 1), pages);
+    var nf = new Intl.NumberFormat(C.lang || 'it', { useGrouping: 'always' }), f = function (x) { return nf.format(x); };
+    var from = (page - 1) * size + 1, to = capped ? page * size : Math.min(page * size, n), v = { from: f(from), to: f(to), total: f(atl || n), n: f(page), tot: f(pages), max: f(n) };
+    var said = capped ? tpl(L.announceCap, v) : atl ? tpl(L.announceAtLeast, v) : tpl(L.announce, v);
+    var ps = useState(page + '/' + size), ms = useState('');
+    if (ps[0] !== page + '/' + size) { ps[1](page + '/' + size); ms[1](said); } /* l'annuncio solo dopo un cambio: al primo disegno la regione è vuota */
+    if (n <= sizes[0] && !atl) return null;
+    var full = n > size;
+    var go = function (k) { return function (e) { if (k < 1 || k > pages || k === page) { if (e && k !== page) e.preventDefault(); return; }
+      if (p.onPage) { if (p.href && e && (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return; if (e) e.preventDefault(); p.onPage(k); } }; };
+    var cmd = function (k, cls, props, kids) { var off = k < 1 || k > pages, a = Object.assign({ className: cls, onClick: off ? function (e) { e.preventDefault(); } : go(k) }, props);
+      return p.href && !off ? h('a', Object.assign({ href: p.href(k) }, a), kids) : h('button', Object.assign({ type: 'button', 'aria-disabled': off ? true : undefined }, a), kids); };
+    var lastOff = page >= pages;
+    return h('nav', { className: cx('zr-pager', p.className), 'aria-label': tpl(L.nav, { list: p.label || '' }) },
+      h('p', { className: 'zr-pager-range' }, h('span', { 'aria-hidden': true }, tpl(capped ? L.rangeCap : atl ? L.rangeAtLeast : L.range, v)), h('span', { className: 'zr-visually-hidden' }, tpl(capped ? L.rangeCapSpoken : atl ? L.rangeAtLeastSpoken : L.rangeSpoken, v))),
+      full ? h('div', { className: 'zr-pager-ctl' },
+        cmd(page > 1 ? page - 1 : 0, 'zr-pager-prev', { 'aria-label': L.prevLabel }, [h(Icon, { key: 'i', name: 'chevronLeft', size: 16 }), h('span', { key: 'w', className: 'zr-pager-word' }, L.prev)]),
+        h('ol', { className: 'zr-pager-pages' }, pagerItems(page, pages, open).map(function (k, i) {
+          return h('li', { key: k === '…' ? 'e' + i : k }, k === '…' ? h('span', { className: 'zr-pager-gap', 'aria-hidden': true }, '…')
+            : cmd(k, cx('zr-pager-page', k === page && 'is-current'), { 'aria-current': k === page ? 'page' : undefined, 'aria-label': tpl(L.pageLabel, { n: f(k) }) }, f(k)));
+        })),
+        h('span', { className: 'zr-pager-of' }, open ? tpl(L.pageOnly, v) : tpl(L.pageOf, v)),
+        cmd(lastOff ? 0 : page + 1, 'zr-pager-next', { 'aria-label': L.nextLabel }, [h('span', { key: 'w', className: 'zr-pager-word' }, L.next), h(Icon, { key: 'i', name: 'chevron', size: 16 })])) : null,
+      h('div', { className: 'zr-pager-size' }, h('label', { htmlFor: id }, p.column ? L.pageSizeColumn : p.cards ? L.pageSizeCards : L.pageSize),
+        h('div', { className: 'zr-select' }, h('select', { id: id, value: size, onChange: function (e) { if (p.onPageSize) p.onPageSize(Number(e.target.value)); } },
+          sizes.map(function (s) { return h('option', { key: s, value: s }, f(s)); })), h(Icon, { name: 'chevronDown', size: 16 }))),
+      open && lastOff ? h('p', { className: 'zr-pager-cap' }, capped ? L.cap : tpl(L.capAtLeast, v)) : null,
+      h('div', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, ms[0]));
+  }
+
+  /* richiesta 663 (lotto 0687, voce #6103 di zr-core): il suggerimento, Tooltip. Il nome di un pulsante a sola icona, o il testo intero di un nome tagliato
+     con «…» (whenTruncated); mai un'informazione che non stia anche altrove. Mouse: dopo 300 ms; resta finché il mouse è sul pulsante, sul suggerimento
+     o fra i due; subito se un altro è aperto o si è chiuso da meno di 300 ms; un pulsante che arriva sotto il mouse fermo non conta. Tastiera: subito, ma solo
+     col fuoco spostato da Tab, frecce, Home o Fine, mai col fuoco dato dal programma (un dialogo che si apre o si chiude). Dito o penna: tenuti 500 ms; resta
+     dopo aver alzato il dito e l'azione non parte; il tocco breve è l'azione; sui link resta il menu del telefono. Esc chiude solo lui, e solo se si vede.
+     Sopra a 8 px, sotto se sopra non c'è posto; «side» a sinistra del gruppo di icone. Accanto al pulsante con popover="manual" (sopra dialoghi e avvisi, e
+     dentro i pannelli che si chiudono col clic fuori); senza popover in fondo alla pagina o nel <dialog> aperto, a z-index 81. Spento, o col suo menu aperto
+     (aria-expanded="true"), niente. Gli ascolti sulla pagina sono uno per tutti i suggerimenti, tolti quando esce l'ultimo */
+  var TIP = { wait: 300, out: 150, near: 300, press: 500, slop: 8, gap: 8, edge: 8 };
+  var TIP_NAV = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+  var tipG = { pend: null, open: null, closedAt: -1e9, nav: false, mx: null, my: null, moved: false, skip: null, n: 0, uses: 0 };
+  /* il fuoco conta solo se lo sposta la persona: un tasto di spostamento, nello stesso istante, e solo il primo fuoco che ne segue (quello dato dopo dal programma no) */
+  function tipKey(e) { tipG.nav = TIP_NAV.indexOf(e.key) >= 0; if (tipG.nav) setTimeout(function () { tipG.nav = false; }, 0); }
+  /* il mouse conta solo se si muove: un dialogo che si chiude o una riga che scorre sotto il mouse fermo non bastano */
+  function tipMove(e) { if (e.pointerType === 'mouse') { tipG.moved = e.clientX !== tipG.mx || e.clientY !== tipG.my; tipG.mx = e.clientX; tipG.my = e.clientY; } }
+  /* aperto col dito: il tocco fuori lo chiude e fa la sua azione; il fuoco che va altrove (D5) e la pagina che scorre lo chiudono. Il clic da scartare vale fino al tocco dopo */
+  function tipDown(e) { tipG.skip = null; var a = tipG.open; if (a && a.touched() && !a.owns(e.target)) a.untouch(); }
+  function tipFocus(e) { tipG.nav = false; var a = tipG.open; if (a && a.touched() && !a.el.contains(e.target)) a.untouch(); }
+  function tipScroll() { var a = tipG.open; if (a && a.touched() && !a.held()) a.untouch(); }
+  /* Esc: si ascolta solo mentre un suggerimento è aperto, prima di dialoghi, pannelli e menu; nascosto dallo scorrimento, Esc è di chi sta sotto (D2) */
+  function tipEsc(e) { var a = tipG.open; if (e.key === 'Escape' && a && a.seen()) { e.preventDefault(); e.stopImmediatePropagation(); a.drop(); } }
+  function tipListen(on) { var f = on ? 'addEventListener' : 'removeEventListener'; document[f]('keydown', tipKey, true); document[f]('pointermove', tipMove, true); document[f]('pointerdown', tipDown, true); document[f]('focusin', tipFocus, true); window[f]('scroll', tipScroll, true); }
+  /* un bersaglio dentro un suggerimento: per chi chiude «col clic fuori» non è fuori (D1, anche nel ripiego senza popover) */
+  function onTip(e) { var t = e && e.target; return !!(t && t.closest && t.closest('.zr-tooltip')); }
+
+  /* il suggerimento su un elemento qualsiasi: lo usa Tooltip, e chi non disegna il pulsante con React. Torna { update(props), detach() } */
+  function attachTooltip(el, o) {
+    var s = {}, cutEl = null, inside = false, hover = false, focus = false, touch = false, off = false, gesture = false, byOther = false;
+    var tE = 0, tU = 0, tP = 0, p0 = null, pop = null, raf = 0, areas = [], trail = null, desc = null, own = el.getAttribute('aria-describedby');
+    function set(q) { q = q || {}; el.classList.add('zr-has-tooltip'); /* React riscrive class quando cambia className: la si rimette a ogni disegno */ s = { text: q.text == null ? '' : String(q.text), side: q.placement === 'side', group: q.group, cut: q.whenTruncated }; cutEl = null; if (pop) pop.textContent = s.text; if (desc) desc.textContent = s.text; }
+    set(o);
+    function grp() { var g = s.group; if (g && !g.nodeType && typeof g === 'object' && 'current' in g) g = g.current; if (typeof g === 'string') g = el.closest(g); return g && g.getBoundingClientRect ? g : el; }
+    /* il testo tagliato: l'elemento dato, o il primo coi puntini (text-overflow: ellipsis), il pulsante stesso o un figlio */
+    function cut() {
+      if (!s.cut) return null; if (s.cut.nodeType === 1) return s.cut;
+      if (!cutEl || !el.contains(cutEl)) { cutEl = el; if (getComputedStyle(el).textOverflow !== 'ellipsis') { var all = el.querySelectorAll('*'); for (var i = 0; i < all.length; i++) if (getComputedStyle(all[i]).textOverflow === 'ellipsis') { cutEl = all[i]; break; } } }
+      return cutEl;
+    }
+    function serve() { var c = cut(); return el.isConnected && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.getAttribute('aria-expanded') !== 'true' && (!c || over(c)); }
+    function over(c) { /* scrollWidth è intero: 120,4 px in 120 non lo vede, la larghezza vera del testo sì */
+      if (c.scrollWidth > c.clientWidth) return true;
+      var r = document.createRange(), k = getComputedStyle(c); r.selectNodeContents(c);
+      return r.getBoundingClientRect().width > c.getBoundingClientRect().width - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) - parseFloat(k.borderLeftWidth) - parseFloat(k.borderRightWidth) + 0.05;
+    }
+    if (o && o.describe) { /* la descrizione sta sempre nella pagina, anche a suggerimento chiuso, dopo quelle che c'erano (il Tooltip con describe la disegna da sé) */
+      desc = document.createElement('span'); desc.className = 'zr-visually-hidden'; desc.id = 'zr-tip-' + (++tipG.n); desc.textContent = s.text; el.after(desc);
+      el.setAttribute('aria-describedby', cx(own, desc.id));
+    }
+
+    function place() { /* a ogni fotogramma: finestra, testo, carattere, menu aperto, lista che scorre */
+      if (!pop) return;
+      if (!serve()) { io.drop(); return; }
+      var b = el.getBoundingClientRect(), g = grp().getBoundingClientRect(), q = pop.getBoundingClientRect(), w = Math.ceil(q.width), a = Math.ceil(q.height);
+      var W = document.documentElement.clientWidth, H = window.innerHeight, D = TIP.gap, B = TIP.edge;
+      function keep(v, max) { return Math.max(B, Math.min(v, max - B)); }
+      var gone = [{ top: 0, left: 0, right: W, bottom: H }].concat(areas.map(function (x) { return x.getBoundingClientRect(); })).some(function (x) { return b.bottom <= x.top || b.top >= x.bottom || b.right <= x.left || b.left >= x.right; });
+      pop.style.visibility = gone ? 'hidden' : ''; /* il pulsante è uscito dalla finestra o dalla lista che scorre: torna con lui */
+      var at = s.side && g.left - D - w >= B ? 'side' : b.top - D - a >= B ? 'top' : b.bottom + D + a <= H - B || H - b.bottom >= b.top ? 'bottom' : 'top';
+      pop.setAttribute('data-place', at);
+      pop.style.left = (at === 'side' ? g.left - D - w : keep(b.left + b.width / 2 - w / 2, W - w)) + 'px';
+      pop.style.top = (at === 'side' ? keep(b.top + b.height / 2 - a / 2, H - a) : keep(at === 'top' ? b.top - D - a : b.bottom + D, H - a)) + 'px';
+      raf = requestAnimationFrame(place);
+    }
+    function open() {
+      if (pop) return;
+      areas = []; for (var x = el.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowY !== 'visible') areas.push(x);
+      if (tipG.pend && tipG.pend !== io) tipG.pend.hold(); tipG.pend = null; /* il mouse che aspettava altrove perde: vince l'ultimo gesto */
+      if (tipG.open) tipG.open.drop(true); /* uno alla volta: vince l'ultimo gesto */
+      pop = document.createElement('div'); pop.className = 'zr-tooltip'; pop.textContent = s.text; pop.setAttribute('aria-hidden', 'true'); pop.setAttribute('draggable', 'false'); /* dentro una scheda il dito sul suggerimento non la prende */
+      pop.addEventListener('mousedown', function (e) { e.preventDefault(); }); /* il clic sul suggerimento non sposta il fuoco */
+      pop.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(tU); hover = true; } });
+      pop.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') leave(); });
+      pop.addEventListener('click', function (e) { e.stopPropagation(); if (touch) io.drop(); }); /* il tocco sul suggerimento chiude e basta; col mouse niente */
+      if (pop.showPopover) { pop.setAttribute('popover', 'manual'); el.after(pop); pop.showPopover(); } /* accanto al pulsante: chi si chiude «col clic fuori» lo trova dentro (D1) */
+      else { /* senza popover (D3): in fondo alla pagina o nel <dialog> aperto, col solo z-index; il clic non arriva a chi si chiude «col clic fuori» */
+        (el.closest('dialog[open]') || document.body).appendChild(pop);
+        ['mousedown', 'touchstart', 'pointerdown'].forEach(function (n) { pop.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+      }
+      tipG.open = io; window.addEventListener('keydown', tipEsc, true); place();
+    }
+    function close() {
+      if (!pop) return;
+      cancelAnimationFrame(raf); pop.remove(); pop = null; tipG.closedAt = performance.now();
+      if (tipG.open === io) { tipG.open = null; window.removeEventListener('keydown', tipEsc, true); }
+    }
+    function show() { cutEl = null; if ((hover || focus || touch) && !off && serve()) open(); else close(); if (!hover && !focus && !touch) off = false; }
+    var io = { el: el, group: grp, pop: function () { return pop; }, seen: function () { return !!pop && pop.style.visibility !== 'hidden'; },
+      hold: function () { clearTimeout(tE); },
+      touched: function () { return touch; }, held: function () { return gesture; }, owns: function (t) { return el.contains(t) || !!(pop && pop.contains(t)); },
+      untouch: function () { touch = false; show(); },
+      /* tolto con Esc o col clic non torna finché non si va via; tolto da un altro suggerimento torna col mouse che rientra (D4) */
+      drop: function (other) { if (!inside) hover = false; off = hover || focus; byOther = !!other; touch = false; clearTimeout(tE); close(); } };
+
+    /* mouse; di lato, sulla strada verso il suggerimento del vicino, l'icona accanto conta solo se ci si ferma */
+    function lane() { var a = tipG.open; return !!a && a !== io && !!a.pop() && a.group() === grp() && a.pop().getAttribute('data-place') === 'side'; }
+    function wait() {
+      clearTimeout(tE);
+      var now = !lane() && ((tipG.open && tipG.open !== io && tipG.open.seen()) || performance.now() - tipG.closedAt < TIP.near);
+      function go() { if (byOther) { off = false; byOther = false; } hover = true; show(); }
+      if (now) go(); else { tipG.pend = io; tE = setTimeout(function () { if (tipG.pend === io) tipG.pend = null; go(); }, TIP.wait); }
+    }
+    function enter(e) { if (e.pointerType !== 'mouse') return; clearTimeout(tU); if (pop) { inside = hover = true; return; } if (e.type === 'pointerenter' ? e.clientX === tipG.mx && e.clientY === tipG.my : !tipG.moved) return; inside = true; wait(); }
+    function leave() { clearTimeout(tU); tU = setTimeout(function () { hover = false; show(); }, TIP.out); }
+    function pMove(e) {
+      if (e.pointerType === 'mouse') { if (!inside) enter(e); else if (!pop && lane()) wait(); return; }
+      if (gesture && !touch && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > TIP.slop) { clearTimeout(tP); gesture = false; }
+    }
+    function pLeave(e) {
+      if (e.pointerType !== 'mouse') return;
+      inside = false; clearTimeout(tE);
+      if (!pop || pop.getAttribute('data-place') !== 'side') { leave(); return; }
+      if (trail) window.removeEventListener('pointermove', trail, true);
+      trail = function (m) { /* di lato: fra il pulsante e il suggerimento c'è l'icona accanto, passarci sopra non lo toglie */
+        if (!pop || inside) { window.removeEventListener('pointermove', trail, true); trail = null; return; }
+        var b = el.getBoundingClientRect(), q = pop.getBoundingClientRect();
+        if (m.clientX >= q.left && m.clientX <= b.right && m.clientY >= Math.min(b.top, q.top) && m.clientY <= Math.max(b.bottom, q.bottom)) { clearTimeout(tU); return; }
+        window.removeEventListener('pointermove', trail, true); trail = null; leave();
+      };
+      window.addEventListener('pointermove', trail, true); trail(e);
+    }
+    /* tastiera */
+    function fIn() { if (!tipG.nav || !el.matches(':focus-visible')) return; focus = true; off = false; show(); }
+    function fOut() { focus = false; show(); }
+    /* dito e penna: prima dei 500 ms uno spostamento oltre 8 px o pointercancel annullano, dopo la comparsa no */
+    function held() { clearTimeout(tP); if (touch || !serve()) return; touch = true; off = false; tipG.skip = io; show(); }
+    function pDown(e) { if (e.pointerType === 'mouse' || el.matches('a[href]')) return; gesture = true; p0 = [e.clientX, e.clientY]; tP = setTimeout(held, TIP.press); }
+    function pUp() { clearTimeout(tP); gesture = false; }
+    function menu(e) { if (!gesture) return; e.preventDefault(); e.stopPropagation(); held(); } /* il telefono può riconoscere la pressione prima di noi; il tasto destro resta */
+    function sel(e) { if (gesture) e.preventDefault(); }
+    /* l'azione del pulsante toglie il suggerimento; il clic dopo il dito tenuto si scarta, una volta sola */
+    function click(e) { if (tipG.skip === io && e.detail !== 0) { tipG.skip = null; e.preventDefault(); e.stopImmediatePropagation(); return; } if (inside) hover = true; io.drop(); }
+    var on = [['pointerenter', enter], ['pointermove', pMove], ['pointerleave', pLeave], ['focus', fIn], ['blur', fOut], ['pointerdown', pDown], ['pointerup', pUp], ['pointercancel', pUp], ['contextmenu', menu], ['selectstart', sel]];
+    on.forEach(function (x) { el.addEventListener(x[0], x[1]); }); el.addEventListener('click', click, true);
+    el.classList.add('zr-has-tooltip');
+    if (++tipG.uses === 1) tipListen(true);
+    var done = false;
+    return { el: el, update: set, detach: function () {
+      if (done) return; done = true; if (tipG.pend === io) tipG.pend = null;
+      clearTimeout(tE); clearTimeout(tU); clearTimeout(tP); if (trail) window.removeEventListener('pointermove', trail, true); trail = null;
+      close(); if (tipG.skip === io) tipG.skip = null;
+      on.forEach(function (x) { el.removeEventListener(x[0], x[1]); }); el.removeEventListener('click', click, true); el.classList.remove('zr-has-tooltip');
+      if (desc) { desc.remove(); desc = null; if (own) el.setAttribute('aria-describedby', own); else el.removeAttribute('aria-describedby'); }
+      if (--tipG.uses === 0) tipListen(false);
+    } };
+  }
+
+  /* <Tooltip> attorno a un solo pulsante o link: il figlio resta com'è, dentro uno span con display: contents. Il nome lo dà aria-label, non il suggerimento */
+  function Tooltip(p) {
+    var wrap = useRef(null), api = useRef(null), id = useId('tip'), desc = !!p.describe;
+    var child = React.Children.only(p.children);
+    if (desc) child = React.cloneElement(child, { 'aria-describedby': cx(child.props['aria-describedby'], id) }); /* aggiunta a quelle che ci sono; mai sul pulsante del menu (prenderebbe il posto di «Apri il menu») */
+    var o = { text: p.text, placement: p.placement, group: p.group, whenTruncated: p.whenTruncated };
+    React.useLayoutEffect(function () {
+      var w = wrap.current, el = w && w.firstElementChild, a = api.current;
+      while (el && el.classList.contains('zr-tooltip')) el = el.nextElementSibling; /* React mette il figlio nuovo dopo il suggerimento aperto */
+      if (a && a.el !== el) { a.detach(); a = api.current = null; }
+      if (!el) return;
+      if (a) { a.update(o); return; }
+      api.current = attachTooltip(el, o);
+      try { if (process.env.NODE_ENV !== 'production') {
+        if (!desc && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !(el.textContent || '').trim()) console.warn('Tooltip: il pulsante a sola icona vuole aria-label, il suggerimento non gli dà il nome (richiesta 663)');
+        if (el.hasAttribute('title')) console.warn('Tooltip: togli il title dal pulsante, se no i suggerimenti sono due (richiesta 663)');
+      } } catch (e) {}
+    });
+    React.useLayoutEffect(function () { return function () { if (api.current) { api.current.detach(); api.current = null; } }; }, []);
+    return h('span', { ref: wrap, className: 'zr-tooltip-wrap' }, child, desc ? h('span', { id: id, className: 'zr-visually-hidden' }, p.text) : null);
+  }
+
   window.Zeiras = Object.assign(window.Zeiras || {}, {
     Logo: Logo, Button: Button, Disclosure: Disclosure, Label: Label, Avatar: Avatar, AvatarStack: AvatarStack, Icon: Icon,
     AppShell: AppShell, DashboardHome: DashboardHome, ProductTile: ProductTile, ProjectFolder: ProjectFolder,
@@ -7371,8 +8386,8 @@
     SiteHeader: SiteHeader, Hero: Hero, SectionHeading: SectionHeading, StepList: StepList, AudienceGrid: AudienceGrid,
     PricingCard: PricingCard, FAQ: FAQ, CtaBand: CtaBand, SiteFooter: SiteFooter, LandingPage: LandingPage, LanguageSwitch: LanguageSwitch, SectorGrid: SectorGrid, Breadcrumb: Breadcrumb, SectionNav: SectionNav, SettingsLayout: SettingsLayout,
     ICON_NAMES: ICON_NAMES, BrandIcon: BrandIcon, BRAND_ICON_NAMES: BRAND_ICON_NAMES, Field: Field, BotCheck: BotCheck, BOTCHECK_LABELS: BOTCHECK_LABELS, MentionField: MentionField, MENTION_LABELS: MENTION_LABELS, Combobox: Combobox, COMBOBOX_LABELS: COMBOBOX_LABELS, AddressField: AddressField, ADDRESS_LABELS: ADDRESS_LABELS, Checkbox: Checkbox, RadioGroup: RadioGroup, ColorPicker: ColorPicker, COLOR_NAMES: COLOR_NAMES, CardColorPicker: CardColorPicker, CARD_COLORS: CARD_COLORS, ToggleGroup: ToggleGroup, InlineEdit: InlineEdit, INLINE_EDIT_LABELS: INLINE_EDIT_LABELS, Calendar: Calendar, CALENDAR_LABELS: CALENDAR_LABELS, DateField: DateField, DATE_FIELD_LABELS: DATE_FIELD_LABELS, formatDate: formatDate, RichTextField: RichTextField, RICH_TEXT_LABELS: RICH_TEXT_LABELS, richTextClean: richTextClean, AgendaGrid: AgendaGrid, AGENDA_LABELS: AGENDA_LABELS, Switch: Switch, Tabs: Tabs, Alert: Alert, Toast: Toast, ToastRegion: ToastRegion, Dialog: Dialog, EmptyState: EmptyState, Progress: Progress, Skeleton: Skeleton, PageHeader: PageHeader,
-    DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, TreeTable: TreeTable, TREETABLE_LABELS: TREETABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, StatGrid: StatGrid, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
-    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, StepNav: StepNav, STEPNAV_LABELS: STEPNAV_LABELS, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
+    DataTable: DataTable, DATATABLE_LABELS: DATATABLE_LABELS, DATATABLE_FILTER_LABELS: DATATABLE_FILTER_LABELS, ColumnsMenu: ColumnsMenu, SavedViewsMenu: SavedViewsMenu, SAVEDVIEWS_TEXTS: SAVEDVIEWS_TEXTS, ShareDialog: ShareDialog, SHARE_TEXTS: SHARE_TEXTS, TreeTable: TreeTable, TREETABLE_LABELS: TREETABLE_LABELS, ReorderList: ReorderList, REORDER_LABELS: REORDER_LABELS, FilterBar: FilterBar, StatCard: StatCard, StatGrid: StatGrid, ChartCard: ChartCard, SectionCard: SectionCard, LineChart: LineChart, BarChart: BarChart, DonutChart: DonutChart, Sparkline: Sparkline,
+    PlusMark: PlusMark, PlusState: PlusState, PLUS_LABELS: PLUS_LABELS, SetupFlow: SetupFlow, SetupCard: SetupCard, SETUP_LABELS: SETUP_LABELS, StepNav: StepNav, STEPNAV_LABELS: STEPNAV_LABELS, Pager: Pager, PAGER_LABELS: PAGER_LABELS, Tooltip: Tooltip, attachTooltip: attachTooltip, TimeField: TimeField, TIME_FIELD_LABELS: TIME_FIELD_LABELS, RecurrenceField: RecurrenceField, RECURRENCE_LABELS: RECURRENCE_LABELS, expandRecurrence: expandRecurrence, describeRecurrence: describeRecurrence, checkRecurrence: checkRecurrence, StatusBar: StatusBar, STATUS_BAR_LABELS: STATUS_BAR_LABELS, StatusLabel: StatusLabel, RecordHeader: RecordHeader, ActivityTimeline: ActivityTimeline, DescriptionList: DescriptionList, DealCard: DealCard, DealPipeline: DealPipeline, CrmContacts: CrmContacts, ContactDetail: ContactDetail,
     ReportDashboard: ReportDashboard, AutomationStep: AutomationStep, WorkflowBuilder: WorkflowBuilder, AutomationList: AutomationList, ContentStudio: ContentStudio, DetailPanel: DetailPanel, AssistantAvatar: AssistantAvatar, AiLabel: AiLabel, AssistantNav: AssistantNav, AssistantBubble: AssistantBubble, AssistantAsk: AssistantAsk, AssistantPanel: AssistantPanel, AssistantSession: AssistantSession, ASSISTANTS: ASSISTANTS, ASSISTANT_LABELS: ASSISTANT_LABELS, Composer: Composer, AddField: AddField, Menu: Menu, NotificationItem: NotificationItem, AppointmentItem: AppointmentItem, LabelsProvider: LabelsProvider, useLabels: useLabels, COMMON_LABELS: COMMON_LABELS, APPSHELL_LABELS: APPSHELL_LABELS, MODULES_NAV: MODULES_NAV, PUBLISHER: PUBLISHER
   });
 })();
