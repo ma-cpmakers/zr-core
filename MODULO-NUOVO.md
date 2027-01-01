@@ -589,7 +589,8 @@ Niente da pubblicare, niente testi tuoi. Se hai già pagine d'errore tue o una r
 prende solo gli stati che non copri, e non aggiunge il suo ripiego.
 
 **Prova**: con la sessione apri un indirizzo che non c'è: la pagina dice «Pagina non trovata» dentro la cornice, nella tua
-lingua, e «Torna alla Dashboard» porta alla Dashboard. Da una finestra anonima lo stesso indirizzo dà la pagina minima, e la
+lingua, e il pulsante porta alla home del tuo modulo col suo nome («Torna al CRM» nel CRM, dalla `v5.211.0`: l'host di
+`APP_URL` deve essere quello del modulo nel registro). Da una finestra anonima lo stesso indirizzo dà la pagina minima, e la
 console del browser non ha errori della CSP.
 
 ## Quando è finito

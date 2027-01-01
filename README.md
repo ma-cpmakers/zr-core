@@ -3930,7 +3930,11 @@ del modulo; senza, è una pagina minima col segno di Zeiras, al posto di quella 
   del suo stato. Gli altri restano un 500. Il timeout del blocco della sessione resta il 503 di zr-auth.
 - **Il pulsante.** 404 e 403 portano alla Dashboard («Torna alla Dashboard»); gli altri a «Riprova»: la stessa pagina per un
   GET (l'indirizzo relativo), la pagina di prima della stessa origine per un invio, se no la Dashboard. I testi stanno in `resources/lingue/errori/`,
-  e ogni lingua li ha tutti.
+  e ogni lingua li ha tutti. Dalla `v5.211.0` (#5632) «la Dashboard» è la home del modulo: la voce del registro, non «Presto»,
+  col cui host coincide quello di `APP_URL` (`HostFidati::atteso()`), col suo indirizzo come nel menu Moduli — nel workspace
+  della sessione, `/w/<slug>`, se no la radice — e il suo nome, chiave `backTo.<id>` («Torna al CRM», «Torna alle board», «Torna
+  ai progetti» in AI Board…); un host che il registro non ha porta a zr-home. Un modulo nuovo nel registro porta le sue
+  `backTo.<id>` in ogni lingua, e la CI lo controlla; `backToDashboard` resta, con le parole di `backTo.home`.
 - **La pagina minima** è la vista `zr-core::errori.pagina`: lo stile da un file solo, generato dai token in
   `resources/errori/pagina.css` (`npm run errori`, nella CI con `--controlla`; 2.038 byte, 860 con gzip), chiaro e scuro da
   `prefers-color-scheme`, i caratteri di sistema dopo il nome del font dei token, il segno di Zeiras in linea, niente script,

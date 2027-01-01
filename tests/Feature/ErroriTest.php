@@ -135,6 +135,43 @@ it('«Torna alla Dashboard» porta alla Dashboard di zr-home del registro: nel w
         ->and($con['indirizzo'])->toBe('https://app.zeiras.com/w/marketing%20e%20vendite');
 });
 
+it('403 e 404 portano alla home del modulo di app.url, col suo nome: nel workspace della sessione, o la radice (#5632, A1-A4)', function () {
+    config(['app.url' => 'https://CRM.zeiras.com']);
+    $senza = PaginaMinima::dati(404, Request::create('/x'));
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'en');
+    $con = PaginaMinima::dati(403, Request::create('/x'));
+    $invio = PaginaMinima::dati(503, Request::create('https://crm.zeiras.com/x', 'POST', server: ['HTTP_REFERER' => 'https://altro.example/x']));
+
+    expect([$senza['azione'], $senza['indirizzo']])->toBe(['Back to the CRM', 'https://crm.zeiras.com'])
+        ->and([$con['azione'], $con['indirizzo']])->toBe(['Back to the CRM', 'https://crm.zeiras.com/w/marketing'])
+        ->and([$invio['azione'], $invio['indirizzo']])->toBe(['Back to the CRM', 'https://crm.zeiras.com/w/marketing']);
+});
+
+it('un host che il registro non ha, o di un modulo «Presto», porta alla Dashboard di zr-home (#5632, A1)', function (string $indirizzo) {
+    config(['app.url' => $indirizzo]);
+    $dati = PaginaMinima::dati(404, Request::create('/x'));
+
+    expect([$dati['azione'], $dati['indirizzo']])->toBe([testiDegliErrori('en')['backToDashboard'], 'https://app.zeiras.com']);
+})->with(['https://report.zeiras.com', 'https://crm.zeiras.com.altro.example', 'non è un indirizzo']);
+
+it('con la cornice il 404 porta alla home del modulo, il 403 resta «Vedi a chi chiedere» (#5632, A3)', function (int $stato, string $azione, string $indirizzo) {
+    rotteDegliErrori();
+    senzaVisteDelModulo();
+    config(['app.url' => 'https://board.zeiras.com']);
+    sessioneAMano(['id' => 'ws-1', 'nome' => 'Marketing', 'slug' => 'marketing'], 'it');
+    $ricevute = [];
+    PagineDErrore::conLaCornice(function (array $props) use (&$ricevute) {
+        $ricevute[] = $props;
+
+        return response('<!DOCTYPE html><p>cornice</p>');
+    });
+
+    $this->get('https://board.zeiras.com/errore/'.$stato)->assertStatus($stato);
+
+    expect($ricevute)->toHaveCount(1)
+        ->and([$ricevute[0]['testi']['azione'], $ricevute[0]['indirizzo']])->toBe([testiDegliErrori('it')[$azione], $indirizzo]);
+})->with([[404, 'backTo.pm', 'https://board.zeiras.com/w/marketing'], [403, 'whoToAsk', 'https://app.zeiras.com/w/marketing/impostazioni/membri']]);
+
 it('«Riprova» porta alla stessa pagina per un GET, alla pagina di prima della stessa origine per le altre, se no alla Dashboard', function () {
     $get = PaginaMinima::dati(429, Request::create('http://localhost/progetti?pagina=2'));
     $stessa = PaginaMinima::dati(419, Request::create('http://localhost/progetti', 'POST', server: ['HTTP_REFERER' => 'http://localhost/progetti/nuovo']));

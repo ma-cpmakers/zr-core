@@ -2210,9 +2210,11 @@ async function pagineDErrore(page) {
                 for (const [larghezza, altezza] of [[390, 844], [1280, 800]]) {
                     await page.setViewportSize({ width: larghezza, height: altezza });
                     for (const stato of STATI_D_ERRORE) {
+                        // #5632: il 404 nel CRM porta alla home del CRM e lo dice; il 403 senza modulo, a zr-home.
+                        const modulo = stato === 404 ? '&modulo=crm' : '';
                         const dove = tipo === 'minima'
-                            ? `${origine}/errore/${stato}?lingua=${lingua}`
-                            : `${origine}/layout.html?pagina=errore&stato=${stato}&lingua=${lingua}${tema === 'dark' ? '&theme=dark' : ''}`;
+                            ? `${origine}/errore/${stato}?lingua=${lingua}${modulo}`
+                            : `${origine}/layout.html?pagina=errore&stato=${stato}&lingua=${lingua}${modulo}${tema === 'dark' ? '&theme=dark' : ''}`;
                         const caso = `${stato} ${tema} ${larghezza}`;
                         const risposta = await vai(page, dove, { waitUntil: 'networkidle' });
                         const titolo = tipo === 'minima' ? '.zr-errore-titolo' : 'main h1';
@@ -2221,7 +2223,7 @@ async function pagineDErrore(page) {
                         await pausa(200);
                         const testi = lingue[lingua];
                         const visti = await page.evaluate(([t, p]) => ({ titolo: document.querySelector(t)?.textContent?.trim(), azione: document.querySelector(p)?.textContent?.trim(), lang: document.documentElement.lang }), [titolo, pulsante]);
-                        const attesa = testi[[403, 404].includes(stato) ? 'backToDashboard' : 'retry'];
+                        const attesa = testi[{ 403: 'backTo.home', 404: 'backTo.crm' }[stato] ?? 'retry'];
                         const codice = risposta?.status();
                         annota(tipo, lingua, 'ER.1', visti.titolo === testi[`${stato}.title`] && visti.azione === attesa && (tipo !== 'minima' || (codice === stato && visti.lang === lingua)), caso, `${codice} «${visti.titolo}» «${visti.azione}» lang=${visti.lang}`);
                         // Il fuoco sul pulsante col Tab, perché l'anello è quello di :focus-visible.
