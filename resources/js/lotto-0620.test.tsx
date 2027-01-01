@@ -30,6 +30,7 @@ afterEach(() => {
 const leggi = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
 const una = (testo: string, regola: string) => testo.split(regola).length - 1;
 const px = (n: number) => `${n}px`; // le misure scritte così: la guardia dei valori a mano legge anche i casi
+const rem = (n: number) => `${n / 16}rem`; // dal lotto 0662 (voce 5604) testo e interlinea in rem: le misure restano quelle in px
 
 const eventi = [
     { id: 1, date: '2026-11-03', label: 'Revisione sprint' },
@@ -57,7 +58,7 @@ const annuncio = () => contenitore.querySelector('.zr-cal [role="status"]')?.tex
 
 describe('lotto 0620 del design system (richieste 523 e 524)', () => {
     it('523 l\'etichetta IA dell\'AssistantPanel su una riga con «…», l\'icona davanti, nel CSS del pannello e non nell\'ingresso', () => {
-        const regola = `.zr-apanel-head .zr-apanel-name > .zr-ai-label { display: block; flex: 0 1 auto; min-width: ${px(40)}; overflow: hidden; text-overflow: ellipsis; line-height: ${px(20)}; }`;
+        const regola = `.zr-apanel-head .zr-apanel-name > .zr-ai-label { display: block; flex: 0 1 auto; min-width: ${px(40)}; overflow: hidden; text-overflow: ellipsis; line-height: ${rem(20)}; }`;
         expect(una(leggi('css/zeiras/AssistantPanel.css'), regola)).toBe(1);
         expect(una(leggi('css/zeiras.css'), regola)).toBe(0);
         expect(leggi('css/zeiras/AssistantPanel.css')).toContain('.zr-apanel-head .zr-apanel-name > .zr-ai-label .zr-icon { display: inline-block;');

@@ -30,10 +30,11 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const SELEZIONA_TUTTI = { it: 'Seleziona tutti', en: 'Select all', es: 'Seleccionar todos' } as const;
+// Voce #5973 (richiesta 655, testi v9): la casella dell'intestazione è «Seleziona questa pagina» (`selectPage`), non più «Seleziona tutti».
+const SELEZIONA_TUTTI = { it: 'Seleziona questa pagina', en: 'Select this page', es: 'Seleccionar esta página' } as const;
 type Lingua = keyof typeof SELEZIONA_TUTTI;
 const tabella = <DataTable columns={[{ key: 'nome', label: 'Nome' }]} rows={[{ id: 1, nome: 'Alfa' }]} selectable />;
-/** Testi e attributi della pagina: «Seleziona tutti» è il nome della casella dell'intestazione. */
+/** Testi e attributi della pagina: «Seleziona questa pagina» è il nome della casella dell'intestazione. */
 const visibile = () => [contenitore.textContent ?? '', ...[...contenitore.querySelectorAll('*')].flatMap((e) => [...e.attributes].map((a) => a.value))].join('\n');
 const mostra = async (elemento: React.ReactElement, lingua: string) => {
     document.documentElement.lang = lingua;
@@ -50,7 +51,7 @@ describe('richiesta 398: la DataTable nella lingua della cornice (voce 4735 · T
         await mostra(<Cornice dati={{ ...dati, lingua }} product="crm" onLogout={() => {}}>{tabella}</Cornice>, lingua);
         expect(visibile()).toContain(SELEZIONA_TUTTI[lingua]);
         expect(altre(lingua).filter((testo) => visibile().includes(testo))).toStrictEqual([]);
-        expect(visibile()).not.toMatch(/\bselectAll\b/);
+        expect(visibile()).not.toMatch(/\bselectPage\b/);
     });
 
     it.each(['it', 'en', 'es'] as const)('nella CorniceDelloStaff in "%s" la DataTable ha i suoi testi', async (lingua) => {
@@ -89,21 +90,21 @@ describe('richiesta 398: la DataTable nella lingua della cornice (voce 4735 · T
     });
 
     it('i file di inglese e spagnolo hanno i testi della DataTable, l\'italiano no (è del design system)', () => {
-        expect(inglese.DataTable.selectAll).toBe(SELEZIONA_TUTTI.en);
-        expect(spagnolo.DataTable.selectAll).toBe(SELEZIONA_TUTTI.es);
+        expect(inglese.DataTable.selectPage).toBe(SELEZIONA_TUTTI.en);
+        expect(spagnolo.DataTable.selectPage).toBe(SELEZIONA_TUTTI.es);
     });
 
     it('testiDellaTabella dà lo stesso oggetto a ogni chiamata, congelato; per l\'italiano e una lingua non pronta niente', () => {
         const lingue = caricaLingue({ '../lingue/it.json': italiano, '../lingue/en.json': inglese, '../lingue/es.json': spagnolo });
         const una = lingue.testiDellaTabella('es');
-        expect(una?.DataTable?.selectAll).toBe(SELEZIONA_TUTTI.es);
+        expect(una?.DataTable?.selectPage).toBe(SELEZIONA_TUTTI.es);
         expect(lingue.testiDellaTabella('es-ES')).toBe(una);
         expect([una, lingue.testiDellaTabella('en')]).toStrictEqual([
             { DataTable: spagnolo.DataTable, TreeTable: spagnolo.TreeTable },
             { DataTable: inglese.DataTable, TreeTable: inglese.TreeTable },
         ]);
         expect(Object.isFrozen(una)).toBe(true);
-        expect(lingue.testiDellaTabella('de')?.DataTable?.selectAll).toBe(SELEZIONA_TUTTI.en);
+        expect(lingue.testiDellaTabella('de')?.DataTable?.selectPage).toBe(SELEZIONA_TUTTI.en);
         expect(lingue.testiDellaTabella('it')).toStrictEqual({});
         expect('DataTable' in italiano).toBe(false);
         expect(caricaLingue({ '../lingue/it.json': italiano }, { '../lingue/es.json': () => Promise.resolve(spagnolo) }).testiDellaTabella('es')).toStrictEqual({});

@@ -13,7 +13,9 @@ import { useId } from './AppShell';
 import { useEffect } from './interni/useEffect';
 import { Checkbox } from './Checkbox';
 import { useCompLabels } from './interni/useCompLabels';
-import { DATATABLE_TEXTS, colonneMostrate } from './interni/DATATABLE_TEXTS';
+import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
+import { colonneMostrate } from './interni/colonneMostrate';
+import { onTip } from './interni/onTip';
 import '../../css/zeiras/ColumnsMenu.css';
 
   /* ---------- ColumnsMenu: «Colonne», quali colonne della DataTable si vedono e in che ordine (richiesta 421) ---------- */
@@ -46,7 +48,7 @@ import '../../css/zeiras/ColumnsMenu.css';
     /* fuori dal pannello: il clic chiude; il fuoco che va altrove chiude (una riga che cambia gruppo perde il fuoco per un attimo: quello non chiude) */
     useEffect(function () {
       if (!open) return;
-      function down(e) { if (wrap.current && !wrap.current.contains(e.target)) setOpen(false); }
+      function down(e) { if (wrap.current && !onTip(e) && !wrap.current.contains(e.target)) setOpen(false); }
       function size() { tk(function (n) { return n + 1; }); }
       document.addEventListener('mousedown', down); window.addEventListener('resize', size);
       return function () { document.removeEventListener('mousedown', down); window.removeEventListener('resize', size); };

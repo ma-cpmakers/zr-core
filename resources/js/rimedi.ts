@@ -113,6 +113,18 @@ function apertoIlCassetto(clic: MouseEvent): void {
 }
 
 /**
+ * Sotto i 720 px il nome del modulo accanto ad «Apri il menu» si accorcia con «…» (R19 di `rimedi.css`), e si legge intero nel
+ * suggerimento del design system (richiesta 663): lo attacca un pezzo suo, `suggerimento.ts`, chiesto solo quando la finestra è
+ * stretta, al caricamento o quando lo diventa. Provvisorio, finché l'`AppShell` non lo fa da sé (voce #6103).
+ */
+const stretta = self.matchMedia?.('(max-width: 720px)');
+function suggerimento(): void {
+    if (stretta?.matches) {
+        void import('./suggerimento').catch(() => undefined);
+    }
+}
+
+/**
  * Scelto un risultato della ricerca — un clic sulla riga, Invio con una riga attiva — l'`AppShell` lascia la parola nel campo
  * (riga 60 delle richieste al design system). Il campo si svuota come lo svuota chi scrive, con un `input` che l'`AppShell`
  * legge, e la ricerca che quel cambio riapre si chiude con Esc, come la chiude una persona: l'`AppShell` ferma il suo Esc, che
@@ -206,6 +218,8 @@ document.addEventListener('keydown', sceltoUnRisultato, true);
 document.addEventListener('focusout', () => setTimeout(azioniSottoLaRicerca));
 document.addEventListener('keydown', azioniSottoLaRicerca, true);
 document.addEventListener('keydown', spazioSullaRiga);
+stretta?.addEventListener('change', suggerimento);
+suggerimento();
 self.matchMedia?.('(max-width: 720px)').addEventListener('change', cassetto);
 
 /**

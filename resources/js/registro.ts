@@ -6,7 +6,7 @@ import type { IconName, Tone } from '../zeiras/index';
 // backoffice dice solo quali prodotti sono attivi in un workspace.
 
 /** Gli id dei prodotti, Dashboard esclusa: ognuno ha il suo nome in ogni lingua, con l'id per chiave. Un prodotto nuovo entra anche qui. */
-export type IdDiProdotto = 'pm' | 'crm' | 'bookings' | 'flow' | 'project' | 'aiboard' | 'reports' | 'automations' | 'content';
+export type IdDiProdotto = 'pm' | 'crm' | 'bookings' | 'flow' | 'project' | 'aiboard' | 'business' | 'reports' | 'automations' | 'content';
 
 /**
  * Le risorse del registro che la ricerca mostra, `<voce>.<tipo>`: ognuna ha in ogni lingua il nome del suo gruppo, con questa
@@ -77,7 +77,8 @@ export interface NotificaDelProdotto {
      * quella chiave (`ids`): `{trattativa_id}` per una nota, che si apre nell'opportunità a cui è attaccata. Un percorso può non
      * avere un segnaposto (`/to-do`, per un'attività, che non ha una pagina sua): allora non chiede un id. Senza uno dei suoi
      * id questo percorso non si apre, e si provano quelli di `altrimenti`. Dalla `v3.6.1` può finire con un parametro col suo
-     * segnaposto (`/todo?todo={id}`, il promemoria di una To-do).
+     * segnaposto (`/todo?todo={id}`, il promemoria di una To-do), e dalla #5818 con un parametro dal valore fisso, una minuscola e poi
+     * minuscole, cifre o trattini (`/todo?vista=senza-assegnatario`, le schede senza assegnatario).
      */
     percorso: string;
     /**
@@ -110,6 +111,11 @@ export interface VoceDelRegistro {
      * di schermo sente «Project, Plus». Solo dove è vero; gli altri non hanno il campo.
      */
     plus?: boolean;
+    /**
+     * Il modulo non si mostra nel menu Moduli agli ospiti del workspace (dalla voce #6020, richiesta di zr-business), nemmeno dove
+     * il backoffice glielo dà `attivo`; si mostra solo se è il modulo aperto. Si scrive solo dove è falso: senza, gli ospiti lo vedono.
+     */
+    ospiti?: boolean;
     /**
      * Le risorse della voce che la ricerca mostra: un risultato di un tipo che non è qui non si mostra. Quelle di `home` non sono
      * di un modulo: il membro del workspace, che si apre in app.

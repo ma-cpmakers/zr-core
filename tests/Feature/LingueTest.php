@@ -256,7 +256,7 @@ function tipiDiNotificaDelContratto(): array
  */
 function tipiDiNotificaConUnTitolo(): array
 {
-    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano()), ...array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), ...array_keys(titoliDelleNotificheDiProjectDellaV5321())];
+    return [...tipiDiNotificaDelContratto(), ...array_keys(titoliDelleNotificheDiCioCheVieneAssegnato()), ...array_keys(titoloDellaNotificaDellaSchedaAssegnata()), ...array_keys(titoloDellaNotificaDellaMenzioneInUnCommento()), ...array_keys(titoloDellaNotificaDelCreditoSottoZero()), ...array_keys(titoliDelleNotificheDelleScadenze()), ...array_keys(titoloDellaNotificaDellaRichiestaSulPreventivo()), ...array_keys(titoliDelleNotificheDiBookings()), ...array_keys(titoliDelleNotificheDaClienteDiBookings()), ...array_keys(titoloDellaNotificaDelleSchedeSenzaAssegnatario()), ...array_keys(titoliDiPromemoriaScadenzeEInviti()), ...array_keys(titoloDellaNotificaDelGateDeciso()), ...array_keys(titoliDegliAvvisiDiFinanze()), ...array_keys(titoloDeiCreditiDegliAssistentiFiniti()), ...array_keys(titoliDelleNotificheDiAiBoard()), ...array_keys(titoloDellaNotificaDellaMenzioneNelPiano()), ...array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), ...array_keys(titoliDelleNotificheDiProjectDellaV5321())];
 }
 
 /**
@@ -759,6 +759,20 @@ function titoloDeiCreditiDegliAssistentiFiniti(): array
 {
     return [
         'assistenti.crediti.finiti' => ['it' => "I crediti degli assistenti sono finiti: si fermano finché l'azienda non li ricarica", 'en' => 'Assistant credits have run out: assistants are paused until the company tops up', 'es' => 'Se han agotado los créditos de los asistentes: se detienen hasta que la empresa recargue'],
+    ];
+}
+
+/**
+ * Voce #5907 (zr-backoffice-73 e zr-aiboard, 28/12): i titoli delle due notifiche di AI Board, senza chi, con le parole del
+ * modulo: un «lavoro» che aspetta il «sì» di chi lo guarda, e la «proposta» di un agente.
+ *
+ * @return array<string, array{it: string, en: string, es: string}>
+ */
+function titoliDelleNotificheDiAiBoard(): array
+{
+    return [
+        'aiboard.lavoro.aspetta_si' => ['it' => 'Un lavoro aspetta il tuo sì', 'en' => 'A job is waiting for your go-ahead', 'es' => 'Un trabajo espera tu sí'],
+        'aiboard.proposta.nuova' => ['it' => 'Un agente ha fatto una proposta', 'en' => 'An agent has made a proposal', 'es' => 'Un agente ha hecho una propuesta'],
     ];
 }
 
@@ -1367,7 +1381,7 @@ it('italiano, spagnolo e inglese hanno ogni testo della cornice e il nome di ogn
         ->and(problemiDelleLingue($lingue))->toBe([])
         ->and($lingue['it'])->toMatchArray(italianoAtteso())
         ->and(array_intersect_key($lingue['it'], array_flip(idDeiProdotti())))->toBe([
-            'pm' => 'Board', 'crm' => 'CRM', 'bookings' => 'Bookings', 'flow' => 'Finanze', 'project' => 'Project', 'aiboard' => 'AI Board', 'reports' => 'Report',
+            'pm' => 'Board', 'crm' => 'CRM', 'bookings' => 'Bookings', 'flow' => 'Finanze', 'project' => 'Project', 'aiboard' => 'AI Board', 'business' => 'Amministrazione', 'reports' => 'Report',
             'automations' => 'Automazioni', 'content' => 'Contenuti',
         ])
         ->and(array_intersect_key($lingue['it'], array_flip(tipiDiRisorsa())))->toBe([
@@ -1393,8 +1407,8 @@ it('il controllo trova un testo che manca, un testo vuoto, un italiano diverso d
     // Le letture del design system non sono vuote: chiavi, testi con l'apostrofo, menu di partenza coi nomi dei prodotti.
     expect(chiaviDiAppShellLabels())->toContain('soon', 'logout', 'crumbs')
         // `crumbBack` sta ancora nei tipi del design system, deprecata, ma un testo non ce l'ha più (lotto 0633).
-        // AI Board (voce #5584) il design system non la ha ancora: il suo nome sta solo nelle lingue della cornice, differenza dichiarata.
-        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...array_diff(idDeiProdotti(), ['aiboard'])])
+        // AI Board (voce #5584) e Amministrazione (id business, voce #6014) il design system non le ha ancora: il loro nome sta solo nelle lingue della cornice, differenza dichiarata.
+        ->and(array_keys($italiano))->toEqualCanonicalizing([...array_diff(chiaviDiAppShellLabels(), ['crumbBack']), 'products', 'dashboard', ...array_diff(idDeiProdotti(), ['aiboard', 'business'])])
         ->and($italiano['searchEmptyText'])->toStartWith("Prova con un'altra parola")
         ->and($italiano['dashboard'])->toBe('Dashboard')
         ->and($italiano['automations'])->toBe('Automazioni')
@@ -1421,7 +1435,7 @@ it('ogni lingua ha il titolo di ognuno dei 75 tipi di notifica, 40 tipi di event
     ));
 
     expect(array_unique(tipiDiNotificaDelContratto()))->toHaveCount(40)
-        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(75)
+        ->and(array_unique(tipiDiNotificaConUnTitolo()))->toHaveCount(77)
         ->and($titoli)->toEqualCanonicalizing(chiaviDeiTitoliDelleNotifiche());
 })->with(['it', 'es', 'en']);
 
@@ -1756,20 +1770,20 @@ function tipiDelContrattoFuoriPosto(array $tipi, array $nonArrivano, array $ling
 
 // Sprint 79 · T2 (voce 2820, Decisioni 18907 e 18918 di zr-pm). Il titolo di ripiego non torna di nascosto: ogni tipo di evento del
 // contratto ha un titolo nelle tre lingue, o sta nell'elenco dei tipi che non arrivano alla campanella, e mai tutti e due.
-it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha i 229 tipi della versione 296ee1bc e l\'elenco 189, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura e i mercati del CRM, la cancellazione dei dati di Finanze e i 95 eventi di Project (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
+it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'elenco dei tipi che non arrivano alla campanella, mai tutti e due; la copia ha i 233 tipi della versione 6f38a399 e l\'elenco 193, con crm.campo.creato, le viste dei moduli (crm.vista.*, board.vista_elenco.*), workspace.eliminato, le tre aperture, l\'invito e le tre vetrine di Bookings, la fattura e i mercati del CRM, la cancellazione dei dati di Finanze e i 95 eventi di Project, i due cambi di un lavoro di AI Board (sprint 79 · T2.1, T2.2, T2.3; 18/11/2026)', function () {
     $contratto = tipiDiEventoDelContratto();
     $lingue = array_intersect_key(lingueDellaCornice(), array_flip(['it', 'es', 'en']));
     $conIlTitolo = array_values(array_diff($contratto['tipi'], array_keys($contratto['non_arrivano'])));
     $inOrdine = $contratto['tipi'];
     sort($inOrdine, SORT_STRING);
 
-    expect($contratto['versione'])->toBe('296ee1bc')
-        ->and($contratto['tipi'])->toHaveCount(229)
-        // L'impronta dei tipi della copia (296ee1bc), quella che scripts/tipi-del-contratto.mjs dice per il contratto: un tipo scritto male
+    expect($contratto['versione'])->toBe('6f38a399')
+        ->and($contratto['tipi'])->toHaveCount(233)
+        // L'impronta dei tipi della copia (6f38a399), quella che scripts/tipi-del-contratto.mjs dice per il contratto: un tipo scritto male
         // nella copia e nell'elenco insieme non resta verde.
-        ->and(hash('sha256', implode("\n", $inOrdine)))->toBe('2cd832146934f074fdd5309c39ffd29967c6034c238d097c5a2d8d6e8119c233')
-        ->and(array_unique($contratto['tipi']))->toHaveCount(229)
-        ->and($contratto['non_arrivano'])->toHaveCount(189)
+        ->and(hash('sha256', implode("\n", $inOrdine)))->toBe('c5be5c4f6d05196319f9b9c331a3a90ef4cf0286b0ddb260906fa9cd0282882f')
+        ->and(array_unique($contratto['tipi']))->toHaveCount(233)
+        ->and($contratto['non_arrivano'])->toHaveCount(193)
         ->and(array_diff(array_keys($contratto['non_arrivano']), $contratto['tipi']))->toBe([])
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.campo.creato')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.workspace.eliminato')
@@ -1792,6 +1806,12 @@ it('ogni tipo di evento del contratto ha un titolo in ogni lingua o sta nell\'el
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.creata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.modificata')
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.project.vista.eliminata')
+        // Un lavoro di AI Board che cambia fase o incaricato: Lavoro::notifica() è false (zr-backoffice 5eee4fa3, #6042 C1.6, 30/12).
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.aiboard.lavoro.fase_cambiata')
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.aiboard.lavoro.incaricato_cambiato')
+        // I segnali con cui un agente di AI Board si sveglia: notifica false (zr-backoffice 6f38a399, c1, 30/12).
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.aiboard.lavoro.assegnato')
+        ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.aiboard.lavoro.passato')
         // Il rimborso del CRM: Rimborso::notifica() è false (zr-backoffice 296ee1bc, 23/12).
         ->and($contratto['non_arrivano'])->toHaveKey('com.zeiras.crm.rimborso.creato')
         // I mercati del CRM: Mercato::notifica() è false (zr-backoffice-73 su 005e057c, 20/12).
@@ -1937,6 +1957,19 @@ it('i crediti degli assistenti finiti hanno il titolo della tabella nella lingua
         ->and(array_key_exists('notificationTitleWho.assistenti.crediti.finiti', $testi))->toBe(false)
         ->and(tipiDiNotificaDelContratto())->not->toContain('assistenti.crediti.finiti')
         ->and(tipiDiNotificaDelContratto())->not->toContain('com.zeiras.assistenti.crediti.finiti');
+})->with(['it', 'en', 'es']);
+
+// Voce #5907 · T1.1, T1.2, T1.3: le due notifiche di AI Board hanno il titolo della tabella in ogni lingua, senza chi, e non il
+// titolo di ripiego; il tipo col prefisso `com.zeiras.` non ha un titolo.
+it('le due notifiche di AI Board hanno il titolo della tabella nella lingua, senza chi e non quello di ripiego; col prefisso `com.zeiras.` nessun titolo (voce #5907 · T1.1-T1.3)', function (string $codice) {
+    $testi = lingueDellaCornice()[$codice] ?? [];
+
+    foreach (titoliDelleNotificheDiAiBoard() as $tipo => $titolo) {
+        expect($testi["notificationTitle.$tipo"] ?? null)->toBe($titolo[$codice])
+            ->and($titolo[$codice])->not->toBe($testi['notificationTitle'] ?? null)
+            ->and(array_key_exists("notificationTitle.com.zeiras.$tipo", $testi))->toBe(false)
+            ->and(array_key_exists("notificationTitleWho.$tipo", $testi))->toBe(false);
+    }
 })->with(['it', 'en', 'es']);
 
 it('ogni lingua ha due file con lo stesso nome, i testi e le frasi delle notifiche: le frasi stanno solo nel secondo, il titolo di ripiego resta nel primo, e insieme sono i testi della cornice (sprint 30 · T1.9)', function () {
@@ -2575,7 +2608,7 @@ it('ogni tipo di notifica che ha un titolo ha in ogni lingua la frase con solo c
     // v3.6.0: nemmeno il promemoria di una To-do e le due scadenze di una scheda, che il backoffice manda da sé, senza chi.
     // v4.12.0: nemmeno il Gate deciso, che ha un titolo solo. Voce #3569: né i due avvisi di Finanze, senza chi.
     // Voce #4630: né i codici sbagliati per un invito, senza chi. v5.32.1: né le sette di Project, senza chi.
-    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), array_keys(titoliDelleNotificheDiProjectDellaV5321()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
+    $conUnTitolo = array_values(array_diff(array_unique(tipiDiNotificaConUnTitolo()), array_keys(titoliDelleNotificheDiBookings()), array_keys(titoliDelleNotificheDaClienteDiBookings()), array_keys(titoliDegliAvvisiDiFinanze()), array_keys(titoloDeiCreditiDegliAssistentiFiniti()), array_keys(titoliDelleNotificheDiAiBoard()), array_keys(titoloDeiCodiciSbagliatiPerUnInvito()), array_keys(titoliDelleNotificheDiProjectDellaV5321()), ['board.todo.promemoria', 'board.scheda.scade_domani', 'board.scheda.scade_oggi', 'board.gate.deciso']));
     sort($conLeFrasi);
     sort($conUnTitolo);
 
@@ -2665,7 +2698,7 @@ it('ogni lingua della cornice ha la voce dell\'informativa privacy e la sua pagi
         ->and(array_filter($pagine, fn (?string $pagina): bool => ! is_string($pagina) || preg_match('~^https://zeiras\.com/(?:[a-z]{2}/)?[a-z]+/$~', $pagina) !== 1))->toBe([])
         ->and(array_intersect_key($pagine, array_flip(['it', 'es', 'en'])))->toEqual([
             'it' => 'https://zeiras.com/privacy/',
-            'es' => 'https://zeiras.com/es/privacidad/',
+            'es' => 'https://zeiras.com/es/privacy/',
             'en' => 'https://zeiras.com/en/privacy/',
         ]);
 });
@@ -2700,7 +2733,7 @@ it('i testi della DataTable stanno solo nelle lingue che non sono l\'italiano, c
 it('i testi del TreeTable stanno solo nelle lingue che non sono l\'italiano, con le chiavi di TreeTableLabels, nessuna vuota, e in ognuna (v5.56.0, richiesta 390, voce 4614)', function () {
     $lingue = lingueDellaCornice();
 
-    expect(chiaviDiTreeTableLabels())->toHaveCount(19)->toContain('expand', 'hint', 'hintMove')
+    expect(chiaviDiTreeTableLabels())->toHaveCount(20)->toContain('expand', 'hint', 'hintMove', 'moveOff')
         ->and(array_keys($lingue['en']['TreeTable']))->toEqualCanonicalizing(chiaviDiTreeTableLabels())
         ->and(array_keys($lingue['es']['TreeTable']))->toEqualCanonicalizing(chiaviDiTreeTableLabels())
         ->and($lingue['it'])->not->toHaveKey('TreeTable')

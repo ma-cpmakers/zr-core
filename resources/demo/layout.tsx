@@ -9,6 +9,7 @@ import { LayoutDellaCornice, useCornice, type LayoutDellaCorniceProps } from '..
 import erroriEn from '../lingue/errori/en.json';
 import erroriEs from '../lingue/errori/es.json';
 import erroriIt from '../lingue/errori/it.json';
+import registroDeiProdotti from '../registro/prodotti.json';
 import { Zeiras } from '../js/zeiras';
 import { chiaveDellaSessione, clientFinto, colSegno, conIlSegnoDellaLingua, conLaSessione, fermaIlSegno, istanteDellaLettura, lettura, sessioneFinta } from './parte-server-finta';
 import type { Entrata } from './parte-server-finta';
@@ -330,7 +331,9 @@ function AzioniDellaTabella() {
  * Con `?fermate=1` (dalla `v5.40.0`, voci 4722 e 4723, lotto 0551), per le righe FD della UAT (`--fermate`): una `DataTable` con
  * `onRowClick` e il link nella prima cella (una fermata del Tab per riga, sul link, richiesta 406), una senza link (la riga è la
  * fermata, Invio la apre), e un `Dialog` `destructive` con «UAT Elimina» `danger` e «UAT Annulla» (il fuoco su Annulla, richiesta
- * 407). «UAT aperta» dice l'ultima riga aperta o l'ultimo link seguito.
+ * 407). «UAT aperta» dice l'ultima riga aperta o l'ultimo link seguito. Dalla voce 5680 (richiesta 626, lotto 0664) anche una con
+ * `mobile="list"` e il link nella seconda cella: una fermata per riga, sul link, anche lì. Dalla voce 5681 (richiesta 627) una con
+ * `mobile="list"` e due colonne ordinabili, per le righe OL: «Ordina per» sopra l'elenco a 390 px, non a 1280.
  */
 function FermateDelTab() {
     const [aperta, setAperta] = useState('');
@@ -345,6 +348,12 @@ function FermateDelTab() {
         <section data-uat="fermate">
             <div data-uat="con-link">
                 <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome', render: link }, { key: 'id', label: 'UAT Numero' }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
+            </div>
+            <div data-uat="link-dopo">
+                <Zeiras.DataTable mobile="list" columns={[{ key: 'id', label: 'UAT Numero' }, { key: 'nome', label: 'UAT Cliente', render: link }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
+            </div>
+            <div data-uat="ordina-elenco">
+                <Zeiras.DataTable mobile="list" columns={[{ key: 'nome', label: 'UAT Nome', sortable: true }, { key: 'id', label: 'UAT Numero', sortable: true }]} rows={righe} />
             </div>
             <div data-uat="senza-link">
                 <Zeiras.DataTable columns={[{ key: 'nome', label: 'UAT Nome' }, { key: 'id', label: 'UAT Numero' }]} rows={righe} onRowClick={(riga: Riga) => setAperta(`riga ${riga.nome}`)} />
@@ -472,19 +481,20 @@ function Percorso({ visita }: Props) {
 
 // v5.38.0 (voce #4716): la pagina d'errore con la cornice, `PaginaDErrore` come il modulo la mette nel `resolve` sotto il nome
 // `ZrErrore`, con le props che le prepara `PagineDErrore::conLaCornice`: lo stato di `?stato=` (senza, 404), i testi nella lingua
-// della persona e l'indirizzo del pulsante (la Dashboard per 404 e 403, se no la stessa pagina). Righe ER di uat-cornice.
+// della persona e l'indirizzo del pulsante (per 404 e 403 la home del modulo di `?modulo=`, senza zr-home, #5632; se no la stessa pagina). Righe ER di uat-cornice.
 const testiDegliErrori: Record<string, Record<string, string>> = { it: erroriIt, en: erroriEn, es: erroriEs };
 
 function Errore() {
     const stato = Number(scelti.get('stato') ?? '404');
     const testi: Record<string, string> = testiDegliErrori[(scelti.get('lingua') ?? 'it').split('-')[0] ?? 'it'] ?? erroriIt;
     const versoLaDashboard = stato === 403 || stato === 404;
+    const modulo = registroDeiProdotti.prodotti.find((voce) => !voce.presto && voce.id === scelti.get('modulo')) ?? { id: 'home', indirizzo: 'https://app.zeiras.com' };
 
     return (
         <PaginaDErrore
             stato={stato}
-            testi={{ titolo: testi[`${stato}.title`] ?? '', testo: testi[`${stato}.text`] ?? '', azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'] ?? '' }}
-            indirizzo={versoLaDashboard ? 'https://app.zeiras.com/w/uat-marketing' : window.location.href}
+            testi={{ titolo: testi[`${stato}.title`] ?? '', testo: testi[`${stato}.text`] ?? '', azione: testi[versoLaDashboard ? `backTo.${modulo.id}` : 'retry'] ?? '' }}
+            indirizzo={versoLaDashboard ? `${modulo.indirizzo}/w/uat-marketing` : window.location.href}
         />
     );
 }

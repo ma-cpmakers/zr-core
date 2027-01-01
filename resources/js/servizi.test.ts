@@ -812,11 +812,18 @@ describe('una risposta che dice di chi è', () => {
             // Tutto ciò che sta sotto `resources/js`, anche nelle sue cartelle (il modulo dei componenti del design system), e non
             // solo gli archivi: nemmeno una base di dati del browser, né un cookie scritto (quello del CSRF è solo letto).
             const sorgenti = readdirSync(cartella, { recursive: true, encoding: 'utf8' }).filter((file) => /\.(tsx?|js)$/.test(file) && !/\.test\.tsx?$/.test(file));
-            const conUnArchivio = sorgenti.filter((file) => /sessionStorage|localStorage|indexedDB|window\.name|document\.cookie\s*=(?!=)/.test(readFileSync(cartella + file, 'utf8')));
+            // Voce #5973 (zr-pm-ac 29/12 22:54 UTC): l'unica eccezione è il cookie funzionale `zr_rows` delle righe per pagina della
+            // DataTable, che porta solo il nome della lista e il numero; lo scrive il design system e la cornice lo toglie a «Esci».
+            const righe = /document\.cookie\s*=\s*'zr_rows=/g;
+            const conUnArchivio = sorgenti.filter((file) => /sessionStorage|localStorage|indexedDB|window\.name|document\.cookie\s*=(?!=)/.test(readFileSync(cartella + file, 'utf8').replace(righe, '')));
+            const conLeRighe = sorgenti.filter((file) => new RegExp(righe.source).test(readFileSync(cartella + file, 'utf8'))).sort();
 
             expect(sorgenti).toContain('servizi.ts');
             expect(sorgenti).toContain('zeiras/componenti.js');
             expect(conUnArchivio).toStrictEqual([]);
+            expect(conLeRighe).toHaveLength(2);
+            expect(conLeRighe[0]).toBe('righe.ts');
+            expect(conLeRighe[1]).toMatch(/^zeiras\/interni\//);
         });
 
         // Sprint 44 · T4 (voce #2061): dalla `v2.10.0` anche il 403 di chi è entrato senza workspace dice di chi è (`persona`),

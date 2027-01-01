@@ -12,6 +12,7 @@ use Zeiras\Core\Http\FotoDellaCornice;
 use Zeiras\Core\Http\NotificheDellaCornice;
 use Zeiras\Core\Http\RicercaDellaCornice;
 use Zeiras\Core\Http\StessaPersona;
+use Zeiras\Core\Http\WebAppDelModulo;
 
 // Le rotte di zr-core per il browser, sull'origine del frontend: nel gruppo `web`, con la sessione, la guardia di zr-auth e
 // il CSRF, e nel workspace della sessione (ConWorkspace). La cornice chiama l'elenco delle notifiche, le letture e la
@@ -62,3 +63,9 @@ Route::middleware(['web', FlashDelModulo::class])->withoutMiddleware(SoloDallaPe
 // Il foglio di stile della pagina d'errore minima (voce #5071, dalla v5.88.0): fuori dal gruppo web, senza sessione né cookie, e
 // fuori dalla manutenzione (ZrCoreServiceProvider), perché anche il 503 di artisan down lo chiede.
 Route::get(ltrim(PaginaMinima::FOGLIO, '/'), FoglioDellaPaginaMinima::class)->name('zr-core.errori.foglio');
+
+// La web app del modulo (voce 5646, dalla v5.180.0): il manifest, il service worker comune e la pagina «senza rete» che il service
+// worker tiene in cache. Fuori dal gruppo web, senza sessione né cookie: non portano niente della persona né del workspace.
+Route::get('manifest.webmanifest', [WebAppDelModulo::class, 'manifest'])->name('zr-core.web-app.manifest');
+Route::get('sw.js', [WebAppDelModulo::class, 'serviceWorker'])->name('zr-core.web-app.service-worker');
+Route::get('zr-core/senza-rete', [WebAppDelModulo::class, 'senzaRete'])->name('zr-core.web-app.senza-rete');

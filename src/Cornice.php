@@ -1027,6 +1027,19 @@ final class Cornice
         return $persone === null ? [] : ['persone' => $persone];
     }
 
+    /**
+     * A chi chiedere, per il 403 della pagina d'errore con la cornice (pagine d'errore comuni, zr-pm 31/12): Persone del workspace
+     * della sessione, come `persone` dei dati; null senza workspace o per un ruolo che non la apre (l'ospite).
+     *
+     * @internal La usa PagineDErrore.
+     */
+    public static function aChiChiedere(): ?string
+    {
+        $slug = Sessione::workspace()['slug'] ?? null;
+
+        return is_string($slug) && $slug !== '' ? (self::persone($slug)['persone'] ?? null) : null;
+    }
+
     /** Una pagina di zr-home nel workspace con quello slug, dall'indirizzo della voce `home` del registro; null se non ce l'ha. */
     private static function inHome(string $slug, string $pagina): ?string
     {

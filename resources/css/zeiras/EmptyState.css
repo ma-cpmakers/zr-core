@@ -3,6 +3,7 @@
 @layer zeiras {
 .zr-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); }
 .zr-empty.is-compact { padding: var(--space-5); }
+.zr-studio-out > .zr-empty { background: var(--surface-raised); border: var(--border-strong, 1.5px) dashed var(--line-strong); border-radius: var(--radius-lg); }
 .zr-empty-steps { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 var(--space-5) var(--space-5); box-sizing: border-box; }
 .zr-empty-steps-list { margin: 0; padding: 0; list-style: none; }
 .zr-empty-step { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }

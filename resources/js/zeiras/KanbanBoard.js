@@ -10,25 +10,38 @@ import { cx } from './interni/cx';
 import { moduleContext } from './interni/SIDE_DLG';
 import { Icon } from './Icon';
 import { Button } from './Button';
+import { Label } from './Label';
 import { AvatarStack } from './AvatarStack';
 import { useId } from './AppShell';
 import { KANBAN_HEAD_LABELS } from './KANBAN_HEAD_LABELS';
 import { kanbanTexts } from './interni/kanbanTexts';
 import { textOf } from './interni/textOf';
 import { KanbanCard } from './KanbanCard';
-import { useTouchDrag } from './interni/useTouchDrag';
+import { FiltroPannello, conData, useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
 import { AddList } from './AddList';
 import { useEffect } from './interni/useEffect';
+import { fmtNum } from './interni/fmtNum';
+import { Field } from './Field';
 import { Tabs } from './Tabs';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
+import { Toast } from './Toast';
+import { EmptyState } from './EmptyState';
+import { AnnunciDT, BarraFiltri, FiltriAttivi, FiltroFoglio, confrontaDT, filtroAttivo, giornoDT, opzioniFiltro, passaFiltro } from './interni/testiFiltro';
+import { testiFiltro } from './interni/testiDelFiltro';
+import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
 import { Menu } from './Menu';
+import { onTip } from './interni/onTip';
 import '../../css/zeiras/KanbanBoard.css';
 
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists' },
-    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero' } };
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists',
+      sort: 'Sort', sortHand: 'Manual', sortHandX: 'Sort manually', sortOld: '{col}, oldest first', sortNew: '{col}, newest first', sortLow: '{col}, lowest first', sortHigh: '{col}, highest first',
+      sortAZ: '{col}, A to Z', sortZA: '{col}, Z to A', sortKept: 'The position depends on the chosen sort order.', sortNow: 'Sort: {sort}', tryFilters: 'Try changing the filters.', shownOf: '{n} of {total} {list}', noResults: 'No results', countFiltered: '{n} of {total}' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero',
+      sort: 'Ordenar', sortHand: 'A mano', sortHandX: 'Ordenar a mano', sortOld: '{col}, de la fecha más antigua', sortNew: '{col}, de la fecha más reciente', sortLow: '{col}, del valor más bajo', sortHigh: '{col}, del valor más alto',
+      sortAZ: '{col}, de la A a la Z', sortZA: '{col}, de la Z a la A', sortKept: 'La posición depende del orden elegido.', sortNow: 'Orden: {sort}', tryFilters: 'Prueba a cambiar los filtros.', shownOf: '{n} de {total} {list}', noResults: 'Sin resultados', countFiltered: '{n} de {total}' } };
   function boardNames(HL) { return [HL.board].concat(Object.keys(KANBAN_HEAD_TEXTS).map(function (l) { return KANBAN_HEAD_TEXTS[l].board; })); } /* senza `product` la prima voce è la Board: è il modulo in alto solo se lì è scritto uno dei suoi nomi, non in un altro modulo */
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
   /* ---------- KanbanBoard ---------- */
@@ -81,11 +94,30 @@ import '../../css/zeiras/KanbanBoard.css';
   var EDGE_SPEED = 600;
   var EDGE_STEP = 0.25;
   function KanbanBoard(p) {
-    var C = useLabels(), T = kanbanTexts(p.texts), HL = useCompLabels(KANBAN_HEAD_TEXTS);
+    var C = useLabels(), HL = useCompLabels(KANBAN_HEAD_TEXTS), T = kanbanTexts(Object.assign({ noResults: HL.noResults, countFiltered: HL.countFiltered }, p.texts)); /* «Nessun risultato» e «1 di 5» nella lingua dell'app (richiesta 651) */
     Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
     var votes = {}, metas = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; metas[c.id] = c.meta; }); }); /* i voti e il contenuto del modulo seguono le liste che il modulo ripassa (richieste 170 e 301) */
+    /* ordinare e filtrare le schede (richiesta 651): stato proprio o del modulo, come il TreeTable; l'ordine vale per tutte le liste insieme (regola 1), i vuoti in fondo nei due versi (regola 3).
+       La board ordina e filtra sempre le schede che ha, anche con sort e filters del modulo: rifarlo su schede già ordinate e filtrate non cambia niente */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, fid = useId('kbf');
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), tagsRef = useRef(null), dopoTag = useRef(-1), fs = useState(false), sheet = fs[0], annIn = useRef(null); fRef.current = filters;
+    var sm = useState(false), sortOpen = sm[0], sortBtn = useRef(null), kp = useState(null), kept = kp[0];
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilterChange) p.onFilterChange(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    var sorts = p.sorts || [], srt = sort ? sorts.filter(function (x) { return x.key === sort.key; })[0] || null : null, sortRef = useRef(srt); sortRef.current = srt;
+    var fCols = p.filterFields || [], fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), sigF = JSON.stringify(filters), sigS = srt ? srt.key + ':' + sort.dir : '';
+    useEffect(function () { kp[1](null); }, [sigS]); /* l'avviso è di quel rilascio con quell'ordine: cambiato o tolto l'ordine non resta (revisione del lotto 0704, R4) */
+    function frase(x, d) { /* «Scadenza, dalla data più vecchia»: il verso detto col tipo del dato */
+      var a = d !== 'desc', k = x.kind === 'date' ? (a ? 'sortOld' : 'sortNew') : x.kind === 'number' ? (a ? 'sortLow' : 'sortHigh') : (a ? 'sortAZ' : 'sortZA');
+      return textOf(HL[k], '{col}', x.label || String(x.key));
+    }
     var ro = !!p.readOnly; /* la board in sola lettura: niente maniglie, «⋯» delle liste, «Aggiungi», trascinamento (richiesta 467) */
     var st = useState(function () { return kanbanCopy(p.lists || SAMPLE_LISTS); });
     var lists = st[0], cur = useRef(lists); cur.current = lists;
@@ -137,7 +169,7 @@ import '../../css/zeiras/KanbanBoard.css';
       var j = JSON.stringify(p.lists, function (k, v) { return v && typeof v === 'object' && v.$$typeof ? null : v; }); /* il contenuto del modulo (meta) è React: non entra nel confronto, si legge sempre dalle liste di adesso */
       if (lastJ.current === null) { lastJ.current = j; return; }
       if (j === lastJ.current) return;
-      lastJ.current = j;
+      lastJ.current = j; kp[1](null); /* liste nuove dal modulo: l'avviso del rilascio di prima non vale più (R4) */
       set(synced(p.lists));
       if (lost.current) { lost.current = false; dragRef.current = null; held.current = false; moved.current = false; refusedRef.current = null; setRefused(null); setDragId(null); setOverId(null); edgeStop(); } /* la scheda si rismonta: dragend non arriverebbe */
     }, [p.lists, controlled]);
@@ -157,6 +189,11 @@ import '../../css/zeiras/KanbanBoard.css';
     function move(cardId, toList, at) {
       var ls = cur.current, w = kanbanWhere(ls, cardId), to = ls.filter(function (l) { return l.id === toList; })[0];
       if (!w || !to || pend.current[cardId] || at === cardId) return;
+      kp[1](null); /* un altro spostamento: l'avviso di prima non vale più */
+      if (sortRef.current) { /* con un ordine: in un'altra lista la scheda va al posto che le dà l'ordine; nella stessa torna dov'era, e l'avviso offre «Ordina a mano» (regola 5); lo dice anche la zona viva */
+        if (to.id === w.list.id) { kp[1]({ card: cardId, list: toList, at: at, sort: sortRef.current, dir: sort && sort.dir }); say(HL.sortKept); return; }
+        at = null;
+      }
       var why = kanbanRefusal(T, ls, w.card, w.list, to, p.canEnter); if (why) return;
       var n = kanbanPut(ls, cardId, toList, at), now = kanbanWhere(n, cardId);
       if (now.list.id === w.list.id && now.index === w.index) return; /* lasciata dov'era */
@@ -327,11 +364,17 @@ import '../../css/zeiras/KanbanBoard.css';
     }
 
     /* spostare una scheda dalla tastiera (richiesta 466): Spazio la prende, ↑ ↓ Home Fine nella lista, ← → fra le liste che la prendono (transitions, blocks, canEnter), Spazio o Invio la lasciano con move (onMove e onChange come col puntatore), Esc la rimette dov'era */
-    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? l.cards.filter(function (c) { return c.id !== without; }) : []; }
+    /* le schede di una lista come si vedono, senza quella presa: col filtro solo quelle che passano, nell'ordine scelto; i posti dalla tastiera contano queste (revisione del lotto 0704, R2) */
+    function vedi(cs) { var v = fAct.length ? cs.filter(passa) : cs.slice(); if (cmp) v.sort(cmp); return v; }
+    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? vedi(l.cards.filter(function (c) { return c.id !== without; })) : []; }
     function cardSay(k, d) {
-      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0];
-      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(d.at + 1)), '{total}', String(liveCards(d.to, d.id).length + 1));
+      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0], rest = liveCards(d.to, d.id), n = Math.min(d.at, rest.length);
+      if (cmp && w) { /* con un ordine il posto è quello che l'ordine le dà: dov'è, o dove arriva in un'altra lista */
+        var at = (d.to === d.from ? vedi(w.list.cards) : vedi(rest.concat([w.card]))).map(function (c) { return c.id; }).indexOf(d.id); if (at >= 0) n = at;
+      }
+      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(n + 1)), '{total}', String(rest.length + 1));
     }
+    function liftArg(d) { if (cmp) return null; if (!fAct.length) return d.at; var rest = liveCards(d.to, d.id); return rest[d.at] ? rest[d.at].id : null; } /* dove mettere la scheda presa per mostrarla: in fondo (l'ordine la mette a posto), al posto d.at, o prima della scheda visibile che c'è lì */
     function setCardLift(d) { cardLiftRef.current = d; kl[1](d); if (d) cardFocus.current = d.id; }
     function cancelCard(said) { var d = cardLiftRef.current; if (!d) return; setCardLift(null); cardFocus.current = d.id; if (said) { var w = kanbanWhere(cur.current, d.id); say(textOf(T.cardCancelled, '{title}', w ? w.card.title : '')); } }
     function cardKey(e, id) {
@@ -342,7 +385,8 @@ import '../../css/zeiras/KanbanBoard.css';
           e.preventDefault(); var w = kanbanWhere(cur.current, id); if (!w) return;
           if (pend.current[id]) { say(textOf(T.cardWait, '{title}', w.card.title)); return; }
           if (liftRef.current) return; /* una lista presa */
-          var nd = { id: id, from: w.list.id, index: w.index, to: w.list.id, at: w.index }; setCardLift(nd); say(cardSay('cardTaken', nd));
+          var vi = vedi(w.list.cards).map(function (c) { return c.id; }).indexOf(id); if (vi < 0) vi = w.index; /* il posto fra le schede che si vedono */
+          var nd = { id: id, from: w.list.id, index: vi, to: w.list.id, at: vi }; setCardLift(nd); say(cardSay('cardTaken', nd));
         }
         return;
       }
@@ -351,6 +395,7 @@ import '../../css/zeiras/KanbanBoard.css';
       e.preventDefault();
       var n = liveCards(d.to, d.id).length;
       if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Home' || k === 'End') {
+        if (cmp) { say(d.to === d.from ? HL.sortKept : HL.sortKept + ' ' + cardSay('cardAt', d)); return; } /* con un ordine la scheda non si sposta dentro la lista: il posto lo dà l'ordine, e la zona viva lo dice (R2, regola 5) */
         var at = k === 'Home' ? 0 : k === 'End' ? n : Math.max(0, Math.min(n, d.at + (k === 'ArrowDown' ? 1 : -1)));
         var nd2 = Object.assign({}, d, { at: at }); if (at !== d.at) setCardLift(nd2); say(cardSay('cardAt', nd2));
       } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
@@ -376,7 +421,7 @@ import '../../css/zeiras/KanbanBoard.css';
     });
     useEffect(function () { /* un clic altrove lascia la scheda dov'era */
       if (!cardLift) return;
-      function down(e) { var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
+      function down(e) { if (onTip(e)) return; var c = e.target.closest && e.target.closest('.zr-card'); if (!c || c.getAttribute('id') !== String(cardLiftRef.current && cardLiftRef.current.id)) cancelCard(true); }
       document.addEventListener('pointerdown', down, true); return function () { document.removeEventListener('pointerdown', down, true); };
     }, [!!cardLift]);
 
@@ -387,9 +432,34 @@ import '../../css/zeiras/KanbanBoard.css';
     }
 
     var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
-    var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
+    /* il filtro e l'ordine prima di `shown`: la scheda presa dalla tastiera li usa per il suo posto */
+    var oggi = giornoDT(new Date()), tutte = [].concat.apply([], lists.map(function (l) { return l.cards; }));
+    var cmp = srt ? confrontaDT(conData(srt.value || srt.sortValue || function (c) { return c[srt.key]; }), sort.dir, loc) : null;
+    var passa = function (c) { return fAct.every(function (f) { return passaFiltro(f, filters[f.key], c, oggi, loc); }); };
+    var shown = cardLift ? cmp && cardLift.to === cardLift.from ? lists : kanbanPut(lists, cardLift.id, cardLift.to, liftArg(cardLift)) : lists; /* la scheda presa dalla tastiera si vede dove andrà; con un ordine, nella stessa lista resta dov'è */
+    /* la vista: ogni lista con le sue schede che passano i filtri, nell'ordine scelto; all = tutte le schede della lista, per «1 di 5» e per il limite (regole 10 e 11) */
+    var vista = React.useMemo(function () { /* ordinare e filtrare solo quando cambiano le liste, l'ordine o i filtri, non a ogni dragover (revisione del lotto 0704, R7) */
+      return cmp || fAct.length ? shown.map(function (l) { return Object.assign({}, l, { cards: vedi(l.cards), all: l.cards.length }); }) : shown;
+    }, [shown, sigS, sigF, oggi, loc]);
+    var nVis = 0, nAll = 0; vista.forEach(function (l) { nVis += l.cards.length; nAll += l.total != null ? l.total : l.all != null ? l.all : l.cards.length; }); /* il totale della lista, se il modulo lo dà, è quello di «n di total» anche in testa (R12) */
+    var vuotaF = fAct.length > 0 && nVis === 0; /* tutte le liste vuote per il filtro: «Nessun risultato» al posto delle liste (regola 12) */
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, tutte, filters[c.key] && filters[c.key].values, loc) : null; }
+    var sortItems = [{ label: HL.sortHand, checked: !srt, onClick: function () { setSort(null); } }].concat([].concat.apply([], sorts.map(function (x) {
+      return ['asc', 'desc'].map(function (d) { return { label: frase(x, d), checked: srt === x && sort.dir === d, onClick: function () { setSort({ key: x.key, dir: d }); } }; });
+    })));
+    function campoOrdine() { /* nel foglio «Filtra e ordina» sotto i 720 px */
+      return h(Field, { label: LD.sortBy, options: [{ value: '', label: HL.sortHand }].concat([].concat.apply([], sorts.map(function (x) { return [{ value: x.key + ':asc', label: frase(x, 'asc') }, { value: x.key + ':desc', label: frase(x, 'desc') }]; }))),
+        value: srt ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } });
+    }
+    /* tolta un'etichetta il fuoco va alla seguente (o alla precedente), e senza etichette alla fila delle liste: mai al body (come la DataTable) */
+    useEffect(function () {
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = lanes.current ? lanes.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || lanes.current; if (t) t.focus();
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
     var inApp = React.useContext(moduleContext()), inModule = !!inApp && (p.product ? String(p.product).trim() === inApp : boardNames(HL).indexOf(inApp) >= 0);
-    var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
+    var colTexts = ro ? Object.assign({ noResults: T.noResults, countFiltered: T.countFiltered }, p.texts) : Object.assign({ noResults: T.noResults, countFiltered: T.countFiltered }, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
@@ -414,18 +484,37 @@ import '../../css/zeiras/KanbanBoard.css';
       p.header !== false && p.views && p.views.length > 1 ? h('div', { className: 'zr-board-subviews' },
         h(Tabs, { size: 'sm', 'aria-label': HL.views, value: p.view, onChange: p.onViewChange, items: p.views.map(function (v) { return { value: v.id, label: v.label, count: v.count, countLabel: v.countLabel }; }) })) : null,
       /* a destra «Filtra» col numero dei filtri attivi, come «Filtra» della FilterBar (richiesta 401), poi `aside` del modulo (richiesta 495) */
-      p.header !== false && (p.onFilter || p.commands || p.aside) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
-        p.onFilter || p.aside ? h('div', { className: 'zr-board-cmdbar-r' },
-          p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
+      p.header !== false && (p.onFilter || p.commands || p.aside || p.search || sorts.length || fCols.length) ? h('div', { className: cx('zr-board-cmdbar', p.search && 'has-search') }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter || p.aside || p.search || sorts.length || fCols.length ? h('div', { className: 'zr-board-cmdbar-r' },
+          p.search ? h('div', { className: 'zr-board-search' }, p.search) : null, /* la ricerca del modulo prima di «Ordina»: è la prima a stringersi (revisione del lotto 0704, R15) */
+          /* «Ordina» col suo menu e «Filtra» col pannello dei campi (richiesta 651); sotto i 720 px, con i campi del filtro, un pulsante solo «Filtra e ordina» */
+          sorts.length ? h('button', { ref: sortBtn, type: 'button', className: cx('zr-btn zr-btn-secondary zr-btn-sm zr-board-sort', fCols.length && 'zr-board-wide', srt && 'is-on'), 'aria-haspopup': 'menu', 'aria-expanded': sortOpen,
+            title: srt ? frase(srt, sort.dir) : undefined, onClick: function () { sm[1](!sortOpen); } },
+            h(Icon, { name: 'sort', size: 16 }), h('span', { className: 'zr-board-sort-text' }, srt ? textOf(HL.sortNow, '{sort}', frase(srt, sort.dir)) : HL.sort)) : null, /* attivo: «Ordine: Scadenza, dalla data più vecchia», il testo è il nome (R8) */
+          fCols.length ? h(FiltroPannello, { className: 'zr-board-wide', L: LD, loc: loc, num: num, opts: opzioniDi, cols: fCols, filters: filters, count: fAct.length, label: HL.filter, onApply: setFilters,
+            ariaLabel: fAct.length ? HL.filter + ', ' + (fAct.length === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', num(fAct.length))) : undefined }) : null,
+          fCols.length ? h(BarraFiltri, { L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : null,
+          !fCols.length && p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
             HL.filter, fc > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, fc) : null) : null,
           p.aside || null) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
       jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
+      sortOpen ? h(Menu, { anchor: sortBtn.current, align: 'end', label: HL.sort, onClose: function () { sm[1](false); }, items: sortItems }) : null,
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: fid, cols: fCols, filters: filters, sort: sheet && sorts.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF, rows: tutte, srv: false, own: false, n: nVis, sheet: sheet, annIn: annIn }) : null,
+      /* con un filtro: quante schede si vedono e le etichette da togliere (regola 10); con un ordine, al telefono, la sua etichetta con la ✕ «Ordina a mano» */
+      fAct.length || srt ? h('div', { className: cx('zr-board-filtered', !fAct.length && 'is-sort-only') },
+        fAct.length ? h('span', { className: 'zr-board-shown' }, textOf(textOf(textOf(HL.shownOf, '{n}', num(nVis)), '{total}', num(nAll)), '{list}', (nAll === 1 && p.itemName ? p.itemName : p.listName) || '').trim()) : null,
+        srt ? h(Label, { className: 'zr-board-sorttag', removeLabel: HL.sortHandX, onRemove: function () { setSort(null); } }, frase(srt, sort.dir)) : null,
+        fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+          onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
-      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
-        shown.map(function (l, i) {
+      vuotaF ? h('div', { className: 'zr-board-empty' }, h(EmptyState, { compact: true, icon: 'filter', title: T.noResults, text: HL.tryFilters, action: h(Button, { variant: 'secondary', onClick: function () { setFilters({}); dopoTag.current = 0; } }, LD.clear) })) : null,
+      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), hidden: vuotaF || undefined, tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
+        vista.map(function (l, i) {
           var err = addErr && addErr.list === l.id ? addErr.text : null;
           var composer = addingIn === l.id ? h('div', { className: 'zr-composer' },
             h('textarea', {
@@ -447,8 +536,9 @@ import '../../css/zeiras/KanbanBoard.css';
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, total: fAct.length ? (l.total != null ? l.total : l.all) : l.total, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
             readOnly: ro, nameMaxLength: p.listNameMaxLength,
+            onOpen: p.onOpenList ? function (e) { p.onOpenList(l.id, e); } : undefined, headingHref: src.headingHref, openLabel: src.openLabel || p.openLabel, /* il titolo della lista apre la lista, anche in sola lettura (richiesta 652) */
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
             className: lifted ? 'is-lifted' : undefined, style: y ? { transform: 'translateX(' + y + 'px)' } : undefined,
             handle: handle, actions: acts,
@@ -476,7 +566,7 @@ import '../../css/zeiras/KanbanBoard.css';
             var wait = !!busy[c.id];
             var up = cardLift && cardLift.id === c.id;
             return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts, headingLevel: p.cardHeadingLevel }, c, {
-              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, sortNote: c.sortNote != null ? c.sortNote : srt && srt.note ? srt.note(c) : undefined, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
               className: up ? cx(c.className, 'is-lifted') : c.className, onKeyDown: function (e) { if (cardLiftRef.current) { cardKey(e, c.id); return; } if (c.onKeyDown) c.onKeyDown(e); if (!e.defaultPrevented) cardKey(e, c.id); }, /* con la scheda presa i tasti sono dello spostamento, non del modulo */
               onDragStart: function (e) { setDragId(c.id); dragRef.current = c.id; held.current = false; moved.current = false; told.current = { text: '', at: 0 }; edgeStart(e.clientX); try { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} },
               onDragEnd: function (e) { endDrag(e, c); },
@@ -485,7 +575,10 @@ import '../../css/zeiras/KanbanBoard.css';
             }));
           }));
         }),
-        ro ? null : h(AddList, { label: T.addList, onClick: addList })));
+        ro ? null : h(AddList, { label: T.addList, onClick: addList })),
+      /* l'avviso della regola 5 sta in basso al centro, sopra la lavagna e fuori dal flusso: le liste non si spostano; lo dice già la zona viva (say), per questo il Toast non si annuncia da sé (revisione del lotto 0704, R3 e R5) */
+      kept && srt ? h('div', { className: 'zr-board-notice' }, h(Toast, { tone: 'info', announce: false, actionLabel: HL.sortHandX, onClose: function () { kp[1](null); },
+        onAction: function () { var k = kept; kp[1](null); sortRef.current = null; setSort(null); move(k.card, k.list, k.at); } }, HL.sortKept)) : null);
   }
 
 export { KanbanBoard };

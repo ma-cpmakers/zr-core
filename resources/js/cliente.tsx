@@ -7,6 +7,7 @@ import { nelWorkspace, prodottoDelRegistro, registro } from './registro';
 import type { NotificaDellaCornice } from './servizi';
 import { AppShell, LabelsProvider } from './zeiras/componenti';
 import inglese from '../lingue/cliente/en.json';
+import { esciSenzaRighe } from './righe';
 
 // La cornice del cliente (dalla `v4.13.0`, voce #3319, Decisione 21687 di zr-pm-07, da zr-home #3317): l'`AppShell` del design
 // system per chi entra in Zeiras come cliente di un'azienda, senza un workspace suo — le pagine «Il mio spazio» di zr-home
@@ -128,6 +129,8 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
     useLayoutEffect(() => void import('./rimedi').catch(() => undefined), []);
     // Chi è a schermo, come per la `Cornice` (`mostra`): una lettura che risponde quando la cornice è di un'altra persona non apre niente.
     useLayoutEffect(() => (mostra(persona), () => mostra(persona, 1)), [persona.email]);
+    // Il service worker comune, come per la `Cornice` (voce 5646, M2 di zr-pm-ac): «Il mio spazio» si installa anche dal telefono del cliente.
+    useLayoutEffect(() => void navigator.serviceWorker?.register('/sw.js').catch(() => 0), []);
 
     // La campanella (dalla `v4.23.0`, voce 3398). Il numero è quello dei dati, finché un clic non lo fa scendere: vale per quei dati,
     // e i dati di una visita nuova (un altro `aggiornati_il`, un altro numero) lo riportano a sé. I dati ridotti non hanno numero.
@@ -260,7 +263,7 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
         // L'informativa privacy, come nel menu della `Cornice` (dalla `v4.35.0`, #3753).
         vocePrivacy(t),
         { sep: true },
-        { icon: 'arrow', label: t.logout, onClick: onLogout },
+        { icon: 'arrow', label: t.logout, onClick: esciSenzaRighe(onLogout) },
     ];
 
     const cornice = (

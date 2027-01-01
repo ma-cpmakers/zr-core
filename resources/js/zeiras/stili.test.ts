@@ -13,6 +13,10 @@ import { bundleIntero, classiInsieme, coiCssDelPacchetto, coiFontDelPacchetto, d
 const delRepo = (percorso: string) => fileURLToPath(new URL(`../../../${percorso}`, import.meta.url));
 const bundleCss = readFileSync(delRepo('resources/zeiras/bundle.css'), 'utf8');
 const bundleJs = readFileSync(delRepo('resources/zeiras/bundle.js'), 'utf8');
+// Il bundle diviso una volta sola, quando il file si carica, fuori dal tempo dei casi: una divisione costa 2,6 s in locale e
+// in CI fino a 5,5, e ogni caso che la rifaceva andava oltre i 5 s del runner (v5.204.0, v5.206.0, v5.209.0). Nessun caso
+// la cambia; i casi che dividono un bundle ritoccato la rifanno, col loro tetto.
+const DIVISO = dividiIlCss(bundleCss);
 // Dalla `v4.8.1` (#3055) l'Alert ha un modulo suo ma non un CSS suo: i suoi stili restano in zeiras.css, dove servono anche al Toast.
 const NOMI = STILI_A_PARTE;
 /**
@@ -30,9 +34,9 @@ const IMPORT_DEL_PACCHETTO = ["@import './font.css';", "@import './movimento.css
 
 describe('gli stili dei componenti a parte escono dal CSS del primo carico (sprint 75 · T1.1, T1.2)', () => {
     it('i tre CSS sui file sono quelli che il bundle genera, e il bundle è quello del design system', () => {
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
 
-        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'StepNav', 'DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
+        expect(NOMI).toStrictEqual(['MentionField', 'AddressField', 'AssistantAvatar', 'AssistantNav', 'AssistantPanel', 'AssistantSession', 'DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit', 'Combobox', 'ColumnsMenu', 'SavedViewsMenu', 'ShareDialog', 'TreeTable', 'SectionNav', 'Disclosure', 'BotCheck', 'SettingsLayout', 'AssistantAsk', 'RecurrenceField', 'AddField', 'StepNav', 'DataTable', 'Pager', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder']);
         expect(divisi.zeiras).toContain('.zr-alert {');
         expect(readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')).toBe(divisi.zeiras);
         for (const nome of NOMI) {
@@ -43,7 +47,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     it('la coda del TimeField sotto il commento del RecurrenceField resta in zeiras.css, non va nel CSS del DateField (voce 5206)', () => {
         // Lotto 0631: il bundle mette il blocco del RecurrenceField prima dell'ultima regola del TimeField, che nomina `.zr-input` come
         // il DateField. È la coda delle regole del TimeField che stanno in zeiras.css: ci resta, e il TimeField senza DateField la porta.
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
         const errore = '.zr-timefield-range.is-error .zr-input input { border-color: var(--danger); }';
 
         expect(bundleCss.indexOf('/* RecurrenceField')).toBeLessThan(bundleCss.indexOf(errore));
@@ -51,7 +55,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.stili.DateField).not.toContain('zr-timefield');
         expect(divisi.stili.RecurrenceField).not.toContain('zr-timefield');
         expect(divisi.zeiras).not.toMatch(/\.zr-recurrence/); // `.zr-rec` dell'AC è anche `.zr-record` del RecordHeader
-    });
+        }, 30_000); // divide il bundle: in CI, nel giro con zr-auth minima, 5.056 ms il 30/12 (PR #417)
 
     it('una regola d\'altri sotto un commento va nel CSS del componente di cui nomina un prefisso proprio, anche se nomina `.zr-input` come zeiras.css (voce 5206, revisione R1)', () => {
         // La coda del TimeField resta in zeiras.css perché i suoi prefissi o non sono del DateField (`zr-timefield`) o sono di tutti
@@ -64,7 +68,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(divisi.zeiras).toContain(errore);
         expect(divisi.zeiras).not.toContain(mention);
         expect(divisi.stili.MentionField).toContain(mention);
-    });
+    }, 30_000); // divide un bundle ritoccato: 2,9 s in locale il 31/12
 
     it('un prefisso di tutti non sceglie il componente: la regola va in quello di cui nomina un prefisso proprio, prima del componente del commento e del primo dell\'elenco (voce 5218, residuo R1 della 5206)', () => {
         // `.zr-input` è anche nella prima regola del DateField: fino alla `v5.147.0` bastava a scegliere il DateField, sotto il suo
@@ -83,7 +87,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     }, 30_000); // divide il bundle due volte: in CI, coi file in parallelo, supera i 5 s
 
     it('ogni riga del bundle sta in uno solo dei tre CSS: in zeiras.css nessuna regola dei due componenti, nei loro CSS nessuna d\'altri', () => {
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
         const delCss = corpo(divisi.zeiras);
 
         // Voce #5064: una riga dentro un `@media` su più righe che va in un CSS a parte ci va col suo `@media`, che resta anche in
@@ -103,7 +107,9 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         expect(piene(corpo(divisi.stili.MentionField!)).every((riga) => /^\/\* MentionField[: ]|zr-mention/.test(riga))).toBe(true);
         expect(piene(corpo(divisi.stili.AddressField!)).every((riga) => /^\/\* AddressField[: ]|zr-address/.test(riga))).toBe(true);
         expect(divisi.proprie).toStrictEqual({
-            DataTable: expect.arrayContaining(['zr-td-first', 'zr-pager']),
+            DataTable: expect.arrayContaining(['zr-td-first']),
+            // Voce #5973: la `.zr-pager` sta col Pager, che la DataTable importa.
+            Pager: expect.arrayContaining(['zr-pager', 'zr-pager-page']),
             KanbanBoard: expect.arrayContaining(['zr-board', 'zr-deal']),
             StatCard: expect.arrayContaining(['zr-stat']),
             StepList: expect.arrayContaining(['zr-steps']),
@@ -169,7 +175,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
     });
 
     it('in zeiras.css la prima regola è l\'`@import` dei font del pacchetto, dove il bundle ha quello di Google, sotto la riga dell\'ordine degli strati (sprint 92 · T2.1; voce 3538)', () => {
-        const regole = dividiIlCss(bundleCss).zeiras.replace(/\/\*[\s\S]*?\*\//g, '').trimStart();
+        const regole = DIVISO.zeiras.replace(/\/\*[\s\S]*?\*\//g, '').trimStart();
 
         expect(regole.startsWith(`${ORDINE_DEGLI_STRATI}\n\n@import './font.css';\n`)).toBe(true);
         expect(bundleCss.trimStart().startsWith("@import url('https://fonts.googleapis.com/")).toBe(true);
@@ -184,8 +190,8 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0595 (voce #5087) un commento seguito solo da regole coi prefissi del componente (sotto DateField
         // `/* calendar="beside" …`) non chiude i suoi stili: restano nel suo CSS, col commento.
         const conCommento = dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'));
-        expect(conCommento.stili.AddressField).toBe(dividiIlCss(bundleCss).stili.AddressField.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'));
-        expect(conCommento.zeiras).toBe(dividiIlCss(bundleCss).zeiras);
+        expect(conCommento.stili.AddressField).toBe(DIVISO.stili.AddressField.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n$1'));
+        expect(conCommento.zeiras).toBe(DIVISO.zeiras);
         // deve fallire se: sotto il commento c'è una regola d'altri, e il resto degli stili resterebbe in zeiras.css
         expect(() => dividiIlCss(bundleCss.replace(/^(\.zr-address-list )/m, '/* le voci della lista */\n.zr-nessuno { color: var(--ink); }\n$1'))).toThrow(/righe con le classi \.zr-(?:mention|address) stanno fuori dagli stili di (?:MentionField|AddressField), dopo un commento/);
         // Revisione della PR #359: fuori dai componenti a parte, un `@media` misto è dell'AppShell solo se nomina la barra
@@ -198,13 +204,13 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // è della prima regola del DateField ma è comune: un blocco d'altri dopo il DateField coi soli `.zr-input…` non è suo.
         // deve fallire se: il blocco `/* Field: … */` finisce in DateField.css e sparisce da zeiras.css
         const conField = dividiIlCss(bundleCss.replace(/^(\/\* RichTextField)/m, '/* Field: un blocco d\'altri */\n.zr-input-affix { color: var(--ink); }\n\n$1'));
-        expect(conField.stili.DateField).toBe(dividiIlCss(bundleCss).stili.DateField);
+        expect(conField.stili.DateField).toBe(DIVISO.stili.DateField);
         expect(conField.zeiras).toContain('/* Field: un blocco d\'altri */\n.zr-input-affix { color: var(--ink); }');
     }, 60_000); // divide il bundle sette volte: in CI, coi file in parallelo, supera i 5 s
 
     it('un modulo importa il CSS di ogni componente di cui usa le classi: AddressField anche quello di MentionField', () => {
         const letto = leggi(bundleJs);
-        const divisi = dividiIlCss(bundleCss);
+        const divisi = DIVISO;
         const importati = (nome: string) => (moduli(letto, divisi)[`${nome}.js`] ?? '').split('\n').filter((riga) => riga.endsWith(".css';"));
 
         expect(importati('MentionField')).toStrictEqual(["import '../../css/zeiras/MentionField.css';"]);
@@ -218,7 +224,7 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // sotto il commento di ReorderList, e restano in zeiras.css.
         // Dal lotto 0595 (voce #5087) anche SetupFlow: cerca il DateField con `closest('.zr-datefield, …')`, e `.zr-datefield` è ora
         // una classe del CSS del DateField (`is-beside`, `is-timed`); il CSS che porta in più non cambia niente senza un DateField.
-        // Dal lotto 0592 (voce #5080) anche `interni/colCards.js`: le liste della lavagna, con le classi `zr-lanes` del suo CSS.
+        // Dal lotto 0592 (voce #5080) anche `interni/colCards.js` (dal lotto 0691, richiesta 665, `interni/inCol.js`): le liste della lavagna, con le classi `zr-lanes` del suo CSS.
         // Dal lotto 0621 (voce #5260) anche `interni/TOUCH_WAIT.js`: il trascinamento col dito, che dà al fantasma `zr-card-ghost`, classe del CSS della lavagna.
         // Dal lotto 0622 (voce #5261) quel CSS lo importa `interni/useTouchDrag.js`, che prende touchPress, e non `interni/TOUCH_WAIT.js`, dove
         // sta anche lo stato del dito che il Calendar usa: il Calendar non porta il CSS della lavagna.
@@ -227,7 +233,10 @@ describe('gli stili dei componenti a parte escono dal CSS del primo carico (spri
         // Dal lotto 0635 (voce #5321) anche ciò che Combobox e AddField fanno del loro elenco, con `zr-combo-list`: l'AddField ne ha
         // bisogno, perché la regola dell'elenco nel flusso sta in Combobox.css. Dal lotto 0636 (voce #5332) sta in
         // `interni/usePopInView.js`: il clic sotto l'elenco (`useCloseAfterPress`) serve anche a MentionField e AddressField, senza CSS.
-        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/charsWidth.js', 'interni/colCards.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
+        // Dalla voce 0698 (richiesta 676) anche `interni/filtroARichiesta.js`, il filtro della DataTable a richiesta, con le classi `zr-colfilter` e `zr-table-sheet` del suo CSS.
+        // Dal lotto 0704 (richiesta 651) anche `interni/ROW_CONTROLS.js`, dove sta il FiltroImbuto, con le classi `zr-colfilter` del CSS della DataTable:
+        // lo importano solo DataTable, TreeTable e il filtro a richiesta, che quel CSS lo importano già.
+        expect(conIlCss.sort()).toStrictEqual(['AddField.js', 'AddressField.js', 'AgendaGrid.js', 'AiLabel.js', 'AppointmentItem.js', 'AssistantAsk.js', 'AssistantAvatar.js', 'AssistantBubble.js', 'AssistantNav.js', 'AssistantPanel.js', 'AssistantSession.js', 'AudienceGrid.js', 'BarChart.js', 'BotCheck.js', 'Calendar.js', 'CardColorPicker.js', 'ColorPicker.js', 'ColumnsMenu.js', 'Combobox.js', 'CtaBand.js', 'DataTable.js', 'DealCard.js', 'DealPipeline.js', 'Disclosure.js', 'DonutChart.js', 'EmptyState.js', 'FAQ.js', 'Hero.js', 'InlineEdit.js', 'KanbanBoard.js', 'KanbanCard.js', 'KanbanColumn.js', 'LandingPage.js', 'LanguageSwitch.js', 'LineChart.js', 'MentionField.js', 'Pager.js', 'PricingCard.js', 'ProjectFolder.js', 'RadioGroup.js', 'RecurrenceField.js', 'ReorderList.js', 'RichTextField.js', 'SavedViewsMenu.js', 'SectionCard.js', 'SectionHeading.js', 'SectionNav.js', 'SectorGrid.js', 'SettingsLayout.js', 'SetupFlow.js', 'ShareDialog.js', 'SiteFooter.js', 'SiteHeader.js', 'Sparkline.js', 'StatCard.js', 'StatGrid.js', 'StepList.js', 'StepNav.js', 'ToggleGroup.js', 'TreeTable.js', 'WorkflowBuilder.js', 'interni/AssistantMessages.js', 'interni/DATE_FIELD_TEXTS.js', 'interni/HERO_PREVIEW.js', 'interni/ROW_CONTROLS.js', 'interni/charsWidth.js', 'interni/filtroARichiesta.js', 'interni/inCol.js', 'interni/testiFiltro.js', 'interni/usePopInView.js', 'interni/useTouchDrag.js']);
         expect(importati('interni/DATE_FIELD_TEXTS')).toStrictEqual(["import '../../../css/zeiras/DateField.css';", "import '../../../css/zeiras/Calendar.css';"]);
         expect(importati('FilterBar')).toStrictEqual([]);
         expect(importati('AppShell')).toStrictEqual([]);
@@ -371,7 +380,7 @@ describe('meno movimento dal CSS del pacchetto (voce 3534)', () => {
             expect(prime).toStrictEqual([...IMPORT_DEL_PACCHETTO]);
         }
         expect(bundleIntero(bundleCss).split('\n').filter((riga) => riga === "@import './movimento.css';")).toHaveLength(1);
-        expect(dividiIlCss(bundleCss).zeiras.split('\n').filter((riga) => riga === "@import './movimento.css';")).toHaveLength(1);
+        expect(DIVISO.zeiras.split('\n').filter((riga) => riga === "@import './movimento.css';")).toHaveLength(1);
         // La regola non sta nella parte copiata dal bundle: senza la riga dell'import, bundle.css è il bundle coi soli font cambiati.
         expect(bundleIntero(bundleCss)).not.toContain('prefers-reduced-motion: reduce) { *');
         // Un bundle senza Google prende in testa i font e, sotto, movimento.css.
@@ -399,7 +408,7 @@ describe('la barra d\'avanzamento di Inertia dal CSS del pacchetto (voce 3535)',
     const blocco = (selettore: string) => new RegExp(`(?:^|\\} )${selettore.replace(/[.*()]/g, '\\$&')} \\{([^}]*)\\}`).exec(regole)?.[1]?.trim() ?? '';
 
     it('bundle.css e zeiras.css importano avanzamento.css sotto movimento.css, una volta sola (AC 5)', () => {
-        for (const css of [bundleIntero(bundleCss), dividiIlCss(bundleCss).zeiras]) {
+        for (const css of [bundleIntero(bundleCss), DIVISO.zeiras]) {
             expect(css.split('\n').filter((riga) => riga === "@import './avanzamento.css';")).toHaveLength(1);
         }
         expect(bundleIntero(bundleCss)).not.toContain('#nprogress');
@@ -428,14 +437,14 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
     const regole = rimedi.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
 
     it('bundle.css e zeiras.css importano rimedi.css sotto avanzamento.css, una volta sola, e la regola non sta nella parte copiata dal bundle (AC 2)', () => {
-        for (const css of [bundleIntero(bundleCss), dividiIlCss(bundleCss).zeiras]) {
+        for (const css of [bundleIntero(bundleCss), DIVISO.zeiras]) {
             const righe = css.split('\n');
             expect(righe.filter((riga) => riga === "@import './rimedi.css' layer(zeiras);")).toHaveLength(1);
             expect(righe.indexOf("@import './rimedi.css' layer(zeiras);")).toBe(righe.indexOf("@import './avanzamento.css';") + 1);
         }
     });
 
-    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit e (voce 4743, richiesta 399) la prima colonna della DataTable', () => {
+    it('rimedi.css porta solo il rimedio della 247, i campi a 16 px col dito che il design system non porta (v5.12.0), e i quattro della voce 4385 (richiesta 364, v5.31.0): dalla v5.7.0 (voce 4089) tredici li porta il design system, dalla v5.8.0 (voce 4095) anche la 283, e dalla v5.14.0 (voce 4164, lotto 0536) le 293, 294 e 299; dalla v5.32.4 (voce 4693, richiesta 392) i campi spenti, e dalla v5.33.0 (voci 4710 e 4709, richieste 393 e 394) i campi in sola lettura e il corpo vuoto del Dialog; dalla v5.44.0 (voce 4624, richiesta 391) il pulsante dell\'InlineEdit e (voce 4743, richiesta 399) la prima colonna della DataTable; dalla v5.192.2 (R19, zr-bookings) il nome del modulo nella barra stretta', () => {
         expect(regole).toBe([
             '@media (pointer: coarse) { :root :is(.zr-composer textarea, .zr-acomp-input, .zr-ases-select, .zr-search input) { font-size: 1rem; } }',
             '@media (min-width: 45.0625em) { .zr-detail-head > .zr-detail-ctx { white-space: nowrap; text-overflow: ellipsis; } }',
@@ -449,13 +458,14 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
             ':is(.zr-input input, .zr-field textarea):read-only:not(:disabled) { background: var(--surface-sunken); cursor: auto; }',
             '@media (hover: hover) { .zr-deal.has-actions .zr-deal-top { padding-right: var(--space-6); } .zr-deal.has-actions:is(:hover, :focus-within) .zr-deal-top > .zr-avatar.zr-avatar { opacity: 1; } }',
             '.zr-inline-edit .zr-inline-edit-view { max-width: calc(100% + 2 * var(--space-1-5)); }',
-            '.zr-table .zr-td-first { overflow-wrap: anywhere; }',
+            '.zr-table td.zr-td-first { overflow-wrap: anywhere; }',
             '.zr-nav-group.is-assistants:empty { min-height: calc(var(--space-4) + var(--space-1) + 46px); }',
             '.zr-asst:not(:has(a.zr-asst-label)) { cursor: default; }',
             '.zr-asst:not(:has(a.zr-asst-label)):hover { background: none; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-2-5)); overflow-wrap: break-word; }',
             '.zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }',
+            '@media (max-width: 720px) { .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu { min-width: 44px; flex-shrink: 1; } .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu > .zr-top-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }',
         ].join(' '));
     });
 
@@ -617,8 +627,10 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         const cella = '.zr-table > thead,tbody,tfoot > tr > td';
         expect(alTocco(bundleCss, cella, false)['overflow-wrap']).toBeUndefined();
         expect(alTocco(bundleCss, cella, true)['overflow-wrap']).toBe('anywhere');
-        for (const dito of [false, true]) expect(alTocco(regole, '.zr-table .zr-td-first', dito)).toStrictEqual({ 'overflow-wrap': 'anywhere' });
-        expect(regole).toContain('.zr-table .zr-td-first { overflow-wrap: anywhere; }');
+        for (const dito of [false, true]) expect(alTocco(regole, '.zr-table td.zr-td-first', dito)).toStrictEqual({ 'overflow-wrap': 'anywhere' });
+        expect(regole).toContain('.zr-table td.zr-td-first { overflow-wrap: anywhere; }');
+        // Richiesta 668 (zr-superadmin, sì di zr-pm-ac 30/12): solo le celle del corpo; il titolo della prima colonna non si spezza.
+        expect(regole).not.toMatch(/(?:^|[\s,}])\.zr-table (?:th)?\.zr-td-first \{/);
         expect(rimedi).toMatch(/R15 \(voce .4743, richiesta 399/);
     });
 
@@ -746,7 +758,8 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         expect(shell).toContain("className: 'zr-side-actions'");
         expect(shell).toContain('new ResizeObserver(fit)');
         expect(shell).toContain('matchMedia(TOP_NARROW)');
-        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8')).not.toContain('zr-top-actions');
+        // Dalla v5.192.2 (R19) rimedi.css nomina le azioni solo per sapere se il modulo ne ha nella barra: non le stringe.
+        expect(readFileSync(delRepo('resources/css/rimedi.css'), 'utf8').replaceAll(':has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden))', '')).not.toContain('zr-top-actions');
     });
 
     // Voce #3891 (richiesta 291; zr-pm-74 15/11, Decisione 25442). Il Toast ha lo sfondo var(--ink) e l'anello del fuoco del design
@@ -790,7 +803,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
     const blocco = (selettore: string) => new RegExp(`(?:^|\\} )${selettore.replace(/[.*()]/g, '\\$&')} \\{([^}]*)\\}`).exec(regole)?.[1]?.trim() ?? '';
 
     it('assistenza.css lo importa il pezzo degli avvisi, una volta sola, e non il CSS di ogni pagina: bundle.css e zeiras.css non lo nominano (AC 1, zr-pm-74 14/11)', () => {
-        for (const css of [bundleIntero(bundleCss), dividiIlCss(bundleCss).zeiras, readFileSync(delRepo('resources/css/bundle.css'), 'utf8'), readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')]) {
+        for (const css of [bundleIntero(bundleCss), DIVISO.zeiras, readFileSync(delRepo('resources/css/bundle.css'), 'utf8'), readFileSync(delRepo('resources/css/zeiras.css'), 'utf8')]) {
             expect(css).not.toContain('assistenza.css');
             expect(css).not.toContain('.zr-assist');
         }
@@ -880,7 +893,7 @@ describe('la fascia di assistenza dal CSS del pacchetto (voce 3723)', () => {
 // di cui sono; e una regola che zeiras.css scavalca più avanti resta in zeiras.css, perché l'ordine del bundle non cambi.
 describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)', () => {
     const OTTO = ['DateField', 'RichTextField', 'Calendar', 'AgendaGrid', 'ReorderList', 'AppointmentItem', 'ColorPicker', 'InlineEdit'] as const;
-    const divisi = dividiIlCss(bundleCss);
+    const divisi = DIVISO;
     const zeiras = corpo(divisi.zeiras);
     const usa = (testo: string, classe: string) => new RegExp(`(?<![\\w-])${classe}(?![\\w-])`).test(testo);
 
@@ -916,7 +929,11 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 
     it('le regole d\'altri sotto i commenti degli otto restano in zeiras.css, o vanno nel CSS del loro componente', () => {
         // Sotto ReorderList: la DataTable e la FilterBar. Sotto AgendaGrid: il RadioGroup per chi chiede meno movimento.
-        for (const regola of ['.zr-table-sortbar, .zr-table-selectall { display: none; }', '.zr-cell-person {', '.zr-filterbar {', '.zr-filter-items {', '@media (prefers-reduced-motion: reduce) { .zr-radio-dot::after']) {
+        // «Ordina per» nascosto sopra i 720 px va, dalla voce 0697 (lotto 0696), nel CSS della DataTable, prima delle due regole che lo mostrano.
+        const tabella = corpo(divisi.stili.DataTable!);
+        expect(tabella.indexOf('.zr-table-sortbar, .zr-table-selectall { display: none; }')).toBeGreaterThan(-1);
+        expect(tabella.indexOf('.zr-table-sortbar, .zr-table-selectall { display: flex;')).toBeGreaterThan(tabella.indexOf('.zr-table-sortbar, .zr-table-selectall { display: none; }'));
+        for (const regola of ['.zr-cell-person {', '.zr-filterbar {', '.zr-filter-items {', '@media (prefers-reduced-motion: reduce) { .zr-radio-dot::after']) {
             expect(zeiras, regola).toContain(regola);
         }
         // Sotto RichTextField: il Calendar a 720 px, che va nel CSS del Calendar, dopo le sue regole.
@@ -941,7 +958,7 @@ describe('gli stili di otto componenti a pagina escono da zeiras.css (voce 4562)
 // da zeiras.css per le loro classi proprie (`PER_CLASSI`), non per un commento del bundle; una regola resta al suo posto se nel CSS a
 // parte vincerebbe su una che nel bundle la segue.
 describe('gli stili di quattordici gruppi escono da zeiras.css per le loro classi (voci 5064, 5230, 5234, 5201, 5202 e 5283)', () => {
-    const divisi = dividiIlCss(bundleCss);
+    const divisi = DIVISO;
     const zeiras = corpo(divisi.zeiras);
     const GRUPPI = ['DataTable', 'KanbanBoard', 'StatCard', 'StepList', 'RadioGroup', 'ToggleGroup', 'SetupFlow', 'SectionCard', 'EmptyState', 'Hero', 'WorkflowBuilder', 'LineChart', 'SiteHeader', 'ProjectFolder'] as const;
     const selettori = (prima: string) => {
@@ -1049,7 +1066,33 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // e la mano senza trascinamento (635). La misura + 20, entro i 100 B.
         // Il lotto 0673 (voce #5774) ne aggiunge 297 (34.980 → 35.277): le carte di una colonna piena che non si restringono (638), la
         // DataTable con fillHeight (639) e la KanbanCard compatta (640). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(36_016 - 719);
+        // Il lotto 0674 (voci #5604, #5647, #5680 e #5681) ne aggiunge 209 (35.277 → 35.486): col testo grande il piede di SetupFlow
+        // smette di essere fisso e la frase d'aiuto sta sopra i pulsanti (623), «Ordina per» sopra l'elenco della DataTable (627), testo e
+        // interlinea in rem, che crescono col carattere scelto nel browser (620, WCAG 1.4.4). La misura + 20, entro i 300 B.
+        // Il lotto 0675 (voce #5840) ne aggiunge 51 (35.486 → 35.537): l'anello dell'area che scorre presa col Tab, anche coi colori
+        // forzati (642). La misura + 20, entro i 300 B.
+        // Il lotto 0676 (voce #5875) ne aggiunge 30 (35.537 → 35.567): `.zr-btn > span.zr-btn-iconspan` al posto di `:has(> .zr-icon)`,
+        // che a ogni cambio della pagina si ricalcolava (645), col commento che lo dice. La misura + 20, entro i 100 B.
+        // Il lotto 0680 (voce #6057) ne aggiunge 137 (35.567 → 35.704): il titolo della lista che
+        // la apre, coi 44 px da premere, l'anello e il chevron (richiesta 652, AI Board). La misura + 20.
+        // Il lotto 0681 (voce #6074) ne aggiunge 38 (35.704 → 35.742): il sottotitolo del Dialog con una parola più larga della riga del
+        // dialogo che va a capo dentro (richiesta 653, zr-home). La misura + 20, entro i 100 B.
+        // Il lotto 0687 (voce #6103) ne aggiunge 309 (35.762 di tetto → 36.071 misurati): il suggerimento del Tooltip anche col fuoco
+        // e col dito tenuto fermo, sotto o sopra il suo elemento, dentro la finestra (richiesta 663). La misura + 20.
+        // Il lotto 0690 ne aggiunge 82 (36.071 → 36.153): il valore sopra la barra del BarChart (.zr-chart-bar-value, richiesta 664).
+        // La misura + 20, entro i 300 B.
+        // Il lotto 0693 ne aggiunge 192 (36.153 → 36.345): il pulsante del menu di Tabs che va a capo e cresce, col mouse e al tocco
+        // (richiesta 667). La misura + 20, entro i 300 B.
+        // Il lotto 0695 ne aggiunge 154 (36.345 → 36.499): la lavagna che disegna solo le carte vicine allo schermo
+        // (content-visibility, richiesta 671, zr-crm). La misura + 20, entro i 300 B.
+        // I lotti 0696 e 0697 (voce 0697) ne aggiungono 390 (36.499 → 36.889): le regole del filtro per colonna della DataTable che
+        // la divisione trattiene, perché nel CSS a parte potrebbero vincere su una regola che nel bundle le segue (richiesta 672, 283),
+        // e il titolo della colonna Kanban coi 44 px nel padding e l'anello in ::after (674). La misura + 20, entro i 300 B per lotto.
+        // Il lotto 0700 ne aggiunge 61 (36.889 → 36.950): l'area di «Seleziona tutti» dell'elenco al tocco che non sporge sulla
+        // casella della prima riga, nelle due copie della regola (richiesta 649, zr-bookings). La misura + 20, entro i 300 B.
+        // Il lotto 0704 ne aggiunge 326 (36.950 → 37.276): ordinare e filtrare le carte delle lavagne (richiesta 651); le sue classi stanno
+        // nel CSS della lavagna, e qui restano le regole che l'ordine trattiene (il pannello «Filtra», l'ordine sotto i 720 px). La misura + 20.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_296);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
@@ -1151,5 +1194,27 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
 
         expect([insieme('zr-card', 'zr-deal'), insieme('zr-deal', 'zr-stat'), insieme('zr-col-see', 'zr-btn'), insieme('zr-col-see', 'zr-deal'), insieme('zr-btn', 'zr-stat'), insieme('zr-card-ghost', 'zr-deal')])
             .toStrictEqual([true, false, true, false, false, true]);
+    });
+
+    it('voce 5973: un soggetto senza classi sotto una classe si contende solo con ciò che può stare dentro un elemento di quella classe', () => {
+        const insieme = classiInsieme([
+            "h('nav', { className: 'zr-p' }, h('span', { className: 'zr-p-x' }), h(Button, { variant: v }, 'x'));",
+            "function Button(p) { return h('button', { className: cx('zr-btn', 'zr-btn-' + p.variant, p.className) }, p.children); }",
+            "h('div', { className: 'zr-q' }, p.children);",
+            "h('div', { className: cx('zr-k', on && 'is-on') });",
+        ].join('\n'));
+        const dividi = (resto: string[]) => dividiPerClassi(resto, [], insieme, { A: ['zr-k', 'zr-btn'] }).blocchi.A;
+        const grigio = (dentro: string) => `${dentro} [aria-disabled="true"] { color: gray; }`;
+
+        // `.zr-k` non sta dentro la `nav` della `.zr-p`: la regola va nel gruppo.
+        expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-p')])).toHaveLength(1);
+        // Il Button sì, dentro la `.zr-p`, con le classi che compone (`zr-btn-` + variante): resta.
+        expect(dividi(['.zr-btn.is-on { color: red; }', grigio('.zr-p')])).toHaveLength(0);
+        expect(dividi(['.zr-btn-ghost.is-on { color: red; }', grigio('.zr-p')])).toHaveLength(0);
+        // Dentro un elemento che rende i `children` può stare tutto, e senza una classe davanti anche: resta.
+        expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-q')])).toHaveLength(0);
+        expect(dividi(['.zr-k.is-on { color: red; }', '[aria-disabled="true"].x { color: gray; }'])).toHaveLength(0);
+        // Una classe che nessun elemento ha: non si sa cosa contiene, resta.
+        expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-ignota')])).toHaveLength(0);
     });
 });

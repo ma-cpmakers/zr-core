@@ -55,6 +55,9 @@ const alTelefono = (): boolean => self.matchMedia?.('(max-width: 720px)').matche
  */
 const FASCIA = 'zr-cornice-toasts';
 
+/** Per ogni fascia: stacca osservatore e ascolto dello scorrimento quando va via (revisione della PR #411, R1). */
+const stacche = new WeakMap<Element, () => void>();
+
 const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
     let fascia = dialogo.querySelector<HTMLElement>(`:scope > .${FASCIA}`);
 
@@ -63,6 +66,30 @@ const fasciaDi = (dialogo: HTMLElement): HTMLElement => {
         fascia.className = FASCIA;
         fascia.append(document.createElement('div'));
         fascia.firstElementChild!.className = 'zr-dialog-toasts';
+        // Col piede che scorre in fondo al dialogo (`is-flow`, testo grande: richiesta 623) la fascia che cresce o cala lo sposterebbe:
+        // si scorre il dialogo di quanto si è mosso, e i pulsanti restano sotto il dito (#5449). Misurato dal fondo del dialogo, che
+        // non si muove quando la scheda breve cresce verso l'alto.
+        const dove = (): number | undefined => {
+            const piede = dialogo.querySelector(':scope > .zr-dialog-foot');
+
+            return piede && getComputedStyle(piede).position != 'sticky' ? piede.getBoundingClientRect().top - dialogo.getBoundingClientRect().bottom : undefined;
+        };
+        let era = dove();
+        const fermo = fascia;
+
+        const osserva = new ResizeObserver(() => {
+            const ora = dove();
+
+            if (fermo.isConnected && ora !== undefined && era !== undefined) {
+                dialogo.scrollTop += ora - era;
+            }
+            era = dove();
+        });
+        const scorre = (): void => { era = dove(); };
+
+        osserva.observe(fermo);
+        dialogo.addEventListener('scroll', scorre, { passive: true });
+        stacche.set(fermo, () => { osserva.disconnect(); dialogo.removeEventListener('scroll', scorre); });
     }
     const breve = dialogo.classList.contains('is-sm');
     // Nel documento sta dov'è sullo schermo, e il Tab la trova lì: sotto il titolo, dopo la ✕ (il fuoco che entra all'apertura non
@@ -93,6 +120,7 @@ const lascia = (nodo: HTMLElement, sposta: () => void): void => {
     sposta();
     if (fascia && !fascia.firstElementChild?.childElementCount) {
         (fascia.parentElement as HTMLElement | null)?.style.removeProperty('scroll-padding-top');
+        stacche.get(fascia)?.();
         fascia.remove();
     }
 };

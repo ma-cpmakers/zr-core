@@ -79,9 +79,10 @@ import '../../css/zeiras/Calendar.css';
     var fLong = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), fWdS = fmt({ weekday: 'short' }), fWdL = fmt({ weekday: 'long' });
     var titleText = fmt({ month: 'long', year: 'numeric' }).format(ct);
     titleText = titleText.charAt(0).toLocaleUpperCase(loc) + titleText.slice(1);
-    var marked = p.marked || [];
+    var marked = p.marked || [], avail = variant === 'picker' && !!p.availability; /* availability: si sceglie solo un giorno di marked; gli altri grigi senza barra, detti «non disponibile» (richiesta 654) */
     var evs = {}; (p.events || []).forEach(function (e) { (evs[e.date] = evs[e.date] || []).push(e); });
-    function off(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
+    function shut(iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDisabled ? !!p.isDisabled(iso) : false); }
+    function off(iso) { return shut(iso) || (avail && marked.indexOf(iso) < 0); }
     function setCursor(iso, again) { /* anche verso il mese mostrato, se ne era stato chiesto un altro */
       var m = iso.slice(0, 7), q = asked.current, last = mctrl && q.length ? q[q.length - 1] : month;
       cs[1](iso); if (variant !== 'week' && p.onMonthChange && (m !== last || (mctrl && m !== p.month && again !== false))) { if (mctrl) q.push(m); p.onMonthChange(m); } /* un mese chiesto e mai arrivato si chiede di nuovo, non a ogni ripetizione del tasto tenuto premuto */
@@ -206,9 +207,9 @@ import '../../css/zeiras/Calendar.css';
       }
     }
     function dayButton(iso, t, extra) {
-      var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0;
-      var name = fLong.format(t) + (isMarked ? ', ' + L.marked : '') + (list.length ? ', ' + L.events(list.length) : '');
-      return h('button', { type: 'button', 'data-iso': iso, tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-day', iso === sel && 'is-selected', iso === today && 'is-today', dis && 'is-disabled', isMarked && 'is-marked'),
+      var dis = off(iso), list = evs[iso] || [], isMarked = marked.indexOf(iso) >= 0 && !(avail && dis);
+      var name = fLong.format(t) + (avail ? ', ' + (dis ? T.unavailable : T.available) : isMarked ? ', ' + L.marked : '') + (list.length ? ', ' + L.events(list.length) : '');
+      return h('button', { type: 'button', 'data-iso': iso, tabIndex: iso === cursor ? 0 : -1, className: cx('zr-cal-day', iso === sel && 'is-selected', iso === today && 'is-today', dis && (avail ? 'is-unavailable' : 'is-disabled'), isMarked && 'is-marked', avail && !dis && 'is-available'),
         'aria-label': name, 'aria-current': iso === today ? 'date' : undefined, 'aria-disabled': dis ? 'true' : undefined, 'aria-pressed': variant === 'week' ? iso === sel : undefined,
         onFocus: function () { if (iso !== cursor && (variant === 'week' || iso.slice(0, 7) === month)) setCursor(iso); }, /* le frecce ripartono dal giorno col fuoco; un giorno di un altro mese cambia mese solo al clic */ onClick: function () { choose(iso); } }, extra, h('span', { className: 'zr-cal-num' }, new Date(t).getUTCDate()), isMarked ? h('span', { className: 'zr-cal-dot', 'aria-hidden': true }) : null);
     }

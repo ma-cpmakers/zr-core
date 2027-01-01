@@ -80,8 +80,9 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
 /* R15 (voce #4743, richiesta 399, sì di zr-pm-70 05/12, da zr-project): sopra i 720 px la cella della DataTable non ha overflow-wrap,
  * e un nome lungo senza spazi nella prima colonna allargava la tabella oltre il suo riquadro (in Project, a 1280 px, 1707 px in 950):
  * le colonne a destra uscivano dalla vista. overflow-wrap: anywhere abbassa la larghezza minima della cella e il nome va a capo; un
- * nome corto e le altre colonne restano come prima. Sotto i 720 px il bundle lo dà già a ogni cella. */
-.zr-table .zr-td-first { overflow-wrap: anywhere; }
+ * nome corto e le altre colonne restano come prima. Sotto i 720 px il bundle lo dà già a ogni cella. Solo le celle del corpo, non
+ * l'intestazione: il titolo della prima colonna non si spezza dentro la parola (richiesta 668, zr-superadmin, sì di zr-pm-ac 30/12). */
+.zr-table td.zr-td-first { overflow-wrap: anywhere; }
 /* R16 (voce #4797, sì di zr-pm-70 06/12): lo scheletro della sezione «Assistenti», che la cornice mette finché il pezzo degli
  * assistenti non risponde, è un gruppo vuoto alto quanto la sezione con un assistente: il titolo (la sua riga e il suo margine), i 2 px del gap
  * fra titolo e riga della .zr-nav-group e la riga da 44 px. Lo mette solo dove l'ultima risposta della pagina era una sezione. La barra non salta quando la sezione arriva. */
@@ -97,3 +98,11 @@ fieldset:disabled input:is(:not([type]), [type="text"], [type="email"], [type="s
 .zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) { flex-wrap: wrap; row-gap: 0; }
 .zr-nav-group:not(.is-products) .zr-nav-item:has(> .zr-nav-soon) > .zr-nav-label:not(:has(+ .zr-nav-plus)) { flex: 1 1 auto; max-width: calc(100% - var(--space-4-5) - var(--space-2-5)); overflow-wrap: break-word; }
 .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-soon { flex: none; white-space: nowrap; margin-inline-start: auto; }
+/* R19 (zr-bookings 30/12, sì di zr-pm-ac 30/12; richiesta 663 per il suggerimento al tocco e col fuoco): sotto i 720 px il nome del
+ * modulo accanto ad «Apri il menu» non si accorciava (`flex: none`, `nowrap`), e col testo al 200% un nome lungo («Bookings»,
+ * «Reservas», «Amministrazione») portava la barra oltre i 320 px. Si accorcia con «…» come già col segno Plus: il pulsante resta
+ * largo almeno 44 px e il nome intero resta il suo testo per i lettori di schermo; dalla voce #6103 si legge intero nel suggerimento
+ * del design system (lotti 0687 e 0689: niente `title`), che attacca `suggerimento.ts`, chiesto dal pezzo dei rimedi a finestra stretta.
+ * Prima escono le azioni (zr-pm-ac 30/12): l'AppShell le porta nel cassetto solo quando la barra trabocca, quindi il nome si accorcia
+ * solo quando le azioni del modulo sono già nel cassetto (.zr-side-actions) o il modulo non ne ha; un nome che ci sta resta intero. */
+@media (max-width: 720px) { .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu { min-width: 44px; flex-shrink: 1; } .zr-shell:is(:has(.zr-side-actions), :not(:has(.zr-top-actions > :not(.zr-bell, .zr-avatar-btn, .zr-pop, .zr-profile-menu, .zr-visually-hidden)))) .zr-top-menu > .zr-top-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
