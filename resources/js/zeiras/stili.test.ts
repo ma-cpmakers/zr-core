@@ -1097,7 +1097,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // Il lotto 0706 (voce 0706) ne aggiunge 133 (37.370 → 37.503): la ricerca della FilterBar con min-width 0 (richiesta 687) e il
         // Pager a capo (686), la cui regola del white-space sotto i 720 px e i due nowrap che la precedono la divisione tiene in
         // zeiras.css, nell'ordine del bundle. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_523);
+        // Il lotto 0708 (voce 0708) ne aggiunge 152 (37.464 → 37.616): campo e select di Field con altezze minime (richiesta 688) e le
+        // azioni del DetailPanel a capo (689), coi loro commenti. La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_636);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
