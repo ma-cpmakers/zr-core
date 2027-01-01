@@ -411,7 +411,7 @@ describe('la destinazione di una notifica', () => {
     });
 
     // Sprint 41 · T2.1 (voce #1997): dalla `v2.7.0` un motivo di perdita creato o modificato apre le Impostazioni del CRM, dove i
-    // motivi stanno (zr-crm, 13/10/2026): `/impostazioni` dopo `/w/<slug>`, un percorso senza segnaposto, e quindi senza id.
+    // motivi stanno (zr-crm, 13/10/2026): `/impostazioni` dopo `/w/<slug>` (`/settings` dalla #5815), un percorso senza segnaposto, e quindi senza id.
     it.each([['com.zeiras.crm.motivo.creato'], ['com.zeiras.crm.motivo.modificato']])('una notifica di un motivo di perdita, di tipo «%s», apre le Impostazioni del CRM nel workspace, con o senza id (sprint 41 · T2.1)', (tipo) => {
         expect(apre({ app: 'crm', tipo, ids: {} })).toBe(`${CRM}/settings`);
         expect(apre({ app: 'crm', tipo, ids: { id: 'uat-motivo-1' } })).toBe(`${CRM}/settings`);
