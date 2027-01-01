@@ -2492,6 +2492,43 @@ a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offse
 .zr-board-cmds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
 .zr-board-cmdbar-r { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; } /* «Filtra» e `aside` a destra (richiesta 495) */
 .zr-board-actions { flex-wrap: wrap; }
+/* ---- ordinare e filtrare le carte delle lavagne (lotto 0704, richiesta 651) ---- */
+.zr-board-sort { min-width: 0; max-width: 100%; } .zr-board-sort-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* una frase d'ordine lunga si accorcia, intera nel title e nel nome */
+.zr-board-sort.is-on, .zr-board-sort.is-on:hover:not(:disabled) { background: var(--pine-soft); border-color: var(--pine); color: var(--ink); } /* «Ordina» con un ordine attivo: tinta chiara della primaria e bordo primario, come un comando acceso (revisione del lotto 0704, R8) */
+@media (forced-colors: active) { .zr-board-sort.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } } /* come .zr-toggle.is-on */
+/* «Filtra» sopra i 720 px: il pannello non modale sotto il pulsante (R1); i campi a fisarmonica sono quelli del foglio del telefono */
+.zr-filtro-wrap { position: relative; display: inline-flex; flex: none; }
+.zr-colfilter-pop.zr-filtro-pannello { width: 340px; }
+.zr-filtro-pannello .zr-table-sheet-cols { margin: 0; }
+.zr-filtro-pannello .zr-colfilter-foot > :last-child { margin-left: auto; } /* «Applica» a destra, anche da solo */
+/* l'avviso della regola 5: in basso al centro, sopra la lavagna e fuori dal flusso, a 390 px coi margini ai lati (R3) */
+.zr-board-notice { position: fixed; z-index: var(--z-toast); left: var(--space-4); right: var(--space-4); bottom: var(--space-5); display: flex; justify-content: center; pointer-events: none; }
+.zr-board-notice > .zr-toast { pointer-events: auto; }
+/* la ricerca del modulo nella barra, prima di «Ordina»: a 1280 px i comandi restano su una riga e si stringe lei per prima, poi la frase d'ordine (R15) */
+.zr-board-search { flex: 0 100 auto; width: 240px; min-width: 120px; } /* la larghezza è la misura, non solo la base: dove il contenitore va a capo la conta giusta */
+@media (min-width: 721px) {
+  .zr-board-cmdbar.has-search { flex-wrap: nowrap; }
+  .zr-board-cmdbar.has-search > .zr-board-cmds { flex: 0 1 auto; }
+  .zr-board-cmdbar.has-search > .zr-board-cmdbar-r { flex: 1 1 auto; justify-content: flex-end; flex-wrap: nowrap; min-width: 0; }
+}
+:is(.zr-board-cmdbar-r, .zr-page-actions) > .zr-table-sortbar { padding: 0; border: 0; } /* «Filtra e ordina» sotto i 720 px sta nella barra, senza la fascia della tabella */
+.zr-board-filtered { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0 var(--space-6); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.zr-board-shown { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.zr-board-filtered > .zr-table-tags { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; }
+.zr-board-sorttag { max-width: 100%; height: auto; min-height: 22px; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
+.zr-board-empty { margin: var(--space-5) var(--space-6); }
+.zr-count.is-filtered { white-space: nowrap; } /* «1 di 5»: il numero della colonna con un filtro */
+.zr-card-sort { min-width: 0; overflow-wrap: anywhere; } /* il dato per cui la lavagna è ordinata (regola 6) */
+.zr-deal-when { gap: var(--space-1) var(--space-3); }
+.zr-deal-date { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 721px) { .zr-board-sorttag, .zr-board-filtered.is-sort-only { display: none; } } /* sopra i 720 px l'ordine lo dice «Ordina» */
+@media (max-width: 720px) {
+  .zr-board-wide { display: none; }
+  .zr-board-search { flex: 1 1 100%; order: -1; } /* al telefono la ricerca ha una riga sua, sopra i comandi */
+  .zr-board-filtered, .zr-board-empty { margin-left: var(--space-4); margin-right: var(--space-4); }
+  .zr-board-sorttag { order: -1; flex-basis: 100%; justify-content: space-between; } /* l'ordine su una riga sua, sopra il numero e i filtri */
+  .zr-board-filtered > .zr-table-tags { flex-basis: 100%; }
+}
 
 /* ---- numeri e sezioni come nel mockup unico (lotto 0626, richieste 533-537) ---- */
 /* StatCard (533): la riga del piede riservata anche vuota; con href o onClick tutta la tessera è il comando */

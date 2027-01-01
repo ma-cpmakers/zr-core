@@ -1,20 +1,14 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
 // Sono righe private di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) che servono
-// a 5 nomi registrati: stanno qui una volta sola e chi le usa le importa.
+// a 7 nomi registrati: stanno qui una volta sola e chi le usa le importa.
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';
 import { useState } from './useState';
 import { useRef } from './useRef';
-import { cx } from './cx';
-import { Icon } from '../Icon';
 import { useEffect } from './useEffect';
 import '../../../css/zeiras/DataTable.css';
 
-  /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
-  var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
-  /* vero quando l'evento nasce da un controllo dentro la riga, o da fuori dalla riga nella pagina (un portale) */
-  function fuoriDallaRiga(e) { var t = e.target, tr = e.currentTarget, c = t && t.closest ? t.closest(ROW_CONTROLS) : null; return !t || !tr.contains(t) || !!(c && c !== tr && tr.contains(c)); }
   /* ---------- il filtro per colonna della DataTable (richiesta 672) ----------
      columns[].filter: { type: 'values' | 'text' | 'number' | 'date', options, empty, presets }. Il valore di un filtro: { values, empty } per values, { text, empty } per text,
      { from, to, empty } per number, { preset, from, to, empty } per date (giorni «aaaa-mm-gg»). Con testo, numeri e date «Campo vuoto» sta da solo; con i valori si somma */
@@ -63,15 +57,6 @@ import '../../../css/zeiras/DataTable.css';
     useEffect(function () { if (!m || !tardi.current) return; tardi.current = false; var a = document.activeElement, d = a && a.closest ? a.closest('.zr-colfilter-pop') : null, t = d && d.querySelector('input:not([disabled]), select:not([disabled]), button:not([disabled])'); if (t) t.focus({ preventScroll: true }); }, [m]);
     return m ? h(m.FiltroCampi, p) : null;
   }
-  /* l'imbuto accanto al titolo della colonna: il pannello si apre sotto (o sopra, se sotto non ci sta), sempre nella finestra, anche fuori dal riquadro che scorre;
-     il fuoco va al primo campo; «Applica» applica e chiude, «Togli il filtro» lo toglie; Esc, un clic fuori o di nuovo l'imbuto chiudono senza applicare */
-  function FiltroImbuto(p) { /* finché il modulo non è arrivato, il pulsante dell'imbuto senza il pannello; se ha il fuoco, lo passa a quello vero, e se è stato premuto lo preme (31/12) */
-    var m = useFiltroARichiesta(), fz = useRef(false), cl = useRef(false), su = useRef(null), on = filtroAttivo(p.f);
-    useEffect(function () { var b = m && (fz.current || cl.current) && su.current ? su.current.querySelector('.zr-colfilter-btn') : null, k = cl.current; fz.current = cl.current = false; if (b) { b.focus({ preventScroll: true }); if (k) b.click(); } }, [m]);
-    if (m) return h(m.FiltroImbuto, p);
-    return h('span', { className: 'zr-colfilter', ref: function (e) { if (e) su.current = e.parentNode; } }, h('button', { type: 'button', className: cx('zr-colfilter-btn', on && 'is-on'), 'aria-label': p.L[on ? 'filterByOn' : 'filterBy'].replace('{col}', function () { return p.nome; }),
-      'aria-expanded': false, 'aria-haspopup': 'dialog', onClick: function () { cl.current = true; }, onFocus: function () { fz.current = true; }, onBlur: function () { fz.current = false; } }, h(Icon, { name: 'filter', size: 14 })));
-  }
   /* richiesta 676: il resto del filtro per colonna (il nome della colonna, l'etichetta di un filtro attivo, la fila delle etichette, il foglio «Filtra e ordina»)
      sta in funzioni di primo livello che ricevono tutto per prop, come FiltroImbuto e FiltroCampi: chi distribuisce la tabella le può caricare a parte, quando servono.
      La tabella tiene i filtri, filtra le righe e dice il numero dei risultati; x = { L, loc, num, opts } sono i testi, la lingua, i numeri e le scelte di una colonna */
@@ -90,4 +75,4 @@ import '../../../css/zeiras/DataTable.css';
      A foglio aperto parla la regione dentro il dialogo (R3); lo stesso testo si riscrive dopo un attimo, perché si ripeta (R4); dopo 7 s si svuota (R6) */
   function AnnunciDT(p) { var m = useFiltroARichiesta(); return m ? h(m.AnnunciDT, p) : h('span', { className: 'zr-visually-hidden', role: 'status', 'aria-live': 'polite' }); }
 
-export { AnnunciDT, BarraFiltri, DT_PRESETS, FiltriAttivi, FiltroCampi, FiltroFoglio, FiltroImbuto, confrontaDT, filtroAttivo, fuoriDallaRiga, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, pieno, valoreFiltro, vuotoDT };
+export { AnnunciDT, BarraFiltri, DT_PRESETS, FiltriAttivi, FiltroCampi, FiltroFoglio, confrontaDT, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro, pieno, useFiltroARichiesta, valoreFiltro, vuotoDT };
