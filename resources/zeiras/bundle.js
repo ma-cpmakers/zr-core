@@ -7351,15 +7351,24 @@
     /* si piega sotto `foldAt` e quando le note non ci stanno (testo al 200%, note lunghe): `need` è la larghezza che le note chiedono, misurata
        a barra distesa; piegata non si misura, e si distende quando la barra torna larga quanto basta (niente altalena). Quando il testo
        delle note cambia (anche dentro un elemento) la barra piegata si distende, si rimisura e se serve si ripiega, prima di disegnare */
+    function notesText(el) { return Array.prototype.map.call(el.querySelectorAll('.zr-statusbar-note'), function (n) { return n.textContent; }).join('|'); }
     function measure() {
       var el = ref.current; if (!el) return;
-      var t = Array.prototype.map.call(el.querySelectorAll('.zr-statusbar-note'), function (n) { return n.textContent; }).join('|'), folded = el.classList.contains('is-folded');
+      var t = notesText(el), folded = el.classList.contains('is-folded');
       if (t !== txt.current) { txt.current = t; if (folded) { need.current = 0; ns[1](false); return; } }
       var w = el.clientWidth; if (!folded) need.current = el.scrollWidth;
       ns[1](w > 0 && (w <= at || need.current > w + 1)); /* un pixel di arrotondamento non piega */
     }
     var kids = React.Children.toArray(p.children);
-    React.useLayoutEffect(function () { measure(); });
+    /* a ogni disegno si legge solo il testo delle note (textContent non chiede il layout) e si misura solo se cambiano il testo, la piega o
+       `foldAt`: clientWidth e scrollWidth a ogni disegno ricalcolavano il layout di tutta la pagina (richiesta 647, una board con 1.000 schede:
+       548 ms su 1.300). Il resto, la barra che cambia misura, lo dice il ResizeObserver */
+    var seen = useRef(null);
+    React.useLayoutEffect(function () {
+      var el = ref.current; if (!el) return;
+      var k = notesText(el) + '\u0000' + el.classList.contains('is-folded') + '\u0000' + at;
+      if (k === seen.current) return; seen.current = k; measure();
+    });
     React.useLayoutEffect(function () {
       var el = ref.current; if (!el) return;
       var f = measure;
