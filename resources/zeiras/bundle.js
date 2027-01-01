@@ -966,7 +966,7 @@
 
   /* ---------- KanbanCard ---------- */
   /* i testi della board nella lingua del modulo; il default è l'italiano (richiesta 149) */
-  var KANBAN_TEXTS = { overdue: 'Scaduta · {date}', checklist: 'Checklist', comments: 'Commenti', wipLimit: 'Limite WIP {n}', overLimit: 'Oltre il limite', listActions: 'Azioni lista {title}', addCard: 'Aggiungi scheda', addList: 'Aggiungi lista', newList: 'Nuova lista', cardTitle: 'Titolo della scheda…', cardTitleLabel: 'Titolo della nuova scheda', add: 'Aggiungi', cancel: 'Annulla', cardActions: 'Azioni rapide', cardKeys: 'Frecce su e giù fra le schede, a sinistra e a destra fra le liste', vote: 'Vota', unvote: 'Togli il voto', votes: '{n} voti', oneVote: '1 voto', voted: 'hai votato', crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi',
+  var KANBAN_TEXTS = { overdue: 'Scaduta · {date}', checklist: 'Checklist', comments: 'Commenti', wipLimit: 'Limite WIP {n}', overLimit: 'Oltre il limite', listActions: 'Azioni lista {title}', addCard: 'Aggiungi scheda', addList: 'Aggiungi lista', newList: 'Nuova lista', cardTitle: 'Titolo della scheda…', cardTitleLabel: 'Titolo della nuova scheda', add: 'Aggiungi', cancel: 'Annulla', cardActions: 'Azioni rapide', countFiltered: '{n} di {total}', noResults: 'Nessun risultato', cardKeys: 'Frecce su e giù fra le schede, a sinistra e a destra fra le liste', vote: 'Vota', unvote: 'Togli il voto', votes: '{n} voti', oneVote: '1 voto', voted: 'hai votato', crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', share: 'Condividi',
     /* richieste 224-231: il riordino delle liste, i rifiuti, il limite che blocca, la soglia, il menu della lista */
     refused: 'Non consentito qui', refusedSay: 'Non consentito qui: {reason}', onlyTo: 'Da “{from}” la scheda può andare solo in {lists}', nowhere: 'nessuna lista',
     atLimit: '“{list}” è al limite di {n} schede · Sposta o completa una scheda prima', atLimitOne: '“{list}” è al limite di 1 scheda · Sposta o completa una scheda prima',
@@ -982,10 +982,17 @@
     cardTaken: 'Hai preso la scheda {title}, in “{list}” al posto {n} di {total}.', cardAt: 'Scheda {title} in “{list}”, posto {n} di {total}.', cardDropped: 'Scheda {title} lasciata in “{list}”, posto {n} di {total}.',
     cardCancelled: 'Spostamento annullato: la scheda {title} è tornata dov’era.', cardWait: 'La scheda {title} aspetta ancora la conferma dello spostamento.', addFailed: 'Non aggiunta. Riprova.' };
   /* la testata della KanbanBoard nelle tre lingue (lotto 0548, richiesta 384): `texts` del modulo li cambia ancora, `labels` vince */
-  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista', lanes: 'Liste della board' };
+  var KANBAN_HEAD_LABELS = { crumbs: 'Percorso', board: 'Board', list: 'Lista', calendar: 'Calendario', filter: 'Filtra', filterOne: '1 attivo', filterActive: '{n} attivi', views: 'Viste', share: 'Condividi', more: 'Altre azioni della board', jumpTo: 'Vai alla lista', lanes: 'Liste della board',
+    /* ordinare e filtrare le schede (richiesta 651): le date «dalla più vecchia» e «dalla più nuova» come nell'Elenco (regola 7) */
+    sort: 'Ordina', sortHand: 'A mano', sortHandX: 'Ordina a mano', sortOld: '{col}, dalla data più vecchia', sortNew: '{col}, dalla data più nuova', sortLow: '{col}, dal valore più basso', sortHigh: '{col}, dal valore più alto',
+    sortAZ: '{col}, dalla A alla Z', sortZA: '{col}, dalla Z alla A', sortKept: 'La posizione dipende dall’ordine scelto.', sortNow: 'Ordine: {sort}', tryFilters: 'Prova a cambiare i filtri.', shownOf: '{n} di {total} {list}', noResults: 'Nessun risultato', countFiltered: '{n} di {total}' };
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,
-    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists' },
-    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero' } };
+    en: { crumbs: 'Breadcrumb', board: 'Board', list: 'List', calendar: 'Calendar', filter: 'Filter', filterOne: '1 active', filterActive: '{n} active', views: 'Views', share: 'Share', more: 'More board actions', jumpTo: 'Go to list', lanes: 'Board lists',
+      sort: 'Sort', sortHand: 'Manual', sortHandX: 'Sort manually', sortOld: '{col}, oldest first', sortNew: '{col}, newest first', sortLow: '{col}, lowest first', sortHigh: '{col}, highest first',
+      sortAZ: '{col}, A to Z', sortZA: '{col}, Z to A', sortKept: 'The position depends on the chosen sort order.', sortNow: 'Sort: {sort}', tryFilters: 'Try changing the filters.', shownOf: '{n} of {total} {list}', noResults: 'No results', countFiltered: '{n} of {total}' },
+    es: { crumbs: 'Ruta', board: 'Tablero', list: 'Lista', calendar: 'Calendario', filter: 'Filtrar', filterOne: '1 activo', filterActive: '{n} activos', views: 'Vistas', share: 'Compartir', more: 'Más acciones del tablero', jumpTo: 'Ir a la lista', lanes: 'Listas del tablero',
+      sort: 'Ordenar', sortHand: 'A mano', sortHandX: 'Ordenar a mano', sortOld: '{col}, de la fecha más antigua', sortNew: '{col}, de la fecha más reciente', sortLow: '{col}, del valor más bajo', sortHigh: '{col}, del valor más alto',
+      sortAZ: '{col}, de la A a la Z', sortZA: '{col}, de la Z a la A', sortKept: 'La posición depende del orden elegido.', sortNow: 'Orden: {sort}', tryFilters: 'Prueba a cambiar los filtros.', shownOf: '{n} de {total} {list}', noResults: 'Sin resultados', countFiltered: '{n} de {total}' } };
   function kanbanTexts(t) { var o = Object.assign({}, KANBAN_TEXTS); if (t) Object.keys(t).forEach(function (k) { if (t[k] != null) o[k] = t[k]; }); return o; } /* un testo undefined o null resta quello di default */
   function boardNames(HL) { return [HL.board].concat(Object.keys(KANBAN_HEAD_TEXTS).map(function (l) { return KANBAN_HEAD_TEXTS[l].board; })); } /* senza `product` la prima voce è la Board: è il modulo in alto solo se lì è scritto uno dei suoi nomi, non in un altro modulo */
   function crumbTitle(t) { return typeof t === 'string' ? t : undefined; } /* il nome intero al passaggio del mouse (richiesta 474) */
@@ -1002,7 +1009,8 @@
     var pt = useState(null), point = pt[0], at = useRef(null), keyAt = useRef(0); /* il punto del clic destro, dentro la scheda (richiesta 471) */
     var link = typeof p.href === 'string' && p.href !== ''; /* con href la carta intera è un link: nel link non sta un pulsante, quindi niente «⋯» e il voto solo come numero (richiesta 635) */
     var acts = !link && p.actions && p.actions.length ? p.actions : null;
-    var rest = omit(p, ['href', 'detailsBelow', 'compact', 'status', 'owner', 'stale', 'waiting', 'title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames']);
+    var rest = omit(p, ['href', 'detailsBelow', 'compact', 'status', 'owner', 'stale', 'waiting', 'title', 'number', 'labels', 'due', 'overdue', 'dueStatus', 'checklist', 'comments', 'assignees', 'cover', 'dragging', 'className', 'texts', 'actions', 'actionsLabel', 'votes', 'meta', 'headingLevel', 'color', 'colorNames', 'sortNote']);
+    var sn = p.sortNote != null && p.sortNote !== false && p.sortNote !== '' ? (typeof p.sortNote === 'object' && !React.isValidElement(p.sortNote) ? p.sortNote : { text: p.sortNote }) : null; /* il dato per cui la lavagna è ordinata, «Creata: 5 gen», «Senza data» (richiesta 651, regola 6) */
     var top = [p.labels && p.labels.length ? h('div', { key: 'l', className: 'zr-card-labels' }, p.labels.map(function (l, i) { return h(Label, { key: i, tone: l.tone }, l.text); })) : null,
       p.meta != null && p.meta !== false ? h('div', { key: 'm', className: 'zr-card-extra' }, p.meta) : null]; /* il contenuto del modulo, coi componenti del design system: sopra il titolo (richiesta 301), sotto con detailsBelow (636) */
     var ds = p.dueStatus && DUE_ICONS[p.dueStatus] ? p.dueStatus : null;
@@ -1044,7 +1052,8 @@
       p.waiting != null && p.waiting !== false ? h('div', { className: 'zr-card-wait' }, p.waiting) : null, /* l'attesa col motivo, in una chip (640) */
       p.detailsBelow ? top : null, /* con detailsBelow etichette e contenuto del modulo sotto il titolo: titolo, stato, chi (richiesta 636) */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
-      (p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
+      (sn || p.due || cl || p.comments || vote || (p.assignees && p.assignees.length)) ? h('div', { className: 'zr-card-meta' },
+        sn ? h('span', { className: 'zr-meta zr-card-sort' }, h(Icon, { name: sn.icon || 'sort', size: 14 }), sn.text) : null,
         p.due ? ds ? h('span', { className: cx('zr-meta', 'zr-due', 'is-' + ds) }, h(Icon, { name: DUE_ICONS[ds], size: 14 }), p.due) /* con dueStatus il testo è quello del modulo, la fascia la dice lui (richiesta 469) */
           : h('span', { className: cx('zr-meta', p.overdue && 'is-overdue') }, h(Icon, { name: p.overdue ? 'clock' : 'calendar', size: 14 }), p.overdue ? textOf(T.overdue, '{date}', p.due) : p.due) : null,
         cl ? h('span', { className: cx('zr-meta', done && 'is-done'), title: T.checklist }, h(Icon, { name: 'checklist', size: 14 }), cl.done + '/' + cl.total) : null,
@@ -1207,14 +1216,16 @@
   }
   function KanbanColumn(p) {
     var count = p.count != null ? p.count : React.Children.toArray(p.children).length;
-    var lim = p.limit, over = lim && count > lim, full = !over && lim && p.blocks && count == lim, stop = lim && p.blocks && count >= lim; /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
+    var nVis = typeof count === 'number' ? count : parseInt(count, 10) || 0; /* il numero che si vede, mai «1+»: total si confronta con un numero (revisione del lotto 0704, R12) */
+    var all = p.total != null ? p.total : count, filt = p.total != null && p.total !== nVis; /* con un filtro della lavagna: count le schede che si vedono, total tutte (richiesta 651, regole 10 e 11) */
+    var lim = p.limit, over = lim && all > lim, full = !over && lim && p.blocks && all == lim, stop = lim && p.blocks && all >= lim; /* il limite conta sempre tutte le schede */ /* con blocks, piena al limite: «Al limite», e «Aggiungi scheda» spento (richiesta 227) */
     var T = kanbanTexts(p.texts), CL = useLabels();
-    var rest = omit(p, ['title', 'count', 'countBeside', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed', 'onOpen', 'headingHref', 'openLabel']);
+    var rest = omit(p, ['title', 'count', 'countBeside', 'limit', 'children', 'empty', 'onAdd', 'isOver', 'composer', 'className', 'texts', 'blocks', 'kind', 'threshold', 'rules', 'actions', 'refused', 'handle', 'action', 'editing', 'onEditingChange', 'onRename', 'menuRef', 'transitions', 'cards', 'headingLevel', 'meta', 'readOnly', 'nameMaxLength', 'fixed', 'onOpen', 'headingHref', 'openLabel', 'total']);
     var body = useRef(null), cur = useRef(null), hint = useId('zr-keys'), fullId = useId('zr-full');
     useScrollRegion(body, textOf(T.content || CL.content || '', '{name}', String(p.title == null ? '' : p.title))); /* 642 */
     var ms = useState(false), menu = ms[0], mb = useRef(null);
     var acts = p.actions && p.actions.length ? p.actions : null;
-    var watch = p.kind === 'ready' && p.threshold > 0, below = watch && typeof count === 'number' && count < p.threshold; /* «Pronte» sotto la soglia (richiesta 228) */
+    var watch = p.kind === 'ready' && p.threshold > 0, below = watch && typeof all === 'number' && all < p.threshold; /* «Pronte» sotto la soglia (richiesta 228); la soglia conta tutte le schede, non solo quelle che il filtro lascia vedere (regola 11, revisione del lotto 0704, R6) */
     function menuRef(el) { mb.current = el; if (typeof p.menuRef === 'function') p.menuRef(el); }
     useEffect(function () { /* le schede che arrivano, se ne vanno o cambiano posto restano fuori dal Tab, tranne quella corrente */
       var el = body.current; if (!el) return;
@@ -1242,7 +1253,11 @@
     var title = opens ? h(p.headingHref ? 'a' : 'button', { ref: opener, className: 'zr-col-open', href: p.headingHref || undefined, type: p.headingHref ? undefined : 'button', 'aria-label': p.openLabel ? textOf(p.openLabel, '{title}', String(p.title)) : undefined, onClick: open,
       onKeyDown: p.headingHref ? function (e) { if (e.key === ' ' && !e.repeat) { e.preventDefault(); e.currentTarget.click(); } } : undefined }, h('span', { className: 'zr-col-open-text' }, p.title), h(Icon, { name: 'chevron', size: 16 })) : p.title; /* Spazio anche sul link */
     /* il contatore con un limite: «3/5» si vede, il lettore di schermo sente «3 schede su un limite di 5» (richiesta 227) */
-    var counter = lim ? [h('span', { key: 'c', className: cx('zr-count', (over || full) && 'is-over'), 'aria-hidden': true, title: textOf(p.blocks ? T.wipBlocks : T.wipLimit, '{n}', lim) }, count + '/' + lim),
+    var fText = filt ? textOf(textOf(T.countFiltered, '{n}', String(nVis)), '{total}', String(all)) : ''; /* «1 di 5» (651) */
+    var counter = filt ? lim ? [h('span', { key: 'c', className: cx('zr-count', 'is-filtered', (over || full) && 'is-over'), 'aria-hidden': true, title: textOf(p.blocks ? T.wipBlocks : T.wipLimit, '{n}', lim) }, fText),
+      h('span', { key: 's', className: 'zr-visually-hidden' }, fText + ', ' + textOf(textOf(all == 1 ? T.countOfOne : T.countOf, '{n}', String(all)), '{limit}', String(lim)))] /* col limite il lettore di schermo sente anche lui, su tutte le schede (revisione del lotto 0704, R11) */
+      : h('span', { className: cx('zr-count', 'is-filtered', (over || full) && 'is-over') }, fText)
+      : lim ? [h('span', { key: 'c', className: cx('zr-count', (over || full) && 'is-over'), 'aria-hidden': true, title: textOf(p.blocks ? T.wipBlocks : T.wipLimit, '{n}', lim) }, count + '/' + lim),
       h('span', { key: 's', className: 'zr-visually-hidden' }, textOf(textOf(count == 1 ? T.countOfOne : T.countOf, '{n}', String(count)), '{limit}', String(lim)))]
       : p.meta && !p.countBeside ? null : h('span', { className: 'zr-count' }, count); /* con meta e senza limite il numero lo porta la riga sotto il titolo (richiesta 436), con countBeside resta accanto al nome (637) */
     return h('section', Object.assign({}, rest, { className: cx('zr-col', p.isOver && !p.refused && 'is-over', p.refused && 'is-refused', p.className), 'aria-label': p.title, 'data-kind': p.kind || undefined }),
@@ -1254,10 +1269,10 @@
           : h(Button, { variant: 'ghost', size: 'sm', icon: 'more', 'aria-label': name })),
       p.meta ? h('div', { className: cx('zr-col-meta', opens && 'is-open'), onClick: opens ? headClick : undefined }, p.meta) : null, /* una riga sotto il titolo, nella testa della colonna: le somme della DealPipeline con sums="head" (richiesta 436) */
       p.rules && p.rules.length ? h('ul', { className: 'zr-col-rules', 'aria-label': T.rules }, p.rules.map(function (r, i) { return h('li', { key: i }, r.icon ? h(Icon, { name: r.icon, size: 14 }) : null, h('span', null, r.label)); })) : null, /* le regole accese della lista, sotto l'intestazione (richiesta 226) */
-      watch ? h('p', { className: below ? 'zr-col-threshold' : 'zr-visually-hidden', role: 'status' }, below ? textOf(textOf(T.belowThreshold, '{n}', String(count)), '{threshold}', String(p.threshold)) : '') : null, /* la zona viva resta montata: cambia solo il testo */
+      watch ? h('p', { className: below ? 'zr-col-threshold' : 'zr-visually-hidden', role: 'status' }, below ? textOf(textOf(T.belowThreshold, '{n}', String(all)), '{threshold}', String(p.threshold)) : '') : null, /* la zona viva resta montata: cambia solo il testo */
       p.action ? h(Button, { variant: 'secondary', size: 'sm', icon: p.action.icon, className: 'zr-col-action', onClick: p.action.onClick }, p.action.label) : null,
       p.refused ? h('div', { className: 'zr-col-refused' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, T.refused)) : null, /* durante il trascinamento: qui la scheda non entra (richieste 225-227) */
-      h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children, p.empty && !React.Children.toArray(p.children).length ? h('p', { className: 'zr-list-empty' }, p.empty) : null), /* la lista senza schede dice cosa ci andrà, solo se il modulo lo scrive (richiesta 616) */
+      h('div', { ref: body, className: 'zr-col-body', onFocus: onFocus, onKeyDown: onKeyDown }, p.children, (filt || p.empty) && !React.Children.toArray(p.children).length ? h('p', { className: 'zr-list-empty' }, filt ? T.noResults : p.empty) : null), /* la lista senza schede dice cosa ci andrà, solo se il modulo lo scrive (richiesta 616) */
       h('span', { id: hint, hidden: true }, T.cardKeys), /* letto solo come descrizione delle schede */
       p.readOnly ? null : p.composer || h('button', { type: 'button', className: 'zr-col-add', onClick: stop ? undefined : p.onAdd, 'aria-disabled': stop || undefined, 'aria-describedby': stop ? fullId : undefined }, h(Icon, { name: 'plus', size: 16 }), h('span', null, T.addCard)),
       stop && !p.readOnly ? h('span', { id: fullId, hidden: true }, textOf(textOf(lim == 1 ? T.atLimitOne : T.atLimit, '{list}', p.title), '{n}', String(lim))) : null, /* la lista piena che blocca non prende schede nuove, e dice perché */
@@ -1322,11 +1337,30 @@
   var EDGE_STEP = 0.25;
 
   function KanbanBoard(p) {
-    var C = useLabels(), T = kanbanTexts(p.texts), HL = useCompLabels(KANBAN_HEAD_TEXTS);
+    var C = useLabels(), HL = useCompLabels(KANBAN_HEAD_TEXTS), T = kanbanTexts(Object.assign({ noResults: HL.noResults, countFiltered: HL.countFiltered }, p.texts)); /* «Nessun risultato» e «1 di 5» nella lingua dell'app (richiesta 651) */
     Object.keys(KANBAN_HEAD_LABELS).forEach(function (k) { if (p.texts && p.texts[k] != null) HL[k] = p.texts[k]; if (p.labels && p.labels[k] != null) HL[k] = p.labels[k]; });
     if (!p.texts || p.texts.add == null) T.add = C.add; /* «Aggiungi» e «Annulla» del riquadro di scrittura nella lingua dell'app, se il modulo non li passa (richiesta 186) */
     if (!p.texts || p.texts.cancel == null) T.cancel = C.cancel;
     var votes = {}, metas = {}; (p.lists || []).forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.votes) votes[c.id] = c.votes; metas[c.id] = c.meta; }); }); /* i voti e il contenuto del modulo seguono le liste che il modulo ripassa (richieste 170 e 301) */
+    /* ordinare e filtrare le schede (richiesta 651): stato proprio o del modulo, come il TreeTable; l'ordine vale per tutte le liste insieme (regola 1), i vuoti in fondo nei due versi (regola 3).
+       La board ordina e filtra sempre le schede che ha, anche con sort e filters del modulo: rifarlo su schede già ordinate e filtrate non cambia niente */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, fid = useId('kbf');
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), tagsRef = useRef(null), dopoTag = useRef(-1), fs = useState(false), sheet = fs[0], annIn = useRef(null); fRef.current = filters;
+    var sm = useState(false), sortOpen = sm[0], sortBtn = useRef(null), kp = useState(null), kept = kp[0];
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilterChange) p.onFilterChange(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    var sorts = p.sorts || [], srt = sort ? sorts.filter(function (x) { return x.key === sort.key; })[0] || null : null, sortRef = useRef(srt); sortRef.current = srt;
+    var fCols = p.filterFields || [], fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), sigF = JSON.stringify(filters), sigS = srt ? srt.key + ':' + sort.dir : '';
+    useEffect(function () { kp[1](null); }, [sigS]); /* l'avviso è di quel rilascio con quell'ordine: cambiato o tolto l'ordine non resta (revisione del lotto 0704, R4) */
+    function frase(x, d) { /* «Scadenza, dalla data più vecchia»: il verso detto col tipo del dato */
+      var a = d !== 'desc', k = x.kind === 'date' ? (a ? 'sortOld' : 'sortNew') : x.kind === 'number' ? (a ? 'sortLow' : 'sortHigh') : (a ? 'sortAZ' : 'sortZA');
+      return textOf(HL[k], '{col}', x.label || String(x.key));
+    }
     var ro = !!p.readOnly; /* la board in sola lettura: niente maniglie, «⋯» delle liste, «Aggiungi», trascinamento (richiesta 467) */
     var st = useState(function () { return kanbanCopy(p.lists || SAMPLE_LISTS); });
     var lists = st[0], cur = useRef(lists); cur.current = lists;
@@ -1378,7 +1412,7 @@
       var j = JSON.stringify(p.lists, function (k, v) { return v && typeof v === 'object' && v.$$typeof ? null : v; }); /* il contenuto del modulo (meta) è React: non entra nel confronto, si legge sempre dalle liste di adesso */
       if (lastJ.current === null) { lastJ.current = j; return; }
       if (j === lastJ.current) return;
-      lastJ.current = j;
+      lastJ.current = j; kp[1](null); /* liste nuove dal modulo: l'avviso del rilascio di prima non vale più (R4) */
       set(synced(p.lists));
       if (lost.current) { lost.current = false; dragRef.current = null; held.current = false; moved.current = false; refusedRef.current = null; setRefused(null); setDragId(null); setOverId(null); edgeStop(); } /* la scheda si rismonta: dragend non arriverebbe */
     }, [p.lists, controlled]);
@@ -1398,6 +1432,11 @@
     function move(cardId, toList, at) {
       var ls = cur.current, w = kanbanWhere(ls, cardId), to = ls.filter(function (l) { return l.id === toList; })[0];
       if (!w || !to || pend.current[cardId] || at === cardId) return;
+      kp[1](null); /* un altro spostamento: l'avviso di prima non vale più */
+      if (sortRef.current) { /* con un ordine: in un'altra lista la scheda va al posto che le dà l'ordine; nella stessa torna dov'era, e l'avviso offre «Ordina a mano» (regola 5); lo dice anche la zona viva */
+        if (to.id === w.list.id) { kp[1]({ card: cardId, list: toList, at: at, sort: sortRef.current, dir: sort && sort.dir }); say(HL.sortKept); return; }
+        at = null;
+      }
       var why = kanbanRefusal(T, ls, w.card, w.list, to, p.canEnter); if (why) return;
       var n = kanbanPut(ls, cardId, toList, at), now = kanbanWhere(n, cardId);
       if (now.list.id === w.list.id && now.index === w.index) return; /* lasciata dov'era */
@@ -1568,11 +1607,17 @@
     }
 
     /* spostare una scheda dalla tastiera (richiesta 466): Spazio la prende, ↑ ↓ Home Fine nella lista, ← → fra le liste che la prendono (transitions, blocks, canEnter), Spazio o Invio la lasciano con move (onMove e onChange come col puntatore), Esc la rimette dov'era */
-    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? l.cards.filter(function (c) { return c.id !== without; }) : []; }
+    /* le schede di una lista come si vedono, senza quella presa: col filtro solo quelle che passano, nell'ordine scelto; i posti dalla tastiera contano queste (revisione del lotto 0704, R2) */
+    function vedi(cs) { var v = fAct.length ? cs.filter(passa) : cs.slice(); if (cmp) v.sort(cmp); return v; }
+    function liveCards(listId, without) { var l = cur.current.filter(function (x) { return x.id === listId; })[0]; return l ? vedi(l.cards.filter(function (c) { return c.id !== without; })) : []; }
     function cardSay(k, d) {
-      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0];
-      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(d.at + 1)), '{total}', String(liveCards(d.to, d.id).length + 1));
+      var w = kanbanWhere(cur.current, d.id), l = cur.current.filter(function (x) { return x.id === d.to; })[0], rest = liveCards(d.to, d.id), n = Math.min(d.at, rest.length);
+      if (cmp && w) { /* con un ordine il posto è quello che l'ordine le dà: dov'è, o dove arriva in un'altra lista */
+        var at = (d.to === d.from ? vedi(w.list.cards) : vedi(rest.concat([w.card]))).map(function (c) { return c.id; }).indexOf(d.id); if (at >= 0) n = at;
+      }
+      return textOf(textOf(textOf(textOf(T[k], '{title}', w ? w.card.title : ''), '{list}', l ? l.title : ''), '{n}', String(n + 1)), '{total}', String(rest.length + 1));
     }
+    function liftArg(d) { if (cmp) return null; if (!fAct.length) return d.at; var rest = liveCards(d.to, d.id); return rest[d.at] ? rest[d.at].id : null; } /* dove mettere la scheda presa per mostrarla: in fondo (l'ordine la mette a posto), al posto d.at, o prima della scheda visibile che c'è lì */
     function setCardLift(d) { cardLiftRef.current = d; kl[1](d); if (d) cardFocus.current = d.id; }
     function cancelCard(said) { var d = cardLiftRef.current; if (!d) return; setCardLift(null); cardFocus.current = d.id; if (said) { var w = kanbanWhere(cur.current, d.id); say(textOf(T.cardCancelled, '{title}', w ? w.card.title : '')); } }
     function cardKey(e, id) {
@@ -1583,7 +1628,8 @@
           e.preventDefault(); var w = kanbanWhere(cur.current, id); if (!w) return;
           if (pend.current[id]) { say(textOf(T.cardWait, '{title}', w.card.title)); return; }
           if (liftRef.current) return; /* una lista presa */
-          var nd = { id: id, from: w.list.id, index: w.index, to: w.list.id, at: w.index }; setCardLift(nd); say(cardSay('cardTaken', nd));
+          var vi = vedi(w.list.cards).map(function (c) { return c.id; }).indexOf(id); if (vi < 0) vi = w.index; /* il posto fra le schede che si vedono */
+          var nd = { id: id, from: w.list.id, index: vi, to: w.list.id, at: vi }; setCardLift(nd); say(cardSay('cardTaken', nd));
         }
         return;
       }
@@ -1592,6 +1638,7 @@
       e.preventDefault();
       var n = liveCards(d.to, d.id).length;
       if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Home' || k === 'End') {
+        if (cmp) { say(d.to === d.from ? HL.sortKept : HL.sortKept + ' ' + cardSay('cardAt', d)); return; } /* con un ordine la scheda non si sposta dentro la lista: il posto lo dà l'ordine, e la zona viva lo dice (R2, regola 5) */
         var at = k === 'Home' ? 0 : k === 'End' ? n : Math.max(0, Math.min(n, d.at + (k === 'ArrowDown' ? 1 : -1)));
         var nd2 = Object.assign({}, d, { at: at }); if (at !== d.at) setCardLift(nd2); say(cardSay('cardAt', nd2));
       } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
@@ -1628,9 +1675,34 @@
     }
 
     var fc = Math.max(0, Math.floor(Number(p.filterCount) || 0)); /* i filtri attivi, solo un numero intero sopra zero si mostra */
-    var shown = cardLift ? kanbanPut(lists, cardLift.id, cardLift.to, cardLift.at) : lists; /* la scheda presa dalla tastiera si vede dove andrà */
+    /* il filtro e l'ordine prima di `shown`: la scheda presa dalla tastiera li usa per il suo posto */
+    var oggi = giornoDT(new Date()), tutte = [].concat.apply([], lists.map(function (l) { return l.cards; }));
+    var cmp = srt ? confrontaDT(conData(srt.value || srt.sortValue || function (c) { return c[srt.key]; }), sort.dir, loc) : null;
+    var passa = function (c) { return fAct.every(function (f) { return passaFiltro(f, filters[f.key], c, oggi, loc); }); };
+    var shown = cardLift ? cmp && cardLift.to === cardLift.from ? lists : kanbanPut(lists, cardLift.id, cardLift.to, liftArg(cardLift)) : lists; /* la scheda presa dalla tastiera si vede dove andrà; con un ordine, nella stessa lista resta dov'è */
+    /* la vista: ogni lista con le sue schede che passano i filtri, nell'ordine scelto; all = tutte le schede della lista, per «1 di 5» e per il limite (regole 10 e 11) */
+    var vista = React.useMemo(function () { /* ordinare e filtrare solo quando cambiano le liste, l'ordine o i filtri, non a ogni dragover (revisione del lotto 0704, R7) */
+      return cmp || fAct.length ? shown.map(function (l) { return Object.assign({}, l, { cards: vedi(l.cards), all: l.cards.length }); }) : shown;
+    }, [shown, sigS, sigF, oggi, loc]);
+    var nVis = 0, nAll = 0; vista.forEach(function (l) { nVis += l.cards.length; nAll += l.total != null ? l.total : l.all != null ? l.all : l.cards.length; }); /* il totale della lista, se il modulo lo dà, è quello di «n di total» anche in testa (R12) */
+    var vuotaF = fAct.length > 0 && nVis === 0; /* tutte le liste vuote per il filtro: «Nessun risultato» al posto delle liste (regola 12) */
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, tutte, filters[c.key] && filters[c.key].values, loc) : null; }
+    var sortItems = [{ label: HL.sortHand, checked: !srt, onClick: function () { setSort(null); } }].concat([].concat.apply([], sorts.map(function (x) {
+      return ['asc', 'desc'].map(function (d) { return { label: frase(x, d), checked: srt === x && sort.dir === d, onClick: function () { setSort({ key: x.key, dir: d }); } }; });
+    })));
+    function campoOrdine() { /* nel foglio «Filtra e ordina» sotto i 720 px */
+      return h(Field, { label: LD.sortBy, options: [{ value: '', label: HL.sortHand }].concat([].concat.apply([], sorts.map(function (x) { return [{ value: x.key + ':asc', label: frase(x, 'asc') }, { value: x.key + ':desc', label: frase(x, 'desc') }]; }))),
+        value: srt ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } });
+    }
+    /* tolta un'etichetta il fuoco va alla seguente (o alla precedente), e senza etichette alla fila delle liste: mai al body (come la DataTable) */
+    useEffect(function () {
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = lanes.current ? lanes.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || lanes.current; if (t) t.focus();
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
     var inApp = React.useContext(moduleContext()), inModule = !!inApp && (p.product ? String(p.product).trim() === inApp : boardNames(HL).indexOf(inApp) >= 0);
-    var colTexts = ro ? p.texts : Object.assign({}, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
+    var colTexts = ro ? Object.assign({ noResults: T.noResults, countFiltered: T.countFiltered }, p.texts) : Object.assign({ noResults: T.noResults, countFiltered: T.countFiltered }, p.texts, { cardKeys: T.cardKeys + '. ' + T.cardMoveKeys });
     /* senza dati la testata non mostra esempi; header={false} la toglie tutta, con la barra dei comandi (richiesta 464) */
     return h('div', { className: 'zr-board' },
       p.header === false ? null : h('header', { className: 'zr-board-head is-tabless' },
@@ -1655,18 +1727,37 @@
       p.header !== false && p.views && p.views.length > 1 ? h('div', { className: 'zr-board-subviews' },
         h(Tabs, { size: 'sm', 'aria-label': HL.views, value: p.view, onChange: p.onViewChange, items: p.views.map(function (v) { return { value: v.id, label: v.label, count: v.count, countLabel: v.countLabel }; }) })) : null,
       /* a destra «Filtra» col numero dei filtri attivi, come «Filtra» della FilterBar (richiesta 401), poi `aside` del modulo (richiesta 495) */
-      p.header !== false && (p.onFilter || p.commands || p.aside) ? h('div', { className: 'zr-board-cmdbar' }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
-        p.onFilter || p.aside ? h('div', { className: 'zr-board-cmdbar-r' },
-          p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
+      p.header !== false && (p.onFilter || p.commands || p.aside || p.search || sorts.length || fCols.length) ? h('div', { className: cx('zr-board-cmdbar', p.search && 'has-search') }, h('div', { className: 'zr-board-cmds' }, p.commands || null),
+        p.onFilter || p.aside || p.search || sorts.length || fCols.length ? h('div', { className: 'zr-board-cmdbar-r' },
+          p.search ? h('div', { className: 'zr-board-search' }, p.search) : null, /* la ricerca del modulo prima di «Ordina»: è la prima a stringersi (revisione del lotto 0704, R15) */
+          /* «Ordina» col suo menu e «Filtra» col pannello dei campi (richiesta 651); sotto i 720 px, con i campi del filtro, un pulsante solo «Filtra e ordina» */
+          sorts.length ? h('button', { ref: sortBtn, type: 'button', className: cx('zr-btn zr-btn-secondary zr-btn-sm zr-board-sort', fCols.length && 'zr-board-wide', srt && 'is-on'), 'aria-haspopup': 'menu', 'aria-expanded': sortOpen,
+            title: srt ? frase(srt, sort.dir) : undefined, onClick: function () { sm[1](!sortOpen); } },
+            h(Icon, { name: 'sort', size: 16 }), h('span', { className: 'zr-board-sort-text' }, srt ? textOf(HL.sortNow, '{sort}', frase(srt, sort.dir)) : HL.sort)) : null, /* attivo: «Ordine: Scadenza, dalla data più vecchia», il testo è il nome (R8) */
+          fCols.length ? h(FiltroPannello, { className: 'zr-board-wide', L: LD, loc: loc, num: num, opts: opzioniDi, cols: fCols, filters: filters, count: fAct.length, label: HL.filter, onApply: setFilters,
+            ariaLabel: fAct.length ? HL.filter + ', ' + (fAct.length === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', num(fAct.length))) : undefined }) : null,
+          fCols.length ? h(BarraFiltri, { L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : null,
+          !fCols.length && p.onFilter ? h(Button, { variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter, 'aria-label': fc > 0 ? HL.filter + ', ' + (fc === 1 ? HL.filterOne : textOf(HL.filterActive, '{n}', String(fc))) : undefined },
             HL.filter, fc > 0 ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, fc) : null) : null,
           p.aside || null) : null) : null,
       moreOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.more, onClose: function () { mo[1](false); },
         items: [{ label: HL.jumpTo, icon: 'list', onClick: function () { jm[1](true); } }].concat(p.menu || []) }) : null,
       jumpOpen ? h(Menu, { anchor: jumpBtn.current, align: 'end', label: HL.jumpTo, onClose: function () { jm[1](false); }, items: lists.map(function (l) { return { label: l.title, onClick: function () { jump(l); } }; }) }) : null,
+      sortOpen ? h(Menu, { anchor: sortBtn.current, align: 'end', label: HL.sort, onClose: function () { sm[1](false); }, items: sortItems }) : null,
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: fid, cols: fCols, filters: filters, sort: sheet && sorts.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF, rows: tutte, srv: false, own: false, n: nVis, sheet: sheet, annIn: annIn }) : null,
+      /* con un filtro: quante schede si vedono e le etichette da togliere (regola 10); con un ordine, al telefono, la sua etichetta con la ✕ «Ordina a mano» */
+      fAct.length || srt ? h('div', { className: cx('zr-board-filtered', !fAct.length && 'is-sort-only') },
+        fAct.length ? h('span', { className: 'zr-board-shown' }, textOf(textOf(textOf(HL.shownOf, '{n}', num(nVis)), '{total}', num(nAll)), '{list}', (nAll === 1 && p.itemName ? p.itemName : p.listName) || '').trim()) : null,
+        srt ? h(Label, { className: 'zr-board-sorttag', removeLabel: HL.sortHandX, onRemove: function () { setSort(null); } }, frase(srt, sort.dir)) : null,
+        fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+          onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
       h('span', { id: keysId, hidden: true }, T.listKeys),
-      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
-        shown.map(function (l, i) {
+      vuotaF ? h('div', { className: 'zr-board-empty' }, h(EmptyState, { compact: true, icon: 'filter', title: T.noResults, text: HL.tryFilters, action: h(Button, { variant: 'secondary', onClick: function () { setFilters({}); dopoTag.current = 0; } }, LD.clear) })) : null,
+      h('div', { ref: lanes, className: cx('zr-lanes', lift && 'is-moving'), hidden: vuotaF || undefined, tabIndex: 0, role: 'region', 'aria-label': HL.lanes }, /* la fila che scorre di lato si raggiunge dal Tab e scorre con le frecce (richiesta 616) */
+        vista.map(function (l, i) {
           var err = addErr && addErr.list === l.id ? addErr.text : null;
           var composer = addingIn === l.id ? h('div', { className: 'zr-composer' },
             h('textarea', {
@@ -1688,7 +1779,7 @@
             onPointerDown: function (e) { grab(e, i); }, onPointerMove: pointerMove, onPointerUp: drop, onPointerCancel: function () { cancelLift(false); },
             onKeyDown: function (e) { handleKey(e, i); }, onBlur: function () { if (liftRef.current && liftRef.current.kb) cancelLift(true); } }, h(Icon, { name: 'menu', size: 16 })) : null;
           return h(KanbanColumn, {
-            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
+            key: l.id, 'data-list-id': l.id, title: l.title, headingLevel: p.columnHeadingLevel, count: l.cards.length, total: fAct.length ? (l.total != null ? l.total : l.all) : l.total, meta: src.meta, countBeside: true, /* la riga sotto il titolo della lista, il numero accanto al nome (richiesta 637) */ limit: l.limit, blocks: l.blocks, kind: l.kind, threshold: l.threshold, rules: l.rules, empty: l.empty, action: src.action, texts: colTexts, 'aria-busy': wait || undefined,
             readOnly: ro, nameMaxLength: p.listNameMaxLength,
             onOpen: p.onOpenList ? function (e) { p.onOpenList(l.id, e); } : undefined, headingHref: src.headingHref, openLabel: src.openLabel || p.openLabel, /* il titolo della lista apre la lista, anche in sola lettura (richiesta 652) */
             isOver: overId === l.id && dragId != null, refused: refused && refused.list === l.id ? refused.reason : null,
@@ -1718,7 +1809,7 @@
             var wait = !!busy[c.id];
             var up = cardLift && cardLift.id === c.id;
             return h(KanbanCard, Object.assign({ key: c.id, texts: p.texts, headingLevel: p.cardHeadingLevel }, c, {
-              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
+              votes: p.lists ? votes[c.id] : c.votes, meta: p.lists ? metas[c.id] : c.meta, sortNote: c.sortNote != null ? c.sortNote : srt && srt.note ? srt.note(c) : undefined, draggable: !wait && !ro, dragging: dragId === c.id, 'aria-busy': wait || undefined,
               className: up ? cx(c.className, 'is-lifted') : c.className, onKeyDown: function (e) { if (cardLiftRef.current) { cardKey(e, c.id); return; } if (c.onKeyDown) c.onKeyDown(e); if (!e.defaultPrevented) cardKey(e, c.id); }, /* con la scheda presa i tasti sono dello spostamento, non del modulo */
               onDragStart: function (e) { setDragId(c.id); dragRef.current = c.id; held.current = false; moved.current = false; told.current = { text: '', at: 0 }; edgeStart(e.clientX); try { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} },
               onDragEnd: function (e) { endDrag(e, c); },
@@ -1727,7 +1818,10 @@
             }));
           }));
         }),
-        ro ? null : h(AddList, { label: T.addList, onClick: addList })));
+        ro ? null : h(AddList, { label: T.addList, onClick: addList })),
+      /* l'avviso della regola 5 sta in basso al centro, sopra la lavagna e fuori dal flusso: le liste non si spostano; lo dice già la zona viva (say), per questo il Toast non si annuncia da sé (revisione del lotto 0704, R3 e R5) */
+      kept && srt ? h('div', { className: 'zr-board-notice' }, h(Toast, { tone: 'info', announce: false, actionLabel: HL.sortHandX, onClose: function () { kp[1](null); },
+        onAction: function () { var k = kept; kp[1](null); sortRef.current = null; setSort(null); move(k.card, k.list, k.at); } }, HL.sortKept)) : null);
   }
 
   /* ---------- DashboardHome ---------- */
@@ -4212,6 +4306,7 @@
      { from, to, empty } per number, { preset, from, to, empty } per date (giorni «aaaa-mm-gg»). Con testo, numeri e date «Campo vuoto» sta da solo; con i valori si somma */
   function vuotoDT(v) { return v == null || v === '' || v !== v; } /* «non sappiamo»: null, undefined, '' o NaN (richiesta 659); mai lo zero */
   function confrontaDT(get, dir, loc) { return function (a, b) { var x = get(a), y = get(b), vx = vuotoDT(x), vy = vuotoDT(y); if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; /* i vuoti in fondo nei due versi */ var r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), loc || 'it'); return dir === 'asc' ? r : -r; }; } /* l'ordine in memoria della DataTable e del TreeTable (richiesta 651) */
+  function conData(get) { return function (c) { var v = get(c); return v instanceof Date ? v.getTime() : v; }; } /* una Date nei valori d'ordine vale i suoi millisecondi: confrontaDT ordina numeri e testi, non oggetti (revisione del lotto 0704, R13) */
   function dueCifre(n) { return (n < 10 ? '0' : '') + n; }
   function giornoDT(v) { /* il giorno di una Date, di un numero (ms) o di una stringa ISO; null se non è una data */
     if (vuotoDT(v)) return null;
@@ -4324,6 +4419,63 @@
         h(FiltroCampi, { c: p.c, f: draft, set: ds[1], L: L, nome: p.nome, opts: p.opts() }),
         h('div', { className: 'zr-colfilter-foot' },
           h(Button, { variant: 'secondary', size: 'sm', onClick: function () { applica(null); } }, L.filterClear),
+          h(Button, { size: 'sm', onClick: mostra }, L.filterShow))) : null);
+  }
+  /* «Filtra» sopra i 720 px nelle lavagne (richiesta 651, revisione del lotto 0704, R1): un pannello non modale sotto il pulsante, titolo «Filtra per», i campi a fisarmonica come nel foglio del telefono (il primo aperto),
+     «Applica» in fondo e, se ci sono filtri, «Togli i filtri»; niente «Ordina per», che ha il suo pulsante. Si lavora su una bozza: «Applica» applica tutto e chiude; Esc, un clic fuori o di nuovo il pulsante chiudono senza applicare,
+     e il fuoco torna al pulsante. Posto, chiusura e fuoco come FiltroImbuto; riceve tutto per prop: cols sono i campi, filters i filtri di adesso, onApply(filters) li cambia tutti insieme */
+  function FiltroPannello(p) {
+    var id = useId('fp'), L = testiFiltro(p.L), os = useState(false), open = os[0], setOpen = os[1], ds = useState(null), draft = ds[0] || {}, ac = useState(null), aperta = ac[0], tk = useState(0)[1];
+    var wrap = useRef(null), pop = useRef(null), btn = useRef(null), x = { L: L, loc: p.loc, num: p.num, opts: p.opts };
+    function chiudi(back) { setOpen(false); if (back && btn.current) btn.current.focus(); }
+    function applica(v) {
+      var n = Object.assign({}, p.filters); p.cols.forEach(function (c) { if (filtroAttivo(v[c.key])) n[c.key] = v[c.key]; else delete n[c.key]; });
+      if (p.cols.some(function (c) { return formaFiltro(n[c.key]) !== formaFiltro(p.filters[c.key]); })) p.onApply(n); /* «Applica» senza cambi non chiede di nuovo */
+      chiudi(true);
+    }
+    function mostra() { /* «Applica» e Invio; con un intervallo a rovescio il fuoco va al campo da cambiare, che dice l'errore */
+      var bad = p.cols.filter(function (c) { return erroreFiltro(c, draft[c.key], L); })[0]; if (!bad) return applica(draft);
+      ac[1](bad.key); setTimeout(function () { var xs = pop.current ? pop.current.querySelectorAll('.zr-colfilter-range input') : []; if (xs.length) xs[xs.length - 1].focus(); }, 0);
+    }
+    useEffect(function () {
+      if (!open) return;
+      var u = pop.current, t = u && (u.querySelector('.zr-table-sheet-fields input:not([disabled]), .zr-table-sheet-fields select:not([disabled])') || u.querySelector('button:not([disabled])')); if (t) t.focus({ preventScroll: true });
+      function down(e) { if (wrap.current && !onTip(e) && !wrap.current.contains(e.target)) setOpen(false); }
+      function size(e) {
+        if (e && e.type === 'scroll' && pop.current && pop.current.contains(e.target)) return; /* lo scorrere dentro il pannello non lo rimisura */
+        if (btn.current && !btn.current.offsetParent) { setOpen(false); return; } /* il pulsante è sparito (sotto i 720 px c'è «Filtra e ordina»): il pannello non resta aperto senza di lui */
+        tk(function (n) { return n + 1; });
+      }
+      document.addEventListener('mousedown', down); window.addEventListener('resize', size); document.addEventListener('scroll', size, true);
+      return function () { document.removeEventListener('mousedown', down); window.removeEventListener('resize', size); document.removeEventListener('scroll', size, true); };
+    }, [open]);
+    React.useLayoutEffect(function () {
+      var m = pop.current, b = btn.current; if (!open || !m || !b) return;
+      var g = parseFloat(getComputedStyle(m).getPropertyValue('--space-2')) || 8, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, st = m.style;
+      var sc = m.scrollTop; st.maxHeight = ''; st.maxWidth = (vw - 2 * g) + 'px';
+      var a = b.getBoundingClientRect(), r = m.getBoundingClientRect(), below = vh - g - a.bottom - 4, above = a.top - g - 4;
+      st.left = Math.max(g, Math.min(a.right - r.width, vw - g - r.width)) + 'px'; /* il bordo destro sotto quello del pulsante, che sta a destra della barra */
+      if (r.height <= below || below >= above) { st.top = a.bottom + 4 + 'px'; if (r.height > below) st.maxHeight = Math.max(below, 0) + 'px'; }
+      else { st.top = a.top - 4 - Math.min(r.height, above) + 'px'; if (r.height > above) st.maxHeight = Math.max(above, 0) + 'px'; }
+      m.scrollTop = sc;
+    });
+    return h('span', { ref: wrap, className: cx('zr-filtro-wrap', p.className), onKeyDown: function (e) { if (e.key === 'Escape' && open && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); chiudi(true); }
+        else if (e.key === 'Enter' && open && e.target.tagName === 'INPUT' && !/^(checkbox|radio|search)$/.test(e.target.type)) { e.preventDefault(); mostra(); } } },
+      h('button', { ref: btn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-board-filter', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-controls': open ? id : undefined, 'aria-label': p.ariaLabel,
+        onClick: function () { if (open) chiudi(false); else { ds[1](Object.assign({}, p.filters)); ac[1](p.cols.length ? p.cols[0].key : null); setOpen(true); } } },
+        h(Icon, { name: 'filter', size: 16 }), h('span', null, p.label, p.count ? h('span', { key: 'n', className: 'zr-filter-count', 'aria-hidden': true }, p.num(p.count)) : null)),
+      open ? h('div', { ref: pop, id: id, className: 'zr-colfilter-pop zr-filtro-pannello', role: 'dialog', 'aria-labelledby': id + '-t' },
+        h('strong', { id: id + '-t', className: 'zr-colfilter-title' }, L.filterTitle),
+        h('ul', { className: 'zr-table-sheet-cols' }, p.cols.map(function (c, i) {
+          var nm = nomeColonna(c), su = aperta === c.key, f = draft[c.key], pid = id + '-f-' + i;
+          return h('li', { key: c.key },
+            h('button', { type: 'button', className: 'zr-table-sheet-col', 'aria-expanded': su, 'aria-controls': su ? pid : undefined, onClick: function () { ac[1](su ? null : c.key); } },
+              h('span', { className: 'zr-table-sheet-name' }, nm, filtroAttivo(f) ? h('span', { className: 'zr-table-sheet-now' }, etichettaFiltro(c, f, x)) : null),
+              h(Icon, { name: su ? 'chevronDown' : 'chevron', size: 16 })),
+            su ? h('div', { id: pid, className: 'zr-table-sheet-fields' }, h(FiltroCampi, { c: c, f: f, L: L, nome: nm, opts: p.opts(c), set: function (v) { var n = Object.assign({}, draft); n[c.key] = v; ds[1](n); } })) : null);
+        })),
+        h('div', { className: 'zr-colfilter-foot' },
+          p.count ? h(Button, { variant: 'secondary', size: 'sm', onClick: function () { applica({}); } }, L.clear) : null,
           h(Button, { size: 'sm', onClick: mostra }, L.filterShow))) : null);
   }
   /* richiesta 676: il resto del filtro per colonna (il nome della colonna, l'etichetta di un filtro attivo, la fila delle etichette, il foglio «Filtra e ordina»)
@@ -6196,9 +6348,9 @@
     while ((m = re.exec(t))) { out.push(t.slice(at, re.lastIndex), h('wbr', { key: re.lastIndex })); at = re.lastIndex; }
     return at ? out.concat(t.slice(at)) : t;
   }
-  var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato', stale: 'Ferma' }, en: { noAmount: 'value not specified', stale: 'Stalled' }, es: { noAmount: 'valor no indicado', stale: 'Estancada' } };
+  var DEAL_CARD_TEXTS = { it: { noAmount: 'valore non indicato', stale: 'Ferma', noDate: 'Senza data' }, en: { noAmount: 'value not specified', stale: 'Stalled', noDate: 'No date' }, es: { noAmount: 'valor no indicado', stale: 'Estancada', noDate: 'Sin fecha' } };
   function DealCard(p) {
-    var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames', 'headingLevel', 'stale', 'staleLabel']);
+    var rest = omit(p, ['title', 'company', 'companyIcon', 'amount', 'amountText', 'amountMissingLabel', 'formatAmount', 'currency', 'owner', 'probability', 'age', 'ageLabel', 'ageTitle', 'dragging', 'className', 'actions', 'actionsLabel', 'busy', 'color', 'colorNames', 'headingLevel', 'stale', 'staleLabel', 'date', 'dateLabel', 'noDateLabel', 'sortNote']);
     var cIcon = p.companyIcon === undefined ? 'building' : p.companyIcon;
     var ms = useState(false), menu = ms[0], btn = useRef(null), kb = useRef(false);
     var acts = p.actions && p.actions.length && !p.busy ? p.actions : null, name = p.actionsLabel || KANBAN_TEXTS.cardActions;
@@ -6208,6 +6360,9 @@
     var amt = p.amountText != null ? p.amountText : p.amount == null || !isFinite(p.amount) ? '—' : dealMoney(p); /* anche NaN (un parseFloat di niente): non «NaN €» (revisione del lotto 0534, N6) */
     if (/^\s*[—–-]?\s*$/.test(amt)) amt = '—'; /* anche «», « — », «–» e «-»: un importo vuoto o un trattino non restano muti (revisione del lotto 0534, R6) */
     var dct = useCompLabels(DEAL_CARD_TEXTS, Object.assign({}, p.amountMissingLabel ? { noAmount: p.amountMissingLabel } : null, p.staleLabel ? { stale: p.staleLabel } : null)), noAmt = dct.noAmount;
+    /* la data della trattativa, «Chiusura: 20 gen» o «Senza data», e il dato per cui la lavagna è ordinata (richiesta 651, regola 6): il testo lo scrive il modulo */
+    var dt = p.date != null && p.date !== '' ? p.date : p.dateLabel ? p.noDateLabel || dct.noDate : null, dtx = dt != null ? (p.dateLabel && (p.date != null && p.date !== '') ? p.dateLabel + ': ' + dt : dt) : null;
+    var sn = p.sortNote != null && p.sortNote !== false && p.sortNote !== '' ? (typeof p.sortNote === 'object' && !React.isValidElement(p.sortNote) ? p.sortNote : { text: p.sortNote }) : null;
     /* il «⋯» delle azioni, come in KanbanCard (richiesta 157): fuori dal Tab, dalla scheda con «.», Maiusc+F10 o il tasto Menu; al tocco su 44 px (richiesta 1) */
     if (acts) rest.onKeyDown = function (e) {
       if (e.target === e.currentTarget && (e.key === '.' || e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); kb.current = true; ms[1](true); return; }
@@ -6223,6 +6378,8 @@
       h(headingTag(p.headingLevel, 4), { className: 'zr-card-title' }, p.title), /* richiesta 470 */
       cc ? h('span', { className: 'zr-visually-hidden' }, ccn.color + ': ' + ccn[cc]) : null,
       p.stale ? h(Label, { tone: 'coral', className: 'zr-deal-stale' }, dct.stale) : null, /* la trattativa ferma: un'etichetta che si vede sotto il titolo, non il solo filo --coral della DealPipeline, e il lettore di schermo la sente una volta (richieste 511 e 517) */
+      sn || dtx != null ? h('div', { className: 'zr-card-meta zr-deal-when' }, sn ? h('span', { className: 'zr-meta zr-card-sort' }, h(Icon, { name: sn.icon || 'sort', size: 14 }), sn.text) : null,
+        dtx != null ? h('span', { className: cx('zr-meta zr-deal-date', dt === (p.noDateLabel || dct.noDate) && p.date == null && 'is-empty') }, h(Icon, { name: 'calendar', size: 14 }), dtx) : null) : null,
       h('div', { className: 'zr-deal-foot' },
         h('strong', { className: 'zr-deal-amount' }, amt === '—' ? [h('span', { key: 'v', 'aria-hidden': true }, '—'), h('span', { key: 'n', className: 'zr-visually-hidden' }, noAmt)] : breakMoney(amt)), /* l'importo già scritto dal modulo, nella sua valuta e lingua (richiesta 68) */
         h('span', { className: 'zr-card-meta' }, p.probability != null ? h('span', { className: 'zr-meta' }, h(Icon, { name: 'target', size: 14 }), p.probability + '%') : null,
@@ -6273,7 +6430,14 @@
     });
   }
   function dealStageOf(list, id) { var r = null; list.forEach(function (s) { s.deals.forEach(function (d, i) { if (d.id === id) r = { stage: s.id, index: i, deal: d }; }); }); return r; }
-  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
+  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno',
+    /* ordinare e filtrare le trattative (richiesta 651): «Ordine iniziale» al posto di «A mano», perché trascinare cambia la fase e non il posto */
+    sort: 'Ordina', sortHand: 'Ordine iniziale', sortHandX: 'Torna all\'ordine iniziale', sortOld: '{col}, dalla data più vecchia', sortNew: '{col}, dalla data più nuova', sortLow: '{col}, dal valore più basso', sortHigh: '{col}, dal valore più alto',
+    sortAZ: '{col}, dalla A alla Z', sortZA: '{col}, dalla Z alla A', shownOf: '{n} di {total} {list}', noResults: 'Nessun risultato', countFiltered: '{n} di {total}', filterOne: '1 attivo', filterActive: '{n} attivi', sortNow: 'Ordine: {sort}', tryFilters: 'Prova a cambiare i filtri.' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less',
+    sort: 'Sort', sortHand: 'Original order', sortHandX: 'Back to original order', sortOld: '{col}, oldest first', sortNew: '{col}, newest first', sortLow: '{col}, lowest first', sortHigh: '{col}, highest first',
+    sortAZ: '{col}, A to Z', sortZA: '{col}, Z to A', shownOf: '{n} of {total} {list}', noResults: 'No results', countFiltered: '{n} of {total}', filterOne: '1 active', filterActive: '{n} active', sortNow: 'Sort: {sort}', tryFilters: 'Try changing the filters.' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos',
+    sort: 'Ordenar', sortHand: 'Orden inicial', sortHandX: 'Volver al orden inicial', sortOld: '{col}, de la fecha más antigua', sortNew: '{col}, de la fecha más reciente', sortLow: '{col}, del valor más bajo', sortHigh: '{col}, del valor más alto',
+    sortAZ: '{col}, de la A a la Z', sortZA: '{col}, de la Z a la A', shownOf: '{n} de {total} {list}', noResults: 'Sin resultados', countFiltered: '{n} de {total}', filterOne: '1 activo', filterActive: '{n} activos', sortNow: 'Orden: {sort}', tryFilters: 'Prueba a cambiar los filtros.' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
   var DEAL_EMPTY_TEXTS = { it: 'Nessuna trattativa', en: 'No deals', es: 'Ninguna oportunidad' }; /* il testo della colonna senza carte nella lingua dell'app; labels.empty vince, anche con {stage} (richiesta 358) */
   /* richiesta 644: la lavagna con mille carte. A ogni spostamento si ridisegnano solo le colonne toccate e, dentro, solo le carte cambiate: colonne e carte sono memoizzate.
      Le funzioni del modulo (onOpen, onMove, onMore, onSeeAll, formatAmount, dealActions) si chiamano all'ultima versione; testi e opzioni della lavagna, se cambiano, ridisegnano tutto, e così formatAmount e dealActions quando ne cambia il testo (una funzione scritta in linea con lo stesso testo non ridisegna) */
@@ -6293,7 +6457,7 @@
             extra = extra.map(function (a, i) { return a && a.onClick ? Object.assign({}, a, { onClick: function () { var P = q.x.current.p, z = P.dealActions ? (P.dealActions(d) || [])[i] : null; return (z && z.onClick ? z : a).onClick.apply(this, arguments); } }) : a; }); /* al clic la voce dell'ultima dealActions (rilievo 2) */
             if (extra.length) acts = acts.concat([{ sep: true }], extra);
             /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
-            return h(DealCard, Object.assign({ headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return q.x.current.money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: q.busy, actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
+            return h(DealCard, Object.assign({ headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return q.x.current.money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale, noDateLabel: p.labels && p.labels.noDate }, d, { sortNote: d.sortNote != null ? d.sortNote : X.srt && X.srt.note ? X.srt.note(d) : undefined, 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: q.busy, actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
               draggable: true, dragging: q.dragging, onDragStart: function (e) { q.x.current.setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { var Y = q.x.current; Y.setDrag(null); Y.setOver(null); },
               onClick: p.onOpen ? function () { q.x.current.p.onOpen(d); } : undefined,
               onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.x.current.p.onOpen(d); } } : undefined }));
@@ -6302,7 +6466,7 @@
   function DealLaneBody(q) {
     var X = q.x.current, p = X.p, L = X.L, HT = X.HT, s = q.s, money = X.money, curBtn = X.curBtn;
         var k = q.kind, sum = X.sumOf(s), wsum = X.weightOf(s);
-        var top = p.sums === 'head', cnt = s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length;
+        var top = p.sums === 'head', cnt = s.filt ? s.deals.length : s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length; /* con un filtro il numero delle carte che si vedono, mai «1+»: il filtro agisce sulle caricate (R12) */
         /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
         var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
         var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
@@ -6313,14 +6477,21 @@
         var foot = [!top && sum ? X.footSum(sum, 't', L.total, null, false, s) : null,
           k === 'open' && wsum && p.stageWeighted !== false ? X.footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
           k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll) : null];
-        var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { q.x.current.p.onMore(s.id); } }, L.more) : null;
-        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: q.isOver, className: k === 'won' ? 'is-won' : undefined,
+        /* «Vedi tutte» anche nelle fasi aperte con altre trattative (seeAllOpen): il modulo apre l'Elenco coi filtri e l'ordine della lavagna (richiesta 651) */
+        if (k === 'open' && s.hasMore && p.seeAllOpen && p.onSeeAll) foot[2] = h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll);
+        var more = s.hasMore && p.onMore && !(k === 'open' && p.seeAllOpen && p.onSeeAll) ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { q.x.current.p.onMore(s.id); } }, L.more) : null;
+        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, total: s.filt ? s.all : undefined, texts: s.filt ? { noResults: HT.noResults, countFiltered: HT.countFiltered } : undefined, isOver: q.isOver, className: k === 'won' ? 'is-won' : undefined,
           onDragOver: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.over !== s.id) Y.setOver(s.id); },
           onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) q.x.current.setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
           onDrop: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.drag) Y.move(Y.drag, s.id); Y.setDrag(null); Y.setOver(null); },
           composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
           s.deals.map(function (d) { return h(DealSlot, { key: d.id, x: q.x, d: d, kind: k, sid: s.id, targets: q.targets, cview: q.cview, busy: !!q.busy[d.id], dragging: q.drag === d.id }); }).concat(more ? [more] : [],
-            !s.deals.length && !s.hasMore && !(s.count > 0) && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+            !s.deals.length && !s.hasMore && !(s.count > 0) && !s.filt && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+  }
+  function vistaDealEq(a, b) { /* la fase vista è quella di prima se ha le stesse trattative, una per una, e gli stessi altri campi (revisione del lotto 0704, R7) */
+    var ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length || a.deals.length !== b.deals.length) return false;
+    for (var i = 0; i < a.deals.length; i++) if (a.deals[i] !== b.deals[i]) return false;
+    return ka.every(function (k) { return k === 'deals' || a[k] === b[k]; });
   }
   function dealLaneEq(a, b) { return a.s === b.s && a.kind === b.kind && a.isOver === b.isOver && a.drag === b.drag && a.busyKey === b.busyKey && a.targets === b.targets && a.view === b.view; }
   function DealPipeline(p) {
@@ -6336,6 +6507,21 @@
     var cy = p.currency || 'EUR', cw = useState({}), curOpen = cw[0], setCurOpen = cw[1]; /* curOpen: le somme con tutte le valute aperte, per fase */
     var adj = useRef({}), lastTotals = useRef(undefined);
     var HT = useCompLabels(DEAL_SUMS_TEXTS, p.labels);
+    /* ordinare e filtrare le trattative (richiesta 651), come la KanbanBoard: stato proprio o del modulo, ordine per tutte le fasi insieme, vuoti in fondo nei due versi.
+       Niente «A mano»: trascinare cambia la fase, e con un ordine la trattativa va al posto che l'ordine le dà, senza avviso */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, fid = useId('dpf');
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), tagsRef = useRef(null), dopoTag = useRef(-1), fs = useState(false), sheet = fs[0], annIn = useRef(null); fRef.current = filters;
+    var sm = useState(false), sortOpen = sm[0], sortBtn = useRef(null);
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilterChange) p.onFilterChange(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    var sorts = p.sorts || [], srt = sort ? sorts.filter(function (x) { return x.key === sort.key; })[0] || null : null;
+    var fCols = p.filterFields || [], fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), sigF = JSON.stringify(filters), sigS = srt ? srt.key + ':' + sort.dir : '';
+    function frase(x, d) { var a = d !== 'desc', k = x.kind === 'date' ? (a ? 'sortOld' : 'sortNew') : x.kind === 'number' ? (a ? 'sortLow' : 'sortHigh') : (a ? 'sortAZ' : 'sortZA'); return textOf(HT[k], '{col}', x.label || String(x.key)); }
     var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline', empty: DEAL_EMPTY_TEXTS[useLabels().lang] || DEAL_EMPTY_TEXTS.it }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
     function kindOf(s) { return s.kind || (s.id === 'won' ? 'won' : s.id === 'lost' ? 'lost' : 'open'); }
@@ -6420,7 +6606,38 @@
     }
     function sumOf(s) { return sums(s, 'total', function (d) { return d.amount || 0; }); }
     function weightOf(s) { return sums(s, 'weighted', function (d) { return (d.amount || 0) * (d.probability || 0) / 100; }); }
-    var openStages = stages.filter(function (s) { return kindOf(s) === 'open'; });
+    /* la vista: ogni fase con le trattative che passano i filtri, nell'ordine scelto; stessi oggetti finché non cambiano fasi, ordine o filtri (memo, richiesta 644).
+       Con un filtro numero, totale e ponderato della fase, e Aperte e Ponderate in testa, contano solo le trattative che si vedono (regola 10) */
+    var oggi = giornoDT(new Date());
+    var vprev = useRef({}); /* le fasi viste di prima: una che non cambia resta lo stesso oggetto, e la colonna non si ridisegna (R7) */
+    var vista = React.useMemo(function () {
+      if (!srt && !fAct.length) { vprev.current = {}; return stages; }
+      var cmp = srt ? confrontaDT(conData(srt.value || srt.sortValue || function (d) { return d[srt.key]; }), sort.dir, loc) : null, prev = vprev.current, next = {};
+      var out = stages.map(function (s) {
+        var ds = fAct.length ? s.deals.filter(function (d) { return fAct.every(function (f) { return passaFiltro(f, filters[f.key], d, oggi, loc); }); }) : s.deals.slice(); if (cmp) ds.sort(cmp);
+        var v = fAct.length ? Object.assign({}, s, { deals: ds, all: s.count != null ? s.count : s.deals.length, filt: true, count: undefined, total: undefined, weighted: undefined }) : Object.assign({}, s, { deals: ds });
+        if (prev[s.id] && vistaDealEq(prev[s.id], v)) v = prev[s.id]; next[s.id] = v; return v;
+      });
+      vprev.current = next; return out;
+    }, [stages, sigS, sigF, oggi, loc]);
+    var tutte = [].concat.apply([], stages.map(function (s) { return s.deals; })), nVis = 0, nAll = 0;
+    vista.forEach(function (s) { nVis += s.deals.length; nAll += s.all != null ? s.all : s.deals.length; });
+    var vuotaF = fAct.length > 0 && nVis === 0;
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, tutte, filters[c.key] && filters[c.key].values, loc) : null; }
+    var sortItems = [{ label: HT.sortHand, checked: !srt, onClick: function () { setSort(null); } }].concat([].concat.apply([], sorts.map(function (x) {
+      return ['asc', 'desc'].map(function (d) { return { label: frase(x, d), checked: srt === x && sort.dir === d, onClick: function () { setSort({ key: x.key, dir: d }); } }; });
+    })));
+    function campoOrdine() {
+      return h(Field, { label: LD.sortBy, options: [{ value: '', label: HT.sortHand }].concat([].concat.apply([], sorts.map(function (x) { return [{ value: x.key + ':asc', label: frase(x, 'asc') }, { value: x.key + ':desc', label: frase(x, 'desc') }]; }))),
+        value: srt ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } });
+    }
+    useEffect(function () { /* tolta un'etichetta il fuoco va alla seguente, e senza etichette alla fila delle fasi (come la KanbanBoard) */
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = lanes.current ? lanes.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || root.current.querySelector('.zr-board-filter'); if (t) t.focus(); /* senza etichette a «Filtra»: mai al body, anche quando il filtro lo toglie «Togli i filtri» del vuoto */
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
+    var openStages = vista.filter(function (s) { return kindOf(s) === 'open'; });
     var T = p.totals || {};
     /* la testa: i totali del modulo con le correzioni degli spostamenti, ognuna sulla sua valuta; senza, le somme delle fasi aperte, valuta per valuta */
     function headSum(v, key, of) {
@@ -6435,7 +6652,7 @@
       return l;
     }
     function inline(l, round) { return l.map(function (x) { return money(x.amount, round, x.currency); }).join(', '); }
-    var total = headSum(T.open, 'open', sumOf), weighted = headSum(T.weighted, 'weighted', weightOf);
+    var total = headSum(fAct.length ? undefined : T.open, 'open', sumOf), weighted = headSum(fAct.length ? undefined : T.weighted, 'weighted', weightOf);
     var sub = [total ? L.open + ' ' + inline(total) : null, weighted ? L.weighted + ' ' + inline(weighted, true) : null].filter(Boolean).join(' · ');
     /* più pipeline (piano Team): il menu accanto alle azioni, solo se ce n'è più d'una */
     /* più valute: una riga per valuta; oltre tre se ne vedono due e «+ altre N», che apre e richiude le altre (richiesta 592) */
@@ -6452,17 +6669,24 @@
     var pls = p.pipelines || [], pl = pls.filter(function (x) { return x.id === p.pipelineId; })[0] || pls[0];
     var plPick = pls.length > 1 ? h('button', { key: 'p', ref: plBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-deal-pipeline', 'aria-haspopup': 'menu', 'aria-expanded': plMenu, 'aria-label': L.pipeline + ': ' + pl.name, onClick: function () { pm[1](!plMenu); } },
       h('span', null, pl.name), h(Icon, { name: 'chevronDown', size: 16 })) : null;
-    var acts = [h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter), h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)];
+    var cmds = [p.search ? h('div', { key: 'q', className: 'zr-board-search' }, p.search) : null, /* la ricerca del modulo prima di «Ordina»: la prima a stringersi (R15) */
+      sorts.length ? h('button', { key: 'o', ref: sortBtn, type: 'button', className: cx('zr-btn zr-btn-secondary zr-btn-sm zr-board-sort', fCols.length && 'zr-board-wide', srt && 'is-on'), 'aria-haspopup': 'menu', 'aria-expanded': sortOpen,
+        title: srt ? frase(srt, sort.dir) : undefined, onClick: function () { sm[1](!sortOpen); } },
+        h(Icon, { name: 'sort', size: 16 }), h('span', { className: 'zr-board-sort-text' }, srt ? textOf(HT.sortNow, '{sort}', frase(srt, sort.dir)) : HT.sort)) : null, /* attivo: «Ordine: Chiusura prevista, dalla data più vecchia», il testo è il nome (R8) */
+      fCols.length ? h(FiltroPannello, { key: 'f', className: 'zr-board-wide', L: LD, loc: loc, num: num, opts: opzioniDi, cols: fCols, filters: filters, count: fAct.length, label: L.filter, onApply: setFilters,
+        ariaLabel: fAct.length ? L.filter + ', ' + (fAct.length === 1 ? HT.filterOne : textOf(HT.filterActive, '{n}', num(fAct.length))) : undefined }) : null,
+      fCols.length ? h(BarraFiltri, { key: 'b', L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : null].filter(Boolean);
+    var acts = cmds.concat(fCols.length ? [] : [h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter)], [h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)]);
     /* compact: «Filtra» e «Nuova» in un contenitore loro, così vanno a capo insieme e restano a destra (richiesta 431) */
     var actions = p.compact ? [plPick, h('span', { key: 'a', className: 'zr-board-head-acts' }, acts)] : [plPick].concat(acts);
     /* header={false}: la testata (h1, somme, menu delle pipeline, «Filtra», «Nuova») la mette il modulo sopra la lavagna; l'annuncio e il resto restano (richiesta 410) */
     /* richiesta 644: i valori dell'ultimo disegno per colonne e carte memoizzate; le fasi per «Sposta in…» restano lo stesso elenco finché non cambiano nomi o ordine */
     if (!DealLane) { DealLane = React.memo(DealLaneBody, dealLaneEq); DealSlot = React.memo(DealSlotBody, dealSlotEq); }
-    var fx = useRef(null); fx.current = { p: p, L: L, HT: HT, cy: cy, money: money, move: move, setDrag: setDrag, setOver: setOver, drag: drag, over: over, sumOf: sumOf, weightOf: weightOf, shown: shown, curBtn: curBtn, footSum: footSum, inline: inline };
+    var fx = useRef(null); fx.current = { p: p, L: L, HT: HT, cy: cy, srt: srt, money: money, move: move, setDrag: setDrag, setOver: setOver, drag: drag, over: over, sumOf: sumOf, weightOf: weightOf, shown: shown, curBtn: curBtn, footSum: footSum, inline: inline };
     var tk = JSON.stringify(stages.map(function (s) { return [s.id, s.title]; }));
     var targets = React.useMemo(function () { return stages.map(function (s) { return { id: s.id, title: s.title }; }); }, [tk]);
-    var cview = JSON.stringify([L, HT, cy, p.colorNames, p.companyIcon === undefined ? 0 : [p.companyIcon], p.cardHeadingLevel, p.columnHeadingLevel, p.sums, p.stageWeighted, !!p.onOpen, !!p.onSeeAll, !!p.onMore, p.formatAmount ? String(p.formatAmount) : 0, p.dealActions ? String(p.dealActions) : 0]), view = cview + JSON.stringify(curOpen); /* companyIcon: assente e null sono diversi (rilievo 1); curOpen solo per le colonne (rilievo 4) */
-    var dragIn = drag ? (dealStageOf(stages, drag) || {}).stage : null, busyIn = {};
+    var cview = JSON.stringify([L, HT, cy, p.colorNames, p.companyIcon === undefined ? 0 : [p.companyIcon], p.cardHeadingLevel, p.columnHeadingLevel, p.sums, p.stageWeighted, !!p.onOpen, !!p.onSeeAll, !!p.onMore, p.formatAmount ? String(p.formatAmount) : 0, p.dealActions ? String(p.dealActions) : 0, sigS, srt && srt.note ? String(srt.note) : 0]), view = cview + JSON.stringify(curOpen); /* companyIcon: assente e null sono diversi (rilievo 1); curOpen solo per le colonne (rilievo 4) */
+    var dragIn = drag ? (dealStageOf(stages, drag) || {}).stage : null, busyIn = {}, vById = {}; vista.forEach(function (s) { vById[s.id] = s; });
     Object.keys(busy).forEach(function (id) { var w = dealStageOf(stages, id); if (w) busyIn[w.stage] = (busyIn[w.stage] || '') + JSON.stringify(id); });
     var head = p.header !== false; /* compact: da 1280 px la testata su una riga, ~46 px (richiesta 431); sotto, e senza la prop, come prima */
     return h('div', { ref: root, className: 'zr-board' },
@@ -6470,9 +6694,20 @@
         h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })) : null,
       head && plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
+      !head && cmds.length ? h('div', { className: cx('zr-board-cmdbar', p.search && 'has-search') }, h('div', { className: 'zr-board-cmds' }), h('div', { className: 'zr-board-cmdbar-r' }, cmds)) : null, /* header={false}: «Ordina» e «Filtra» restano della lavagna */
+      sortOpen ? h(Menu, { anchor: sortBtn.current, align: 'end', label: HT.sort, onClose: function () { sm[1](false); }, items: sortItems }) : null,
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: fid, cols: fCols, filters: filters, sort: sheet && sorts.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF, rows: tutte, srv: false, own: false, n: nVis, sheet: sheet, annIn: annIn }) : null,
+      fAct.length || srt ? h('div', { className: cx('zr-board-filtered', !fAct.length && 'is-sort-only') },
+        fAct.length ? h('span', { className: 'zr-board-shown' }, textOf(textOf(textOf(HT.shownOf, '{n}', num(nVis)), '{total}', num(nAll)), '{list}', (nAll === 1 && p.itemName ? p.itemName : p.listName) || '').trim()) : null,
+        srt ? h(Label, { className: 'zr-board-sorttag', removeLabel: HT.sortHandX, onRemove: function () { setSort(null); } }, frase(srt, sort.dir)) : null,
+        fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+          onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
-      h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
-        return h(DealLane, { key: s.id, x: fx, s: s, kind: kindOf(s), isOver: !!(over === s.id && drag), drag: drag && dragIn === s.id ? drag : null, busy: busy, busyKey: busyIn[s.id] || '', targets: targets, view: view, cview: cview });
+      vuotaF ? h('div', { className: 'zr-board-empty' }, h(EmptyState, { compact: true, icon: 'filter', title: HT.noResults, text: HT.tryFilters, action: h(Button, { variant: 'secondary', onClick: function () { setFilters({}); dopoTag.current = 0; } }, LD.clear) })) : null,
+      h('div', { ref: lanes, className: 'zr-lanes', hidden: vuotaF || undefined }, stages.map(function (s) {
+        return h(DealLane, { key: s.id, x: fx, s: vById[s.id] || s, kind: kindOf(s), isOver: !!(over === s.id && drag), drag: drag && dragIn === s.id ? drag : null, busy: busy, busyKey: busyIn[s.id] || '', targets: targets, view: view, cview: cview });
       })));
   }
 
