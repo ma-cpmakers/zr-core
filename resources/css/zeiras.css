@@ -359,9 +359,9 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-input > .zr-icon { position: absolute; left: var(--space-3); color: var(--ink-muted); pointer-events: none; }
 .zr-select > .zr-icon { position: absolute; right: var(--space-3); color: var(--ink-muted); pointer-events: none; }
 .zr-input input, .zr-select select, .zr-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.875rem; line-height: 1.25rem; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
-.zr-input input, .zr-select select { height: 40px; padding: 0 var(--space-3); }
+.zr-input input, .zr-select select { height: auto; min-height: 40px; padding: 9px var(--space-3); } /* alti almeno 40 e non di più: col testo grande o con la spaziatura del testo il campo cresce invece di tagliarlo (richiesta 688) */
 @media (pointer: coarse) { .zr-input input, .zr-select select, .zr-field textarea { font-size: 1rem; } } /* al tocco il testo dei campi è di 16 px: sotto, il browser dell'iPhone ingrandisce la pagina al fuoco; anche nell'indirizzo (richiesta 247) */
-@media (pointer: coarse) { .zr-input input, .zr-select select { height: 44px; } } /* al tocco campo e select alti un dito, anche nella FilterBar e nell'indirizzo (richiesta 185) */
+@media (pointer: coarse) { .zr-input input, .zr-select select { min-height: 44px; padding-block: 11px; } } /* al tocco campo e select alti un dito, anche nella FilterBar e nell'indirizzo (richiesta 185) */
 .zr-input.has-icon input { padding-left: calc(var(--space-3) + 16px + var(--space-2)); } /* il margine, l'icona da 16 e lo stacco (richiesta 147) */
 .zr-select select { appearance: none; padding-right: calc(var(--space-3) + 16px + var(--space-2)); cursor: pointer; }
 .zr-field textarea { padding: var(--space-2) var(--space-3); resize: vertical; }
@@ -720,7 +720,7 @@ a.zr-seg-item { text-decoration: none; box-sizing: border-box; } /* il <button> 
 .zr-detail-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-bottom: 1px solid var(--line); }
 .zr-detail-ctx { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--ink-muted); } /* il contesto va a capo invece di finire in puntini: a 320 px col testo al 200% si legge per intero (richiesta 302) */
 .zr-detail-back { display: none; }
-.zr-detail-actions { flex: none; display: flex; align-items: center; gap: var(--space-1); } /* le azioni del pannello accanto alla ✕ (richiesta 191) */
+.zr-detail-actions { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1); } /* le azioni del pannello accanto alla ✕ (richiesta 191); se non ci stanno vanno a capo, e il testo dei pulsanti pure, invece di uscire dalla finestra (richiesta 689) */
 .zr-detail-actions + .zr-detail-close { margin-left: calc(var(--space-1) - var(--space-3)); }
 @media (pointer: coarse) { .zr-detail-actions { gap: var(--space-3); } .zr-detail-actions + .zr-detail-close { margin-left: 0; } } /* al tocco 12 px fra le azioni e la ✕: le aree da 44 dei pulsanti da 32 si toccano senza coprirsi, come la paginazione (233) (richiesta 305) */
 .zr-detail-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); }
