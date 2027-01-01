@@ -517,15 +517,16 @@ describe('la Cornice', () => {
     // Sprint 26 · T8 (voce #1792): dal 12/10/2026 il CRM è per tutti, e nel registro non è più in arrivo; dalla voce #3567
     // nemmeno Finanze, che il backoffice dà a ogni workspace dal deploy della #3550; dalla v5.32.3 (voce #4692) nemmeno Project,
     // aperto a tutti il 4/12 (zr-pm-a6); dalla v5.153.0 (voce #5365) nemmeno Bookings (zr-pm-ac 19/12). Dalla v5.192.1 (voce #6014)
-    // è in arrivo Amministrazione, senza essere «Presto», finché business.zeiras.com non è aperto (zr-pm-ac 29/12).
-    it('l\'ingresso del pacchetto dà su ogni voce del registro `in_arrivo`: i prodotti che chi non ha una sessione vede «In arrivo», distinti da quelli «Presto»; il CRM, Finanze, Project e Bookings non lo sono più, Amministrazione sì (sprint 16 · T7.3; sprint 26 · T8.2; voce 3567; voce 4692 · T1.1; voce 5365 · T1.1; voce 6014)', async () => {
+    // è stata in arrivo Amministrazione, senza essere «Presto», finché business.zeiras.com non è stato aperto; dalla v5.220.1 non lo è più
+    // (aperto il 01/01, zr-pm-ac): in arrivo restano solo i prodotti «Presto».
+    it('l\'ingresso del pacchetto dà su ogni voce del registro `in_arrivo`: i prodotti che chi non ha una sessione vede «In arrivo», distinti da quelli «Presto»; il CRM, Finanze, Project, Bookings e Amministrazione non lo sono più (sprint 16 · T7.3; sprint 26 · T8.2; voce 3567; voce 4692 · T1.1; voce 5365 · T1.1; voce 6014; v5.220.1)', async () => {
         const ingresso = await import('./index');
 
         // Come lo legge una pagina senza sessione: `voce.in_arrivo`, un sì o un no su ogni voce.
-        expect(ingresso.registro.filter((voce) => voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['business', 'reports', 'automations', 'content']);
-        expect(ingresso.registro.filter((voce) => !voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard']);
+        expect(ingresso.registro.filter((voce) => voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['reports', 'automations', 'content']);
+        expect(ingresso.registro.filter((voce) => !voce.in_arrivo).map((voce) => voce.id)).toStrictEqual(['home', 'pm', 'crm', 'bookings', 'flow', 'project', 'aiboard', 'business']);
         expect(ingresso.registro.map((voce) => typeof voce.in_arrivo)).toStrictEqual(ordine.map(() => 'boolean'));
-        // «Presto» è un'altra cosa, della cornice: dalla v5.192.1 i due elenchi non coincidono (Amministrazione).
+        // «Presto» è un'altra cosa, della cornice: dalla v5.192.1 alla v5.220.0 i due elenchi non coincidevano (Amministrazione).
         expect(ingresso.registro.filter((voce) => voce.presto).map((voce) => voce.id)).toStrictEqual(['reports', 'automations', 'content']);
     });
 
@@ -537,11 +538,11 @@ describe('la Cornice', () => {
     ])('la cornice non legge `in_arrivo` del registro: un prodotto in arrivo per chi non ha una sessione si apre nel workspace dove il backoffice lo dà `attivo`; dove lo dà `disponibile` porta chi amministra a Impostazioni › Moduli, e non è «Presto» (sprint 16 · T7.2; sprint 69 · T2.2; voce 2544, %j)', async (prodotti, aperti) => {
         const { registro } = await import('./index');
         // La premessa: per il registro CRM e Bookings sono in arrivo senza «Presto». Dalla v5.153.0 (voce #5365) non lo sono più,
-        // e qui lo si scrive (Amministrazione lo è dalla v5.192.1, voce #6014). Se la cornice lo leggesse come «Presto», le due voci non si aprirebbero.
+        // e qui lo si scrive (Amministrazione lo è stata dalla v5.192.1 alla v5.220.0). Se la cornice lo leggesse come «Presto», le due voci non si aprirebbero.
         const inArrivo = registro.filter((voce) => ['crm', 'bookings'].includes(voce.id));
         inArrivo.forEach((voce) => { voce.in_arrivo = true; });
         onTestFinished(() => inArrivo.forEach((voce) => { voce.in_arrivo = false; }));
-        expect(registro.filter((voce) => voce.in_arrivo && !voce.presto).map((voce) => voce.id)).toStrictEqual(['crm', 'bookings', 'business']);
+        expect(registro.filter((voce) => voce.in_arrivo && !voce.presto).map((voce) => voce.id)).toStrictEqual(['crm', 'bookings']);
 
         await mostra(<Cornice dati={{ ...dati, prodotti }} onLogout={esciSenzaEffetto}><p>La pagina</p></Cornice>);
 

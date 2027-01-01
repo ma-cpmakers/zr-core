@@ -2761,7 +2761,7 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     '«Presto» è anche in arrivo' => ['Ogni prodotto «Presto» è anche in arrivo'],
     'quali, lo dice il registro' => ['quali prodotti lo sono lo dice il registro (`resources/registro/prodotti.json`)'],
     // Sprint 26 · T8.4 (voce #1792): dal 12/10/2026 il CRM è per tutti. Chi legge che cosa, e quali restano in arrivo.
-    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: Amministrazione è in arrivo e non è «Presto» (dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti)'],
+    'chi non ha una sessione legge `in_arrivo`' => ['Una pagina senza sessione legge `in_arrivo`, non `presto`: oggi nessun modulo è in arrivo senza essere «Presto» (Amministrazione lo è stata dalla `v5.192.1` alla `v5.220.0`)'],
     'dalla v1.16.0 il CRM non è più in arrivo' => ['Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo dà `disponibile` a ogni workspace'],
     // Voce #3567 (Decisione di zr-pm-07 del 09/11/2026): Finanze è per tutti, come il CRM.
     'dalla v4.29.0 nemmeno Finanze' => ['Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà `disponibile` a ogni workspace e la accende in quelli nuovi'],
@@ -2770,7 +2770,9 @@ it('il README dice, subito dopo il paragrafo di nomeDellaVoce, i due sì o no di
     // Voce #5365 (zr-pm-ac, 19/12/2026): Bookings è aperta a tutti, e in arrivo restano i soli «Presto».
     'dalla v5.153.0 nemmeno Bookings' => ['Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti'],
     // Voce #5584 (zr-pm-ac, 23/12/2026): AI Board è entrata «Presto» nella v5.172.0 ed è aperta dalla v5.172.1: i «Presto» tornano tre.
-    'quali restano in arrivo' => ['in arrivo restano Amministrazione e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
+    'quali restano in arrivo' => ['in arrivo restano i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`)'],
+    // v5.220.1 (zr-pm-ac, 01/01/2027): business.zeiras.com è aperto a tutti, e Amministrazione non è più in arrivo.
+    'dalla v5.220.1 nemmeno Amministrazione' => ['Dalla `v5.220.1` nemmeno Amministrazione è in arrivo (`in_arrivo: false`): business.zeiras.com è aperto a tutti dal 1/1/2027'],
 ]);
 
 // Sprint 26 · T8 (voce #1792): la guida del modulo nuovo dice quando `in_arrivo` si è spento per il CRM, e nel passo del registro
@@ -2802,7 +2804,7 @@ function frasiDellaGuidaSuInArrivo(): array
         // Seconda lettura della PR #59, S1: in arrivo allora, per il registro di allora; dal 12/10/2026 il CRM non lo è più.
         'che cosa mostrava Registrati' => ['Registrati, in zr-home, leggeva `presto` e mostrava «Disponibile» due moduli che il registro dava allora in arrivo, CRM e Bookings (fino alla `v1.15.0`)', PASSO_DEL_REGISTRO],
         'che cosa si legge' => ['Chi non ha una sessione legge `in_arrivo`', PASSO_DEL_REGISTRO],
-        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, e lo restano Amministrazione e i tre «Presto» (Amministrazione dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti)', PASSO_DEL_REGISTRO],
+        'quali sono in arrivo oggi' => ['dalla `v1.16.0` il CRM non lo è più (dal 12/10/2026 è per tutti), dalla `v4.29.0` nemmeno Finanze, dalla `v5.32.3` nemmeno Project (dal 4/12/2026 è per tutti), dalla `v5.153.0` nemmeno Bookings, dalla `v5.220.1` nemmeno Amministrazione (lo era dalla `v5.192.1`), e lo restano i tre «Presto»', PASSO_DEL_REGISTRO],
     ];
 }
 
@@ -2897,7 +2899,7 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
     $registro = registroDeiProdotti();
     // Il registro del pacchetto col primo prodotto che non è né in arrivo né «Presto», Dashboard a parte, rimesso in arrivo (dalla
-    // v5.192.1 è in arrivo senza essere «Presto» la sola Amministrazione, voce #6014)…
+    // v5.192.1 alla v5.220.0 era in arrivo senza essere «Presto» la sola Amministrazione, voce #6014; dalla v5.220.1 nessuno)…
     $rimesso = array_column(array_filter($registro, fn (array $voce): bool => $voce['id'] !== 'home' && ! $voce['in_arrivo'] && ! $voce['presto']), 'id')[0] ?? null;
     $conUnoInPiu = array_map(fn (array $voce): array => $voce['id'] === $rimesso ? [...$voce, 'in_arrivo' => true] : $voce, $registro);
     // … e senza il primo dei «Presto» (oggi Report): gli altri prodotti restano com'erano.
@@ -2928,28 +2930,28 @@ it('README e guida dicono chi è in arrivo com\'è nel registro: i prodotti in a
         ]);
 });
 
-// Lettura della PR #60, R4, riscritto con la voce #5365 e di nuovo con la voce #6014: dalla v5.153.0 alla v5.192.0 nessun prodotto
-// era in arrivo senza essere «Presto», dalla v5.192.1 lo è Amministrazione, e i documenti di oggi la nominano. Il giorno che esce
-// per tutti il controllo deve accettare i documenti senza nomi, con quel registro e non con quello di oggi.
-it('README e guida possono tornare a non nominare nessuno in arrivo senza essere «Presto»: con un registro in cui nessun prodotto lo è il controllo accetta i documenti con le tre frasi senza nomi, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voci #5365 e #6014)', function () {
+// Lettura della PR #60, R4, riscritto con la voce #5365, con la voce #6014 e con la v5.220.1: dalla v5.153.0 alla v5.192.0 nessun
+// prodotto era in arrivo senza essere «Presto», dalla v5.192.1 alla v5.220.0 lo è stata Amministrazione, e dalla v5.220.1 di nuovo
+// nessuno. Il giorno che un prodotto torna in arrivo il controllo deve accettare i documenti che lo nominano, con quel registro.
+it('README e guida possono tornare a nominare chi è in arrivo senza essere «Presto»: con un registro in cui Amministrazione lo è il controllo accetta i documenti con le tre frasi che la nominano, e non quelli di oggi; col registro di oggi non accetta quei documenti (lettura della PR #60, R4; voci #5365 e #6014; v5.220.1)', function () {
     $readme = (string) file_get_contents(__DIR__.'/../../README.md');
     $guida = (string) file_get_contents(__DIR__.'/../../MODULO-NUOVO.md');
     $nomi = json_decode(File::get(__DIR__.'/../../resources/lingue/it.json'), true, flags: JSON_THROW_ON_ERROR);
-    $nome = preg_quote($nomi['business'], '/');
-    $senza = array_map(fn (array $voce): array => $voce['id'] === 'business' ? [...$voce, 'in_arrivo' => false] : $voce, registroDeiProdotti());
-    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, senza il nome.
+    $nome = $nomi['business'];
+    $con = array_map(fn (array $voce): array => $voce['id'] === 'business' ? [...$voce, 'in_arrivo' => true] : $voce, registroDeiProdotti());
+    // I documenti di quel giorno, ricavati da quelli di oggi: le tre frasi, col nome.
     $readmeDiQuelGiorno = (string) preg_replace(
-        ["/non\\s+`presto`:\\s+{$nome}\\s+è\\s+in\\s+arrivo\\s+e\\s+non\\s+è\\s+«Presto»/u", "/in\\s+arrivo\\s+restano\\s+{$nome}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u"],
-        ['non `presto`: oggi nessun modulo è in arrivo senza essere «Presto»', 'in arrivo restano i $1 «Presto»'],
+        ['/non\s+`presto`:\s+oggi\s+nessun\s+modulo\s+è\s+in\s+arrivo\s+senza\s+essere\s+«Presto»/u', '/in\s+arrivo\s+restano\s+i\s+(\pL+)\s+«Presto»/u'],
+        ["non `presto`: {$nome} è in arrivo e non è «Presto»", "in arrivo restano {$nome} e i $1 «Presto»"],
         $readme,
         -1,
         $nelReadme,
     );
-    $guidaDiQuelGiorno = (string) preg_replace("/e\\s+lo\\s+restano\\s+{$nome}\\s+e\\s+i\\s+(\\pL+)\\s+«Presto»/u", 'e lo restano i $1 «Presto»', $guida, -1, $nellaGuida);
+    $guidaDiQuelGiorno = (string) preg_replace('/e\s+lo\s+restano\s+i\s+(\pL+)\s+«Presto»/u', "e lo restano {$nome} e i $1 «Presto»", $guida, -1, $nellaGuida);
 
-    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi che nominano Amministrazione (due nel README, una nella guida): se è uscita per tutti, questo caso si riscrive partendo dai documenti senza nomi.')
-        ->and(difettiDiChiEInArrivo($senza, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
-        ->and(count(difettiDiChiEInArrivo($senza, $readme, $guida)))->toBe(3)
+    expect([$nelReadme, $nellaGuida])->toBe([2, 1], 'README e guida non hanno più le tre frasi senza nomi (due nel README, una nella guida): se un prodotto è tornato in arrivo senza essere «Presto», questo caso si riscrive partendo dai documenti che lo nominano.')
+        ->and(difettiDiChiEInArrivo($con, $readmeDiQuelGiorno, $guidaDiQuelGiorno))->toBe([])
+        ->and(count(difettiDiChiEInArrivo($con, $readme, $guida)))->toBe(3)
         ->and(count(difettiDiChiEInArrivo(registroDeiProdotti(), $readmeDiQuelGiorno, $guidaDiQuelGiorno)))->toBe(3);
 });
 
