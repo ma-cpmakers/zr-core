@@ -267,7 +267,7 @@ import '../../css/zeiras/DataTable.css';
       sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
       foglio,
       h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
-      fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi) */
+      fAct.length && p.filterTags !== false ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi); filterTags false: niente etichette né «Togli i filtri», li mostra la pagina (richiesta 683) */
         onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
       h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },

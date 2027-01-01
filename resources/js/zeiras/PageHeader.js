@@ -9,13 +9,15 @@ import { Icon } from './Icon';
 import { Label } from './Label';
 import { Breadcrumb } from './Breadcrumb';
 import { fmtNum } from './interni/fmtNum';
+import { PAGE_HEAD_TEXTS, fmtIntero } from './interni/fmtIntero';
+import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
-import { PAGE_HEAD_TEXTS } from './interni/PAGE_HEAD_TEXTS';
 import { StatusLabel } from './StatusLabel';
 
   function PageHeader(p) {
     var L = useCompLabels(PAGE_HEAD_TEXTS, p.labels, 'PageHeader'), ty = typeof p.type === 'string' ? { label: p.type } : p.type, tl = ty && ty.label;
-    var t1 = h('h1', null, p.title, p.count != null ? countParts(p.count > 99 ? '99+' : fmtNum(p.count), 'zr-count zr-page-count', p.countLabel || fmtNum(p.count)) : null);
+    var lg = useLabels().lang, cn = p.count == null ? null : p.countFull ? fmtIntero(p.count, lg) : p.count > 99 ? '99+' : fmtNum(p.count); /* countFull: il numero intero nella testata, con le migliaia separate nella lingua dell'app; senza, oltre 99 «99+» (richiesta 682) */
+    var t1 = h('h1', null, p.title, cn != null ? countParts(cn, 'zr-count zr-page-count', p.countLabel || (p.countFull ? cn : fmtNum(p.count))) : null);
     return h('div', { className: cx('zr-page-head', p.size === 'object' && 'is-object') },
       h('div', { className: 'zr-page-head-text' },
         p.crumbs && p.crumbs.length ? h(Breadcrumb, { items: p.crumbs, label: L.crumbs, className: 'zr-page-crumbs' }) : p.overline ? h('span', { className: 'zr-overline' }, p.overline) : null,
