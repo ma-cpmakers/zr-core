@@ -1138,7 +1138,8 @@ button.zr-agenda-ev:focus-visible { outline: 2px solid var(--focus); outline-off
 .zr-cell-person small { font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
 .zr-cell-owner { display: inline-flex; align-items: center; gap: var(--space-2); }
 .zr-filterbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
-.zr-filter-search { width: 280px; }
+.zr-filter-search { width: 280px; max-width: 100%; }
+.zr-filter-search input { min-width: 0; } /* senza, il campo non scende sotto la sua larghezza propria (20 caratteri: 449 px col testo al 200%) e allarga la FilterBar e la colonna che la contiene (richiesta 687) */
 .zr-filter-search-wrap { display: flex; flex-direction: column; gap: var(--space-1); }
 .zr-filterbar:has(> .zr-filter-search-wrap) { align-items: flex-start; } /* con la frase d'aiuto i filtri si allineano al campo, non al blocco */
 .zr-filter-hint { margin: 0; font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
@@ -2451,7 +2452,7 @@ a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offse
 .zr-pager [aria-disabled="true"]:hover { background: none; }
 .zr-pager-gap { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; color: var(--ink-muted); }
 .zr-pager-of { display: none; padding: 0 var(--space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.zr-pager-size { display: flex; align-items: center; gap: var(--space-2); }
+.zr-pager-size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); max-width: 100%; } /* etichetta e scelta vanno a capo invece di uscire dalla riga: a 320 px col testo al 200% «Filas por página» e il select facevano 315 px su 288 (richiesta 686) */
 .zr-pager-size label { color: var(--ink-muted); white-space: nowrap; }
 .zr-pager-size select { width: auto; height: 36px; }
 .zr-pager-cap { flex-basis: 100%; margin: 0; color: var(--ink-muted); }
@@ -2460,6 +2461,8 @@ a.zr-stepnav-link:focus-visible { outline: 2px solid var(--focus); outline-offse
   .zr-pager-pages { display: none; }
   .zr-pager-of { display: inline-flex; }
   .zr-pager { flex-direction: column; justify-content: center; text-align: center; }
+  .zr-pager-size { justify-content: center; }
+  .zr-pager-size label, .zr-pager-of { white-space: normal; } /* sotto i 720 px l'etichetta e «Página 1 de 10» vanno a capo anche loro, se la riga non basta (richiesta 686) */
 }
 @media (max-width: 359px) {
   .zr-pager-word { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
