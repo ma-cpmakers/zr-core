@@ -2759,10 +2759,10 @@ describe('il pannello delle notifiche', () => {
 
     it.each([[undefined], ['pm'], ['crm']])('un clic su una notifica del CRM apre la sua risorsa nel CRM, nel workspace dei dati: il contatto, le impostazioni della pipeline, e per una nota il contatto a cui è attaccata; ogni altra apre la pagina delle notifiche — dal prodotto «%s» (sprint 21 · T3.1, T3.2, T3.3)', async (prodotto) => {
         expect(await apertiDalPannello(dati, prodotto)).toStrictEqual([
-            `${nelCrm}/contatti/uat-persona-1`,
-            `${nelCrm}/pipeline/uat-pipeline-1/impostazioni`,
+            `${nelCrm}/contacts/uat-persona-1`,
+            `${nelCrm}/pipeline/uat-pipeline-1/settings`,
             // Il contatto della nota, non la nota.
-            `${nelCrm}/contatti/uat-persona-2`,
+            `${nelCrm}/contacts/uat-persona-2`,
             // Senza l'id che il percorso chiede, o con un id malfatto: mai un indirizzo composto a metà.
             paginaDelleNotifiche,
             paginaDelleNotifiche,
@@ -2792,11 +2792,11 @@ describe('il pannello delle notifiche', () => {
         ['un altro workspace', 'pm', { workspace: 'acme-vendite' }, 'https://crm.zeiras.com/w/acme-vendite'],
     ])('un clic su una notifica di un\'opportunità, di un\'attività o di ciò che viene assegnato apre la sua pagina nel CRM, nel workspace dell\'elenco — %s —: l\'opportunità, il contatto e l\'azienda col loro id, «Da fare» senza (sprint 23 · T3.1, T3.2, T3.3)', async (_quale, prodotto, dellElenco, nelWorkspace) => {
         const tipi = [
-            ['com.zeiras.crm.trattativa.creata', '/opportunita/uat-x-1'], ['com.zeiras.crm.trattativa.modificata', '/opportunita/uat-x-2'],
-            ['com.zeiras.crm.attivita.creata', '/da-fare'], ['com.zeiras.crm.attivita.modificata', '/da-fare'], ['com.zeiras.crm.attivita.eliminata', '/da-fare'],
-            ['crm.persona.assegnata', '/contatti/uat-x-6'], ['crm.organizzazione.assegnata', '/aziende/uat-x-7'], ['crm.trattativa.assegnata', '/opportunita/uat-x-8'], ['crm.attivita.assegnata', '/da-fare'],
+            ['com.zeiras.crm.trattativa.creata', '/opportunities/uat-x-1'], ['com.zeiras.crm.trattativa.modificata', '/opportunities/uat-x-2'],
+            ['com.zeiras.crm.attivita.creata', '/to-do'], ['com.zeiras.crm.attivita.modificata', '/to-do'], ['com.zeiras.crm.attivita.eliminata', '/to-do'],
+            ['crm.persona.assegnata', '/contacts/uat-x-6'], ['crm.organizzazione.assegnata', '/companies/uat-x-7'], ['crm.trattativa.assegnata', '/opportunities/uat-x-8'], ['crm.attivita.assegnata', '/to-do'],
         ] satisfies [string, string][];
-        const elenco = tipi.map(([tipo, percorso], indice) => ({ id: `uat-n${80 - indice}`, creata_il: '2026-10-06T11:55:00Z', letta: true, app: 'crm', tipo, ids: percorso === '/da-fare' ? {} : { id: `uat-x-${indice + 1}` } }));
+        const elenco = tipi.map(([tipo, percorso], indice) => ({ id: `uat-n${80 - indice}`, creata_il: '2026-10-06T11:55:00Z', letta: true, app: 'crm', tipo, ids: percorso === '/to-do' ? {} : { id: `uat-x-${indice + 1}` } }));
 
         expect(await apertiDalPannello(dati, prodotto, elenco, dellElenco)).toStrictEqual(tipi.map(([, percorso]) => nelWorkspace + percorso));
     });
@@ -2811,18 +2811,18 @@ describe('il pannello delle notifiche', () => {
             { id: 'uat-n89', creata_il: '2026-10-06T11:55:00Z', letta: true, app: 'crm', tipo: 'com.zeiras.crm.motivo.eliminato', ids: {} },
         ];
 
-        expect(await apertiDalPannello(dati, 'crm', deiMotivi)).toStrictEqual([`${nelCrm}/impostazioni`, `${nelCrm}/impostazioni`, paginaDelleNotifiche]);
+        expect(await apertiDalPannello(dati, 'crm', deiMotivi)).toStrictEqual([`${nelCrm}/settings`, `${nelCrm}/settings`, paginaDelleNotifiche]);
     });
 
     it('un clic su una nota apre la cosa più specifica a cui è legata — l\'opportunità, poi il contatto, poi l\'azienda —, e senza un legame in forma la pagina delle notifiche (sprint 23 · T3.4)', async () => {
         const note = [
             // Come la dà la parte server: i soli id del percorso che si apre.
-            [{ trattativa_id: 'uat-opp-1' }, `${nelCrm}/opportunita/uat-opp-1`],
-            [{ persona_id: 'uat-persona-2' }, `${nelCrm}/contatti/uat-persona-2`],
-            [{ organizzazione_id: 'uat-azienda-3' }, `${nelCrm}/aziende/uat-azienda-3`],
+            [{ trattativa_id: 'uat-opp-1' }, `${nelCrm}/opportunities/uat-opp-1`],
+            [{ persona_id: 'uat-persona-2' }, `${nelCrm}/contacts/uat-persona-2`],
+            [{ organizzazione_id: 'uat-azienda-3' }, `${nelCrm}/companies/uat-azienda-3`],
             // Con tutti e tre i legami vince l'opportunità; con un'opportunità fuori forma si prova il percorso dopo.
-            [{ trattativa_id: 'uat-opp-1', persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, `${nelCrm}/opportunita/uat-opp-1`],
-            [{ trattativa_id: '../x', organizzazione_id: 'uat-azienda-3' }, `${nelCrm}/aziende/uat-azienda-3`],
+            [{ trattativa_id: 'uat-opp-1', persona_id: 'uat-persona-2', organizzazione_id: 'uat-azienda-3' }, `${nelCrm}/opportunities/uat-opp-1`],
+            [{ trattativa_id: '../x', organizzazione_id: 'uat-azienda-3' }, `${nelCrm}/companies/uat-azienda-3`],
             [{ id: 'uat-nota-9' }, paginaDelleNotifiche],
             [{ trattativa_id: '../x', persona_id: 'uat/persona' }, paginaDelleNotifiche],
         ] satisfies [Record<string, string>, string][];
@@ -2896,13 +2896,13 @@ describe('il pannello delle notifiche', () => {
         expect(degliSprint.map((notifica) => destinazioneDellaNotifica(notifica, dati.workspace.slug, dati.prodotti))).toStrictEqual([undefined, undefined, undefined, undefined]);
     });
 
-    // Un'azienda del CRM, che nel contratto è una `organizzazione`: creata o modificata, si apre la sua pagina in `/aziende`.
+    // Un'azienda del CRM, che nel contratto è una `organizzazione`: creata o modificata, si apre la sua pagina in `/companies`.
     const delleAziende = ['creata', 'modificata'].map((cosa, indice) => ({
         id: `uat-n${79 - indice}`, creata_il: '2026-10-06T11:55:00Z', letta: false, app: 'crm', tipo: `com.zeiras.crm.organizzazione.${cosa}`, ids: { id: `uat-azienda-${indice + 1}` },
     }));
 
-    it.each([[undefined], ['pm'], ['crm']])('un clic su una notifica di un\'azienda del CRM apre la pagina di quell\'azienda, `/aziende/<id>` dopo `/w/<slug>`, mai `/organizzazioni/<id>` — dal prodotto «%s» (sprint 21 · T5.2)', async (prodotto) => {
-        expect(await apertiDalPannello(dati, prodotto, delleAziende)).toStrictEqual([`${nelCrm}/aziende/uat-azienda-1`, `${nelCrm}/aziende/uat-azienda-2`]);
+    it.each([[undefined], ['pm'], ['crm']])('un clic su una notifica di un\'azienda del CRM apre la pagina di quell\'azienda, `/companies/<id>` dopo `/w/<slug>`, mai `/organizzazioni/<id>` — dal prodotto «%s» (sprint 21 · T5.2)', async (prodotto) => {
+        expect(await apertiDalPannello(dati, prodotto, delleAziende)).toStrictEqual([`${nelCrm}/companies/uat-azienda-1`, `${nelCrm}/companies/uat-azienda-2`]);
     });
 
     it('in un workspace dove il CRM non si può aprire, un clic su una notifica di un\'azienda apre la pagina delle notifiche (sprint 21 · T5.2, T3.4)', async () => {
@@ -2918,9 +2918,9 @@ describe('il pannello delle notifiche', () => {
         const aperti = await apertiDalPannello(dati, prodotto, conGliId, { workspace: 'acme-vendite' });
 
         expect(aperti).toStrictEqual([
-            `${nelCrmDellAltro}/contatti/uat-persona-1`,
-            `${nelCrmDellAltro}/pipeline/uat-pipeline-1/impostazioni`,
-            `${nelCrmDellAltro}/contatti/uat-persona-2`,
+            `${nelCrmDellAltro}/contacts/uat-persona-1`,
+            `${nelCrmDellAltro}/pipeline/uat-pipeline-1/settings`,
+            `${nelCrmDellAltro}/contacts/uat-persona-2`,
             // Ciò che non ha dove andare resta alla pagina delle notifiche, in qualunque workspace sia l'elenco.
             paginaDelleNotifiche,
             paginaDelleNotifiche,
@@ -2930,7 +2930,7 @@ describe('il pannello delle notifiche', () => {
             paginaDelleNotifiche,
         ]);
         expect(aperti.some((indirizzo) => String(indirizzo).includes('/w/acme-marketing'))).toBe(false);
-        expect(await apertiDalPannello(dati, prodotto, delleAziende, { workspace: 'acme-vendite' })).toStrictEqual([`${nelCrmDellAltro}/aziende/uat-azienda-1`, `${nelCrmDellAltro}/aziende/uat-azienda-2`]);
+        expect(await apertiDalPannello(dati, prodotto, delleAziende, { workspace: 'acme-vendite' })).toStrictEqual([`${nelCrmDellAltro}/companies/uat-azienda-1`, `${nelCrmDellAltro}/companies/uat-azienda-2`]);
     });
 
     it.each([
@@ -2942,9 +2942,9 @@ describe('il pannello delle notifiche', () => {
         const dellaPagina = { ...dati, prodotti };
 
         expect((await apertiDalPannello(dellaPagina, undefined, conGliId, { workspace: 'acme-vendite' })).slice(0, 3)).toStrictEqual([
-            `${nelCrmDellAltro}/contatti/uat-persona-1`,
-            `${nelCrmDellAltro}/pipeline/uat-pipeline-1/impostazioni`,
-            `${nelCrmDellAltro}/contatti/uat-persona-2`,
+            `${nelCrmDellAltro}/contacts/uat-persona-1`,
+            `${nelCrmDellAltro}/pipeline/uat-pipeline-1/settings`,
+            `${nelCrmDellAltro}/contacts/uat-persona-2`,
         ]);
         // Nel workspace della pagina, invece, lo stato dei suoi dati decide come prima.
         expect(await apertiDalPannello(dellaPagina)).toStrictEqual(conGliId.map(() => paginaDelleNotifiche));
@@ -2966,7 +2966,7 @@ describe('il pannello delle notifiche', () => {
     });
 
     it('con l\'elenco del workspace della pagina tutto è come prima: gli stessi indirizzi, e l\'elenco si mostra anche quando la parte server non dice di quale workspace è (sprint 22 · T1.4)', async () => {
-        expect((await apertiDalPannello(dati)).slice(0, 3)).toStrictEqual([`${nelCrm}/contatti/uat-persona-1`, `${nelCrm}/pipeline/uat-pipeline-1/impostazioni`, `${nelCrm}/contatti/uat-persona-2`]);
+        expect((await apertiDalPannello(dati)).slice(0, 3)).toStrictEqual([`${nelCrm}/contacts/uat-persona-1`, `${nelCrm}/pipeline/uat-pipeline-1/settings`, `${nelCrm}/contacts/uat-persona-2`]);
 
         // Senza `workspace` non è un errore: il pannello mostra le notifiche, solo che un clic non sa dove aprirle.
         vi.stubGlobal('fetch', vi.fn(async () => risposta({ data: conGliId })));
@@ -3055,14 +3055,14 @@ describe('il pannello delle notifiche', () => {
         const opzioni = fetchFinto.mock.calls[1]?.[1];
         expect([opzioni?.method, opzioni?.body, opzioni?.keepalive]).toStrictEqual(['PATCH', '{"letta":true}', true]);
         expect(['Accept', 'Content-Type', 'X-XSRF-TOKEN', 'Persona'].map((nome) => new Headers(opzioni?.headers).get(nome))).toStrictEqual(['application/json', 'application/json', 'eyJpdiI6Ik1h==', 'ada%40example.com']);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-1`]]);
         // Con `window.location.assign` dopo l'apertura la pagina non c'è più: la richiesta deve essere già partita.
         expect(fetchFinto.mock.invocationCallOrder[1]).toBeLessThan(naviga.mock.invocationCallOrder[0] ?? 0);
 
         // Ogni notifica chiede la sua lettura.
         await apre(1);
         expect(richieste(fetchFinto).slice(2)).toStrictEqual(['GET /cornice/notifiche', laLettura('uat-n68')]);
-        expect(naviga.mock.calls[1]).toStrictEqual([`${nelCrm}/pipeline/uat-pipeline-1/impostazioni`]);
+        expect(naviga.mock.calls[1]).toStrictEqual([`${nelCrm}/pipeline/uat-pipeline-1/settings`]);
     });
 
     // Sprint 115 · T2 (voce #2909, Decisione 22190): in assistenza («Accedi come» dello staff) la campanella mostra e non scrive.
@@ -3087,7 +3087,7 @@ describe('il pannello delle notifiche', () => {
 
         await apre(0);
         await act(async () => prossimoGiro());
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-1`]]);
         expect(richieste(fetchFinto)).toStrictEqual(['GET /cornice/notifiche']);
         expect(campanella()).toBe('3');
     });
@@ -3100,7 +3100,7 @@ describe('il pannello delle notifiche', () => {
 
         await apre(0);
         await act(async () => prossimoGiro());
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-1`]]);
         expect(richieste(fetchFinto)).toStrictEqual(['GET /cornice/notifiche', laLettura('uat-n69')]);
         expect([campanella(), detto()]).toStrictEqual(['3', '']);
     });
@@ -3147,7 +3147,7 @@ describe('il pannello delle notifiche', () => {
 
         await lettura.arriva(segnata('uat-n67', alSecondo(8)));
         await act(prossimoGiro);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-2`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-2`]]);
         expect([campanella(), detto()]).toStrictEqual(['3', '']);
     });
 
@@ -3305,21 +3305,21 @@ describe('il pannello delle notifiche', () => {
 
     // v2.25.3 (zr-crm, nota 16079 del #95). Quando un consumo porta sotto zero il credito di un pacchetto, il CRM manda al
     // responsabile del contatto una notifica che non è un evento: il tipo arriva senza `com.zeiras.` davanti. Un clic apre il
-    // contatto, `/contatti/<persona_id>`, e la segna letta; l'`id` dell'acquisto, che non ha una pagina sua, non entra
+    // contatto, `/contacts/<persona_id>`, e la segna letta; l'`id` dell'acquisto, che non ha una pagina sua, non entra
     // nell'indirizzo. Sotto il titolo, il nome della voce del catalogo.
     const delCreditoSottoZero = { id: 'uat-n78', creata_il: '2026-10-06T11:55:00Z', letta: false, app: 'crm' as string | null, tipo: 'crm.acquisto.scoperto', autore_nome: 'Bruno Neri', risorsa_nome: 'UAT Pacchetto 10 lezioni', per_me: true, ids: { persona_id: 'uat-persona-7' } as Record<string, string> };
 
     it.each<[string, Record<string, string>]>([
         ['col solo `persona_id`, come lo dà la parte server', { persona_id: 'uat-persona-7' }],
         ['anche se fra gli `ids` arrivasse l\'`id` dell\'acquisto', { persona_id: 'uat-persona-7', id: 'uat-acquisto-3' }],
-    ])('un clic su una notifica del credito sotto zero apre il contatto nel CRM, `/contatti/<persona_id>`, e la segna letta — %s (v2.25.3)', async (_quale, ids) => {
+    ])('un clic su una notifica del credito sotto zero apre il contatto nel CRM, `/contacts/<persona_id>`, e la segna letta — %s (v2.25.3)', async (_quale, ids) => {
         const fetchFinto = rotteDelClic([{ data: [{ ...delCreditoSottoZero, ids }] }]);
         vi.stubGlobal('fetch', fetchFinto);
         const naviga = vi.fn();
         await mostra(<Cornice dati={{ ...dati, non_lette: 1 }} naviga={naviga} onLogout={esciSenzaEffetto} />);
 
         await apre(0);
-        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contatti/uat-persona-7']]);
+        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contacts/uat-persona-7']]);
         expect(richieste(fetchFinto).filter((richiesta) => richiesta.startsWith('PATCH'))).toStrictEqual([laLettura('uat-n78')]);
     });
 
@@ -3374,10 +3374,10 @@ describe('il pannello delle notifiche', () => {
     // responsabile, altrimenti l'azienda, altrimenti la pagina delle scadenze; il riepilogo del giorno apre le scadenze. L'`id`
     // della scadenza non entra mai nell'indirizzo: la scadenza non ha una pagina sua.
     it.each<[string, Record<string, string>, string]>([
-        ['col contatto', { persona_id: 'uat-persona-7', organizzazione_id: 'uat-azienda-2' }, '/contatti/uat-persona-7'],
-        ['con l\'azienda e senza il contatto', { organizzazione_id: 'uat-azienda-2' }, '/aziende/uat-azienda-2'],
-        ['senza contatto e senza azienda', {}, '/scadenze'],
-        ['con l\'`id` della scadenza e nient\'altro', { id: 'uat-scadenza-1' }, '/scadenze'],
+        ['col contatto', { persona_id: 'uat-persona-7', organizzazione_id: 'uat-azienda-2' }, '/contacts/uat-persona-7'],
+        ['con l\'azienda e senza il contatto', { organizzazione_id: 'uat-azienda-2' }, '/companies/uat-azienda-2'],
+        ['senza contatto e senza azienda', {}, '/renewals'],
+        ['con l\'`id` della scadenza e nient\'altro', { id: 'uat-scadenza-1' }, '/renewals'],
     ])('un clic sul preavviso di una scadenza apre la sua pagina nel CRM e la segna letta — %s (sprint 70 · T2.1)', async (_quale, ids, percorso) => {
         const fetchFinto = rotteDelClic([{ data: [{ ...delleScadenze[0]!, ids }] }]);
         vi.stubGlobal('fetch', fetchFinto);
@@ -3396,7 +3396,7 @@ describe('il pannello delle notifiche', () => {
         await mostra(<Cornice dati={{ ...dati, non_lette: 1 }} naviga={naviga} onLogout={esciSenzaEffetto} />);
 
         await apre(0);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/scadenze`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/renewals`]]);
         expect(richieste(fetchFinto).filter((richiesta) => richiesta.startsWith('PATCH'))).toStrictEqual([laLettura('uat-n81')]);
     });
 
@@ -3453,7 +3453,7 @@ describe('il pannello delle notifiche', () => {
 
         await lettura.arriva(segnata('uat-n69', alSecondo(8)));
         expect(campanella()).toBe('2');
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-1`]]);
 
         // I dati del clic ridati in un altro oggetto, con lo stesso segno: è la stessa lettura, di prima del clic, e la contano
         // ancora. Il numero resta sceso.
@@ -3534,7 +3534,7 @@ describe('il pannello delle notifiche', () => {
         // a 1. Coi dati letti dopo il clic vale il loro numero anche lì: lo provano i casi più sopra, non questo.
         expect({ prima, aperta: naviga.mock.calls, partite: richieste(fetchFinto), dopo: [campanella(), detto()] }).toStrictEqual({
             prima: ['2', true],
-            aperta: [[`${nelCrm}/contatti/uat-persona-1`]],
+            aperta: [[`${nelCrm}/contacts/uat-persona-1`]],
             partite: ['GET /cornice/notifiche', laLettura('uat-n69')],
             // Coi dati del clic: la contavano già letta.
             dopo: ['2', ''],
@@ -3630,7 +3630,7 @@ describe('il pannello delle notifiche', () => {
 
         await apre(0);
         expect(richieste(fetchFinto)).toStrictEqual(['GET /cornice/notifiche', laLettura('uat-n69')]);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrmDellAltro}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrmDellAltro}/contacts/uat-persona-1`]]);
         expect([campanella(), detto()]).toStrictEqual(['3', '']);
     });
 
@@ -3661,7 +3661,7 @@ describe('il pannello delle notifiche', () => {
 
         await clic(voci()[0] ?? null);
         expect(richieste(fetchFinto)).toStrictEqual(['GET /cornice/notifiche', laLettura('uat-n69')]);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrmDellAltro}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrmDellAltro}/contacts/uat-persona-1`]]);
         expect([campanella(), detto()]).toStrictEqual(['1', '']);
 
         // Il pannello riaperto ricarica lo stesso elenco, letto prima della lettura: la notifica del clic è letta, e il numero
@@ -4761,7 +4761,7 @@ describe('il pannello delle notifiche', () => {
         await clic(uno('.zr-bell'));
         await clic(voci()[0] ?? null);
         await act(prossimoGiro);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-1`]]);
 
         await mostra(<p className="senza-cornice">Una pagina senza la cornice</p>);
         expect(aSchermo).toBeUndefined();
@@ -4859,7 +4859,7 @@ describe('il pannello delle notifiche', () => {
         await clic(uno('.zr-bell'));
         await clic(voci()[0] ?? null);
         await act(prossimoGiro);
-        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contatti/uat-persona-1`]]);
+        expect(naviga.mock.calls).toStrictEqual([[`${nelCrm}/contacts/uat-persona-1`]]);
     });
 
     it('montate la cornice di Ada e poi quella di Grace, smontata quella di Ada a schermo resta Grace; smontata anche quella di Grace, nessuno (sprint 57 · T2.3)', async () => {
@@ -5350,9 +5350,9 @@ describe('la ricerca', () => {
 
     it.each([
         ['Scrivere il brief', 'https://board.zeiras.com/w/zeta-ricerca/c/01k7b1s1'],
-        ['Grace Hopper', 'https://crm.zeiras.com/w/zeta-ricerca/contatti/01k7b1p1'],
-        ['Acme Srl', 'https://crm.zeiras.com/w/zeta-ricerca/aziende/01k7b1o1'],
-        ['Rinnovo 2027', 'https://crm.zeiras.com/w/zeta-ricerca/opportunita/01k7b1t1'],
+        ['Grace Hopper', 'https://crm.zeiras.com/w/zeta-ricerca/contacts/01k7b1p1'],
+        ['Acme Srl', 'https://crm.zeiras.com/w/zeta-ricerca/companies/01k7b1o1'],
+        ['Rinnovo 2027', 'https://crm.zeiras.com/w/zeta-ricerca/opportunities/01k7b1t1'],
     ])('scegliere «%s» apre la sua pagina nel modulo che ha quel tipo nel registro, nel workspace che la risposta dice e non in quello della pagina (sprint 25 · T4.1)', async (titolo, indirizzo) => {
         vi.stubGlobal('fetch', vi.fn(async () => trovati(diOgniTipo, 'zeta-ricerca')));
         const naviga = vi.fn();
@@ -7277,7 +7277,7 @@ describe('chi non ha accettato i documenti legali', () => {
         expect(naviga).not.toHaveBeenCalled();
 
         await lettura.arriva(laRisposta());
-        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contatti/uat-persona-1']]);
+        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contacts/uat-persona-1']]);
         expect(cornice().numero).toBe(numero);
         await act(prossimoGiro);
         expect(naviga).toHaveBeenCalledTimes(1);
@@ -7289,7 +7289,7 @@ describe('chi non ha accettato i documenti legali', () => {
     // un altro clic la richiede, e dopo una lettura riuscita anche (dallo sprint 53 · T3.1 una già letta chiede la lettura;
     // fino alla v2.13 il clic la apriva senza leggere).
     it.each<[string, () => Response, number, string[][]]>([
-        ['riuscita', () => risposta({ data: { letta: true }, persona: diSempre.persona.email }), 2, [['https://crm.zeiras.com/w/acme-marketing/contatti/uat-persona-1']]],
+        ['riuscita', () => risposta({ data: { letta: true }, persona: diSempre.persona.email }), 2, [['https://crm.zeiras.com/w/acme-marketing/contacts/uat-persona-1']]],
         ['non riuscita (500)', () => risposta({ persona: diSempre.persona.email }, 500), 2, []],
     ])('su una pagina caricata da meno di 30 secondi, due clic sulla stessa notifica prima che la lettura risponda fanno una lettura sola e, alla risposta, %s, al più un\'apertura: una alla lettura riuscita, nessuna all\'errore (sprint 52 · T4.1; sprint 53 · T2.1)', async (_come, laRisposta, letturePoi, aperte) => {
         // Il pannello si chiude al clic, e riaperto chiede l'elenco: dopo una lettura riuscita la parte server la dà letta.
@@ -7346,7 +7346,7 @@ describe('chi non ha accettato i documenti legali', () => {
 
         await lettura.arriva(risposta({ data: { letta: true }, persona: diSempre.persona.email }));
         await act(prossimoGiro);
-        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contatti/uat-persona-1']]);
+        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contacts/uat-persona-1']]);
     });
 
     it('su una pagina caricata da 60 secondi, se alla lettura con un clic risponde un\'altra persona la destinazione non si apre e la pagina si ricarica (sprint 53 · T1.2)', async () => {
@@ -7406,7 +7406,7 @@ describe('chi non ha accettato i documenti legali', () => {
 
         await lettura.arriva(risposta({ data: { letta: true }, persona: diSempre.persona.email }));
         await act(prossimoGiro);
-        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contatti/uat-persona-1']]);
+        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contacts/uat-persona-1']]);
     });
 
     // Sprint 53 · T4 (review R4): la lettura in volo ferma anche «Vedi tutte» e la notifica senza destinazione, che altrimenti
@@ -7437,7 +7437,7 @@ describe('chi non ha accettato i documenti legali', () => {
 
         await lettura.arriva(risposta({ data: { letta: true }, persona: diSempre.persona.email }));
         await act(prossimoGiro);
-        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contatti/uat-persona-1']]);
+        expect(naviga.mock.calls).toStrictEqual([['https://crm.zeiras.com/w/acme-marketing/contacts/uat-persona-1']]);
 
         // Arrivata la risposta, la notifica senza destinazione apre di nuovo la pagina delle notifiche, subito.
         await apri('.zr-notif-list .zr-notif-item', 1);

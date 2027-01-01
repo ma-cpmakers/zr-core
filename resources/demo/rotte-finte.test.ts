@@ -206,13 +206,13 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         const { destinazioneDellaNotifica } = await import('../js/frasi');
         const nelCrm = 'https://crm.zeiras.com/w/uat-marketing';
         expect(notifiche.slice(4, 14).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { crm: 'disponibile' }) ?? null)).toEqual([
-            `${nelCrm}/contatti/uat-persona-1`, `${nelCrm}/contatti/uat-persona-1`,
-            `${nelCrm}/pipeline/uat-pipeline-1/impostazioni`, `${nelCrm}/pipeline/uat-pipeline-1/impostazioni`,
-            `${nelCrm}/opportunita/uat-opp-1`, `${nelCrm}/contatti/uat-persona-2`, `${nelCrm}/aziende/uat-azienda-1`,
+            `${nelCrm}/contacts/uat-persona-1`, `${nelCrm}/contacts/uat-persona-1`,
+            `${nelCrm}/pipeline/uat-pipeline-1/settings`, `${nelCrm}/pipeline/uat-pipeline-1/settings`,
+            `${nelCrm}/opportunities/uat-opp-1`, `${nelCrm}/contacts/uat-persona-2`, `${nelCrm}/companies/uat-azienda-1`,
             null, null, null,
         ]);
         // Sprint 21 · T5: le due di un'azienda aprono la sua pagina nel CRM.
-        expect(notifiche.slice(14).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { crm: 'disponibile' }) ?? null)).toEqual([`${nelCrm}/aziende/uat-azienda-1`, `${nelCrm}/aziende/uat-azienda-1`]);
+        expect(notifiche.slice(14).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { crm: 'disponibile' }) ?? null)).toEqual([`${nelCrm}/companies/uat-azienda-1`, `${nelCrm}/companies/uat-azienda-1`]);
         // Delle prime quattro, quelle di ogni pagina di prova, dallo sprint 24 (T3) «Nuova scheda» apre la sua scheda; le altre tre
         // non hanno una destinazione: aprono la pagina delle notifiche.
         expect(notifiche.slice(0, 4).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo', crm: 'disponibile' }) ?? null)).toEqual(['https://board.zeiras.com/w/uat-marketing/c/uat-scheda-1', null, null, null]);
@@ -380,9 +380,9 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         const { destinazioneDellaNotifica } = await import('../js/frasi');
         const nelCrm = 'https://crm.zeiras.com/w/uat-marketing';
         expect(notifiche.slice(4).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo', crm: 'attivo' }) ?? null)).toEqual([
-            `${nelCrm}/opportunita/uat-opp-1`, `${nelCrm}/opportunita/uat-opp-1`,
-            `${nelCrm}/da-fare`, `${nelCrm}/da-fare`, `${nelCrm}/da-fare`,
-            `${nelCrm}/contatti/uat-persona-1`, `${nelCrm}/aziende/uat-azienda-1`, `${nelCrm}/opportunita/uat-opp-1`, `${nelCrm}/da-fare`,
+            `${nelCrm}/opportunities/uat-opp-1`, `${nelCrm}/opportunities/uat-opp-1`,
+            `${nelCrm}/to-do`, `${nelCrm}/to-do`, `${nelCrm}/to-do`,
+            `${nelCrm}/contacts/uat-persona-1`, `${nelCrm}/companies/uat-azienda-1`, `${nelCrm}/opportunities/uat-opp-1`, `${nelCrm}/to-do`,
         ]);
         expect(notifiche.slice(4).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo' }) ?? null)).toEqual(Array(9).fill(null));
         expect(notifiche.map((notifica) => [typeof notifica.ids, 'dati' in notifica, 'soggetto' in notifica])).toEqual(notifiche.map(() => ['object', false, false]));
@@ -404,7 +404,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
             ['uat-m2', 'crm', 'com.zeiras.crm.motivo.modificato', true, conChi ? 'Giulia Bianchi' : null, null, {}],
         ]);
         // Sprint 41 · T2.1: dalla `v2.7.0` aprono le Impostazioni del CRM; col CRM che non si può aprire, niente.
-        expect(notifiche.slice(-2).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo', crm: 'attivo' }) ?? null)).toEqual(['https://crm.zeiras.com/w/uat-marketing/impostazioni', 'https://crm.zeiras.com/w/uat-marketing/impostazioni']);
+        expect(notifiche.slice(-2).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo', crm: 'attivo' }) ?? null)).toEqual(['https://crm.zeiras.com/w/uat-marketing/settings', 'https://crm.zeiras.com/w/uat-marketing/settings']);
         expect(notifiche.slice(-2).map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo' }) ?? null)).toEqual([null, null]);
         expect(['it', 'en', 'es'].map((lingua) => notifiche.slice(-2).map((notifica) => rigaDellaNotifica(notifica, lingua)))).toEqual(conChi
             ? [
@@ -496,7 +496,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
             ['uat-e4', 'crm', 'crm.scadenze.riepilogo_del_giorno', true, null],
         ]);
         expect(notifiche.map((notifica) => destinazioneDellaNotifica(notifica, 'uat-marketing', { pm: 'attivo', crm: 'attivo' }))).toEqual([
-            `${nelCrm}/contatti/uat-persona-1`, `${nelCrm}/aziende/uat-azienda-1`, `${nelCrm}/scadenze`, `${nelCrm}/scadenze`,
+            `${nelCrm}/contacts/uat-persona-1`, `${nelCrm}/companies/uat-azienda-1`, `${nelCrm}/renewals`, `${nelCrm}/renewals`,
         ]);
     });
 
@@ -531,7 +531,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         const ultima = notifiche.at(-1)!;
 
         expect([ultima.id, ultima.app, ultima.tipo, ultima.letta, ultima.autore_nome, ultima.risorsa_nome, ultima.ids]).toEqual(['uat-r1', 'crm', 'crm.preventivo.richiesta', true, null, null, { id: 'uat-preventivo-1' }]);
-        expect(destinazioneDellaNotifica(ultima, 'uat-marketing', { pm: 'attivo', crm: 'attivo' })).toBe('https://crm.zeiras.com/w/uat-marketing/preventivi/uat-preventivo-1');
+        expect(destinazioneDellaNotifica(ultima, 'uat-marketing', { pm: 'attivo', crm: 'attivo' })).toBe('https://crm.zeiras.com/w/uat-marketing/quotes/uat-preventivo-1');
         expect(destinazioneDellaNotifica(ultima, 'uat-marketing', { pm: 'attivo' })).toBeUndefined();
         expect(['it', 'en', 'es'].map((lingua) => titoloDellaNotifica('crm.preventivo.richiesta', lingua))).toEqual(['Un cliente ha chiesto una modifica al preventivo', 'A client asked for changes to the quote', 'Un cliente ha pedido un cambio en el presupuesto']);
         expect(rigaDellaNotifica(ultima, 'it').titolo).toBe('Un cliente ha chiesto una modifica al preventivo');
@@ -571,7 +571,7 @@ describe('le rotte finte delle notifiche dicono quando, sull\'orologio che la pa
         const ultima = notifiche.at(-1)!;
 
         expect([ultima.id, ultima.app, ultima.tipo, ultima.letta, ultima.autore_nome, ultima.risorsa_nome, ultima.per_me, ultima.ids]).toEqual(['uat-d1', 'crm', 'crm.acquisto.scoperto', true, conChi ? 'Giulia Bianchi' : null, conChi ? 'UAT Pacchetto 10 lezioni' : null, conChi ? true : null, { persona_id: 'uat-persona-1' }]);
-        expect(destinazioneDellaNotifica(ultima, 'uat-marketing', { pm: 'attivo', crm: 'attivo' })).toBe('https://crm.zeiras.com/w/uat-marketing/contatti/uat-persona-1');
+        expect(destinazioneDellaNotifica(ultima, 'uat-marketing', { pm: 'attivo', crm: 'attivo' })).toBe('https://crm.zeiras.com/w/uat-marketing/contacts/uat-persona-1');
         expect(destinazioneDellaNotifica(ultima, 'uat-marketing', { pm: 'attivo' })).toBeUndefined();
         expect(['it', 'en', 'es'].map((lingua) => titoloDellaNotifica('crm.acquisto.scoperto', lingua))).toEqual(['Credito sotto zero: cliente da avvisare', 'Credit below zero: client to notify', 'Crédito bajo cero: cliente por avisar']);
         expect(rigaDellaNotifica(ultima, 'it').titolo).toBe(conChi ? '\u{2068}Giulia Bianchi\u{2069} ha registrato un consumo oltre i crediti: cliente da avvisare' : 'Credito sotto zero: cliente da avvisare');

@@ -3867,8 +3867,8 @@ it('il README dice che dalla v1.11.0 un clic su una notifica apre la sua risorsa
         ->and(str_contains($testi[$dove], $frase))->toBe(true);
 })->with([
     'la versione, e che cosa si apre' => ['punto', 'Dalla `v1.11.0` un clic su una notifica apre la sua risorsa, nel modulo da cui viene e, dalla `v1.12.0`, nel workspace dell\'elenco'],
-    'i due casi del CRM della `v1.11.0`; la nota ha il suo caso (sprint 23 · T3.7)' => ['punto', 'una notifica di un contatto del CRM apre `https://crm.zeiras.com/w/<slug>/contatti/<id>`, una di una pipeline le sue impostazioni, una di un\'azienda'],
-    'il caso delle aziende (sprint 21 · T5.2)' => ['punto', 'una di un\'azienda l\'elenco delle aziende col suo pannello aperto (`https://crm.zeiras.com/w/<slug>/aziende/<id>`)'],
+    'i due casi del CRM della `v1.11.0`; la nota ha il suo caso (sprint 23 · T3.7)' => ['punto', 'una notifica di un contatto del CRM apre `https://crm.zeiras.com/w/<slug>/contacts/<id>`, una di una pipeline le sue impostazioni, una di un\'azienda'],
+    'il caso delle aziende (sprint 21 · T5.2)' => ['punto', 'una di un\'azienda l\'elenco delle aziende col suo pannello aperto (`https://crm.zeiras.com/w/<slug>/companies/<id>`)'],
     // Sprint 70 · T1 (voce #2429): dalla `v3.0.0` le righe stanno in un file loro, e la funzione si importa da `…/resources/js/frasi`.
     'dove sta scritto' => ['punto', 'Dove si apre ogni tipo lo dice il registro (dalla `v3.0.0` le righe di `resources/registro/notifiche.json`, più sotto), e gli id sono quelli di `ids`'],
     'la funzione' => ['punto', 'la regola è `destinazioneDellaNotifica`, che chi mostra le notifiche in una pagina sua importa da `…/resources/js/frasi` (dalla `v3.0.0`: prima dall\'ingresso, vedi «Passare alla v3»)'],
@@ -4054,8 +4054,8 @@ it('il README dice quali notifiche del CRM aprono una risorsa e dove — diciott
     expect($testo)->not->toBe('')
         ->and(str_contains($testo, $frase))->toBe(true);
 })->with([
-    'un\'opportunità' => ['punto', 'Dalla `v1.13.0` una di un\'opportunità — nuova, modificata o assegnata — apre `https://crm.zeiras.com/w/<slug>/opportunita/<id>`, un contatto o un\'azienda assegnati la loro pagina'],
-    'un\'attività, senza un id' => ['punto', 'e una di un\'attività — nuova, modificata, eliminata o assegnata — la pagina «Da fare» (`https://crm.zeiras.com/w/<slug>/da-fare`), senza un id: un\'attività non ha una pagina sua'],
+    'un\'opportunità' => ['punto', 'Dalla `v1.13.0` una di un\'opportunità — nuova, modificata o assegnata — apre `https://crm.zeiras.com/w/<slug>/opportunities/<id>`, un contatto o un\'azienda assegnati la loro pagina'],
+    'un\'attività, senza un id' => ['punto', 'e una di un\'attività — nuova, modificata, eliminata o assegnata — la pagina «Da fare» (`https://crm.zeiras.com/w/<slug>/to-do`), senza un id: un\'attività non ha una pagina sua'],
     'una nota, la cosa più specifica' => ['punto', 'Una nota apre la cosa più specifica a cui è attaccata: l\'opportunità se ne ha una, altrimenti il contatto, altrimenti l\'azienda (fino alla `v1.12.0` apriva solo il contatto, e senza quello la pagina delle notifiche)'],
     'diciotto tipi' => ['punto', 'dalla `v1.13.0` ci sono diciotto tipi del CRM'],
     'quando non ha dove andare' => ['punto', 'le mancano gli id di ogni percorso del suo tipo'],
@@ -4064,8 +4064,8 @@ it('il README dice quali notifiche del CRM aprono una risorsa e dove — diciott
     // Review della PR #51, R7 e R11: che cosa dà il metodo quando nessun percorso è intero, e quali dei nove tipi oggi arrivano.
     'se nessun percorso è intero (review della PR #51, R7)' => ['readme', 'Se `dati` non ne soddisfa nessuno per intero dà gli id in forma del primo percorso, che da soli non aprono niente'],
     'i cinque eventi che oggi non arrivano (review della PR #51, R11)' => ['punto', 'Per il contratto nemmeno i cinque eventi di opportunità e attività generano ancora notifiche per i colleghi: delle nove arrivano le quattro «assegnata»'],
-    'un percorso senza segnaposto, nel registro' => ['readme', 'Un percorso può non avere un segnaposto (`/da-fare`, per un\'attività): allora non chiede un id'],
-    '`altrimenti`, e l\'ordine' => ['readme', 'Dalla `v1.13.0` una riga può avere anche `altrimenti`, la lista dei percorsi che si provano dopo `percorso`, in ordine, quando la risorsa può stare in più pagine: si apre il primo che ha tutti i suoi id — per una nota `/opportunita/{trattativa_id}`, altrimenti `/contatti/{persona_id}`, altrimenti `/aziende/{organizzazione_id}`'],
+    'un percorso senza segnaposto, nel registro' => ['readme', 'Un percorso può non avere un segnaposto (`/to-do`, per un\'attività): allora non chiede un id'],
+    '`altrimenti`, e l\'ordine' => ['readme', 'Dalla `v1.13.0` una riga può avere anche `altrimenti`, la lista dei percorsi che si provano dopo `percorso`, in ordine, quando la risorsa può stare in più pagine: si apre il primo che ha tutti i suoi id — per una nota `/opportunities/{trattativa_id}`, altrimenti `/contacts/{persona_id}`, altrimenti `/companies/{organizzazione_id}`'],
     'un tipo che non è un evento' => ['readme', 'Un tipo che non è un evento, come ciò che il CRM manda a chi diventa responsabile (`crm.persona.assegnata`), è scritto com\'è nel backoffice, senza `com.zeiras.` davanti'],
 ]);
 
@@ -4452,7 +4452,7 @@ it('il README dice i sei tipi che la ricerca mostra dalla v1.15.0, i gruppi, la 
     'i gruppi e il loro ordine' => ['ricerca', 'col nome del tipo nella lingua (Schede, Board, Aree, Contatti, Aziende, Opportunità), il nome e il tono del prodotto e l\'icona del tipo; i gruppi escono nell\'ordine del backoffice, quello del primo risultato di ognuno'],
     'la seconda riga' => ['ricerca', 'Sotto il titolo sta la seconda riga: i testi di `contesto` che il registro dice per quel tipo, uniti da « · » — board e lista di una scheda, azienda e ruolo di un contatto, pipeline e fase di un\'opportunità —, solo quelli che ci sono'],
     'chi non ha la seconda riga' => ['ricerca', 'un\'azienda, una board e un\'area non hanno una seconda riga'],
-    'dove si aprono' => ['ricerca', 'una scheda su `https://board.zeiras.com/w/<slug>/c/<id>`, un contatto su `https://crm.zeiras.com/w/<slug>/contatti/<id>`, un\'azienda su `https://crm.zeiras.com/w/<slug>/aziende/<id>`, un\'opportunità su `https://crm.zeiras.com/w/<slug>/opportunita/<id>`'],
+    'dove si aprono' => ['ricerca', 'una scheda su `https://board.zeiras.com/w/<slug>/c/<id>`, un contatto su `https://crm.zeiras.com/w/<slug>/contacts/<id>`, un\'azienda su `https://crm.zeiras.com/w/<slug>/companies/<id>`, un\'opportunità su `https://crm.zeiras.com/w/<slug>/opportunities/<id>`'],
     'una pagina spenta del CRM' => ['ricerca', 'se è spenta la pagina di quel risultato risponde 404, ed è una risposta del CRM'],
     'i test di un frontend: anche i due testi' => ['ricerca', 'Cambiano anche il segnaposto e l\'invito del campo, che non sono più i due testi fissi di prima (più sotto)'],
     'la guida: che cosa trova' => ['guida', 'Dalla `v1.15.0` la ricerca trova schede, board e aree di Project Management e contatti, aziende e opportunità del CRM'],
@@ -4593,7 +4593,7 @@ it('il README dice, dalla v2.3.0, i due tipi dei motivi di perdita del CRM coi l
     'quanti erano i titoli' => ['Con loro il contratto ha 39 tipi di evento e i titoli erano 44: 38 tipi di evento, i cinque «assegnata» e la menzione'],
     // Sprint 50 · T6: dal 14/10/2026 il contratto ha un tipo di evento in più, che non genera notifiche.
     'il quarantesimo tipo, senza titolo (sprint 50 · T6)' => ['Dal 14/10/2026 il contratto ha 40 tipi di evento: il quarantesimo, `com.zeiras.crm.campo.modificato` (le impostazioni di un campo del CRM cambiate), non genera notifiche e non ha un titolo. I titoli restano 44'],
-    'la destinazione, dalla `v2.7.0` (sprint 41 · T2.1)' => ['i due tipi dei motivi di perdita del CRM, che hanno un titolo dalla `v2.3.0`, dalla `v2.7.0` ne hanno una: aprono le Impostazioni del CRM (`https://crm.zeiras.com/w/<slug>/impostazioni`), dove i motivi stanno, senza un id'],
+    'la destinazione, dalla `v2.7.0` (sprint 41 · T2.1)' => ['i due tipi dei motivi di perdita del CRM, che hanno un titolo dalla `v2.3.0`, dalla `v2.7.0` ne hanno una: aprono le Impostazioni del CRM (`https://crm.zeiras.com/w/<slug>/settings`), dove i motivi stanno, senza un id'],
     'gli altri tipi dei motivi (sprint 41 · T2.2)' => ['un altro tipo dei motivi di perdita, che il registro non ha, resta senza'],
 ]);
 
@@ -4614,9 +4614,9 @@ it('il README dice, dalla v2.25.3, il titolo, il tipo e la chiave della notifica
     // v2.25.4: con le due delle scadenze i titoli sono 47, e i 45 passano al passato.
     'quanti erano i titoli' => ['punto', 'Con lei i titoli erano 45: 38 tipi di evento, i cinque «assegnata», la menzione e il credito sotto zero'],
     'che cosa ne dice il contratto' => ['punto', 'È nel contratto dal 24/10/2026: `app` `crm`, nei `dati` l\'`id` dell\'acquisto e `persona_id`, il contatto, mai il nome, e `risorsa_nome` è il nome della voce del catalogo'],
-    'dove si apre' => ['punto', 'Dalla `v2.25.3` il credito di un pacchetto sotto zero apre il contatto, `https://crm.zeiras.com/w/<slug>/contatti/<persona_id>`: l\'id dell\'acquisto non entra nell\'indirizzo, perché un acquisto non ha una pagina sua'],
+    'dove si apre' => ['punto', 'Dalla `v2.25.3` il credito di un pacchetto sotto zero apre il contatto, `https://crm.zeiras.com/w/<slug>/contacts/<persona_id>`: l\'id dell\'acquisto non entra nell\'indirizzo, perché un acquisto non ha una pagina sua'],
     'i tipi con una destinazione' => ['punto', 'un altro tipo dei motivi di perdita, che il registro non ha, resta senza; dalla `v2.25.3` ne ha una il credito di un pacchetto sotto zero, che apre il contatto)'],
-    'la riga del registro' => ['readme', 'Dalla `v2.25.3` la voce del CRM ha anche il credito di un pacchetto sotto zero (`crm.acquisto.scoperto`), con `/contatti/{persona_id}`: apre il contatto, e l\'`id` dell\'acquisto, che i `dati` portano, non è nel percorso'],
+    'la riga del registro' => ['readme', 'Dalla `v2.25.3` la voce del CRM ha anche il credito di un pacchetto sotto zero (`crm.acquisto.scoperto`), con `/contacts/{persona_id}`: apre il contatto, e l\'`id` dell\'acquisto, che i `dati` portano, non è nel percorso'],
 ]);
 
 // v2.25.4 (parole di zr-crm, Decisioni 16179 e 16181 del #95). Le due notifiche delle scadenze del CRM, il preavviso e il
@@ -4653,7 +4653,7 @@ it('il README dice, dalla v3.2.2, il titolo e il tipo della notifica della richi
     // v3.5.0: con le schede senza assegnatario i titoli sono 49, e i 48 passano al passato.
     'quanti erano i titoli' => ['Con lei i titoli erano 48: 38 tipi di evento, i cinque «assegnata», la menzione, il credito sotto zero, le due delle scadenze e la richiesta sul preventivo'],
     'i dati' => ['Nei `dati` porta l\'`id` del preventivo e `trattativa_id`, l\'opportunità o `null`, mai il testo del cliente, e non ha chi l\'ha fatto'],
-    'dove si apre' => ['Un clic apre il preventivo, `https://crm.zeiras.com/w/<slug>/preventivi/<id>`'],
+    'dove si apre' => ['Un clic apre il preventivo, `https://crm.zeiras.com/w/<slug>/quotes/<id>`'],
 ]);
 
 it('il README dice, dalla v3.2.2, la riga del registro della richiesta sul preventivo, e che il tetto della campanella è salito di 16 byte per lei, con la Decisione di zr-pm', function (string $frase) {
@@ -4661,7 +4661,7 @@ it('il README dice, dalla v3.2.2, la riga del registro della richiesta sul preve
 
     expect(substr_count($readme, $frase))->toBe(1);
 })->with([
-    'la riga del registro' => ['Dalla `v3.2.2` il CRM ha anche la richiesta di un cliente sul preventivo (`crm.preventivo.richiesta`), con `/preventivi/{id}`: apre il preventivo, e `trattativa_id`, che i `dati` portano, non è nel percorso'],
+    'la riga del registro' => ['Dalla `v3.2.2` il CRM ha anche la richiesta di un cliente sul preventivo (`crm.preventivo.richiesta`), con `/quotes/{id}`: apre il preventivo, e `trattativa_id`, che i `dati` portano, non è nel percorso'],
     'il tetto della campanella' => ['Quello della campanella era di 1.969 byte, ed è salito di 16 nella `v3.2.2`: la riga del registro che apre il preventivo dalla richiesta di un cliente (un\'eccezione di zr-pm, Decisione 16510)'],
 ]);
 

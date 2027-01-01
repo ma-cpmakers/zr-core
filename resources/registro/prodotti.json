@@ -17,9 +17,9 @@
         {
             "id": "crm", "icona": "users", "tono": "sky", "indirizzo": "https://crm.zeiras.com", "presto": false, "in_arrivo": false,
             "risorse": [
-                { "tipo": "crm.persona", "icona": "users", "percorso": "/contatti/{id}", "contenitore": false, "contesto": ["organizzazione", "ruolo"] },
-                { "tipo": "crm.organizzazione", "icona": "building", "percorso": "/aziende/{id}", "contenitore": false },
-                { "tipo": "crm.trattativa", "icona": "target", "percorso": "/opportunita/{id}", "contenitore": false, "contesto": ["pipeline", "fase", "esito"], "codici": { "esito": ["vinta", "persa"] } }
+                { "tipo": "crm.persona", "icona": "users", "percorso": "/contacts/{id}", "contenitore": false, "contesto": ["organizzazione", "ruolo"] },
+                { "tipo": "crm.organizzazione", "icona": "building", "percorso": "/companies/{id}", "contenitore": false },
+                { "tipo": "crm.trattativa", "icona": "target", "percorso": "/opportunities/{id}", "contenitore": false, "contesto": ["pipeline", "fase", "esito"], "codici": { "esito": ["vinta", "persa"] } }
             ]
         },
         { "id": "bookings", "icona": "calendar", "tono": "sky", "indirizzo": "https://bookings.zeiras.com", "presto": false, "in_arrivo": false, "fonti": ["bookings.prenotazione", "bookings.calendario"] },
