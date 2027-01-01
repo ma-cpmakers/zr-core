@@ -714,7 +714,7 @@ la pesa a ogni giro):
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | la cornice e i due campi a richiesta, con `bundle.css` | 268,0 KB | 43,1 KB | 16,4 KB | 5,0 KB |
-| la cornice e i due campi a richiesta, con `zeiras.css` | 132,2 KB | 23,0 KB | 16,4 KB | 5,0 KB |
+| la cornice e i due campi a richiesta, con `zeiras.css` | 130,7 KB | 22,8 KB | 16,4 KB | 5,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che
 arrivano coi pezzi, ognuno una volta, gli stessi nelle due righe: quelli dei due campi e, dalla `v4.34.0`, quello della fascia
