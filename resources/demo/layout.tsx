@@ -9,6 +9,7 @@ import { LayoutDellaCornice, useCornice, type LayoutDellaCorniceProps } from '..
 import erroriEn from '../lingue/errori/en.json';
 import erroriEs from '../lingue/errori/es.json';
 import erroriIt from '../lingue/errori/it.json';
+import registroDeiProdotti from '../registro/prodotti.json';
 import { Zeiras } from '../js/zeiras';
 import { chiaveDellaSessione, clientFinto, colSegno, conIlSegnoDellaLingua, conLaSessione, fermaIlSegno, istanteDellaLettura, lettura, sessioneFinta } from './parte-server-finta';
 import type { Entrata } from './parte-server-finta';
@@ -480,19 +481,20 @@ function Percorso({ visita }: Props) {
 
 // v5.38.0 (voce #4716): la pagina d'errore con la cornice, `PaginaDErrore` come il modulo la mette nel `resolve` sotto il nome
 // `ZrErrore`, con le props che le prepara `PagineDErrore::conLaCornice`: lo stato di `?stato=` (senza, 404), i testi nella lingua
-// della persona e l'indirizzo del pulsante (la Dashboard per 404 e 403, se no la stessa pagina). Righe ER di uat-cornice.
+// della persona e l'indirizzo del pulsante (per 404 e 403 la home del modulo di `?modulo=`, senza zr-home, #5632; se no la stessa pagina). Righe ER di uat-cornice.
 const testiDegliErrori: Record<string, Record<string, string>> = { it: erroriIt, en: erroriEn, es: erroriEs };
 
 function Errore() {
     const stato = Number(scelti.get('stato') ?? '404');
     const testi: Record<string, string> = testiDegliErrori[(scelti.get('lingua') ?? 'it').split('-')[0] ?? 'it'] ?? erroriIt;
     const versoLaDashboard = stato === 403 || stato === 404;
+    const modulo = registroDeiProdotti.prodotti.find((voce) => !voce.presto && voce.id === scelti.get('modulo')) ?? { id: 'home', indirizzo: 'https://app.zeiras.com' };
 
     return (
         <PaginaDErrore
             stato={stato}
-            testi={{ titolo: testi[`${stato}.title`] ?? '', testo: testi[`${stato}.text`] ?? '', azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'] ?? '' }}
-            indirizzo={versoLaDashboard ? 'https://app.zeiras.com/w/uat-marketing' : window.location.href}
+            testi={{ titolo: testi[`${stato}.title`] ?? '', testo: testi[`${stato}.text`] ?? '', azione: testi[versoLaDashboard ? `backTo.${modulo.id}` : 'retry'] ?? '' }}
+            indirizzo={versoLaDashboard ? `${modulo.indirizzo}/w/uat-marketing` : window.location.href}
         />
     );
 }

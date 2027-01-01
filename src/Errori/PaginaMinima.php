@@ -9,6 +9,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Throwable;
 use Zeiras\Auth\Sessione;
+use Zeiras\Core\Http\HostFidati;
 use Zeiras\Core\Registro;
 
 /**
@@ -66,13 +67,13 @@ final class PaginaMinima
         $stato = in_array($stato, self::STATI, true) ? $stato : 500;
         $lingua = self::lingua($richiesta);
         $testi = self::testi($lingua);
-        $dashboard = self::dashboard();
+        [$modulo, $dashboard] = self::casaDelModulo();
         $versoLaDashboard = in_array($stato, self::VERSO_LA_DASHBOARD, true);
         $dopoUnInvio = in_array($stato, self::DOPO_UN_INVIO, true) && ! $richiesta->isMethod('GET') && ! $richiesta->isMethod('HEAD');
         $minuti = $stato === 429 ? self::minutiDiAttesa($intestazioni) : null;
         $prima = $dopoUnInvio ? self::primaDellaStessaOrigine($richiesta) : null;
         [$azione, $indirizzo] = match (true) {
-            $versoLaDashboard, $dopoUnInvio && $prima === null => ['backToDashboard', $dashboard],
+            $versoLaDashboard, $dopoUnInvio && $prima === null => ['backTo.'.$modulo, $dashboard],
             $dopoUnInvio => ['backToPrevious', $prima],
             default => ['retry', self::riprova($richiesta, $dashboard)],
         };
@@ -167,13 +168,24 @@ final class PaginaMinima
         return $testi;
     }
 
-    /** La Dashboard di zr-home: nel workspace della sessione se c'è, se no la radice di zr-home. */
-    private static function dashboard(): string
+    /**
+     * La home del modulo (#5632): la voce del registro, non «Presto», col cui host coincide quello di `app.url`, e se
+     * nessuna coincide zr-home; il suo indirizzo, come nel menu Moduli, nel workspace della sessione se c'è, se no la radice.
+     *
+     * @return array{0: string, 1: string} l'id del modulo e l'indirizzo
+     */
+    private static function casaDelModulo(): array
     {
-        $home = '/';
+        $atteso = HostFidati::atteso();
+        [$modulo, $home] = ['home', '/'];
         foreach (Registro::voci() as $voce) {
-            if ($voce['id'] === 'home' && is_string($voce['indirizzo'])) {
-                $home = $voce['indirizzo'];
+            if (! is_string($voce['indirizzo']) || ! is_string($voce['id'])) {
+                continue;
+            }
+            $host = parse_url($voce['indirizzo'], PHP_URL_HOST);
+            $delModulo = $atteso !== null && ($voce['presto'] ?? false) === false && is_string($host) && strtolower($host) === $atteso;
+            if ($delModulo || ($voce['id'] === 'home' && $modulo === 'home')) {
+                [$modulo, $home] = [$voce['id'], $voce['indirizzo']];
             }
         }
 
@@ -183,7 +195,7 @@ final class PaginaMinima
             $slug = null;
         }
 
-        return is_string($slug) && $slug !== '' ? rtrim($home, '/').'/w/'.rawurlencode($slug) : $home;
+        return [$modulo, is_string($slug) && $slug !== '' ? rtrim($home, '/').'/w/'.rawurlencode($slug) : $home];
     }
 
     /**

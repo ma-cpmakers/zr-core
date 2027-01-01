@@ -61,12 +61,14 @@ function nellaLingua(pagina, lingua, conIlPrecarico) {
 
 const STATI_DELLA_PAGINA_MINIMA = ['403', '404', '419', '429', '500', '503'];
 const VERSO_LA_DASHBOARD = ['403', '404'];
-const DASHBOARD = JSON.parse(readFileSync(join(radice, 'resources/registro/prodotti.json'), 'utf8')).prodotti.find((voce) => voce.id === 'home').indirizzo;
+// #5632: 403 e 404 portano alla home del modulo, col suo nome; `?modulo=<id>` dice quale (senza, zr-home), come `app.url` nel pacchetto.
+const MODULI = JSON.parse(readFileSync(join(radice, 'resources/registro/prodotti.json'), 'utf8')).prodotti.filter((voce) => !voce.presto);
 const testoHtml = (testo) => testo.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 const segno = (file, classe) => readFileSync(join(radice, 'resources/zeiras/logos', file), 'utf8').trim().replace(/^<svg /, `<svg class="${classe}" `);
 
 /** La pagina d'errore minima di uno stato, come la rende la vista del pacchetto, e la CSP della sua risposta. */
-function paginaMinima(stato, lingua, indirizzo) {
+function paginaMinima(stato, lingua, indirizzo, modulo) {
+    const casa = MODULI.find((voce) => voce.id === modulo) ?? MODULI.find((voce) => voce.id === 'home');
     const css = readFileSync(join(radice, 'resources/errori/pagina.css'), 'utf8');
     const sua = ['it', 'en', 'es'].includes(lingua) ? lingua : 'it';
     const testi = JSON.parse(readFileSync(join(radice, `resources/lingue/errori/${sua}.json`), 'utf8'));
@@ -75,8 +77,8 @@ function paginaMinima(stato, lingua, indirizzo) {
         lingua: sua,
         titolo: testi[`${stato}.title`],
         testo: testi[`${stato}.text`],
-        azione: testi[versoLaDashboard ? 'backToDashboard' : 'retry'],
-        indirizzo: versoLaDashboard ? DASHBOARD : indirizzo,
+        azione: testi[versoLaDashboard ? `backTo.${casa.id}` : 'retry'],
+        indirizzo: versoLaDashboard ? casa.indirizzo : indirizzo,
         foglio: `/zr-core/errore-stile?v=${createHash('sha256').update(css).digest('hex').slice(0, 16)}`,
         segnoChiaro: segno('zeiras-mark.svg', 'zr-errore-segno-chiaro'),
         segnoScuro: segno('zeiras-mark-dark.svg', 'zr-errore-segno-scuro'),
@@ -113,7 +115,7 @@ createServer((richiesta, risposta) => {
     }
     const errore = percorso.match(/^\/errore\/(\d{3})$/);
     if (errore && STATI_DELLA_PAGINA_MINIMA.includes(errore[1])) {
-        const { pagina, csp: suaCsp } = paginaMinima(errore[1], domanda.get('lingua') ?? 'it', `http://${richiesta.headers.host}${richiesta.url}`);
+        const { pagina, csp: suaCsp } = paginaMinima(errore[1], domanda.get('lingua') ?? 'it', `http://${richiesta.headers.host}${richiesta.url}`, domanda.get('modulo'));
         risposta.writeHead(Number(errore[1]), { 'Content-Type': 'text/html; charset=UTF-8', ...(suaCsp ? { 'Content-Security-Policy': suaCsp } : {}) });
         risposta.end(pagina);
         return;
