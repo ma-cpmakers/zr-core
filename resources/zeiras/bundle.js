@@ -2192,6 +2192,7 @@
   var EUR = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }); /* il punto delle migliaia anche a quattro cifre, «1.200 €» (richiesta 594) */
   function fmtNum(v) { return NF.format(v); }
   function fmtEur(v) { return EUR.format(v); }
+  function fmtIntero(v, lang) { try { return new Intl.NumberFormat(lang || 'it', { useGrouping: 'always' }).format(v); } catch (e) { return fmtNum(v); } } /* il punto delle migliaia anche a quattro cifre, nella lingua dell'app (richiesta 682) */
   var MONEY = {};
   function fmtMoney(v, cur) { if (!cur || cur === 'EUR') return EUR.format(v); try { if (!MONEY[cur]) MONEY[cur] = new Intl.NumberFormat('it-IT', { style: 'currency', currency: cur, maximumFractionDigits: 0, useGrouping: 'always' }); return MONEY[cur].format(v); } catch (e) { return EUR.format(v); } }
   var uid = 0; function useId(prefix) { var r = useRef(null); if (!r.current) { uid += 1; r.current = (prefix || 'zr') + '-' + uid; } return r.current; }
@@ -4245,7 +4246,8 @@
   var PAGE_HEAD_TEXTS = { it: { crumbs: 'Percorso' }, en: { crumbs: 'Breadcrumb' }, es: { crumbs: 'Ruta' } };
   function PageHeader(p) {
     var L = useCompLabels(PAGE_HEAD_TEXTS, p.labels, 'PageHeader'), ty = typeof p.type === 'string' ? { label: p.type } : p.type, tl = ty && ty.label;
-    var t1 = h('h1', null, p.title, p.count != null ? countParts(p.count > 99 ? '99+' : fmtNum(p.count), 'zr-count zr-page-count', p.countLabel || fmtNum(p.count)) : null);
+    var lg = useLabels().lang, cn = p.count == null ? null : p.countFull ? fmtIntero(p.count, lg) : p.count > 99 ? '99+' : fmtNum(p.count); /* countFull: il numero intero nella testata, con le migliaia separate nella lingua dell'app; senza, oltre 99 «99+» (richiesta 682) */
+    var t1 = h('h1', null, p.title, cn != null ? countParts(cn, 'zr-count zr-page-count', p.countLabel || (p.countFull ? cn : fmtNum(p.count))) : null);
     return h('div', { className: cx('zr-page-head', p.size === 'object' && 'is-object') },
       h('div', { className: 'zr-page-head-text' },
         p.crumbs && p.crumbs.length ? h(Breadcrumb, { items: p.crumbs, label: L.crumbs, className: 'zr-page-crumbs' }) : p.overline ? h('span', { className: 'zr-overline' }, p.overline) : null,
@@ -4821,7 +4823,7 @@
       sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
       foglio,
       h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
-      fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi) */
+      fAct.length && p.filterTags !== false ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi); filterTags false: niente etichette né «Togli i filtri», li mostra la pagina (richiesta 683) */
         onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null,
       p.selectable && shown.length ? h('div', { className: 'zr-table-selectall' }, h(Checkbox, { label: selPage, checked: allOn, indeterminate: someOn, disabled: off || !pick.length, onChange: all })) : null, /* sotto 720 px l'intestazione è nascosta: «Seleziona tutti» sta qui */
       h('div', { className: cx('zr-table-scroll', under && 'is-wide', under === 2 && 'is-under'), ref: scr },
