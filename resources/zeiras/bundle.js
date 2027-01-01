@@ -4830,7 +4830,7 @@
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(fill(selText, '{n}', num(sel.length)), '{m}', num(altrove))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
       fCols.length ? h(BarraFiltri, { L: L, num: num, n: nAtt, open: sheet, onOpen: function () { fs[1](true); } }) : /* il numero conta le colonne filtrate, non i valori */
-      sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
+      sortCols.length && rows.length > 1 && p.sortBar !== false ? campoOrdine('zr-table-sortbar') : null, /* sortBar false: niente «Ordina per» sopra le schede, l'ordine lo dà la pagina (richiesta 684) */
       foglio,
       h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
       fAct.length && p.filterTags !== false ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi); filterTags false: niente etichette né «Togli i filtri», li mostra la pagina (richiesta 683) */
@@ -7117,8 +7117,8 @@
       } else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } /* Esc chiude l'elenco, non il dialogo intorno; il testo resta */
     }
     function opt(i, kids, cls, k, off) { return h('div', { key: k, id: id + '-o' + i, role: 'option', 'aria-selected': i === active, 'aria-disabled': off ? true : undefined, className: cx('zr-combo-opt', i === active && 'is-active', cls), onClick: function () { choose(i); } }, kids); }
-    var name = p.label || p.placeholder, verb = p.addLabel || C.add, shown = p.showLabel && p.label; /* showLabel: l'etichetta si vede sopra, va a capo ed è la label del campo (richiesta 646) */
-    return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', shown && 'has-label', p.className) },
+    var name = p.label || p.placeholder, verb = p.addLabel || C.add, shown = p.showLabel && p.label; /* showLabel: l'etichetta si vede sopra, va a capo ed è la label del campo (richiesta 646); 'narrow': si vede solo col campo sotto i 30em, sopra resta la label ma nascosta (richiesta 685) */
+    return h('div', { ref: box, className: cx('zr-addfield', sug && 'has-suggestions', shown && 'has-label', shown && p.showLabel === 'narrow' && 'is-label-narrow', p.className) },
       shown ? h('label', { htmlFor: id + '-i', className: 'zr-field-label zr-addfield-label' }, p.label) : null,
       h('input', Object.assign({ ref: inp, id: shown ? id + '-i' : undefined, type: 'text', className: 'zr-addfield-input', value: v, placeholder: p.placeholder, 'aria-label': shown ? undefined : name, 'aria-describedby': describedBy('', p), maxLength: p.maxLength, disabled: p.disabled, autoFocus: p.autoFocus,
         onChange: change,
