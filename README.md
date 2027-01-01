@@ -527,7 +527,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.164 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.204 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -4146,6 +4146,32 @@ anche per `zeiras-mark-dark.svg` e `zeiras-favicon.svg`.
 
 Quale versione su quale fondo, le misure minime e lo spazio di rispetto li dice il design system, alla sezione «Logo»: qui
 non si ripetono. In cima alla barra della cornice il marchio lo mette l'`AppShell`: lì il frontend non aggiunge niente.
+
+## La web app per il telefono
+
+Dalla voce #5646 ogni modulo si può aggiungere alla schermata Home del telefono e si apre a tutto schermo, come un'app. Il
+modulo non scrive niente: le tre rotte le registra il pacchetto, fuori dal gruppo `web` (senza sessione né cookie), e la riga
+`@include('zr-core::favicon')` della testa del layout porta anche il collegamento al manifest:
+
+```html
+<link rel="manifest" href="/manifest.webmanifest">
+```
+
+- `/manifest.webmanifest`: il nome è «Zeiras <nome del modulo>», nella lingua del browser, dal registro e dalle traduzioni
+  della cornice (non nella lingua del profilo: il browser chiede il manifest senza la sessione, decisione di zr-pm del
+  26/12); il modulo si riconosce dall'host di `app.url` (la Dashboard e un host che il registro non ha danno «Zeiras»).
+  Colore del tema e dello sfondo sono il token `surface`, come la favicon; l'icona è una sola, il segno Zeiras, a 192 e
+  512 px (`icona-192.png` e `icona-512.png`, pubblicate in `public/` dal provider con la favicon e generate da `npm run
+  favicon` come le altre).
+- `/sw.js`: il service worker comune. Tiene in cache solo i file della build (`/build/…`, con l'impronta nel nome) e la pagina
+  «senza rete»; ogni navigazione va alla rete, e senza rete mostra quella pagina. Nessun dato del workspace in cache, nessuna
+  richiesta che non sia GET.
+- `/zr-core/senza-rete`: la pagina minima d'errore, col titolo e la frase dei file di `resources/lingue/errori/` e «Riprova».
+
+La cornice registra `/sw.js` quando si mostra, e così la `CorniceDelCliente`: anche «Il mio spazio» si installa sul
+telefono. La `CorniceDelloStaff` no: il pannello dello staff non è una web app. Dove il browser non ha i service worker
+(un'origine senza HTTPS che non è localhost) non succede niente. Il server web deve passare i due indirizzi al framework:
+non sono file di `public/`. La CSP non cambia: manifest e service worker sono della stessa origine.
 
 ## La favicon
 

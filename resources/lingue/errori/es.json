@@ -23,6 +23,8 @@
     "backTo.aiboard": "Volver a los proyectos",
     "backTo.business": "Volver a Administración",
     "retry": "Reintentar",
+    "offline.title": "Estás sin conexión",
+    "offline.text": "Zeiras no llega al servidor. Comprueba la conexión y vuelve a intentarlo.",
     "whoToAsk": "Ver a quién pedirlo",
     "backToPrevious": "Volver a la página anterior",
     "afterSubmit": "No sabemos si la operación se ha completado. Compruébalo antes de repetirla.",

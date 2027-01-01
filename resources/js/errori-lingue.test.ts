@@ -14,6 +14,8 @@ const STATI = ['404', '403', '419', '429', '500', '503'];
 const CHIAVI = [...STATI.flatMap((stato) => [`${stato}.title`, `${stato}.text`]), 'backToDashboard', 'retry',
     // Le pagine d'errore comuni (zr-pm, 31/12, E.2-E.10): il 403 con «Vedi a chi chiedere», il 429 coi minuti, il 500 e il 503 dopo un invio, l'azione rifiutata.
     'whoToAsk', '429.textMinute', '429.textMinutes', 'afterSubmit', 'backToPrevious', 'refused.title', 'refused.text', 'newTab',
+    // Voce 5646 (T1.5): la pagina «senza rete» del service worker.
+    'offline.title', 'offline.text',
     // Voce 5632 (A4, A5): il ritorno di 403 e 404 porta alla home del modulo e ne dice il nome; una chiave per ogni modulo del registro che non è «Presto».
     ...registro.prodotti.filter((voce) => !voce.presto).map((voce) => `backTo.${voce.id}`)].sort();
 

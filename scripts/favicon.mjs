@@ -12,6 +12,8 @@ import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const MISURE_DELL_ICO = [16, 32, 48];
 const MISURA_APPLE = 180;
+// Le icone del manifest della web app (voce 5646): la favicon com'è, con gli angoli trasparenti, `purpose: "any"`.
+const MISURE_DELLA_WEB_APP = [192, 512];
 const FIRMA_PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const qui = (percorso) => new URL(`../${percorso}`, import.meta.url);
@@ -19,6 +21,7 @@ const svg = readFileSync(qui('resources/zeiras/logos/zeiras-favicon.svg'), 'utf8
 const cartella = qui('resources/favicon/');
 const fileIco = new URL('favicon.ico', cartella);
 const fileApple = new URL('apple-touch-icon.png', cartella);
+const fileWebApp = (misura) => new URL(`icona-${misura}.png`, cartella);
 
 /** Un PNG a 8 bit, RGB o RGBA, non interlacciato → misure, canali e pixel riga per riga. */
 function leggiPng(png) {
@@ -165,15 +168,23 @@ if (process.argv.includes('--controlla')) {
     } catch (errore) {
         problemi.push(errore.message);
     }
+    for (const misura of MISURE_DELLA_WEB_APP) {
+        try {
+            problemi.push(differenza(`icona-${misura}.png`, leggiPng(readFileSync(fileWebApp(misura))), leggiPng(resa(misura))));
+        } catch (errore) {
+            problemi.push(`icona-${misura}.png: ${errore.message}`);
+        }
+    }
     const veri = problemi.filter(Boolean);
     if (veri.length > 0) {
-        console.error(`${veri.join('\n')}\nI due file escono solo da \`npm run favicon\`: non si ritoccano a mano, e si rigenerano quando la favicon cambia.`);
+        console.error(`${veri.join("\n")}\nI file escono solo da \`npm run favicon\`: non si ritoccano a mano, e si rigenerano quando la favicon cambia.`);
         process.exit(1);
     }
-    console.log(`favicon.ico (${MISURE_DELL_ICO.join(', ')} px) e apple-touch-icon.png (${MISURA_APPLE}×${MISURA_APPLE}, senza alfa): uguali pixel per pixel alla resa di zeiras-favicon.svg`);
+    console.log(`favicon.ico (${MISURE_DELL_ICO.join(', ')} px) e apple-touch-icon.png (${MISURA_APPLE}×${MISURA_APPLE}, senza alfa) e icona-${MISURE_DELLA_WEB_APP.join('/')}.png: uguali pixel per pixel alla resa di zeiras-favicon.svg`);
 } else {
     mkdirSync(cartella, { recursive: true });
     writeFileSync(fileIco, scriviIco(MISURE_DELL_ICO.map((misura) => ({ misura, png: resa(misura) }))));
     writeFileSync(fileApple, scriviPng(iconaApple()));
+    for (const misura of MISURE_DELLA_WEB_APP) writeFileSync(fileWebApp(misura), resa(misura));
     console.log(`scritti ${fileIco.pathname} e ${fileApple.pathname}`);
 }

@@ -50,7 +50,7 @@
  * Una riga per controllo: ✅ passa, ❌ non passa, ➖ non provato (con il perché). Esce con 1 se una riga è ❌.
  */
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -130,6 +130,13 @@ const colTestiTabella = argomenti.includes('--testi-tabella') && argomenti.splic
 // --azioni (dalla v5.84.0, voce #4994, richiesta 455): solo le righe TA, a 1280 e a 390 px, su `layout.html?azioni=1`. Prima del tag
 // zr-core la lancia lì, in italiano.
 const colAzioni = argomenti.includes('--azioni') && argomenti.splice(argomenti.indexOf('--azioni'), 1).length > 0;
+// --pwa (voce #5646, T1.8): solo le righe PW, la web app del modulo su `layout.html` servita da `servi-demo` (localhost), a 390 × 844, in
+// un Chromium suo col profilo su disco (in incognito Chromium non installa): manifest valido, nessun errore d'installabilità, service
+// worker attivo che controlla la pagina, l'evento `beforeinstallprompt`, in cache solo /build/assets/ e la pagina «senza rete» col suo
+// foglio, l'installazione e l'avvio, e senza rete la pagina «senza rete» con lo stile.
+// `display-mode: standalone` dopo l'installazione è ➖: Chromium senza schermo apre l'app in una scheda, si prova sul telefono.
+// Con UAT_PAGE sono ➖. Prima del tag zr-core la lancia lì.
+const colPwa = argomenti.includes('--pwa') && argomenti.splice(argomenti.indexOf('--pwa'), 1).length > 0;
 /** Col Chromium della UAT, un dispositivo col tocco della larghezza e dell'altezza date, in un contesto suo; con UAT_PAGE non c'è. */
 let dispositivoNuovo;
 // --tema <applicato|illeggibile> (dalla v5.35.0, voce #4701): il workspace ha un tema (`layout.html?principale=…&sfondo=…`, con
@@ -4985,7 +4992,85 @@ async function a390(page, apri, diGoogle, errori, csp) {
     scrivi(errori.length ? '❌' : '✅', 'E.1', 'nessun errore in console', errori.slice(0, 5).join(' | '));
 }
 
-if (process.env.UAT_PAGE) {
+/** Le righe PW (#5646, T1.8): la web app installabile, in un Chromium col profilo su disco, tolto anche su errore. */
+async function webApp(dove) {
+    const { chromium } = dalProgetto('playwright');
+    const profilo = mkdtempSync(join(tmpdir(), 'uat-cornice-pwa-'));
+    try {
+        const contesto = await chromium.launchPersistentContext(profilo, {
+            channel: 'chromium', locale: 'it-IT', viewport: { width: 390, height: 844 }, args: ['--bypass-app-banner-engagement-checks'],
+        });
+        const pagina = contesto.pages()[0] ?? await contesto.newPage();
+        await pagina.addInitScript(() => {
+            window.__prompt = 0;
+            addEventListener('beforeinstallprompt', (evento) => { window.__prompt++; evento.preventDefault(); });
+        });
+        await vai(pagina, dove, { waitUntil: 'networkidle' });
+        const origine = new URL(dove).origin;
+        const cdp = await contesto.newCDPSession(pagina);
+        const { errors: erroriDelManifest, data } = await cdp.send('Page.getAppManifest');
+        let manifest = {};
+        try { manifest = JSON.parse(data ?? '{}'); } catch { /* resta vuoto: PW.1 lo dice */ }
+        const lati = (manifest.icons ?? []).map((icona) => icona.sizes);
+        const valido = !erroriDelManifest.length && manifest.display === 'standalone' && lati.includes('192x192') && lati.includes('512x512')
+            && new URL(manifest.start_url ?? '', origine).href.startsWith(new URL(manifest.scope ?? '/', origine).href);
+        scrivi(valido ? '✅' : '❌', 'PW.1', 'manifest valido: standalone, icone 192 e 512, start_url dentro lo scope',
+            JSON.stringify({ errori: erroriDelManifest.map((e) => e.message), display: manifest.display, lati, start_url: manifest.start_url, scope: manifest.scope }));
+        const lavoratore = await pagina.evaluate(async () => {
+            const registrazione = await navigator.serviceWorker.ready;
+            return { stato: registrazione.active?.state, script: registrazione.active?.scriptURL, controlla: !!navigator.serviceWorker.controller };
+        });
+        scrivi(lavoratore.stato === 'activated' && lavoratore.controlla && lavoratore.script === `${origine}/sw.js` ? '✅' : '❌', 'PW.2',
+            'service worker /sw.js attivo, controlla la pagina', JSON.stringify(lavoratore));
+        for (let volta = 0; volta < 20 && !(await pagina.evaluate(() => window.__prompt)); volta++) await pausa(250);
+        const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+        scrivi(installabilityErrors.length ? '❌' : '✅', 'PW.3', 'nessun errore d\'installabilità', installabilityErrors.map((e) => e.errorId).join(', '));
+        const prompt = await pagina.evaluate(() => window.__prompt);
+        scrivi(prompt > 0 ? '✅' : '❌', 'PW.4', 'Chromium dà l\'evento beforeinstallprompt', `${prompt} volte`);
+        await pagina.screenshot({ path: join(cartella, 'pw-390.png') });
+        await ricarica(pagina, { waitUntil: 'networkidle' });
+        const tenuti = await pagina.evaluate(async () => {
+            const chiavi = [];
+            for (const nome of await caches.keys()) for (const richiesta of await (await caches.open(nome)).keys()) chiavi.push(new URL(richiesta.url).pathname + new URL(richiesta.url).search);
+            return chiavi;
+        });
+        const fuori = tenuti.filter((chiave) => chiave !== '/zr-core/senza-rete' && !chiave.startsWith('/zr-core/errore-stile?v=') && !/^\/build\/assets\/[^?]+$/.test(chiave));
+        scrivi(!fuori.length && tenuti.includes('/zr-core/senza-rete') && tenuti.some((chiave) => chiave.startsWith('/zr-core/errore-stile?v=')) ? '✅' : '❌', 'PW.8',
+            'in cache solo /build/assets/, la pagina «senza rete» e il suo foglio', JSON.stringify(tenuti.slice(0, 12)));
+        const id = manifest.id ? new URL(manifest.id, origine).href : new URL(manifest.start_url ?? '/', origine).href;
+        let avviata = '';
+        try {
+            await cdp.send('PWA.install', { manifestId: id });
+            const { targetId } = await (await contesto.browser().newBrowserCDPSession()).send('PWA.launch', { manifestId: id });
+            await pausa(1000);
+            avviata = contesto.pages().find((altra) => altra !== pagina)?.url() ?? '';
+            scrivi(targetId && avviata === new URL(manifest.start_url ?? '/', origine).href ? '✅' : '❌', 'PW.5', 'installata, si avvia sulla start_url', avviata);
+        } catch (errore) {
+            scrivi('❌', 'PW.5', 'installata, si avvia sulla start_url', String(errore).slice(0, 200));
+        }
+        scrivi('➖', 'PW.6', 'display-mode: standalone dopo l\'installazione', 'Chromium senza schermo apre l\'app in una scheda: si prova sul telefono');
+        await contesto.setOffline(true);
+        await vai(pagina, `${origine}/campo-file.html`).catch(() => {});
+        const senzaRete = await pagina.evaluate(() => ({
+            lingua: document.documentElement.lang,
+            titolo: document.querySelector('h1')?.textContent?.trim() ?? '',
+            regole: [...document.styleSheets].reduce((somma, foglio) => { try { return somma + foglio.cssRules.length; } catch { return somma; } }, 0),
+        }));
+        await pagina.screenshot({ path: join(cartella, 'pw-senza-rete.png') });
+        scrivi(senzaRete.titolo === 'Sei senza rete' && senzaRete.regole > 0 ? '✅' : '❌', 'PW.7', 'senza rete una pagina nuova apre «senza rete», col suo foglio', JSON.stringify(senzaRete));
+        await contesto.close();
+    } finally {
+        rmSync(profilo, { recursive: true, force: true });
+    }
+}
+
+if (colPwa) {
+    if (process.env.UAT_PAGE) {
+        for (const id of ['PW.1', 'PW.2', 'PW.3', 'PW.4', 'PW.5', 'PW.6', 'PW.7', 'PW.8']) scrivi('➖', id, 'web app', 'col browser condiviso (UAT_PAGE) non gira: serve un profilo suo');
+    } else {
+        await webApp(indirizzo);
+    }
+} else if (process.env.UAT_PAGE) {
     const { conPagina, entra } = createRequire(import.meta.url)(process.env.UAT_PAGE);
     await conPagina(async (page) => {
         await uat(page, async (dove) => {

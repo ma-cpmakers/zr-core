@@ -129,6 +129,8 @@ function NellaSuaLingua({ lingua, dati, nav = [], active, nuovoWorkspace, settin
     useLayoutEffect(() => void import('./rimedi').catch(() => undefined), []);
     // Chi è a schermo, come per la `Cornice` (`mostra`): una lettura che risponde quando la cornice è di un'altra persona non apre niente.
     useLayoutEffect(() => (mostra(persona), () => mostra(persona, 1)), [persona.email]);
+    // Il service worker comune, come per la `Cornice` (voce 5646, M2 di zr-pm-ac): «Il mio spazio» si installa anche dal telefono del cliente.
+    useLayoutEffect(() => void navigator.serviceWorker?.register('/sw.js').catch(() => 0), []);
 
     // La campanella (dalla `v4.23.0`, voce 3398). Il numero è quello dei dati, finché un clic non lo fa scendere: vale per quei dati,
     // e i dati di una visita nuova (un altro `aggiornati_il`, un altro numero) lo riportano a sé. I dati ridotti non hanno numero.
