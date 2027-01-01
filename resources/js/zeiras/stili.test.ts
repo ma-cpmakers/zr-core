@@ -1092,7 +1092,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // casella della prima riga, nelle due copie della regola (richiesta 649, zr-bookings). La misura + 20, entro i 300 B.
         // Il lotto 0704 ne aggiunge 326 (36.950 → 37.276): ordinare e filtrare le carte delle lavagne (richiesta 651); le sue classi stanno
         // nel CSS della lavagna, e qui restano le regole che l'ordine trattiene (il pannello «Filtra», l'ordine sotto i 720 px). La misura + 20.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_296);
+        // Il lotto 0679 (voce #5944) ne aggiunge 94 (37.276 → 37.370): `a.zr-seg-item` senza sottolineatura e col bordo nella misura,
+        // le linguette coi link del Tabs (648). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_390);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

@@ -22,6 +22,9 @@ import { Menu } from './Menu';
     var vals = items.map(function (it) { return typeof it === 'string' ? it : it.value; });
     var stop = vals.indexOf(val) >= 0 ? val : vals[0]; /* una fermata sola del Tab: la linguetta scelta (richieste 151 e 69) */
     function pick(v) { if (!ctrl) st[1](v); if (p.onChange) p.onChange(v); }
+    /* con href su ogni voce le linguette sono link di navigazione (richiesta 648): un <nav> di <a>, la voce scelta con aria-current="page", Tab da un link all'altro, niente frecce né pannelli; stesso aspetto */
+    var links = items.length > 0 && items.every(function (it) { return typeof it !== 'string' && it.href; });
+    function follow(v, e) { if (!ctrl) st[1](v); if (p.onChange) p.onChange(v, e); } /* onChange(value, event): con event.preventDefault() la navigazione resta al modulo */
     var ref = useRef(null), box = useRef(null), btn = useRef(null), back = useRef(false), from = useRef('first');
     var ws = useState(null), wide = ws[0], setWide = ws[1]; /* la larghezza delle voci, in px con le frazioni: col menu il blocco la chiede, così torna schede appena c'è spazio */
     var bid = useId('tabs');
@@ -49,7 +52,7 @@ import { Menu } from './Menu';
     }, [sig]);
     React.useEffect(function () {
       if (!back.current) return; back.current = false;
-      var t = fits ? ref.current && ref.current.querySelector('[role="tab"][tabindex="0"]') : btn.current; if (t) t.focus();
+      var t = fits ? ref.current && (links ? ref.current.querySelector('a[aria-current="page"]') || ref.current.querySelector('a') : ref.current.querySelector('[role="tab"][tabindex="0"]')) : btn.current; if (t) t.focus();
     }, [fits]);
     React.useEffect(function () { /* il menu apre sulla scheda scelta (o sull'ultima, con ↑), non sulla prima */
       if (!open || !box.current) return;
@@ -65,7 +68,14 @@ import { Menu } from './Menu';
     }
     var seg = cx('zr-seg', p.variant === 'underline' && 'is-underline', p.size === 'sm' && 'is-sm');
     /* la fila delle schede c'è sempre: col menu resta nascosta e serve a misurare, e i pannelli tengono il nome dalla loro scheda (aria-labelledby) */
-    var list = h('div', { className: cx(seg, !fits && 'is-measure'), ref: ref, role: 'tablist', 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], 'aria-hidden': fits ? undefined : 'true', onKeyDown: keys },
+    var list = links ? h('nav', { className: cx(seg, !fits && 'is-measure'), ref: ref, 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], 'aria-hidden': fits ? undefined : 'true' },
+      items.map(function (it) {
+        var v = it.value;
+        return h('a', { key: v, href: it.href, 'data-value': v, 'aria-current': v === val ? 'page' : undefined, tabIndex: fits ? undefined : -1, className: cx('zr-seg-item', v === val && 'is-active'),
+          onClick: function (e) { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; follow(v, e); } }, /* Ctrl/Cmd+clic, Maiusc+clic e il tasto centrale restano del browser e non cambiano la scelta */
+          it.icon ? h(Icon, { name: it.icon, size: 16 }) : null, it.label, it.count != null ? countParts(it.count, 'zr-seg-count', it.countLabel) : null);
+      }))
+      : h('div', { className: cx(seg, !fits && 'is-measure'), ref: ref, role: 'tablist', 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], 'aria-hidden': fits ? undefined : 'true', onKeyDown: keys },
       items.map(function (it) {
         var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
         return h('button', { key: v, type: 'button', role: 'tab', 'data-value': v, 'aria-selected': v === val, 'aria-controls': it.panelId, id: it.panelId ? it.panelId + '-tab' : undefined, tabIndex: fits && v === stop ? 0 : -1, className: cx('zr-seg-item', v === val && 'is-active'),
@@ -89,7 +99,7 @@ import { Menu } from './Menu';
       open ? h(Menu, { anchor: btn.current, label: p['aria-label'] || ext || undefined, onClose: function () { setOpen(false); },
         items: items.map(function (it) {
           var v = typeof it === 'string' ? it : it.value, l = typeof it === 'string' ? it : it.label;
-          return { label: it.count != null ? [l, h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (it.countLabel || it.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, ' · ' + it.count)] : l, checked: v === val, onClick: function () { if (v !== val) pick(v); } };
+          return { label: it.count != null ? [l, h('span', { key: 'cs', className: 'zr-visually-hidden' }, ', ' + (it.countLabel || it.count)), h('span', { key: 'cn', className: 'zr-seg-count', 'aria-hidden': true }, ' · ' + it.count)] : l, checked: v === val, onClick: links ? function () { var ev = { defaultPrevented: false, preventDefault: function () { this.defaultPrevented = true; } }; follow(v, ev); if (!ev.defaultPrevented) window.location.assign(it.href); } /* coi link la voce del menu va all'indirizzo, anche quella scelta, salvo preventDefault del modulo (richiesta 648) */ : function () { if (v !== val) pick(v); } };
         }) }) : null);
   }
 
