@@ -2861,18 +2861,18 @@ nessuno, salvo i workspace che il backoffice ammette in anteprima. Dentro la ses
 backoffice, workspace per workspace, e la cornice `in_arrivo` non lo legge: nel workspace di un'anteprima il prodotto si
 apre, se il registro non lo dà «Presto». Ogni prodotto «Presto» è anche in arrivo; quali prodotti lo sono lo dice il
 registro (`resources/registro/prodotti.json`). Una pagina senza sessione legge `in_arrivo`, non `presto`:
-Amministrazione è in arrivo e non è «Presto» (dalla `v5.192.1`, finché il suo indirizzo non è aperto a tutti). Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
+oggi nessun modulo è in arrivo senza essere «Presto» (Amministrazione lo è stata dalla `v5.192.1` alla `v5.220.0`). Dalla `v1.16.0` il CRM non è più in arrivo (`in_arrivo: false`): dal 12/10/2026 il backoffice lo
 dà `disponibile` a ogni workspace. Dalla `v4.29.0` nemmeno Finanze è in arrivo (`in_arrivo: false`): il backoffice la dà
 `disponibile` a ogni workspace e la accende in quelli nuovi. Dalla `v5.32.3` nemmeno Project è in arrivo (`in_arrivo: false`): project.zeiras.com è aperto a tutti dal 4/12/2026.
-Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano Amministrazione e i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`). Fino alla `v1.15.0` il
-registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino alla `v5.32.2` anche Project, fino alla `v5.152.0` anche Bookings. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
+Dalla `v5.153.0` nemmeno Bookings è in arrivo (`in_arrivo: false`): bookings.zeiras.com è aperto a tutti; in arrivo restano i tre «Presto» (AI Board lo è stata nella sola `v5.172.0`). Dalla `v5.220.1` nemmeno Amministrazione è in arrivo (`in_arrivo: false`): business.zeiras.com è aperto a tutti dal 1/1/2027. Fino alla `v1.15.0` il
+registro dava in arrivo anche il CRM, fino alla `v5.0.0` anche Finanze, fino alla `v5.32.2` anche Project, fino alla `v5.152.0` anche Bookings, dalla `v5.192.1` alla `v5.220.0` anche Amministrazione. Dalla `v2.22.0` il registro ha anche Finanze (id `flow`,
 icona `euro`, tono `pine`, `https://flow.zeiras.com`); il nome è «Finanze» in italiano, «Finance» in inglese, «Finanzas» in spagnolo. Il
 modulo di progetto, che ha ancora l'id `pm`, si chiama «Board» in tutte e tre le lingue (prima «Project Management» e «Gestión
 de proyectos»): l'id e l'indirizzo non cambiano, cambia il nome che la cornice mostra.
 Dalla voce #6014 il registro ha anche il modulo d'amministrazione (id `business`, icona `building`, tono `pine`,
 `https://business.zeiras.com`, `plus: true`, dopo AI Board); dalla `v5.192.1` il nome è «Amministrazione» in italiano,
-«Administration» in inglese, «Administración» in spagnolo (nella `v5.192.0` era «Business»), e la voce ha `in_arrivo: true`
-finché business.zeiras.com non è aperto a tutti: id, indirizzo e API restano `business` (zr-pm-ac, 29/12). Un id nuovo vuol dire un valore in più di
+«Administration» in inglese, «Administración» in spagnolo (nella `v5.192.0` era «Business»), e la voce ha avuto `in_arrivo: true`
+finché business.zeiras.com non è stato aperto a tutti, fino alla `v5.220.0`: id, indirizzo e API restano `business` (zr-pm-ac, 29/12). Un id nuovo vuol dire un valore in più di
 `IdDiProdotto`: un frontend che dà un testo per ogni prodotto (zr-home, `frasiDeiProdotti`) aggiunge `business`, o il suo
 `tsc` è rosso. Dalla voce #6020 una voce può avere `ospiti: false`: il modulo non si mostra nel menu Moduli all'ospite del
 workspace, nemmeno se il backoffice glielo dà `attivo`, e resta solo quando è il modulo aperto. Si scrive solo dove è falso:
