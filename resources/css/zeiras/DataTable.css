@@ -55,6 +55,13 @@
 .zr-table-wrap.is-flush .zr-th-sort:not(.is-active) .zr-icon { opacity: 0; }
 .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th:hover .zr-th-sort:not(.is-active) .zr-icon, .zr-table-wrap.is-flush .zr-th-sort:not(.is-active):focus-visible .zr-icon { opacity: .5; }
 @media (hover: none) { .zr-table-wrap.is-flush .zr-th-sort:not(.is-active) .zr-icon { opacity: .5; } } /* senza passaggio (al tocco) la freccia si vede a .5: la colonna si riconosce ordinabile (revisione del lotto 0556, R6) */
+.zr-colfilter-pop.zr-filtro-pannello { width: 340px; }
+.zr-filtro-pannello .zr-table-sheet-cols { margin: 0; }
+:is(.zr-board-cmdbar-r, .zr-page-actions) > .zr-table-sortbar { padding: 0; border: 0; } /* «Filtra e ordina» sotto i 720 px sta nella barra, senza la fascia della tabella */
+.zr-board-filtered > .zr-table-tags { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; }
+@media (max-width: 720px) {
+  .zr-board-filtered > .zr-table-tags { flex-basis: 100%; }
+}
 /* cardsBelow (richiesta 608): le stesse schede quando è stretto il riquadro della tabella, non la finestra. La soglia la dà la pagina in px: la DataTable la scrive in --zr-fit (soglia / 240),
    .zr-table-fit-in è largo il riquadro diviso --zr-fit e .zr-table-wrap torna largo quanto il riquadro; così una soglia qualsiasi è sempre «sotto i 240» e la dice il CSS da solo, prima del primo disegno.
    Fino a «da qui» il corpo è la copia esatta dei tre blocchi delle schede sotto i 720 px: si cambia insieme a loro (lo controlla zr-core). Da lì in poi ciò che le regole per «sopra i 720 px» danno alla tabella

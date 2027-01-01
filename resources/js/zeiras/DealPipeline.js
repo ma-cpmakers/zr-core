@@ -9,14 +9,23 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { Button } from './Button';
+import { Label } from './Label';
+import { useId } from './AppShell';
 import { textOf } from './interni/textOf';
-import { useTouchDrag } from './interni/useTouchDrag';
+import { FiltroPannello, conData, useTouchDrag } from './interni/useTouchDrag';
 import { KanbanColumn } from './KanbanColumn';
+import { useEffect } from './interni/useEffect';
 import { NF } from './interni/NF';
+import { fmtNum } from './interni/fmtNum';
 import { fmtMoney } from './interni/MONEY';
+import { Field } from './Field';
 import { useLabels } from './useLabels';
 import { useCompLabels } from './interni/useCompLabels';
+import { EmptyState } from './EmptyState';
 import { PageHeader } from './PageHeader';
+import { AnnunciDT, BarraFiltri, FiltriAttivi, FiltroFoglio, confrontaDT, filtroAttivo, giornoDT, opzioniFiltro, passaFiltro } from './interni/testiFiltro';
+import { testiFiltro } from './interni/testiDelFiltro';
+import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
 import { breakMoney } from './interni/breakMoney';
 import { DealCard } from './DealCard';
 import { Menu } from './Menu';
@@ -65,7 +74,14 @@ import '../../css/zeiras/KanbanBoard.css';
     });
   }
   function dealStageOf(list, id) { var r = null; list.forEach(function (s) { s.deals.forEach(function (d, i) { if (d.id === id) r = { stage: s.id, index: i, deal: d }; }); }); return r; }
-  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
+  var DEAL_SUMS_TEXTS = { it: { total: 'Totale', deals: '{n} trattative', dealsOne: '1 trattativa', dealsMore: 'più di {n} trattative', probability: 'probabilità {p}', percent: '{p}%', moreCurrencies: '+ altre {n}', moreCurrenciesName: '+ altre {n} valute', fewerCurrencies: 'Mostra meno',
+    /* ordinare e filtrare le trattative (richiesta 651): «Ordine iniziale» al posto di «A mano», perché trascinare cambia la fase e non il posto */
+    sort: 'Ordina', sortHand: 'Ordine iniziale', sortHandX: 'Torna all\'ordine iniziale', sortOld: '{col}, dalla data più vecchia', sortNew: '{col}, dalla data più nuova', sortLow: '{col}, dal valore più basso', sortHigh: '{col}, dal valore più alto',
+    sortAZ: '{col}, dalla A alla Z', sortZA: '{col}, dalla Z alla A', shownOf: '{n} di {total} {list}', noResults: 'Nessun risultato', countFiltered: '{n} di {total}', filterOne: '1 attivo', filterActive: '{n} attivi', sortNow: 'Ordine: {sort}', tryFilters: 'Prova a cambiare i filtri.' }, en: { total: 'Total', deals: '{n} deals', dealsOne: '1 deal', dealsMore: 'more than {n} deals', probability: 'probability {p}', percent: '{p}%', moreCurrencies: '+ {n} more', moreCurrenciesName: '+ {n} more currencies', fewerCurrencies: 'Show less',
+    sort: 'Sort', sortHand: 'Original order', sortHandX: 'Back to original order', sortOld: '{col}, oldest first', sortNew: '{col}, newest first', sortLow: '{col}, lowest first', sortHigh: '{col}, highest first',
+    sortAZ: '{col}, A to Z', sortZA: '{col}, Z to A', shownOf: '{n} of {total} {list}', noResults: 'No results', countFiltered: '{n} of {total}', filterOne: '1 active', filterActive: '{n} active', sortNow: 'Sort: {sort}', tryFilters: 'Try changing the filters.' }, es: { total: 'Total', deals: '{n} oportunidades', dealsOne: '1 oportunidad', dealsMore: 'más de {n} oportunidades', probability: 'probabilidad {p}', percent: '{p} %', moreCurrencies: '+ {n} más', moreCurrenciesName: '+ {n} más monedas', fewerCurrencies: 'Mostrar menos',
+    sort: 'Ordenar', sortHand: 'Orden inicial', sortHandX: 'Volver al orden inicial', sortOld: '{col}, de la fecha más antigua', sortNew: '{col}, de la fecha más reciente', sortLow: '{col}, del valor más bajo', sortHigh: '{col}, del valor más alto',
+    sortAZ: '{col}, de la A a la Z', sortZA: '{col}, de la Z a la A', shownOf: '{n} de {total} {list}', noResults: 'Sin resultados', countFiltered: '{n} de {total}', filterOne: '1 activo', filterActive: '{n} activos', sortNow: 'Orden: {sort}', tryFilters: 'Prueba a cambiar los filtros.' } }; /* sums="head": la frase del lettore di schermo nella lingua dell'app; le labels del modulo vincono (revisione del lotto 0574, R1) */
   var DEAL_EMPTY_TEXTS = { it: 'Nessuna trattativa', en: 'No deals', es: 'Ninguna oportunidad' }; /* il testo della colonna senza carte nella lingua dell'app; labels.empty vince, anche con {stage} (richiesta 358) */
   /* richiesta 644: la lavagna con mille carte. A ogni spostamento si ridisegnano solo le colonne toccate e, dentro, solo le carte cambiate: colonne e carte sono memoizzate.
      Le funzioni del modulo (onOpen, onMove, onMore, onSeeAll, formatAmount, dealActions) si chiamano all'ultima versione; testi e opzioni della lavagna, se cambiano, ridisegnano tutto, e così formatAmount e dealActions quando ne cambia il testo (una funzione scritta in linea con lo stesso testo non ridisegna) */
@@ -85,7 +101,7 @@ import '../../css/zeiras/KanbanBoard.css';
             extra = extra.map(function (a, i) { return a && a.onClick ? Object.assign({}, a, { onClick: function () { var P = q.x.current.p, z = P.dealActions ? (P.dealActions(d) || [])[i] : null; return (z && z.onClick ? z : a).onClick.apply(this, arguments); } }) : a; }); /* al clic la voce dell'ultima dealActions (rilievo 2) */
             if (extra.length) acts = acts.concat([{ sep: true }], extra);
             /* la scheda non è un role="button": dentro c'è il «⋯», che deve restare raggiungibile; «Apri» sta anche nel menu */
-            return h(DealCard, Object.assign({ headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return q.x.current.money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale }, d, { 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: q.busy, actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
+            return h(DealCard, Object.assign({ headingLevel: p.cardHeadingLevel, colorNames: p.colorNames, companyIcon: p.companyIcon, currency: cy, formatAmount: p.formatAmount ? function (v, c) { return q.x.current.money(v, false, c); } : undefined, ageLabel: p.labels && p.labels.days, ageTitle: p.labels && p.labels.daysTitle, amountMissingLabel: p.labels && p.labels.noAmount, staleLabel: p.labels && p.labels.stale, noDateLabel: p.labels && p.labels.noDate }, d, { sortNote: d.sortNote != null ? d.sortNote : X.srt && X.srt.note ? X.srt.note(d) : undefined, 'data-deal-id': d.id, className: cx(k !== 'open' && 'is-stage-' + k, d.className), busy: q.busy, actions: acts, actionsLabel: L.dealActions + ': ' + d.title,
               draggable: true, dragging: q.dragging, onDragStart: function (e) { q.x.current.setDrag(d.id); try { e.dataTransfer.setData('text/plain', d.id); } catch (x) {} }, onDragEnd: function () { var Y = q.x.current; Y.setDrag(null); Y.setOver(null); },
               onClick: p.onOpen ? function () { q.x.current.p.onOpen(d); } : undefined,
               onKeyDown: p.onOpen ? function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.x.current.p.onOpen(d); } } : undefined }));
@@ -94,7 +110,7 @@ import '../../css/zeiras/KanbanBoard.css';
   function DealLaneBody(q) {
     var X = q.x.current, p = X.p, L = X.L, HT = X.HT, s = q.s, money = X.money, curBtn = X.curBtn;
         var k = q.kind, sum = X.sumOf(s), wsum = X.weightOf(s);
-        var top = p.sums === 'head', cnt = s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length;
+        var top = p.sums === 'head', cnt = s.filt ? s.deals.length : s.count != null ? s.count : s.hasMore ? s.deals.length + '+' : s.deals.length; /* con un filtro il numero delle carte che si vedono, mai «1+»: il filtro agisce sulle caricate (R12) */
         /* sums="head": sotto il titolo «n · %» e, su una riga sua, «Totale» e il totale della fase (richiesta 492); in fondo solo il ponderato; il lettore di schermo sente una frase sola (richiesta 436) */
         var pct = top && typeof s.percent === 'number' && isFinite(s.percent) ? textOf(HT.percent, '{p}', String(Math.round(s.percent))) : null;
         var nn = s.count != null ? s.count : s.deals.length, plus = s.count == null && s.hasMore, ns = typeof nn === 'number' ? NF.format(nn) : String(nn); /* il numero coi separatori, e «più di n» quando le schede non sono tutte (R2) */
@@ -105,14 +121,21 @@ import '../../css/zeiras/KanbanBoard.css';
         var foot = [!top && sum ? X.footSum(sum, 't', L.total, null, false, s) : null,
           k === 'open' && wsum && p.stageWeighted !== false ? X.footSum(wsum, 'w', L.stageWeighted, !top && sum && 'is-sub', true, s) : null,
           k !== 'open' && p.onSeeAll ? h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll) : null];
-        var more = s.hasMore && p.onMore ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { q.x.current.p.onMore(s.id); } }, L.more) : null;
-        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, isOver: q.isOver, className: k === 'won' ? 'is-won' : undefined,
+        /* «Vedi tutte» anche nelle fasi aperte con altre trattative (seeAllOpen): il modulo apre l'Elenco coi filtri e l'ordine della lavagna (richiesta 651) */
+        if (k === 'open' && s.hasMore && p.seeAllOpen && p.onSeeAll) foot[2] = h(Button, { key: 's', variant: 'ghost', size: 'sm', className: 'zr-col-see', onClick: function () { q.x.current.p.onSeeAll(s.id); } }, L.seeAll);
+        var more = s.hasMore && p.onMore && !(k === 'open' && p.seeAllOpen && p.onSeeAll) ? h(Button, { key: 'more', variant: 'ghost', size: 'sm', className: 'zr-col-more', 'data-more': s.id, busy: !!s.loadingMore, onClick: function () { q.x.current.p.onMore(s.id); } }, L.more) : null;
+        return h(KanbanColumn, { key: s.id, 'data-stage': s.id, title: s.title, headingLevel: p.columnHeadingLevel, meta: meta, count: cnt, total: s.filt ? s.all : undefined, texts: s.filt ? { noResults: HT.noResults, countFiltered: HT.countFiltered } : undefined, isOver: q.isOver, className: k === 'won' ? 'is-won' : undefined,
           onDragOver: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.over !== s.id) Y.setOver(s.id); },
           onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) q.x.current.setOver(function (o) { return o === s.id ? null : o; }); }, /* uscito il puntatore dalla colonna, anche fuori dalla lavagna, la colonna non resta segnata (richiesta 299) */
           onDrop: function (e) { e.preventDefault(); var Y = q.x.current; if (Y.drag) Y.move(Y.drag, s.id); Y.setDrag(null); Y.setOver(null); },
           composer: foot.some(Boolean) || p.stageWeighted !== false ? h('div', { className: 'zr-col-sums' }, foot[0], foot[1], foot[2]) : h(React.Fragment, null) }, /* con stageWeighted={false} e niente in fondo: nessuna riga e nessuno spazio, e non il «+» della KanbanColumn; senza la prop il contenitore resta, anche vuoto, come prima (richiesta 492) */
           s.deals.map(function (d) { return h(DealSlot, { key: d.id, x: q.x, d: d, kind: k, sid: s.id, targets: q.targets, cview: q.cview, busy: !!q.busy[d.id], dragging: q.drag === d.id }); }).concat(more ? [more] : [],
-            !s.deals.length && !s.hasMore && !(s.count > 0) && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+            !s.deals.length && !s.hasMore && !(s.count > 0) && !s.filt && L.empty ? [h('p', { key: 'empty', className: 'zr-col-empty' }, textOf(L.empty, '{stage}', s.title))] : [])); /* una fase senza trattative lo dice nel suo corpo, anche vinte e perse; con carte niente (richiesta 358) */
+  }
+  function vistaDealEq(a, b) { /* la fase vista è quella di prima se ha le stesse trattative, una per una, e gli stessi altri campi (revisione del lotto 0704, R7) */
+    var ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length || a.deals.length !== b.deals.length) return false;
+    for (var i = 0; i < a.deals.length; i++) if (a.deals[i] !== b.deals[i]) return false;
+    return ka.every(function (k) { return k === 'deals' || a[k] === b[k]; });
   }
   function dealLaneEq(a, b) { return a.s === b.s && a.kind === b.kind && a.isOver === b.isOver && a.drag === b.drag && a.busyKey === b.busyKey && a.targets === b.targets && a.view === b.view; }
   function DealPipeline(p) {
@@ -128,6 +151,21 @@ import '../../css/zeiras/KanbanBoard.css';
     var cy = p.currency || 'EUR', cw = useState({}), curOpen = cw[0], setCurOpen = cw[1]; /* curOpen: le somme con tutte le valute aperte, per fase */
     var adj = useRef({}), lastTotals = useRef(undefined);
     var HT = useCompLabels(DEAL_SUMS_TEXTS, p.labels);
+    /* ordinare e filtrare le trattative (richiesta 651), come la KanbanBoard: stato proprio o del modulo, ordine per tutte le fasi insieme, vuoti in fondo nei due versi.
+       Niente «A mano»: trascinare cambia la fase, e con un ordine la trattativa va al posto che l'ordine le dà, senza avviso */
+    var LD = testiFiltro(useCompLabels(DATATABLE_TEXTS, p.labels, 'DataTable')), loc = p.locale, nf = null;
+    if (loc) try { nf = new Intl.NumberFormat(loc); } catch (e) { loc = null; }
+    var num = nf ? function (v) { return nf.format(v); } : fmtNum, fid = useId('dpf');
+    var so = useState(p.defaultSort || null), sortOwn = p.sort !== undefined, sort = sortOwn ? p.sort : so[0];
+    function setSort(v) { if (!sortOwn) so[1](v); if (p.onSort) p.onSort(v); }
+    var fo = useState(p.defaultFilters || {}), filtersOwn = p.filters !== undefined, filters = (filtersOwn ? p.filters : fo[0]) || {};
+    var fRef = useRef(filters), tagsRef = useRef(null), dopoTag = useRef(-1), fs = useState(false), sheet = fs[0], annIn = useRef(null); fRef.current = filters;
+    var sm = useState(false), sortOpen = sm[0], sortBtn = useRef(null);
+    function setFilters(v) { dopoTag.current = -1; fRef.current = v; if (!filtersOwn) fo[1](v); if (p.onFilterChange) p.onFilterChange(v); }
+    function unFiltro(k, v) { var n = Object.assign({}, fRef.current); if (v) n[k] = v; else delete n[k]; setFilters(n); }
+    var sorts = p.sorts || [], srt = sort ? sorts.filter(function (x) { return x.key === sort.key; })[0] || null : null;
+    var fCols = p.filterFields || [], fAct = fCols.filter(function (c) { return filtroAttivo(filters[c.key]); }), sigF = JSON.stringify(filters), sigS = srt ? srt.key + ':' + sort.dir : '';
+    function frase(x, d) { var a = d !== 'desc', k = x.kind === 'date' ? (a ? 'sortOld' : 'sortNew') : x.kind === 'number' ? (a ? 'sortLow' : 'sortHigh') : (a ? 'sortAZ' : 'sortZA'); return textOf(HT[k], '{col}', x.label || String(x.key)); }
     var L = Object.assign({ overline: 'CRM', title: 'Pipeline vendite', open: 'Aperte', weighted: 'Ponderate', filter: 'Filtra', newDeal: 'Nuova trattativa', total: 'Totale', stageWeighted: 'Ponderato', more: 'Mostra altre', seeAll: 'Vedi tutte', openDeal: 'Apri', moveTo: 'Sposta in {stage}', moved: '{deal} spostata in {stage}', back: '{deal} resta in {stage}', dealActions: 'Azioni rapide', pipeline: 'Pipeline', empty: DEAL_EMPTY_TEXTS[useLabels().lang] || DEAL_EMPTY_TEXTS.it }, p.labels || {});
     React.useEffect(function () { live.current = true; return function () { live.current = false; }; }, []);
     function kindOf(s) { return s.kind || (s.id === 'won' ? 'won' : s.id === 'lost' ? 'lost' : 'open'); }
@@ -212,7 +250,38 @@ import '../../css/zeiras/KanbanBoard.css';
     }
     function sumOf(s) { return sums(s, 'total', function (d) { return d.amount || 0; }); }
     function weightOf(s) { return sums(s, 'weighted', function (d) { return (d.amount || 0) * (d.probability || 0) / 100; }); }
-    var openStages = stages.filter(function (s) { return kindOf(s) === 'open'; });
+    /* la vista: ogni fase con le trattative che passano i filtri, nell'ordine scelto; stessi oggetti finché non cambiano fasi, ordine o filtri (memo, richiesta 644).
+       Con un filtro numero, totale e ponderato della fase, e Aperte e Ponderate in testa, contano solo le trattative che si vedono (regola 10) */
+    var oggi = giornoDT(new Date());
+    var vprev = useRef({}); /* le fasi viste di prima: una che non cambia resta lo stesso oggetto, e la colonna non si ridisegna (R7) */
+    var vista = React.useMemo(function () {
+      if (!srt && !fAct.length) { vprev.current = {}; return stages; }
+      var cmp = srt ? confrontaDT(conData(srt.value || srt.sortValue || function (d) { return d[srt.key]; }), sort.dir, loc) : null, prev = vprev.current, next = {};
+      var out = stages.map(function (s) {
+        var ds = fAct.length ? s.deals.filter(function (d) { return fAct.every(function (f) { return passaFiltro(f, filters[f.key], d, oggi, loc); }); }) : s.deals.slice(); if (cmp) ds.sort(cmp);
+        var v = fAct.length ? Object.assign({}, s, { deals: ds, all: s.count != null ? s.count : s.deals.length, filt: true, count: undefined, total: undefined, weighted: undefined }) : Object.assign({}, s, { deals: ds });
+        if (prev[s.id] && vistaDealEq(prev[s.id], v)) v = prev[s.id]; next[s.id] = v; return v;
+      });
+      vprev.current = next; return out;
+    }, [stages, sigS, sigF, oggi, loc]);
+    var tutte = [].concat.apply([], stages.map(function (s) { return s.deals; })), nVis = 0, nAll = 0;
+    vista.forEach(function (s) { nVis += s.deals.length; nAll += s.all != null ? s.all : s.deals.length; });
+    var vuotaF = fAct.length > 0 && nVis === 0;
+    function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, tutte, filters[c.key] && filters[c.key].values, loc) : null; }
+    var sortItems = [{ label: HT.sortHand, checked: !srt, onClick: function () { setSort(null); } }].concat([].concat.apply([], sorts.map(function (x) {
+      return ['asc', 'desc'].map(function (d) { return { label: frase(x, d), checked: srt === x && sort.dir === d, onClick: function () { setSort({ key: x.key, dir: d }); } }; });
+    })));
+    function campoOrdine() {
+      return h(Field, { label: LD.sortBy, options: [{ value: '', label: HT.sortHand }].concat([].concat.apply([], sorts.map(function (x) { return [{ value: x.key + ':asc', label: frase(x, 'asc') }, { value: x.key + ':desc', label: frase(x, 'desc') }]; }))),
+        value: srt ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } });
+    }
+    useEffect(function () { /* tolta un'etichetta il fuoco va alla seguente, e senza etichette alla fila delle fasi (come la KanbanBoard) */
+      var i = dopoTag.current; if (i < 0) return; dopoTag.current = -1;
+      var d = lanes.current ? lanes.current.ownerDocument : document, a = d.activeElement;
+      if (a && a !== d.body && !(tagsRef.current && tagsRef.current.contains(a))) return;
+      var xs = tagsRef.current ? tagsRef.current.querySelectorAll('.zr-label-x') : [], t = xs[Math.min(i, xs.length - 1)] || root.current.querySelector('.zr-board-filter'); if (t) t.focus(); /* senza etichette a «Filtra»: mai al body, anche quando il filtro lo toglie «Togli i filtri» del vuoto */
+    }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
+    var openStages = vista.filter(function (s) { return kindOf(s) === 'open'; });
     var T = p.totals || {};
     /* la testa: i totali del modulo con le correzioni degli spostamenti, ognuna sulla sua valuta; senza, le somme delle fasi aperte, valuta per valuta */
     function headSum(v, key, of) {
@@ -227,7 +296,7 @@ import '../../css/zeiras/KanbanBoard.css';
       return l;
     }
     function inline(l, round) { return l.map(function (x) { return money(x.amount, round, x.currency); }).join(', '); }
-    var total = headSum(T.open, 'open', sumOf), weighted = headSum(T.weighted, 'weighted', weightOf);
+    var total = headSum(fAct.length ? undefined : T.open, 'open', sumOf), weighted = headSum(fAct.length ? undefined : T.weighted, 'weighted', weightOf);
     var sub = [total ? L.open + ' ' + inline(total) : null, weighted ? L.weighted + ' ' + inline(weighted, true) : null].filter(Boolean).join(' · ');
     /* più pipeline (piano Team): il menu accanto alle azioni, solo se ce n'è più d'una */
     /* più valute: una riga per valuta; oltre tre se ne vedono due e «+ altre N», che apre e richiude le altre (richiesta 592) */
@@ -244,17 +313,24 @@ import '../../css/zeiras/KanbanBoard.css';
     var pls = p.pipelines || [], pl = pls.filter(function (x) { return x.id === p.pipelineId; })[0] || pls[0];
     var plPick = pls.length > 1 ? h('button', { key: 'p', ref: plBtn, type: 'button', className: 'zr-btn zr-btn-secondary zr-btn-sm zr-deal-pipeline', 'aria-haspopup': 'menu', 'aria-expanded': plMenu, 'aria-label': L.pipeline + ': ' + pl.name, onClick: function () { pm[1](!plMenu); } },
       h('span', null, pl.name), h(Icon, { name: 'chevronDown', size: 16 })) : null;
-    var acts = [h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter), h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)];
+    var cmds = [p.search ? h('div', { key: 'q', className: 'zr-board-search' }, p.search) : null, /* la ricerca del modulo prima di «Ordina»: la prima a stringersi (R15) */
+      sorts.length ? h('button', { key: 'o', ref: sortBtn, type: 'button', className: cx('zr-btn zr-btn-secondary zr-btn-sm zr-board-sort', fCols.length && 'zr-board-wide', srt && 'is-on'), 'aria-haspopup': 'menu', 'aria-expanded': sortOpen,
+        title: srt ? frase(srt, sort.dir) : undefined, onClick: function () { sm[1](!sortOpen); } },
+        h(Icon, { name: 'sort', size: 16 }), h('span', { className: 'zr-board-sort-text' }, srt ? textOf(HT.sortNow, '{sort}', frase(srt, sort.dir)) : HT.sort)) : null, /* attivo: «Ordine: Chiusura prevista, dalla data più vecchia», il testo è il nome (R8) */
+      fCols.length ? h(FiltroPannello, { key: 'f', className: 'zr-board-wide', L: LD, loc: loc, num: num, opts: opzioniDi, cols: fCols, filters: filters, count: fAct.length, label: L.filter, onApply: setFilters,
+        ariaLabel: fAct.length ? L.filter + ', ' + (fAct.length === 1 ? HT.filterOne : textOf(HT.filterActive, '{n}', num(fAct.length))) : undefined }) : null,
+      fCols.length ? h(BarraFiltri, { key: 'b', L: LD, num: num, n: fAct.length, open: sheet, onOpen: function () { fs[1](true); } }) : null].filter(Boolean);
+    var acts = cmds.concat(fCols.length ? [] : [h(Button, { key: 'f', variant: 'secondary', size: 'sm', icon: 'filter', onClick: p.onFilter }, L.filter)], [h(Button, { key: 'n', size: 'sm', icon: 'plus', onClick: p.onNew }, L.newDeal)]);
     /* compact: «Filtra» e «Nuova» in un contenitore loro, così vanno a capo insieme e restano a destra (richiesta 431) */
     var actions = p.compact ? [plPick, h('span', { key: 'a', className: 'zr-board-head-acts' }, acts)] : [plPick].concat(acts);
     /* header={false}: la testata (h1, somme, menu delle pipeline, «Filtra», «Nuova») la mette il modulo sopra la lavagna; l'annuncio e il resto restano (richiesta 410) */
     /* richiesta 644: i valori dell'ultimo disegno per colonne e carte memoizzate; le fasi per «Sposta in…» restano lo stesso elenco finché non cambiano nomi o ordine */
     if (!DealLane) { DealLane = React.memo(DealLaneBody, dealLaneEq); DealSlot = React.memo(DealSlotBody, dealSlotEq); }
-    var fx = useRef(null); fx.current = { p: p, L: L, HT: HT, cy: cy, money: money, move: move, setDrag: setDrag, setOver: setOver, drag: drag, over: over, sumOf: sumOf, weightOf: weightOf, shown: shown, curBtn: curBtn, footSum: footSum, inline: inline };
+    var fx = useRef(null); fx.current = { p: p, L: L, HT: HT, cy: cy, srt: srt, money: money, move: move, setDrag: setDrag, setOver: setOver, drag: drag, over: over, sumOf: sumOf, weightOf: weightOf, shown: shown, curBtn: curBtn, footSum: footSum, inline: inline };
     var tk = JSON.stringify(stages.map(function (s) { return [s.id, s.title]; }));
     var targets = React.useMemo(function () { return stages.map(function (s) { return { id: s.id, title: s.title }; }); }, [tk]);
-    var cview = JSON.stringify([L, HT, cy, p.colorNames, p.companyIcon === undefined ? 0 : [p.companyIcon], p.cardHeadingLevel, p.columnHeadingLevel, p.sums, p.stageWeighted, !!p.onOpen, !!p.onSeeAll, !!p.onMore, p.formatAmount ? String(p.formatAmount) : 0, p.dealActions ? String(p.dealActions) : 0]), view = cview + JSON.stringify(curOpen); /* companyIcon: assente e null sono diversi (rilievo 1); curOpen solo per le colonne (rilievo 4) */
-    var dragIn = drag ? (dealStageOf(stages, drag) || {}).stage : null, busyIn = {};
+    var cview = JSON.stringify([L, HT, cy, p.colorNames, p.companyIcon === undefined ? 0 : [p.companyIcon], p.cardHeadingLevel, p.columnHeadingLevel, p.sums, p.stageWeighted, !!p.onOpen, !!p.onSeeAll, !!p.onMore, p.formatAmount ? String(p.formatAmount) : 0, p.dealActions ? String(p.dealActions) : 0, sigS, srt && srt.note ? String(srt.note) : 0]), view = cview + JSON.stringify(curOpen); /* companyIcon: assente e null sono diversi (rilievo 1); curOpen solo per le colonne (rilievo 4) */
+    var dragIn = drag ? (dealStageOf(stages, drag) || {}).stage : null, busyIn = {}, vById = {}; vista.forEach(function (s) { vById[s.id] = s; });
     Object.keys(busy).forEach(function (id) { var w = dealStageOf(stages, id); if (w) busyIn[w.stage] = (busyIn[w.stage] || '') + JSON.stringify(id); });
     var head = p.header !== false; /* compact: da 1280 px la testata su una riga, ~46 px (richiesta 431); sotto, e senza la prop, come prima */
     return h('div', { ref: root, className: 'zr-board' },
@@ -262,9 +338,20 @@ import '../../css/zeiras/KanbanBoard.css';
         h(PageHeader, { overline: L.overline, title: p.title || L.title, subtitle: sub || undefined, actions: actions })) : null,
       head && plMenu && plPick ? h(Menu, { anchor: plBtn.current, align: 'end', label: L.pipeline, onClose: function () { pm[1](false); },
         items: pls.map(function (x) { return { label: x.name, checked: x.id === pl.id, onClick: function () { if (x.id !== pl.id && p.onPipeline) p.onPipeline(x.id); } }; }) }) : null,
+      !head && cmds.length ? h('div', { className: cx('zr-board-cmdbar', p.search && 'has-search') }, h('div', { className: 'zr-board-cmds' }), h('div', { className: 'zr-board-cmdbar-r' }, cmds)) : null, /* header={false}: «Ordina» e «Filtra» restano della lavagna */
+      sortOpen ? h(Menu, { anchor: sortBtn.current, align: 'end', label: HT.sort, onClose: function () { sm[1](false); }, items: sortItems }) : null,
+      fCols.length ? h(FiltroFoglio, { open: sheet, listName: p.listName, L: LD, loc: loc, num: num, opts: opzioniDi, tid: fid, cols: fCols, filters: filters, sort: sheet && sorts.length ? campoOrdine() : null, count: fAct.length, annRef: annIn,
+        onSet: unFiltro, onClose: function () { fs[1](false); }, onClearAll: function () { setFilters({}); } }) : null,
+      fCols.length ? h(AnnunciDT, { L: LD, num: num, sig: sigF, rows: tutte, srv: false, own: false, n: nVis, sheet: sheet, annIn: annIn }) : null,
+      fAct.length || srt ? h('div', { className: cx('zr-board-filtered', !fAct.length && 'is-sort-only') },
+        fAct.length ? h('span', { className: 'zr-board-shown' }, textOf(textOf(textOf(HT.shownOf, '{n}', num(nVis)), '{total}', num(nAll)), '{list}', (nAll === 1 && p.itemName ? p.itemName : p.listName) || '').trim()) : null,
+        srt ? h(Label, { className: 'zr-board-sorttag', removeLabel: HT.sortHandX, onRemove: function () { setSort(null); } }, frase(srt, sort.dir)) : null,
+        fAct.length ? h(FiltriAttivi, { cols: fAct, filters: filters, L: LD, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef,
+          onRemove: function (k, i) { unFiltro(k, null); dopoTag.current = i; }, onClear: function () { setFilters({}); dopoTag.current = 0; } }) : null) : null,
       h('span', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, said),
-      h('div', { ref: lanes, className: 'zr-lanes' }, stages.map(function (s) {
-        return h(DealLane, { key: s.id, x: fx, s: s, kind: kindOf(s), isOver: !!(over === s.id && drag), drag: drag && dragIn === s.id ? drag : null, busy: busy, busyKey: busyIn[s.id] || '', targets: targets, view: view, cview: cview });
+      vuotaF ? h('div', { className: 'zr-board-empty' }, h(EmptyState, { compact: true, icon: 'filter', title: HT.noResults, text: HT.tryFilters, action: h(Button, { variant: 'secondary', onClick: function () { setFilters({}); dopoTag.current = 0; } }, LD.clear) })) : null,
+      h('div', { ref: lanes, className: 'zr-lanes', hidden: vuotaF || undefined }, stages.map(function (s) {
+        return h(DealLane, { key: s.id, x: fx, s: vById[s.id] || s, kind: kindOf(s), isOver: !!(over === s.id && drag), drag: drag && dragIn === s.id ? drag : null, busy: busy, busyKey: busyIn[s.id] || '', targets: targets, view: view, cview: cview });
       })));
   }
 
