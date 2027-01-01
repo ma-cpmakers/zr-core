@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 use Zeiras\Core\Errori\PaginaMinima;
 use Zeiras\Core\Favicon;
 use Zeiras\Core\Http\IntestazioniSicurezza;
@@ -77,7 +78,17 @@ it('#5646 T1.2 il manifest porta le due icone del pacchetto, 192 e 512, purpose 
 });
 
 it('#5646 T1.3 la vista della favicon porta il collegamento al manifest', function () {
-    expect(Blade::render("@include('zr-core::favicon')"))->toContain('<link rel="manifest" href="/manifest.webmanifest">');
+    foreach (Favicon::FILE as $nome) {
+        File::put(public_path($nome), '');
+    }
+
+    try {
+        expect(Blade::render("@include('zr-core::favicon')"))->toContain('<link rel="manifest" href="/manifest.webmanifest">');
+    } finally {
+        foreach (Favicon::FILE as $nome) {
+            File::delete(public_path($nome));
+        }
+    }
 });
 
 it('#5646 T1.4 dà il service worker comune, senza cache del browser e senza cookie', function () {

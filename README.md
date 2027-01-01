@@ -4206,7 +4206,9 @@ php artisan vendor:publish --tag=zr-core-favicon --force
 
 Con `--force` un file con lo stesso nome già in `public/` viene sostituito (il `favicon.ico` vuoto dello scheletro di
 Laravel, o una favicon provvisoria). I tre file si committano nel repo del frontend: il `composer install` di un deploy non
-lancia `post-update-cmd`, e senza i file nel repo in produzione non ci sarebbero.
+lancia `post-update-cmd`, e senza i file nel repo in produzione non ci sarebbero. Dalle icone del manifest i file sono cinque,
+e nei test del frontend (ambiente `testing`) la vista `zr-core::favicon` se ne manca uno si ferma con un errore che lo nomina:
+una pagina resa col layout dà 500 e il caso è rosso. Fuori dai test la vista non controlla niente.
 
 Sono file della stessa origine: la CSP non cambia. Non c'è una rotta: `/favicon.ico` lo serve il server web, come ogni file
 di `public/`.
