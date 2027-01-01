@@ -264,7 +264,7 @@ import '../../css/zeiras/DataTable.css';
       p.selectable && sel.length ? h('div', { className: 'zr-bulk' }, h('strong', null, fill(fill(selText, '{n}', num(sel.length)), '{m}', num(altrove))), p.bulkActions || null,
         h(Button, { variant: 'ghost', size: 'sm', disabled: off, onClick: function () { setSel([], 'tutte'); } }, L.deselect)) : null,
       fCols.length ? h(BarraFiltri, { L: L, num: num, n: nAtt, open: sheet, onOpen: function () { fs[1](true); } }) : /* il numero conta le colonne filtrate, non i valori */
-      sortCols.length && rows.length > 1 ? campoOrdine('zr-table-sortbar') : null,
+      sortCols.length && rows.length > 1 && p.sortBar !== false ? campoOrdine('zr-table-sortbar') : null, /* sortBar false: niente «Ordina per» sopra le schede, l'ordine lo dà la pagina (richiesta 684) */
       foglio,
       h(AnnunciDT, { L: L, num: num, sig: sigNum, rows: rows, srv: srv, own: filtersOwn, n: filtersOwn ? total : sorted.length, total: p.total, atLeast: almeno, loading: p.loading, error: p.error, sheet: sheet, annIn: annIn }),
       fAct.length && p.filterTags !== false ? h(FiltriAttivi, { cols: fAct, filters: filters, L: L, loc: loc, num: num, opts: opzioniDi, tagsRef: tagsRef, /* le etichette dei filtri attivi (dalla 676 in FiltriAttivi); filterTags false: niente etichette né «Togli i filtri», li mostra la pagina (richiesta 683) */
