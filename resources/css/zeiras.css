@@ -554,7 +554,8 @@ a.zr-seg-item { text-decoration: none; box-sizing: border-box; } /* il <button> 
 .zr-cell-person small { font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
 .zr-cell-owner { display: inline-flex; align-items: center; gap: var(--space-2); }
 .zr-filterbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
-.zr-filter-search { width: 280px; }
+.zr-filter-search { width: 280px; max-width: 100%; }
+.zr-filter-search input { min-width: 0; } /* senza, il campo non scende sotto la sua larghezza propria (20 caratteri: 449 px col testo al 200%) e allarga la FilterBar e la colonna che la contiene (richiesta 687) */
 .zr-filter-search-wrap { display: flex; flex-direction: column; gap: var(--space-1); }
 .zr-filterbar:has(> .zr-filter-search-wrap) { align-items: flex-start; } /* con la frase d'aiuto i filtri si allineano al campo, non al blocco */
 .zr-filter-hint { margin: 0; font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
@@ -1218,8 +1219,11 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* ---- Pager, il piè unico sotto una lista (richiesta 655): una riga sopra i 720 px, tre righe centrate sotto, le sole frecce sotto i 360 ---- */
 .zr-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; }
 .zr-pager [aria-disabled="true"] { color: var(--ink-muted); cursor: default; }
+.zr-pager-of { display: none; padding: 0 var(--space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zr-pager-size label { color: var(--ink-muted); white-space: nowrap; }
 @media (max-width: 719px) {
   .zr-pager { flex-direction: column; justify-content: center; text-align: center; }
+  .zr-pager-size label, .zr-pager-of { white-space: normal; } /* sotto i 720 px l'etichetta e «Página 1 de 10» vanno a capo anche loro, se la riga non basta (richiesta 686) */
 }
 
 /* ---- Tooltip, il suggerimento (richiesta 663): da .zr-tip solo superficie, bordo, raggio e ombra; testo 13/18, al più 20rem, senza freccia né animazione.

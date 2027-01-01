@@ -1094,7 +1094,10 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // nel CSS della lavagna, e qui restano le regole che l'ordine trattiene (il pannello «Filtra», l'ordine sotto i 720 px). La misura + 20.
         // Il lotto 0679 (voce #5944) ne aggiunge 94 (37.276 → 37.370): `a.zr-seg-item` senza sottolineatura e col bordo nella misura,
         // le linguette coi link del Tabs (648). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_390);
+        // Il lotto 0706 (voce 0706) ne aggiunge 133 (37.370 → 37.503): la ricerca della FilterBar con min-width 0 (richiesta 687) e il
+        // Pager a capo (686), la cui regola del white-space sotto i 720 px e i due nowrap che la precedono la divisione tiene in
+        // zeiras.css, nell'ordine del bundle. La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_523);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
