@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\View\ViewException;
 use Zeiras\Core\Favicon;
 use Zeiras\Core\ZrCoreServiceProvider;
 
@@ -125,7 +126,14 @@ function righeAtteseDellaFavicon(): array
     ];
 }
 
-// Ciò che un caso pubblica nello scheletro di Testbench si toglie dopo, file per file.
+// I file che la vista chiede ci sono, come in un frontend che li ha committati: la vista nei test si ferma senza (voce del
+// 01/01, zr-pm-ac). Ciò che un caso pubblica nello scheletro di Testbench si toglie dopo, file per file.
+beforeEach(function () {
+    foreach (Favicon::FILE as $nome) {
+        File::put(public_path($nome), '');
+    }
+});
+
 afterEach(function () {
     foreach (array_keys(fileDellaFavicon()) as $nome) {
         File::delete(public_path($nome));
@@ -182,6 +190,29 @@ it('la vista della favicon non prende niente dalla richiesta: su un altro domini
 
     expect($risposta->status())->toBe(200)
         ->and(righeDi((string) $risposta->getContent()))->toBe(righeAtteseDellaFavicon());
+});
+
+it('nei test del frontend la vista della favicon si ferma se in public/ mancano le icone del manifest, e dice quali e come pubblicarle (zr-pm-ac, 01/01: 7 moduli su 8 senza)', function () {
+    File::delete(public_path('icona-192.png'));
+    File::delete(public_path('icona-512.png'));
+
+    expect(fn () => Blade::render("@include('zr-core::favicon')"))
+        ->toThrow(ViewException::class, 'zr-core: in public/ mancano icona-192.png, icona-512.png, che la testa della pagina chiede: php artisan vendor:publish --tag=zr-core-favicon, poi si committano.');
+});
+
+it('nei test del frontend la vista si ferma anche senza la favicon o l\'icona Apple: ogni file che chiede', function (string $nome) {
+    File::delete(public_path($nome));
+
+    expect(fn () => Blade::render("@include('zr-core::favicon')"))->toThrow(ViewException::class, 'mancano '.$nome.', che');
+})->with(['favicon.ico', 'favicon.svg', 'apple-touch-icon.png']);
+
+it('fuori dai test la vista della favicon non controlla public/: senza nessun file dà le stesse cinque righe', function () {
+    foreach (Favicon::FILE as $nome) {
+        File::delete(public_path($nome));
+    }
+    app()['env'] = 'production';
+
+    expect(righeDi(Blade::render("@include('zr-core::favicon')")))->toBe(righeAtteseDellaFavicon());
 });
 
 it('le pagine di prova hanno nella testa le righe della vista della favicon, com\'è resa, e nessun altro link (sprint 15 · T3.5; dallo sprint 25 anche app.html)', function (string $pagina) {
