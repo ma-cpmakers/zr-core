@@ -62,20 +62,27 @@ jobs:
       - name: Lo zip del pacchetto
         run: bash .github/zip-del-pacchetto.sh
 
-      # La cache di Composer (i pacchetti e i dati del repository vcs di zr-auth), una per giro della matrice e per giorno: il
-      # limite di chiamate all'API di GitHub è dell'account, e Composer, a cache vuota, legge da lì ogni tag di zr-auth. Con la
-      # cache del giorno prima legge solo i tag nuovi; la chiave cambia ogni giorno, così una versione uscita oggi entra domani
-      # nella cache. Le dipendenze si risolvono lo stesso a ogni run, con un solo `composer update` per giro, qui sotto.
-      - name: La cartella e il giorno della cache di Composer
+      # La cache di Composer (i pacchetti, i metadati dei repository e il clone git di zr-auth), una per giro della matrice e
+      # per giorno. Il repository vcs di zr-auth ha `"no-api": true` in composer.json: Composer legge i tag dal clone, non
+      # dall'API di GitHub, che a cache vuota chiamava una volta per tag (circa 1.000 chiamate a giro) e in 4-5 giri esauriva
+      # il limite dell'account. Con la cache il clone si aggiorna soltanto. Le dipendenze si risolvono lo stesso a ogni run,
+      # con un solo `composer update` per giro, qui sotto.
+      - name: Le cartelle e il giorno della cache di Composer
         id: cache-di-composer
         run: |
-          echo "cartella=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+          {
+            echo "cartelle<<FINE"
+            composer config cache-files-dir
+            composer config cache-repo-dir
+            composer config cache-vcs-dir
+            echo "FINE"
+          } >> "$GITHUB_OUTPUT"
           echo "giorno=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
       # Ripristinata qui e salvata subito dopo le dipendenze, non a fine job: un giro rosso più avanti (Pest) la salva lo stesso.
       - uses: actions/cache/restore@v4
         with:
-          path: ${{ steps.cache-di-composer.outputs.cartella }}
+          path: ${{ steps.cache-di-composer.outputs.cartelle }}
           key: composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-${{ steps.cache-di-composer.outputs.giorno }}
           restore-keys: |
             composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-
@@ -115,7 +122,7 @@ jobs:
 
       - uses: actions/cache/save@v4
         with:
-          path: ${{ steps.cache-di-composer.outputs.cartella }}
+          path: ${{ steps.cache-di-composer.outputs.cartelle }}
           key: composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-${{ steps.cache-di-composer.outputs.giorno }}
 
       # Tutti i file PHP del repo, non il diff: su un push a main il diff è vuoto. Un file rotto non ferma il giro
