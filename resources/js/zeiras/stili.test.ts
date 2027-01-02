@@ -653,9 +653,9 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         const tocco = righeAlTocco();
         expect(tocco).toContain('.zr-switch { min-height: 44px; }');
         expect(tocco).toMatch(/\.zr-td-check \.zr-check::after \{[^}]*width: 44px; height: 44px;/);
-        expect(tocco).toContain('.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 44px; }');
+        expect(tocco).toContain('.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 2.75rem; }'); // dal lotto 0716 (richiesta 700) le altezze con testo in rem
         expect(tocco).toMatch(/\.zr-th-sort::after \{[^}]*width: max\(100%, 44px\); height: 44px;/);
-        expect(tocco).toContain('.zr-top .zr-search { height: 44px; }');
+        expect(tocco).toContain('.zr-top .zr-search { min-height: 2.75rem; }');
         expect(bundleCss).toContain('@media (pointer: coarse) and (max-width: 720px) { .zr-top .zr-search.is-open { top: var(--space-2); } }');
         expect(tocco).toContain('.zr-detail-actions { gap: var(--space-3); } .zr-detail-actions + .zr-detail-close { margin-left: 0; }');
     });
@@ -1109,7 +1109,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // sotto (richiesta 698), col commento. La misura + 20, entro i 300 B.
         // Il lotto 0715 (voce 0715) ne aggiunge 104 (38.243 → 38.347): l'etichetta accanto al titolo della PageHeader e della
         // RecordHeader che cresce col testo, alta almeno 22 px (richiesta 699, zr-aiboard), col commento. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(38_367);
+        // Il lotto 0716 (voce 0716) ne aggiunge 57 (38.347 → 38.404): le altezze in px dei componenti con testo in rem, quasi
+        // tutte come min-height, che cresce col testo (richiesta 700, zr-pm-ac). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(38_424);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

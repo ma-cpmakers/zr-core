@@ -24,7 +24,7 @@ describe('lotto 0661: la barra laterale col testo ingrandito', () => {
 
     it('T1.3 nella barra a icone il numero resta un tondo di 18 px: la min-height della voce non lo allunga', () => {
         const tondo = 18; // il lato del tondo nella barra a icone (richiesta 618)
-        expect(regola(':root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count')).toContain(`height: ${tondo}px; min-height: ${tondo}px;`);
+        expect(regola(':root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count')).toContain(`min-height: ${tondo / 16}rem;`); // dal lotto 0716 (richiesta 700) in rem: a 100 % resta di 18, col testo grande cresce
     });
 
     it('T1.2 i nomi delle voci non si spezzano a metà: niente sillabazione né taglio in mezzo alla parola', () => {

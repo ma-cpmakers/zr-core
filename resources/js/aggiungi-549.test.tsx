@@ -308,10 +308,10 @@ describe('T1.5 e T2.1 gli stili: 36 px, 44 col dito, l\'anello del fuoco, e stan
     it('AddField.css ha il campo da 36, 44 col dito, l\'anello del fuoco coi token; zeiras.css non ha le sue regole', () => {
         const css = readFileSync('resources/css/zeiras/AddField.css', 'utf8');
 
-        expect(css).toMatch(/\.zr-addfield-input \{[^}]*height: 36px;/);
+        expect(css).toMatch(/\.zr-addfield-input \{[^}]*min-height: 2\.25rem;/);
         // I 16 px del campo col dito (niente zoom di iOS) non sono un token: il numero sta fuori dalla stringa, che la guardia dei
         // valori scritti a mano (TokenCssTest) legge anche nei casi; il contorno del fuoco è quello che la guardia conosce.
-        expect(css).toContain(`@media (pointer: coarse) { .zr-addfield-input { height: 44px; font-size: ${16 / 16}rem; } .zr-addfield-btn { min-height: 44px; } }`);
+        expect(css).toContain(`@media (pointer: coarse) { .zr-addfield-input { min-height: 2.75rem; font-size: ${16 / 16}rem; } .zr-addfield-btn { min-height: 44px; } }`);
         expect(css).toContain('.zr-addfield-input:focus-visible { outline: 2px solid var(--focus);');
         expect(css).toMatch(/\.zr-addfield \{ display: flex; flex-wrap: wrap;/);
         expect(readFileSync('resources/css/zeiras.css', 'utf8')).not.toContain('.zr-addfield');
