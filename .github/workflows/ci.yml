@@ -62,6 +62,26 @@ jobs:
       - name: Lo zip del pacchetto
         run: bash .github/zip-del-pacchetto.sh
 
+      # La cache di Composer (i pacchetti e i dati del repository vcs di zr-auth), una per giro della matrice e per giorno: il
+      # limite di chiamate all'API di GitHub è dell'account, e Composer, a cache vuota, legge da lì ogni tag di zr-auth. Con la
+      # cache del giorno prima legge solo i tag nuovi; la chiave cambia ogni giorno, così una versione uscita oggi entra domani
+      # nella cache. Le dipendenze si risolvono lo stesso a ogni run, con un solo `composer update` per giro, qui sotto.
+      - name: La cartella e il giorno della cache di Composer
+        id: cache-di-composer
+        run: |
+          echo "cartella=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+          echo "giorno=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+      # Ripristinata qui e salvata subito dopo le dipendenze, non a fine job: un giro rosso più avanti (Pest) la salva lo stesso.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.cache-di-composer.outputs.cartella }}
+          key: composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-${{ steps.cache-di-composer.outputs.giorno }}
+          restore-keys: |
+            composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-
+            composer-${{ runner.os }}-${{ matrix.patch }}-
+            composer-${{ runner.os }}-
+
       # Libreria: nessun composer.lock nel repo, le dipendenze si risolvono a ogni run. Di zr-auth il giro «ultima» installa
       # l'ultima versione della sua minore; il giro «minima» la più bassa che composer.json accetta in quella minore, e la legge
       # da composer.json (.github/minimo-di-zr-auth.sh): qui il suo numero non è scritto. Il log dice quale versione è stata
@@ -92,6 +112,11 @@ jobs:
           else
             case "${installata}" in "v${ZR_AUTH}."*) ;; *) echo "non è una ${ZR_AUTH}"; exit 1 ;; esac
           fi
+
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.cache-di-composer.outputs.cartella }}
+          key: composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-${{ steps.cache-di-composer.outputs.giorno }}
 
       # Tutti i file PHP del repo, non il diff: su un push a main il diff è vuoto. Un file rotto non ferma il giro
       # (exit 1, non 255): si vedono tutti. shell: bash porta pipefail, così un ls-files fallito non passa verde.
