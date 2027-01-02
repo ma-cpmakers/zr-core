@@ -65,10 +65,11 @@ describe('lotto 0637 del design system (richieste 561-564)', () => {
         for (const file of [...interi, 'css/zeiras/AssistantPanel.css']) {
             const css = leggi(file);
             expect(una(css, '.zr-acomp { display: flex; align-items: flex-end; gap: var(--space-2); }')).toBe(1);
-            const campo = css.match(/\n\.zr-acomp-input \{[^}]* height: (\d+)px;/)?.[1];
+            // Dal lotto 0716 (richiesta 700) il campo ha una min-height in rem, che col testo cresce: il pulsante resta della stessa misura in px.
+            const campo = ((r) => (r === undefined ? undefined : String(Number(r) * 16)))(css.match(/\n\.zr-acomp-input \{[^}]* min-height: ([\d.]+)rem;/)?.[1]);
             expect(campo).toBeDefined();
             expect(css.match(/\n\.zr-acomp > \.zr-btn\.zr-acomp-send \{ flex: none; width: (\d+)px; height: (\d+)px; \}/)?.slice(1)).toStrictEqual([campo, campo]);
-            expect(css).toMatch(/\.zr-acomp-input \{ height: 44px; \} \.zr-acomp > \.zr-btn\.zr-acomp-send \{ width: 44px; height: 44px; \}/);
+            expect(css).toMatch(/\.zr-acomp-input \{ min-height: 2\.75rem; \} \.zr-acomp > \.zr-btn\.zr-acomp-send \{ width: 44px; height: 44px; \}/);
             expect(css).toMatch(/\.zr-acomp-input \{ box-sizing: border-box;/);
         }
     });

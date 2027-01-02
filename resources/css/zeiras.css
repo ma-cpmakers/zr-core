@@ -36,7 +36,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 @media (prefers-reduced-motion: reduce) { .zr-btn-spin { animation-duration: 2.4s; } }
 
 /* Label + tone pairs (shared by avatar and icon boxes) */
-.zr-label { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: 0.75rem; line-height: 1rem; font-weight: 500; white-space: nowrap; } /* peso 500 (richiesta 505) */
+.zr-label { display: inline-flex; align-items: center; min-height: 1.375rem; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: 0.75rem; line-height: 1rem; font-weight: 500; white-space: nowrap; } /* peso 500 (richiesta 505) */
 .zr-label-neutral { background: var(--surface-sunken); color: var(--ink-muted); }
 .zr-label-pine { background: var(--pine-soft); color: var(--pine); }
 .zr-label-citrus { background: var(--citrus-soft); color: var(--citrus-ink); }
@@ -85,13 +85,13 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-nav-group:not(.is-products) { container: zr-voci / inline-size; } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* una riga: il nome che non ci sta finisce con «…», intero nel title (richiesta 463) */ @container zr-voci (min-width: 4em) and (max-width: 12em) { .zr-nav-group:not(.is-products) .zr-nav-item { flex-wrap: wrap; row-gap: 0; padding-inline-start: calc(var(--space-3) + 18px + var(--space-2-5)); } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-icon:first-child { margin-inline-start: calc(-18px - var(--space-2-5)); } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-nav-label { flex: 1 1 100%; white-space: normal; overflow-wrap: normal; } .zr-nav-group:not(.is-products) .zr-nav-item > :is(.zr-nav-plus, .zr-nav-soon, .zr-count) { flex: none; margin-block-end: var(--space-1); } .zr-nav-group:not(.is-products) .zr-nav-item > .zr-count { height: auto; min-height: 20px; } } /* testo ingrandito: il nome intero, a capo fra le parole, «Presto» e il numero sotto (richieste 276, 572, 577 e 619) */
 .zr-nav-item.is-off .zr-icon { opacity: .6; }
 .zr-nav-soon { font-size: 0.6875rem; line-height: max(16px, 1.45em); font-weight: 600; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); }
-.zr-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 0.75rem; line-height: 1rem; font-weight: 500; box-sizing: border-box; } .zr-nav-item > .zr-count { line-height: max(16px, 1.33em); min-height: 20px; height: auto; }
+.zr-count { display: inline-grid; place-items: center; min-width: 22px; min-height: 1.25rem; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font-size: 0.75rem; line-height: 1rem; font-weight: 500; box-sizing: border-box; } .zr-nav-item > .zr-count { line-height: max(16px, 1.33em); min-height: 20px; height: auto; }
 :root .zr-count.is-over { background: var(--coral-soft); color: var(--coral); } /* dopo «:root .zr-count» resta corallo (richiesta 595) */
 .zr-side-foot { display: flex; flex-direction: column; gap: var(--space-3); }
 .zr-plan { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--pine-soft); font-size: 0.75rem; line-height: max(16px, 1.33em); color: var(--ink); } /* interlinea che cresce col testo (619) */
 .zr-plan strong { color: var(--pine); font-size: 0.8125rem; }
 .zr-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 0 var(--space-6); background: var(--surface-raised); border-bottom: 1px solid var(--line); }
-.zr-search { display: flex; align-items: center; gap: var(--space-2); width: min(420px, 100%); height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink-muted); box-sizing: border-box; }
+.zr-search { display: flex; align-items: center; gap: var(--space-2); width: min(420px, 100%); min-height: 2.5rem; padding: 0 var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink-muted); box-sizing: border-box; }
 .zr-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 0.875rem; color: var(--ink); outline-offset: 4px; }
 .zr-search input::placeholder { color: var(--ink-muted); }
 .zr-search:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; } /* l'anello è uno, attorno al campo intero con l'icona e la scorciatoia, non al solo testo (richiesta 563); sotto i 720 px, chiusa con Esc, attorno all'icona */
@@ -138,8 +138,9 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-folder-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .zr-folder-title h3 { margin: 0; font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; }
 .zr-folder-title span { font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); }
-.zr-folder-boards a, .zr-folder-new { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 0.875rem; color: var(--ink); text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.zr-folder-boards a, .zr-folder-new { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 2.25rem; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 0.875rem; color: var(--ink); text-decoration: none; cursor: pointer; box-sizing: border-box; }
 .zr-folder-boards a .zr-icon { color: var(--ink-muted); }
+@media (pointer: coarse) { .zr-folder-boards a, .zr-folder-new { min-height: 2.75rem; } } /* al tocco i link delle board e «Nuova board» alti un dito (richiesta 245) */
 .zr-folder-board { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 
 /* Kanban board */
@@ -148,11 +149,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .zr-crumbs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .zr-crumbs [aria-current] { color: var(--ink); font-weight: 500; }
-.zr-board-subviews { flex: none; display: flex; align-items: center; min-width: 0; height: 40px; padding: 0 var(--space-6); box-sizing: border-box; border-bottom: 1px solid var(--line); background: var(--surface-raised); } /* la fascia delle sottoviste: le viste del modulo (richiesta 494) */
-.zr-board-subviews .zr-tabs-fit { min-width: 0; max-width: 100%; } .zr-board-subviews .zr-seg { padding: calc(var(--space-1) / 2); } .zr-board-subviews .zr-seg.is-sm .zr-seg-item { height: 32px; }
+.zr-board-subviews { flex: none; display: flex; align-items: center; min-width: 0; height: 2.5rem; padding: 0 var(--space-6); box-sizing: border-box; border-bottom: 1px solid var(--line); background: var(--surface-raised); } /* la fascia delle sottoviste: le viste del modulo (richiesta 494) */
+.zr-board-subviews .zr-tabs-fit { min-width: 0; max-width: 100%; } .zr-board-subviews .zr-seg { padding: calc(var(--space-1) / 2); } .zr-board-subviews .zr-seg.is-sm .zr-seg-item { min-height: 2rem; }
 @media (max-width: 720px) { .zr-main.is-flush .zr-board-subviews { padding-left: var(--space-4); padding-right: var(--space-4); } }
 .zr-tabs { display: flex; gap: var(--space-4); }
-.zr-tab { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 40px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; margin-bottom: -1px; }
+.zr-tab { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: 2.5rem; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; margin-bottom: -1px; }
 .zr-tab:hover { color: var(--ink); }
 .zr-tab.is-active { color: var(--ink); border-bottom-color: var(--pine); font-weight: 600; }
 @media (pointer: coarse) { .zr-tab { min-height: 44px; min-width: 44px; justify-content: center; } } /* al tocco ogni linguetta è alta un dito e larga almeno quanto: le viste della KanbanBoard, la campanella dell'AppShell anche sopra i 1024 px (richiesta 232) */
@@ -179,11 +180,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-col-body { padding: var(--space-1); margin: calc(-1 * var(--space-1)); scroll-padding: var(--space-1); } /* 4 px per l'anello del fuoco (richiesta 370) */
 .zr-col-body > * { flex-shrink: 0; } /* 638 */
 .zr-col-body > .zr-card { content-visibility: auto; contain-intrinsic-size: auto 80px; } /* una lavagna di mille carte disegna solo quelle vicine allo schermo: la carta lontana tiene il posto (la sua altezza vera, una volta vista, o quella di una DealCard) e resta nel testo della pagina, per Ctrl+F e per il lettore di schermo (richiesta 671) */
-.zr-col-add { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
+.zr-col-add { display: flex; align-items: center; gap: var(--space-2); min-height: 2.25rem; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; }
 .zr-col-add:hover { background: var(--surface-raised); color: var(--ink); }
 .zr-col-add[aria-disabled="true"] { opacity: .5; cursor: not-allowed; } .zr-col-add[aria-disabled="true"]:hover { background: transparent; color: var(--ink-muted); } /* la lista piena col limite che blocca (richiesta 227) */
-@media (pointer: coarse) { .zr-col-add { height: 44px; } } /* al tocco «Aggiungi una scheda» alto un dito (richiesta 245) */
-.zr-add-list { flex: none; width: var(--column-width); height: 48px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); border: var(--border-strong, 1.5px) dashed var(--line-strong); border-radius: var(--radius-lg); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); cursor: pointer; box-sizing: border-box; }
+@media (pointer: coarse) { .zr-col-add { min-height: 2.75rem; } } /* al tocco «Aggiungi una scheda» alto un dito (richiesta 245) */
+.zr-add-list { flex: none; width: var(--column-width); min-height: 3rem; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); border: var(--border-strong, 1.5px) dashed var(--line-strong); border-radius: var(--radius-lg); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); cursor: pointer; box-sizing: border-box; }
 .zr-add-list:hover { background: var(--surface-raised); color: var(--ink); }
 
 .zr-card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-card); cursor: grab; overflow: hidden; transition: border-color .15s, box-shadow .15s, opacity .15s; }
@@ -209,7 +210,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-due.is-soon { color: var(--citrus-ink); background: var(--citrus-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; }
 .zr-due.is-today { color: var(--tang-text); background: var(--tang-soft); padding: 2px var(--space-1-5); border-radius: var(--radius-sm); font-weight: 600; } /* lo stato della scadenza coi toni dei token; il testo e l'icona lo dicono anche senza colore (richiesta 469) */
 .zr-lanes .zr-card.is-lifted { box-shadow: var(--shadow-lift); border-color: var(--line-strong); cursor: grabbing; } /* la scheda presa dalla tastiera (richiesta 466) */
-.zr-card-vote { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-width: 24px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink-muted); font: inherit; cursor: pointer; } /* il voto della retrospettiva (richiesta 170) */
+.zr-card-vote { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-width: 24px; min-height: 1.5rem; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink-muted); font: inherit; cursor: pointer; } /* il voto della retrospettiva (richiesta 170) */
 .zr-card-vote:hover { background: var(--surface-sunken); color: var(--ink); }
 .zr-card-vote[aria-pressed="true"], .zr-meta.is-voted { border-color: var(--pine); background: var(--pine-soft); color: var(--pine); font-weight: 600; }
 .zr-meta.is-voted { padding: 0 var(--space-1-5); border-radius: var(--radius-pill); }
@@ -396,15 +397,15 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 .zr-switch.is-on .zr-switch-thumb { transform: translateX(16px); background: var(--on-pine); }
 
 .zr-seg { display: inline-flex; gap: 2px; padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface-sunken); flex-wrap: wrap; }
-.zr-seg-item { display: inline-flex; align-items: center; gap: var(--space-1-5); height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm-md); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
+.zr-seg-item { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: 2rem; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm-md); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
 .zr-seg.is-sm { padding: 2px; } /* richiesta 433: con size="sm" la fila ha 2 px di margine e voci da 32, alta 36 come nel mockup di Project; larghezze, testo e gap come prima */
-.zr-seg.is-sm .zr-seg-item { height: 32px; font-size: 0.8125rem; padding: 0 var(--space-2-5); }
+.zr-seg.is-sm .zr-seg-item { min-height: 2rem; font-size: 0.8125rem; padding: 0 var(--space-2-5); }
 .zr-seg-item:hover { color: var(--ink); }
 a.zr-seg-item { text-decoration: none; box-sizing: border-box; } /* il <button> lo è per il browser, il link no: senza, la riga sotto lo allunga di 2 px */ /* le linguette coi link del Tabs (richiesta 648): stesso aspetto dei pulsanti */
 .zr-seg-item.is-active { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-card); } /* il segmento scelto ha un filo --line-strong: 3,41:1 sul suo fondo e 3,03:1 sulla fila in chiaro, 4,61:1 e 4,31:1 in scuro, contro 1,13:1 e 1,07:1 del solo fondo (richiesta 355, WCAG 1.4.11); coi colori forzati il contorno della 288 */
 .zr-seg-count { font-size: 0.75rem; color: var(--ink-muted); font-weight: 500; }
 .zr-seg.is-underline { background: none; padding: 0; gap: var(--space-4); border-radius: 0; }
-.zr-seg.is-underline .zr-seg-item { height: 40px; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; }
+.zr-seg.is-underline .zr-seg-item { min-height: 2.5rem; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; }
 .zr-seg.is-underline .zr-seg-item.is-active { background: none; box-shadow: none; border-bottom-color: var(--pine); }
 .zr-tabs-fit { position: relative; display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: 100%; } /* le schede non scorrono di lato (richiesta 344, sostituisce lo scorrimento della 204): il blocco è largo quanto la fila (lo scrive Tabs), al più quanto il contenitore, e si stringe in una riga flessibile; se la fila non ci sta diventa un menu */
 .zr-tabs-fit > .zr-seg { position: relative; flex: 1 0 auto; flex-wrap: nowrap; } /* dove il contenitore allarga i figli (colonne, griglie, .zr-field) la fila lo riempie come prima */
@@ -516,7 +517,7 @@ a.zr-seg-item { text-decoration: none; box-sizing: border-box; } /* il <button> 
 .zr-table-scroll { overflow-x: auto; }
 .zr-table-wrap.is-fill { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; } .zr-panel .zr-table-wrap.is-fill { height: calc(100% + var(--space-4) + var(--space-5)); } .zr-table-wrap.is-fill > * { flex-shrink: 0; } .zr-table-wrap.is-fill > .zr-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; } /* 639 */
 .zr-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.25rem; }
-.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 40px; text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
+.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-4); height: 2.5rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--ink-muted); background: var(--surface); border-bottom: 1px solid var(--line); }
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
 .zr-table > :where(thead,tbody,tfoot) > tr:last-child > td { border-bottom: 0; }
 .zr-table .is-right { text-align: right; font-variant-numeric: tabular-nums; }
@@ -530,7 +531,7 @@ a.zr-seg-item { text-decoration: none; box-sizing: border-box; } /* il <button> 
 .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td a[href]:not(.zr-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 @media not all and (max-width: 720px) { .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible { outline: 0; } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible > td { box-shadow: inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible > td:last-child { box-shadow: inset -2px 0 0 var(--focus), inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); } } /* sopra i 720 px l'anello lo disegnano le celle: anche quelle ferme di stickyFirst, che coprirebbero quello della riga (revisione del lotto 0534, R4) */
 @media (forced-colors: active) { .zr-table > :where(thead,tbody,tfoot) > tr.is-clickable:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } } /* coi colori forzati le ombre non si vedono: torna l'anello della riga */
-@media (pointer: coarse) { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 44px; } .zr-th-sort { position: relative; } .zr-th-sort::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } } /* al tocco il pulsante che ordina una colonna si prende su 44 px, e l'intestazione è alta 44: l'area non copre la prima riga (richiesta 304) */
+@media (pointer: coarse) { .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 2.75rem; } .zr-th-sort { position: relative; } .zr-th-sort::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } } /* al tocco il pulsante che ordina una colonna si prende su 44 px, e l'intestazione è alta 44: l'area non copre la prima riga (richiesta 304) */
 /* stickyFirst: la prima colonna, e la casella prima di lei, restano ferme quando la tabella scorre di lato (richiesta 203) */
 .zr-table.is-sticky-first .zr-td-first, .zr-table.is-sticky-first .zr-td-check { position: sticky; left: 0; z-index: 1; background: var(--surface-raised); }
 .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-first, .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > :where(tr) > th.zr-td-check { z-index: 2; background: var(--surface); }
@@ -566,7 +567,7 @@ a.zr-seg-item { text-decoration: none; box-sizing: border-box; } /* il <button> 
 /* richiesta 401: «Filtra» col numero, i controlli che apre e i filtri attivi che si tolgono */
 .zr-filter-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 @media (forced-colors: active) { .zr-filter-count { border: 1px solid CanvasText; } }
-.zr-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); box-sizing: border-box; margin-left: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-size: 0.75rem; line-height: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zr-filter-count { display: inline-grid; place-items: center; min-width: 20px; min-height: 1.25rem; padding: 0 var(--space-1); box-sizing: border-box; margin-left: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-size: 0.75rem; line-height: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* il filtro per colonna (richiesta 672): l'imbuto accanto al titolo, il pannello che si apre sotto, le etichette dei filtri sopra le righe, «Filtra e ordina» e il suo foglio sotto i 720 px e nelle schede */
 .zr-colfilter-pop { position: fixed; z-index: var(--z-dropdown); width: 300px; min-width: 240px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-lift); color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; text-align: left; white-space: normal; letter-spacing: normal; text-transform: none; cursor: auto; } /* dentro l'intestazione: niente maiuscoletto, grassetto né colore attenuato del titolo della colonna */
 .zr-colfilter-values { display: flex; flex-direction: column; gap: var(--space-2); max-height: 240px; margin: calc(-1 * var(--space-1)); padding: var(--space-1); overflow-y: auto; overscroll-behavior: contain; } /* tante scelte scorrono qui; il margine tiene intero l'anello del fuoco */
@@ -918,7 +919,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   .zr-main-body { --zr-main-body-pt: var(--space-3); padding: var(--zr-main-body-pt) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); }
 }
 @media (pointer: coarse) { .zr-crumbbar { padding-top: 22px; padding-bottom: var(--space-1); } .zr-main.is-flush .zr-crumbbar { padding-top: 18px; padding-bottom: var(--space-2); } .zr-crumbbar .zr-crumbs a::after { top: -22px; bottom: -4px; } .zr-main.is-flush .zr-crumbbar .zr-crumbs a::after { top: -18px; bottom: -8px; } .zr-main-body { --zr-main-body-pt: 0px; padding-top: var(--zr-main-body-pt); } } /* al tocco il percorso sta attaccato sopra il titolo come col mouse: 4 px fra il percorso e il titolo (8 con flush), allineati allo stesso bordo sinistro; i 44 px dell'area di ogni voce si prendono sopra il percorso (22 px, nel margine della barra del percorso dentro la cornice) e 4 sotto (8 con flush), senza coprire il titolo; la barra resta alta 44 e il titolo non si sposta in giù (richiesta 439, prima 12 sopra e 14 sotto: richiesta 221) */
-@media (pointer: coarse) { .zr-top .zr-search { height: 44px; } } /* al tocco il campo della ricerca è alto 44 px nella barra di 60, come Field (185) (richiesta 298) */
+@media (pointer: coarse) { .zr-top .zr-search { min-height: 2.75rem; } } /* al tocco il campo della ricerca è alto 44 px nella barra di 60, come Field (185) (richiesta 298) */
 @media (pointer: coarse) and (max-width: 720px) { .zr-top .zr-search.is-open { top: var(--space-2); } } /* aperto sotto i 720 px sta a 8 px dall'alto: la barra resta di 60 (richiesta 298) */
 @media (prefers-reduced-motion: reduce) { .zr-ws-chev { transition: none; } }
 .zr-notif-item .zr-avatar { width: max(32px, 2.125em); height: max(32px, 2.125em); flex: none; font-size: 0.75rem; }
@@ -1010,8 +1011,8 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* la tabella: sotto i 720 px le righe sono schede e restano come sono */
 @media (pointer: fine) and (min-width: 721px) {
   .zr-record > .zr-avatar-lg { width: max(32px, 2.125em); height: max(32px, 2.125em); font-size: 0.75rem; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
-  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 32px; }
-  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* righe da 44 col testo su una riga, il bordo dentro; la riga secondaria (36 di contenuto) ci sta (richiesta 542, Decisione 41254: prima 36) */
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 2rem; }
+  .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 2.75rem; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* righe da 44 col testo su una riga, il bordo dentro; la riga secondaria (36 di contenuto) ci sta (richiesta 542, Decisione 41254: prima 36) */
 }
 /* Al tocco i gruppi di pulsanti che vanno a capo hanno 12 px fra le righe, come la paginazione (richiesta 233): con 8 l'area da 44 di un pulsante sm (32 px) è coperta da quella della riga sotto. In fondo al file perché vale su tutti i gap di prima; un gruppo che il modulo fa da sé usa lo stesso row-gap (richiesta 273) */
 @media (pointer: coarse) { .zr-page-actions, .zr-side-actions, .zr-section-card-actions, .zr-section-card-foot, .zr-detail-foot, .zr-dialog-foot, .zr-variant-actions, .zr-appt-actions, .zr-tl-actions { row-gap: var(--space-3); } .zr-tl-actions { column-gap: var(--space-3); } }
@@ -1158,8 +1159,8 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   .zr-table-wrap.is-flush .zr-table.is-sticky-first > :where(thead,tbody,tfoot) > tr.is-selected > td { background: var(--pine-soft); }
   .zr-table-wrap.is-flush .zr-table.is-sticky-first > tbody > tr:hover > td { background: linear-gradient(var(--hover), var(--hover)), var(--surface); }
 }
-@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 44, come senza flush (richiesta 542: prima 33, richiesta 416) */
-@media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
+@media (pointer: fine) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 2.75rem; padding-top: 0; padding-bottom: 0; } } /* il bordo sotto è dentro i 44, come senza flush (richiesta 542: prima 33, richiesta 416) */
+@media (pointer: coarse) and (min-width: 721px) { .zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 2.75rem; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } } /* almeno 44: un comando da 44 al tocco nella riga la porta a 45 */
 
 /* Grafici: la linea più piena, la griglia leggera; l'area e le barre della serie 1 sfumate, coi gradienti che il grafico mette nel suo <defs> (richiesta 543). */
 
@@ -1297,12 +1298,12 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
   :root :is(.zr-nav, .zr-nav-group, .zr-side-foot) { align-items: center; align-self: stretch; }
   :root .zr-nav { gap: var(--space-2); }
   :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item { position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; min-height: 18px; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); translate: min(calc(100% - 18px), var(--space-2)) 0; } /* il numero più largo di un tondo («99+») cresce verso destra, fino a 8 px, e non copre l'icona; il tondo resta dov'era (richiesta 618) */
+  :root :is(.zr-nav-group, .zr-side-foot) > .zr-nav-item > .zr-count { position: absolute; top: 2px; right: 0; min-width: 18px; min-height: 1.125rem; padding: 0 var(--space-1); font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); translate: min(calc(100% - 18px), var(--space-2)) 0; } /* il numero più largo di un tondo («99+») cresce verso destra, fino a 8 px, e non copre l'icona; il tondo resta dov'era (richiesta 618) */
   :root .zr-asst { position: relative; width: 44px; min-height: 48px; padding: 0; justify-content: center; }
-  :root .zr-asst .zr-asst-count { position: absolute; top: 0; right: -4px; min-width: 20px; height: 18px; line-height: 1.125rem; font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
+  :root .zr-asst .zr-asst-count { position: absolute; top: 0; right: -4px; min-width: 20px; min-height: 1.125rem; line-height: 1.125rem; font-size: var(--text-caption); box-shadow: 0 0 0 2px var(--sidebar-bg); }
   :root .zr-ws { align-self: stretch; align-items: center; }
   :root .zr-ws-switch { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  :root .zr-ws-switch[data-sigla]::before { content: attr(data-sigla); display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--ink); color: var(--surface-raised); font-size: var(--text-caption); font-weight: 700; }
+  :root .zr-ws-switch[data-sigla]::before { content: attr(data-sigla); display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: var(--radius-sm); background: var(--ink); color: var(--surface-raised); font-size: var(--text-caption); font-weight: 700; }
   :root :is(.zr-product-menu, .zr-side > .zr-ws > .zr-ws-menu) { position: fixed; left: calc(var(--sidebar-width) + var(--space-2)); right: auto; z-index: var(--z-dropdown); width: 240px; max-height: calc(100vh - var(--space-5)); max-height: calc(100dvh - var(--space-5)); overflow-y: auto; box-sizing: border-box; }
   :root .zr-product-menu { top: var(--space-3); }
   :root .zr-side > .zr-ws > .zr-ws-menu { top: auto; bottom: var(--space-3); }

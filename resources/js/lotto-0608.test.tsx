@@ -68,13 +68,13 @@ describe('lotto 0608: KanbanBoard con le viste del modulo (richiesta 494)', () =
     for (const file of ['../css/zeiras.css', '../css/bundle.css']) {
         it(`T1.1 T1.4 in ${file.slice(7)} la fascia è alta 40 px, non si allunga e non va a capo, e le voci sm sono alte 32`, () => {
             const r = regola(css(file), '.zr-board-subviews');
-            expect(r).toContain(`height: ${px(40)};`);
+            expect(r).toContain(`height: ${40 / 16}rem;`); // dal lotto 0716 (richiesta 700) in rem
             expect(r).toContain('flex: none;');
             expect(r).toContain('background: var(--surface-raised);');
             expect(r).toContain(`border-bottom: ${px(1)} solid var(--line);`);
             expect(r).not.toMatch(/flex-wrap: wrap|min-height/);
             expect(regola(css(file), '.zr-board-subviews .zr-tabs-fit')).toContain('max-width: 100%;');
-            expect(css(file)).toContain(`.zr-board-subviews .zr-seg.is-sm .zr-seg-item { height: ${px(32)}; }`);
+            expect(css(file)).toContain(`.zr-board-subviews .zr-seg.is-sm .zr-seg-item { min-height: ${32 / 16}rem; }`);
         });
     }
 

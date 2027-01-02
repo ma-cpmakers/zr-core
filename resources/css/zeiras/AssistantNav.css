@@ -13,7 +13,7 @@
 a.zr-asst-label:hover .zr-asst-name { text-decoration: underline; }
 .zr-asst-label small { font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--ink-muted); }
 .zr-asst-name, .zr-asst-label small { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* nome e riga sotto su una riga ciascuno, con «…» prima del numero; il testo intero è nel title della voce (richiesta 498) */
-.zr-asst-count { flex: none; min-width: 22px; height: 22px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--coral); color: var(--on-coral); font-size: 0.75rem; font-weight: 700; line-height: 1.375rem; text-align: center; }
+.zr-asst-count { flex: none; min-width: 22px; min-height: 1.375rem; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--coral); color: var(--on-coral); font-size: 0.75rem; font-weight: 700; line-height: 1.375rem; text-align: center; }
 .zr-asst.is-alert .zr-bot { animation: zr-asst-wob .7s ease-in-out 4; }
 .zr-asst.is-alert .zr-asst-dot { animation: zr-asst-pulse 1s infinite; }
 @keyframes zr-asst-wob { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.1); } 75% { transform: rotate(10deg) scale(1.1); } }

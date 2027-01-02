@@ -52,7 +52,7 @@ describe('lotto 0569: Tabs sm (richiesta 433)', () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
             expect(regola(css, '.zr-seg.is-sm')).toContain(`padding: ${px(2)};`);
             const voce = regola(css, '.zr-seg.is-sm .zr-seg-item');
-            expect(voce).toContain(`height: ${px(32)};`);
+            expect(voce).toContain(`min-height: ${rem(32)};`);
             expect(voce).toContain(`font-size: ${rem(13)};`);
             expect(voce).toMatch(/padding: 0 var\(--space-2-5\);/);
             expect(voce).not.toContain(px(26));
@@ -61,7 +61,7 @@ describe('lotto 0569: Tabs sm (richiesta 433)', () => {
         it(`T1.4 in ${file.slice(7)} la fila md resta a space-1 e il sottolineato vince sul sm (viene dopo)`, () => {
             const css = readFileSync(resolve(__dirname, file), 'utf8');
             expect(regola(css, '.zr-seg')).toMatch(/padding: var\(--space-1\);/);
-            expect(regola(css, '.zr-seg-item')).toContain(`height: ${px(32)};`);
+            expect(regola(css, '.zr-seg-item')).toContain(`min-height: ${rem(32)};`);
             expect(css.indexOf('.zr-seg.is-underline {')).toBeGreaterThan(css.indexOf('.zr-seg.is-sm {'));
             expect(css.indexOf('.zr-seg.is-underline .zr-seg-item {')).toBeGreaterThan(css.indexOf('.zr-seg.is-sm .zr-seg-item {'));
         });
