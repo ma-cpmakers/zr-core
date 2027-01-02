@@ -24,7 +24,7 @@ si fanno, come si prova ognuno e gli errori già pagati da chi è venuto prima. 
 Da un frontend Zeiras (Laravel, React, Vite), a una versione con tag, senza credenziali:
 
 ```json
-"repositories": [{ "type": "vcs", "url": "<l'indirizzo GitHub di questo repo>" }],
+"repositories": [{ "type": "vcs", "url": "<l'indirizzo GitHub di questo repo>", "no-api": true }],
 "require": { "zeiras/zr-core": "^5.0" }
 ```
 
@@ -1209,7 +1209,8 @@ zr-core alla `v4.5.1`. Dalla `v4.22.0` serve la 0.12.139: ogni pagina con la cor
 lascia zr-core alla `v4.21.0`. Dalla `v4.24.0` serve la 0.12.141: il codice dell'«Accedi come» arriva al modulo solo da un POST
 del pannello dello staff, e un modulo con una zr-auth più vecchia non riceve più l'assistenza quando il pannello passa al POST;
 con una più vecchia Composer lascia zr-core alla `v4.23.0`. Composer non eredita i repository di un pacchetto: il repository `vcs` di zr-auth sta nel `composer.json` del
-frontend, accanto a quello di zr-core.
+frontend, accanto a quello di zr-core, e tutti e due con `"no-api": true`: Composer legge i tag dal clone git e non
+dall'API di GitHub, che altrimenti chiama una volta per tag e, a cache vuota, esaurisce il limite dell'account.
 
 Con Inertia, il frontend li condivide con ogni pagina nel `share()` del suo middleware:
 

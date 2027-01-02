@@ -95,8 +95,8 @@ Cinque cose non le scrivi tu e hanno un'attesa. Chiedile il primo giorno, e inta
 
 ```json
 "repositories": [
-    { "type": "vcs", "url": "https://github.com/ma-cpmakers/zr-core" },
-    { "type": "vcs", "url": "https://github.com/ma-cpmakers/zr-auth" }
+    { "type": "vcs", "url": "https://github.com/ma-cpmakers/zr-core", "no-api": true },
+    { "type": "vcs", "url": "https://github.com/ma-cpmakers/zr-auth", "no-api": true }
 ]
 ```
 
