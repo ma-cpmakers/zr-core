@@ -1,6 +1,6 @@
 // Generato da scripts/componenti.mjs: non si ritocca a mano.
-// Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/testiFiltro.js, interni/ROW_CONTROLS.js, interni/useTouchDrag.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, BarraFiltri, AnnunciDT, FiltroPannello
-// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro). testiFiltro.js, ROW_CONTROLS.js, useTouchDrag.js le chiedono con import() (voci 0698 e 0699, richieste 676 e 677; lotto 0704).
+// Sono righe di resources/zeiras/bundle.js (il design system di Zeiras, copia derivata) tolte da interni/testiFiltro.js, interni/versoDellOrdine.js, interni/useTouchDrag.js: FiltroCampi, FiltroImbuto, FiltriAttivi, FiltroFoglio, BarraFiltri, AnnunciDT, FiltroPannello
+// con opzioniFiltro, che chiamano solo loro, e ciò che serve a loro soli (etichettaFiltro, erroreFiltro, formaFiltro). testiFiltro.js, versoDellOrdine.js, useTouchDrag.js le chiedono con import() (voci 0698 e 0699, richieste 676 e 677; lotto 0704).
 // A un riallineamento si rigenera con `npm run componenti`.
 import * as React from 'react';
 import { h } from './h';

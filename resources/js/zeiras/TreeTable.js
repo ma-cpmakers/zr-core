@@ -18,7 +18,7 @@ import { EmptyState } from './EmptyState';
 import { AnnunciDT, BarraFiltri, FiltriAttivi, FiltroFoglio, confrontaDT, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro } from './interni/testiFiltro';
 import { testiFiltro } from './interni/testiDelFiltro';
 import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
-import { FiltroImbuto, fuoriDallaRiga } from './interni/ROW_CONTROLS';
+import { FiltroImbuto, fuoriDallaRiga, ttFill, versoDellOrdine } from './interni/versoDellOrdine';
 import { TREETABLE_LABELS } from './TREETABLE_LABELS';
 import { breakMoney } from './interni/breakMoney';
 import { Menu } from './Menu';
@@ -27,7 +27,6 @@ import '../../css/zeiras/DataTable.css';
 
   var TREETABLE_TEXTS = { it: TREETABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.TreeTable o labels, come la DataTable (richiesta 398); senza, l'italiano */
   var TT_FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
-  function ttFill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   /* le righe piatte in albero (come `alberi` di zr-project): una radice per ogni riga senza padre o col padre che non c'è, i figli nell'ordine dell'elenco, e una riga sta in un posto solo anche se i dati hanno un giro */
   function ttBuild(rows, pk) {
     var by = {}, under = {}, seen = {}, roots = [], all = [];
@@ -302,12 +301,12 @@ import '../../css/zeiras/DataTable.css';
     }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
     function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, rows, filters[c.key] && filters[c.key].values, loc) : null; }
     var fs = useState(false), sheet = fs[0], annIn = useRef(null);
-    var sortOpts = [{ value: '', label: LD.sortNone }].concat([].concat.apply([], sortCols.map(function (c) { var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: ttFill(LD.ascending, { col: n }) }, { value: c.key + ':desc', label: ttFill(LD.descending, { col: n }) }]; })));
+    var sortOpts = [{ value: '', label: LD.sortNone }].concat([].concat.apply([], sortCols.map(function (c) { var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: versoDellOrdine(c, 'asc', LD, n) }, { value: c.key + ':desc', label: versoDellOrdine(c, 'desc', LD, n) }]; })));
     function campoOrdine(cls) { return h(Field, { className: cls, label: LD.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } }); }
     function testa(c) {
       var active = !!sort && sort.key === c.key, tit = c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null);
       if (!ordina(c)) return tit;
-      return h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { if (active && sort.dir === 'asc') { setSort(null); say(LD.sortNone); return; } var d = active ? 'asc' : 'desc'; setSort({ key: c.key, dir: d }); say(ttFill(d === 'asc' ? LD.ascending : LD.descending, { col: nomeColonna(c) })); } }, /* desc, asc, poi nessun ordine: con un ordine le righe non si spostano, e si deve poter tornare */
+      return h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { if (active && sort.dir === 'asc') { setSort(null); say(LD.sortNone); return; } var d = active ? 'asc' : 'desc'; setSort({ key: c.key, dir: d }); say(versoDellOrdine(c, d, LD, nomeColonna(c))); } }, /* desc, asc, poi nessun ordine: con un ordine le righe non si spostano, e si deve poter tornare */
         tit, h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 }));
     }
     var vuotoF = fAct.length > 0 && !vis.length;

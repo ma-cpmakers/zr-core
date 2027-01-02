@@ -4278,7 +4278,7 @@
   }
 
   /* ---------- Data ---------- */
-  var DATATABLE_LABELS = { selected: 'Selezione: {n}', selectedOne: 'Selezione: {n}', selectedHiddenOne: 'Selezione: {n}, di cui 1 non visibile qui', selectedHidden: 'Selezione: {n}, di cui {m} non visibili qui', deselect: 'Togli la selezione', selectPage: 'Seleziona questa pagina', error: 'Non riusciamo a caricare la pagina richiesta.', errorList: 'Non riusciamo a caricare questo elenco.', retry: 'Riprova', selectAll: 'Seleziona tutti', selectRow: 'Seleziona riga', selectRowName: 'Seleziona {name}', range: '{from}–{to} di {total}', prev: 'Pagina precedente', next: 'Pagina successiva', emptyTitle: 'Nessun risultato', emptyText: 'Prova a cambiare i filtri.', sortBy: 'Ordina per', sortNone: 'Ordine iniziale', ascending: '{col}, crescente', descending: '{col}, decrescente', more: 'Mostra altri', openRow: 'Invio per aprire',
+  var DATATABLE_LABELS = { selected: 'Selezione: {n}', selectedOne: 'Selezione: {n}', selectedHiddenOne: 'Selezione: {n}, di cui 1 non visibile qui', selectedHidden: 'Selezione: {n}, di cui {m} non visibili qui', deselect: 'Togli la selezione', selectPage: 'Seleziona questa pagina', error: 'Non riusciamo a caricare la pagina richiesta.', errorList: 'Non riusciamo a caricare questo elenco.', retry: 'Riprova', selectAll: 'Seleziona tutti', selectRow: 'Seleziona riga', selectRowName: 'Seleziona {name}', range: '{from}–{to} di {total}', prev: 'Pagina precedente', next: 'Pagina successiva', emptyTitle: 'Nessun risultato', emptyText: 'Prova a cambiare i filtri.', sortBy: 'Ordina per', sortNone: 'Ordine iniziale', ascending: '{col}, crescente', sortOld: '{col}, dalla data più vecchia', sortNew: '{col}, dalla data più nuova', sortLow: '{col}, dal valore più basso', sortHigh: '{col}, dal valore più alto', sortAZ: '{col}, dalla A alla Z', sortZA: '{col}, dalla Z alla A', descending: '{col}, decrescente', more: 'Mostra altri', openRow: 'Invio per aprire',
     columns: 'Colonne', colRequired: 'obbligatoria', colRequiredName: '{col}, obbligatoria', colOnlyName: '{col}, l\'unica visibile', colUp: 'Sposta su: {col}', colDown: 'Sposta giù: {col}', colMoved: '{col}: posizione {n} di {total}', /* le ultime sette: «Colonne», ColumnsMenu (richiesta 421; colOnlyName, il nome dell'unica colonna visibile, richiesta 423) */
     /* il filtro per colonna (richiesta 672, testi della versione 6 di team-ux, 30/12): qui i due del pulsante dell'imbuto; gli altri in DATATABLE_FILTER_LABELS (richiesta 677) */
     filterBy: 'Filtra per {col}', filterByOn: 'Filtra per {col}, filtro attivo' };
@@ -4294,6 +4294,13 @@
     countMany: '{n} risultati', countOne: '1 risultato', countNone: 'Nessun risultato', countAtLeast: 'Oltre {n} risultati' /* il numero delle righe detto al lettore di schermo quando cambiano i filtri o la ricerca (richiesta 675) */ };
   function testiFiltro(L) { return Object.assign({}, DATATABLE_FILTER_LABELS, L); }
   var DATATABLE_TEXTS = { it: DATATABLE_LABELS }; /* le altre lingue le dà l'app: LabelsProvider texts.DataTable o labels (richiesta 398); senza, l'italiano */
+  /* il verso dell'ordine detto col tipo del dato, come la KanbanBoard (richiesta 657): «Da quando, dalla data più vecchia»; il tipo è Column.kind o il tipo del filtro
+     (date, number, text); senza tipo resta «crescente»/«decrescente», per non dire «dalla A alla Z» di una colonna di numeri. Gli stessi testi della KanbanBoard */
+  function versoDellOrdine(c, d, L, n) {
+    var t = c.kind || (c.filter && c.filter.type), a = d !== 'desc';
+    var k = t === 'date' ? (a ? 'sortOld' : 'sortNew') : t === 'number' ? (a ? 'sortLow' : 'sortHigh') : t === 'text' ? (a ? 'sortAZ' : 'sortZA') : null;
+    return ttFill(k ? L[k] : a ? L.ascending : L.descending, { col: n });
+  }
   /* i controlli dentro una riga che non la aprono col loro clic, e i menu e i dialoghi che una cella apre accanto a sé (il Menu e il Dialog del design system si disegnano dove li mette chi li usa, quindi dentro la cella; revisione del lotto 0537, R1 e R4) (richiesta 341) */
   var ROW_CONTROLS = 'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="treeitem"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .zr-scrim';
   /* vero quando l'evento nasce da un controllo dentro la riga, o da fuori dalla riga nella pagina (un portale) */
@@ -4810,7 +4817,7 @@
     var sortCols = cols.filter(ordina);
     if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && ordina(c); }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
-      return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
+      var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: versoDellOrdine(c, 'asc', L, n) }, { value: c.key + ':desc', label: versoDellOrdine(c, 'desc', L, n) }];
     })));
     function testa(c, active) { return !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })); } /* il titolo della colonna, col pulsante che ordina */
     /* il filtro per colonna (richiesta 672): le etichette sopra le righe, il pulsante «Filtra e ordina» e il suo foglio sotto i 720 px e nelle schede */
@@ -5745,12 +5752,12 @@
     }, [fAct.map(function (c) { return c.key; }).join('\u0001')]);
     function opzioniDi(c) { return (c.filter.type || 'values') === 'values' ? opzioniFiltro(c, rows, filters[c.key] && filters[c.key].values, loc) : null; }
     var fs = useState(false), sheet = fs[0], annIn = useRef(null);
-    var sortOpts = [{ value: '', label: LD.sortNone }].concat([].concat.apply([], sortCols.map(function (c) { var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: ttFill(LD.ascending, { col: n }) }, { value: c.key + ':desc', label: ttFill(LD.descending, { col: n }) }]; })));
+    var sortOpts = [{ value: '', label: LD.sortNone }].concat([].concat.apply([], sortCols.map(function (c) { var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: versoDellOrdine(c, 'asc', LD, n) }, { value: c.key + ':desc', label: versoDellOrdine(c, 'desc', LD, n) }]; })));
     function campoOrdine(cls) { return h(Field, { className: cls, label: LD.sortBy, options: sortOpts, value: sort ? sort.key + ':' + sort.dir : '', onChange: function (e) { var v = e.target.value.split(':'); setSort(v[0] ? { key: v[0], dir: v[1] } : null); } }); }
     function testa(c) {
       var active = !!sort && sort.key === c.key, tit = c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null);
       if (!ordina(c)) return tit;
-      return h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { if (active && sort.dir === 'asc') { setSort(null); say(LD.sortNone); return; } var d = active ? 'asc' : 'desc'; setSort({ key: c.key, dir: d }); say(ttFill(d === 'asc' ? LD.ascending : LD.descending, { col: nomeColonna(c) })); } }, /* desc, asc, poi nessun ordine: con un ordine le righe non si spostano, e si deve poter tornare */
+      return h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { if (active && sort.dir === 'asc') { setSort(null); say(LD.sortNone); return; } var d = active ? 'asc' : 'desc'; setSort({ key: c.key, dir: d }); say(versoDellOrdine(c, d, LD, nomeColonna(c))); } }, /* desc, asc, poi nessun ordine: con un ordine le righe non si spostano, e si deve poter tornare */
         tit, h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 }));
     }
     var vuotoF = fAct.length > 0 && !vis.length;
