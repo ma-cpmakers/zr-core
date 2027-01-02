@@ -605,6 +605,8 @@ a.zr-sector:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .zr-page-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; } /* non allarga la pagina (richiesta 275) */
 .zr-page-head h1 { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: 1.625rem; line-height: 2rem; font-weight: 650; letter-spacing: -.01em; }
 .zr-page-head p { margin: 0; color: var(--ink-muted); font-size: 0.875rem; }
+.zr-page-tabs { flex: 1 0 100%; min-width: 0; margin-top: calc(var(--space-2) - var(--space-4)); border-bottom: 1px solid var(--line); } /* tabs: le schede sotto titolo e azioni, a 8 px, col filo sotto largo quanto la testata (richiesta 698) */
+.zr-page-head.has-tabs { padding-bottom: 0; } .zr-board-head.is-compact .zr-page-tabs { order: 5; margin-top: 0; }
 .zr-page-count { font-family: var(--font-sans); }
 .zr-page-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 
