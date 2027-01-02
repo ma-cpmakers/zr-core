@@ -1224,4 +1224,16 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // Una classe che nessun elemento ha: non si sa cosa contiene, resta.
         expect(dividi(['.zr-k.is-on { color: red; }', grigio('.zr-ignota')])).toHaveLength(0);
     });
+
+    it('lotto 0709: un commento con un apostrofo fra gli argomenti di h(…) non apre una stringa', () => {
+        // Il Pager della richiesta 690 ha `/* … non c'è niente da scegliere … */` dopo un figlio: senza saltare i commenti
+        // l'apostrofo apriva una stringa, la `.zr-pager` non si chiudeva più e poteva contenere tutto (23 regole trattenute).
+        const insieme = classiInsieme([
+            "h('nav', { className: 'zr-p' }, h('span', { className: 'zr-p-x' }), null /* non c'è */, h('i', { className: 'zr-p-y' }));",
+            "h('div', { className: cx('zr-k', on && 'is-on') });",
+        ].join('\n'));
+        const dividi = (resto: string[]) => dividiPerClassi(resto, [], insieme, { A: ['zr-k'] }).blocchi.A;
+
+        expect(dividi(['.zr-k.is-on { color: red; }', '.zr-p [aria-disabled="true"] { color: gray; }'])).toHaveLength(1);
+    });
 });
