@@ -5,7 +5,6 @@
 .zr-folder-head { display: flex; align-items: center; gap: var(--space-3); }
 .zr-folder-boards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .zr-folder-boards a:hover, .zr-folder-new:hover { background: var(--surface-sunken); }
-@media (pointer: coarse) { .zr-folder-boards a, .zr-folder-new { height: 44px; } } /* al tocco i link delle board e «Nuova board» alti un dito (richiesta 245) */
 .zr-folder-count { font-size: 0.75rem; color: var(--ink-muted); }
 .zr-folder-new { color: var(--ink-muted); font-weight: 500; }
 }

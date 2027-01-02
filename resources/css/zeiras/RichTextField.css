@@ -9,7 +9,7 @@
 .zr-rte.is-disabled .zr-rte-text { color: var(--ink-muted); cursor: not-allowed; }
 .zr-rte-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border-bottom: 1px solid var(--line); }
 .zr-rte-pair { display: inline-flex; gap: var(--space-1); } /* Annulla e Ripeti vanno a capo insieme (richiesta 565) */
-.zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 0.875rem; line-height: 1.25rem; cursor: pointer; }
+.zr-rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 2rem; padding: 0 var(--space-2); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 0.875rem; line-height: 1.25rem; cursor: pointer; }
 .zr-rte-btn.is-text { font-size: 0.8125rem; font-weight: 600; }
 .zr-rte-btn:hover:not(:disabled) { background: var(--surface-sunken); }
 .zr-rte-btn.is-on { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
@@ -20,7 +20,7 @@
 .zr-rte-glyph { font-size: 1rem; line-height: 1; }
 .zr-rte-sep[data-line-end] { visibility: hidden; } /* Annulla e Ripeti sono andati a capo: il segno non resta solo in fondo alla riga, e tiene il suo posto (richiesta 570) */
 .zr-rte-sep { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-1); background: var(--line); }
-@media (pointer: coarse) { .zr-rte-btn { min-width: 44px; height: 44px; } } /* al tocco ogni pulsante della barra è largo e alto un dito */
+@media (pointer: coarse) { .zr-rte-btn { min-width: 44px; min-height: 2.75rem; } } /* al tocco ogni pulsante della barra è largo e alto un dito */
 @media (forced-colors: active) { .zr-rte-btn { border-color: Canvas; } .zr-rte-btn.is-on:not(:focus-visible) { outline: var(--border-ring) solid Highlight; outline-offset: calc(-1 * var(--border-ring)); } .zr-rte-box.is-focus { outline-color: Highlight; } } /* coi colori forzati il bordo trasparente si vedrebbe su tutti: il pulsante acceso ha il contorno, come .zr-toggle.is-on (richiesta 288) */
 .zr-rte-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); border-bottom: 1px solid var(--line); }
 .zr-rte-link > .zr-input { flex: 1 1 12rem; min-width: 0; }
