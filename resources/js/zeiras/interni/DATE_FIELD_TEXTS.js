@@ -18,7 +18,7 @@ import { Calendar } from '../Calendar';
 import { DATE_FIELD_LABELS } from '../DATE_FIELD_LABELS';
 import { dfDay, dfNorm, dfTime } from './DF_DMY';
 import { dfShow } from './dfShow';
-import { onTip } from './onTip';
+import { onTip } from './statusInFlow';
 import '../../../css/zeiras/DateField.css';
 import '../../../css/zeiras/Calendar.css';
 

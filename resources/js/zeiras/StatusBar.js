@@ -9,14 +9,14 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { useEffect } from './interni/useEffect';
 import { useCompLabels } from './interni/useCompLabels';
+import { onTip, statusInFlow } from './interni/statusInFlow';
 import { STATUS_BAR_LABELS } from './STATUS_BAR_LABELS';
-import { onTip } from './interni/onTip';
 
   var STATUS_BAR_TEXTS = { it: STATUS_BAR_LABELS,
     en: { more: 'More', moreName: 'More: {n} notes', moreNameOne: 'More: 1 note' },
     es: { more: 'Más', moreName: 'Más: {n} notas', moreNameOne: 'Más: 1 nota' } };
   function StatusBar(p) {
-    var L = useCompLabels(STATUS_BAR_TEXTS, p.labels), ref = useRef(null), ns = useState(false), narrow = ns[0], at = p.foldAt || 560, need = useRef(0), txt = useRef(null);
+    var L = useCompLabels(STATUS_BAR_TEXTS, p.labels), ref = useRef(null), fw = useState(false), ns = useState(false), narrow = ns[0], at = p.foldAt || 560, need = useRef(0), txt = useRef(null);
     /* si piega sotto `foldAt` e quando le note non ci stanno (testo al 200%, note lunghe): `need` è la larghezza che le note chiedono, misurata
        a barra distesa; piegata non si misura, e si distende quando la barra torna larga quanto basta (niente altalena). Quando il testo
        delle note cambia (anche dentro un elemento) la barra piegata si distende, si rimisura e se serve si ripiega, prima di disegnare */
@@ -25,6 +25,7 @@ import { onTip } from './interni/onTip';
       var el = ref.current; if (!el) return;
       var t = notesText(el), folded = el.classList.contains('is-folded');
       if (t !== txt.current) { txt.current = t; if (folded) { need.current = 0; ns[1](false); return; } }
+      fw[1](statusInFlow());
       var w = el.clientWidth; if (!folded) need.current = el.scrollWidth;
       ns[1](w > 0 && (w <= at || need.current > w + 1)); /* un pixel di arrotondamento non piega */
     }
@@ -59,7 +60,7 @@ import { onTip } from './interni/onTip';
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);
-    return h('div', { ref: ref, role: 'status', 'aria-atomic': count ? 'false' : undefined, 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
+    return h('div', { ref: ref, role: 'status', 'aria-atomic': count ? 'false' : undefined, 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', fw[0] && 'is-flow', p.className) },
       fold ? [notes[0], h('details', { key: 'more', ref: more, className: 'zr-statusbar-more', onKeyDown: key },
         h('summary', { 'aria-label': n === 1 ? L.moreNameOne : L.moreName.replace('{n}', n) }, L.more),
         h('div', { className: 'zr-statusbar-pop' }, notes.slice(1)))] : notes);

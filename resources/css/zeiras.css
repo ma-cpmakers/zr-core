@@ -935,14 +935,16 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-nav-group.is-products .zr-nav-item, .zr-product-menu .zr-nav-item { column-gap: var(--space-2); padding-right: var(--space-1); } .zr-nav-group.is-products .zr-nav-item > .zr-icon:first-child { margin-right: calc(var(--space-2-5) - var(--space-2)); } :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-soon { padding: 0 var(--space-1); } /* 8 px fra il nome e «Presto», 10 fra l'icona e il nome (8 + 2) come nelle altre voci */
 :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-item > :is(.zr-nav-soon, .zr-count, .zr-icon) { flex: none; white-space: nowrap; } /* l'icona, «Presto», il numero e la ✓ non si stringono: si accorcia il nome */
 :is(.zr-nav-group.is-products, .zr-product-menu) .zr-nav-item > :is(.zr-nav-soon, .zr-count, .zr-icon:last-child) { margin-left: auto; }
-.zr-top-product { flex: none; min-width: auto; white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; }
+.zr-top-product { flex: 0 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: none; line-height: 1.25; text-align: start; } /* nella barra stretta il nome del modulo è intero e va a capo solo fra le parole, mai col trattino (richiesta 694) */
 .zr-product-switch { gap: var(--space-2); }
 .zr-product-name { font-size: 0.875rem; line-height: 1.25rem; }
 .zr-product-menu .zr-nav-item { gap: var(--space-2); }
-.zr-top-menu { flex: none; }
+.zr-top-menu { flex: 0 1 auto; min-width: 0; } /* il pulsante cede lo spazio al resto della barra (richiesta 694) */
 @media (max-width: 720px) {
   .zr-top { gap: var(--space-1); }
-  .zr-top-menu { padding: 0 var(--space-2) 0 var(--space-1); }
+  .zr-shell { --topbar-height: calc(24px + 2rem); grid-template-rows: minmax(var(--topbar-height), auto) minmax(0, 1fr); } /* la barra in alto: 56 px col testo normale, col testo ingrandito quanto servono due righe del nome del modulo, e di più se il nome ne vuole tre (richiesta 694) */
+  .zr-top-menu { padding: 0 var(--space-1); gap: var(--space-1); }
+  .zr-top { flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-start; align-content: center; } .zr-top > .zr-top-actions { order: 0; } .zr-top > .zr-search { order: 1; } .zr-top > .zr-top-menu { order: 2; margin-right: auto; max-width: 100%; } /* le azioni a destra, la ricerca accanto a loro, il pulsante del menu a sinistra; se il nome del modulo non ci sta intero sulla riga delle icone, il pulsante scende su una seconda riga, a sinistra, largo al più quanto la barra, e il nome va a capo fra le parole (richiesta 694) */
   .zr-top-actions { gap: 0; }
 }
 
@@ -1015,7 +1017,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-statusbar { flex: none; display: flex; align-items: center; gap: var(--space-4); min-height: 36px; padding: 0 var(--space-6); box-sizing: border-box; border-top: 1px solid var(--line); background: var(--surface-raised); font-size: 0.75rem; line-height: 1rem; color: var(--ink-muted); white-space: nowrap; overflow: hidden; }
 .zr-statusbar-end { margin-left: auto; color: var(--ink); font-weight: 600; }
 .zr-statusbar-count { font-variant-numeric: tabular-nums; } /* il conto della pagina (richiesta 403): le cifre non ballano quando cambia */
-.zr-statusbar.is-folded { overflow: visible; position: relative; }
+.zr-statusbar.is-folded { overflow: visible; position: relative; flex-wrap: wrap; row-gap: 0; } /* piegata, se la prima nota e «Altro» non stanno su una riga «Altro» va sotto, a destra: mai una sull'altra (richiesta 695) */
 .zr-statusbar.is-folded > .zr-statusbar-note:first-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-block: var(--space-2); } /* piegata la prima nota va a capo: niente testo perso coi puntini */
 .zr-statusbar-more { margin-left: auto; position: relative; flex: none; }
 .zr-statusbar-more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink); font-weight: 600; }
@@ -1032,6 +1034,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-main.has-status { --zr-main-body-pt: 0px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 .zr-main.has-status:not(.has-crumbs, .is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-6); }
 .zr-main-status { flex: none; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--surface-raised); }
+.zr-main-body > .zr-main-status.is-flow { margin: var(--space-6) calc(-1 * var(--space-4)) calc(-1 * var(--space-6)); } /* nel flusso (richiesta 695: finestra ≤ 720 px e testo ≥ 150 %) la barra è l'ultima riga dell'area che scorre, larga quanto lei: non copre il contenuto e non prende mezzo schermo */
 @media (max-width: 720px) { .zr-main.has-status:not(.has-crumbs, .is-flush) > .zr-main-body { --zr-main-body-pt: var(--space-4); } .zr-main.has-status:not(.is-flush) > .zr-main-body { padding-bottom: var(--space-6); } }
 /* il selettore dell'ora (lotto 0546, richiesta 373) */
 .zr-timefield { max-width: 160px; }
@@ -1050,7 +1053,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* il segno Plus nel pulsante del modulo aperto e in quello della barra in alto (richiesta 440): dopo il nome, sulla sua riga, non si stringe */
 .zr-product-name > .zr-nav-plus { flex: none; margin-inline-start: var(--space-2); vertical-align: -3px; }
 .zr-top-menu > .zr-nav-plus { flex: none; }
-.zr-top-menu:has(> .zr-nav-plus) { min-width: 0; flex-shrink: 1; } .zr-top-menu > .zr-top-product:has(+ .zr-nav-plus) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* nella barra stretta si accorcia il nome con «…», il segno resta */
+.zr-top-menu:has(> .zr-nav-plus) { min-width: 0; flex-shrink: 1; } /* il nome accanto al segno va a capo come gli altri, il segno resta (richiesta 694; prima si accorciava con «…») */
 .zr-plus-state { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
 .zr-plus-state-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plus-soft); color: var(--plus); }
 .zr-plus-state-text { flex: 1 1 16rem; min-width: 0; }
@@ -1218,11 +1221,8 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* ---- Pager, il piè unico sotto una lista (richiesta 655): una riga sopra i 720 px, tre righe centrate sotto, le sole frecce sotto i 360 ---- */
 .zr-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; }
 .zr-pager [aria-disabled="true"] { color: var(--ink-muted); cursor: default; }
-.zr-pager-of { display: none; padding: 0 var(--space-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.zr-pager-size label { color: var(--ink-muted); white-space: nowrap; }
 @media (max-width: 719px) {
   .zr-pager { flex-direction: column; justify-content: center; text-align: center; }
-  .zr-pager-size label, .zr-pager-of { white-space: normal; } /* sotto i 720 px l'etichetta e «Página 1 de 10» vanno a capo anche loro, se la riga non basta (richiesta 686) */
 }
 
 /* ---- Tooltip, il suggerimento (richiesta 663): da .zr-tip solo superficie, bordo, raggio e ombra; testo 13/18, al più 20rem, senza freccia né animazione.
@@ -1262,7 +1262,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 .zr-stat-cmd { appearance: none; margin: 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: inherit; text-decoration: none; cursor: pointer; } /* corpo, riga e colore (ink-muted) dell'etichetta restano quelli di .zr-stat-label */
 .zr-stat-cmd:focus-visible { outline: none; }
 /* StatGrid (534): coppie dt/dd senza riquadro, colonne uguali che vanno a capo; al più tre dentro una SectionCard */
-.zr-stat-grid { box-sizing: border-box; inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--zr-stat-min, 0px), calc(var(--space-8) * 3))), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; contain: inline-size; }
+.zr-stat-grid { box-sizing: border-box; inline-size: 100%; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(6.5em, calc(var(--zr-stat-min, 0px) + var(--zr-stat-box, 0px)), min(calc(var(--space-8) * 3), calc((100% - var(--space-4)) / 2)))), 1fr)); gap: var(--space-4); margin: 0; padding: 0; min-width: 0; contain: inline-size; } /* richiesta 697: colonne da 192 px, ma due per riga quando ognuna ha almeno 6,5 em e il numero più lungo (320 e 390 px col testo normale), una al 200% */
 /* un importo non si taglia (richiesta 590): la cifra si rimpicciolisce nella sua riga (--zr-stat-fit, misurato dal componente) fino al corpo del testo, e se non basta va a capo fra numero e valuta */
 /* SectionCard numbers (535): testata, corpo e piede divisi da una linea da bordo a bordo */
 .zr-section-card-open, .zr-section-card-name { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; }

@@ -15,7 +15,7 @@ import { Checkbox } from './Checkbox';
 import { useCompLabels } from './interni/useCompLabels';
 import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
 import { colonneMostrate } from './interni/colonneMostrate';
-import { onTip } from './interni/onTip';
+import { onTip } from './interni/statusInFlow';
 import '../../css/zeiras/ColumnsMenu.css';
 
   /* ---------- ColumnsMenu: «Colonne», quali colonne della DataTable si vedono e in che ordine (richiesta 421) ---------- */

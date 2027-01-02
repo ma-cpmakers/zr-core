@@ -14,7 +14,7 @@ import { useId } from './AppShell';
 import { useCompLabels } from './interni/useCompLabels';
 import { Dialog } from './Dialog';
 import { FILTER_TEXTS, filterCut } from './interni/FILTER_TEXTS';
-import { onTip } from './interni/onTip';
+import { onTip } from './interni/statusInFlow';
 
   function FilterBar(p) {
     var id = useId('flt'), L = useCompLabels(FILTER_TEXTS, p.labels, 'FilterBar'), act = Array.isArray(p.activeFilters) ? p.activeFilters : null;
