@@ -1107,7 +1107,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // del 02/01.
         // Il lotto 0713 (voce 0713) ne aggiunge 122 (38.121 → 38.243): le schede della PageHeader sotto titolo e azioni col filo
         // sotto (richiesta 698), col commento. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(38_263);
+        // Il lotto 0715 (voce 0715) ne aggiunge 104 (38.243 → 38.347): l'etichetta accanto al titolo della PageHeader e della
+        // RecordHeader che cresce col testo, alta almeno 22 px (richiesta 699, zr-aiboard), col commento. La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(38_367);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
