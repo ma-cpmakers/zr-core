@@ -42,14 +42,16 @@ describe('voce 5973 · T1 · Pager (richiesta 655)', () => {
         expect(p7.querySelector('.zr-pager-size')?.textContent).toContain('Righe per pagina');
     });
 
-    it('T1.2 · sotto i 720 px «Pagina n di N» al posto dei numeri; sotto 360 le sole frecce; 44 px al tocco', () => {
+    it('T1.2 · sotto i 720 px «Pagina n di N» al posto dei numeri; sotto 640 le sole frecce, 44×44 (lotto 0712, richiesta 696); 44 px al tocco', () => {
         const d = pager({ page: 2, pageSize: 25, total: 287 });
         expect(d.querySelector('.zr-pager-of')?.textContent).toBe('Pagina 2 di 12');
         // Dalla T1 il CSS del Pager sta in css/zeiras/Pager.css, che il modulo importa; ciò che l'ordine trattiene resta in zeiras.css.
         const css = leggi('css/zeiras.css') + leggi('css/zeiras/Pager.css');
         expect(css).toMatch(/@media \(max-width: 719px\) \{[^}]*\.zr-pager-pages \{ display: none; \}/);
         expect(css).toMatch(/\.zr-pager-of \{ display: none;/);
-        expect(css).toMatch(/@media \(max-width: 359px\) \{[^}]*\.zr-pager-word \{[^}]*clip/);
+        expect(css).toMatch(/@media \(max-width: 639px\) \{[^}]*\.zr-pager-word \{[^}]*clip/);
+        expect(css).not.toMatch(/@media \(max-width: 359px\)[^{]*\{[^}]*\.zr-pager-word/);
+        expect(css).toMatch(/\.zr-pager-prev, \.zr-pager-next, \.zr-pager-page \{[^}]*min-width: 44px; min-height: 44px/);
         expect(css).toMatch(/\.zr-pager[^{]*\{[^}]*min-height: 44px/);
         expect(d.querySelector('.zr-pager-prev')?.getAttribute('aria-label')).toBe('Pagina precedente');
         expect(d.querySelector('.zr-pager-next')?.getAttribute('aria-label')).toBe('Pagina successiva');

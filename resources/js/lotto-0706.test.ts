@@ -11,7 +11,6 @@ const righe = (css: string) => css.split('\n').map((riga) => riga.replace(/\/\*.
 
 describe('lotto 0706 · Pager a capo (richiesta 686)', () => {
     const pager = righe(leggi('css/zeiras/Pager.css'));
-    const zeiras = righe(leggi('css/zeiras.css'));
     it('686.1 la scelta delle righe per pagina va a capo e non supera la riga', () => {
         const regola = pager.find((riga) => riga.startsWith('.zr-pager-size {')) ?? '';
         expect(regola).toContain('flex-wrap: wrap');
@@ -22,14 +21,15 @@ describe('lotto 0706 · Pager a capo (richiesta 686)', () => {
         expect(inizio).toBeGreaterThan(-1);
         expect(pager.slice(inizio, pager.indexOf('}', inizio))).toContain('.zr-pager-size { justify-content: center; }');
     });
-    it('686.3 etichetta e «Pagina 1 di 10» vanno a capo sotto la finestra stretta, dopo il loro nowrap', () => {
-        const nowrap = zeiras.findIndex((riga) => riga.startsWith('.zr-pager-size label {') && riga.includes('white-space: nowrap'));
-        const inizio = zeiras.findIndex((riga, posto) => posto > nowrap && riga.startsWith('@media (max-width: 719px)'));
-        const normale = zeiras.findIndex((riga, posto) => posto > inizio && riga === '.zr-pager-size label, .zr-pager-of { white-space: normal; }');
+    it('686.3 sotto la finestra stretta l\'etichetta va a capo dopo il suo nowrap; «Pagina 1 di 10» no (lotto 0712, richiesta 696)', () => {
+        const nowrap = pager.findIndex((riga) => riga.startsWith('.zr-pager-size label {') && riga.includes('white-space: nowrap'));
+        const inizio = pager.findIndex((riga, posto) => posto > nowrap && riga.startsWith('@media (max-width: 719px)'));
+        const normale = pager.findIndex((riga, posto) => posto > inizio && riga === '.zr-pager-size label { white-space: normal; }');
         expect(nowrap).toBeGreaterThan(-1);
         expect(inizio).toBeGreaterThan(nowrap);
         expect(normale).toBeGreaterThan(inizio);
-        expect(zeiras.slice(inizio, normale)).not.toContain('}');
+        expect(pager.slice(inizio, normale)).not.toContain('}');
+        expect(pager.join('\n')).not.toMatch(/\.zr-pager-of[^{]*\{[^}]*white-space: normal/);
     });
 });
 
@@ -44,6 +44,6 @@ describe('lotto 0706 · ricerca della FilterBar (richiesta 687)', () => {
     it('687.3 le due regole stanno anche nel CSS intero', () => {
         const bundle = righe(leggi('css/bundle.css'));
         expect(bundle).toContain('.zr-filter-search input { min-width: 0; }');
-        expect(bundle).toContain('.zr-pager-size label, .zr-pager-of { white-space: normal; }');
+        expect(bundle).toContain('.zr-pager-size label { white-space: normal; }');
     });
 });

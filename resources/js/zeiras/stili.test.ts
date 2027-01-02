@@ -1101,7 +1101,11 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // azioni del DetailPanel a capo (689), coi loro commenti. La misura + 20, entro i 300 B.
         // Il lotto 0711 (voce 0711) ne aggiunge 91 (37.616 → 37.707): i lati dell'Avatar e --zr-tondo
         // come max(misura, 2.125em), col commento (richiesta 693). La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_727);
+        // Il lotto 0712 (voce 0712) ne aggiunge 414 (37.707 → 38.121): la barra in alto su due righe sotto i 720 px col nome del modulo
+        // che va a capo intero (richiesta 694), la barra di stato nel flusso a finestra stretta e col testo grande (695), il Pager
+        // (696) e la StatGrid framed (697): correzioni di accessibilità della cornice. La misura + 20, oltre i 300 B col sì di zr-pm-ac
+        // del 02/01.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(38_141);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 

@@ -14,6 +14,12 @@ const regola = (css: string, selettore: string) => {
     expect(i).toBeGreaterThanOrEqual(0);
     return css.slice(i, css.indexOf('}', i));
 };
+// L'ultima regola col selettore: la 694 sta nella barra stretta, dopo quella di sempre.
+const ultima = (css: string, selettore: string) => {
+    const i = css.lastIndexOf(selettore);
+    expect(i).toBeGreaterThanOrEqual(0);
+    return css.slice(i, css.indexOf('}', i));
+};
 
 describe('lotto 0712 · barra in alto, barra di stato, Pager e StatGrid (richieste 694-697)', () => {
     const selettori = [
@@ -24,11 +30,14 @@ describe('lotto 0712 · barra in alto, barra di stato, Pager e StatGrid (richies
         '.zr-stat-grid:not(.is-framed) > .zr-stat {',
     ];
     it.each(['zeiras/bundle.css', 'css/bundle.css', 'css/zeiras.css'])('694-697 in %s come nel design system', (f) => {
-        const css = leggi(f);
+        // In zeiras.css le regole della StatGrid e del Pager stanno nei CSS divisi, che il modulo di ognuno importa.
+        const css = f === 'css/zeiras.css' ? [f, 'css/zeiras/StatCard.css', 'css/zeiras/Pager.css'].map(leggi).join('\n') : leggi(f);
         const ds = leggi('zeiras/bundle.css');
         for (const s of selettori) expect(regola(css, s)).toBe(regola(ds, s));
-        // 694: il nome non si spezza mai col trattino
-        expect(regola(css, '.zr-top-product {')).toContain('hyphens: none;');
+        // 694: nella barra stretta il nome va a capo intero, mai spezzato col trattino
+        expect(ultima(css, '.zr-top-product {')).toBe(ultima(ds, '.zr-top-product {'));
+        expect(ultima(css, '.zr-top-product {')).toContain('hyphens: none;');
+        expect(ultima(css, '.zr-top-product {')).toContain('white-space: normal;');
         // 695: piegata, «Altro» va sotto
         expect(regola(css, '.zr-statusbar.is-folded {')).toContain('flex-wrap: wrap;');
         // 696: sotto i 640 px «Pagina n di N» resta su una riga
