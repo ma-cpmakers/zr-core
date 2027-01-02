@@ -1099,7 +1099,9 @@ describe('gli stili di quattordici gruppi escono da zeiras.css per le loro class
         // zeiras.css, nell'ordine del bundle. La misura + 20, entro i 300 B.
         // Il lotto 0708 (voce 0708) ne aggiunge 152 (37.464 → 37.616): campo e select di Field con altezze minime (richiesta 688) e le
         // azioni del DetailPanel a capo (689), coi loro commenti. La misura + 20, entro i 300 B.
-        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_636);
+        // Il lotto 0711 (voce 0711) ne aggiunge 91 (37.616 → 37.707): i lati dell'Avatar e --zr-tondo
+        // come max(misura, 2.125em), col commento (richiesta 693). La misura + 20, entro i 300 B.
+        expect(gzipSync(readFileSync(delRepo('resources/css/zeiras.css')), { level: 9 }).length).toBeLessThanOrEqual(37_727);
         for (const nome of GRUPPI) expect(readFileSync(delRepo(`resources/css/zeiras/${nome}.css`), 'utf8'), nome).toBe(divisi.stili[nome]);
     });
 
