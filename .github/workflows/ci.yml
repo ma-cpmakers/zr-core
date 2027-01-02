@@ -72,7 +72,8 @@ jobs:
           echo "cartella=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
           echo "giorno=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      # Ripristinata qui e salvata subito dopo le dipendenze, non a fine job: un giro rosso più avanti (Pest) la salva lo stesso.
+      - uses: actions/cache/restore@v4
         with:
           path: ${{ steps.cache-di-composer.outputs.cartella }}
           key: composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-${{ steps.cache-di-composer.outputs.giorno }}
@@ -111,6 +112,11 @@ jobs:
           else
             case "${installata}" in "v${ZR_AUTH}."*) ;; *) echo "non è una ${ZR_AUTH}"; exit 1 ;; esac
           fi
+
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.cache-di-composer.outputs.cartella }}
+          key: composer-${{ runner.os }}-${{ matrix.patch }}-${{ hashFiles('composer.json') }}-${{ steps.cache-di-composer.outputs.giorno }}
 
       # Tutti i file PHP del repo, non il diff: su un push a main il diff è vuoto. Un file rotto non ferma il giro
       # (exit 1, non 255): si vedono tutti. shell: bash porta pipefail, così un ls-files fallito non passa verde.
