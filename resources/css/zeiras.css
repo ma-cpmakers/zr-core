@@ -59,9 +59,9 @@ body { margin: 0; font-family: var(--font-sans); font-size: 0.9375rem; line-heig
 
 /* Avatar */
 .zr-avatar { display: inline-grid; place-items: center; border-radius: var(--radius-pill); font-weight: 700; letter-spacing: .02em; box-shadow: 0 0 0 var(--border-ring, 2px) var(--surface-raised); flex: none; }
-.zr-avatar-sm { width: 24px; height: 24px; font-size: 0.625rem; } /* micro (richiesta 147) */
-.zr-avatar-md { width: 32px; height: 32px; font-size: 0.75rem; }
-.zr-avatar-lg { width: 40px; height: 40px; font-size: 0.875rem; }
+.zr-avatar-sm { width: max(24px, 2.125em); height: max(24px, 2.125em); font-size: 0.625rem; } /* micro (richiesta 147) */
+.zr-avatar-md { width: max(32px, 2.125em); height: max(32px, 2.125em); font-size: 0.75rem; }
+.zr-avatar-lg { width: max(40px, 2.125em); height: max(40px, 2.125em); font-size: 0.875rem; } /* il tondo cresce col testo solo quando le iniziali lo chiedono: al 100% resta 24/32/40, al 200% le iniziali restano dentro (richiesta 693) */
 .zr-avatar.has-photo { position: relative; overflow: hidden; }
 .zr-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .zr-avatars { display: inline-flex; align-items: center; }
@@ -919,7 +919,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 @media (pointer: coarse) { .zr-top .zr-search { height: 44px; } } /* al tocco il campo della ricerca è alto 44 px nella barra di 60, come Field (185) (richiesta 298) */
 @media (pointer: coarse) and (max-width: 720px) { .zr-top .zr-search.is-open { top: var(--space-2); } } /* aperto sotto i 720 px sta a 8 px dall'alto: la barra resta di 60 (richiesta 298) */
 @media (prefers-reduced-motion: reduce) { .zr-ws-chev { transition: none; } }
-.zr-notif-item .zr-avatar { width: 32px; height: 32px; flex: none; font-size: 0.75rem; }
+.zr-notif-item .zr-avatar { width: max(32px, 2.125em); height: max(32px, 2.125em); flex: none; font-size: 0.75rem; }
 
 
 /* ---------- AppShell: una riga per modulo nel menu Moduli (lotto 0557, richiesta 419; barra a 232 px dal lotto 0590, richiesta 463; prima 208 dal lotto 0556) ----------
@@ -1004,7 +1004,7 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 }
 /* la tabella: sotto i 720 px le righe sono schede e restano come sono */
 @media (pointer: fine) and (min-width: 721px) {
-  .zr-record > .zr-avatar-lg { width: 32px; height: 32px; font-size: 0.75rem; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
+  .zr-record > .zr-avatar-lg { width: max(32px, 2.125em); height: max(32px, 2.125em); font-size: 0.75rem; } /* sotto i 720 px resta da 40: a 320 px col testo al 200% va sopra il nome, che così non si spezza */
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 32px; }
   .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 44px; box-sizing: border-box; padding-top: 2px; padding-bottom: 1px; } /* righe da 44 col testo su una riga, il bordo dentro; la riga secondaria (36 di contenuto) ci sta (richiesta 542, Decisione 41254: prima 36) */
 }
@@ -1113,10 +1113,10 @@ a.zr-notif-item { box-sizing: border-box; color: inherit; text-decoration: none;
 /* Le iniziali al centro del tondo per l'altezza delle maiuscole, non della riga (versione 34): dove il browser sa tagliare la riga. */
 @supports (text-box: trim-both cap alphabetic) {
   :root .zr-avatar:not(.has-photo) { display: inline-block; box-sizing: border-box; line-height: 1; text-align: center; padding-block: calc((var(--zr-tondo) - 1cap) / 2); text-box: trim-both cap alphabetic; }
-  :root .zr-avatar-sm { --zr-tondo: var(--space-5); } :root .zr-avatar-md { --zr-tondo: var(--space-6); } :root .zr-avatar-lg { --zr-tondo: calc(var(--space-6) + var(--space-2)); }
+  :root .zr-avatar-sm { --zr-tondo: max(var(--space-5), 2.125em); } :root .zr-avatar-md { --zr-tondo: max(var(--space-6), 2.125em); } :root .zr-avatar-lg { --zr-tondo: max(calc(var(--space-6) + var(--space-2)), 2.125em); }
   /* dove una regola ridà all'avatar un'altra misura, la ridà anche al tondo: le iniziali restano al centro */
-  :root .zr-notif-item .zr-avatar { --zr-tondo: var(--space-6); }
-  @media (pointer: fine) and (min-width: 721px) { :root .zr-record > .zr-avatar-lg { --zr-tondo: var(--space-6); } }
+  :root .zr-notif-item .zr-avatar { --zr-tondo: max(var(--space-6), 2.125em); }
+  @media (pointer: fine) and (min-width: 721px) { :root .zr-record > .zr-avatar-lg { --zr-tondo: max(var(--space-6), 2.125em); } }
 }
 
 /* Pulsanti, etichette, campi. */
