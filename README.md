@@ -493,7 +493,7 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
 | solo la cornice, dall'ingresso per le app | 72,1 KB | 24,7 KB | 144,3 KB | 33,2 KB |
-| la cornice e due componenti per nome | 104,0 KB | 35,4 KB | 169,3 KB | 41,2 KB |
+| la cornice e due componenti per nome | 104,5 KB | 35,4 KB | 169,3 KB | 41,2 KB |
 | la stessa cornice, dall'ingresso di sempre | 534,1 KB | 174,1 KB | 139,5 KB | 30,9 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
@@ -624,7 +624,8 @@ richiesta 390). Dalla `v5.98.0` a 1.627 e 1.828, la misura più 20: il nome del 
 `v5.148.0` a 1.614 e 1.811, la misura più 20: quel nome non c'è più (#5218, lotto 0633). Dalla #5973 a 1.700 e 1.895, la
 misura più 20: i testi della `DataTable` col `Pager` (richiesta 655). Dalla `v5.198.0` a 2.182 e 2.427, la misura più 20: i
 testi del filtro per colonna della `DataTable` (richieste 672 e 675). Dal lotto 0703 l'inglese a 2.203, la misura più 20: i testi
-del `TreeTable` che ordina e filtra (richiesta 651); lo spagnolo resta a 2.427.
+del `TreeTable` che ordina e filtra (richiesta 651); lo spagnolo resta a 2.427. Dal lotto 0714 a 2.263 e 2.513, la misura più 20: i
+sei versi dell'ordine per tipo della `DataTable` (richiesta 657).
 Dalla voce 0698 (richiesta 676) il pannello dell'imbuto, le etichette dei filtri attivi e il foglio «Filtra e ordina» della
 `DataTable` stanno in un pezzo a richiesta, `interni/filtroARichiesta.js`, che la tabella chiede con `import()` al primo
 montaggio: nell'ingresso di chi usa la `DataTable` resta il solo pulsante dell'imbuto. L'app «la cornice e due componenti per

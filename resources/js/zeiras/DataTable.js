@@ -20,7 +20,7 @@ import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
 import { AnnunciDT, BarraFiltri, FiltriAttivi, FiltroFoglio, confrontaDT, filtroAttivo, giornoDT, nomeColonna, opzioniFiltro, passaFiltro } from './interni/testiFiltro';
 import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
-import { FiltroImbuto, fuoriDallaRiga } from './interni/ROW_CONTROLS';
+import { FiltroImbuto, fuoriDallaRiga, versoDellOrdine } from './interni/versoDellOrdine';
 import { colonneMostrate } from './interni/colonneMostrate';
 import { dimensioneLetta, dimensioneScritta } from './interni/righeLette';
 import { breakMoney } from './interni/breakMoney';
@@ -236,7 +236,7 @@ import '../../css/zeiras/DataTable.css';
     var sortCols = cols.filter(ordina);
     if (sort && !cols.some(function (c) { return c.key === sort.key; })) { var nasc = tutte.find(function (c) { return c.key === sort.key && ordina(c); }); if (nasc) sortCols = sortCols.concat([nasc]); } /* l'ordine su una colonna nascosta resta fra le scelte di «Ordina per» (revisione del lotto 0559, R3) */
     var sortOpts = (sort ? [] : [{ value: '', label: L.sortNone }]).concat([].concat.apply([], sortCols.map(function (c) {
-      return [{ value: c.key + ':asc', label: fill(L.ascending, '{col}', c.label || c.srLabel || '') }, { value: c.key + ':desc', label: fill(L.descending, '{col}', c.label || c.srLabel || '') }];
+      var n = c.label || c.srLabel || ''; return [{ value: c.key + ':asc', label: versoDellOrdine(c, 'asc', L, n) }, { value: c.key + ':desc', label: versoDellOrdine(c, 'desc', L, n) }];
     })));
     function testa(c, active) { return !ordina(c) ? (c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null)) : h('button', { type: 'button', className: cx('zr-th-sort', active && 'is-active'), onClick: function () { setSort({ key: c.key, dir: active && sort.dir === 'desc' ? 'asc' : 'desc' }); } }, c.label || (c.srLabel ? h('span', { className: 'zr-visually-hidden' }, c.srLabel) : null), h(Icon, { name: active ? (sort.dir === 'asc' ? 'chevronUp' : 'chevronDown') : 'sort', size: 14 })); } /* il titolo della colonna, col pulsante che ordina */
     /* il filtro per colonna (richiesta 672): le etichette sopra le righe, il pulsante «Filtra e ordina» e il suo foglio sotto i 720 px e nelle schede */
