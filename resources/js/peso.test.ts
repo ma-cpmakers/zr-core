@@ -738,7 +738,8 @@ describe('un\'app che prende solo la cornice non porta il Toast di turno (voce 3
 // di mobile="list" (681, coi rilievi della revisione: il fuoco che torna alla riga, l'elenco tenuto in un ref). La misura + 20.
 // Il lotto 0701 (voce 0701) porta 36.034: la DataTable e il Pager con totalAtLeast in memoria, «1–25 di 500+» (662). La misura + 20.
 // La voce 5646 porta 36.091: la cornice registra il service worker comune, /sw.js. La misura + 20.
-const TETTO_PER_NOME = 36_111;
+// Il lotto 0709 porta 36.116: il Pager senza il selettore della dimensione quando la scelta è una sola (690). La misura + 20.
+const TETTO_PER_NOME = 36_136;
 
 describe('un\'app che usa anche due componenti per nome porta quelli e non gli altri (T2.2)', () => {
     it('la tabella e il pulsante ci sono; senza usarla, la tabella non c\'è', () => {

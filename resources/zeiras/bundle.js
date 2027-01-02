@@ -8226,9 +8226,9 @@
         })),
         h('span', { className: 'zr-pager-of' }, open ? tpl(L.pageOnly, v) : tpl(L.pageOf, v)),
         cmd(lastOff ? 0 : page + 1, 'zr-pager-next', { 'aria-label': L.nextLabel }, [h('span', { key: 'w', className: 'zr-pager-word' }, L.next), h(Icon, { key: 'i', name: 'chevron', size: 16 })])) : null,
-      h('div', { className: 'zr-pager-size' }, h('label', { htmlFor: id }, p.column ? L.pageSizeColumn : p.cards ? L.pageSizeCards : L.pageSize),
+      sizes.length > 1 ? h('div', { className: 'zr-pager-size' }, h('label', { htmlFor: id }, p.column ? L.pageSizeColumn : p.cards ? L.pageSizeCards : L.pageSize),
         h('div', { className: 'zr-select' }, h('select', { id: id, value: size, onChange: function (e) { if (p.onPageSize) p.onPageSize(Number(e.target.value)); } },
-          sizes.map(function (s) { return h('option', { key: s, value: s }, f(s)); })), h(Icon, { name: 'chevronDown', size: 16 }))),
+          sizes.map(function (s) { return h('option', { key: s, value: s }, f(s)); })), h(Icon, { name: 'chevronDown', size: 16 }))) : null, /* con una sola dimensione non c'è niente da scegliere: niente selettore (richiesta 690) */
       open && lastOff ? h('p', { className: 'zr-pager-cap' }, capped ? L.cap : tpl(L.capAtLeast, v)) : null,
       h('div', { className: 'zr-visually-hidden', 'aria-live': 'polite' }, ms[0]));
   }

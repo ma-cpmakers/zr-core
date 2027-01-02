@@ -491,6 +491,8 @@ function chiusaDi(js, aperta) {
             else if (carattere === virgolette) virgolette = null;
             continue;
         }
+        // Lotto 0709: un commento (`/* … non c'è niente … */` nel Pager, richiesta 690) si salta: il suo apostrofo non apre una stringa.
+        if (carattere === '/' && js[posto + 1] === '*') { const chiude = js.indexOf('*/', posto + 2); posto = chiude === -1 ? js.length : chiude + 1; continue; }
         if (carattere === '\'' || carattere === '"' || carattere === '`') virgolette = carattere;
         else if (carattere === js[aperta]) profondita += 1;
         else if (carattere === coppia && --profondita === 0) return posto;
