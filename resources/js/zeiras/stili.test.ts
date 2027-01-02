@@ -653,9 +653,9 @@ describe('i rimedi provvisori al CSS del design system (voce 3887)', () => {
         const tocco = righeAlTocco();
         expect(tocco).toContain('.zr-switch { min-height: 44px; }');
         expect(tocco).toMatch(/\.zr-td-check \.zr-check::after \{[^}]*width: 44px; height: 44px;/);
-        expect(tocco).toContain('.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: 2.75rem; }'); // dal lotto 0716 (richiesta 700) le altezze con testo in rem
+        expect(tocco).toContain(`.zr-table > :where(thead,tbody,tfoot) > :where(tr) > th { height: ${44 / 16}rem; }`); // dal lotto 0716 (richiesta 700) le altezze con testo in rem
         expect(tocco).toMatch(/\.zr-th-sort::after \{[^}]*width: max\(100%, 44px\); height: 44px;/);
-        expect(tocco).toContain('.zr-top .zr-search { min-height: 2.75rem; }');
+        expect(tocco).toContain(`.zr-top .zr-search { min-height: ${44 / 16}rem; }`);
         expect(bundleCss).toContain('@media (pointer: coarse) and (max-width: 720px) { .zr-top .zr-search.is-open { top: var(--space-2); } }');
         expect(tocco).toContain('.zr-detail-actions { gap: var(--space-3); } .zr-detail-actions + .zr-detail-close { margin-left: 0; }');
     });

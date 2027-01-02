@@ -32,7 +32,7 @@ describe('lotto 0628 del design system (richieste 540-543)', () => {
         for (const file of CSS) {
             const css = leggi(file);
             expect(css.match(/\.zr-table > :where\(thead,tbody,tfoot\) > :where\(tr\) > td \{ height: 2\.75rem; box-sizing: border-box; padding-top: [2]px;/g)).toHaveLength(1);
-            expect(una(css, '.zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: 2.75rem; padding-top: 0;')).toBe(1);
+            expect(una(css, `.zr-table-wrap.is-flush .zr-table > :where(thead,tbody,tfoot) > :where(tr) > td { height: ${44 / 16}rem; padding-top: 0;`)).toBe(1);
             expect(css).not.toContain('> td { height: 36px;');
             expect(css).not.toContain('> td { height: 33px;');
         }
