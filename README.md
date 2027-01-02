@@ -492,9 +492,9 @@ zr-core le ricostruisce e le pesa a ogni giro: i numeri sono di questa versione)
 
 | App di prova | JS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| solo la cornice, dall'ingresso per le app | 71,4 KB | 24,6 KB | 144,2 KB | 33,0 KB |
-| la cornice e due componenti per nome | 103,4 KB | 35,2 KB | 169,3 KB | 41,2 KB |
-| la stessa cornice, dall'ingresso di sempre | 533,4 KB | 173,5 KB | 139,5 KB | 31,0 KB |
+| solo la cornice, dall'ingresso per le app | 72,1 KB | 24,7 KB | 144,3 KB | 33,2 KB |
+| la cornice e due componenti per nome | 104,0 KB | 35,4 KB | 169,3 KB | 41,2 KB |
+| la stessa cornice, dall'ingresso di sempre | 534,1 KB | 174,1 KB | 139,5 KB | 30,9 KB |
 
 Le prime due colonne sono il JS d'ingresso, quello che la pagina scarica subito. «A richiesta» sono le frasi delle
 notifiche, dalla `v1.20.0`: tre file `.json`, uno per lingua (circa 3 KB l'uno con gzip), che la cornice chiede con
@@ -527,7 +527,7 @@ carte e le schede col dito le porta il design system (lotto 0536, voce #4164). I
 del workspace (circa 3,1 KB con gzip): le derivazioni di `aspettoPubblico` coi due temi dei token, che la cornice chiede solo
 quando i dati portano un tema (vedi «Il tema del workspace», sotto).
 I pesi fra parentesi sono misure del 12/10/2026 (quelli dei rimedi, della campanella e della ricerca, del 13/10/2026, quello della campanella della `v3.0.0` del 24/10/2026, e quelli della tastiera, degli avvisi e dei rimedi delle `v3.7.0`-`v3.8.1` del 26/10/2026), e la CI non li ricontrolla: quelli che ricontrolla sono i numeri della
-tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.204 byte con
+tabella, e i tetti. Il JS d'ingresso dell'app che prende solo la cornice ha un tetto, che la CI misura a ogni giro: 25.339 byte con
 gzip. Dalla `v2.11.5` è sceso di 440 byte: i dati di esempio e i formattatori dei numeri del design system sono usciti dal JS
 d'ingresso, e il tetto è ciò che pesa con le correzioni di questa versione dentro, e niente oltre. Dalla `v2.20.0` sono
 30 byte in più, quelli dell'impronta di zr-auth che ogni richiesta della cornice porta in `X-Zr-Persona` (un'eccezione per la
@@ -713,7 +713,7 @@ la pesa a ogni giro):
 
 | App di prova | CSS | con gzip | a richiesta | con gzip |
 |---|---|---|---|---|
-| la cornice e i due campi a richiesta, con `bundle.css` | 268,7 KB | 43,1 KB | 16,4 KB | 5,0 KB |
+| la cornice e i due campi a richiesta, con `bundle.css` | 270,1 KB | 43,6 KB | 16,4 KB | 5,0 KB |
 | la cornice e i due campi a richiesta, con `zeiras.css` | 131,2 KB | 22,8 KB | 16,4 KB | 5,0 KB |
 
 Le prime due colonne sono il CSS d'ingresso, quello che la pagina scarica subito; «a richiesta» sono i file CSS che

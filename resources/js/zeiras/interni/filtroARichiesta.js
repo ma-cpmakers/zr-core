@@ -17,7 +17,7 @@ import { Dialog } from '../Dialog';
 import { DT_PRESETS, filtroAttivo, nomeColonna, pieno, valoreFiltro, vuotoDT } from './testiFiltro';
 import { cx } from './cx';
 import { useId } from '../AppShell';
-import { onTip } from './onTip';
+import { onTip } from './statusInFlow';
 import { testiFiltro } from './testiDelFiltro';
 import '../../../css/zeiras/DataTable.css';
 import '../../../css/zeiras/KanbanBoard.css';

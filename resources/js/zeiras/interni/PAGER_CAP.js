@@ -7,7 +7,7 @@ import { PAGER_LABELS } from '../PAGER_LABELS';
   /* richiesta 655 (voce #5973 di zr-core, paginazione unica di Luciano del 29/12): il Pager, il piè unico sotto una lista. Pagine dal server (total)
      o oltre il tetto (totalAtLeast): si sfogliano le prime 10.000. Totale fino a 25: niente piè, se non c'è un totalAtLeast più grande (richiesta 662); fino alla dimensione scelta: intervallo e selettore;
      oltre: «‹ Precedente 1 … 5 [6] 7 … 12 Successiva ›», al più 7 posizioni, «…» è testo. Sotto i 720 px «Pagina n di N» al posto dei numeri, sotto
-     i 360 le sole frecce. Spenti con aria-disabled, mai disabled: il fuoco non si perde. La regione viva c'è da prima e parla solo dopo un cambio */
+     i 640 le sole frecce (696). Spenti con aria-disabled, mai disabled: il fuoco non si perde. La regione viva c'è da prima e parla solo dopo un cambio */
   var PAGER_CAP = 10000;
   var PAGER_TEXTS = { it: PAGER_LABELS,
     en: { range: '{from}–{to} of {total}', rangeCap: '{from}–{to} of 10,000+', rangeSpoken: '{from} to {to} of {total}', rangeCapSpoken: '{from} to {to} of more than 10,000',

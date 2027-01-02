@@ -827,7 +827,7 @@
     var behind = open || pop === 'ws', navRef = useRef(null), footRef = useRef(null);
     useEffect(function () { [navRef.current, footRef.current].forEach(function (el) { if (el) { if (behind) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } }); }, [behind]);
     /* l'area che scorre (il main, o col percorso il suo corpo; flush non scorre) è nel giro del Tab quando dentro niente prende il fuoco: chi usa la tastiera la fa scorrere (richiesta 30) */
-    var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null);
+    var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null), sf0 = useState(false), statusFlow = !!statusBar && !p.flush && sf0[0];
     /* la testata che si riduce scorrendo (richiesta 541): un'area del contenuto scesa oltre 24 px, con più di 160 px da scorrere, nasconde il percorso; in cima (≤ 2 px) torna. Conta il corpo, o con flush un suo figlio diretto, l'area che il modulo mette dentro */
     var sc0 = useState(false), scorso = sc0[0], setScorso = sc0[1], giuRef = useRef(null);
     /* un'area scesa che smette di scorrere (un filtro accorcia l'elenco), torna in cima o esce dal documento (il modulo la sostituisce) non tiene nascosto il percorso */
@@ -849,13 +849,19 @@
       return scrollStop(el);
     }, [p.flush, hasBody]);
     /* la barra di stato (richiesta 512): in fondo alla colonna del contenuto, fuori dall'area che scorre; finché c'è, la sua altezza (senza il bordo sicuro) sta sul :root in --zr-barre-in-basso, dove i Toast della cornice la leggono (Decisione 41656) */
+    /* nel flusso (richiesta 695) la barra è l'ultima figlia dell'area che scorre: si ricontrolla quando cambia la finestra o la misura del main (il testo ingrandito) */
     useEffect(function () {
-      var el = statusRef.current; if (!el) return;
+      if (!statusBar) return; var f = function () { sf0[1](statusInFlow()); }; f(); window.addEventListener('resize', f);
+      var ro = typeof ResizeObserver === 'function' && mainRef.current ? new ResizeObserver(f) : null; if (ro) ro.observe(mainRef.current);
+      return function () { window.removeEventListener('resize', f); if (ro) ro.disconnect(); };
+    }, [!!statusBar]);
+    useEffect(function () {
+      var el = statusRef.current; if (!el || statusFlow) return; /* nel flusso non copre niente: i Toast non la scavalcano */
       var root = el.ownerDocument.documentElement, before = root.style.getPropertyValue('--zr-barre-in-basso'), mine = null;
       var put = function () { var cs = getComputedStyle(el); mine = Math.max(0, el.getBoundingClientRect().height - (parseFloat(cs.paddingBottom) || 0)) + 'px'; root.style.setProperty('--zr-barre-in-basso', mine); };
       put(); var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(put) : null; if (ro) ro.observe(el);
       return function () { if (ro) ro.disconnect(); if (root.style.getPropertyValue('--zr-barre-in-basso') !== mine) return; /* un altro l'ha scritta dopo: resta la sua */ if (before) root.style.setProperty('--zr-barre-in-basso', before); else root.style.removeProperty('--zr-barre-in-basso'); };
-    }, [!!statusBar]);
+    }, [!!statusBar, statusFlow]);
     /* il pannello della ricerca, quando scorre, lo stesso: col fuoco su di lui la tastiera lo fa scorrere (richiesta 129) */
     useEffect(function () { var el = showPanel && searchRef.current && searchRef.current.querySelector(':scope > .zr-search-panel'); if (el) return scrollStop(el, true); }, [showPanel]);
     /* «Salta al contenuto» porta il fuoco al main: tabindex -1 solo per il salto, tolto quando il fuoco se ne va; un tabindex che ha già resta (richiesta 5) */
@@ -917,8 +923,8 @@
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
       h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbSolo && 'is-crumb-solo', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
-        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids),
-          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
+        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids, statusFlow ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status is-flow' }, statusBar) : null),
+          statusBar && !statusFlow ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
   }
 
   /* ---------- ProductTile ---------- */
@@ -6245,10 +6251,10 @@
     if (inGrid) return h('div', { className: cls }, h('dt', { className: 'zr-stat-top' }, top), h('dd', { className: 'zr-stat-dd' }, rest));
     return h('div', { className: cls }, h('div', { className: 'zr-stat-top' }, top), rest);
   }
-  /* Fila di numeri (richiesta 534, GrigliaMetriche del mockup unico): un elenco di definizioni col nome `label`, colonne uguali che vanno a capo, tre dentro una SectionCard */
+  /* Fila di numeri (richiesta 534, GrigliaMetriche del mockup unico): un elenco di definizioni col nome `label`, colonne uguali che vanno a capo, tre dentro una SectionCard; `framed` (697) tiene il riquadro delle tessere */
   function StatGrid(p) {
     var ref = useRef(null); React.useLayoutEffect(function () { if (ref.current) statMin(ref.current); }); /* una tessera tolta non tiene larghe le colonne */
-    return h(statGridContext().Provider, { value: true }, h('dl', { ref: ref, className: cx('zr-stat-grid', p.className), 'aria-label': p.label }, p.children));
+    return h(statGridContext().Provider, { value: true }, h('dl', { ref: ref, className: cx('zr-stat-grid', p.framed && 'is-framed', p.className), 'aria-label': p.label }, p.children));
   }
 
   /* Riquadro di sezione: titolo, azioni a destra, contenuto qualsiasi (dati di una scheda, un elenco, un modulo d'ingresso) */
@@ -7348,6 +7354,8 @@
       p.foot ? h('footer', { className: 'zr-detail-foot' }, p.foot) : null);
   }
 
+  /* la barra di stato nel flusso (richiesta 695): a finestra stretta (≤ 720 px) e testo grande (radice ≥ 24 px, il 150 %) la barra non resta fissa, è l'ultima riga della pagina */
+  function statusInFlow() { if (typeof window === 'undefined') return false; var fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return window.innerWidth <= 720 && fs >= 24; }
   /* ---- la barra di stato di una pagina di lavoro (lotto 0546, richiesta 372) ----
      In fondo a un oggetto di lavoro (una board, un elenco), fissa: le note sullo stato della pagina (i conti, l'ultima modifica, il filtro attivo),
      `end` a destra. Sotto i 560 px della barra (telefono, pannello aperto), o quando le note non ci stanno, si piega: la prima nota (che va a capo se serve) e «Altro», che apre le altre
@@ -7357,7 +7365,7 @@
     en: { more: 'More', moreName: 'More: {n} notes', moreNameOne: 'More: 1 note' },
     es: { more: 'Más', moreName: 'Más: {n} notas', moreNameOne: 'Más: 1 nota' } };
   function StatusBar(p) {
-    var L = useCompLabels(STATUS_BAR_TEXTS, p.labels), ref = useRef(null), ns = useState(false), narrow = ns[0], at = p.foldAt || 560, need = useRef(0), txt = useRef(null);
+    var L = useCompLabels(STATUS_BAR_TEXTS, p.labels), ref = useRef(null), fw = useState(false), ns = useState(false), narrow = ns[0], at = p.foldAt || 560, need = useRef(0), txt = useRef(null);
     /* si piega sotto `foldAt` e quando le note non ci stanno (testo al 200%, note lunghe): `need` è la larghezza che le note chiedono, misurata
        a barra distesa; piegata non si misura, e si distende quando la barra torna larga quanto basta (niente altalena). Quando il testo
        delle note cambia (anche dentro un elemento) la barra piegata si distende, si rimisura e se serve si ripiega, prima di disegnare */
@@ -7366,6 +7374,7 @@
       var el = ref.current; if (!el) return;
       var t = notesText(el), folded = el.classList.contains('is-folded');
       if (t !== txt.current) { txt.current = t; if (folded) { need.current = 0; ns[1](false); return; } }
+      fw[1](statusInFlow());
       var w = el.clientWidth; if (!folded) need.current = el.scrollWidth;
       ns[1](w > 0 && (w <= at || need.current > w + 1)); /* un pixel di arrotondamento non piega */
     }
@@ -7400,7 +7409,7 @@
       document.addEventListener('pointerdown', out);
       return function () { document.removeEventListener('pointerdown', out); };
     }, [fold]);
-    return h('div', { ref: ref, role: 'status', 'aria-atomic': count ? 'false' : undefined, 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', p.className) },
+    return h('div', { ref: ref, role: 'status', 'aria-atomic': count ? 'false' : undefined, 'aria-label': p['aria-label'], className: cx('zr-statusbar', narrow && notes.length > 0 && 'is-folded', fw[0] && 'is-flow', p.className) },
       fold ? [notes[0], h('details', { key: 'more', ref: more, className: 'zr-statusbar-more', onKeyDown: key },
         h('summary', { 'aria-label': n === 1 ? L.moreNameOne : L.moreName.replace('{n}', n) }, L.more),
         h('div', { className: 'zr-statusbar-pop' }, notes.slice(1)))] : notes);
@@ -8165,7 +8174,7 @@
   /* richiesta 655 (voce #5973 di zr-core, paginazione unica di Luciano del 29/12): il Pager, il piè unico sotto una lista. Pagine dal server (total)
      o oltre il tetto (totalAtLeast): si sfogliano le prime 10.000. Totale fino a 25: niente piè, se non c'è un totalAtLeast più grande (richiesta 662); fino alla dimensione scelta: intervallo e selettore;
      oltre: «‹ Precedente 1 … 5 [6] 7 … 12 Successiva ›», al più 7 posizioni, «…» è testo. Sotto i 720 px «Pagina n di N» al posto dei numeri, sotto
-     i 360 le sole frecce. Spenti con aria-disabled, mai disabled: il fuoco non si perde. La regione viva c'è da prima e parla solo dopo un cambio */
+     i 640 le sole frecce (696). Spenti con aria-disabled, mai disabled: il fuoco non si perde. La regione viva c'è da prima e parla solo dopo un cambio */
   var PAGER_CAP = 10000;
   var PAGER_LABELS = { range: '{from}–{to} di {total}', rangeCap: '{from}–{to} di 10.000+', rangeSpoken: 'Da {from} a {to}, {total} in tutto', rangeCapSpoken: 'Da {from} a {to}, oltre 10.000 in tutto',
     nav: 'Pagine: {list}', prev: 'Precedente', next: 'Successiva', prevLabel: 'Pagina precedente', nextLabel: 'Pagina successiva', pageLabel: 'Pagina {n}', pageOnly: 'Pagina {n}', pageOf: 'Pagina {n} di {tot}',

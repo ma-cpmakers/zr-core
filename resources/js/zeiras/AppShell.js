@@ -24,6 +24,7 @@ import { useLabels } from './useLabels';
 import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
 import { Menu } from './Menu';
+import { statusInFlow } from './interni/statusInFlow';
 import { PlusMark } from './PlusMark';
 
   function AppShell(p) {
@@ -341,7 +342,7 @@ import { PlusMark } from './PlusMark';
     var behind = open || pop === 'ws', navRef = useRef(null), footRef = useRef(null);
     useEffect(function () { [navRef.current, footRef.current].forEach(function (el) { if (el) { if (behind) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } }); }, [behind]);
     /* l'area che scorre (il main, o col percorso il suo corpo; flush non scorre) è nel giro del Tab quando dentro niente prende il fuoco: chi usa la tastiera la fa scorrere (richiesta 30) */
-    var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null);
+    var hasCrumbs = !!crumbs, statusBar = p.statusBar || null, hasBody = hasCrumbs || !!statusBar, statusRef = useRef(null), sf0 = useState(false), statusFlow = !!statusBar && !p.flush && sf0[0];
     /* la testata che si riduce scorrendo (richiesta 541): un'area del contenuto scesa oltre 24 px, con più di 160 px da scorrere, nasconde il percorso; in cima (≤ 2 px) torna. Conta il corpo, o con flush un suo figlio diretto, l'area che il modulo mette dentro */
     var sc0 = useState(false), scorso = sc0[0], setScorso = sc0[1], giuRef = useRef(null);
     /* un'area scesa che smette di scorrere (un filtro accorcia l'elenco), torna in cima o esce dal documento (il modulo la sostituisce) non tiene nascosto il percorso */
@@ -363,13 +364,19 @@ import { PlusMark } from './PlusMark';
       return scrollStop(el);
     }, [p.flush, hasBody]);
     /* la barra di stato (richiesta 512): in fondo alla colonna del contenuto, fuori dall'area che scorre; finché c'è, la sua altezza (senza il bordo sicuro) sta sul :root in --zr-barre-in-basso, dove i Toast della cornice la leggono (Decisione 41656) */
+    /* nel flusso (richiesta 695) la barra è l'ultima figlia dell'area che scorre: si ricontrolla quando cambia la finestra o la misura del main (il testo ingrandito) */
     useEffect(function () {
-      var el = statusRef.current; if (!el) return;
+      if (!statusBar) return; var f = function () { sf0[1](statusInFlow()); }; f(); window.addEventListener('resize', f);
+      var ro = typeof ResizeObserver === 'function' && mainRef.current ? new ResizeObserver(f) : null; if (ro) ro.observe(mainRef.current);
+      return function () { window.removeEventListener('resize', f); if (ro) ro.disconnect(); };
+    }, [!!statusBar]);
+    useEffect(function () {
+      var el = statusRef.current; if (!el || statusFlow) return; /* nel flusso non copre niente: i Toast non la scavalcano */
       var root = el.ownerDocument.documentElement, before = root.style.getPropertyValue('--zr-barre-in-basso'), mine = null;
       var put = function () { var cs = getComputedStyle(el); mine = Math.max(0, el.getBoundingClientRect().height - (parseFloat(cs.paddingBottom) || 0)) + 'px'; root.style.setProperty('--zr-barre-in-basso', mine); };
       put(); var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(put) : null; if (ro) ro.observe(el);
       return function () { if (ro) ro.disconnect(); if (root.style.getPropertyValue('--zr-barre-in-basso') !== mine) return; /* un altro l'ha scritta dopo: resta la sua */ if (before) root.style.setProperty('--zr-barre-in-basso', before); else root.style.removeProperty('--zr-barre-in-basso'); };
-    }, [!!statusBar]);
+    }, [!!statusBar, statusFlow]);
     /* il pannello della ricerca, quando scorre, lo stesso: col fuoco su di lui la tastiera lo fa scorrere (richiesta 129) */
     useEffect(function () { var el = showPanel && searchRef.current && searchRef.current.querySelector(':scope > .zr-search-panel'); if (el) return scrollStop(el, true); }, [showPanel]);
     /* «Salta al contenuto» porta il fuoco al main: tabindex -1 solo per il salto, tolto quando il fuoco se ne va; un tabindex che ha già resta (richiesta 5) */
@@ -431,8 +438,8 @@ import { PlusMark } from './PlusMark';
         head: h('div', { className: 'zr-profile-head' }, h(Avatar, { name: user, src: p.userPhoto, decorative: true }), h('span', null, h('strong', null, user), p.email ? h('span', null, p.email) : null, p.planName ? h('span', null, p.planName) : null)),
         onClose: function () { setPop(null); } }) : null)),
       h('main', { ref: mainRef, id: sid + '-main', className: cx('zr-main', p.flush && 'is-flush', crumbs && 'has-crumbs', crumbSolo && 'is-crumb-solo', crumbs && scorso && 'is-scorso', statusBar && 'has-status'), 'aria-label': L.mainContent },
-        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids),
-          statusBar ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
+        hasBody ? [crumbs ? h('div', { key: 'cb', className: 'zr-crumbbar' }, crumbs) : null, h('div', { key: 'body', className: 'zr-main-body' }, kids, statusFlow ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status is-flow' }, statusBar) : null),
+          statusBar && !statusFlow ? h('div', { key: 'status', ref: statusRef, className: 'zr-main-status' }, statusBar) : null] : kids));
   }
   var uid = 0; function useId(prefix) { var r = useRef(null); if (!r.current) { uid += 1; r.current = (prefix || 'zr') + '-' + uid; } return r.current; }
 

@@ -32,7 +32,7 @@ import { AnnunciDT, BarraFiltri, FiltriAttivi, FiltroFoglio, confrontaDT, filtro
 import { testiFiltro } from './interni/testiDelFiltro';
 import { DATATABLE_TEXTS } from './interni/DATATABLE_TEXTS';
 import { Menu } from './Menu';
-import { onTip } from './interni/onTip';
+import { onTip } from './interni/statusInFlow';
 import '../../css/zeiras/KanbanBoard.css';
 
   var KANBAN_HEAD_TEXTS = { it: KANBAN_HEAD_LABELS,

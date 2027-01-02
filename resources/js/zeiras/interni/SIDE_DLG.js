@@ -8,7 +8,7 @@ import { useState } from './useState';
 import { MODULES_NAV } from '../MODULES_NAV';
 import { APPSHELL_LABELS } from '../APPSHELL_LABELS';
 import { useEffect } from './useEffect';
-import { onTip } from './onTip';
+import { onTip } from './statusInFlow';
 
   /* il fuoco che tornerebbe a un elemento del cassetto chiuso o che si sta chiudendo (fino a 720 px, richiesta 546) va ad «Apri il menu» (richiesta 283): Dialog e DetailPanel */
   /* i dialoghi e i pannelli visibili fuori dalle azioni del cassetto (richiesta 283) */

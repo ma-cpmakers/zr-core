@@ -9,7 +9,7 @@ import { useRef } from './interni/useRef';
 import { cx } from './interni/cx';
 import { Icon } from './Icon';
 import { useId } from './AppShell';
-import { onTip } from './interni/onTip';
+import { onTip } from './interni/statusInFlow';
 
   /* ---------- Menu (P-15: menu contestuali e «+») ---------- */
   function Menu(p) {
